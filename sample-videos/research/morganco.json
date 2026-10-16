@@ -1,0 +1,462 @@
+{
+  "brand": {
+    "name": "Morganco Design Build",
+    "tagline": "design. build. remodel. / The Work Hard & Be Nice Contractor",
+    "tagline_source": "https://www.morgancousa.com",
+    "other_slogans": [
+      "Our Simple Approach. Work Hard & Be Nice.",
+      "Changing the Contractors' Reputation. One happy customer at a time.",
+      "\"YOUR POLITE AND TALENTED CONTRACTOR\"",
+      "Building is our Craft. Design is our passion."
+    ],
+    "colors": {
+      "navy_logo_square": "#08303f",
+      "gold_logo_accent": "#f9b85a",
+      "logo_background_black": "#040707",
+      "white": "#ffffff",
+      "css_dark_text": "#272727",
+      "css_near_black": "#1f1f1f",
+      "css_light_bg": "#f6f6f6"
+    },
+    "colors_note": "Navy/gold/black sampled from logo PNG; grays from Squarespace site.css. Site footer text is white (custom.css).",
+    "fonts": [
+      "futura-pt (Typekit, most-used in site.css)",
+      "proxima-nova (Typekit)",
+      "europa",
+      "Asap (inline on homepage)"
+    ]
+  },
+  "contact": {
+    "phone_main": "(636) 373-3790",
+    "phone_chesterfield_shop": "(636) 251 5116",
+    "email": "morganco@miecapital.com",
+    "locations": [
+      {
+        "name": "Kirkwood Design Studio (Main office)",
+        "address": "115 W Monroe Ave, Kirkwood, MO 63122",
+        "hours": "Mon-Fri | 7AM-4PM, Appointments Preferred"
+      },
+      {
+        "name": "Chesterfield Shop (deliveries & fabrication)",
+        "address": "14167 Clayton Rd, Chesterfield, MO 63017",
+        "hours": "Mon-Fri | By Appointment"
+      }
+    ],
+    "footer_address": "14163 Clayton Road, Chesterfield, MO, 63017, United States",
+    "service_area": "Greater St. Louis area: Chesterfield, Creve Coeur, St. Charles, St. Peters, O'Fallon, Lake St. Louis, Weldon Springs, Manchester, Fenton, Kirkwood, Webster Groves, Ladue, Frontenac, Clayton, and Wildwood.",
+    "service_area_contact_page": "We currently serve most of St. Louis County and St. Charles County.",
+    "cta": [
+      "SCHEDULE YOUR ESTIMATE ONLINE NOW",
+      "schedule your free estimate",
+      "Schedule a Free Estimate Online",
+      "See Schedule, Book Online Now!"
+    ],
+    "booking_url": "https://www.morgancousa.com/booking-calendar",
+    "website": "morgancousa.com",
+    "instagram": "https://www.instagram.com/morganco.stl/",
+    "facebook": "http://www.facebook.com/MorgancoSTL",
+    "source_url": [
+      "https://www.morgancousa.com",
+      "https://www.morgancousa.com/contact-us"
+    ]
+  },
+  "services": [
+    "Kitchen Remodeling",
+    "Bathroom Remodeling",
+    "Home Additions",
+    "Basement Finishing",
+    "Specialty Builds",
+    "Tile and Backsplash Install",
+    "Flooring Install",
+    "Material Selections",
+    "In-Home Golf Simulator",
+    "Design | Build Process",
+    "Financing with Morganco",
+    "Handy Service Membership"
+  ],
+  "services_source": "https://www.morgancousa.com",
+  "process_steps": [
+    {
+      "source_url": "https://www.morgancousa.com/design-build-process",
+      "title": "Estimate",
+      "text": "The first step for any project with Morganco is to schedule your free estimate with us. Our design team will come and meet with you."
+    },
+    {
+      "source_url": "https://www.morgancousa.com/design-build-process",
+      "title": "Design",
+      "text": "This may include construction drawings and 3-D renderings to help you visualize the project and space."
+    },
+    {
+      "source_url": "https://www.morgancousa.com/design-build-process",
+      "title": "Build",
+      "text": "After all of your materials have been selected, it is time to bring your dream into reality."
+    },
+    {
+      "source_url": "https://www.morgancousa.com/design-build-process",
+      "title": "Completion",
+      "text": "Now is the time for you to enjoy your beautiful new space!"
+    },
+    {
+      "source_url": "https://www.morgancousa.com/our-process",
+      "title": "Step 1: Initial Consultation + Estimate",
+      "text": "We start with a conversation—either in person or virtually."
+    },
+    {
+      "source_url": "https://www.morgancousa.com/our-process",
+      "title": "Step 2: Design + Planning",
+      "text": "You'll see everything before we build, so there are no surprises later."
+    },
+    {
+      "source_url": "https://www.morgancousa.com/our-process",
+      "title": "Step 3: Detailed Proposal",
+      "text": "No vague pricing. No hidden costs."
+    },
+    {
+      "source_url": "https://www.morgancousa.com/our-process",
+      "title": "Step 4: Pre-Construction Walkthrough",
+      "text": "You'll know who's coming into your home and what to expect day to day."
+    },
+    {
+      "source_url": "https://www.morgancousa.com/our-process",
+      "title": "Step 5: Build Phase",
+      "text": "Our experienced crews show up on time, keep a clean job site, and treat your home with respect."
+    },
+    {
+      "source_url": "https://www.morgancousa.com/our-process",
+      "title": "Step 6: Final Walkthrough + Follow-Up",
+      "text": "We address any final details and make sure you're 100% satisfied."
+    },
+    {
+      "source_url": "https://www.morgancousa.com/kitchen-remodeling",
+      "title": "Kitchen process: Consultation and In-Home Visit / Design and Selections / Construction and Updates / Final Walkthrough and Warranty",
+      "text": "A well-planned process is the difference between \"we're surviving this remodel\" and \"this was worth it.\""
+    }
+  ],
+  "reviews": [
+    {
+      "quote": "We were able to see the design in a realistic rendering before we started!",
+      "author": "Sara F. (Yelp!)",
+      "stars": 5,
+      "source_url": "https://www.morgancousa.com/reviews",
+      "note": "excerpt; also shown on /kitchen-remodeling as: \"...'Morganco' designed us a beautiful space, and we were able to see the design in a realistic rendering before we started!\""
+    },
+    {
+      "quote": "Morganco was exceptional! Everybody was friendly and respectful. They were ALWAYS ON TIME and completed the project on budget!",
+      "author": "Jen M. (Houzz)",
+      "stars": 5,
+      "source_url": "https://www.morgancousa.com/reviews"
+    },
+    {
+      "quote": "We love our new kitchen that Morganco created for us! Luke and his team did a great job from design to completion.",
+      "author": "Joanne V. (Google)",
+      "stars": 5,
+      "source_url": "https://www.morgancousa.com/reviews"
+    },
+    {
+      "quote": "Luke did a fantastic job, we absolutely love our kitchen remodel and have already referred him additional business!",
+      "author": "Nisha J. (Thumbtack)",
+      "stars": 5,
+      "source_url": "https://www.morgancousa.com/reviews"
+    },
+    {
+      "quote": "We are very pleased with our new kitchen! Luke and his team are very good at what they do.",
+      "author": "Caleb B. (Thumbtack)",
+      "stars": 5,
+      "source_url": "https://www.morgancousa.com/reviews"
+    },
+    {
+      "quote": "Morganco did an amazing job on our kitchen remodel! Luke was able to listen to my vision and make it become reality.",
+      "author": "Melissa C. (Facebook)",
+      "stars": 5,
+      "source_url": "https://www.morgancousa.com/reviews"
+    },
+    {
+      "quote": "The end result is exceptional and their personal investment in our happiness and attention to detail were top notch.",
+      "author": "Ryan M. (Thumbtack)",
+      "stars": 5,
+      "source_url": "https://www.morgancousa.com/reviews"
+    },
+    {
+      "quote": "Luke was transparent with costs from start to finish",
+      "author": "Megan S. (Google)",
+      "stars": 5,
+      "source_url": "https://www.morgancousa.com/reviews",
+      "note": "excerpt of kitchen remodel review"
+    },
+    {
+      "quote": "The only way that I can describe the final product is perfect. There is nothing I would change. Great work!",
+      "author": "Whitney S. (Angi)",
+      "stars": 5,
+      "source_url": "https://www.morgancousa.com/reviews"
+    },
+    {
+      "quote": "These guys are TOP NOTCH.",
+      "author": "Steve K. (Houzz)",
+      "stars": 5,
+      "source_url": "https://www.morgancousa.com/reviews"
+    }
+  ],
+  "reviews_note": "All 24 reviews on /reviews display 5 stars (★★★★★). No aggregate rating/review count found.",
+  "stats": [
+    {
+      "text": "over 15 years in business",
+      "source_url": "https://www.morgancousa.com"
+    },
+    {
+      "text": "For 15+ years, we've built our name on craftsmanship, consistency, and service",
+      "source_url": "https://www.morgancousa.com/kirkwood"
+    },
+    {
+      "text": "Luke is a third generation builder, Licensed General Contractor and Certified Inspector with over 17 years in the industry.",
+      "source_url": "https://www.morgancousa.com/luke-morgan"
+    },
+    {
+      "text": "A kitchen or bathroom remodel can take 3–8 weeks",
+      "source_url": "https://www.morgancousa.com"
+    },
+    {
+      "text": "5-Year Workmanship Warranty / 10-Year Structural Warranty",
+      "source_url": "https://www.morgancousa.com/promise"
+    },
+    {
+      "text": "A+ rating on Angi",
+      "source_url": "https://www.morgancousa.com"
+    }
+  ],
+  "awards": [
+    {
+      "text": "WORK HARD & BE NICE - ALIST Award Winner for Kitchen & Bath",
+      "source_url": "https://www.morgancousa.com"
+    },
+    {
+      "text": "Morganco also was awarded best Kitchen and Bath Remodeler by STL Magazine's A-List.",
+      "source_url": "https://www.morgancousa.com/luke-morgan"
+    },
+    {
+      "text": "PROFESSIONAL REMODELER MAGAZINE'S 40 UNDER 40 AWARD WINNER, Top 3 Contractors in missouri",
+      "source_url": "https://www.morgancousa.com/luke-morgan"
+    },
+    {
+      "text": "We are rated as a top contractor by Houzz and Thumbtack, have an A+ rating on Angi and have been featured in St. Louis Magazine.",
+      "source_url": "https://www.morgancousa.com"
+    },
+    {
+      "text": "Featured in St. Louis Homes & Lifestyles Magazine, Scout Guide, Architectural Digest",
+      "source_url": "https://www.morgancousa.com/luke-morgan"
+    }
+  ],
+  "prices": [
+    {
+      "text": "For kitchen remodeling in St. Louis, most projects typically fall somewhere between $25,000 and $120,000+, depending on size, scope, and finishes.",
+      "source_url": "https://www.morgancousa.com/kitchen-remodeling"
+    },
+    {
+      "text": "Financing: \"Morganco now offers financing! ... partner with Paramount Bank ... no initial credit check needed.\"",
+      "source_url": "https://www.morgancousa.com"
+    }
+  ],
+  "projects": [
+    {
+      "name": "Frontenac Home Remodel & Expansion",
+      "location": "Frontenac, MO",
+      "source_url": "https://www.morgancousa.com/frontenacremodel",
+      "description": "Kitchen expanded 8' plus outdoor covered roof; kid's bath and powder room remodeled. Page shows drawings, photo-realistic renderings, before and after photos.",
+      "key_quote": "Photo-realistic design images are created by our in-house team. Notice how realistic the renderings are compared to the final product.",
+      "images": [
+        "morganco/kitchen-rendering-sheet.png",
+        "morganco/kitchen-rendering-island.png",
+        "morganco/kitchen-rendering-range.png",
+        "morganco/kitchen-rendering-beverage-wall.png",
+        "morganco/kitchen-cabinet-elevations.png",
+        "morganco/kitchen-cabinet-layout-plan.png",
+        "morganco/before-kitchen.jpg",
+        "morganco/kitchen-finished-island.jpg",
+        "morganco/kitchen-finished-range.jpg",
+        "morganco/kitchen-finished-beverage-wall.jpg",
+        "morganco/kitchen-finished-range-closeup.jpg",
+        "morganco/before-powder-room.jpg",
+        "morganco/after-powder-room.jpg"
+      ]
+    },
+    {
+      "name": "A custom kitchen in Wildwood (homepage featured project)",
+      "location": "Wildwood, MO",
+      "source_url": "https://www.morgancousa.com",
+      "description": "An extensive remodel of this Wildwood home. Features included custom cabinetry, quartz countertops, and a butlers pantry to keep anyone organized.",
+      "images": []
+    }
+  ],
+  "images": [
+    {
+      "file": "morganco/logo.png",
+      "width": 2500,
+      "height": 431,
+      "description": "Morganco horizontal logo: navy square M monogram with gold check, white MORGAN + gold CO wordmark on black background (opaque black bg, not transparent).",
+      "kind": "logo"
+    },
+    {
+      "file": "morganco/top-rated-badge.png",
+      "width": 1080,
+      "height": 1080,
+      "description": "Gold circular \"TOP RATED CONTRACTOR\" badge with five stars (used on Kirkwood/Chesterfield/home pages).",
+      "kind": "logo"
+    },
+    {
+      "file": "morganco/kitchen-rendering-island.png",
+      "width": 800,
+      "height": 545,
+      "description": "3D design rendering (Frontenac project): white perimeter cabinets, dark gray island, stainless hood over range at left, window over sink, glass-front cabinet at right. Has hand-drawn annotation callouts/lines (e.g. \"LAZY SUSAN\", \"10\" OVERHANG ALONG BACKSIDE OF ISLAND ONLY\"). Cropped from rendering sheet; low-res 800x545.",
+      "kind": "rendering"
+    },
+    {
+      "file": "morganco/kitchen-rendering-range.png",
+      "width": 800,
+      "height": 544,
+      "description": "3D design rendering (Frontenac): close angle on 48\" range and hood, white cabinets, window, dark gray island at right. Annotation \"9\" FULL HEIGHT DOOR CABINETS FLANKING RANGE\" with leader lines. Cropped from sheet; 800x544.",
+      "kind": "rendering"
+    },
+    {
+      "file": "morganco/kitchen-rendering-beverage-wall.png",
+      "width": 802,
+      "height": 545,
+      "description": "3D design rendering (Frontenac): gray-green tall pantry cabinets, glass-front uppers, French-door fridge, 24\" undercounter beverage center. Annotation lines/text present. Cropped from sheet; 802x545.",
+      "kind": "rendering"
+    },
+    {
+      "file": "morganco/kitchen-rendering-sheet.png",
+      "width": 2362,
+      "height": 1798,
+      "description": "Full original rendering sheet: 6 annotated photo-realistic 3D kitchen renderings (two-tone white + dark island) on white background.",
+      "kind": "rendering"
+    },
+    {
+      "file": "morganco/kitchen-cabinet-elevations.png",
+      "width": 2364,
+      "height": 1862,
+      "description": "Cabinet elevation drawings (sink wall, range wall, island front/back, refrigerator wall) with dimensions and finish swatches (Lyndale door, Dove White, Pewter Green).",
+      "kind": "rendering"
+    },
+    {
+      "file": "morganco/kitchen-cabinet-layout-plan.png",
+      "width": 2236,
+      "height": 1770,
+      "description": "Overhead cabinet layout plan (line drawing) with labeled cabinets, island, range hood, sink, refrigerator.",
+      "kind": "rendering"
+    },
+    {
+      "file": "morganco/kitchen-finished-island.jpg",
+      "width": 2500,
+      "height": 1669,
+      "description": "Finished Frontenac kitchen (Dominion Prjt 1): all-green shaker cabinets, white quartz island with rattan-back stools, glass pendants, marble hex backsplash, stainless hood, window over sink, glass cabinet at right. Professional photo. Same camera angle as kitchen-rendering-island.png.",
+      "kind": "after"
+    },
+    {
+      "file": "morganco/kitchen-finished-range.jpg",
+      "width": 2500,
+      "height": 1669,
+      "description": "Finished Frontenac kitchen (Dominion Prjt 4): green cabinets, range + stainless hood, window over sink, island edge in foreground. Matches angle of kitchen-rendering-range.png.",
+      "kind": "after"
+    },
+    {
+      "file": "morganco/kitchen-finished-beverage-wall.jpg",
+      "width": 2500,
+      "height": 1668,
+      "description": "Finished Frontenac kitchen (Dominion Prjt 2): green glass-front uppers, beverage fridge, French-door fridge, tall green pantry. Matches kitchen-rendering-beverage-wall.png.",
+      "kind": "after"
+    },
+    {
+      "file": "morganco/kitchen-finished-range-closeup.jpg",
+      "width": 2500,
+      "height": 1669,
+      "description": "Finished Frontenac kitchen (Dominion Prjt 3): close-up of pro range, pot filler, stainless hood, marble hex backsplash, green cabinets with brass pulls.",
+      "kind": "after"
+    },
+    {
+      "file": "morganco/before-kitchen.jpg",
+      "width": 2500,
+      "height": 1875,
+      "description": "Frontenac \"Kitchen Before\" phone photo: dated maple/cream cabinets, small island, built-in desk, honey oak floor, long narrow layout. Different angle/layout from after (kitchen was expanded 8 ft) - not a clean wipe match.",
+      "kind": "before"
+    },
+    {
+      "file": "morganco/before-powder-room.jpg",
+      "width": 2500,
+      "height": 3333,
+      "description": "Frontenac \"Main floor powder room before\": beige walls, white vanity, black-framed mirror. Portrait phone photo.",
+      "kind": "before"
+    },
+    {
+      "file": "morganco/after-powder-room.jpg",
+      "width": 1668,
+      "height": 2500,
+      "description": "Frontenac powder room after (Dominion Prjt 7): green/white patterned wallpaper, round brass mirror, wood vanity with marble top. Similar but not identical angle to before-powder-room.jpg.",
+      "kind": "after"
+    }
+  ],
+  "pairs": [
+    {
+      "before_or_rendering": "morganco/kitchen-rendering-island.png",
+      "after": "morganco/kitchen-finished-island.jpg",
+      "same_project_confirmed": true,
+      "note": "Both from /frontenacremodel. Near-identical camera angle (range/hood left, window center, glass cabinet right, island center) - best wipe pair. Rendering is two-tone white + dark gray island; final is all green (site says client switched to all green after seeing renderings). Rendering has annotation text/leader lines and is only 800x545 - crop/scale accordingly. Aspect ~1.47 vs photo 1.50."
+    },
+    {
+      "before_or_rendering": "morganco/kitchen-rendering-range.png",
+      "after": "morganco/kitchen-finished-range.jpg",
+      "same_project_confirmed": true,
+      "note": "Same project, closely matching angle on range wall + window + island. Annotation text in rendering."
+    },
+    {
+      "before_or_rendering": "morganco/kitchen-rendering-beverage-wall.png",
+      "after": "morganco/kitchen-finished-beverage-wall.jpg",
+      "same_project_confirmed": true,
+      "note": "Same project; similar but not identical framing (after is tighter). Rendering already shows green-gray on this wall."
+    },
+    {
+      "before_or_rendering": "morganco/before-kitchen.jpg",
+      "after": "morganco/kitchen-finished-island.jpg",
+      "same_project_confirmed": true,
+      "note": "Site labels 'Kitchen Before' and 'Kitchen After' on same page, but angles/layout differ (kitchen expanded 8') - use as crossfade/side-by-side, not pixel-aligned wipe."
+    },
+    {
+      "before_or_rendering": "morganco/before-powder-room.jpg",
+      "after": "morganco/after-powder-room.jpg",
+      "same_project_confirmed": true,
+      "note": "Same powder room per captions; both portrait, roughly similar framing."
+    }
+  ],
+  "other_useful_copy": [
+    {
+      "text": "We create a 3-D rendering for your kitchen project, so you can envision your dream kitchen.",
+      "source_url": "https://www.morgancousa.com"
+    },
+    {
+      "text": "Some changes are made after these images based off client feedback.",
+      "source_url": "https://www.morgancousa.com/frontenacremodel"
+    },
+    {
+      "text": "once the client saw these images they decided to move forward with all green cabinetry, instead of the two-tone look.",
+      "source_url": "https://www.morgancousa.com/frontenacremodel"
+    },
+    {
+      "text": "Kitchen After. We expanded the home 8'.",
+      "source_url": "https://www.morgancousa.com/frontenacremodel"
+    },
+    {
+      "text": "Your kitchen should feel like the heart of your home—not a daily frustration.",
+      "source_url": "https://www.morgancousa.com/kitchen-remodeling"
+    },
+    {
+      "text": "We're a third-generation, award-winning design-build team.",
+      "source_url": "https://www.morgancousa.com/kitchen-remodeling"
+    },
+    {
+      "text": "We are a top-rated design and build contractor providing high-end home remodeling services & additions across the Greater St. Louis area.",
+      "source_url": "https://www.morgancousa.com"
+    },
+    {
+      "text": "Yes. We're fully licensed and insured in the state of Missouri.",
+      "source_url": "https://www.morgancousa.com"
+    }
+  ]
+}

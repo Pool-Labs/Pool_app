@@ -1,0 +1,699 @@
+{
+  "brand": {
+    "name": "Avani Derm Spa",
+    "tagline": "The Confidence of Expert Care",
+    "tagline_alternates": [
+      {
+        "text": "Look as Vibrant as You Feel",
+        "source_url": "https://www.avanidermspa.com/"
+      },
+      {
+        "text": "Personalized Beauty Awaits",
+        "source_url": "https://www.avanidermspa.com/"
+      },
+      {
+        "text": "Clinical Results In A Boutique Setting",
+        "source_url": "https://www.avanidermspa.com/"
+      }
+    ],
+    "parent_practice": "Nayak Plastic Surgery (Avani Derm Spa is part of Nayak Plastic Surgery)",
+    "colors": [
+      {
+        "hex": "#dba14f",
+        "use": "--accent-color / --highlight-color (gold accent; most frequent color in CSS, 225 uses)"
+      },
+      {
+        "hex": "#000000",
+        "use": "--body-color / --dark-color, headings"
+      },
+      {
+        "hex": "#ffffff",
+        "use": "backgrounds, nav link color"
+      },
+      {
+        "hex": "#4d7042",
+        "use": ".green-font, large headings (brand green, matches leaf logo mark)"
+      },
+      {
+        "hex": "#284b1d",
+        "use": "dark green end of green gradient (linear-gradient #4d7042 -> #284b1d)"
+      },
+      {
+        "hex": "#e8ba79",
+        "use": "light gold"
+      },
+      {
+        "hex": "#c6a685",
+        "use": "tan/beige"
+      },
+      {
+        "hex": "#c6ab8e",
+        "use": "tan/beige"
+      },
+      {
+        "hex": "#353535",
+        "use": "dark gray text"
+      }
+    ],
+    "fonts": [
+      {
+        "family": "liebling",
+        "use": "h1-h6 and .title-* headings (Adobe Typekit)"
+      },
+      {
+        "family": "aktiv-grotesk",
+        "use": "body text and uppercase .title-lines labels (Adobe Typekit)"
+      },
+      {
+        "family": "Silver-South-Script",
+        "use": "script accent text"
+      }
+    ],
+    "visual_notes": "Logo = black 'avani' lowercase wordmark + 'DERM SPA' spaced caps with a flame/leaf mark; icon version is a green leaf on white marble. Interiors: white walls with gold 3D 'avani DERM SPA' signage, green velvet chairs, cognac leather sofa, walnut geometric wood wall, white quartz reception desk with gold veining, tropical plants. Providers wear black 'NAYAK Plastic Surgery' scrubs."
+  },
+  "contact": {
+    "phone": "(314) 991-5438",
+    "url": "https://www.avanidermspa.com/",
+    "booking_url": "https://www.mypatientvisit.com/onlinescheduling/#/scheduler/schedule?practiceid=SIMQKC",
+    "booking_label": "Book Online (nav) / 'Consultation' links to https://www.avanidermspa.com/contact/",
+    "consultation_url": "https://www.avanidermspa.com/contact/",
+    "locations": [
+      {
+        "name": "NAYAK PLASTIC SURGERY & Avani Derm Spa – Frontenac",
+        "address": "607 S. Lindbergh Blvd, Frontenac, MO 63131",
+        "hours": "Mon, Wed, Fri: 8:00-5:00pm; Tues & Thurs: 8:00-7:00pm; Sat: 8:00-12:00pm; Sun: Closed"
+      },
+      {
+        "name": "Avani Derm Spa – Des Peres",
+        "address": "1070 N. Ballas Rd, Des Peres, MO 63131",
+        "hours": "Mon, Wed, & Fri: 8:00-5:00pm; Tues & Thurs: 8:00-7:00pm; Sat & Sun: Closed"
+      },
+      {
+        "name": "Avani Derm Spa – Chesterfield",
+        "address": "1795 Clarkson Rd #200, Chesterfield, MO 63017",
+        "hours": "Mon - Fri: 8:00-5:00pm; Sat & Sun: Closed"
+      }
+    ],
+    "address_note": "Footer of botox page lists Frontenac as '607 S. Lindbergh Blvd, St. Louis, MO 63131'; location page says 'Frontenac, MO 63131'.",
+    "instagram": "@avanidermspa",
+    "online_store": "https://dermspastore.com/",
+    "financing": "Allē Payment Plans, powered by Cherry (contact page)",
+    "source_url": "https://www.avanidermspa.com/location/"
+  },
+  "botox": {
+    "facts": [
+      {
+        "text": "Avani Derm Spa is among the top 1% providers in the nation for Botox!",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+      },
+      {
+        "text": "Approved by the FDA in 2002 and manufactured by Allergan, BOTOX® is the most popular cosmetic procedure in the nation.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+      },
+      {
+        "text": "Derived from botulinum toxin type A, it works by blocking nerve signals to the muscles responsible for wrinkles.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+      },
+      {
+        "text": "Botox is essentially pain-free",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+      },
+      {
+        "text": "Zero Downtime: You can return to your routine immediately after your 15-minute appointment.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+      },
+      {
+        "text": "it takes just minutes to administer, and you will see results in as little as 3 to 4 days after treatment.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+      },
+      {
+        "text": "patients should start to notice the muscles relax within three to five days, but the final, \"settled\" look takes a full two weeks to appear.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+      },
+      {
+        "text": "Botox results typically last between three and four months.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+      },
+      {
+        "text": "To maintain results and prevent aging, BOTOX should be administered roughly every 3-4 months.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+      },
+      {
+        "text": "Treatment areas: forehead (horizontal forehead lines); between the eyebrows (glabellar/frown lines); around the eyes (crow's feet); neck (vertical neck bands); top of the nose (bunny lines); chin (chin dimples); upper lip (gummy smile); underarms (excessive sweating/hyperhidrosis). Also: migraine headaches and contour the jaw/jawline.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+      },
+      {
+        "text": "Botox may be better for smaller, highly targeted areas.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/",
+        "note": "from Dysport FAQ 'How does Dysport compare to Botox?'"
+      },
+      {
+        "text": "Aftercare: avoid massaging the injection sites and not drinking alcohol for 24 hours; staying upright for about four hours and skipping heavy exercise for the first day.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+      },
+      {
+        "text": "Natural-looking results that look subtle, not \"frozen\".",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+      },
+      {
+        "text": "As one of the top 1% of Botox and Dysport practices nationally, our injectors are trained in the most advanced techniques to smooth fine lines and soften dynamic wrinkles with a light, subtle touch.",
+        "source_url": "https://www.avanidermspa.com/"
+      }
+    ],
+    "units_needed": "NOT FOUND (site says 'There is no universal amount. Neurotoxin dosage depends on the muscles treated...' - https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/injectables/)",
+    "prices": [
+      {
+        "item": "BOTOX® Cosmetic",
+        "price": "$13.75 Per unit",
+        "source_url": "https://www.avanidermspa.com/resources/pricing/"
+      }
+    ],
+    "price_note_botox_page": "Botox page gives no number: 'The cost of BOTOX varies depending on factors like the number of injections being performed and the number of units being used and which injectors you select.'"
+  },
+  "dysport": {
+    "facts": [
+      {
+        "text": "Dysport is the go-to solution for softening frown lines and lines between the brows without sacrificing facial expression.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/"
+      },
+      {
+        "text": "Lasts up to four months, with results appearing in just a few days",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/",
+        "note": "'Dysport at a Glance' bullet"
+      },
+      {
+        "text": "Fast, precise injections with little to no downtime",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/"
+      },
+      {
+        "text": "The process takes about 10–15 minutes, and most St. Louis Dysport patients experience little to no discomfort.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/"
+      },
+      {
+        "text": "Most St. Louis Dysport patients notice a smoother appearance within two to three days, with full results developing in one to two weeks.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/"
+      },
+      {
+        "text": "Dysport results last for 3-4 months",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/"
+      },
+      {
+        "text": "Formulated with botulinum toxin—the same neuromodulator found in Botox",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/"
+      },
+      {
+        "text": "Dysport spreads more easily, making it ideal for larger areas like the forehead and frown lines. Botox may be better for smaller, highly targeted areas.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/"
+      },
+      {
+        "text": "Treats: Frown lines (glabellar lines) between the brows; Forehead wrinkles caused by repetitive expressions; Crow's feet around the eyes; Mild neck lines or bands. Also an excellent preventative treatment.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/"
+      },
+      {
+        "text": "Avoid rubbing the treated area, lying down for four hours, and strenuous exercise for 24 hours",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/"
+      },
+      {
+        "text": "We can apply a topical numbing cream to help minimize discomfort.",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/"
+      },
+      {
+        "text": "Goodbye Frown Lines. Hello Confidence",
+        "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/",
+        "note": "section headline"
+      }
+    ],
+    "units_needed": "NOT FOUND",
+    "prices": [
+      {
+        "item": "Dysport",
+        "price": "$5.50/unit",
+        "source_url": "https://www.avanidermspa.com/resources/pricing/"
+      }
+    ]
+  },
+  "other_neurotoxin_prices": [
+    {
+      "item": "Daxxify",
+      "price": "$7.50 - Per unit",
+      "source_url": "https://www.avanidermspa.com/resources/pricing/"
+    }
+  ],
+  "reviews": [
+    {
+      "quote": "I live over 3 hours away and would nevertheless drive to St Louis just so he could do my Botox and fillers.",
+      "author": "R.",
+      "stars": 5,
+      "source_url": "https://www.avanidermspa.com/medical-spa-reviews-st-louis/",
+      "note": "excerpt; 2025 review about Dr Nayak; 5-star graphic shown"
+    },
+    {
+      "quote": "Hands down... the best! I have been going for almost 1 year now... traveling an hour and 45 min for a reason....",
+      "author": "J.S.",
+      "stars": null,
+      "source_url": "https://www.avanidermspa.com/",
+      "note": "excerpt from homepage testimonial; no per-review stars shown on homepage"
+    },
+    {
+      "quote": "I have been getting Botox for several years now (elsewhere) and this is the best it has ever looked.",
+      "author": "Morgan / Eric H.",
+      "stars": 5,
+      "source_url": "https://www.avanidermspa.com/medical-spa-reviews-st-louis/",
+      "note": "excerpt; same text appears under both names on the page"
+    },
+    {
+      "quote": "Injections themselves were quick and barely hurt. Overall an excellent experience and I would absolutely recommend getting Botox here.",
+      "author": "Morgan",
+      "stars": 5,
+      "source_url": "https://www.avanidermspa.com/medical-spa-reviews-st-louis/"
+    },
+    {
+      "quote": "This is the only place I trust.",
+      "author": "Carolyn P.",
+      "stars": 5,
+      "source_url": "https://www.avanidermspa.com/medical-spa-reviews-st-louis/",
+      "note": "also the page's headline pull-quote"
+    },
+    {
+      "quote": "if I ever move, will probably make the trip back twice a year!",
+      "author": "Aria A.",
+      "stars": 5,
+      "source_url": "https://www.avanidermspa.com/medical-spa-reviews-st-louis/",
+      "note": "excerpt (lip filler review)"
+    },
+    {
+      "quote": "I get Botox injections from her and she knows exactly what she's doing!",
+      "author": "Kaylie D.",
+      "stars": 5,
+      "source_url": "https://www.avanidermspa.com/medical-spa-reviews-st-louis/"
+    },
+    {
+      "quote": "My Botox treatment from Julie on my forehead and crow's feet was nearly painless and such a pleasant experience.",
+      "author": "J.C.",
+      "stars": 5,
+      "source_url": "https://www.avanidermspa.com/medical-spa-reviews-st-louis/",
+      "note": "also on homepage as '- J.C., Botox patient.'"
+    },
+    {
+      "quote": "They strike the balance of being a luxurious, best-in-class med spa, while having a come-as-you-are, unpretentious environment at the same time.",
+      "author": "L.K.",
+      "stars": null,
+      "source_url": "https://www.avanidermspa.com/",
+      "note": "excerpt; 'L.K., Botox, fillers, and facials patient.'"
+    },
+    {
+      "quote": "I have always been afraid of looking too frozen or too puffy or too anything – but I don't!",
+      "author": "MaryJane C.",
+      "stars": 5,
+      "source_url": "https://www.avanidermspa.com/medical-spa-reviews-st-louis/"
+    },
+    {
+      "quote": "I am 68 years old and since my treatment have been told how young I look",
+      "author": "Peggy W.",
+      "stars": 5,
+      "source_url": "https://www.avanidermspa.com/medical-spa-reviews-st-louis/",
+      "note": "excerpt; Botox frown lines + lip filler"
+    },
+    {
+      "quote": "I've been going for 5 years and never had a bad experience.",
+      "author": "Whitney M.",
+      "stars": 5,
+      "source_url": "https://www.avanidermspa.com/medical-spa-reviews-st-louis/"
+    },
+    {
+      "quote": "Tim is truly an artist! ... The results are subtle and beautiful—exactly what I was hoping for.",
+      "author": "Lauren C.",
+      "stars": 5,
+      "source_url": "https://www.avanidermspa.com/medical-spa-reviews-st-louis/",
+      "note": "excerpt"
+    },
+    {
+      "quote": "I got the masseter Botox done, and it gave me much-needed relief.",
+      "author": "S.M.",
+      "stars": null,
+      "source_url": "https://www.avanidermspa.com/",
+      "note": "excerpt"
+    }
+  ],
+  "reviews_note": "Reviews page shows a 5-star image ('5 stars' alt) on each review; reviewer names copied as displayed. Homepage testimonials carry no per-review stars.",
+  "stats": [
+    {
+      "label": "Rating (homepage/footer)",
+      "value": "5 Stars from 625+ Reviews",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "label": "Rating (reviews page widget)",
+      "value": "4.9 Star Rating based on 173 reviews",
+      "source_url": "https://www.avanidermspa.com/medical-spa-reviews-st-louis/"
+    },
+    {
+      "label": "Nayak Plastic Surgery founded",
+      "value": "2006",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/"
+    },
+    {
+      "label": "Avani Derm Spa launched",
+      "value": "2010",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/"
+    },
+    {
+      "label": "Starting team size (2010)",
+      "value": "a small team of just three employees",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/meet-the-team/"
+    },
+    {
+      "label": "Locations",
+      "value": "3 (Frontenac, Des Peres, Chesterfield)",
+      "source_url": "https://www.avanidermspa.com/location/"
+    },
+    {
+      "label": "Botox ranking",
+      "value": "top 1% providers in the nation for Botox",
+      "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+    },
+    {
+      "label": "Botox & Dysport ranking",
+      "value": "top 1% of Botox and Dysport practices nationally",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "label": "Allergan ranking",
+      "value": "top 10 Allergan Aesthetics destination in Missouri and one of the top 500 nationwide",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "label": "Growth",
+      "value": "one of the ten fastest-growing providers in the nation",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "label": "Instagram followers (badge image)",
+      "value": "280K",
+      "source_url": "https://www.avanidermspa.com/",
+      "note": "from image alt 'Instagram followers count graphic 280K' (likely Dr. Nayak/Nayak account)"
+    },
+    {
+      "label": "YouTube subscribers (badge image)",
+      "value": "30,000",
+      "source_url": "https://www.avanidermspa.com/",
+      "note": "from image alt 'YouTube channel with 30,000 subscribers.'"
+    },
+    {
+      "label": "Injector training",
+      "value": "every nurse injector ... undergoes several weeks of hands-on training directly with Dr. Nayak",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/meet-the-team/"
+    },
+    {
+      "label": "Number of patients treated",
+      "value": "NOT FOUND",
+      "source_url": null
+    },
+    {
+      "label": "Botox appointment length",
+      "value": "15-minute appointment",
+      "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+    }
+  ],
+  "awards": [
+    {
+      "text": "top 10 Allergan Aesthetics destination in Missouri and one of the top 500 nationwide",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "text": "one of the top 1% of Botox and Dysport practices nationally",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "text": "one of the ten fastest-growing providers in the nation",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "text": "We are one of the top providers of Botox, Juvederm, CoolSculpting, Ultherapy, and Hydrafacial in the USA.",
+      "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+    },
+    {
+      "text": "Badge logos shown on homepage (image alts): 'Castle Connolly Top Doctors award logo', 'RealSelf Hall of Fame logo design', 'St. Louis Magazine featured logo design', RealSelf/Google/Facebook/Vitals five-star rating logos",
+      "source_url": "https://www.avanidermspa.com/",
+      "note": "badges relate to Dr. Nayak / Nayak Plastic Surgery section; no award year text given"
+    },
+    {
+      "text": "one of the nation's top-rated med spas",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "text": "Team member described as 'a 2026 Daisy Award winner' (office/support staff bio)",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/meet-the-team/"
+    }
+  ],
+  "travel_claims": [
+    {
+      "text": "St. Louis Med Spa patients come to Avani Derm Spa from across the country to experience the artistry and precision that sets our team apart.",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "text": "Welcoming Out-of-Town Patients",
+      "source_url": "https://www.avanidermspa.com/",
+      "note": "section heading"
+    },
+    {
+      "text": "We regularly welcome patients from across the country who trust our team to deliver natural-looking outcomes in an elevated space.",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "text": "many of our patients fly or drive in solely for our injectable and skin rejuvenation treatments.",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "text": "We offer concierge-level service to make your journey feel effortless and empowering. Contact us to begin planning your St. Louis Med Spa visit today.",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "text": "His depth of experience, precision, and artistry has made Nayak Plastic Surgery a destination for patients across the country.",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "text": "A Destination for Aesthetic Excellence",
+      "source_url": "https://www.avanidermspa.com/",
+      "note": "section headline"
+    },
+    {
+      "text": "Dr. Nayak is sought out by many patients, both nationally and internationally, who are interested in traveling to him for surgery.",
+      "source_url": "https://www.nayakplasticsurgery.com/patient-resources/travel/",
+      "note": "sister site (Nayak Plastic Surgery) linked from Avani homepage 'Out-of-Town Patients' button; surgery-focused. Page lists patient-preferred hotels e.g. Hilton Frontenac '3 min drive', 'for patients who are flying in for a consultation'."
+    },
+    {
+      "text": "I live over 3 hours away and would nevertheless drive to St Louis just so he could do my Botox and fillers.",
+      "source_url": "https://www.avanidermspa.com/medical-spa-reviews-st-louis/",
+      "note": "review by R."
+    },
+    {
+      "text": "traveling an hour and 45 min for a reason....",
+      "source_url": "https://www.avanidermspa.com/",
+      "note": "review by J.S."
+    }
+  ],
+  "providers": [
+    {
+      "name": "Dr. Laxmeesh Mike Nayak",
+      "credentials": "Yale-educated, triple-board-certified facial plastic surgeon; co-founder",
+      "source_url": "https://www.avanidermspa.com/",
+      "image": "provider-dr-nayak.jpg"
+    },
+    {
+      "name": "Avani Nayak",
+      "credentials": "Co-founder, Business Development; former corporate attorney",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/meet-the-team/",
+      "image": "founder-avani-nayak.jpg"
+    },
+    {
+      "name": "Julie Schmidt, BSN, RN",
+      "credentials": "Lead Aesthetic Nurse & Injection Specialist; joined Nayak Plastic Surgery in 2017; former OR nurse with Dr. Nayak; @injector.julie",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/meet-the-team/",
+      "image": "provider-julie-schmidt.jpg"
+    },
+    {
+      "name": "Kim Grunzinger, MSN, RN, ACNS-BC",
+      "credentials": "Aesthetic Nurse & Injection Specialist; nearly two decades assisting in plastic, cosmetic, and dermatologic surgeries",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/meet-the-team/"
+    },
+    {
+      "name": "Ashley Frederic, MSN, FNP-BC",
+      "credentials": "Aesthetic Nurse Practitioner & Injection Specialist; 13-year background in healthcare and aesthetics; @ashleykfrederic.np",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/meet-the-team/"
+    },
+    {
+      "name": "Jennifer (Jenny) Morrison, MSN, FNP-BC",
+      "credentials": "Aesthetic Nurse Practitioner & Injection Specialist; board-certified Family Nurse Practitioner; 11 years as RN in Burn ICU; University of Missouri-Columbia / Maryville University",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/meet-the-team/",
+      "image": "provider-jennifer-morrison.jpg"
+    },
+    {
+      "name": "Tim Kaplan, BSN, RN",
+      "credentials": "Aesthetic Nurse & Injection Specialist; former regional trainer for Merz Aesthetics; @timkaplanrn",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/meet-the-team/"
+    },
+    {
+      "name": "Sarah Suresh, BSN, RN, MHA",
+      "credentials": "Aesthetic Nurse & Injection Specialist",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/meet-the-team/"
+    },
+    {
+      "name": "Heather Biernbaum, LE",
+      "credentials": "Esthetician/Laser Specialist; over 10 years of experience",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/meet-the-team/"
+    },
+    {
+      "name": "Estheticians",
+      "credentials": "Ellen Haselhorst LE, Jacqueline Albert LE (20+ yrs), Nina Delagic LE (13+ yrs), Mary Brinley LE (15+ yrs), Ciara Calvin LE (10+ yrs), Jess Meder LE, Brittany Konersmann LE (Post-Op Specialist)",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/meet-the-providers/"
+    }
+  ],
+  "images": [
+    {
+      "file": "logo.png",
+      "width": 662,
+      "height": 201,
+      "description": "Black horizontal logo: flame/leaf mark + lowercase 'avani' + 'DERM SPA', transparent background (footer logo)"
+    },
+    {
+      "file": "logo-white-vertical.png",
+      "width": 203,
+      "height": 667,
+      "description": "White/light-gray vertical logo (rotated wordmark), transparent background - for dark backgrounds"
+    },
+    {
+      "file": "logo-mark-icon.png",
+      "width": 216,
+      "height": 216,
+      "description": "App-icon style: green leaf/flame mark on white marble rounded square (favicon)"
+    },
+    {
+      "file": "interior-1-lobby-sign.jpg",
+      "width": 2600,
+      "height": 1532,
+      "description": "Lobby: gold 3D 'avani DERM SPA' sign on white wall, green velvet chair and cognac leather sofa"
+    },
+    {
+      "file": "interior-2-reception-wall.jpg",
+      "width": 2600,
+      "height": 1300,
+      "description": "Close angle of gold 'avani DERM SPA' wall signage over leather sofa"
+    },
+    {
+      "file": "interior-3-lounge.jpg",
+      "width": 2600,
+      "height": 1300,
+      "description": "Lounge with green velvet sofas, wicker accent chairs, walnut geometric wood feature wall, art"
+    },
+    {
+      "file": "interior-4-reception-desk.jpg",
+      "width": 2600,
+      "height": 1300,
+      "description": "White quartz reception desk with gold veining, skincare product shelving behind, green chairs"
+    },
+    {
+      "file": "interior-5-waiting-lounge.jpg",
+      "width": 2600,
+      "height": 1387,
+      "description": "Waiting lounge: walnut wood wall, gold 'avani DERM SPA' sign, cognac sofa, green chairs, rug"
+    },
+    {
+      "file": "treatment-injection-hero.jpg",
+      "width": 2600,
+      "height": 1532,
+      "description": "Homepage hero: smiling brunette woman receiving cheek injection from gloved provider"
+    },
+    {
+      "file": "treatment-injection-provider.jpg",
+      "width": 1200,
+      "height": 1450,
+      "description": "Provider in white NAYAK coat injecting a relaxed patient's cheek"
+    },
+    {
+      "file": "treatment-injector-mirror.jpg",
+      "width": 1200,
+      "height": 1450,
+      "description": "Smiling blonde injector in black NAYAK scrubs holding syringe; patient checks results in hand mirror"
+    },
+    {
+      "file": "provider-dr-nayak.jpg",
+      "width": 600,
+      "height": 800,
+      "description": "Dr. Laxmeesh Mike Nayak portrait in black NAYAK Plastic Surgery scrubs, warm bokeh background"
+    },
+    {
+      "file": "founder-avani-nayak.jpg",
+      "width": 301,
+      "height": 566,
+      "description": "Co-founder Avani Nayak portrait in black NAYAK scrubs (small, narrow)"
+    },
+    {
+      "file": "provider-julie-schmidt.jpg",
+      "width": 1088,
+      "height": 1450,
+      "description": "Julie Schmidt, BSN, RN headshot in black scrubs (mapped via meet-the-providers page order)"
+    },
+    {
+      "file": "provider-jennifer-morrison.jpg",
+      "width": 1088,
+      "height": 1450,
+      "description": "Jennifer Morrison, MSN, FNP-BC headshot in black scrubs"
+    }
+  ],
+  "other_useful_copy": [
+    {
+      "text": "Med Spa St. Louis, MO | Avani Derm Spa | St. Louis Medical Spa",
+      "source_url": "https://www.avanidermspa.com/",
+      "note": "page title"
+    },
+    {
+      "text": "Injectable Excellence — When it comes to injectables, the skill of your provider is everything.",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "text": "Our experienced nurse injectors are personally trained by world-renowned facial plastic surgeon, Dr. Laxmeesh Mike Nayak.",
+      "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+    },
+    {
+      "text": "Conveniently located to serve St. Louis, Des Peres, and Chesterfield",
+      "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+    },
+    {
+      "text": "Being part of the Nayak Plastic Surgery family means our protocols are held to a surgical standard of excellence.",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "text": "We prioritize education over sales.",
+      "source_url": "https://www.avanidermspa.com/"
+    },
+    {
+      "text": "Subtly Stunning. Beautifully You.",
+      "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/"
+    },
+    {
+      "text": "Dysport Smooth, Lift, and Love Your Look",
+      "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/"
+    },
+    {
+      "text": "Relax and Release Dynamic Wrinkles",
+      "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/dysport/"
+    },
+    {
+      "text": "Book Now — Are you ready to enhance and celebrate your natural beauty? ... Schedule your consultation today!",
+      "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/botox/"
+    },
+    {
+      "text": "Neurotoxins, including BOTOX® Cosmetic, Dysport®, and DAXXIFY®, temporarily reduce the nerve signals that cause selected facial muscles to contract.",
+      "source_url": "https://www.avanidermspa.com/dermal-medical-spa-treatments-st-louis/injectables/"
+    },
+    {
+      "text": "His nurse injectors are able to offer the same quality of service with greater savings and easier appointment availability, including evening and Saturday hours.",
+      "source_url": "https://www.avanidermspa.com/about-med-spa-st-louis/"
+    },
+    {
+      "text": "Specials page has no listed prices: 'We are proud to offer monthly specials at a special limited-time pricing...' (directs to online store)",
+      "source_url": "https://www.avanidermspa.com/medical-spa-specials-st-louis/"
+    }
+  ]
+}

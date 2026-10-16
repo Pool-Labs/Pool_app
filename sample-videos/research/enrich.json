@@ -1,0 +1,346 @@
+{
+  "brand": {
+    "name": "Enrich Remodeling St. Louis (Enrich Remodeling LLC)",
+    "tagline": "St. Louis Design-Build Remodeling for Kitchens, Baths & Homes",
+    "subtagline": "Kitchens • Bathrooms • Basements • Structural Remodeling",
+    "tagline_source": "https://enrichremodeling.com",
+    "colors": {
+      "bronze_accent": "#917047",
+      "tan_accent": "#b9905e",
+      "dark_brown": "#584329",
+      "near_black": "#161616",
+      "white": "#ffffff"
+    },
+    "colors_note": "From inline CSS rgb() values on homepage (rgb(145,112,71), rgb(185,144,94), rgb(88,67,41), rgb(22,22,22)).",
+    "fonts": [
+      "Old Standard TT (headings)",
+      "Karla (body)"
+    ],
+    "logo": "NOT FOUND - site uses GoDaddy default PWA icon only; no brand logo image. Business name appears as text."
+  },
+  "contact": {
+    "phone": "314 920 3967 (displayed also as '314- 920- 3967')",
+    "phone_tel": "tel:3149203967",
+    "email": "enrichremodelingstl@gmail.com",
+    "location": "Clayton, MO, USA",
+    "service_area": "Serving Clayton, Ladue, Frontenac, Chesterfield, Kirkwood & nearby communities",
+    "service_area_2": "serving St. Louis and surrounding areas by appointment only.",
+    "hours": "09:00 am – 05:00 pm (\"Open today\" widget)",
+    "instagram": "https://www.instagram.com/enrichremodelingst.louis",
+    "cta": [
+      "Request Free Consultation",
+      "Schedule Free Consultation",
+      "Call or Text For A Free Consultation.",
+      "Now booking St. Louis remodeling projects"
+    ],
+    "source_url": "https://enrichremodeling.com"
+  },
+  "services": [
+    "Kitchen Remodeling",
+    "Bathroom Remodeling",
+    "Basement Finishing",
+    "Structural Wall Removal",
+    "Open Concept Remodeling",
+    "Custom Fireplace Feature Wall",
+    "Full Home Remodeling"
+  ],
+  "services_detail": {
+    "kitchen": [
+      "Custom cabinetry installation",
+      "Quartz and natural stone countertops",
+      "Structural wall removal for open layouts",
+      "Kitchen islands & waterfall countertop designs",
+      "Tile backsplash installation",
+      "Lighting & appliance upgrades"
+    ],
+    "bathroom": [
+      "Custom shower and tub installation",
+      "Walk-in showers and glass enclosures",
+      "Custom vanities and cabinetry",
+      "Tile flooring and wall installation",
+      "Heated floors and lighting upgrades",
+      "Complete bathroom renovations"
+    ],
+    "source_url": "https://enrichremodeling.com"
+  },
+  "process_steps": [],
+  "process_note": "NOT FOUND as numbered steps. Closest: 'The Enrich Remodeling Difference' pillars - Full-Service Design-Build Remodeling; Transparent Communication & Planning; Exceptional Craftsmanship; Remodeling Bulit Around You [sic].",
+  "differentiators": [
+    {
+      "title": "Full-Service Design-Build Remodeling",
+      "text": "We manage your entire remodeling project from initial design through final construction",
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "title": "Transparent Communication & Planning",
+      "text": "You'll always know what's happening with your project.",
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "title": "Exceptional Craftsmanship",
+      "text": "Every detail matters.",
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "title": "Remodeling Bulit Around You (sic)",
+      "text": "Your goals come first.",
+      "source_url": "https://enrichremodeling.com"
+    }
+  ],
+  "reviews": [
+    {
+      "quote": "Mike remodeled our bathroom and completely exceeded expectations. His tile work and craftsmanship were flawless",
+      "author": "Murray F.",
+      "title": "Bathroom Remodel",
+      "date": "4/7/2025",
+      "stars": 5,
+      "source_url": "https://enrichremodeling.com",
+      "note": "excerpt; full text continues"
+    },
+    {
+      "quote": "Mike installed tile around our fireplace and completely transformed the space. The results were flawless.",
+      "author": "Simone M.",
+      "title": "Fireplace Remodel",
+      "date": "8/4/2025",
+      "stars": 5,
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "quote": "Enrich Remodeling transformed our kitchen beautifully. The attention to detail and professionalism was outstanding.",
+      "author": "Michael H.",
+      "title": "Kitchen Remodeling",
+      "date": "2/26/2025",
+      "stars": 5,
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "quote": "Mike remodeled multiple areas of our home and the results were incredible. His expertise and professionalism were unmatched.",
+      "author": "Nick M",
+      "title": "Whole home remodel",
+      "date": "6/8/2024",
+      "stars": 5,
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "quote": "Mike installed a glass tile backsplash and the craftsmanship was exceptional. Everything was perfect.",
+      "author": "Laura E",
+      "title": "Tile backsplash",
+      "date": "12/11/2024",
+      "stars": 5,
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "quote": "Professional, reliable, friendly, and innovative. Mike was easy to work with and delivered excellent results.",
+      "author": "Dar H",
+      "title": "Reliable contractor",
+      "date": "1/1/2025",
+      "stars": 5,
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "quote": "Mike is the ultimate professional. The quality of his work is beyond reproach",
+      "author": "Anonymous",
+      "title": "Kitchen remodel",
+      "date": "12/19/2024",
+      "stars": 5,
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "quote": "We really appreciate his responsiveness and punctuality and his fairness with his pricing. I highly recommend Mike.",
+      "author": "Anonymous",
+      "title": "Bathroom",
+      "date": "12/9/2024",
+      "stars": 5,
+      "source_url": "https://enrichremodeling.com"
+    }
+  ],
+  "reviews_note": "8 manual reviews in GoDaddy REVIEWS widget (section 'What St. Louis Homeowners Are Saying'), all rating 5. Loaded via JS (found in site script props).",
+  "stats": [
+    {
+      "text": "years of hands-on remodeling experience (no number given)",
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "text": "Fully insured. Free consultations.",
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "text": "Clear pricing. No surprises.",
+      "source_url": "https://enrichremodeling.com"
+    }
+  ],
+  "stats_note": "No years-in-business number, project count, or aggregate rating found.",
+  "awards": [],
+  "awards_note": "NOT FOUND",
+  "prices": [],
+  "prices_note": "NOT FOUND",
+  "projects": [
+    {
+      "name": "NOT NAMED on site - mid-century vaulted home (inferred grouping)",
+      "location": "NOT FOUND",
+      "description": "Kitchen with stacked white tile and walnut open shelves + great room with stone fireplace; same wood ceiling/beams and wood cabinetry suggest same home, not confirmed by site.",
+      "images": [
+        "enrich/midcentury-kitchen-open-shelves.jpg",
+        "enrich/midcentury-living-stone-fireplace.jpg"
+      ]
+    },
+    {
+      "name": "NOT NAMED - white kitchen with black island",
+      "location": "NOT FOUND",
+      "description": "Two angles of the same kitchen (visually confirmed same room).",
+      "images": [
+        "enrich/kitchen-white-black-island-wide.jpg",
+        "enrich/kitchen-white-black-island-angle.jpg"
+      ]
+    },
+    {
+      "name": "NOT NAMED - teal tile bathroom",
+      "location": "NOT FOUND",
+      "description": "Two angles of the same bathroom with freestanding tub (visually confirmed same room).",
+      "images": [
+        "enrich/teal-bathroom-freestanding-tub-portrait.jpg",
+        "enrich/teal-bathroom-freestanding-tub-wide.jpg"
+      ]
+    }
+  ],
+  "projects_note": "Site is a single GoDaddy page; no project names/locations, no before photos. Portfolio gallery 'Enrichments: Our Remodeling Portfolio' has 6 images.",
+  "images": [
+    {
+      "file": "enrich/living-room-vaulted-beams-hero.jpg",
+      "width": 2560,
+      "height": 1920,
+      "description": "Bright open living room with vaulted ceiling and exposed wood beams, white walls, light oak floors, sofa, fireplace at right. Site og:image / hero image.",
+      "kind": "photo"
+    },
+    {
+      "file": "enrich/midcentury-kitchen-open-shelves.jpg",
+      "width": 1206,
+      "height": 809,
+      "description": "Kitchen with white vertical stacked tile to ceiling, two walnut floating shelves, light wood flat-panel cabinets, quartz counters, stainless dishwasher/range, tongue-and-groove wood ceiling with dark beam. Likely same home as midcentury-living-stone-fireplace.jpg.",
+      "kind": "photo"
+    },
+    {
+      "file": "enrich/midcentury-living-stone-fireplace.jpg",
+      "width": 2560,
+      "height": 1920,
+      "description": "Vaulted great room with tongue-and-groove wood ceiling, dark beams, floor-to-ceiling stone fireplace, clerestory windows, light oak floor; wood kitchen cabinets visible at left. Used in portfolio gallery.",
+      "kind": "photo"
+    },
+    {
+      "file": "enrich/kitchen-white-black-island-wide.jpg",
+      "width": 2560,
+      "height": 1920,
+      "description": "Wide view of white-cabinet kitchen with black island, white quartz, under-cabinet lighting, light LVP floor. Same kitchen as kitchen-white-black-island-angle.jpg. (Phone photo; textured ceiling.)",
+      "kind": "photo"
+    },
+    {
+      "file": "enrich/kitchen-white-black-island-angle.jpg",
+      "width": 1920,
+      "height": 2560,
+      "description": "Portrait angle of same white kitchen with black island and quartz counters (portfolio gallery).",
+      "kind": "photo"
+    },
+    {
+      "file": "enrich/teal-bathroom-freestanding-tub-portrait.jpg",
+      "width": 1920,
+      "height": 2560,
+      "description": "Bathroom: teal/peacock zellige-style wall tile, white freestanding tub, white/gray geometric floor tile, floating wood vanity with white top, brass fixtures, brass sputnik light. Portrait (portfolio gallery).",
+      "kind": "photo"
+    },
+    {
+      "file": "enrich/teal-bathroom-freestanding-tub-wide.jpg",
+      "width": 2560,
+      "height": 1920,
+      "description": "Same teal bathroom, landscape view showing glass shower, freestanding tub, floating wood vanity, brass fixture and light.",
+      "kind": "photo"
+    },
+    {
+      "file": "enrich/kitchen-white-subway-tile-island.jpg",
+      "width": 2560,
+      "height": 1920,
+      "description": "White shaker kitchen with subway tile, stainless hood and pro range, gray island with quartz top (portfolio gallery; filename date 2018-04-18).",
+      "kind": "photo"
+    },
+    {
+      "file": "enrich/kitchen-dark-modern-wood-cabinets.jpg",
+      "width": 2560,
+      "height": 1920,
+      "description": "Moody modern kitchen: charcoal walls, light wood cabinets/floating shelves, dark stone-look island top with cooktop, island chimney hood, stainless appliances.",
+      "kind": "photo"
+    },
+    {
+      "file": "enrich/kitchen-maple-granite-waterfall-island.jpg",
+      "width": 2560,
+      "height": 1920,
+      "description": "Large kitchen with maple cabinets, granite island with waterfall edge, stainless hood and fridge, terracotta-colored walls, oak floors.",
+      "kind": "photo"
+    },
+    {
+      "file": "enrich/fireplace-feature-wall-linear.jpg",
+      "width": 2560,
+      "height": 1920,
+      "description": "Fireplace feature wall: large-format stone-look tile surround, linear electric/gas fireplace, wall-mounted TV, floating shelves; empty room, oak floor.",
+      "kind": "photo"
+    },
+    {
+      "file": "enrich/bathroom-glass-walkin-shower.jpg",
+      "width": 1920,
+      "height": 2560,
+      "description": "Walk-in shower with frameless glass, large gray stone-look tile, pebble floor, built-in bench, window (portfolio gallery).",
+      "kind": "photo"
+    },
+    {
+      "file": "enrich/bathroom-wave-mural-steam-shower.jpg",
+      "width": 2560,
+      "height": 1920,
+      "description": "Shower with Hokusai \"Great Wave\" tile mural, frameless glass enclosure, pebble floor, white wainscot walls (portfolio gallery).",
+      "kind": "photo"
+    },
+    {
+      "file": "enrich/bathroom-freestanding-tub-marble.jpg",
+      "width": 1920,
+      "height": 2560,
+      "description": "Freestanding white tub against marble-look tile, corner windows, dark floor; evening phone photo.",
+      "kind": "photo"
+    },
+    {
+      "file": "enrich/bathroom-black-fixture-shower.jpg",
+      "width": 1179,
+      "height": 2556,
+      "description": "Small shower with patterned gray/white tile, black matte fixtures and sliding glass door, toilet in foreground. Low-res portrait screenshot-sized (1179x2556).",
+      "kind": "photo"
+    }
+  ],
+  "pairs": [],
+  "pairs_note": "No before/after pairs exist on the site - all photos are finished work. For a reveal video use same-room multi-angle sets (white/black-island kitchen; teal bathroom) or the mid-century kitchen+great room set.",
+  "other_useful_copy": [
+    {
+      "text": "Our goal is simple: deliver spaces that elevate your home, your lifestyle, and your investment.",
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "text": "Enrichments: Our Remodeling Portfolio",
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "text": "Built Around Your Vision",
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "text": "Our goal is to create kitchens that are elegant, highly functional, and built to elevate the heart of your home.",
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "text": "Fully Insured • Professional • Trusted St. Louis Remodeling Company",
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "text": "Work directly with an experienced design build professional to plan your kitchen, bathroom, basement, or full home transformation.",
+      "source_url": "https://enrichremodeling.com"
+    },
+    {
+      "text": "Our expertise includes structural beam installation, open-concept floor plan conversions, and complex structural modifications",
+      "source_url": "https://enrichremodeling.com"
+    }
+  ]
+}

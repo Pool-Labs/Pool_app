@@ -1,0 +1,637 @@
+{
+  "brand": {
+    "name": "Dr. Judith Gurley Plastic Surgery & Medical Spa",
+    "name_variants": [
+      "Judith Gurley Plastic Surgery & Medical Spa",
+      "dr. judith gurley — PLASTIC SURGERY & MEDICAL SPA (logo wordmark)"
+    ],
+    "tagline": "No One Will Know. Everyone Will Notice.®",
+    "tagline_source_url": "https://www.judithgurley.com/",
+    "tagline_note": "Homepage hero uses ®; Meet Dr. Gurley page shows 'No One Will Know. Everyone Will Notice.™'",
+    "hero_subline": {
+      "text": "Dr. Judith Gurley, Board-Certified Plastic Surgeon",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    "colors": {
+      "source": "https://www.judithgurley.com/_astro/_gallery_.DzrL0p9P.css",
+      "accent_body_text": "#4d494a",
+      "black": "#000000",
+      "white": "#ffffff",
+      "greys": [
+        "#616161",
+        "#353535",
+        "#747474",
+        "#efefef",
+        "#d8d8d8"
+      ],
+      "note": "CSS vars: --accent-color/--body-color #4d494a, --dark-color/--highlight-color #000000, --nav-link-color #FFFFFF, --scrolled-nav-color #616161. Visual identity: black/white/charcoal monochrome, black marble texture, white wave texture, walnut/zebrawood office paneling."
+    },
+    "fonts": {
+      "source": "https://www.judithgurley.com/_astro/_gallery_.DzrL0p9P.css",
+      "families": [
+        "gilroy",
+        "scandia-web"
+      ],
+      "note": "Loaded via Adobe Typekit (use.typekit.net). Wordmark is a thin geometric lowercase sans 'dr. judith gurley' with spaced caps 'PLASTIC SURGERY & MEDICAL SPA'; monogram is a script 'JG' signature."
+    }
+  },
+  "contact": {
+    "address": "9910 Clayton Rd, St. Louis, MO 63124",
+    "area_copy": "From our office and medical spa in Ladue , Dr. Gurley serves St. Louis, Missouri, and beyond",
+    "phone_call_text": "(314) 200-2910",
+    "phone_medspa": "(636) 812-4300 (\"Call the team at Ladue Medical Spa at (636) 812-4300\")",
+    "hours": "Mon - Fri: 8:30 AM – 4:30 PM",
+    "booking_ctas": [
+      "Book Now",
+      "Schedule Now",
+      "In Person & Virtual",
+      "Explore Our Procedures",
+      "Your Vision, Our Expertise",
+      "Book an appointment at Judith Gurley Plastic Surgery & Medical Spa",
+      "Ready to Schedule your Surgical Consultation?",
+      "Schedule Your Consultation Today!"
+    ],
+    "contact_page": "https://www.judithgurley.com/contact/",
+    "website": "https://www.judithgurley.com/",
+    "instagram": "https://www.instagram.com/drjudithgurley/",
+    "facebook": "https://www.facebook.com/DrJudithGurley/",
+    "youtube": "https://www.youtube.com/channel/UCl5Zaz5kClEGBz0sWCj9ffw",
+    "skincare_shop": "https://gurleyglow.com/",
+    "source_url": "https://www.judithgurley.com/"
+  },
+  "credentials": [
+    {
+      "text": "board-certified by the American Board of Plastic Surgery",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "with over 25 years of experience",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "With over 25 years of expertise as a top Board-Certified Plastic Surgeon in St. Louis",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "Trained at Washington University School of Medicine, where she also served as an Attending and Assistant Professor of Plastic Surgery",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "18 publications in peer-reviewed journals",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "active member of The Aesthetic Society, American Society of Plastic Surgeons, Association of Women Surgeons, St. Louis Society of Plastic Surgery, and FACS / American College of Surgeons Professional Association",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "she was among the first to offer FDA-approved Daxxify® neurotoxins and the RHA® Collection of dermal fillers",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "Dr. Gurley personally performs facial injections on her patients to ensure ideal placement",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "As a female plastic surgeon with over 26 years of experience (note: face consultation page says 26; About/home say 'over 25')",
+      "source_url": "https://www.judithgurley.com/face/face-consultation/"
+    },
+    {
+      "text": "she has been recognized as a Top Doctor",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "Footer shows logos/links: ABPS (abplasticsurgery.org), ASPS (plasticsurgery.org), The Aesthetic Society, ACS (facs.org), UNC (unc.edu)",
+      "source_url": "https://www.judithgurley.com/"
+    }
+  ],
+  "procedures": {
+    "source_url": "https://www.judithgurley.com/",
+    "face": [
+      "Face Consultation",
+      "Facial Liposuction",
+      "Face & Neck Lifts",
+      "Fat Grafting",
+      "Nanofat Grafting",
+      "Eyelid Lift (Blepharoplasty)",
+      "Male Neck Lift (gallery)"
+    ],
+    "injectables": [
+      "Facial Balancing",
+      "Facial Fillers",
+      "Lip Filler",
+      "Cheek Filler",
+      "Chin Filler",
+      "Jawline Filler",
+      "Daxxify",
+      "Botox",
+      "Biofillers",
+      "PRF",
+      "Liquid Rhinoplasty (form option)"
+    ],
+    "laser_energy": [
+      "UltraPulse CO2",
+      "ResurFX",
+      "Morpheus8",
+      "Photofacial (IPL)",
+      "SmoothGlo",
+      "Vasculaze",
+      "Laser Hair Removal",
+      "Lumenis Q Switch Nd YAG",
+      "Fractional RF Microneedling",
+      "Radio Frequency Microneedling"
+    ],
+    "skin": [
+      "Dermaplane",
+      "DiamondGlow Facial",
+      "Dermapen Microneedling",
+      "Chemical Peels",
+      "Skin Consultation",
+      "Regenerative Medicine"
+    ],
+    "breast": [
+      "Breast Augmentation",
+      "Breast Augmentation & Lift",
+      "Motiva Breast Augmentation",
+      "Breast Reduction",
+      "Breast Lift",
+      "Implant Removal & Replacement",
+      "Implant Removal With Lift",
+      "Tubular Breast Correction",
+      "Asymmetrical Breast Correction",
+      "Adolescent/Teen Breast Reduction",
+      "Areola Reduction",
+      "Fat Transfer Breast Augmentation"
+    ],
+    "body": [
+      "Mommy Makeover",
+      "Tummy Tuck / Body Lift",
+      "Mini Tummy Tuck",
+      "C Section Scar Revision",
+      "Liposuction",
+      "Monsplasty FUPA Reduction",
+      "Labiaplasty",
+      "Arm Lift",
+      "Body Lift",
+      "Ultrasound Assisted Liposuction"
+    ],
+    "male": [
+      "Gynecomastia Correction",
+      "Gynecomastia Surgery"
+    ],
+    "skincare_line": [
+      "Gurley Glow® skincare"
+    ]
+  },
+  "natural_results_copy": [
+    {
+      "text": "No One Will Know. Everyone Will Notice.®",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "They maintain their authentic appearance, feeling healthier, more attractive, and confident, without appearing drastically different.",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "Treatment outcomes truly align with our philosophy: No one will know. Everyone will notice.®",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "Regain a more natural and youthful facial appearance",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "Hyaluronic acid-based fillers are an alternative to safely, naturally, and conservatively boost volume",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "Her hands-on approach and dedication to achieving natural, beautiful results have earned her a reputation for excellence.",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "Experience the Gurley difference and get noticed for all of the right reasons!",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "Compassionate listening is at the heart of Dr. Gurley’s practice. She carefully considers your unique goals and anatomy.",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "Dr. Gurley considers herself a surgeon-artist",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "She takes great care to get the best results with as little scarring as possible.",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "Comprehensive face plans are meant to leave you looking refreshed, not different.",
+      "source_url": "https://www.judithgurley.com/face/face-consultation/"
+    },
+    {
+      "text": "Friends may ask if they have been on vacation or lost weight, but the work itself should be undetectable.",
+      "source_url": "https://www.judithgurley.com/face/face-consultation/"
+    },
+    {
+      "text": "She understands that patients don't want to look altered; they simply want to reclaim a youthful appearance that feels authentic.",
+      "source_url": "https://www.judithgurley.com/face/face-consultation/"
+    },
+    {
+      "text": "Dr. Gurley’s philosophy is \"Natural - Safe - Beautiful.\"",
+      "source_url": "https://www.judithgurley.com/face/face-consultation/"
+    },
+    {
+      "text": "She uses neuromodulators to relax muscles, not freeze them, ensuring patients retain natural expressions",
+      "source_url": "https://www.judithgurley.com/face/face-consultation/"
+    },
+    {
+      "text": "want to maintain their appearance with subtlety and grace.",
+      "source_url": "https://www.judithgurley.com/face/face-consultation/"
+    },
+    {
+      "text": "She prioritizes natural beauty over volume.",
+      "source_url": "https://www.judithgurley.com/face/face-consultation/"
+    },
+    {
+      "text": "The most natural face and neck lifts don’t look like the men and women who got them had anything “done” – they look vibrant and amazing.",
+      "source_url": "https://www.judithgurley.com/face/face-and-neck-lifts/"
+    },
+    {
+      "text": "You just can’t tell “why” they suddenly look so much better.",
+      "source_url": "https://www.judithgurley.com/face/face-and-neck-lifts/"
+    },
+    {
+      "text": "The goal of an eyelid lift ( blepharoplasty ) is not to distort your natural eye shape but, rather, to reveal your natural eye shape.",
+      "source_url": "https://www.judithgurley.com/face/blepharoplasty/"
+    },
+    {
+      "text": "The change is subtle but impactful, providing a refreshed, youthful look",
+      "source_url": "https://www.judithgurley.com/face/blepharoplasty/"
+    },
+    {
+      "text": "Dr. Gurley focuses on creating natural, balanced results that enhance your appearance without looking \"overdone.\"",
+      "source_url": "https://www.judithgurley.com/face/blepharoplasty/"
+    },
+    {
+      "text": "Subtle, Impactful, Splendid",
+      "source_url": "https://www.judithgurley.com/face/blepharoplasty/"
+    },
+    {
+      "text": "Refreshed and Radiant",
+      "source_url": "https://www.judithgurley.com/face/blepharoplasty/"
+    },
+    {
+      "text": "results that are subtle and natural, allowing you to look refreshed, not “frozen.”",
+      "source_url": "https://www.judithgurley.com/injectables-fillers/botox/"
+    },
+    {
+      "text": "She prides herself in getting natural-looking results that are true to our tagline: “No one will know. Everyone will notice.®”",
+      "source_url": "https://www.judithgurley.com/injectables-fillers/botox/"
+    },
+    {
+      "text": "globally recognized as the most natural option on the market",
+      "source_url": "https://www.judithgurley.com/injectables-fillers/facial-fillers/"
+    },
+    {
+      "text": "A Strategic Blueprint for Natural, Safe Beauty",
+      "source_url": "https://www.judithgurley.com/injectables-fillers/facial-fillers/"
+    }
+  ],
+  "reviews": [
+    {
+      "quote": "Dr. Gurley’s attention to my needs while ensuring a natural look is what I love most about her!",
+      "author": "D.N., St. Louis, MO, plastic surgery patient.",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/testimonials/"
+    },
+    {
+      "quote": "Dr Gurley truly is an artist. I love my shape again!",
+      "author": "S.M., St. Louis, MO, plastic surgery patient.",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/testimonials/"
+    },
+    {
+      "quote": "If you’re looking for a superb surgeon and an artist, Dr. Gurley is the best of both.",
+      "author": "K.K., St. Louis, MO, plastic surgery patient.",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/testimonials/"
+    },
+    {
+      "quote": "She’s an amazing artist of the body!!!",
+      "author": "M.V., St. Louis, MO, plastic surgery patient.",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/testimonials/"
+    },
+    {
+      "quote": "Dr. Gurley is an excellent plastic surgeon! She truly is an artist in her craft!",
+      "author": "D.K., St. Louis, MO, plastic surgery patient.",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/testimonials/"
+    },
+    {
+      "quote": "everything was natural, everything was tasteful. Nothing was extreme, and that’s exactly what I wanted.",
+      "author": "Speaker 4 (patient, video transcript)",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/testimonials/"
+    },
+    {
+      "quote": "Something about No one will know. Everyone will notice, and that’s totally, totally true.",
+      "author": "Speaker 4 (patient, video transcript; slogan words interjected by Speaker 3)",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/testimonials/"
+    },
+    {
+      "quote": "I’m definitely more confident. I got dressed today and I’m like, wow, I feel so good.",
+      "author": "Speaker 2 (patient, video transcript)",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/testimonials/"
+    },
+    {
+      "quote": "I’ve never felt better, honestly.",
+      "author": "Speaker 1 (patient, video transcript)",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/testimonials/"
+    },
+    {
+      "quote": "Dr. Gurley is gifted in knowing the right aesthetics for each individual.",
+      "author": "Kathleen Long",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "quote": "Being extremely cautious in her approach she is able to dial back the clock gracefully.",
+      "author": "Kathleen Long",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "quote": "Dr. Gurley is so thoughtful and thorough and her staff are kind, discreet and very knowledgeable. There is no one in the area to compare!",
+      "author": "Mason",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "quote": "Dr. Gurley is an artist, and I couldn’t be happier with the results of my filler and Daxxify.",
+      "author": "Alla Ravicovich",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "quote": "Dr. Gurley is the best of the best.",
+      "author": "Olivia Blissett",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "quote": "Fantastic! I only wish I had done it sooner.",
+      "author": "Amy Weber",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "quote": "I would never go anyplace else to have cosmetic procedures. Dr. Gurley is a skilled artist and an amazing person.",
+      "author": "Tracy Fowler",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "quote": "From the precision and artistry demonstrated during surgery to the impeccable post-operative attention, I couldn't be more impressed.",
+      "author": "Victoria Holland",
+      "stars": null,
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    }
+  ],
+  "reviews_note": "Individual reviews show no per-review star rating or platform attribution on the site (stars=null). Aggregate footer badge shows 5 stars.",
+  "stats": [
+    {
+      "text": "5.0 from 299+ Reviews (footer badge, five star icons, links to /testimonials/; platform not named)",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "over 25 years of experience",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "18 publications in peer-reviewed journals",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "over 26 years of experience / 26 years of experience (face consultation page)",
+      "source_url": "https://www.judithgurley.com/face/face-consultation/"
+    }
+  ],
+  "awards": [
+    {
+      "text": "Dr. Judith Gurley named one of STL Magazine's Top Doctors for 2025 (also listed: 2024, 2023, 2022, 2019, 2018, 2017, 2016, 2014, 2013, 2012, 2011)",
+      "source_url": "https://www.judithgurley.com/about/press/"
+    },
+    {
+      "text": "Dr. Judith Gurley’s Approach to Seamless Beauty — St. Louis Magazine, March 6, 2025",
+      "source_url": "https://www.judithgurley.com/about/press/"
+    },
+    {
+      "text": "Judith Gurley Plastic Surgery & Medical Spa — St. Louis Magazine, July 2026",
+      "source_url": "https://www.judithgurley.com/about/press/"
+    },
+    {
+      "text": "A Better You: Cosmetic Surgery Trends — Ladue News, September 10, 2022",
+      "source_url": "https://www.judithgurley.com/about/press/"
+    },
+    {
+      "text": "Local Plastic Surgeon Develops Skin Care Line Gurley Glow — Ladue News, October 31, 2019",
+      "source_url": "https://www.judithgurley.com/about/press/"
+    }
+  ],
+  "prices": [
+    {
+      "text": "$17,000-$27,000 – Upper Eyelid Lift (Upper Blepharoplasty) [\"usually falls within these ranges... you will receive an exact cost when you meet with Dr. Gurley\"]",
+      "source_url": "https://www.judithgurley.com/face/blepharoplasty/"
+    },
+    {
+      "text": "$19,000-$29,000 – Lower Eyelid Lift (Lower Blepharoplasty)",
+      "source_url": "https://www.judithgurley.com/face/blepharoplasty/"
+    },
+    {
+      "text": "$26,000-$37,000 – Upper and Lower Eyelid Lift",
+      "source_url": "https://www.judithgurley.com/face/blepharoplasty/"
+    },
+    {
+      "text": "$60,000 – $120,000 (face and neck lifts). \"These transformative procedures generally cost $60,000 to $120,000. Financing is available.\"",
+      "source_url": "https://www.judithgurley.com/face/face-and-neck-lifts/"
+    },
+    {
+      "text": "Gurley Glow shop: Cleanze Soothing Foaming Cleanser $55.00; Collective C Anti-oxidant + AHA $175.00; luX Luxurious Moisturizer $150.00; So · Lay Broad Spectrum SPF 40 Sunscreen $90.00",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "Botox / fillers / injectable prices: NOT FOUND. Specials: 'No Current Specials'",
+      "source_url": "https://www.judithgurley.com/"
+    }
+  ],
+  "images": [
+    {
+      "file": "public/gurley/logo-dark-wordmark.png",
+      "width": 577,
+      "height": 137,
+      "description": "Official logo: thin lowercase 'dr. judith gurley' with spaced caps 'PLASTIC SURGERY & MEDICAL SPA', black on transparent. Source /_static_/logos/header-logo.png"
+    },
+    {
+      "file": "public/gurley/logo-white-wordmark.png",
+      "width": 576,
+      "height": 136,
+      "description": "Same wordmark in white on transparent (for dark backgrounds). Source /_static_/logos/scrolled-logo.png"
+    },
+    {
+      "file": "public/gurley/monogram-signature-icon.png",
+      "width": 111,
+      "height": 122,
+      "description": "Black script 'JG' signature monogram on white. Small. Source /_static_/logos/accent-icon.png"
+    },
+    {
+      "file": "public/gurley/dr-gurley-portrait-with-signature-logo.png",
+      "width": 2000,
+      "height": 1040,
+      "description": "Social share card: inset portrait of Dr. Gurley in white lab coat beside large script JG monogram + 'judith gurley' on soft white wave texture. Source /_static_/background/og-feat.png"
+    },
+    {
+      "file": "public/gurley/dr-gurley-portrait-labcoat-office.jpg",
+      "width": 2200,
+      "height": 1200,
+      "description": "Dr. Gurley smiling, black glasses, white lab coat embroidered 'Judith Gurley, MD / gurley PLASTIC SURGERY & spa', seated on black velvet bench against dark striped wood wall with white sculptural face vases. Hero for Meet Dr. Gurley."
+    },
+    {
+      "file": "public/gurley/dr-gurley-portrait-black-blazer.jpg",
+      "width": 2200,
+      "height": 1200,
+      "description": "Dr. Gurley in black blazer and glasses, warm smile, dark wood-paneled wall with white face vase; editorial portrait (About masthead)."
+    },
+    {
+      "file": "public/gurley/dr-gurley-portrait-labcoat-wide.jpg",
+      "width": 2200,
+      "height": 1138,
+      "description": "Dr. Gurley in white lab coat with lace blouse, standing in bright office; wide crop with space on sides (doc-feature background)."
+    },
+    {
+      "file": "public/gurley/dr-gurley-office-hallway.jpg",
+      "width": 2200,
+      "height": 1467,
+      "description": "Dr. Gurley in grey sweater and glasses, leaning in a bright white modern office corridor with tall windows, holding lab coat; office/lifestyle."
+    },
+    {
+      "file": "public/gurley/dr-gurley-face-consultation-patient.jpg",
+      "width": 2200,
+      "height": 1467,
+      "description": "Dr. Gurley in lab coat smiling, gently assessing the cheek of a smiling dark-haired patient in a black top; exam room with wood cabinetry."
+    },
+    {
+      "file": "public/gurley/patient-consultation-eyes.jpg",
+      "width": 2200,
+      "height": 1467,
+      "description": "Brunette woman in white blouse with eyes closed, serene, as Dr. Gurley (foreground, glasses) gently lifts her brow; bright white, soft, very premium — ideal for natural-results theme."
+    },
+    {
+      "file": "public/gurley/patient-smiling-mirror-consult.jpg",
+      "width": 2200,
+      "height": 1200,
+      "description": "Smiling blonde woman in black top holding a hand mirror while provider touches her temple; bright white exam room (Face masthead)."
+    },
+    {
+      "file": "public/gurley/patient-redhead-face-neck-consult.jpg",
+      "width": 2200,
+      "height": 1200,
+      "description": "Red-haired woman, calm expression, as gloved provider evaluates her jaw/neck; white clinical setting (Face & Neck Lifts masthead)."
+    },
+    {
+      "file": "public/gurley/dr-gurley-facial-balancing-patient.jpg",
+      "width": 2200,
+      "height": 1200,
+      "description": "Dr. Gurley in lab coat touching the cheek of a smiling young woman in black dress; exam room with sink (Facial Balancing masthead)."
+    },
+    {
+      "file": "public/gurley/injectable-vial-closeup.jpg",
+      "width": 2200,
+      "height": 1200,
+      "description": "Gloved hands holding a small injectable vial against a white background (Botox masthead); clean product b-roll."
+    },
+    {
+      "file": "public/gurley/black-marble-texture.jpg",
+      "width": 2200,
+      "height": 1196,
+      "description": "Black marble texture used as site section background; good for title cards."
+    }
+  ],
+  "other_useful_copy": [
+    {
+      "text": "Welcome to Dr. Judith Gurley Plastic Surgery & Medical Spa!",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "a results-driven boutique practice offering a spa-like atmosphere that ensures a personalized and luxurious experience for every patient",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "Known for her artistic eye and meticulous attention to detail",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "It’s All Up To You",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "Expertly Curated Care",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "Non-Surgical Solutions Performed With Surgical Precision",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "Real Patients, Real Stories",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "Her distinctive combination of board-certified surgical skills and artistic aptitude assist her in transforming you into your best self.",
+      "source_url": "https://www.judithgurley.com/"
+    },
+    {
+      "text": "It All Starts with a Conversation.",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "Precise Surgical Technique.",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "Continuity of Care",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "you will witness her artistic mind at work",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "Dr. Gurley’s well-earned reputation is built on her extensive experience and inherent eye for beauty.",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "What sets Dr. Gurley apart is her vision, skill and unwavering commitment to the pursuit of aesthetic excellence.",
+      "source_url": "https://www.judithgurley.com/about/meet-dr-judith-gurley/"
+    },
+    {
+      "text": "Dr. Gurley performs all injections to ensure each patient is in the very best hands",
+      "source_url": "https://www.judithgurley.com/face/face-consultation/"
+    },
+    {
+      "text": "if it’s not beautiful, then why are we doing it? (Speaker 3 — Dr. Gurley — in testimonials video transcript)",
+      "source_url": "https://www.judithgurley.com/testimonials/"
+    },
+    {
+      "text": "Our eyes showcase our personality.",
+      "source_url": "https://www.judithgurley.com/face/blepharoplasty/"
+    },
+    {
+      "text": "Look and feel your best with Gurley Glow® skincare.",
+      "source_url": "https://www.judithgurley.com/"
+    }
+  ]
+}

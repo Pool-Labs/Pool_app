@@ -1,0 +1,242 @@
+[
+  {
+    "family": "Montserrat",
+    "style": "normal",
+    "weight": "600",
+    "file": "fonts/Montserrat-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2"
+  },
+  {
+    "family": "Montserrat",
+    "style": "normal",
+    "weight": "700",
+    "file": "fonts/Montserrat-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2"
+  },
+  {
+    "family": "Montserrat",
+    "style": "normal",
+    "weight": "800",
+    "file": "fonts/Montserrat-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2"
+  },
+  {
+    "family": "Montserrat",
+    "style": "normal",
+    "weight": "900",
+    "file": "fonts/Montserrat-JTUSjIg1_i6t8kCHKm459Wlhyw.woff2"
+  },
+  {
+    "family": "Playfair Display",
+    "style": "normal",
+    "weight": "500",
+    "file": "fonts/PlayfairDisplay-nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgA.woff2"
+  },
+  {
+    "family": "Playfair Display",
+    "style": "normal",
+    "weight": "700",
+    "file": "fonts/PlayfairDisplay-nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgA.woff2"
+  },
+  {
+    "family": "Playfair Display",
+    "style": "normal",
+    "weight": "800",
+    "file": "fonts/PlayfairDisplay-nuFiD-vYSZviVYUb_rj3ij__anPXDTzYgA.woff2"
+  },
+  {
+    "family": "Playfair Display",
+    "style": "italic",
+    "weight": "500",
+    "file": "fonts/PlayfairDisplay-nuFkD-vYSZviVYUb_rj3ij__anPXDTnogkk7.woff2"
+  },
+  {
+    "family": "Playfair Display",
+    "style": "italic",
+    "weight": "700",
+    "file": "fonts/PlayfairDisplay-nuFkD-vYSZviVYUb_rj3ij__anPXDTnogkk7.woff2"
+  },
+  {
+    "family": "Manrope",
+    "style": "normal",
+    "weight": "400",
+    "file": "fonts/Manrope-xn7gYHE41ni1AdIRggexSg.woff2"
+  },
+  {
+    "family": "Manrope",
+    "style": "normal",
+    "weight": "600",
+    "file": "fonts/Manrope-xn7gYHE41ni1AdIRggexSg.woff2"
+  },
+  {
+    "family": "Manrope",
+    "style": "normal",
+    "weight": "700",
+    "file": "fonts/Manrope-xn7gYHE41ni1AdIRggexSg.woff2"
+  },
+  {
+    "family": "Manrope",
+    "style": "normal",
+    "weight": "800",
+    "file": "fonts/Manrope-xn7gYHE41ni1AdIRggexSg.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "style": "normal",
+    "weight": "400",
+    "file": "fonts/CormorantGaramond-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "style": "normal",
+    "weight": "500",
+    "file": "fonts/CormorantGaramond-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "style": "normal",
+    "weight": "600",
+    "file": "fonts/CormorantGaramond-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "style": "normal",
+    "weight": "700",
+    "file": "fonts/CormorantGaramond-co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "style": "italic",
+    "weight": "400",
+    "file": "fonts/CormorantGaramond-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "style": "italic",
+    "weight": "500",
+    "file": "fonts/CormorantGaramond-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2"
+  },
+  {
+    "family": "Cormorant Garamond",
+    "style": "italic",
+    "weight": "600",
+    "file": "fonts/CormorantGaramond-co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2"
+  },
+  {
+    "family": "Jost",
+    "style": "normal",
+    "weight": "300",
+    "file": "fonts/Jost-92zatBhPNqw73oTd4g.woff2"
+  },
+  {
+    "family": "Jost",
+    "style": "normal",
+    "weight": "400",
+    "file": "fonts/Jost-92zatBhPNqw73oTd4g.woff2"
+  },
+  {
+    "family": "Jost",
+    "style": "normal",
+    "weight": "500",
+    "file": "fonts/Jost-92zatBhPNqw73oTd4g.woff2"
+  },
+  {
+    "family": "Jost",
+    "style": "normal",
+    "weight": "600",
+    "file": "fonts/Jost-92zatBhPNqw73oTd4g.woff2"
+  },
+  {
+    "family": "Oswald",
+    "style": "normal",
+    "weight": "500",
+    "file": "fonts/Oswald-TK3iWkUHHAIjg752GT8G.woff2"
+  },
+  {
+    "family": "Oswald",
+    "style": "normal",
+    "weight": "600",
+    "file": "fonts/Oswald-TK3iWkUHHAIjg752GT8G.woff2"
+  },
+  {
+    "family": "Oswald",
+    "style": "normal",
+    "weight": "700",
+    "file": "fonts/Oswald-TK3iWkUHHAIjg752GT8G.woff2"
+  },
+  {
+    "family": "Inter",
+    "style": "normal",
+    "weight": "400",
+    "file": "fonts/Inter-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2"
+  },
+  {
+    "family": "Inter",
+    "style": "normal",
+    "weight": "600",
+    "file": "fonts/Inter-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2"
+  },
+  {
+    "family": "Inter",
+    "style": "normal",
+    "weight": "700",
+    "file": "fonts/Inter-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2"
+  },
+  {
+    "family": "Inter",
+    "style": "normal",
+    "weight": "800",
+    "file": "fonts/Inter-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2"
+  },
+  {
+    "family": "Inter",
+    "style": "normal",
+    "weight": "900",
+    "file": "fonts/Inter-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2"
+  },
+  {
+    "family": "DM Serif Display",
+    "style": "normal",
+    "weight": "400",
+    "file": "fonts/DMSerifDisplay--nFnOHM81r4j6k0gjAW3mujVU2B2G_Bx0g.woff2"
+  },
+  {
+    "family": "Old Standard TT",
+    "style": "normal",
+    "weight": "400",
+    "file": "fonts/OldStandardTT-MwQubh3o1vLImiwAVvYawgcf2eVeqlq4.woff2"
+  },
+  {
+    "family": "Old Standard TT",
+    "style": "normal",
+    "weight": "700",
+    "file": "fonts/OldStandardTT-MwQrbh3o1vLImiwAVvYawgcf2eVWEX-tS1Zf.woff2"
+  },
+  {
+    "family": "Old Standard TT",
+    "style": "italic",
+    "weight": "400",
+    "file": "fonts/OldStandardTT-MwQsbh3o1vLImiwAVvYawgcf2eVer2q6bHM.woff2"
+  },
+  {
+    "family": "Karla",
+    "style": "normal",
+    "weight": "400",
+    "file": "fonts/Karla-qkBbXvYC6trAT7RVLtw.woff2"
+  },
+  {
+    "family": "Karla",
+    "style": "normal",
+    "weight": "600",
+    "file": "fonts/Karla-qkBbXvYC6trAT7RVLtw.woff2"
+  },
+  {
+    "family": "Karla",
+    "style": "normal",
+    "weight": "700",
+    "file": "fonts/Karla-qkBbXvYC6trAT7RVLtw.woff2"
+  },
+  {
+    "family": "Karla",
+    "style": "normal",
+    "weight": "800",
+    "file": "fonts/Karla-qkBbXvYC6trAT7RVLtw.woff2"
+  }
+]
