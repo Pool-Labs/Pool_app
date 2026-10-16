@@ -37,7 +37,7 @@ export const avaniLight: Theme = {
   card: "#fbf7f0",
 };
 
-const T = 8; // transition length in frames: snappy cuts
+const T = 12; // transition length in frames
 
 const SideBySide: React.FC<{
   n: number;
@@ -162,7 +162,7 @@ const Hook: React.FC = () => {
         />
         <div style={{ height: 30 }} />
         <KineticText
-          text="explained in 15 seconds"
+          text="explained in 25 seconds"
           font={manrope}
           size={58}
           weight={800}
@@ -270,15 +270,15 @@ export const AvaniBotoxVsDysport: React.FC = () => {
   return (
     <Frame bg="#1c3416" accent="#dba14f" font={montserrat}>
       <TransitionSeries>
-        <TransitionSeries.Sequence name="Hook" durationInFrames={42} premountFor={fps}>
+        <TransitionSeries.Sequence name="Hook" durationInFrames={60} premountFor={fps}>
           <Hook />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={slide({ direction: "from-bottom" })} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="Same goal" durationInFrames={54} premountFor={fps}>
+        <TransitionSeries.Sequence name="Same goal" durationInFrames={100} premountFor={fps}>
           <SameGoal />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={wipe({ direction: "from-left" })} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="3 - Spread" durationInFrames={66} premountFor={fps}>
+        <TransitionSeries.Sequence name="3 - Spread" durationInFrames={130} premountFor={fps}>
           <SideBySide
             n={3}
             title="Where it works"
@@ -289,7 +289,7 @@ export const AvaniBotoxVsDysport: React.FC = () => {
           />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="2 - Speed" durationInFrames={60} premountFor={fps}>
+        <TransitionSeries.Sequence name="2 - Speed" durationInFrames={105} premountFor={fps}>
           <SideBySide
             n={2}
             title="How fast"
@@ -300,19 +300,19 @@ export const AvaniBotoxVsDysport: React.FC = () => {
           />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="1 - Price" durationInFrames={66} premountFor={fps}>
+        <TransitionSeries.Sequence name="1 - Price" durationInFrames={130} premountFor={fps}>
           <Pricing />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="Review" durationInFrames={78} premountFor={fps}>
+        <TransitionSeries.Sequence name="Review" durationInFrames={135} premountFor={fps}>
           <Review />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={wipe({ direction: "from-bottom" })} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="Proof" durationInFrames={45} premountFor={fps}>
+        <TransitionSeries.Sequence name="Proof" durationInFrames={75} premountFor={fps}>
           <Proof />
         </TransitionSeries.Sequence>
-        <TransitionSeries.Transition presentation={fade()} timing={springTiming({ config: { damping: 200 }, durationInFrames: 10 })} />
-        <TransitionSeries.Sequence name="CTA" durationInFrames={84} premountFor={fps}>
+        <TransitionSeries.Transition presentation={fade()} timing={springTiming({ config: { damping: 200 }, durationInFrames: 15 })} />
+        <TransitionSeries.Sequence name="CTA" durationInFrames={105} premountFor={fps}>
           <EndCard
             theme={avaniLight}
             logo="avani/logo.png"
@@ -327,5 +327,5 @@ export const AvaniBotoxVsDysport: React.FC = () => {
   );
 };
 
-// 42+54+66+60+66+78+45+84 - (6*8 + 10) = 437 frames ≈ 14.6s
-export const AVANI_BOTOX_DURATION = 437;
+// 840 frames of scenes minus 87 frames of transition overlap = 753 frames ≈ 25.1s
+export const AVANI_BOTOX_DURATION = 753;

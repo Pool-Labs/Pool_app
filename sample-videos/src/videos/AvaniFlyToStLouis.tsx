@@ -18,7 +18,7 @@ import { avaniDark, avaniLight } from "./AvaniBotoxVsDysport";
 
 // Copy, stats and reviews are verbatim from avanidermspa.com (research/avani.json).
 
-const T = 8;
+const T = 12; // transition length in frames
 
 const Plane: React.FC = () => {
   // A paper-plane glyph that flies across the hook, drawn with SVG.
@@ -196,15 +196,15 @@ export const AvaniFlyToStLouis: React.FC = () => {
   return (
     <Frame bg="#1c3416" accent="#dba14f" font={montserrat}>
       <TransitionSeries>
-        <TransitionSeries.Sequence name="Hook" durationInFrames={45} premountFor={fps}>
+        <TransitionSeries.Sequence name="Hook" durationInFrames={60} premountFor={fps}>
           <Hook />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="Site quote" durationInFrames={60} premountFor={fps}>
+        <TransitionSeries.Sequence name="Site quote" durationInFrames={110} premountFor={fps}>
           <SiteQuote />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={wipe({ direction: "from-left" })} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="Review - 3 hours" durationInFrames={78} premountFor={fps}>
+        <TransitionSeries.Sequence name="Review - 3 hours" durationInFrames={135} premountFor={fps}>
           <TravelReview
             quote="I live over 3 hours away and would nevertheless drive to St Louis just so he could do my Botox and fillers."
             author="R."
@@ -213,7 +213,7 @@ export const AvaniFlyToStLouis: React.FC = () => {
           />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={slide({ direction: "from-bottom" })} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="3 - Top 1%" durationInFrames={54} premountFor={fps}>
+        <TransitionSeries.Sequence name="3 - Top 1%" durationInFrames={90} premountFor={fps}>
           <Reason n={3} image="avani/treatment-injection-provider.jpg" pos="center 25%">
             <KineticText
               text="Top 1% of Botox and Dysport practices nationally"
@@ -230,15 +230,15 @@ export const AvaniFlyToStLouis: React.FC = () => {
           </Reason>
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="2 - Trained" durationInFrames={60} premountFor={fps}>
+        <TransitionSeries.Sequence name="2 - Trained" durationInFrames={105} premountFor={fps}>
           <Trained />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="1 - Reviews" durationInFrames={54} premountFor={fps}>
+        <TransitionSeries.Sequence name="1 - Reviews" durationInFrames={85} premountFor={fps}>
           <Reviews />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={wipe({ direction: "from-bottom" })} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="Review - trip back" durationInFrames={60} premountFor={fps}>
+        <TransitionSeries.Sequence name="Review - trip back" durationInFrames={100} premountFor={fps}>
           <TravelReview
             quote="If I ever move, will probably make the trip back twice a year!"
             author="Aria A."
@@ -247,11 +247,11 @@ export const AvaniFlyToStLouis: React.FC = () => {
           />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="Lounge" durationInFrames={48} premountFor={fps}>
+        <TransitionSeries.Sequence name="Lounge" durationInFrames={75} premountFor={fps}>
           <Lounge />
         </TransitionSeries.Sequence>
-        <TransitionSeries.Transition presentation={fade()} timing={springTiming({ config: { damping: 200 }, durationInFrames: 10 })} />
-        <TransitionSeries.Sequence name="CTA" durationInFrames={84} premountFor={fps}>
+        <TransitionSeries.Transition presentation={fade()} timing={springTiming({ config: { damping: 200 }, durationInFrames: 15 })} />
+        <TransitionSeries.Sequence name="CTA" durationInFrames={105} premountFor={fps}>
           <EndCard
             theme={avaniLight}
             logo="avani/logo.png"
@@ -266,6 +266,6 @@ export const AvaniFlyToStLouis: React.FC = () => {
   );
 };
 
-// 45+60+78+54+60+54+60+48+84 - (7*8 + 10) = 477 frames ≈ 15.9s
-export const AVANI_FLY_DURATION = 477;
+// 865 frames of scenes minus 99 frames of transition overlap = 766 frames ≈ 25.5s
+export const AVANI_FLY_DURATION = 766;
 export { avaniDark };

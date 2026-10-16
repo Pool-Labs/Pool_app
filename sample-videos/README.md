@@ -1,6 +1,6 @@
 # Sample short-form videos (Remotion)
 
-Five agency-style vertical sample videos (1080×1920, 30 fps, 14–20 s), built with
+Five agency-style vertical sample videos (1080×1920, 30 fps, 16–26 s), built with
 [Remotion](https://remotion.dev) following the
 [remotion-dev/skills](https://github.com/remotion-dev/skills) best practices:
 `spring()` / `interpolate()` animation (no CSS animations), `<TransitionSeries>` scene
@@ -9,15 +9,16 @@ kept inside the platform safe area. Every video carries a subtle **SAMPLE** wate
 
 | # | File | Business | Concept | Length |
 |---|------|----------|---------|--------|
-| 1 | `out/01-avani-botox-vs-dysport.mp4` | Avani Derm Spa | "Botox vs Dysport in 15s" explainer | 14.6 s |
-| 2 | `out/02-avani-why-patients-fly-to-st-louis.mp4` | Avani Derm Spa | "Why patients fly to St. Louis" proof video | 15.9 s |
-| 3 | `out/03-gurley-no-one-will-know.mp4` | Dr. Judith Gurley | "No one will know. Everyone will notice." premium video | 16.9 s |
+| 1 | `out/01-avani-botox-vs-dysport.mp4` | Avani Derm Spa | "Botox vs Dysport" explainer (relaxed pacing) | 25.1 s |
+| 2 | `out/02-avani-why-patients-fly-to-st-louis.mp4` | Avani Derm Spa | "Why patients fly to St. Louis" proof video (relaxed pacing) | 25.5 s |
+| 3 | `out/03-gurley-no-one-will-know.mp4` | Dr. Judith Gurley | "No one will know. Everyone will notice." premium video (relaxed pacing) | 25.3 s |
 | 4 | `out/04-morganco-rendering-to-kitchen.mp4` | Morganco Design Build | 3D rendering → finished kitchen with a before/after wipe slider | 19.4 s |
 | 5 | `out/05-enrich-project-reveal.mp4` | Enrich Remodeling | Project reveal | 16.5 s |
 
 ## Formats used
 
-1-second hook text, kinetic word-by-word typography, cuts every 1–2 s, countdown lists
+1-second hook text, kinetic word-by-word typography, cuts every 1–2 s on the
+remodeling videos (the med spa videos hold each scene ~1.5–4.5 s, longer the more copy it carries), countdown lists
 (3-2-1), price-menu reveal, before/after wipe slider, review-quote cards with animated
 stars, count-up stat counters, a top progress bar, and a CTA end card.
 

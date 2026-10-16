@@ -38,7 +38,7 @@ const gurleyLight: Theme = {
   card: "#f4f2ef",
 };
 
-const T = 9;
+const T = 12; // transition length in frames
 
 // A thin line that draws across under premium headlines.
 const Rule: React.FC<{ delay?: number; color?: string; width?: number }> = ({
@@ -223,51 +223,51 @@ export const GurleyNoOneWillKnow: React.FC = () => {
   return (
     <Frame bg="#0b0b0b" accent="#ffffff" font={jost}>
       <TransitionSeries>
-        <TransitionSeries.Sequence name="Hook - No one will know" durationInFrames={42} premountFor={fps}>
+        <TransitionSeries.Sequence name="Hook - No one will know" durationInFrames={60} premountFor={fps}>
           <Statement image="gurley/patient-consultation-eyes.jpg" pos="28% center" text="No one will know." />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={wipe({ direction: "from-right" })} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="Everyone will notice" durationInFrames={48} premountFor={fps}>
+        <TransitionSeries.Sequence name="Everyone will notice" durationInFrames={60} premountFor={fps}>
           <Statement image="gurley/patient-smiling-mirror-consult.jpg" pos="66% center" text="Everyone will notice." zoom={[1.05, 1.16]} />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="Philosophy" durationInFrames={50} premountFor={fps}>
+        <TransitionSeries.Sequence name="Philosophy" durationInFrames={70} premountFor={fps}>
           <Philosophy />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={slide({ direction: "from-bottom" })} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="Surgeon" durationInFrames={54} premountFor={fps}>
+        <TransitionSeries.Sequence name="Surgeon" durationInFrames={75} premountFor={fps}>
           <Surgeon />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="25+ years" durationInFrames={50} premountFor={fps}>
+        <TransitionSeries.Sequence name="25+ years" durationInFrames={90} premountFor={fps}>
           <Experience />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={wipe({ direction: "from-left" })} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="Top Doctor" durationInFrames={46} premountFor={fps}>
+        <TransitionSeries.Sequence name="Top Doctor" durationInFrames={75} premountFor={fps}>
           <TopDoctor />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="Testimonial" durationInFrames={84} premountFor={fps}>
+        <TransitionSeries.Sequence name="Testimonial" durationInFrames={135} premountFor={fps}>
           <Testimonial />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="Subtle" durationInFrames={30} premountFor={fps}>
+        <TransitionSeries.Sequence name="Subtle" durationInFrames={45} premountFor={fps}>
           <Word image="gurley/patient-redhead-face-neck-consult.jpg" pos="22% center" word="Subtle." />
         </TransitionSeries.Sequence>
-        <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={linearTiming({ durationInFrames: 6 })} />
-        <TransitionSeries.Sequence name="Impactful" durationInFrames={30} premountFor={fps}>
+        <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={linearTiming({ durationInFrames: 10 })} />
+        <TransitionSeries.Sequence name="Impactful" durationInFrames={45} premountFor={fps}>
           <Word image="gurley/dr-gurley-facial-balancing-patient.jpg" pos="88% center" word="Impactful." />
         </TransitionSeries.Sequence>
-        <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={linearTiming({ durationInFrames: 6 })} />
-        <TransitionSeries.Sequence name="Splendid" durationInFrames={32} premountFor={fps}>
+        <TransitionSeries.Transition presentation={slide({ direction: "from-right" })} timing={linearTiming({ durationInFrames: 10 })} />
+        <TransitionSeries.Sequence name="Splendid" durationInFrames={50} premountFor={fps}>
           <Word image="gurley/dr-gurley-face-consultation-patient.jpg" pos="75% center" word="Splendid." />
         </TransitionSeries.Sequence>
         <TransitionSeries.Transition presentation={fade()} timing={linearTiming({ durationInFrames: T })} />
-        <TransitionSeries.Sequence name="Reviews" durationInFrames={48} premountFor={fps}>
+        <TransitionSeries.Sequence name="Reviews" durationInFrames={75} premountFor={fps}>
           <Reviews />
         </TransitionSeries.Sequence>
-        <TransitionSeries.Transition presentation={fade()} timing={springTiming({ config: { damping: 200 }, durationInFrames: 12 })} />
-        <TransitionSeries.Sequence name="CTA" durationInFrames={90} premountFor={fps}>
+        <TransitionSeries.Transition presentation={fade()} timing={springTiming({ config: { damping: 200 }, durationInFrames: 15 })} />
+        <TransitionSeries.Sequence name="CTA" durationInFrames={110} premountFor={fps}>
           <EndCard
             theme={{ ...gurleyDark, headingFont: cormorant }}
             logo="gurley/logo-white-wordmark.png"
@@ -284,5 +284,5 @@ export const GurleyNoOneWillKnow: React.FC = () => {
   );
 };
 
-// 42+48+50+54+50+46+84+30+30+32+48+90 = 604; transitions 8*9 + 2*6 + 12 = 96 → 508 frames ≈ 16.9s
-export const GURLEY_DURATION = 508;
+// 890 frames of scenes minus 131 frames of transition overlap = 759 frames ≈ 25.3s
+export const GURLEY_DURATION = 759;
