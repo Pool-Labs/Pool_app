@@ -1,0 +1,856 @@
+<title>Pool Directions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Barlow:wght@400;500;600;700&family=Big+Shoulders+Stencil:opsz,wght@10..72,700..900&family=Darker+Grotesque:wght@500..900&family=Figtree:wght@400..800&display=swap">
+<style>
+/* Three directions on one page, switched from a floating dock.
+   A = Deep End (Cash App colour flood × Wrapped op-art, told through swimming-pool signage)
+   B = Group Chat (BeReal night footage × Partiful chat + poster stack)
+   C = Crew Recap (Monzo rounded components × Wrapped type and op-art) */
+:root{
+  /* A: Deep End */
+  --a-chlorine:#2BB4EE; --a-cobalt:#0D3BF5; --a-ink:#06122B; --a-rope:#FF3B2F; --a-tile:#86DCF1; --a-white:#FFFFFF; --a-lemon:#FFE14D;
+  /* B: Group Chat */
+  --b-night:#09090B; --b-flash:#F7F7F2; --b-redeye:#FF3131; --b-bubble:#26262B; --b-dim:#A1A1A8;
+  /* C: Crew Recap */
+  --c-paper:#EDEFF2; --c-ink:#0D0D12; --c-lilac:#AB9CFF; --c-tomato:#FF4D2E; --c-lemon:#F4DF45; --c-mute:#5E6170;
+
+  --f-stencil:"Big Shoulders Stencil","Big Shoulders Stencil Display",Impact,"Arial Narrow",sans-serif;
+  --f-signage:"Barlow","Helvetica Neue",Arial,sans-serif;
+  --f-grot:"Darker Grotesque","Arial Black",system-ui,sans-serif;
+  --f-fig:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-chat:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --f-wide:"Archivo","Arial Black",system-ui,sans-serif;
+
+  --gutter-l:max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r:max(16px, env(safe-area-inset-right, 0px));
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+main{overflow-x:clip}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--a-chlorine);color:var(--a-ink);font-family:var(--f-signage);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body[data-dir="b"]{background:var(--b-night);color:var(--b-flash);color-scheme:dark}
+body[data-dir="c"]{background:var(--c-paper);color:var(--c-ink)}
+button{font:inherit;color:inherit;cursor:pointer}
+img,video{max-width:100%;display:block}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.wrap{padding-left:var(--gutter-l);padding-right:var(--gutter-r)}
+.inner{max-width:1240px;margin:0 auto}
+.ill{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.vt{text-transform:none}
+body[data-voice="caps"] .vt{text-transform:uppercase}
+body[data-voice="lower"] .vt{text-transform:lowercase}
+
+/* ============ PROTOTYPE DOCK ============ */
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;
+  display:flex;gap:6px;align-items:center;padding:6px;border-radius:999px;background:#111114;color:#fff;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);font:600 13px/1 var(--f-chat);max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}
+.dock::-webkit-scrollbar{display:none}
+.dock button{border:0;background:transparent;padding:9px 12px;border-radius:999px;white-space:nowrap;color:#d6d6dc}
+.dock button[aria-pressed="true"]{background:#fff;color:#111}
+.dock .sep{width:1px;height:20px;background:#3a3a40;flex:none}
+.dock .tag{color:#8b8b93;padding:0 6px 0 10px;white-space:nowrap}
+@media (max-width:620px){.dock .tag{display:none}.dock button{padding:9px 10px}}
+
+/* ============ WAITLIST SHEET (shared, skinned per direction) ============ */
+.sheet-bg{position:fixed;inset:0;z-index:60;background:rgba(5,6,10,.55);display:grid;place-items:end center;padding:16px;
+  padding-left:var(--gutter-l);padding-right:var(--gutter-r);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+@media (min-width:700px){.sheet-bg{place-items:center}}
+.sheet{width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;border-radius:24px;padding:24px;background:var(--s-bg);color:var(--s-fg);font-family:var(--s-body)}
+.sheet h3{margin:0 0 6px;font-family:var(--s-display);font-weight:900;font-size:clamp(30px,6vw,40px);line-height:.95;text-wrap:balance}
+.sheet p{margin:0 0 18px;opacity:.85;line-height:1.45}
+.sheet form{display:grid;gap:12px}
+.sheet label{display:grid;gap:6px;font-size:13px;font-weight:600}
+.sheet label span em{font-style:normal;opacity:.6;font-weight:500}
+.sheet input,.sheet select{font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--s-line);background:var(--s-field);color:var(--s-fg);width:100%;min-width:0}
+.sheet .row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:8px}
+.sheet .go{border:0;border-radius:999px;padding:14px 18px;font-weight:800;font-size:16px;background:var(--s-accent);color:var(--s-accent-fg)}
+.sheet .ghost{border:0;background:none;text-decoration:underline;font-size:14px;opacity:.8;justify-self:start;padding:4px 0}
+.sheet .x{float:right;border:0;background:none;font-size:22px;line-height:1;padding:4px 8px;margin:-6px -8px 0 0;color:var(--s-fg)}
+.sheet .note{font-size:12px;opacity:.6;margin-top:6px}
+.sheet .link{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;border:2px dashed var(--s-line);font-family:var(--f-chat);font-size:14px;overflow:hidden}
+.sheet .link code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet .link button{border:0;border-radius:999px;padding:8px 12px;background:var(--s-accent);color:var(--s-accent-fg);font-weight:700;font-size:13px}
+.sheet .err{color:var(--s-err);font-size:13px;font-weight:600;min-height:1em;margin:0}
+body[data-dir="a"] .sheet{--s-bg:var(--a-white);--s-fg:var(--a-ink);--s-line:#C9E9F6;--s-field:#F3FBFE;--s-accent:var(--a-ink);--s-accent-fg:#fff;--s-display:var(--f-stencil);--s-body:var(--f-signage);--s-err:#C4160C}
+body[data-dir="b"] .sheet{--s-bg:#141417;--s-fg:var(--b-flash);--s-line:#34343a;--s-field:#1d1d21;--s-accent:var(--b-redeye);--s-accent-fg:#fff;--s-display:var(--f-grot);--s-body:var(--f-fig);--s-err:#FF7A7A}
+body[data-dir="c"] .sheet{--s-bg:var(--c-paper);--s-fg:var(--c-ink);--s-line:#C9CCD6;--s-field:#fff;--s-accent:var(--c-ink);--s-accent-fg:var(--c-paper);--s-display:var(--f-wide);--s-body:var(--f-wide);--s-err:#C2280E}
+body[data-dir="c"] .sheet h3{font-stretch:125%}
+
+/* =========================================================
+   A — DEEP END
+   ========================================================= */
+#deep-end{color:var(--a-ink)}
+.a-tiles{background-color:var(--a-chlorine);
+  background-image:linear-gradient(rgba(255,255,255,.22) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.22) 2px,transparent 2px);
+  background-size:56px 56px}
+.a-nav{display:flex;justify-content:space-between;align-items:center;padding-block:18px}
+.a-logo{font:900 34px/1 var(--f-stencil);letter-spacing:.01em}
+.a-pill{border:0;border-radius:999px;padding:12px 18px;background:var(--a-ink);color:#fff;font:700 15px/1 var(--f-signage)}
+.a-hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:12px 56px}
+.depth{display:inline-flex;align-items:baseline;gap:10px;font:800 15px/1 var(--f-stencil);letter-spacing:.14em;text-transform:uppercase}
+.depth b{font-size:30px;letter-spacing:.02em}
+.a-h1{margin:14px 0 0;font:900 clamp(92px,15.5vw,236px)/.8 var(--f-stencil);letter-spacing:-.01em;font-variation-settings:"opsz" 72}
+.a-h1>span{display:block}
+.a-h1 .dot{color:var(--a-white);-webkit-text-stroke:0}
+.a-sub{max-width:30ch;font:500 clamp(18px,1.7vw,22px)/1.35 var(--f-signage);margin:22px 0 26px}
+.a-ctas{display:flex;flex-wrap:wrap;gap:10px}
+.a-ctas .a-pill{padding:16px 22px;font-size:17px}
+.a-ctas .ghost{background:transparent;color:var(--a-ink);box-shadow:inset 0 0 0 2px var(--a-ink)}
+.rope{height:14px;border-radius:7px;background:repeating-linear-gradient(90deg,var(--a-rope) 0 26px,var(--a-white) 26px 52px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.a-rope-band{padding-block:0 0}
+
+/* card fan */
+.fan-wrap{display:grid;gap:14px;justify-items:center}
+.fan{position:relative;width:min(560px,100%);aspect-ratio:1.18}
+.pc{position:absolute;left:50%;bottom:6%;width:60%;aspect-ratio:1.586;border-radius:16px;margin-left:-30%;
+  transform-origin:50% 175%;transform:rotate(0deg);transition:transform .7s cubic-bezier(.2,.9,.2,1.15),box-shadow .2s;
+  box-shadow:0 18px 40px rgba(6,18,43,.28),inset 0 0 0 1px rgba(255,255,255,.18);overflow:hidden;border:0;padding:0;text-align:left}
+.pc:hover{box-shadow:0 26px 50px rgba(6,18,43,.38),inset 0 0 0 1px rgba(255,255,255,.3)}
+.pc .face{position:absolute;inset:0;padding:6% 7%;display:flex;flex-direction:column;justify-content:space-between}
+.pc .top{display:flex;justify-content:space-between;align-items:flex-start}
+.pc .wm{font:900 clamp(18px,2.4vw,26px)/1 var(--f-stencil);background:var(--a-white);color:var(--a-ink);padding:3px 7px 2px;border-radius:6px}
+.pc .vir{font:700 10px/1 var(--f-signage);letter-spacing:.14em;background:rgba(6,18,43,.85);color:#fff;padding:5px 7px;border-radius:5px}
+.pc .bot{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.pc .nm{font:900 clamp(15px,2vw,22px)/1 var(--f-stencil);letter-spacing:.04em;background:var(--a-ink);color:#fff;padding:6px 9px 5px;border-radius:7px;text-transform:uppercase;white-space:nowrap}
+.faces{display:flex}
+.faces i{width:22px;height:22px;border-radius:50%;border:2px solid #fff;margin-left:-7px;display:grid;place-items:center;font:800 10px/1 var(--f-chat);font-style:normal;color:#fff}
+.faces i:first-child{margin-left:0}
+.p-wings{background-color:var(--a-rope);background-image:repeating-conic-gradient(var(--a-ink) 0 25%,transparent 0 50%);background-size:30px 30px}
+.p-tile{background-color:var(--a-tile);background-image:linear-gradient(#fff 3px,transparent 3px),linear-gradient(90deg,#fff 3px,transparent 3px);background-size:24px 24px}
+.p-rope{background:var(--a-ink)}
+.p-rope::before{content:"";position:absolute;left:0;right:0;top:52%;height:14px;background:repeating-linear-gradient(90deg,var(--a-rope) 0 20px,#fff 20px 40px)}
+.p-rings{background-color:var(--a-cobalt);background-image:repeating-radial-gradient(circle at 85% 115%,#fff 0 5px,transparent 5px 16px)}
+.p-stripe{background-color:var(--a-lemon);background-image:repeating-linear-gradient(-45deg,var(--a-ink) 0 7px,transparent 7px 24px)}
+.p-dots{background-color:#fff;background-image:radial-gradient(var(--a-ink) 30%,transparent 32%);background-size:14px 14px}
+.fan-cap{font:600 15px/1.3 var(--f-signage);text-align:center;min-height:2.6em;max-width:36ch}
+.fan-cap b{font:900 22px/1 var(--f-stencil);letter-spacing:.04em;text-transform:uppercase;display:block;margin-bottom:4px}
+
+/* section: how a pool works */
+.a-how{background:var(--a-cobalt);color:#fff;padding-block:72px 120px}
+.a-how h2{font:900 clamp(56px,9vw,128px)/.85 var(--f-stencil);margin:12px 0 18px;letter-spacing:-.005em}
+.a-how .lede{font:500 19px/1.45 var(--f-signage);max-width:46ch;margin:0 0 40px;opacity:.92}
+.a-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:48px;align-items:start}
+.lanes{display:grid;gap:0}
+.lane{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;padding-block:26px}
+.lane+.rope{margin:0}
+.lane .ft{font:900 46px/.9 var(--f-stencil);color:var(--a-lemon)}
+.lane .ft small{display:block;font-size:15px;letter-spacing:.16em;color:#fff;opacity:.8;margin-top:4px}
+.lane h3{margin:0 0 6px;font:900 34px/1 var(--f-stencil);letter-spacing:.02em}
+.lane p{margin:0 0 14px;font:500 16px/1.45 var(--f-signage);opacity:.9;max-width:44ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:999px;padding:9px 14px;font:700 14px/1 var(--f-signage)}
+.chip[aria-pressed="true"]{background:#fff;color:var(--a-cobalt);border-color:#fff}
+.who{display:flex;flex-wrap:wrap;gap:10px}
+.who button{display:flex;align-items:center;gap:8px;border:2px solid rgba(255,255,255,.5);background:transparent;border-radius:999px;padding:5px 14px 5px 5px;font:700 14px/1 var(--f-signage);color:#fff}
+.who button i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 var(--f-chat);font-style:normal}
+.who button[aria-pressed="true"]{background:#fff;color:var(--a-cobalt)}
+.tapbtn{border:0;border-radius:999px;padding:16px 26px;background:var(--a-lemon);color:var(--a-ink);font:900 24px/1 var(--f-stencil);letter-spacing:.06em}
+.tapbtn:disabled{opacity:.4;cursor:not-allowed}
+.reset{border:0;background:none;color:#fff;text-decoration:underline;font:600 14px var(--f-signage);margin-left:12px;opacity:.8}
+.wstage{position:sticky;top:24px;display:grid;gap:14px;justify-items:center}
+.wcard{position:relative;width:min(440px,100%);aspect-ratio:1.586;border-radius:22px;overflow:hidden;background:#0A2A8F;box-shadow:0 30px 60px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.2)}
+.wcard .water{position:absolute;left:0;right:0;bottom:0;height:var(--lvl,0%);background:var(--a-chlorine);transition:height .9s cubic-bezier(.3,1.2,.4,1)}
+.wcard .water::before{content:"";position:absolute;left:-50%;right:-50%;top:-12px;height:24px;
+  background:radial-gradient(circle at 50% 100%,transparent 11px,var(--a-chlorine) 12px) 0 0/34px 24px repeat-x;animation:wave 2.4s linear infinite}
+.wcard .water::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.25) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.25) 2px,transparent 2px);background-size:30px 30px}
+@keyframes wave{to{transform:translateX(34px)}}
+.wcard .face{position:absolute;inset:0;padding:22px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;z-index:2}
+.wcard .wm{font:900 30px/1 var(--f-stencil)}
+.wcard .amt{font:900 clamp(40px,6vw,64px)/.9 var(--f-stencil);letter-spacing:.01em}
+.wcard .amt small{display:block;font:700 13px/1.2 var(--f-signage);letter-spacing:.12em;text-transform:uppercase;opacity:.9;margin-top:6px}
+.wcard .nm{font:900 22px/1 var(--f-stencil);letter-spacing:.06em;text-transform:uppercase}
+.wcard .paid{position:absolute;inset:0;z-index:3;display:grid;place-items:center;background:rgba(6,18,43,.82);text-align:center;padding:20px;color:#fff;opacity:0;pointer-events:none;transition:opacity .4s}
+.wcard.is-paid .paid{opacity:1}
+.paid b{display:block;font:900 54px/.9 var(--f-stencil);color:var(--a-lemon)}
+.paid span{font:600 15px/1.4 var(--f-signage)}
+.ripple{position:absolute;z-index:4;border-radius:50%;border:4px solid #fff;width:20px;height:20px;left:50%;top:50%;margin:-10px 0 0 -10px;animation:rip 1s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(28);opacity:0}}
+.wnote{font:600 13px/1.4 var(--f-signage);opacity:.8;text-align:center;max-width:40ch}
+
+@media (max-width:880px){
+  .a-hero{grid-template-columns:1fr;gap:8px;padding-block:4px 40px}
+  .a-grid{grid-template-columns:1fr;gap:28px}
+  .wstage{position:sticky;top:10px;z-index:2;order:-1}
+  .wcard{width:min(360px,100%)}
+  .lane{grid-template-columns:64px minmax(0,1fr);gap:12px}
+  .lane .ft{font-size:36px}
+}
+
+/* =========================================================
+   B — GROUP CHAT
+   ========================================================= */
+#group-chat{font-family:var(--f-fig);color:var(--b-flash)}
+.b-hero{position:relative;min-height:max(660px,min(100svh,920px));display:grid;overflow:hidden;background:#000}
+.b-hero video,.b-hero .b-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.b-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.1) 30%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.85) 100%);pointer-events:none}
+.b-top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding-block:18px}
+.b-logo{font:900 34px/1 var(--f-grot);letter-spacing:-.02em}
+.b-logo i{font-style:normal;color:var(--b-redeye)}
+.b-link{border:0;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;border-radius:999px;padding:11px 16px;font:700 15px/1 var(--f-fig)}
+.b-center{position:relative;z-index:2;align-self:start;justify-self:center;text-align:center;padding-block:clamp(110px,19vh,190px) 40px;max-width:900px}
+.b-kicker{font:700 14px/1 var(--f-fig);letter-spacing:.02em;opacity:.85}
+.b-h1{margin:12px 0 18px;font:900 clamp(52px,6.6vw,100px)/.82 var(--f-grot);letter-spacing:-.025em;text-wrap:balance}
+.b-h1 em{font-style:normal;color:var(--b-redeye)}
+.b-cta{border:0;border-radius:999px;padding:15px 22px;background:var(--b-flash);color:var(--b-night);font:800 16px/1 var(--f-fig)}
+.b-foot{position:absolute;left:0;bottom:16px;z-index:3;font-size:11px;opacity:.6;letter-spacing:.04em}
+.chat{position:absolute;z-index:3;right:max(24px,env(safe-area-inset-right,0px));bottom:84px;width:min(350px,calc(100% - 32px));display:grid;gap:6px;font-family:var(--f-chat)}
+.chat-head{display:flex;align-items:center;gap:8px;font:600 12px/1 var(--f-chat);color:#d0d0d6;margin-bottom:4px}
+.chat-head .dotlive{width:8px;height:8px;border-radius:50%;background:var(--b-redeye);box-shadow:0 0 0 4px rgba(255,49,49,.25)}
+.msgs{display:grid;gap:6px}
+.msg{display:flex;gap:8px;align-items:flex-end;animation:pop .32s cubic-bezier(.2,.9,.3,1.3) both}
+.msg .av{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font:800 11px/1 var(--f-chat);color:#fff}
+.msg .bb{max-width:78%;padding:9px 13px;border-radius:19px;background:rgba(38,38,43,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);font-size:15px;line-height:1.3;color:#fff}
+.msg .bb small{display:block;font-size:11px;color:var(--b-dim);margin-bottom:2px;font-weight:600}
+.msg.me{justify-content:flex-end}
+.msg.me .bb{background:var(--b-redeye)}
+.msg.drippy .bb{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(232,232,240,.94));color:#111}
+.msg.drippy .bb small{color:#6b6b75}
+.drip{background:#111;box-shadow:inset 0 0 0 2px #fff}
+.drip svg{width:16px;height:16px}
+.msg.sys{justify-content:center}
+.poolmsg{display:flex;gap:10px;align-items:center;background:var(--b-flash);color:var(--b-night);border-radius:16px;padding:10px 12px 10px 10px;max-width:92%}
+.poolmsg .mini{width:58px;aspect-ratio:1.586;border-radius:7px;background:var(--b-redeye);position:relative;flex:none;overflow:hidden}
+.poolmsg .mini::after{content:"pool";position:absolute;left:5px;top:4px;font:900 12px/1 var(--f-grot);color:#fff}
+.poolmsg b{display:block;font:800 14px/1.2 var(--f-chat)}
+.poolmsg span{font:500 12px/1.3 var(--f-chat);color:#55555c}
+.typing .bb{display:flex;gap:4px;padding:12px 14px}
+.typing .bb i{width:7px;height:7px;border-radius:50%;background:#bbb;animation:blink 1s infinite}
+.typing .bb i:nth-child(2){animation-delay:.15s}.typing .bb i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:.25}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.replies{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-top:6px}
+.replies button{border:1.5px solid rgba(255,255,255,.6);background:rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:8px 12px;font:600 13px/1 var(--f-chat)}
+.replies button:disabled{opacity:.35}
+@media (max-width:820px){
+  .b-hero{min-height:auto;display:block}
+  .b-center{padding-block:96px 22px;padding-left:var(--gutter-l);padding-right:var(--gutter-r)}
+  .chat{position:relative;right:auto;bottom:auto;width:auto;margin:0 var(--gutter-r) 0 var(--gutter-l);padding-bottom:64px}
+  .b-foot{bottom:12px}
+}
+
+/* posters */
+.b-any{padding-block:80px 120px;background:var(--b-night)}
+.b-any h2{margin:0;font:900 clamp(52px,8vw,112px)/.85 var(--f-grot);letter-spacing:-.025em;text-wrap:balance}
+.b-any .sub{font:500 18px/1.45 var(--f-fig);color:#cfcfd4;max-width:44ch;margin:14px 0 0}
+.b-headrow{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.arrows{display:flex;gap:8px}
+.arrows button{width:48px;height:48px;border-radius:50%;border:1.5px solid #4a4a52;background:transparent;color:#fff;font-size:20px}
+.stage3d{perspective:1300px;margin-top:36px}
+.track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-block:24px 30px;padding-left:max(16px,calc(50% - 160px));padding-right:max(16px,calc(50% - 160px));scrollbar-width:none;transform-style:preserve-3d}
+.track::-webkit-scrollbar{display:none}
+.poster{flex:none;width:min(320px,78vw);aspect-ratio:4/5;border-radius:18px;overflow:hidden;position:relative;scroll-snap-align:center;background:#1b1b1f;
+  transform:rotateY(var(--ry,0deg)) translateZ(var(--tz,0px)) scale(var(--sc,1));transition:transform .15s linear;box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.poster img{width:100%;height:100%;object-fit:cover;filter:contrast(1.12) saturate(1.1) brightness(1.04)}
+.poster::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 20%,rgba(255,255,255,.18),transparent 55%),linear-gradient(180deg,transparent 45%,rgba(0,0,0,.75));z-index:1}
+.poster .lab{position:absolute;left:16px;right:16px;bottom:16px;z-index:2}
+.poster .lab small{font:700 12px/1 var(--f-fig);letter-spacing:.04em;color:#d9d9de}
+.poster .lab b{display:block;font:900 clamp(40px,5vw,54px)/.85 var(--f-grot);letter-spacing:-.02em;margin-top:6px}
+.poster .stamp{position:absolute;top:14px;left:14px;z-index:2;font:800 11px/1 var(--f-chat);background:rgba(0,0,0,.55);padding:6px 8px;border-radius:999px}
+.poster.type{background:var(--b-redeye);display:flex;align-items:center;justify-content:center;padding:24px}
+.poster.type::before{display:none}
+.poster.type b{font:900 64px/.82 var(--f-grot);letter-spacing:-.03em;color:#fff}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:3;pointer-events:none}
+.flash.go{animation:flash .45s ease-out}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+
+/* =========================================================
+   C — CREW RECAP
+   ========================================================= */
+#crew-recap{font-family:var(--f-wide);color:var(--c-ink);position:relative}
+#crew-recap::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#crew-recap>*{position:relative;z-index:1}
+.c-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:16px}
+.c-logo{font:900 30px/1 var(--f-wide);font-stretch:125%;letter-spacing:-.03em}
+.c-links{display:flex;gap:4px;background:#fff;border-radius:999px;padding:4px}
+.c-links a{color:var(--c-ink);text-decoration:none;font:600 14px/1 var(--f-wide);padding:10px 14px;border-radius:999px}
+.c-links a:hover{background:var(--c-paper)}
+.c-pill{border:0;border-radius:999px;padding:12px 18px;background:var(--c-ink);color:var(--c-paper);font:700 15px/1 var(--f-wide)}
+@media (max-width:760px){.c-links{display:none}}
+.c-hero{position:relative;padding-block:6px 40px}
+.c-word{position:relative;z-index:2;margin:.3em 0 0;font:900 clamp(92px,23vw,330px)/.72 var(--f-wide);font-stretch:125%;letter-spacing:-.065em;
+  transform:scaleY(1.32);transform-origin:50% 100%;text-align:center;margin-bottom:-.18em;
+  background:repeating-radial-gradient(circle at 50% 140%,var(--c-ink) 0 .05em,var(--c-paper) .05em .1em);-webkit-background-clip:text;background-clip:text;color:transparent;
+  pointer-events:none;user-select:none}
+.c-frame{position:relative;border-radius:32px;overflow:hidden;background:#111;aspect-ratio:16/8;max-height:78vh;width:100%}
+.c-frame video,.c-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.c-frame::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.05) 65%),linear-gradient(0deg,rgba(0,0,0,.45),transparent 45%);pointer-events:none}
+.c-copy{position:absolute;left:clamp(20px,5vw,64px);bottom:clamp(22px,5vw,60px);z-index:2;color:#fff;max-width:min(620px,calc(100% - 40px))}
+.c-h1{margin:0;font:900 clamp(38px,5.6vw,80px)/.9 var(--f-wide);font-stretch:118%;letter-spacing:-.035em;text-wrap:balance}
+.c-copy p{font:500 clamp(15px,1.4vw,18px)/1.45 var(--f-wide);margin:16px 0 22px;max-width:42ch;opacity:.92}
+.c-copy .c-pill{background:#fff;color:var(--c-ink);padding:15px 22px;font-size:16px}
+.stampbtn{position:absolute;right:clamp(16px,3vw,40px);top:clamp(16px,3vw,40px);z-index:3;width:clamp(104px,12vw,140px);aspect-ratio:1;border:0;border-radius:50%;background:var(--c-tomato);color:#fff;display:grid;place-items:center;padding:0}
+.stampbtn svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 14s linear infinite}
+.stampbtn b{font:900 30px/1 var(--f-wide)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.c-foot{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--c-mute);margin-top:10px}
+@media (max-width:760px){
+  .c-frame{aspect-ratio:4/5;max-height:none;border-radius:26px}
+  .c-frame::after{background:linear-gradient(0deg,rgba(0,0,0,.8),rgba(0,0,0,.05) 70%)}
+  .c-word{margin-bottom:-.16em}
+}
+
+/* recap stories */
+.c-recap{padding-block:80px 130px}
+.c-head{text-align:center;display:grid;justify-items:center;gap:14px;margin-bottom:40px}
+.c-head h2{margin:0;font:900 clamp(40px,6.4vw,88px)/.88 var(--f-wide);font-stretch:125%;letter-spacing:-.045em;text-wrap:balance;max-width:14ch}
+.c-head p{margin:0;font:500 17px/1.5 var(--f-wide);color:var(--c-mute);max-width:52ch}
+.c-head .c-pill{background:transparent;color:var(--c-ink);box-shadow:inset 0 0 0 2px var(--c-ink)}
+.stories{position:relative;display:grid;place-items:center;height:min(640px,calc(100svh - 120px));min-height:520px}
+.story{position:absolute;height:100%;aspect-ratio:9/16;max-width:calc(100vw - 40px);border-radius:26px;overflow:hidden;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s,filter .4s;
+  transform:translateX(calc(var(--o,0) * 78%)) scale(calc(1 - (var(--a,0) * .14)));opacity:calc(1 - var(--a,0) * .45);filter:saturate(calc(1 - var(--a,0) * .5));z-index:calc(10 - var(--a,0));
+  padding:54px 22px 26px;display:flex;flex-direction:column;justify-content:space-between;color:var(--c-ink);box-shadow:0 30px 60px rgba(13,13,18,.18)}
+.story[data-far]{opacity:0;pointer-events:none}
+.story .k{font:800 13px/1.2 var(--f-wide);letter-spacing:.12em;text-transform:uppercase}
+.story .big{font:900 clamp(84px,13vh,128px)/.82 var(--f-wide);font-stretch:125%;letter-spacing:-.06em}
+.story .mid{font:900 clamp(30px,4.6vh,42px)/.92 var(--f-wide);font-stretch:118%;letter-spacing:-.035em}
+.story .s{font:500 14px/1.4 var(--f-wide)}
+.story .ex{font:600 10px/1 var(--f-wide);letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.bars{position:absolute;top:16px;left:16px;right:16px;display:flex;gap:4px;z-index:3}
+.bars i{flex:1;height:3px;border-radius:2px;background:rgba(13,13,18,.22);overflow:hidden}
+.bars i b{display:block;height:100%;width:0;background:var(--c-ink)}
+.st-hit{position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:1fr 1fr}
+.st-hit button{border:0;background:transparent}
+.s-rings{background-color:var(--c-lilac);background-image:repeating-radial-gradient(circle at 50% 62%,var(--c-ink) 0 10px,transparent 10px 24px)}
+.s-rings .panel{background:var(--c-lilac);border-radius:16px;padding:14px}
+.s-ink{background:var(--c-ink);color:var(--c-paper)}
+.s-ink .bars i{background:rgba(255,255,255,.25)}.s-ink .bars i b{background:var(--c-paper)}
+.s-tomato{background:var(--c-tomato);background-image:repeating-conic-gradient(var(--c-ink) 0 25%,transparent 0 50%);background-size:44px 44px;background-position:0 72%;background-repeat:repeat-x}
+.s-lemon{background-color:var(--c-lemon);background-image:repeating-linear-gradient(90deg,var(--c-ink) 0 12px,transparent 12px 30px);background-size:100% 34%;background-repeat:no-repeat;background-position:0 100%}
+.s-paper{background-color:#fff;background-image:repeating-radial-gradient(circle at 110% -10%,var(--c-ink) 0 4px,transparent 4px 14px)}
+.ph{border-radius:16px;overflow:hidden;position:relative}
+.ph img{width:100%;height:100%;object-fit:cover}
+.tilt{transform:rotate(-4deg);border:6px solid var(--c-paper);aspect-ratio:4/3;width:86%;align-self:center}
+.circ{width:64%;aspect-ratio:1;border-radius:50%;border:6px solid var(--c-ink);align-self:center}
+.lb{display:grid;gap:8px}
+.lb div{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;font:800 15px/1 var(--f-wide)}
+.lb div span{height:30px;border-radius:8px;background:var(--c-ink);color:var(--c-paper);display:flex;align-items:center;padding:0 10px;font:800 13px/1 var(--f-wide);white-space:nowrap;overflow:hidden;width:var(--w)}
+.lb div:first-child span{background:var(--c-tomato)}
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.grid4 .ph{aspect-ratio:1;border-radius:12px}
+.st-nav{display:flex;justify-content:center;gap:10px;margin-top:22px}
+.st-nav button{width:52px;height:52px;border-radius:50%;border:2px solid var(--c-ink);background:transparent;font-size:20px;color:var(--c-ink)}
+.st-nav button.pp{width:auto;padding:0 18px;border-radius:999px;font:700 14px var(--f-wide)}
+
+/* reduced motion */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+}
+</style>
+
+<!-- =================== A: DEEP END =================== -->
+<main id="deep-end" data-panel="a">
+  <div class="a-tiles">
+    <div class="wrap"><div class="inner">
+      <nav class="a-nav" aria-label="Pool">
+        <div class="a-logo">pool.</div>
+        <button class="a-pill" data-waitlist>Get in early</button>
+      </nav>
+      <section class="a-hero">
+        <div>
+          <div class="depth"><b>3 FT</b> <span class="vt" data-caps="Shallow end" data-lower="shallow end">Shallow end</span></div>
+          <h1 class="a-h1" aria-label="Pool. Tap. Done.">
+            <span data-caps="POOL<span class='dot'>.</span>" data-lower="pool<span class='dot'>.</span>">POOL<span class="dot">.</span></span>
+            <span data-caps="TAP<span class='dot'>.</span>" data-lower="tap<span class='dot'>.</span>">TAP<span class="dot">.</span></span>
+            <span data-caps="DONE<span class='dot'>.</span>" data-lower="done<span class='dot'>.</span>">DONE<span class="dot">.</span></span>
+          </h1>
+          <p class="a-sub" data-caps="One shared card for the whole crew. Everyone chips in, then the pool pays for the plan." data-lower="one shared card for the whole crew. everyone chips in, then the pool pays for the plan.">One shared card for the whole crew. Everyone chips in, then the pool pays for the plan.</p>
+          <div class="a-ctas">
+            <button class="a-pill" data-waitlist data-caps="Join the waitlist" data-lower="join the waitlist">Join the waitlist</button>
+            <a class="a-pill ghost" href="#a-how" data-caps="See how it works ↓" data-lower="see how it works ↓" style="text-decoration:none">See how it works ↓</a>
+          </div>
+        </div>
+        <div class="fan-wrap">
+          <div class="fan" id="fan" aria-label="Example pool cards"></div>
+          <p class="fan-cap" id="fanCap" aria-live="polite"></p>
+        </div>
+      </section>
+    </div></div>
+    <div class="rope" aria-hidden="true"></div>
+  </div>
+
+  <section class="a-how" id="a-how">
+    <div class="wrap"><div class="inner">
+      <div class="depth" style="color:var(--a-lemon)"><b>8 FT</b> <span class="vt" data-caps="Deep end" data-lower="deep end">Deep end</span></div>
+      <h2 data-caps="HOW A POOL<br>FILLS UP" data-lower="how a pool<br>fills up">HOW A POOL<br>FILLS UP</h2>
+      <p class="lede">Make a pool for the plan, everyone chips in, and the shared card is ready to tap. Try it: pick a plan, add your friends, then tap.</p>
+      <div class="a-grid">
+        <div class="lanes">
+          <div class="rope" aria-hidden="true"></div>
+          <div class="lane">
+            <div class="ft">3 FT<small>STEP</small></div>
+            <div>
+              <h3 class="vt">Make a pool</h3>
+              <p>Name the plan. Your pool gets its own virtual card that the whole group shares.</p>
+              <div class="chips" id="planChips" role="group" aria-label="Pick a plan"></div>
+            </div>
+          </div>
+          <div class="rope" aria-hidden="true"></div>
+          <div class="lane">
+            <div class="ft">5 FT<small>STEP</small></div>
+            <div>
+              <h3 class="vt">Everyone chips in</h3>
+              <p>Friends add their share. Watch the pool fill.</p>
+              <div class="who" id="who" role="group" aria-label="Friends chipping in"></div>
+            </div>
+          </div>
+          <div class="rope" aria-hidden="true"></div>
+          <div class="lane">
+            <div class="ft">8 FT<small>STEP</small></div>
+            <div>
+              <h3 class="vt">Tap. Done.</h3>
+              <p>When it's full, the pool pays at the counter or the checkout. Everyone earns points for showing up.</p>
+              <button class="tapbtn" id="tapBtn" disabled>TAP TO PAY</button><button class="reset" id="resetBtn">Reset</button>
+            </div>
+          </div>
+          <div class="rope" aria-hidden="true"></div>
+        </div>
+        <div class="wstage">
+          <div class="wcard" id="wcard" style="--lvl:0%">
+            <div class="water"></div>
+            <div class="face">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="wm">pool.</div><div class="pc-vir" style="font:700 10px/1 var(--f-signage);letter-spacing:.14em;background:rgba(255,255,255,.18);padding:6px 8px;border-radius:5px">VIRTUAL · SHARED</div></div>
+              <div>
+                <div class="amt" id="wAmt">$0<small id="wSub">of $60 · 0 of 4 in</small></div>
+              </div>
+              <div class="nm" id="wName">Friday wings</div>
+            </div>
+            <div class="paid"><div><b>PAID.</b><span id="paidLine">$60 at the wing spot · +40 pts each</span></div></div>
+          </div>
+          <p class="wnote">Example only. Names, amounts and points are illustrative. Points have no cash value.</p>
+        </div>
+      </div>
+    </div></div>
+  </section>
+</main>
+
+<!-- =================== B: GROUP CHAT =================== -->
+<main id="group-chat" data-panel="b" hidden>
+  <section class="b-hero" aria-label="Pool">
+    <img class="b-poster" src="media/hero-poster.jpg" alt="">
+    <video id="bVideo" muted playsinline loop preload="none" poster="media/hero-poster.jpg" aria-hidden="true"></video>
+    <div class="b-top wrap">
+      <div class="b-logo">pool<i>.</i></div>
+      <button class="b-link" data-waitlist>get on the list ↗</button>
+    </div>
+    <div class="b-center">
+      <div class="b-kicker">pool · tap · done</div>
+      <h1 class="b-h1" data-caps="MONEY'S MORE FUN <em>TOGETHER.</em>" data-lower="money's more fun <em>together.</em>">money's more fun <em>together.</em></h1>
+      <button class="b-cta" data-waitlist data-caps="GET ON THE LIST" data-lower="get on the list">get on the list</button>
+    </div>
+    <div class="chat" id="chat" aria-label="Example group chat">
+      <div class="chat-head"><span class="dotlive"></span> dorm 4b 🏠 · 4 people</div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="replies" id="replies">
+        <button data-r="in">i'm in</button>
+        <button data-r="drippy">@drippy book it</button>
+        <button data-r="replay">↺ replay</button>
+      </div>
+    </div>
+    <div class="b-foot wrap">Footage: stock placeholder (Coverr). Chat is an example.</div>
+  </section>
+
+  <section class="b-any">
+    <div class="wrap"><div class="inner">
+      <div class="b-headrow">
+        <div>
+          <h2 data-caps="POOL FOR<br>ANYTHING." data-lower="pool for<br>anything.">pool for<br>anything.</h2>
+          <p class="sub">Wing nights, spring break, the shared cart for the dorm. If your crew is doing it together, it can come out of one pool.</p>
+        </div>
+        <div class="arrows"><button id="pPrev" aria-label="Previous">←</button><button id="pNext" aria-label="Next">→</button></div>
+      </div>
+    </div></div>
+    <div class="stage3d"><div class="track" id="track"></div></div>
+  </section>
+</main>
+
+<!-- =================== C: CREW RECAP =================== -->
+<main id="crew-recap" data-panel="c" hidden>
+  <div class="wrap"><div class="inner">
+    <nav class="c-nav" aria-label="Pool">
+      <div class="c-logo">pool</div>
+      <div class="c-links"><a href="#c-recap">Pools</a><a href="#c-recap">Crews</a><a href="#c-recap">Points</a><a href="#c-recap">FAQ</a></div>
+      <button class="c-pill" data-waitlist>Join waitlist</button>
+    </nav>
+    <section class="c-hero">
+      <p class="c-word" aria-hidden="true">POOL</p>
+      <div class="c-frame">
+        <img src="media/hero-poster.jpg" alt="" id="cPoster">
+        <video id="cVideo" muted playsinline loop preload="none" aria-hidden="true"></video>
+        <button class="stampbtn" data-waitlist aria-label="Bring your crew: join the waitlist">
+          <svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="circ" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><text font-family="Archivo" font-weight="800" font-size="10" fill="#fff"><textPath href="#circ" textLength="234" lengthAdjust="spacing">BRING YOUR CREW · BRING YOUR CREW ·</textPath></text></svg>
+          <b>→</b>
+        </button>
+        <div class="c-copy">
+          <h1 class="c-h1" data-caps="MONEY'S MORE FUN TOGETHER." data-lower="money's more fun together.">MONEY'S MORE FUN TOGETHER.</h1>
+          <p>Pool is one shared card for your crew. Chip in together, spend together, and stack points every time you show up.</p>
+          <button class="c-pill" data-waitlist data-caps="Join the waitlist" data-lower="join the waitlist">Join the waitlist</button>
+        </div>
+      </div>
+      <p class="c-foot">Footage: stock placeholder (Coverr)</p>
+    </section>
+  </div></div>
+
+  <section class="c-recap" id="c-recap">
+    <div class="wrap"><div class="inner">
+      <div class="c-head">
+        <h2 data-caps="YOUR CREW, IN NUMBERS" data-lower="your crew, in numbers">YOUR CREW, IN NUMBERS</h2>
+        <p>Every pool earns your crew points. Crews climb the leaderboard and see their semester recapped. Points have no cash value.</p>
+        <button class="c-pill" data-waitlist>Save your crew's spot</button>
+      </div>
+      <div class="stories" id="stories" aria-roledescription="carousel" aria-label="Example crew recap"></div>
+      <div class="st-nav"><button id="sPrev" aria-label="Previous story">←</button><button class="pp" id="sPlay" aria-label="Pause stories">Pause</button><button id="sNext" aria-label="Next story">→</button></div>
+    </div></div>
+  </section>
+</main>
+
+<!-- =================== DOCK =================== -->
+<div class="dock" role="toolbar" aria-label="Prototype controls">
+  <span class="tag">Pool · prototype</span>
+  <button data-go="a" aria-pressed="true">A · Deep End</button>
+  <button data-go="b" aria-pressed="false">B · Group Chat</button>
+  <button data-go="c" aria-pressed="false">C · Crew Recap</button>
+  <span class="sep"></span>
+  <button data-voice="caps" aria-pressed="true">CAPS</button>
+  <button data-voice="lower" aria-pressed="false">lowercase</button>
+</div>
+
+<!-- =================== WAITLIST SHEET =================== -->
+<div class="sheet-bg" id="sheetBg" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <button class="x" id="shClose" aria-label="Close">×</button>
+    <div id="step1">
+      <h3 id="shTitle" class="vt">Get in early</h3>
+      <p>Pool is launching in the US. Drop your name and email and we'll let you know when it's your turn.</p>
+      <form id="f1" novalidate>
+        <label for="wl-name"><span>Name</span><input id="wl-name" name="name" autocomplete="name" placeholder="Maya Chen" required></label>
+        <label for="wl-email"><span>Email</span><input id="wl-email" name="email" type="email" autocomplete="email" placeholder="maya@school.edu" required></label>
+        <p class="err" id="err1" role="alert"></p>
+        <button class="go" type="submit">Join the waitlist</button>
+      </form>
+    </div>
+    <div id="step2" hidden>
+      <h3 class="vt">You're in. Bring your crew.</h3>
+      <p>Optional, but it helps us launch on your campus first.</p>
+      <form id="f2" novalidate>
+        <label for="wl-school"><span>School <em>(optional)</em></span><input id="wl-school" name="school" list="schools" placeholder="Start typing your school"></label>
+        <datalist id="schools"><option value="Not in school"></option></datalist>
+        <label><span>Social handle <em>(optional)</em></span>
+          <div class="row">
+            <select id="wl-platform" name="platform" aria-label="Platform"><option>Instagram</option><option>TikTok</option><option>Snapchat</option><option>X</option><option>BeReal</option></select>
+            <input id="wl-handle" name="handle" placeholder="@yourhandle" aria-label="Handle">
+          </div>
+        </label>
+        <div class="link"><code>poolapp.co/crew/maya-7Q2</code><button type="button" id="copyLink">Copy</button></div>
+        <p class="note">Your crew link (placeholder). Friends who join with it land in your crew.</p>
+        <button class="go" type="submit">Done</button>
+        <button class="ghost" type="button" id="skip2">Skip for now</button>
+      </form>
+    </div>
+    <div id="step3" hidden>
+      <h3 class="vt">See you in the pool.</h3>
+      <p>This is a prototype, so nothing was sent anywhere.</p>
+      <button class="go" type="button" id="shDone">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const body = document.body;
+  const voice = {a:'caps', b:'lower', c:'caps'};
+  let dir = 'a';
+  const tokens = {a:'deep-end', b:'group-chat', c:'crew-recap'};
+  const byToken = {'deep-end':'a','group-chat':'b','crew-recap':'c'};
+
+  /* ---------- voice ---------- */
+  function applyVoice(){
+    const v = voice[dir]; body.dataset.voice = v;
+    document.querySelectorAll('[data-panel="'+dir+'"] [data-caps], .sheet [data-caps]').forEach(el=>{
+      el.innerHTML = v==='caps' ? el.dataset.caps : el.dataset.lower;
+    });
+    document.querySelectorAll('.dock [data-voice]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.voice===v)));
+  }
+
+  /* ---------- direction switching ---------- */
+  function go(d, push){
+    dir = d; body.dataset.dir = d;
+    document.querySelectorAll('[data-panel]').forEach(p=>p.hidden = p.dataset.panel!==d);
+    document.querySelectorAll('.dock [data-go]').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.go===d)));
+    applyVoice();
+    vids();
+    if (d==='b') startChat();
+    if (d==='c') { layoutStories(); if(!reduce && playing) startTimer(); } else stopTimer();
+    if (d==='b') requestAnimationFrame(coverflow);
+    if (push) { try{ history.replaceState(null,'','#'+tokens[d]); }catch(e){} window.scrollTo(0,0); }
+  }
+  document.querySelectorAll('.dock [data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go,true)));
+  document.querySelectorAll('.dock [data-voice]').forEach(b=>b.addEventListener('click',()=>{voice[dir]=b.dataset.voice;applyVoice();}));
+
+  /* ---------- video ---------- */
+  const tall = () => innerWidth < 760;
+  function setSrc(v){ const want = tall() ? 'media/hero-montage-tall.mp4' : 'media/hero-montage.mp4'; if (v.dataset.src!==want){ v.dataset.src=want; v.src=want; } }
+  function vids(){
+    const b = document.getElementById('bVideo'), c = document.getElementById('cVideo');
+    [b,c].forEach(v=>{ v.pause(); });
+    if (reduce) return;
+    const v = dir==='b' ? b : dir==='c' ? c : null;
+    if (!v) return;
+    setSrc(v); v.play().catch(()=>{});
+  }
+  addEventListener('resize', ()=>{ if(dir!=='a') vids(); });
+
+  /* =========== A: card fan =========== */
+  const people = [
+    {n:'Maya', c:'#FF3B2F'},{n:'Dev', c:'#0D3BF5'},{n:'Jay', c:'#111'},{n:'You', c:'#E0A800'},{n:'Sam', c:'#13A36B'},{n:'Ari', c:'#B03BFF'}
+  ];
+  const cards = [
+    {name:'Friday wings', cls:'p-wings', who:4, note:'4 friends in'},
+    {name:'Spring break', cls:'p-tile', who:6, note:'6 friends in'},
+    {name:'Dorm 4B cart', cls:'p-rope', who:3, note:'Shared cart · 3 roommates'},
+    {name:'Concert crew', cls:'p-rings', who:5, note:'5 friends in'},
+    {name:'Road trip', cls:'p-stripe', who:4, note:'4 friends in'},
+    {name:'Movie night', cls:'p-dots', who:5, note:'5 friends in'}
+  ];
+  const fan = document.getElementById('fan'), cap = document.getElementById('fanCap');
+  let order = cards.map((_,i)=>i), active = 0;
+  function faces(n){ return '<span class="faces">'+people.slice(0,Math.min(n,4)).map(p=>'<i style="background:'+p.c+'">'+p.n[0]+'</i>').join('')+(n>4?'<i style="background:#06122B">+'+(n-4)+'</i>':'')+'</span>'; }
+  cards.forEach((c,i)=>{
+    const b = document.createElement('button');
+    b.className = 'pc '+c.cls; b.type='button'; b.setAttribute('aria-label', c.name+' pool card');
+    b.innerHTML = '<span class="face"><span class="top"><span class="wm">pool.</span><span class="vir">VIRTUAL</span></span><span class="bot"><span class="nm">'+c.name+'</span>'+faces(c.who)+'</span></span>';
+    b.addEventListener('click',()=>{ order = order.filter(x=>x!==i); order.push(i); active=i; layoutFan(); });
+    fan.appendChild(b);
+  });
+  const angles = [-30,-18,-6,6,18,30];
+  function layoutFan(spread){
+    const els = fan.children;
+    order.forEach((ci,pos)=>{
+      const el = els[ci];
+      const a = spread===false ? 0 : angles[pos] * (innerWidth<600?.8:1);
+      const lift = pos===order.length-1 ? -14 : 0;
+      el.style.transform = 'rotate('+a+'deg) translateY('+lift+'px)';
+      el.style.zIndex = pos+1;
+    });
+    const c = cards[active];
+    cap.innerHTML = '<b>'+c.name+'</b>'+c.note+' · example pool';
+  }
+  layoutFan(false);
+  active = order[order.length-1]; layoutFan(false);
+  setTimeout(()=>layoutFan(true), reduce?0:350);
+
+  /* =========== A: fill the pool =========== */
+  const plans = [
+    {n:'Friday wings', total:60, place:'the wing spot'},
+    {n:'Spring break', total:1200, place:'the beach house'},
+    {n:'Concert tix', total:240, place:'the box office'},
+    {n:'Dorm cart', total:88, place:'checkout'}
+  ];
+  let plan = plans[0]; const inSet = new Set();
+  const chipsEl = document.getElementById('planChips'), whoEl = document.getElementById('who');
+  const wcard = document.getElementById('wcard'), wAmt=document.getElementById('wAmt'), wName=document.getElementById('wName'), tapBtn=document.getElementById('tapBtn');
+  plans.forEach((p,i)=>{
+    const b=document.createElement('button'); b.className='chip'; b.type='button'; b.textContent=p.n; b.setAttribute('aria-pressed', String(i===0));
+    b.addEventListener('click',()=>{ plan=p; chipsEl.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed', String(x===b))); renderPool(); });
+    chipsEl.appendChild(b);
+  });
+  people.slice(0,4).forEach(p=>{
+    const b=document.createElement('button'); b.type='button'; b.setAttribute('aria-pressed','false');
+    b.innerHTML='<i style="background:'+p.c+';color:#fff">'+p.n[0]+'</i>'+p.n+' chips in';
+    b.addEventListener('click',()=>{ inSet.has(p.n)?inSet.delete(p.n):inSet.add(p.n); b.setAttribute('aria-pressed', String(inSet.has(p.n))); wcard.classList.remove('is-paid'); renderPool(); });
+    whoEl.appendChild(b);
+  });
+  const fmt = n => '$'+n.toLocaleString('en-US');
+  function renderPool(){
+    const k = inSet.size, each = plan.total/4, have = Math.round(each*k);
+    wcard.style.setProperty('--lvl', (k/4*100)+'%');
+    wAmt.firstChild.nodeValue = fmt(have);
+    document.getElementById('wSub').textContent = 'of '+fmt(plan.total)+' · '+k+' of 4 in';
+    wName.textContent = plan.n;
+    tapBtn.disabled = k<4;
+    document.getElementById('paidLine').textContent = fmt(plan.total)+' at '+plan.place+' · +40 pts each';
+  }
+  tapBtn.addEventListener('click',()=>{
+    if(!reduce){ const r=document.createElement('span'); r.className='ripple'; wcard.appendChild(r); setTimeout(()=>r.remove(),1000); }
+    wcard.classList.add('is-paid');
+  });
+  document.getElementById('resetBtn').addEventListener('click',()=>{ inSet.clear(); whoEl.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false')); wcard.classList.remove('is-paid'); renderPool(); });
+  renderPool();
+
+  /* =========== B: group chat =========== */
+  const dripSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-.4 0-.7.2-.9.5C9.6 5.4 5.5 10.6 5.5 14.5A6.5 6.5 0 0 0 12 21a6.5 6.5 0 0 0 6.5-6.5c0-3.9-4.1-9.1-5.6-11.5a1 1 0 0 0-.9-.5Z" fill="#fff"/><circle cx="9.8" cy="14" r="1.1" fill="#111"/><circle cx="14.2" cy="14" r="1.1" fill="#111"/></svg>';
+  const P = {jay:{n:'jay',c:'#3B6BFF'}, maya:{n:'maya',c:'#FF3B8A'}, dev:{n:'dev',c:'#16A36B'}};
+  const script = [
+    {w:'jay', t:"who's down for wings friday??"},
+    {w:'maya', t:'meeeee'},
+    {w:'dev', t:"in. who's driving"},
+    {w:'me', t:'making a pool rn'},
+    {sys:true},
+    {w:'drippy', t:'found 3 wing spots near campus under $15 a person. want me to hold a table for 4?'},
+    {w:'maya', t:'drippy is so real for this'},
+    {w:'jay', t:'chipped in ✅'}
+  ];
+  const msgsEl = document.getElementById('msgs');
+  let chatTimers = [], chatStarted = false;
+  function bubble(m){
+    const d = document.createElement('div');
+    if (m.sys){ d.className='msg sys'; d.innerHTML='<div class="poolmsg"><span class="mini"></span><div><b>friday wings pool</b><span>4 in · one shared card · example</span></div></div>'; return d; }
+    if (m.typing){ d.className='msg typing'+(m.w==='me'?' me':''); d.innerHTML=(m.w==='me'?'':av(m.w))+'<div class="bb"><i></i><i></i><i></i></div>'; return d; }
+    d.className='msg'+(m.w==='me'?' me':'')+(m.w==='drippy'?' drippy':'');
+    d.innerHTML=(m.w==='me'?'':av(m.w))+'<div class="bb">'+(m.w==='me'?'':'<small>'+(m.w==='drippy'?'drippy · AI':P[m.w].n)+'</small>')+esc(m.t)+'</div>';
+    return d;
+  }
+  function av(w){ return w==='drippy' ? '<span class="av drip">'+dripSvg+'</span>' : '<span class="av" style="background:'+P[w].c+'">'+P[w].n[0].toUpperCase()+'</span>'; }
+  function esc(s){ return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+  function trim(){ while(msgsEl.children.length>6) msgsEl.firstElementChild.remove(); }
+  function say(m, delay){
+    return new Promise(res=>{
+      if (reduce){ msgsEl.appendChild(bubble(m)); trim(); return res(); }
+      const t1 = setTimeout(()=>{
+        let typ=null;
+        if(!m.sys){ typ=bubble({typing:true,w:m.w}); msgsEl.appendChild(typ); trim(); }
+        const t2 = setTimeout(()=>{ typ&&typ.remove(); msgsEl.appendChild(bubble(m)); trim(); res(); }, m.sys?0:Math.min(1100, 380+m.t.length*14));
+        chatTimers.push(t2);
+      }, delay);
+      chatTimers.push(t1);
+    });
+  }
+  async function playChat(){
+    chatTimers.forEach(clearTimeout); chatTimers=[]; msgsEl.innerHTML='';
+    // the opening line is on screen immediately so the hero is complete at rest
+    msgsEl.appendChild(bubble(script[0]));
+    for (let i=1;i<script.length;i++){ await say(script[i], 500); }
+  }
+  function startChat(){ if(!chatStarted){ chatStarted=true; playChat(); } }
+  document.getElementById('replies').addEventListener('click', e=>{
+    const r = e.target.closest('button'); if(!r) return;
+    if (r.dataset.r==='replay') return playChat();
+    if (r.dataset.r==='in'){ say({w:'me',t:"i'm in. chipped in ✅"},0); }
+    if (r.dataset.r==='drippy'){ say({w:'me',t:'@drippy book it'},0).then(()=>say({w:'drippy',t:'done. table for 4, friday 8pm. the pool card pays when you get there.'},300)); }
+  });
+
+  /* =========== B: posters =========== */
+  const posters = [
+    {img:'popcorn', k:'pool for', b:'movie night'},
+    {img:'arcade', k:'pool for', b:'arcade run'},
+    {img:'crowd', k:'pool for', b:'the concert'},
+    {img:'roommates', k:'pool for', b:'dorm nights'},
+    {type:true, b:'one cart. one checkout.'},
+    {img:'skate', k:'pool for', b:'skate day'},
+    {img:'gamenight', k:'pool for', b:'game night'},
+    {img:'car', k:'pool for', b:'the road trip'},
+    {img:'nightselfie', k:'pool for', b:'night out'},
+    {img:'trio', k:'pool for', b:'spring break'}
+  ];
+  const track = document.getElementById('track');
+  posters.forEach((p,i)=>{
+    const el = document.createElement('figure'); el.className='poster'+(p.type?' type':''); el.style.margin='0';
+    el.innerHTML = p.type ? '<b>'+p.b+'</b><span class="flash"></span>'
+      : '<img src="media/'+p.img+'.jpg" alt="" loading="lazy"><span class="stamp">example</span><figcaption class="lab"><small>'+p.k+'</small><b>'+p.b+'</b></figcaption><span class="flash"></span>';
+    track.appendChild(el);
+  });
+  let lastCenter = -1;
+  function coverflow(){
+    const r = track.getBoundingClientRect(), mid = r.left + r.width/2;
+    let best=-1, bestD=1e9;
+    [...track.children].forEach((el,i)=>{
+      const b = el.getBoundingClientRect(); const c = b.left + b.width/2;
+      const off = Math.max(-2.5, Math.min(2.5, (c-mid)/b.width));
+      el.style.setProperty('--ry', (off*-22)+'deg');
+      el.style.setProperty('--tz', (-Math.abs(off)*90)+'px');
+      el.style.setProperty('--sc', (1-Math.min(Math.abs(off),2)*.05));
+      if (Math.abs(c-mid)<bestD){bestD=Math.abs(c-mid);best=i;}
+    });
+    if (best!==lastCenter && lastCenter!==-1 && !reduce){
+      const f = track.children[best].querySelector('.flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+    }
+    lastCenter = best;
+  }
+  let raf=0; track.addEventListener('scroll',()=>{ cancelAnimationFrame(raf); raf=requestAnimationFrame(coverflow); },{passive:true});
+  addEventListener('resize',()=>requestAnimationFrame(coverflow));
+  const step = d => { const w = track.children[0].getBoundingClientRect().width + 18; track.scrollBy({left:d*w, behavior: reduce?'auto':'smooth'}); };
+  document.getElementById('pPrev').onclick=()=>step(-1); document.getElementById('pNext').onclick=()=>step(1);
+
+  /* =========== C: crew recap stories =========== */
+  const stories = [
+    {cls:'s-rings', html:'<div class="panel"><div class="k">This semester your crew pooled for</div></div><div class="panel" style="align-self:flex-start"><div class="big">23</div><div class="mid vt">hangs</div></div><div class="ex">Example crew · illustrative</div>'},
+    {cls:'s-ink', html:'<div class="k">Top pool</div><div class="ph tilt"><img src="media/laughing.jpg" alt=""></div><div><div class="mid vt">Friday wings</div><div class="s" style="margin-top:8px">11 Fridays in a row. Respect.</div></div><div class="ex">Example crew · illustrative</div>'},
+    {cls:'s-tomato', html:'<div class="k">Crew MVP</div><div class="ph circ"><img src="media/duo.jpg" alt=""></div><div style="background:var(--c-tomato);border-radius:14px;padding:10px 12px"><div class="mid vt">Maya</div><div class="s">First to chip in, 9 times.</div></div><div class="ex">Example crew · illustrative</div>'},
+    {cls:'s-lemon', html:'<div class="k">Points stacked</div><div><div class="big" style="font-size:clamp(64px,10vh,100px)">4,120</div><div class="mid vt">points</div><div class="s" style="margin-top:10px;max-width:24ch">Earned by showing up together. Points have no cash value.</div></div><div class="ex" style="background:var(--c-lemon);align-self:flex-start;padding:4px 6px;border-radius:4px">Example crew · illustrative</div>'},
+    {cls:'s-paper', html:'<div class="k">Leaderboard</div><div class="lb"><div>1<span style="--w:100%">Dorm 4B</span>4,120</div><div>2<span style="--w:88%">3rd Floor</span>3,880</div><div>3<span style="--w:70%">Skate Club</span>2,960</div><div>4<span style="--w:56%">Film Kids</span>2,410</div></div><div><div class="mid vt">You\'re #1.</div><div class="s">Hold it till finals.</div></div><div class="ex">Example crews · illustrative</div>'},
+    {cls:'s-ink', html:'<div class="k">New faces</div><div class="grid4"><div class="ph"><img src="media/crew.jpg" alt=""></div><div class="ph"><img src="media/skate.jpg" alt=""></div><div class="ph"><img src="media/arcade.jpg" alt=""></div><div class="ph"><img src="media/graffiti.jpg" alt=""></div></div><div><div class="big" style="font-size:clamp(64px,10vh,100px)">6</div><div class="s">people you met through open pools.</div></div><div class="ex">Example crew · illustrative</div>'}
+  ];
+  const stEl = document.getElementById('stories');
+  stories.forEach((s,i)=>{
+    const d = document.createElement('article'); d.className='story '+s.cls; d.setAttribute('aria-label','Story '+(i+1)+' of '+stories.length);
+    d.innerHTML = '<div class="bars">'+stories.map(()=>'<i><b></b></i>').join('')+'</div>'+s.html+'<div class="st-hit"><button aria-label="Previous story"></button><button aria-label="Next story"></button></div>';
+    d.querySelector('.st-hit button:first-child').onclick=()=>show(cur-1,true);
+    d.querySelector('.st-hit button:last-child').onclick=()=>show(cur+1,true);
+    stEl.appendChild(d);
+  });
+  let cur=0, playing=!reduce, tStart=0, tReq=0; const DUR=4500;
+  function layoutStories(){
+    const n=stories.length;
+    [...stEl.children].forEach((el,i)=>{
+      let o=i-cur; if(o>n/2)o-=n; if(o<-n/2)o+=n;
+      el.style.setProperty('--o',o); el.style.setProperty('--a',Math.abs(o));
+      if(Math.abs(o)>1 || (innerWidth<760 && o!==0)) el.setAttribute('data-far',''); else el.removeAttribute('data-far');
+      el.setAttribute('aria-hidden', String(o!==0));
+      el.querySelectorAll('.bars i b').forEach((b,j)=>{ b.style.width = j<cur?'100%':'0%'; });
+    });
+  }
+  function show(i,user){ cur=(i+stories.length)%stories.length; layoutStories(); tStart=performance.now(); }
+  function tick(t){
+    if(!playing||dir!=='c'){tReq=0;return;}
+    const p=Math.min(1,(t-tStart)/DUR);
+    const bar=stEl.children[cur].querySelectorAll('.bars i b')[cur]; if(bar) bar.style.width=(p*100)+'%';
+    if(p>=1) show(cur+1);
+    tReq=requestAnimationFrame(tick);
+  }
+  function startTimer(){ if(!tReq){ tStart=performance.now(); tReq=requestAnimationFrame(tick);} }
+  function stopTimer(){ cancelAnimationFrame(tReq); tReq=0; }
+  const sPlay=document.getElementById('sPlay');
+  function setPlay(v){ playing=v; sPlay.textContent=v?'Pause':'Play'; sPlay.setAttribute('aria-label',v?'Pause stories':'Play stories'); v?startTimer():stopTimer(); }
+  sPlay.onclick=()=>setPlay(!playing);
+  document.getElementById('sPrev').onclick=()=>show(cur-1,true);
+  document.getElementById('sNext').onclick=()=>show(cur+1,true);
+  stEl.addEventListener('mouseenter',()=>{ if(playing) stopTimer(); });
+  stEl.addEventListener('mouseleave',()=>{ if(playing) startTimer(); });
+  addEventListener('resize',layoutStories);
+  if(reduce) sPlay.textContent='Play';
+  layoutStories();
+
+  /* =========== waitlist sheet =========== */
+  const bg=document.getElementById('sheetBg'), s1=document.getElementById('step1'), s2=document.getElementById('step2'), s3=document.getElementById('step3');
+  let lastFocus=null;
+  function openSheet(){ lastFocus=document.activeElement; s1.hidden=false; s2.hidden=true; s3.hidden=true; bg.hidden=false; applyVoice(); setTimeout(()=>document.getElementById('wl-name').focus(),30); }
+  function closeSheet(){ bg.hidden=true; lastFocus&&lastFocus.focus&&lastFocus.focus(); }
+  document.addEventListener('click',e=>{ if(e.target.closest('[data-waitlist]')) openSheet(); });
+  document.getElementById('shClose').onclick=closeSheet; document.getElementById('shDone').onclick=closeSheet;
+  bg.addEventListener('click',e=>{ if(e.target===bg) closeSheet(); });
+  addEventListener('keydown',e=>{ if(e.key==='Escape' && !bg.hidden) closeSheet(); });
+  document.getElementById('f1').addEventListener('submit',e=>{
+    e.preventDefault();
+    const n=document.getElementById('wl-name').value.trim(), m=document.getElementById('wl-email').value.trim(), err=document.getElementById('err1');
+    if(!n){ err.textContent='Add your name so your crew knows it\'s you.'; return; }
+    if(!/^\S+@\S+\.\S+$/.test(m)){ err.textContent='That email looks off. Check it and try again.'; return; }
+    err.textContent=''; s1.hidden=true; s2.hidden=false;
+    const slug=(n.split(/\s+/)[0]||'you').toLowerCase().replace(/[^a-z0-9]/g,'')||'you';
+    document.querySelector('.link code').textContent='poolapp.co/crew/'+slug+'-7Q2';
+  });
+  document.getElementById('f2').addEventListener('submit',e=>{ e.preventDefault(); s2.hidden=true; s3.hidden=false; });
+  document.getElementById('skip2').onclick=()=>{ s2.hidden=true; s3.hidden=false; };
+  document.getElementById('copyLink').addEventListener('click',e=>{
+    const code=document.querySelector('.link code'); const btn=e.currentTarget;
+    navigator.clipboard.writeText(code.textContent).then(()=>{btn.textContent='Copied';},()=>{ const r=document.createRange(); r.selectNodeContents(code); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); btn.textContent='Selected'; });
+  });
+
+  /* ---------- boot ---------- */
+  const start = byToken[(location.hash||'').slice(1)] || 'a';
+  go(start,false);
+})();
+</script>
