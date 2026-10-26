@@ -1,0 +1,347 @@
+<title>Pool Brand Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..900,0..100,0..1;1,9..144,400..900,0..100,0..1&family=Instrument+Sans:wght@400..700&family=Caprasimo&family=Shrikhand&family=Bagel+Fat+One&family=DynaPuff:wght@700&display=swap">
+<style>
+/* The board is set in the brand itself: cloud page, hedge type, Fraunces Soft for display, Instrument Sans for reading.
+   Left-aligned editorial column (max 1180) with full-bleed image moments. */
+:root{
+  --sky:#8CC6FF; --sky-top:#4E9BEE; --hedge:#21431A; --clip:#B5E06E; --cloud:#F7FAFB; --float:#FF7EB6; --night:#13270F; --line:#D9E6D6;
+  --display:"Fraunces","Cooper Black",Georgia,serif; --dset:"SOFT" 100,"WONK" 1,"opsz" 144;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --chat:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --gl:max(16px, env(safe-area-inset-left, 0px)); --gr:max(16px, env(safe-area-inset-right, 0px));
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cloud);color:var(--hedge);font:400 17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--hedge);outline-offset:3px}
+.wrap{padding-left:var(--gl);padding-right:var(--gr)}
+.inner{max-width:1180px;margin:0 auto}
+section{padding-block:88px;border-top:1px solid var(--line)}
+h1,h2,h3{font-family:var(--display);font-variation-settings:var(--dset);letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-weight:700;font-size:clamp(38px,4.6vw,64px);line-height:1}
+h3{font-weight:700;font-size:26px;line-height:1.1}
+.lead{font-size:19px;max-width:60ch;margin:20px 0 0;color:rgba(33,67,26,.85)}
+.muted{color:rgba(33,67,26,.72)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+@media (max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+
+/* cover */
+.cover{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sky-top),var(--sky) 60%,#DDEFFF);padding-block:56px 0}
+.cover .inner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:end}
+.cover h1{font-weight:800;font-size:clamp(56px,8vw,120px);line-height:.9}
+.cover p{font-size:19px;max-width:46ch;margin:22px 0 28px}
+.cover .p{width:min(380px,80%);justify-self:center;filter:drop-shadow(0 30px 30px rgba(33,67,26,.25));margin-bottom:-6px}
+.cover .ground{height:70px;background:url("assets/hedge-tile.jpg") 0 0/520px auto repeat-x;border-radius:22px 22px 0 0/14px 14px 0 0;position:relative;z-index:1}
+.pill{display:inline-flex;gap:8px;align-items:center;border-radius:999px;padding:13px 20px;font:600 15px/1 var(--sans);text-decoration:none;background:var(--hedge);color:var(--cloud)}
+.pill.float{background:var(--float);color:var(--night);box-shadow:0 2px 0 var(--night)}
+.pill.line{background:transparent;color:var(--hedge);box-shadow:inset 0 0 0 2px var(--hedge)}
+@media (max-width:820px){.cover .inner{grid-template-columns:1fr}.cover .p{width:200px}}
+
+/* idea */
+.rules{list-style:none;padding:0;margin:40px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.rules li{border-top:3px solid var(--hedge);padding-top:16px}
+.rules b{display:block;font:700 28px/1.05 var(--display);font-variation-settings:var(--dset);letter-spacing:-.02em;margin-bottom:8px}
+@media (max-width:820px){.rules{grid-template-columns:1fr}}
+
+/* mood */
+.mood{columns:3 300px;column-gap:18px;margin-top:40px}
+.mood figure{break-inside:avoid;margin:0 0 18px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 1px 0 var(--line)}
+.mood figcaption{padding:12px 14px 14px;font-size:14px;line-height:1.45}
+.mood figcaption b{display:block;font:600 15px/1.3 var(--sans);margin-bottom:2px}
+.mood .note{font-size:13px;margin-top:10px}
+
+/* type */
+.specimen{margin-top:40px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:32px;align-items:end}
+.big{font:800 clamp(120px,18vw,260px)/.8 var(--display);font-variation-settings:var(--dset);letter-spacing:-.04em}
+.glyphs{font:700 clamp(26px,2.6vw,36px)/1.25 var(--display);font-variation-settings:var(--dset);word-break:break-word}
+.bodysample{font:400 19px/1.6 var(--sans);max-width:58ch}
+.scale{margin-top:36px;display:grid;gap:10px}
+.scale>div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px}
+.scale span{font-size:13px;color:rgba(33,67,26,.65)}
+.tests{margin-top:48px;display:grid;gap:0;border-top:1px solid var(--line)}
+.test{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;padding-block:22px;border-bottom:1px solid var(--line)}
+.test .s{font-size:clamp(40px,5vw,72px);line-height:1}
+.test p{margin:0;font-size:15px}
+.test p b{display:block;font-size:17px;margin-bottom:4px}
+.verdict{display:inline-block;font:600 12px/1 var(--sans);padding:6px 10px;border-radius:999px;margin-bottom:8px}
+.v-yes{background:var(--clip);color:var(--night)}.v-maybe{background:#E7F0FB;color:#1E4E8C}.v-no{background:#F4E3E8;color:#8C1E44}
+.signbox{margin-top:40px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:center;background:#fff;border-radius:22px;padding:22px}
+.signbox img{border-radius:14px;aspect-ratio:1;object-fit:cover}
+@media (max-width:820px){.specimen,.test,.signbox{grid-template-columns:1fr}}
+
+/* colour */
+.swatches{margin-top:40px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.sw{border-radius:20px;min-height:220px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 0 1px rgba(33,67,26,.08)}
+.sw b{font:700 24px/1 var(--display);font-variation-settings:var(--dset)}
+.sw span{font:500 13px/1.4 var(--sans)}
+.sw code{font:600 13px var(--sans)}
+.ratio{display:flex;height:30px;border-radius:999px;overflow:hidden;margin-top:18px}
+.ratio i{display:block}
+@media (max-width:980px){.swatches{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){.swatches{grid-template-columns:repeat(2,minmax(0,1fr))}.sw{min-height:170px}}
+
+/* marks */
+.marks{margin-top:40px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px}
+.mk{border-radius:22px;overflow:hidden;display:grid;place-items:center;min-height:240px;position:relative}
+.mk.span4{grid-column:span 4}.mk.span2{grid-column:span 2}.mk.span3{grid-column:span 3}
+.mk .flat{font:800 clamp(64px,8vw,120px)/.9 var(--display);font-variation-settings:var(--dset);letter-spacing:-.04em}
+.mk figcaption{position:absolute;left:16px;bottom:12px;font:500 13px/1.3 var(--sans)}
+.skyfill{background:linear-gradient(180deg,var(--sky-top),var(--sky))}
+.hedgefill{background:url("assets/hedge-tile.jpg") 50%/cover}
+.icons{display:flex;gap:18px;flex-wrap:wrap;align-items:center;justify-content:center;padding:20px}
+.icon{width:104px;aspect-ratio:1;border-radius:24px;display:grid;place-items:center;overflow:hidden;box-shadow:0 12px 24px -10px rgba(19,39,15,.4)}
+.icon span{font:800 74px/1 var(--display);font-variation-settings:var(--dset);margin-top:-10px}
+@media (max-width:820px){.marks{grid-template-columns:1fr}.mk.span4,.mk.span2,.mk.span3{grid-column:auto}}
+
+/* components */
+.cards{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px}
+.pc{width:min(280px,100%);aspect-ratio:1.586;border-radius:18px;position:relative;overflow:hidden;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 20px 34px -16px rgba(19,39,15,.45)}
+.pc .wm{font:800 30px/1 var(--display);font-variation-settings:var(--dset);letter-spacing:-.02em}
+.pc .nm{font:600 15px/1.2 var(--sans);position:relative}
+.pc .nm small{display:block;font-weight:500;font-size:12px;opacity:.8}
+.c-hedge{background:url("assets/hedge-tile.jpg") 50%/cover;color:#fff}
+.c-hedge::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,220,.1),rgba(0,0,0,.3))}
+.c-hedge>*{position:relative;z-index:1}
+.c-sky{background:url("assets/sky.jpg") 30% 40%/240%}
+.c-cloud{background:linear-gradient(160deg,#fff,#EAF2F6)}
+.c-cloud .wm{color:#E3ECF1;text-shadow:-1px -1px 0 #fff,1px 1px 1px rgba(33,67,26,.28)}
+.c-float{background:var(--float);color:var(--night)}
+.c-night{background:var(--night);color:var(--clip)}
+.c-night .nm{color:#E7F4D6}
+.comp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:40px}
+.panel{background:#fff;border-radius:22px;padding:22px;box-shadow:0 1px 0 var(--line)}
+.panel h3{margin-bottom:14px;font-size:22px}
+.chat{display:grid;gap:8px;font:400 15px/1.3 var(--chat)}
+.b{display:flex;gap:8px;align-items:flex-end}
+.b .av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 11px var(--chat);flex:none}
+.b p{margin:0;padding:9px 13px;border-radius:19px 19px 19px 6px;background:#EEF2F5;color:#111;max-width:80%}
+.b p small{display:block;font:600 11px/1.2 var(--chat);color:#6b7280;margin-bottom:2px}
+.b.me{justify-content:flex-end}.b.me p{background:#2E86FF;color:#fff;border-radius:19px 19px 6px 19px}
+.b.dr p{background:var(--night);color:#EAF6D8}.b.dr p small{color:var(--clip)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.field{display:grid;gap:6px;margin-top:16px;font:600 14px var(--sans)}
+.field span{display:block;padding:13px 14px;border-radius:14px;border:2px solid var(--hedge);background:#fff;font:400 16px var(--sans);color:rgba(33,67,26,.55)}
+.snapdemo{position:relative;width:200px;aspect-ratio:4/5;margin:6px auto 40px}
+.snapdemo img{width:100%;height:100%;object-fit:cover;border-radius:22px;transform:rotate(-5deg);box-shadow:0 24px 40px -14px rgba(23,57,105,.5)}
+.snapdemo .b{position:absolute;right:-40%;top:-6%;transform:rotate(-5deg)}
+.snapdemo .b p{background:#fff;box-shadow:0 10px 20px -8px rgba(23,57,105,.35);white-space:nowrap}
+@media (max-width:980px){.comp-row{grid-template-columns:1fr}}
+
+/* imagery */
+.imgs{margin-top:40px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.imgs figure{margin:0}
+.imgs img{border-radius:18px;aspect-ratio:4/5;object-fit:cover;width:100%}
+.imgs figcaption{font-size:14px;margin-top:8px}
+.dodont{margin-top:32px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.dodont ul{margin:10px 0 0;padding-left:20px}
+@media (max-width:820px){.imgs{grid-template-columns:repeat(2,minmax(0,1fr))}.dodont{grid-template-columns:1fr}}
+
+/* storyboard */
+.story{margin-top:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px}
+.frame{margin:0}
+.frame .shot{border-radius:18px;overflow:hidden;aspect-ratio:16/10;background:#e7eef3;position:relative;box-shadow:0 1px 0 var(--line)}
+.frame .shot img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.frame figcaption{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;margin-top:14px}
+.frame .n{font:700 34px/1 var(--display);font-variation-settings:var(--dset);opacity:.35}
+.frame b{display:block;font:600 17px/1.3 var(--sans)}
+.frame p{margin:4px 0 0;font-size:15px;color:rgba(33,67,26,.78)}
+@media (max-width:820px){.story{grid-template-columns:1fr}}
+/* mock frames */
+.mock-lawn{position:absolute;inset:0;background:linear-gradient(180deg,var(--sky-top),var(--sky) 62%,#cfe8ff 62.1%);}
+.mock-lawn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;background:url("assets/hedge-tile.jpg") 0 0/300px auto}
+.podium{position:absolute;left:8%;right:8%;bottom:16%;display:flex;gap:6%;align-items:flex-end;z-index:1}
+.podium div{flex:1;border-radius:16px 16px 6px 6px;background:url("assets/hedge-tile.jpg") 50%/220px auto;position:relative;box-shadow:0 14px 20px -10px rgba(19,39,15,.6)}
+.podium div span{position:absolute;left:0;right:0;top:-34px;text-align:center;font:700 clamp(14px,1.8vw,20px)/1 var(--display);font-variation-settings:var(--dset);color:var(--night)}
+.podium div i{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:700 13px/1 var(--sans);font-style:normal;color:#fff}
+.mock-title{position:absolute;left:6%;top:8%;font:700 clamp(18px,2.4vw,30px)/1 var(--display);font-variation-settings:var(--dset);color:var(--night);z-index:1}
+.mock-night{position:absolute;inset:0;background:radial-gradient(120% 90% at 20% 10%,#21431A,var(--night));display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;padding:6%}
+.mock-night .drop{font:800 clamp(40px,6vw,84px)/.9 var(--display);font-variation-settings:var(--dset);color:var(--clip)}
+.mock-night .chat p{max-width:100%}
+.mock-night small.cap{display:block;font:500 13px/1.4 var(--sans);color:#cfe3c4;margin-top:10px}
+
+.next ol{margin:24px 0 0;padding-left:22px;max-width:70ch}
+.next li{margin-bottom:10px}
+.foot{padding-block:40px 60px;font-size:14px;color:rgba(33,67,26,.7)}
+</style>
+
+<header class="cover">
+  <div class="wrap"><div class="inner">
+    <div>
+      <h1>Pool brand board</h1>
+      <p>First pass at Pool's look and feel. Mood, type, colour, marks, cards and the homepage storyboard on one page. Everything here is up for debate.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;padding-bottom:40px">
+        <a class="pill float" href="#story">See the storyboard</a>
+        <a class="pill line" href="#type">Jump to type</a>
+      </div>
+    </div>
+    <img class="p" src="assets/hedge-p.webp" alt="A lowercase p grown as a hedge">
+  </div></div>
+  <div class="ground" aria-hidden="true"></div>
+</header>
+
+<main>
+<section class="wrap" id="idea"><div class="inner">
+  <h2>The idea: outside</h2>
+  <p class="lead">Most money apps live indoors: grey dashboards, blue gradients, a phone in a hand. Pool lives outside, where plans actually happen. Blue sky, clipped hedges, a pool, your friends halfway through a laugh. The hedge is the signature: something grown and looked after, the way a crew is.</p>
+  <ul class="rules">
+    <li><b>Sky, not dashboards</b>Big open colour, edge to edge, the way Cash App owns green. Ours is sky blue with real greenery.</li>
+    <li><b>Real friends, mid-moment</b>Candid video and flash photos with the group chat laid over them. Never a phone mockup.</li>
+    <li><b>One loud thing per screen</b>The hedge wordmark, the card fan, a wall of photos. Everything around it stays calm.</li>
+  </ul>
+</div></section>
+
+<section class="wrap" id="mood"><div class="inner">
+  <h2>Mood board</h2>
+  <p class="lead">What we're taking from each reference, and what we're leaving behind.</p>
+  <div class="mood">
+    <figure><img src="assets/ref-topiary.webp" alt="Abstract topiary hedge sculptures under a blue sky" loading="lazy"><figcaption><b>Topiary in the sky (your reference)</b>Soft, grown shapes against blue. It became the hedge wordmark and the hedge row that grounds the hero.</figcaption></figure>
+    <figure><img src="assets/ref-partiful-chat.jpg" alt="Partiful hero with chat bubbles over a flash photo" loading="lazy"><figcaption><b>Partiful</b>Chat bubbles landing on flash photos. We use them on the hero cards, with Drippy in the thread.</figcaption></figure>
+    <figure><img src="assets/ref-sign.jpg" alt="Pure Hot Yoga sign in a 70s soft serif" loading="lazy"><figcaption><b>The yoga sign (your reference)</b>Warm, round, a bit retro. Fraunces Soft gives us that feel with a full family behind it.</figcaption></figure>
+    <figure><img src="assets/ref-cash-fan.jpg" alt="Cash App fanned stack of custom debit cards" loading="lazy"><figcaption><b>Cash App card fan</b>Custom cards fanned like a hand. Ours are pool cards, one per plan, in hedge, sky, cloud, float and night.</figcaption></figure>
+    <figure><img src="assets/hedge-wordmark.webp" alt="The pool wordmark grown as a hedge" loading="lazy" style="background:linear-gradient(180deg,#4E9BEE,#8CC6FF);padding:18px"><figcaption><b>Our hedge wordmark</b>Rendered in 3D from Fraunces Soft. A first pass; a 3D artist would take it to photoreal.</figcaption></figure>
+    <figure><img src="assets/ref-monzo.jpg" alt="Monzo hero with a rounded inset video" loading="lazy"><figcaption><b>Monzo</b>Calm structure: one heading, one button, one component per section, rounded photo cards in a rail.</figcaption></figure>
+    <figure><img src="assets/ref-cash-cards.jpg" alt="Cash App cards hanging on a rail" loading="lazy"><figcaption><b>Cash App card styles</b>Each card a different material. We borrow the variety, not the 3D props.</figcaption></figure>
+    <figure><img src="assets/ref-bereal.jpg" alt="BeReal hero with full-bleed video of friends" loading="lazy"><figcaption><b>BeReal</b>Real footage, little type. We keep the footage and put it in cards so the sky stays the hero.</figcaption></figure>
+    <figure><img src="assets/ref-partiful-posters.jpg" alt="Partiful stack of invite posters" loading="lazy"><figcaption><b>Partiful posters</b>Variety and volume. It became the "Pool for anything" photo rail.</figcaption></figure>
+    <figure><img src="assets/ref-wrapped.jpg" alt="Spotify 2025 Wrapped newsroom page" loading="lazy"><figcaption><b>Spotify Wrapped</b>The loudness, saved for one moment: the crews and points recap. Not the op-art everywhere.</figcaption></figure>
+  </div>
+  <p class="note muted">Third-party screenshots are for internal reference only.</p>
+</div></section>
+
+<section class="wrap" id="type"><div class="inner">
+  <h2>Type</h2>
+  <p class="lead">Two families. Fraunces Soft for anything that should feel like Pool, Instrument Sans for everything you read or tap.</p>
+  <div class="specimen">
+    <div class="big" aria-label="pool">pool</div>
+    <div>
+      <div class="glyphs">Aa Bb Cc Gg Rr Yy &amp; 0123456789 $15 each</div>
+      <p class="muted" style="font-size:15px;margin:12px 0 0">Fraunces, weight 700 to 800, with the soft and wonky axes turned up. Free on Google Fonts, variable, with italics.</p>
+    </div>
+  </div>
+  <div class="scale">
+    <div><span>Hero 66</span><div style="font:650 clamp(34px,4.6vw,66px)/1.02 var(--display);font-variation-settings:var(--dset)">Money's more fun together.</div></div>
+    <div><span>Section 64</span><div style="font:700 clamp(30px,4vw,56px)/1 var(--display);font-variation-settings:var(--dset)">Everyone chips in. One card pays.</div></div>
+    <div><span>Title 26</span><div style="font:700 26px/1.1 var(--display);font-variation-settings:var(--dset)">Friday wings</div></div>
+    <div><span>Body 17</span><div class="bodysample">Instrument Sans for reading. Pool is one shared card for your crew. Everyone chips in, and the pool pays for the plan.</div></div>
+    <div><span>Small 13</span><div style="font-size:13px">Names, amounts and cards are examples. Points have no cash value.</div></div>
+  </div>
+
+  <h3 style="margin-top:64px">What we tested</h3>
+  <div class="tests">
+    <div class="test"><div class="s" style="font-family:Fraunces;font-weight:800;font-variation-settings:var(--dset)">Money's more fun</div><p><span class="verdict v-yes">Pick</span><b>Fraunces Soft</b>Closest to the sign's warmth, but it has a whole family, so headlines, numbers and long lines all hold up. Playful at large sizes and grown-up at small ones.</p></div>
+    <div class="test"><div class="s" style="font-family:Caprasimo">Money's more fun</div><p><span class="verdict v-maybe">Strong option</span><b>Caprasimo</b>The most literal match for the sign (Cooper Black energy). One weight only, so it gets heavy fast. Good for the wordmark, harder for a whole site.</p></div>
+    <div class="test"><div class="s" style="font-family:Shrikhand">Money's more fun</div><p><span class="verdict v-maybe">Accent only</span><b>Shrikhand</b>The most 70s and the loudest. Great on a poster or a sticker, tiring as headline type.</p></div>
+    <div class="test"><div class="s" style="font-family:'Bagel Fat One'">Money's more fun</div><p><span class="verdict v-maybe">Accent only</span><b>Bagel Fat One</b>Bubbly, like a topiary. Its counters close up when grown as a hedge, so the wordmark stops reading.</p></div>
+    <div class="test"><div class="s" style="font-family:DynaPuff;font-weight:700">Money's more fun</div><p><span class="verdict v-no">Not for us</span><b>DynaPuff</b>The doodly, bubbly direction taken all the way. Reads as a kids' brand, which is what last time's concept was criticised for.</p></div>
+  </div>
+  <div class="signbox">
+    <img src="assets/ref-sign.jpg" alt="The Pure Hot Yoga sign">
+    <p style="margin:0">Your sign is set in a 70s soft serif in the Cooper Black family, with swashes on the r, y and g. Fraunces Soft gets that warmth without the swashes. If we want the swashes later, paid faces like Recoleta, Cooper or a custom wordmark can give us them; any of them would need a commercial license. You can flip the homepage between the four live options with the type test in its corner.</p>
+  </div>
+</div></section>
+
+<section class="wrap" id="colour"><div class="inner">
+  <h2>Colour</h2>
+  <p class="lead">Sky and cloud do most of the work. Hedge is the ink. Pink only marks the thing to press.</p>
+  <div class="swatches">
+    <div class="sw" style="background:linear-gradient(180deg,#4E9BEE,#8CC6FF)"><b>Sky</b><span>Hero and big colour moments<br><code>#8CC6FF</code></span></div>
+    <div class="sw" style="background:#F7FAFB"><b>Cloud</b><span>Page background<br><code>#F7FAFB</code></span></div>
+    <div class="sw" style="background:#21431A;color:#F7FAFB"><b>Hedge</b><span>All text and icons on light<br><code>#21431A</code></span></div>
+    <div class="sw" style="background:#13270F;color:#B5E06E"><b>Night</b><span>Drippy, dark cards<br><code>#13270F</code></span></div>
+    <div class="sw" style="background:#B5E06E;color:#13270F"><b>Clip</b><span>Fresh-cut highlight, small doses<br><code>#B5E06E</code></span></div>
+    <div class="sw" style="background:#FF7EB6;color:#13270F"><b>Float</b><span>Primary buttons only<br><code>#FF7EB6</code></span></div>
+  </div>
+  <div class="ratio" aria-label="Rough usage: sky 38%, cloud 32%, hedge 20%, night 4%, clip 3%, float 3%"><i style="flex:38;background:#8CC6FF"></i><i style="flex:32;background:#EDF2F4"></i><i style="flex:20;background:#21431A"></i><i style="flex:4;background:#13270F"></i><i style="flex:3;background:#B5E06E"></i><i style="flex:3;background:#FF7EB6"></i></div>
+  <p class="muted" style="font-size:14px;margin-top:10px">Rough usage across a page. Hedge text on Cloud passes WCAG AAA, and Night text on Float passes AA.</p>
+</div></section>
+
+<section class="wrap" id="marks"><div class="inner">
+  <h2>Wordmark and icon</h2>
+  <p class="lead">The hedge version is for hero moments. The flat version, the same letters in Fraunces Soft, does the daily work: nav, cards, app store, social.</p>
+  <div class="marks">
+    <figure class="mk span4 skyfill" style="margin:0"><img src="assets/hedge-wordmark.webp" alt="Hedge wordmark on sky" style="width:86%"><figcaption>Hedge wordmark, hero only</figcaption></figure>
+    <figure class="mk span2" style="margin:0;background:#fff"><div class="icons"><div class="icon skyfill"><img src="assets/hedge-p.webp" alt="" style="width:62%"></div><div class="icon" style="background:var(--float)"><span style="color:var(--night)">p</span></div><div class="icon" style="background:var(--night)"><span style="color:var(--clip)">p</span></div></div><figcaption>App icon options</figcaption></figure>
+    <figure class="mk span2" style="margin:0;background:var(--cloud);box-shadow:inset 0 0 0 1px var(--line)"><span class="flat">pool</span><figcaption>Flat, hedge on cloud</figcaption></figure>
+    <figure class="mk span2 hedgefill" style="margin:0"><span class="flat" style="color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.35)">pool</span><figcaption style="color:#fff">Flat, white on hedge</figcaption></figure>
+    <figure class="mk span2" style="margin:0;background:var(--float)"><span class="flat" style="color:var(--night)">pool</span><figcaption>Flat, night on float</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="wrap" id="components"><div class="inner">
+  <h2>Cards and components</h2>
+  <p class="lead">One pool card per plan, each in a different material. These are the only rounded "cards" that look like objects; everything else keeps its own shape.</p>
+  <div class="cards">
+    <div class="pc c-hedge"><span class="wm">pool</span><span class="nm">Friday wings<small>Virtual card</small></span></div>
+    <div class="pc c-sky" style="color:var(--hedge)"><span class="wm">pool</span><span class="nm">Spring break<small>Virtual card</small></span></div>
+    <div class="pc c-cloud" style="color:var(--hedge)"><span class="wm">pool</span><span class="nm">Dorm 4B cart<small>Shared cart</small></span></div>
+    <div class="pc c-float"><span class="wm">pool</span><span class="nm">Concert crew<small>Virtual card</small></span></div>
+    <div class="pc c-night"><span class="wm">pool</span><span class="nm">Road trip<small>Virtual card</small></span></div>
+  </div>
+  <div class="comp-row">
+    <div class="panel"><h3>Group chat</h3>
+      <div class="chat">
+        <div class="b"><span class="av" style="background:#E8487C">M</span><p><small>maya</small>who's down for wings friday??</p></div>
+        <div class="b me"><p>making a pool rn</p></div>
+        <div class="b dr"><span class="av" style="background:var(--night)">D</span><p><small>drippy</small>3 wing spots near campus, all under $15 each. Want me to hold a table?</p></div>
+      </div>
+      <p class="muted" style="font-size:14px;margin:14px 0 0">Friends in light grey, you in blue, Drippy in night with a clip-green name.</p>
+    </div>
+    <div class="panel"><h3>Actions</h3>
+      <div class="btns"><a class="pill float" href="#components">Join the waitlist</a><a class="pill" href="#components">Save</a><a href="#components" style="font-weight:600">See how it works</a></div>
+      <label class="field">Email<span>maya@school.edu</span></label>
+      <p class="muted" style="font-size:14px;margin:14px 0 0">Float pink for the one main action on a screen. Labels say exactly what happens.</p>
+    </div>
+    <div class="panel"><h3>Flash card</h3>
+      <div class="snapdemo"><img src="assets/laugh.jpg" alt="Friend laughing in the sun"><div class="b"><p>who's down??</p></div></div>
+      <p class="muted" style="font-size:14px;margin:0">Short muted video loops, tilted a few degrees, one bubble each.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="wrap" id="imagery"><div class="inner">
+  <h2>Imagery</h2>
+  <p class="lead">Friends in groups of two to five, mid-moment, in sun or on-camera flash. Campus, dorms, parks, cities at night.</p>
+  <div class="imgs">
+    <figure><img src="assets/roomies.jpg" alt="Roommates laughing in their room" loading="lazy"><figcaption>Roommates, mid-joke</figcaption></figure>
+    <figure><img src="assets/selfie.jpg" alt="Two friends taking a selfie at night" loading="lazy"><figcaption>Night out, warm lights</figcaption></figure>
+    <figure><img src="assets/duo.jpg" alt="Two friends laughing outside" loading="lazy"><figcaption>Daylight, close crop</figcaption></figure>
+    <figure><img src="assets/bed.jpg" alt="Two friends sitting on a bed talking" loading="lazy"><figcaption>Dorm room hang</figcaption></figure>
+  </div>
+  <div class="dodont">
+    <div><h3>Shoot</h3><ul><li>Real friend groups who know each other</li><li>Faces mid-laugh, not posed to camera</li><li>Sun, golden hour, or hard on-camera flash</li><li>Things to do: food, games, concerts, trips</li></ul></div>
+    <div><h3>Skip</h3><ul><li>Phones held up to show an app screen</li><li>Drinks and bar scenes</li><li>Office-style "diverse team" stock</li><li>Anything that reads as splitting a bill</li></ul></div>
+  </div>
+  <p class="muted" style="font-size:14px;margin-top:20px">Current footage is stock from Coverr (free for commercial use) and is a placeholder. We should shoot our own before launch.</p>
+</div></section>
+
+<section class="wrap" id="story"><div class="inner">
+  <h2>Homepage storyboard</h2>
+  <p class="lead">The scroll, frame by frame. Frames 1 to 4 and 7 are built in Homepage v2; 5 and 6 are sketches for the next round.</p>
+  <div class="story">
+    <figure class="frame"><div class="shot"><img src="assets/story-hero.jpg" alt="Homepage hero with the hedge wordmark in a blue sky" loading="lazy"></div><figcaption><span class="n">1</span><div><b>Open on the sky</b><p>Clouds drift. The hedge wordmark grows in, then the headline. Nothing else moves.</p></div></figcaption></figure>
+    <figure class="frame"><div class="shot"><img src="assets/story-chat.jpg" alt="Flash video card with a chat bubble" loading="lazy" style="object-position:30% 50%"></div><figcaption><span class="n">2</span><div><b>The chat lands</b><p>Three flash videos drop in and their bubbles pop one by one: the plan, Drippy's suggestion, "chipped in".</p></div></figcaption></figure>
+    <figure class="frame"><div class="shot"><img src="assets/story-how.jpg" alt="How it works section with a fan of pool cards" loading="lazy"></div><figcaption><span class="n">3</span><div><b>Cards deal out</b><p>The pool cards fan open as the section scrolls in. Tap any card to bring it forward.</p></div></figcaption></figure>
+    <figure class="frame"><div class="shot"><img src="assets/story-any.jpg" alt="Pool for anything photo rail" loading="lazy"></div><figcaption><span class="n">4</span><div><b>Pool for anything</b><p>A swipeable rail of real moments in different shapes, with one pink type card for the shared cart.</p></div></figcaption></figure>
+    <figure class="frame"><div class="shot"><div class="mock-lawn"></div><div class="mock-title">This week's crews</div><div class="podium"><div style="height:110px"><span>3rd Floor</span><i>3,880 pts</i></div><div style="height:150px"><span>Dorm 4B</span><i>4,120 pts</i></div><div style="height:84px"><span>Skate Club</span><i>2,960 pts</i></div></div></div><figcaption><span class="n">5</span><div><b>Crews and points</b><p>The leaderboard as a row of hedges that grow with each crew's points. This is where Wrapped's loudness goes. Example crews.</p></div></figcaption></figure>
+    <figure class="frame"><div class="shot"><div class="mock-night"><div><div class="drop">Meet Drippy.</div><small class="cap">Your crew's AI planner. Finds the spot, checks the budget, books the table.</small></div><div class="chat"><div class="b"><span class="av" style="background:#2E86FF">D</span><p><small>dev</small>somewhere cheap for 5 sat?</p></div><div class="b dr"><span class="av" style="background:#21431A">D</span><p><small>drippy</small>Taco spot on 3rd fits $12 each. Booked for 8pm. The pool card pays.</p></div></div></div></div><figcaption><span class="n">6</span><div><b>Meet Drippy</b><p>The page goes to night for one section. Drippy needs its own mockups; this is a placeholder.</p></div></figcaption></figure>
+    <figure class="frame"><div class="shot"><img src="assets/story-close.jpg" alt="Bring your crew closing section on hedge" loading="lazy" style="object-position:0 50%"></div><figcaption><span class="n">7</span><div><b>Bring your crew</b><p>We land back on the hedge. Join the waitlist, then add your school and a handle and copy your crew link.</p></div></figcaption></figure>
+  </div>
+</div></section>
+
+<section class="wrap next" id="next"><div class="inner">
+  <h2>Decisions for you</h2>
+  <ol>
+    <li>Type: keep Fraunces Soft, or push toward the sign with Caprasimo or a custom wordmark.</li>
+    <li>The hedge: keep it as Pool's signature. If yes, a 3D artist can make a photoreal version and a short "growing" clip.</li>
+    <li>Footage: book a shoot with a real friend group (a dorm, a park, a night out) to replace the stock.</li>
+    <li>Drippy: mockups next, or after the full site.</li>
+  </ol>
+</div></section>
+</main>
+<footer class="wrap foot"><div class="inner">Pool brand board, first pass. Names, amounts and cards are examples. Points have no cash value.</div></footer>
