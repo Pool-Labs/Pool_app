@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>Pool Direction Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Pick a palette, a display font, a hero treatment and a card style for the Pool website.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,700..900&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Instrument+Sans:wght@400..700&family=Schibsted+Grotesk:wght@700..900&display=swap">
+<style>
+/* A decision board. The grey bar and grey labels are the board; everything else is a real design option.
+   Palette, display type and card style are switched on <html> with data-p, data-t and data-c, and can be scoped
+   to any element (the overview tiles do this). */
+:root{
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gl:max(16px,env(safe-area-inset-left,0px)); --gr:max(16px,env(safe-area-inset-right,0px));
+  --ease:cubic-bezier(.16,1,.3,1);
+  --chrome:#1A1A1A; --chrome-2:#2A2A2A; --label:#E8E8E5; --label-ink:#4A4A47;
+  color-scheme:light;
+}
+/* ---------- palettes ---------- */
+[data-p="1"]{--bg:#FFFFFF;--ink:#0B0B0B;--c1:#00C2F3;--on1:#0B0B0B;--c2:#0B0B0B;--on2:#FFFFFF;--c3:#F4EEE3;--on3:#0B0B0B;--vivid:#00C2F3}
+[data-p="2"]{--bg:#F7F7F4;--ink:#0B0B0B;--c1:#00BDF2;--on1:#0B0B0B;--c2:#BFA9FF;--on2:#0B0B0B;--c3:#D9FF45;--on3:#0B0B0B;--vivid:#D9FF45}
+[data-p="3"]{--bg:#FFFDF5;--ink:#0B0B0B;--c1:#2B48FF;--on1:#FFFFFF;--c2:#FFE16A;--on2:#0B0B0B;--c3:#0B0B0B;--on3:#FFFFFF;--vivid:#FFE16A}
+[data-p="4"]{--bg:#FFFBF4;--ink:#141414;--c1:#FF6A45;--on1:#0B0B0B;--c2:#1E4D3A;--on2:#F6EFE3;--c3:#F6EFE3;--on3:#1E4D3A;--vivid:#FF6A45}
+[data-p="5"]{--bg:#F0F0EE;--ink:#0B0B0B;--c1:#0B0B0B;--on1:#FFFFFF;--c2:#C8FF1E;--on2:#0B0B0B;--c3:#D3D6DA;--on3:#0B0B0B;--vivid:#C8FF1E}
+[data-p="6"]{--bg:#FFFFFF;--ink:#0B0B0B;--c1:#1D3BD1;--on1:#FFFFFF;--c2:#FF92CB;--on2:#0B0B0B;--c3:#F7EFDF;--on3:#0B0B0B;--vivid:#FF92CB}
+/* ---------- display type ---------- */
+[data-t="1"]{--disp:"Bricolage Grotesque",var(--body);--dw:800;--dstretch:75%;--dls:-.035em;--dscale:1.08;--dlh:.86}
+[data-t="2"]{--disp:"Schibsted Grotesk",var(--body);--dw:900;--dstretch:100%;--dls:-.05em;--dscale:1;--dlh:.88}
+[data-t="3"]{--disp:"Archivo",var(--body);--dw:900;--dstretch:118%;--dls:-.035em;--dscale:.8;--dlh:.9}
+.disp{font-family:var(--disp);font-weight:var(--dw);font-stretch:var(--dstretch);letter-spacing:var(--dls);line-height:var(--dlh);text-wrap:balance}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background .3s}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+p{margin:0;max-width:52ch;text-wrap:pretty}
+h1,h2,h3{margin:0;font-weight:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+
+/* ---------- board chrome ---------- */
+.bar{position:sticky;top:0;z-index:60;background:var(--chrome);color:#fff;display:flex;align-items:center;gap:18px;padding:10px var(--gr) 10px var(--gl);overflow-x:auto;scrollbar-width:none;font-size:14px}
+.bar::-webkit-scrollbar{display:none}
+.grp{display:flex;align-items:center;gap:6px;flex:none}
+.grp>span{color:#A8A8A4;font-weight:600;margin-right:4px}
+.opt{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:0;background:var(--chrome-2);color:#fff;font-weight:650;font-size:14px;cursor:pointer;white-space:nowrap}
+.opt[aria-pressed="true"]{background:#fff;color:#0B0B0B}
+.opt i{display:inline-flex}
+.opt i{gap:3px}
+.opt i b{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1.5px var(--chrome-2)} /* taste-skill-ignore: swatch ring, not a shadow */
+.opt[aria-pressed="true"] i b{box-shadow:0 0 0 1.5px #fff} /* taste-skill-ignore: swatch ring */
+.pick{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+.pick code{font:650 14px var(--body);background:var(--chrome-2);padding:8px 12px;border-radius:10px}
+.lab span{max-width:70ch}
+.lab{background:var(--label);color:var(--label-ink);font:600 14px/1.3 var(--body);padding:14px var(--gr) 14px var(--gl);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.lab b{color:#0B0B0B;font-weight:700}
+.intro{padding:56px var(--gr) 48px var(--gl);background:var(--label);color:#0B0B0B}
+.intro h1{font:700 clamp(28px,3.2vw,44px)/1.05 var(--body);letter-spacing:-.025em;margin-bottom:12px}
+.intro p{color:var(--label-ink);font-size:18px;max-width:60ch}
+
+/* ---------- shared design pieces ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;border:0;font-weight:650;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .2s var(--ease)}
+.btn:hover{transform:translateY(-2px)}
+.btn.ink{background:var(--ink);color:var(--bg)}
+.btn.line{background:transparent;border:1.5px solid currentColor}
+.join{display:flex;gap:6px;background:#fff;border-radius:999px;padding:5px;width:min(440px,100%)}
+.join input{flex:1;width:0;min-width:0;border:0;background:transparent;padding:0 16px;font-size:16px;color:#0B0B0B}
+.join input::placeholder{color:#5c5c5c}
+.join input:focus{outline:none}
+.join:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.join .btn{background:#0B0B0B;color:#fff}
+.note{min-height:1.3em;font-size:14px;font-weight:600}
+.av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+.stack{display:flex}
+.stack .av{box-shadow:0 0 0 2px var(--ring,#fff)} /* taste-skill-ignore: avatar ring */
+.stack .av+.av{margin-left:-9px}
+
+/* flat Pool card, six styles (data-c) */
+.pcard{--w:300px;width:var(--w);max-width:100%;aspect-ratio:1.586;border-radius:5.5%/8.7%;position:relative;overflow:hidden;isolation:isolate;container-type:inline-size;line-height:1.1}
+/* everything inside is sized from the card's own width (cqw), so a card can be any size */
+.pcard .tp,.pcard .bt{position:absolute;left:7%;right:7%;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:2cqw;font-size:5cqw}
+.pcard .tp{top:9%}
+.pcard .bt{bottom:9%;align-items:flex-end}
+.pcard .wm{font-family:var(--disp);font-weight:var(--dw);font-stretch:var(--dstretch);letter-spacing:var(--dls);font-size:1.8em;line-height:.8}
+.pcard .nfc{width:1.3em;height:1.3em}
+.pcard .nm{display:block;font-weight:700;font-size:1.05em}
+.pcard .no{display:block;font-weight:600;font-size:.82em;letter-spacing:.12em;opacity:.8;margin-top:.3em;font-variant-numeric:tabular-nums}
+.pcard .stack .av{width:1.9em;height:1.9em}
+.pcard .stack .av+.av{margin-left:-.55em}
+.pcard .big{position:absolute;z-index:1;font-family:var(--disp);font-weight:var(--dw);font-stretch:var(--dstretch);letter-spacing:var(--dls);line-height:.82;text-transform:uppercase}
+[data-c="1"] .pcard:not([data-c]),.pcard[data-c="1"]{background:var(--c1);color:var(--on1);--ring:var(--c1)}
+[data-c="2"] .pcard:not([data-c]),.pcard[data-c="2"]{background:#0B0B0B;color:#fff;--ring:#0B0B0B}
+[data-c="2"] .pcard:not([data-c]) .wm,.pcard[data-c="2"] .wm{color:var(--vivid)}
+/* glitter: specks of light scattered over the second colour */
+[data-c="3"] .pcard:not([data-c]),.pcard[data-c="3"]{color:var(--on2);--ring:var(--c2);background-color:var(--c2);
+  background-image:/* taste-skill-ignore: glitter texture */radial-gradient(circle,rgba(255,255,255,.95) 0 .7px,transparent 1.3px),radial-gradient(circle,rgba(255,255,255,.65) 0 .5px,transparent 1px),radial-gradient(circle,rgba(255,255,255,.8) 0 .9px,transparent 1.5px),radial-gradient(circle,rgba(0,0,0,.2) 0 .5px,transparent 1px);
+  background-size:13px 11px,7px 17px,23px 19px,11px 13px;background-position:0 0,3px 5px,9px 2px,5px 8px} /* taste-skill-ignore: glitter texture, not a gradient fill */
+[data-c="4"] .pcard:not([data-c]),.pcard[data-c="4"]{color:#fff;background:#222 url(assets/p-laugh2.jpg) center 30%/cover;--ring:transparent}
+[data-c="4"] .pcard:not([data-c])::after,.pcard[data-c="4"]::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 35%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55))} /* taste-skill-ignore: keeps the card text readable over the photo */
+[data-c="5"] .pcard:not([data-c]),.pcard[data-c="5"]{background:var(--c3);color:var(--on3);--ring:var(--c3)}
+[data-c="5"] .pcard:not([data-c])::before,.pcard[data-c="5"]::before{content:"";position:absolute;z-index:1;right:-30%;top:-40%;width:110%;aspect-ratio:1;border-radius:50%;
+  background:repeating-radial-gradient(circle,transparent 0 3cqw,currentColor 3cqw 3.5cqw);opacity:.9} /* taste-skill-ignore: the Wrapped streak rings drawn as lines */
+[data-c="6"] .pcard:not([data-c]),.pcard[data-c="6"]{background:var(--ink);color:var(--vivid);--ring:var(--ink)}
+.pcard .big{display:none}
+[data-c="6"] .pcard:not([data-c]) .big,.pcard[data-c="6"] .big{display:block;left:7%;right:7%;top:24%;font-size:16cqw}
+[data-c="6"] .pcard:not([data-c]) .nm,.pcard[data-c="6"] .nm{opacity:0}
+
+/* Cash App-style app slice */
+.slice{background:#fff;color:#0B0B0B;border-radius:22px;padding:18px;display:grid;gap:12px;width:min(330px,100%);font-size:15px}
+.slice .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.slice .t{font-weight:700}
+.slice .mut{color:#5f5f5b;font-size:14px}
+.slice .amt{font-weight:700;font-size:44px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.slice .bar2{height:8px;border-radius:9px;background:#EDEDEA;overflow:hidden}
+.slice .bar2 i{display:block;height:100%;background:var(--c1);border-radius:9px}
+[data-p="5"] .slice .bar2 i{background:#0B0B0B}
+.slice .li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.slice .li b{font-weight:650}
+.slice .li span{display:block;color:#5f5f5b;font-size:13px}
+.slice .li em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.slice .go{min-height:46px;border-radius:999px;border:0;background:#0B0B0B;color:#fff;font-weight:650}
+
+/* ---------- Hero A: footage ---------- */
+.hA{padding:12px var(--gr) 12px var(--gl);background:var(--bg)}
+.hA .frame{position:relative;border-radius:28px;overflow:hidden;min-height:min(860px,calc(100svh - 82px));display:grid;align-items:end;background:#222}
+.hA video,.hA .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hA .in{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:24px;align-items:end;padding:clamp(18px,3vw,40px)}
+.hA h1{font-size:calc(clamp(3.6rem,9.6vw,10rem) * var(--dscale))}
+.hA h1 span{display:table;padding:.02em .14em .08em;margin-bottom:.04em}
+.hA h1 span:nth-child(1){background:var(--c1);color:var(--on1)}
+.hA h1 span:nth-child(2){background:var(--c2);color:var(--on2)}
+.hA .side{display:grid;gap:12px;justify-items:end}
+.hA .side .slice{width:min(380px,100%);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)} /* taste-skill-ignore: app panel floating over footage */
+.hA .sub{background:#fff;color:#0B0B0B;border-radius:22px;padding:16px 18px;width:min(380px,100%);display:grid;gap:12px;font-size:15px;line-height:1.4}
+.hA .sub .join{width:100%;background:#F0F0EE}
+@media(max-width:900px){.hA .in{grid-template-columns:minmax(0,1fr)}.hA .side{justify-items:start}.hA .frame{min-height:calc(100svh - 70px)}}
+
+/* ---------- Hero B: BeReal frames ---------- */
+.hB{background:var(--c3);color:var(--on3);padding:clamp(56px,7vw,96px) 0 clamp(64px,8vw,110px)}
+.hB .top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:32px;align-items:end;padding:0 var(--gr) 0 var(--gl);margin-bottom:clamp(36px,5vw,64px)}
+.hB h1{font-size:calc(clamp(3.6rem,9vw,9.5rem) * var(--dscale))}
+.hB .top .r{display:grid;gap:16px}
+.hB .top .r p{font-size:19px;line-height:1.4}
+.dump{display:flex;gap:clamp(14px,2vw,26px);padding:10px var(--gr) 20px var(--gl);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.dump::-webkit-scrollbar{display:none}
+.post{flex:none;width:clamp(240px,22vw,330px);scroll-snap-align:start;margin:0;background:#0B0B0B;color:#fff;border-radius:26px;padding:10px 10px 14px;rotate:var(--rot,0deg)}
+.post .head{display:flex;align-items:center;gap:8px;padding:2px 4px 10px;font-size:14px}
+.post .head b{font-weight:700}
+.post .head span{color:#9a9a96;font-size:13px}
+.post .shot{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#333}
+.post .shot video{width:100%;height:100%;object-fit:cover}
+.post .self{position:absolute;left:10px;top:10px;width:30%;aspect-ratio:3/4;border-radius:12px;object-fit:cover;border:2px solid #0B0B0B}
+.post figcaption{padding:12px 6px 0;display:grid;gap:8px;font-size:15px;line-height:1.3}
+.post .paid{display:inline-flex;align-items:center;gap:8px;justify-self:start;background:var(--c1);color:var(--on1);border-radius:999px;padding:5px 12px 5px 5px;font-weight:650;font-size:13px}
+[data-p="5"] .post .paid{background:var(--c2);color:var(--on2)}
+.post .paid i{width:22px;height:22px;border-radius:50%;background:var(--on1);display:grid;place-items:center}
+[data-p="5"] .post .paid i{background:var(--on2)}
+.post .paid svg{width:12px;height:12px}
+@media(max-width:900px){.hB .top{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Hero C: group chat ---------- */
+.hC{background:var(--c2);color:var(--on2);padding:clamp(56px,7vw,96px) var(--gr) clamp(56px,7vw,96px) var(--gl);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
+.hC h1{font-size:calc(clamp(3.6rem,8vw,8.5rem) * var(--dscale))}
+.hC .l{display:grid;gap:24px}
+.hC .l p{font-size:19px;line-height:1.4}
+.chatp{position:relative;border-radius:28px;overflow:hidden;min-height:min(720px,86svh);background:#111;display:grid;align-items:end}
+.chatp video,.chatp .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thread{position:relative;z-index:2;display:grid;gap:10px;padding:clamp(16px,2.4vw,28px);align-content:end}
+.msg{display:grid;grid-template-columns:auto auto;justify-content:start;gap:8px;align-items:end;max-width:82%}
+.msg .bub{background:#fff;color:#0B0B0B;border-radius:20px 20px 20px 6px;padding:9px 14px;font-size:15px;line-height:1.3}
+.msg .bub b{display:block;font-size:12px;color:#5f5f5b;font-weight:700}
+.msg.me{justify-self:end;grid-template-columns:auto}
+.msg.me .bub{background:var(--c1);color:var(--on1);border-radius:20px 20px 6px 20px}
+[data-p="5"] .msg.me .bub{background:var(--c2);color:var(--on2)}
+.sys{justify-self:center;display:inline-flex;align-items:center;gap:8px;background:rgba(11,11,11,.82);color:#fff;border-radius:999px;padding:6px 14px 6px 6px;font-size:13px;font-weight:650}
+.sys .av{width:24px;height:24px}
+.poolmsg{justify-self:start;background:#fff;color:#0B0B0B;border-radius:22px;padding:12px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;width:min(330px,90%)}
+.poolmsg .pcard{--w:96px}
+.poolmsg b{display:block;font-size:15px}
+.poolmsg span{font-size:13px;color:#5f5f5b}
+.live .thread>*{opacity:0;translate:0 14px;transition:opacity .4s var(--ease),translate .5s var(--ease)}
+.live .thread>.on{opacity:1;translate:0 0}
+@media(max-width:900px){.hC{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- building blocks ---------- */
+.blocks{padding:clamp(64px,8vw,120px) var(--gr) clamp(64px,8vw,120px) var(--gl);background:var(--bg)}
+.blocks h2,.cards h2{font-size:calc(clamp(2.6rem,5.4vw,5.6rem) * var(--dscale));margin-bottom:clamp(28px,4vw,48px)}
+.bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,22px)}
+.blk{display:grid;gap:16px;align-content:start}
+.blk .panel{border-radius:28px;min-height:440px;display:grid;place-items:center;padding:28px 20px;overflow:hidden}
+.blk:nth-child(1) .panel{background:var(--c1);color:var(--on1)}
+.blk:nth-child(2) .panel{background:var(--ink);color:var(--bg)}
+.blk:nth-child(3) .panel{background:var(--c2);color:var(--on2)}
+.blk .cap{display:grid;gap:10px;justify-items:start}
+.blk .cap b{font-family:var(--disp);font-weight:var(--dw);font-stretch:var(--dstretch);letter-spacing:var(--dls);font-size:calc(30px * var(--dscale));line-height:1}
+.tapwrap{display:grid;gap:12px;justify-items:center;width:min(330px,100%)}
+.tapwrap .pcard{--w:min(300px,100%)}
+@media(max-width:900px){.bgrid{grid-template-columns:minmax(0,1fr)}.blk .panel{min-height:380px}}
+
+/* ---------- card styles ---------- */
+.cards{padding:clamp(64px,8vw,120px) var(--gr) clamp(64px,8vw,120px) var(--gl);background:var(--bg)}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,22px)}
+.ctile{border:0;background:var(--c3);color:var(--on3);border-radius:28px;padding:22px;display:grid;gap:16px;cursor:pointer;text-align:left;font:inherit;transition:transform .2s var(--ease)}
+.ctile:hover{transform:translateY(-3px)}
+.ctile[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:3px}
+.ctile .pcard{--w:min(320px,100%)}
+.ctile b{font-weight:700}
+.held{margin-top:clamp(18px,2vw,26px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(14px,1.6vw,22px)}
+.held .ph{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/3;background:#333}
+.held .ph video,.held .ph>img{width:100%;height:100%;object-fit:cover}
+.held .ph .pcard{--w:min(250px,46%);position:absolute;right:18px;bottom:18px;rotate:-6deg;box-shadow:0 24px 40px -20px rgba(0,0,0,.6)} /* taste-skill-ignore: card held over a photo */
+@media(max-width:900px){.cgrid,.held{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- palettes + type overview ---------- */
+.over{padding:clamp(64px,8vw,110px) var(--gr) clamp(64px,8vw,110px) var(--gl);background:var(--label);color:#0B0B0B}
+.over h2{font:700 clamp(26px,2.6vw,36px)/1.1 var(--body);letter-spacing:-.02em;margin-bottom:10px}
+.over>p{color:var(--label-ink);margin-bottom:28px}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.ptile{border:0;border-radius:28px;padding:16px;background:var(--bg);color:var(--ink);display:grid;gap:12px;cursor:pointer;text-align:left;font:inherit}
+.ptile[aria-pressed="true"]{outline:3px solid #0B0B0B;outline-offset:3px}
+.ptile .hd{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.ptile .sw{display:flex;gap:4px}
+.ptile .sw b{width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)} /* taste-skill-ignore: swatch edge */
+.mini{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.mini .pan{border-radius:20px;background:var(--c1);color:var(--on1);padding:14px;display:grid;gap:10px;align-content:space-between;min-height:190px}
+.mini .pan .disp{font-size:calc(30px * var(--dscale))}
+.mini .pan .pcard{--w:100%}
+.wposter{border-radius:20px;background:var(--c3);color:var(--on3);padding:14px;display:grid;gap:8px;align-content:start;border:2px solid var(--ink);position:relative;overflow:hidden}
+.wposter .disp{font-size:calc(24px * var(--dscale))}
+.wposter ol{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-weight:650;font-size:14px}
+.wposter li{display:grid;grid-template-columns:22px 1fr;align-items:baseline}
+.wposter li b{font-family:var(--disp);font-weight:var(--dw);font-size:20px}
+.checker{height:18px;margin:2px -14px -14px;background:repeating-conic-gradient(var(--c2) 0 25%,var(--ink) 0 50%) 0 0/18px 18px} /* taste-skill-ignore: Wrapped checker strip */
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.ttile{border:0;border-radius:28px;padding:24px;background:#fff;color:#0B0B0B;display:grid;gap:14px;cursor:pointer;text-align:left;font:inherit;align-content:start}
+.ttile[aria-pressed="true"]{outline:3px solid #0B0B0B;outline-offset:3px}
+.ttile .disp{font-size:calc(58px * var(--dscale))}
+.ttile small{color:var(--label-ink);font-size:14px;font-weight:600}
+@media(max-width:1000px){.pgrid,.tgrid{grid-template-columns:minmax(0,1fr)}}
+
+footer{background:var(--chrome);color:#B5B5B0;padding:28px var(--gr) 36px var(--gl);font-size:14px}
+footer p{max-width:80ch}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div class="bar" role="toolbar" aria-label="Design options">
+  <div class="grp" id="gp"><span>Palette</span></div>
+  <div class="grp" id="gt"><span>Type</span></div>
+  <div class="grp" id="gc"><span>Card</span></div>
+  <div class="pick"><code id="code">P1 · T1 · C1</code><button class="opt" type="button" id="copyCode">Copy</button></div>
+</div>
+
+<header class="intro">
+  <h1>Pick a direction</h1>
+  <p>Switch palette, type and card style in the bar; every section updates. Then compare the three heroes and reply with your pick, for example "P2 T1 C4, hero B".</p>
+</header>
+
+<main>
+<div class="lab"><span><b>Hero A</b> · Footage hero: friends on video, one huge headline</span><span>Cash App inset panel + Wrapped colour bars</span></div>
+<section class="hA" aria-labelledby="hA-h">
+  <div class="frame">
+    <video muted playsinline loop preload="none" poster="assets/hero.jpg" data-src="assets/hero.mp4" aria-label="Friends laughing, gaming on the couch, at dinner, out at night and on the tennis court"></video>
+    <div class="in">
+      <h1 id="hA-h" class="disp" aria-label="Spend it together."><span>Spend it</span><span>together.</span></h1>
+      <div class="side">
+        <div class="slice" aria-hidden="true">
+          <div class="row"><span class="t">Movie night</span><span class="mut">Fri 9pm</span></div>
+          <div class="row"><span class="amt">$40</span><span class="stack" style="--ring:#fff"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""></span></div>
+          <div class="bar2"><i style="width:100%"></i></div>
+          <div class="row"><span class="mut">4 of 4 in</span><span class="t">Ready to spend</span></div>
+        </div>
+        <div class="sub">
+          <p>Pool is a shared card for your crew. Everyone chips in, then you spend it together.</p>
+          <form class="join" novalidate data-form><input type="email" autocomplete="email" placeholder="Email" aria-label="Email"><button class="btn" type="submit">Join the waitlist</button></form>
+          <p class="note" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="lab"><span><b>Hero B</b> · BeReal frames: candid posts from real hangouts, each paid from a pool</span><span>BeReal dual camera + Cash App pill</span></div>
+<section class="hB" aria-labelledby="hB-h">
+  <div class="top">
+    <h1 id="hB-h" class="disp">Spend it together.</h1>
+    <div class="r">
+      <p>Pool is a shared card for your crew. Everyone chips in, then you spend it together: movie nights, dinners, birthdays, Saturday rounds.</p>
+      <form class="join" novalidate data-form><input type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button class="btn" type="submit">Join the waitlist</button></form>
+      <p class="note" role="status"></p>
+    </div>
+  </div>
+  <div class="dump">
+    <figure class="post" style="--rot:-2deg">
+      <div class="head"><img class="av" src="assets/faces/jordan.jpg" alt=""><b>jordan</b><span>Apt 4B · 9:41 PM</span></div>
+      <div class="shot"><video muted playsinline loop preload="none" poster="assets/p-home.jpg" data-src="assets/p-home.mp4" aria-label="Roommates gaming on the couch"></video><img class="self" src="assets/faces/ari.jpg" alt=""></div>
+      <figcaption>movie night turned into a mario kart tournament<span class="paid"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i>$38 snacks · paid from Apt 4B</span></figcaption>
+    </figure>
+    <figure class="post" style="--rot:1.5deg">
+      <div class="head"><img class="av" src="assets/faces/maya.jpg" alt=""><b>maya</b><span>Sushi Friday · 8:12 PM</span></div>
+      <div class="shot"><video muted playsinline loop preload="none" poster="assets/p-dinner.jpg" data-src="assets/p-dinner.mp4" aria-label="Friends talking over dinner"></video><img class="self" src="assets/faces/liv.jpg" alt=""></div>
+      <figcaption>nobody fronted it for once<span class="paid"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i>$171 dinner · paid from Sushi Friday</span></figcaption>
+    </figure>
+    <figure class="post" style="--rot:-1deg">
+      <div class="head"><img class="av" src="assets/faces/zoe.jpg" alt=""><b>zoe</b><span>Nia's 21st · 11:58 PM</span></div>
+      <div class="shot"><video muted playsinline loop preload="none" poster="assets/p-night.jpg" data-src="assets/p-night.mp4" aria-label="Two friends taking a selfie under string lights at night"></video><img class="self" src="assets/faces/nia.jpg" alt=""></div>
+      <figcaption>birthday girl didn't pay for a thing<span class="paid"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i>$120 cake + table · paid from Nia's 21st</span></figcaption>
+    </figure>
+    <figure class="post" style="--rot:2deg">
+      <div class="head"><img class="av" src="assets/faces/rin.jpg" alt=""><b>rin</b><span>Sunday doubles · 10:05 AM</span></div>
+      <div class="shot"><video muted playsinline loop preload="none" poster="assets/p-tennis.jpg" data-src="assets/p-tennis.mp4" aria-label="Friends high-fiving after tennis"></video><img class="self" src="assets/faces/dev.jpg" alt=""></div>
+      <figcaption>court's booked every sunday now<span class="paid"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i>$24 court · paid from Sunday doubles</span></figcaption>
+    </figure>
+    <figure class="post" style="--rot:-1.5deg">
+      <div class="head"><img class="av" src="assets/faces/kai.jpg" alt=""><b>kai</b><span>Beach day · 3:20 PM</span></div>
+      <div class="shot"><video muted playsinline loop preload="none" poster="assets/p-paddle.jpg" data-src="assets/p-paddle.mp4" aria-label="Friends playing paddleball on a beach"></video><img class="self" src="assets/faces/theo.jpg" alt=""></div>
+      <figcaption>paddles, parking, tacos after<span class="paid"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></i>$64 · paid from Beach day</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="lab"><span><b>Hero C</b> · Group-chat moment: the plan comes together over the footage</span><span>Partiful RSVP feed + Cash App slice</span></div>
+<section class="hC" aria-labelledby="hC-h">
+  <div class="l">
+    <h1 id="hC-h" class="disp">Spend it together.</h1>
+    <p>Pool is a shared card for your crew. Everyone chips in before the plan, so nobody fronts it and nobody chases anyone after.</p>
+    <form class="join" novalidate data-form><input type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button class="btn" type="submit">Join the waitlist</button></form>
+    <p class="note" role="status"></p>
+  </div>
+  <div class="chatp" id="chatp">
+    <video muted playsinline loop preload="none" poster="assets/p-night.jpg" data-src="assets/p-night.mp4" aria-label="Two friends taking a selfie under string lights at night"></video>
+    <div class="thread" aria-label="Example group chat">
+      <div class="msg"><img class="av" src="assets/faces/zoe.jpg" alt=""><p class="bub"><b>zoe</b>nia's 21st saturday. who's in??</p></div>
+      <div class="msg"><img class="av" src="assets/faces/kai.jpg" alt=""><p class="bub"><b>kai</b>obviously</p></div>
+      <div class="msg me"><p class="bub">made a pool. $30 each, covers the cake and the table</p></div>
+      <div class="poolmsg"><div class="pcard" aria-hidden="true"><div class="tp"><span class="wm">pool</span></div><div class="bt"><span class="nm">Nia's 21st</span></div><span class="big">21st</span></div><div><b>Nia's 21st</b><span>$120 goal · 4 friends</span></div></div>
+      <p class="sys"><img class="av" src="assets/faces/kai.jpg" alt="">Kai chipped in $30</p>
+      <p class="sys"><img class="av" src="assets/faces/liv.jpg" alt="">Liv chipped in $30</p>
+      <p class="sys"><img class="av" src="assets/faces/rin.jpg" alt="">Rin chipped in $30 · 4 of 4 in</p>
+      <div class="msg"><img class="av" src="assets/faces/zoe.jpg" alt=""><p class="bub"><b>zoe</b>booked. nia you're not paying for anything</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="lab"><span><b>Building blocks</b> · how a pool works, as Cash App panels with app slices</span><span>Follows the palette, type and card picks</span></div>
+<section class="blocks" aria-labelledby="bl-h">
+  <h2 id="bl-h" class="disp">One pool per plan</h2>
+  <div class="bgrid">
+    <div class="blk">
+      <div class="panel"><div class="slice" aria-hidden="true">
+        <div class="row"><span class="t">New pool</span><span class="mut">Cancel</span></div>
+        <div><div class="mut">Name</div><div class="t" style="font-size:20px">Movie night</div></div>
+        <div class="row"><span class="amt">$40</span><span class="mut">$10 each</span></div>
+        <div class="row"><span class="stack"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""></span><span class="mut">You pick who can tap</span></div>
+        <button class="go" type="button" tabindex="-1">Create pool</button>
+      </div></div>
+      <div class="cap"><b>Start a pool</b><p>Name the plan, set the goal, invite the crew.</p></div>
+    </div>
+    <div class="blk">
+      <div class="panel"><div class="slice" aria-hidden="true">
+        <div class="row"><span class="t">Movie night</span><span class="mut">$40 goal</span></div>
+        <div class="li"><img class="av" src="assets/faces/kai.jpg" alt=""><b>Kai<span>2 min ago</span></b><em>+$10</em></div>
+        <div class="li"><img class="av" src="assets/faces/liv.jpg" alt=""><b>Liv<span>5 min ago</span></b><em>+$10</em></div>
+        <div class="li"><img class="av" src="assets/faces/nia.jpg" alt=""><b>Nia<span>8 min ago</span></b><em>+$10</em></div>
+        <div class="li"><img class="av" src="assets/faces/maya.jpg" alt=""><b>Maya<span>host</span></b><em>+$10</em></div>
+        <div class="bar2"><i style="width:100%"></i></div>
+        <div class="row"><span class="mut">4 of 4 in</span><span class="t">$40</span></div>
+      </div></div>
+      <div class="cap"><b>Everyone chips in</b><p>Shares go in before the plan. Nobody fronts it.</p></div>
+    </div>
+    <div class="blk">
+      <div class="panel"><div class="tapwrap" aria-hidden="true">
+        <div class="pcard"><div class="tp"><span class="wm">pool</span><svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M8.5 8.5a5 5 0 0 1 0 7"/><path d="M12 6a8.5 8.5 0 0 1 0 12"/><path d="M15.5 3.5a12 12 0 0 1 0 17"/></svg></div><span class="big">Movie night</span><div class="bt"><span><span class="nm">Movie night</span><span class="no">•••• 4417</span></span><span class="stack"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div>
+        <div class="slice"><div class="row"><span class="t">Slice House</span><span class="t">−$36.40</span></div><div class="row"><span class="mut">Left in the pool</span><span class="mut">$3.60</span></div></div>
+      </div></div>
+      <div class="cap"><b>Tap and go</b><p>One virtual card for the plan. Pay at the counter or online.</p></div>
+    </div>
+  </div>
+  <p class="ex" style="margin-top:24px;font-size:14px;opacity:.75">Example pools. Names, places and amounts are illustrative.</p>
+</section>
+
+<div class="lab"><span><b>Card styles</b> · flat, Cash App-simple, people first</span><span>Click one to use it everywhere</span></div>
+<section class="cards" aria-labelledby="cs-h">
+  <h2 id="cs-h" class="disp">Your pool's card</h2>
+  <div class="cgrid" id="cgrid"></div>
+  <div class="held">
+    <div class="ph"><video muted playsinline loop preload="none" poster="assets/p-laugh.jpg" data-src="assets/p-laugh.mp4" aria-label="Friends laughing together"></video><div class="pcard held1" aria-hidden="true"></div></div>
+    <div class="ph"><video muted playsinline loop preload="none" poster="assets/p-couch.jpg" data-src="assets/p-couch.mp4" aria-label="Roommates gaming on the couch"></video><div class="pcard held2" aria-hidden="true"></div></div>
+  </div>
+</section>
+
+<section class="over" aria-labelledby="pal-h">
+  <h2 id="pal-h">Palettes</h2>
+  <p>The same small set in each palette: a Cash App panel with the card, and a Wrapped-style recap poster. Click one to use it.</p>
+  <div class="pgrid" id="pgrid"></div>
+  <h2 style="margin-top:64px">Display type</h2>
+  <p style="color:var(--label-ink)">Each one is paired with Instrument Sans for body text. Click one to use it.</p>
+  <div class="tgrid" id="tgrid"></div>
+</section>
+</main>
+
+<footer><p>Direction board for Pool. Footage is stock from Coverr (placeholder). Names, pools, places and amounts are examples. The Pool card is virtual at launch; no issuer or network is shown. Points have no cash value.</p></footer>
+
+<script>
+(()=>{
+  const root=document.documentElement;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const P={1:{n:'Turquoise, black, cream',s:['#00C2F3','#0B0B0B','#F4EEE3']},2:{n:'Turquoise, lavender, lime',s:['#00BDF2','#BFA9FF','#D9FF45']},3:{n:'Electric blue, butter, black',s:['#2B48FF','#FFE16A','#0B0B0B']},4:{n:'Coral, forest, cream',s:['#FF6A45','#1E4D3A','#F6EFE3']},5:{n:'Black, acid, chrome',s:['#0B0B0B','#C8FF1E','#D3D6DA']},6:{n:'Cobalt, pink, cream',s:['#1D3BD1','#FF92CB','#F7EFDF']}};
+  const T={1:'Bricolage Grotesque',2:'Schibsted Grotesk',3:'Archivo Expanded'};
+  const C={1:'Solid',2:'Black',3:'Glitter',4:'Your photo',5:'Rings',6:'Poster'};
+  const nfc='<svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8.5 8.5a5 5 0 0 1 0 7"/><path d="M12 6a8.5 8.5 0 0 1 0 12"/><path d="M15.5 3.5a12 12 0 0 1 0 17"/></svg>';
+  const card=(name,big,faces)=>`<div class="tp"><span class="wm">pool</span>${nfc}</div><span class="big">${big}</span><div class="bt"><span><span class="nm">${name}</span><span class="no">•••• 4417</span></span><span class="stack">${faces.map(f=>`<img class="av" src="assets/faces/${f}.jpg" alt="">`).join('')}</span></div>`;
+
+  /* state */
+  let st={p:'1',t:'1',c:'1'};
+  try{const s=JSON.parse(localStorage.getItem('pool-board')||'{}');Object.assign(st,s)}catch(e){}
+  const save=()=>{try{localStorage.setItem('pool-board',JSON.stringify(st))}catch(e){}};
+
+  /* toolbar */
+  const mk=(id,map,key,label)=>{document.getElementById(id).insertAdjacentHTML('beforeend',Object.keys(map).map(k=>`<button class="opt" type="button" data-k="${key}" data-v="${k}" aria-pressed="false" title="${label} ${k}: ${typeof map[k]==='string'?map[k]:map[k].n}">${key.toUpperCase()}${k}${key==='p'?`<i>${map[k].s.map(c=>`<b style="background:${c}"></b>`).join('')}</i>`:''}</button>`).join(''))};
+  mk('gp',P,'p','Palette');mk('gt',T,'t','Type');mk('gc',C,'c','Card');
+
+  /* card styles grid + held cards */
+  document.getElementById('cgrid').innerHTML=Object.keys(C).map(k=>`<button class="ctile" type="button" data-k="c" data-v="${k}" aria-pressed="false"><div class="pcard" data-c="${k}">${card('Movie night','Movie night',['maya','kai','liv'])}</div><span><b>C${k}</b> · ${C[k]}</span></button>`).join('');
+  document.querySelector('.held1').innerHTML=card("Sushi Friday","Sushi Friday",['maya','liv','nia']);
+  document.querySelector('.held2').innerHTML=card('Apt 4B','Apt 4B',['jordan','ari','lena']);
+
+  /* palette overview */
+  document.getElementById('pgrid').innerHTML=Object.keys(P).map(k=>`<button class="ptile" type="button" data-p="${k}" data-k="p" data-v="${k}" aria-pressed="false">
+    <span class="hd"><span>P${k} · ${P[k].n}</span><span class="sw">${P[k].s.map(c=>`<b style="background:${c}"></b>`).join('')}</span></span>
+    <span class="mini"><span class="pan"><span class="disp">Movie night</span><span class="pcard">${card('Movie night','Movie night',['maya','kai','liv'])}</span></span>
+    <span class="wposter"><span class="disp">Your crew's year</span><ol><li><b>1</b>Movie night</li><li><b>2</b>Sushi Friday</li><li><b>3</b>Sunday doubles</li></ol><span class="checker"></span></span></span></button>`).join('');
+
+  /* type specimens */
+  document.getElementById('tgrid').innerHTML=Object.keys(T).map(k=>`<button class="ttile" type="button" data-t="${k}" data-k="t" data-v="${k}" aria-pressed="false"><small>T${k} · ${T[k]}</small><span class="disp">Spend it together.</span><span>Pool is a shared card for your crew. Everyone chips in, then you spend it together.</span></button>`).join('');
+
+  /* the overview tiles keep their own palette/type; their inner cards follow the chosen type only */
+  function apply(){
+    root.dataset.p=st.p;root.dataset.t=st.t;root.dataset.c=st.c;
+    document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(st[b.dataset.k]===b.dataset.v)));
+    document.getElementById('code').textContent=`P${st.p} · T${st.t} · C${st.c}`;
+    save();
+  }
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-k][data-v]');if(!b)return;st[b.dataset.k]=b.dataset.v;apply()});
+  document.getElementById('copyCode').addEventListener('click',e=>{const t=document.getElementById('code').textContent,b=e.currentTarget;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>b.textContent='Copied',()=>b.textContent=t)});
+  apply();
+
+  /* videos play only while on screen */
+  const vids=[...document.querySelectorAll('video[data-src]')];
+  if(!reduce&&'IntersectionObserver' in window){
+    const vo=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else if(v.src)v.pause()}),{threshold:.2});
+    vids.forEach(v=>vo.observe(v));
+  }
+
+  /* hero C: the chat builds up, then holds and starts over */
+  const chat=document.getElementById('chatp'),items=[...chat.querySelectorAll('.thread>*')];
+  if(!reduce&&'IntersectionObserver' in window){
+    chat.classList.add('live');let i=0,t=null;
+    const step=()=>{if(i<items.length){items[i++].classList.add('on');t=setTimeout(step,i===items.length?3200:900)}else{items.forEach(x=>x.classList.remove('on'));i=0;t=setTimeout(step,600)}};
+    new IntersectionObserver(es=>es.forEach(e=>{clearTimeout(t);if(e.isIntersecting)step()}),{threshold:.3}).observe(chat);
+  }
+
+  /* waitlist forms (prototype) */
+  document.querySelectorAll('[data-form]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const v=f.querySelector('input').value.trim(),n=f.nextElementSibling;n.textContent=/^\S+@\S+\.\S+$/.test(v)?"You're on the list. (Prototype: nothing was sent.)":'That email looks off. Check it and try again.'}));
+})();
+</script>
+
+</body></html>
