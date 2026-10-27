@@ -1,0 +1,480 @@
+<title>Pool</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Pool is a shared card for your friends. Everyone chips in before the plan, then you spend it together.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;900&family=Red+Hat+Text:wght@400;500;700&display=swap">
+<style>
+/* Colour chapters: every section is one flat field, floor to ceiling, one 12-col grid and one left edge throughout.
+   The same pool card travels through the page: idea, pool, chip in, tap. */
+:root{
+  --white:#FFFFFF; --ink:#000000; --surface:#EDEDED;
+  --blue:#1A4FF0; --mint:#A7FF9C; --orange:#FF6831;
+  --display:"Red Hat Display","Arial Black",system-ui,sans-serif;
+  --text:"Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --step-small:clamp(.8125rem,.79rem + .1vw,.875rem);
+  --step-body:clamp(1.0625rem,1rem + .25vw,1.1875rem);
+  --step-lead:clamp(1.25rem,1.1rem + .7vw,1.625rem);
+  --step-head:clamp(2.5rem,1.2rem + 5vw,5.5rem);
+  --step-display:clamp(5.25rem,12.6vw,13.5rem);
+  --m:max(clamp(16px,2.4vw,36px),env(safe-area-inset-left,0px));
+  --mr:max(clamp(16px,2.4vw,36px),env(safe-area-inset-right,0px));
+  --r:16px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+p{max-width:62ch}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--white);color:var(--ink);font:400 var(--step-body)/1.5 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-underline-offset:.2em}
+button,input,select{font:inherit;color:inherit}
+::selection{background:var(--mint);color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
+.field{position:relative;padding-left:var(--m);padding-right:var(--mr)}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:clamp(12px,1.6vw,24px);max-width:1520px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);font-weight:900;letter-spacing:-.03em;line-height:.92;margin:0;text-wrap:balance}
+h2{font-size:var(--step-head)}
+p{margin:0}
+.lead{font-size:var(--step-lead);line-height:1.35;font-weight:500}
+.small{font-size:var(--step-small)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;border:0;cursor:pointer;font:700 var(--step-body)/1 var(--text);text-decoration:none;background:var(--ink);color:var(--white);transition:transform .18s cubic-bezier(.16,1,.3,1),background .18s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.mint{background:var(--mint);color:var(--ink)}
+.btn.blue{background:var(--blue);color:var(--white)}
+
+/* ---------- the pool card (a real piece of the product) ---------- */
+.pc{--cw:260px;width:var(--cw);max-width:100%;aspect-ratio:1.586;border-radius:calc(var(--cw)*.06);background:var(--ink);color:var(--white);padding:calc(var(--cw)*.065) calc(var(--cw)*.07);display:grid;grid-template-rows:auto 1fr auto;font-size:calc(var(--cw)*.054);line-height:1.2;position:relative;overflow:hidden}
+.pc .top{display:flex;justify-content:space-between;align-items:baseline}
+.pc .wm{font:900 calc(var(--cw)*.105)/1 var(--display);letter-spacing:-.04em;color:var(--mint)}
+.pc .tag{font-weight:500;opacity:.8}
+.pc .amt{align-self:center;font:900 calc(var(--cw)*.15)/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pc .amt small{display:block;font:500 calc(var(--cw)*.05)/1.3 var(--text);letter-spacing:0;opacity:.85;margin-top:.3em}
+.pc .bot{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.pc .nm{font-weight:700}
+.pc .nm span{display:block;font-weight:500;opacity:.8}
+.ava{display:flex}
+.ava .d{width:1.9em;height:1.9em;border-radius:50%;margin-left:-.55em;display:grid;place-items:center;font:700 .8em/1 var(--text);font-style:normal;color:var(--ink);box-shadow:0 0 0 .18em var(--ink)} /* taste-skill-ignore: avatar ring inside the card UI */
+.ava .d:first-child{margin-left:0}
+.ava .d.off{background:#3a3a3a!important;color:#d0d0d0}
+.bar{position:absolute;left:0;right:0;bottom:0;height:calc(var(--cw)*.022);background:#2a2a2a}
+.bar b{display:block;height:100%;background:var(--mint);width:var(--p,0%);transition:width 1s cubic-bezier(.16,1,.3,1)}
+.pc.bare{background:var(--surface);color:var(--ink)}
+.pc.bare .wm{color:var(--ink)}
+.c1{background:#FF8EC6}.c2{background:var(--mint)}.c3{background:var(--orange)}.c4{background:#FFE04A}.c5{background:#8FC1FF}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:min(100svh,1000px);color:var(--white);background:#111;display:flex;flex-direction:column;overflow:hidden}
+.hero video,.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,rgba(0,0,0,.7) 100%);pointer-events:none} /* taste-skill-ignore: neutral scrim over video */
+.nav{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:20px;max-width:1520px;margin:0 auto;width:100%}
+.logo{font:900 34px/1 var(--display);letter-spacing:-.04em;text-decoration:none}
+.links{display:flex;gap:28px;font-weight:500}
+.links a{text-decoration:none}
+.links a:hover{text-decoration:underline}
+@media(max-width:760px){.links{display:none}}
+.hero-body{position:relative;z-index:2;margin-top:auto;padding-bottom:clamp(24px,4vh,48px);align-items:end;row-gap:28px}
+.hero h1{grid-column:1/-1;font-size:var(--step-display);line-height:.84;letter-spacing:-.04em;padding-top:.12em}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.04em}
+.hero h1 .ln span{display:block}
+.hero h1 .two{color:var(--mint)}
+.hero-side{grid-column:8/13;display:grid;gap:18px}
+.hero-side p{font-size:var(--step-lead);line-height:1.3;font-weight:500;max-width:30ch}
+.inline{display:flex;gap:8px;background:var(--white);border-radius:999px;padding:6px;max-width:460px}
+.inline input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);padding:0 14px;font-size:var(--step-body)}
+.inline input::placeholder{color:#555}
+.inline input:focus{outline:none}
+.inline:focus-within{outline:3px solid var(--mint);outline-offset:3px}
+.hero .note{min-height:1.4em;font-weight:500}
+.hero .credit{position:absolute;z-index:2;right:var(--mr);top:76px;font-size:var(--step-small);opacity:.85}
+@media(min-width:1000px){.hero-body{grid-template-rows:auto}.hero h1{grid-column:1/9;grid-row:1}.hero-side{grid-row:1}}
+@media(max-width:999px){.hero-side{grid-column:1/-1}}
+@media(max-width:600px){.hero h1{font-size:21vw}.hero .credit{top:auto;bottom:8px}}
+
+/* ---------- before / after ---------- */
+.ba{background:var(--mint);padding-block:clamp(88px,12vh,140px)}
+.ba h2{grid-column:1/-1;margin-bottom:clamp(40px,6vh,72px)}
+.ba .col{grid-column:span 6;background:var(--white);border-radius:var(--r);padding:clamp(22px,2.4vw,36px)}
+.ba .col.split{background:transparent;border:3px solid var(--ink)}
+.ba h3{font-size:var(--step-lead);font-weight:900;margin-bottom:22px}
+.ba .split h3{text-decoration:line-through;text-decoration-thickness:.12em}
+.ba ol{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.ba li{display:grid;grid-template-columns:7.5em 1fr;gap:12px;font-size:var(--step-body)}
+.ba li time{font-weight:700;font-variant-numeric:tabular-nums}
+.ba .pool li:last-child{font-weight:700}
+@media(max-width:860px){.ba .col{grid-column:1/-1;margin-bottom:16px}.ba li{grid-template-columns:6.5em 1fr}}
+
+/* ---------- strip: one card, four fields ---------- */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.strip section{position:relative;min-height:84svh;padding:28px clamp(16px,1.8vw,28px) 28px;display:flex;flex-direction:column}
+.strip .f1{background:var(--white)}.strip .f2{background:var(--orange)}.strip .f3{background:var(--blue);color:var(--white)}.strip .f4{background:var(--mint)}
+.strip h2{font-size:clamp(28px,2.4vw,40px);line-height:1}
+.strip .stage{flex:1;display:grid;place-items:center;align-content:center;gap:16px;padding-block:28px}
+.strip .pc{--cw:min(260px,21vw);transition:transform .15s}
+.strip section:hover .pc{transform:translateY(-6px)}
+.strip .clause{font:900 clamp(22px,2vw,32px)/1.02 var(--display);letter-spacing:-.02em;max-width:12ch}
+.strip .detail{font-size:var(--step-body);font-weight:500;max-width:26ch;margin-top:10px}
+.chat{display:grid;gap:6px;justify-items:start;font:400 var(--step-body)/1.3 var(--text)}
+.chat p{background:var(--surface);padding:9px 13px;border-radius:18px 18px 18px 5px;max-width:230px}
+.chat p.me{justify-self:end;background:var(--blue);color:var(--white);border-radius:18px 18px 5px 18px}
+.chat p b{display:block;font-size:12px;font-weight:600;opacity:.65}
+.stamp{font:900 18px/1 var(--display);background:var(--ink);color:var(--mint);padding:10px 14px;border-radius:999px;transform:rotate(-4deg)}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:700;font-size:var(--step-body)}
+.toggle .sw{width:42px;height:24px;border-radius:12px;background:var(--mint);position:relative}
+.toggle .sw::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--ink)}
+@media(max-width:1000px){.strip{grid-template-columns:1fr}.strip section{min-height:64svh}.strip .pc{--cw:min(280px,74vw)}.strip h2{max-width:none}}
+
+/* ---------- showcase: type a plan ---------- */
+.show{background:var(--ink);color:var(--white);padding-block:clamp(90px,12vh,140px);min-height:90svh}
+.show .lab{grid-column:1/-1;font:900 var(--step-head)/.92 var(--display);letter-spacing:-.03em;color:var(--mint)}
+.typer{grid-column:1/-1;display:flex;align-items:baseline;gap:.08em;margin:.02em 0 clamp(36px,5vh,56px);font:900 clamp(48px,8vw,132px)/1 var(--display);letter-spacing:-.04em}
+.typer input{flex:1;min-width:0;border:0;background:transparent;color:var(--white);font:inherit;letter-spacing:inherit;padding:0;caret-color:var(--mint)}
+.typer input:focus{outline:none}
+.typer{border-bottom:.06em solid transparent}.typer:focus-within{border-bottom-color:var(--mint)}
+.answer{grid-column:1/8;display:grid;grid-template-columns:auto 1fr;gap:clamp(20px,2.4vw,40px);align-items:center}
+.fan{position:relative;padding:18px 26px 18px 10px}
+.fan::before,.fan::after{content:"";position:absolute;inset:18px 26px 18px 10px;border-radius:calc(clamp(240px,24vw,340px)*.06);transform-origin:20% 110%}
+.fan::before{background:#FF8EC6;transform:rotate(-9deg)}
+.fan::after{background:var(--orange);transform:rotate(-4.5deg)}
+.answer .pc{--cw:clamp(240px,24vw,340px);transition:background .35s;position:relative;z-index:1;transform:rotate(1.5deg)}
+.facts{display:grid;gap:14px;font-size:var(--step-body)}
+.facts dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 18px}
+.facts dt{font-weight:500;opacity:.85}.facts dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.drippy{display:flex;gap:10px;align-items:flex-start;background:#1c1c1c;border-radius:14px;padding:12px 14px;max-width:420px}
+.drippy svg{flex:none;width:28px;height:28px}
+.drippy b{display:block;color:var(--mint);font-size:14px}
+.ex{grid-column:8/13;align-self:end;display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.ex span{width:100%;text-align:right;font-weight:500;opacity:.85}
+.ex button{font-size:var(--step-body);border:0;background:#222;color:var(--white);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer;font-weight:700;transition:background .15s}
+.ex button:hover{background:var(--mint);color:var(--ink)}
+@media(max-width:1000px){.answer,.ex{grid-column:1/-1}.ex{justify-content:flex-start;margin-top:28px}.ex span{text-align:left}}
+@media(max-width:600px){.answer{grid-template-columns:1fr}.typer{font-size:11vw}}
+
+/* ---------- crews: bars on the edge ---------- */
+.crews{background:var(--blue);color:var(--white);min-height:92svh;padding-top:clamp(80px,11vh,130px);display:flex;flex-direction:column;padding-left:0;padding-right:0}
+.crews .g{width:100%;padding-left:var(--m);padding-right:var(--mr)}
+.crews .fig{grid-column:1/8;font:900 clamp(88px,10vw,168px)/.85 var(--display);letter-spacing:-.04em;color:var(--mint);font-variant-numeric:tabular-nums}
+.crews h2{grid-column:1/8;font-size:clamp(28px,2.4vw,40px);margin-top:14px;line-height:1}
+.crews .how{grid-column:9/13;align-self:end;font-size:var(--step-body)}
+.crews .how ul{margin:10px 0 0;padding-left:1.1em}
+.bars{margin-top:auto;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;height:58vh;padding-top:40px}
+.bars button{all:unset;position:relative;height:var(--h);background:#0B2FA8;cursor:pointer;transition:background .15s;border-radius:6px 6px 0 0}
+.bars button.me{background:var(--mint)}
+.bars button span{position:absolute;bottom:calc(100% + 6px);left:0;right:0;text-align:center;font:700 clamp(13px,1.1vw,18px)/1.15 var(--text);font-variant-numeric:tabular-nums;opacity:0;transition:opacity .15s}
+.bars button.lbl span,.bars button:hover span,.bars button:focus-visible span{opacity:1}
+.bars button:hover{background:#08247F}.bars button.me:hover{background:var(--mint)}
+@media(max-width:860px){.crews .fig,.crews h2,.crews .how{grid-column:1/-1}.crews .how{margin-top:20px}
+  .bars{grid-template-columns:none;grid-auto-rows:28px;height:auto;gap:6px;padding:40px var(--mr) 40px 0;align-items:stretch}
+  .bars button{height:auto;width:var(--h);border-radius:0 6px 6px 0}.bars button span{position:absolute;inset:0 10px 0 auto;bottom:auto;display:flex;align-items:center;justify-content:flex-end;opacity:1;font-size:14px;color:var(--white);white-space:nowrap;text-align:right}
+  .bars button.me span{color:var(--ink)}.bars button:nth-child(n+9){display:none}}
+
+/* ---------- board ---------- */
+.board{background:var(--white);padding-block:clamp(80px,11vh,130px)}
+.tiles{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:104px;gap:8px;max-width:1520px;margin:0 auto;grid-template-areas:
+ "h h h h h h t t t s s s" "h h h h h h t t t s s s"
+ "p p p p p p d d d n n n" "p p p p p p d d d n n n" "p p p p p p d d d n n n" "p p p p p p d d d n n n"
+ "c c c c c c v v v x x x" "c c c c c c v v v x x x"}
+.tile{position:relative;overflow:hidden;border-radius:var(--r);padding:20px;display:flex;flex-direction:column;justify-content:flex-end}
+.tile .cap{position:relative;z-index:2;font-size:var(--step-body);line-height:1.35;max-width:34ch}
+.tile .cap b{display:block;font-size:var(--step-lead);font-weight:700;line-height:1.15}
+.tile .big{position:absolute;z-index:1}
+.t-h{grid-area:h;background:var(--surface);justify-content:flex-start}
+.t-h h2{font-size:clamp(36px,4vw,60px);max-width:12ch}
+.t-t{grid-area:t;background:var(--orange)}
+.t-s{grid-area:s;background:var(--mint)}
+.t-p{grid-area:p;background:var(--ink);color:var(--white)}
+.t-d{grid-area:d;background:var(--blue);color:var(--white)}
+.t-n{grid-area:n;background:var(--ink)}
+.t-c{grid-area:c;background:#FFE04A}
+.t-v{grid-area:v;background:var(--ink);color:var(--white)}
+.t-x{grid-area:x;background:#FF8EC6}
+.photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.1)}
+.t-p .photo{opacity:.9}
+.t-p::after,.t-n::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.72),rgba(0,0,0,0) 55%);z-index:1} /* taste-skill-ignore: neutral scrim over photo */
+.t-n{color:var(--white)}
+.inset{position:absolute;z-index:2;top:18px;left:18px;width:30%;max-width:150px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:3px solid var(--ink)}
+.inset img{width:100%;height:100%;object-fit:cover}
+.chips{position:absolute;z-index:2;top:22px;right:18px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.chips span{background:var(--mint);color:var(--ink);font-weight:700;padding:8px 14px;border-radius:999px;font-size:var(--step-body)}
+.chips span:nth-child(2){background:var(--orange)}.chips span:nth-child(3){background:var(--white)}
+.t-t .big{font-size:300%;top:12px;right:-.6em}
+.t-t .big .toggle{font-size:1em;gap:.3em}
+.t-t .big .toggle .sw{width:2.1em;height:1.2em;border-radius:.6em;background:var(--ink)}
+.t-t .big .toggle .sw::after{width:.9em;height:.9em;top:.15em;right:.15em;background:var(--mint)}
+.t-s .big{font:900 clamp(96px,10vw,150px)/.8 var(--display);letter-spacing:-.05em;top:-6px;right:-6px}
+.t-d .big{top:24px;left:20px;right:-60px;display:grid;gap:8px;font-size:var(--step-body)}
+.t-d .big p{background:var(--white);color:var(--ink);padding:12px 16px;border-radius:18px 18px 18px 6px;max-width:15em}
+.t-d .big p.q{background:var(--ink);color:var(--white);border-radius:18px 18px 6px 18px;justify-self:end;margin-right:80px}
+.t-n .ping{position:absolute;z-index:2;left:18px;right:18px;top:18px;background:var(--white);color:var(--ink);border-radius:16px;padding:12px 14px;font-size:var(--step-body);display:flex;gap:10px;align-items:center}
+.t-n .ping .d{width:30px;height:30px;border-radius:50%;background:#FF8EC6;display:grid;place-items:center;font:700 12px var(--text);font-style:normal;flex:none}
+.t-c .big{top:16px;left:20px;right:20px;display:grid;gap:6px;font-weight:700;font-size:var(--step-body)}
+.t-c .big div{display:flex;justify-content:space-between;background:rgba(255,255,255,.6);padding:8px 12px;border-radius:10px;font-variant-numeric:tabular-nums}
+.t-v .big{font:900 clamp(40px,3.6vw,58px)/1 var(--display);letter-spacing:.02em;top:20px;left:20px;color:var(--mint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.t-x .pts{position:absolute;top:16px;left:20px;right:-30px;display:flex;flex-wrap:wrap;gap:6px}.t-x .pts span{background:var(--ink);color:#FF8EC6;font-weight:700;padding:7px 12px;border-radius:999px;font-size:var(--step-small)}
+@media(max-width:900px){
+  .tiles{grid-template-columns:1fr 1fr;grid-auto-rows:28vw;gap:6px;grid-template-areas:"h h" "h h" "p p" "p p" "p p" "t s" "t s" "d d" "d d" "n n" "n n" "c c" "c c" "v x" "v x"}
+  .t-h h2{font-size:9vw}.t-d .big p.q{margin-right:0}.t-s .big{font-size:24vw}.t-v .big{font-size:7vw}
+  .t-t .big{font-size:200%}}
+@media(max-width:600px){.tiles{grid-auto-rows:36vw}.tile .cap{font-size:14px}.tile .cap b{font-size:16px}}
+
+/* ---------- cta ---------- */
+.cta{background:var(--orange);padding-block:clamp(110px,14vh,170px)}
+.cta .g{width:100%}
+.sentence{grid-column:1/12;font:900 clamp(40px,6vw,104px)/1.02 var(--display);letter-spacing:-.035em}
+.sentence input{font:inherit;letter-spacing:-.02em;width:9.5em;max-width:100%;height:1.02em;vertical-align:-.12em;border:0;border-radius:.16em;background:rgba(255,255,255,.55);color:var(--ink);padding:0 .25em}
+.sentence input::placeholder{color:rgba(0,0,0,.6)}
+.sentence input:focus{outline:none;background:var(--white)}
+.sentence button{font:inherit;letter-spacing:inherit;height:1.02em;vertical-align:-.12em;border:0;border-radius:.16em;background:var(--ink);color:var(--orange);padding:0 .25em;cursor:pointer;transition:background .15s}
+.sentence button:hover{background:var(--blue);color:var(--white)}
+.cta .after{grid-column:1/9;margin-top:22px;font-weight:500}
+.extra{grid-column:1/9;margin-top:28px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.extra label{display:grid;gap:6px;font-weight:700;font-size:var(--step-body)}
+.extra label em{font-style:normal;font-weight:500}
+.extra input,.extra select{min-height:50px;border-radius:12px;border:0;padding:0 14px;background:var(--white);font-size:16px;min-width:0;width:100%}
+.extra .row{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:8px}
+.crew{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--ink);color:var(--white);border-radius:14px;padding:12px 12px 12px 18px}
+.crew code{font:700 16px var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mint)}
+@media(max-width:700px){.sentence{font-size:10vw}.sentence input{display:block;width:100%;margin:.12em 0}.extra{grid-template-columns:1fr}}
+
+/* ---------- footer ---------- */
+footer{background:var(--ink);color:var(--white);padding-block:clamp(56px,8vh,90px) 32px}
+.blocks{display:block;width:100%;height:34svh;min-height:200px;max-width:1520px;margin:0 auto}
+.foot{margin-top:56px;row-gap:24px}
+.foot nav{grid-column:1/9;display:flex;flex-wrap:wrap;gap:12px 28px;font-size:var(--step-body)}
+.foot p{grid-column:9/13;font-size:var(--step-small);line-height:1.5}
+@media(max-width:800px){.blocks{height:22svh}.foot nav,.foot p{grid-column:1/-1}}
+
+/* ---------- motion ---------- */
+@media(prefers-reduced-motion:no-preference){
+  .hero h1 .ln span{animation:rise .55s cubic-bezier(.16,1,.3,1) both}
+  .hero h1 .ln:nth-child(2) span{animation-delay:.07s}
+  .hero-side{animation:fade .6s cubic-bezier(.16,1,.3,1) both .35s}
+  .js .rv{opacity:0;transform:translateY(24px);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+  .js .rv.in{opacity:1;transform:none}
+}
+@keyframes rise{from{transform:translateY(105%)}}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<header class="hero" id="top">
+  <img class="poster" src="assets/hero.jpg" alt="" aria-hidden="true">
+  <video id="heroVid" muted playsinline loop preload="auto" poster="assets/hero.jpg" aria-label="Friends laughing, taking selfies and hanging out together"></video>
+  <div class="field">
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="#top" aria-label="Pool home">pool</a>
+      <div class="links"><a href="#how">How it works</a><a href="#crews">Crews</a><a href="#extras">Drippy</a></div>
+      <a class="btn mint" href="#join">Join the waitlist</a>
+    </nav>
+  </div>
+  <div class="field" style="margin-top:auto">
+    <div class="g hero-body">
+      <h1 aria-label="Chip in. Hang out."><span class="ln"><span>Chip in.</span></span><span class="ln two"><span>Hang out.</span></span></h1>
+      <div class="hero-side">
+        <p>Pool is a shared card for you and your friends. Everyone chips in before the plan, then you spend it together.</p>
+        <form class="inline" id="heroForm" novalidate>
+          <input id="heroEmail" type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email">
+          <button class="btn" type="submit">Join the waitlist</button>
+        </form>
+        <p class="note small" id="heroNote" role="status"></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="ba field" aria-labelledby="ba-h">
+    <div class="g">
+      <h2 id="ba-h" class="rv">Pool before, not after.</h2>
+      <div class="col split rv" aria-label="How splitting the bill usually goes">
+        <h3>Splitting the bill</h3>
+        <ol>
+          <li><time>Fri 9:40pm</time>Jay puts $96 of wings on his card.</li>
+          <li><time>Sat 11:02am</time>Jay sends three payment requests.</li>
+          <li><time>Tue 4:15pm</time>Dev pays. Maya "forgot".</li>
+          <li><time>Next Fri</time>Nobody wants to plan the next one.</li>
+        </ol>
+      </div>
+      <div class="col pool rv" aria-label="How Pool works instead">
+        <h3>Pooling with friends</h3>
+        <ol>
+          <li><time>Wed 8:15pm</time>Maya makes a pool: Friday wings.</li>
+          <li><time>Thu 1:30pm</time>Everyone chips in $24.</li>
+          <li><time>Fri 9:40pm</time>One tap on the pool's card pays.</li>
+          <li><time>Fri 9:41pm</time>Nobody owes anybody. Next week?</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip" id="how" role="region" aria-label="How a pool works">
+    <section class="f1">
+      <h2 class="rv">How a pool works</h2>
+      <div class="stage">
+        <div class="chat rv" aria-label="Example group chat"><p><b>jay</b>who's down for wings friday??</p><p class="me">making a pool rn</p></div>
+        <div class="pc bare rv" data-ui aria-label="A new, empty pool card"><div class="top"><span class="wm">pool</span><span class="tag">New pool</span></div><div class="amt">$0</div><div class="bot"><span class="nm">Untitled<span>Just you</span></span></div></div>
+      </div>
+      <p class="clause">First, someone drops the plan.</p>
+      <p class="detail">It starts where every plan starts: the group chat.</p>
+    </section>
+    <section class="f2">
+      <div class="stage">
+        <div class="pc rv" data-ui aria-label="Pool card named Friday wings, goal 96 dollars"><div class="top"><span class="wm">pool</span><span class="tag">Virtual</span></div><div class="amt">$0<small>of $96 goal</small></div><div class="bot"><span class="nm">Friday wings<span>Host: Maya</span></span><span class="ava"><span class="d c1">M</span><span class="d off">J</span><span class="d off">D</span><span class="d off">A</span></span></div><span class="bar"><b style="--p:0%"></b></span></div>
+        <span class="toggle rv">Jay can tap the card <span class="sw" aria-hidden="true"></span></span>
+      </div>
+      <p class="clause">Then you make it a pool.</p>
+      <p class="detail">Name it, set the goal, invite the crew. The host picks who can tap.</p>
+    </section>
+    <section class="f3">
+      <div class="stage">
+        <div class="pc rv" data-ui aria-label="Pool card with 72 of 96 dollars, 3 of 4 in"><div class="top"><span class="wm">pool</span><span class="tag">3 of 4 in</span></div><div class="amt">$72<small>of $96 goal</small></div><div class="bot"><span class="nm">Friday wings<span>Waiting on Dev</span></span><span class="ava"><span class="d c1">M</span><span class="d c2">J</span><span class="d off">D</span><span class="d c4">A</span></span></div><span class="bar"><b class="fillme" style="--p:75%"></b></span></div>
+      </div>
+      <p class="clause">Everyone chips in, up front.</p>
+      <p class="detail">$24 each, before Friday. Nobody fronts the whole thing.</p>
+    </section>
+    <section class="f4">
+      <div class="stage">
+        <div class="pc rv" data-ui aria-label="Pool card paid 91 dollars 40, 4 dollars 60 left"><div class="top"><span class="wm">pool</span><span class="tag">Paid</span></div><div class="amt">$91.40<small>paid at the wing spot · $4.60 left</small></div><div class="bot"><span class="nm">Friday wings<span>4 of 4 in</span></span><span class="ava"><span class="d c1">M</span><span class="d c2">J</span><span class="d c3">D</span><span class="d c4">A</span></span></div><span class="bar"><b style="--p:100%"></b></span></div>
+        <span class="stamp rv">+40 points each</span>
+      </div>
+      <p class="clause">One tap pays. Done.</p>
+      <p class="detail">Whatever's left stays in the pool for next time.</p>
+    </section>
+  </div>
+
+  <section class="show field" aria-labelledby="show-h">
+    <div class="g">
+      <h2 class="lab" id="show-h"><label for="plan">A pool for</label></h2>
+      <div class="typer" data-ui><input id="plan" value="spring break" maxlength="28" autocomplete="off" spellcheck="false"></div>
+      <div class="answer" aria-live="polite">
+        <div class="fan" data-ui><div class="pc c5" id="pcard" style="color:#000"><div class="top"><span class="wm" style="color:#000">pool</span><span class="tag">Virtual</span></div><div class="amt" id="pAmt">$1,800<small id="pGoal">goal</small></div><div class="bot"><span class="nm" id="pName">Spring break<span>Host: you</span></span><span class="ava" id="pAva"></span></div></div></div>
+        <div class="facts">
+          <dl><dt>Crew</dt><dd id="fCrew">6 friends</dd><dt>Each chips in</dt><dd id="fEach">$300</dd><dt>Card</dt><dd>Ready the moment it's made</dd></dl>
+          <div class="drippy"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2c-.5 0-.9.3-1.1.7C11 6 5 13 5 18.2A9 9 0 0 0 14 27a9 9 0 0 0 9-8.8C23 13 17 6 15.1 2.7A1.3 1.3 0 0 0 14 2Z" fill="#A7FF9C"/><circle cx="10.8" cy="18" r="1.6" fill="#000"/><circle cx="17.2" cy="18" r="1.6" fill="#000"/></svg><p><b>Drippy</b><span id="fDrip">Found 3 beach houses that fit $300 each. Want me to hold one?</span></p></div>
+        </div>
+      </div>
+      <div class="ex"><span>Or try</span><button type="button" data-plan="maya's 21st">maya's 21st</button><button type="button" data-plan="dorm groceries">dorm groceries</button><button type="button" data-plan="concert tickets">concert tickets</button></div>
+    </div>
+  </section>
+
+  <section class="crews" id="crews" aria-labelledby="crews-h">
+    <div class="g">
+      <p class="fig rv" aria-hidden="true">4,120</p>
+      <h2 id="crews-h" class="rv">points for Dorm 4B this semester</h2>
+      <div class="how rv"><p>Your regulars become your crew, and crews climb the board together. You earn points for:</p><ul><li>chipping in on time</li><li>finishing pools</li><li>keeping a streak with your crew</li><li>bringing friends in</li></ul><p class="small" style="margin-top:12px">Example crews. Points have no cash value.</p></div>
+    </div>
+    <div class="bars" data-ui role="list" aria-label="Example leaderboard of crews by points">
+      <button role="listitem" style="--h:44%"><span>Film Kids<br>1,890</span></button>
+      <button role="listitem" style="--h:58%"><span>Hall C<br>2,410</span></button>
+      <button role="listitem" style="--h:36%"><span>Run Club<br>1,520</span></button>
+      <button role="listitem" class="lbl" style="--h:71%"><span>Skate Club<br>2,960</span></button>
+      <button role="listitem" style="--h:50%"><span>Thrift Squad<br>2,080</span></button>
+      <button role="listitem" class="me lbl" style="--h:100%"><span>Dorm 4B<br>4,120</span></button>
+      <button role="listitem" style="--h:63%"><span>Pickup Sundays<br>2,640</span></button>
+      <button role="listitem" class="lbl" style="--h:94%"><span>3rd Floor<br>3,880</span></button>
+      <button role="listitem" style="--h:41%"><span>Lab Partners<br>1,700</span></button>
+      <button role="listitem" style="--h:55%"><span>Choir<br>2,280</span></button>
+      <button role="listitem" style="--h:30%"><span>Gym Bros<br>1,240</span></button>
+      <button role="listitem" style="--h:47%"><span>Book Club<br>1,960</span></button>
+    </div>
+  </section>
+
+  <section class="board field" id="extras" aria-labelledby="board-h">
+    <div class="tiles">
+      <div class="tile t-h"><h2 id="board-h" class="rv">Everything your crew needs</h2></div>
+      <div class="tile t-t"><div class="big" data-ui aria-hidden="true"><span class="toggle">Jay <span class="sw"></span></span></div><p class="cap"><b>You pick who taps</b>The host decides who can spend from each pool.</p></div>
+      <div class="tile t-s"><div class="big" aria-hidden="true">11</div><p class="cap"><b>Streaks</b>Weeks in a row your crew has pooled. Example.</p></div>
+      <div class="tile t-p"><img class="photo" src="assets/playfight-still.jpg" alt="Three friends laughing and messing around by the water" loading="lazy"><div class="inset"><img src="assets/laugh-still.jpg" alt="" loading="lazy"></div><div class="chips" aria-hidden="true"><span>pickup soccer</span><span>thrift runs</span><span>film club</span></div><p class="cap"><b>Meet people into your thing</b>Find people through the stuff you already love. No money with strangers; pool once you're actually friends.</p></div>
+      <div class="tile t-d"><div class="big" data-ui aria-hidden="true"><p class="q">@drippy somewhere for 6 under $15?</p><p>Taco spot on 3rd fits. Booked for 8pm, the pool card pays.</p></div><p class="cap"><b>Drippy plans it</b>Your crew's AI planner finds spots that fit the pool and books them.</p></div>
+      <div class="tile t-n"><img class="photo" src="assets/roomies-still.jpg" alt="Two roommates laughing together" loading="lazy"><div class="ping" data-ui aria-hidden="true"><span class="d">D</span><span><b>Dev chipped in $24</b><br>Friday wings is full</span></div><p class="cap"><b>Everyone sees it fill</b>Live updates as the crew chips in.</p></div>
+      <div class="tile t-c"><div class="big" data-ui aria-hidden="true"><div><span>Paper towels</span><span>$8.99</span></div><div><span>Frozen dumplings</span><span>$11.49</span></div></div><p class="cap"><b>Shared carts</b>Fill one cart for the dorm, check out from the pool.</p></div>
+      <div class="tile t-v"><div class="big" data-ui aria-hidden="true">•••• 4417</div><p class="cap"><b>A virtual card per pool</b>Ready to tap the second the pool is made.</p></div>
+      <div class="tile t-x"><div class="pts" data-ui aria-hidden="true"><span>+10 chipped in on time</span><span>+40 pool finished</span><span>+25 streak kept</span></div><p class="cap"><b>Points for showing up</b>No cash value, all bragging rights.</p></div>
+    </div>
+  </section>
+
+  <section class="cta field" id="join" aria-labelledby="join-h">
+    <div class="g">
+      <form class="sentence" id="joinForm" novalidate><h2 id="join-h" style="display:inline;font:inherit;letter-spacing:inherit">Sign me and my crew up:</h2> <input id="joinEmail" type="email" autocomplete="email" placeholder="your email" aria-label="Email"> <button type="submit">go.</button></form>
+      <p class="after" id="after" role="status">Pool is launching in the US, starting with college campuses. We'll email you when it reaches yours.</p>
+      <form class="extra" id="extra" hidden novalidate>
+        <label for="xName"><span>Name</span><input id="xName" autocomplete="name" placeholder="Maya Chen"></label>
+        <label for="xSchool"><span>School <em>(optional)</em></span><input id="xSchool" placeholder="Your school"></label>
+        <label><span>Social handle <em>(optional)</em></span><span class="row"><select id="xPlat" aria-label="Platform"><option>Instagram</option><option>TikTok</option><option>Snapchat</option><option>X</option><option>BeReal</option></select><input id="xHandle" placeholder="@you" aria-label="Handle"></span></label>
+        <label style="align-self:end"><span class="btn" role="button" tabindex="0" id="xSave">Save</span></label>
+        <div class="crew"><code id="crewLink">poolapp.co/crew/you</code><button class="btn mint" type="button" id="copy">Copy crew link</button></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="field">
+    <svg class="blocks" viewBox="0 0 1600 420" preserveAspectRatio="none" role="img" aria-label="pool"><g font-family="Red Hat Display, Arial Black, sans-serif" font-weight="900" font-size="330" text-anchor="middle"><rect x="0" y="0" width="397" height="420" rx="10" fill="#A7FF9C"/><text x="198" y="330">p</text><rect x="401" y="92" width="397" height="328" rx="10" fill="#FF6831"/><text x="600" y="345">o</text><rect x="802" y="50" width="397" height="370" rx="10" fill="#1A4FF0"/><text x="1000" y="345">o</text><rect x="1203" y="150" width="397" height="270" rx="10" fill="#FFFFFF"/><text x="1401" y="405">l</text></g></svg>
+    <div class="g foot">
+      <nav aria-label="Footer"><a href="#how">How it works</a><a href="#crews">Crews and points</a><a href="#extras">Drippy</a><a href="#join">Waitlist</a></nav>
+      <p>Prototype. Names, crews, plans and amounts are examples. Points have no cash value. Card issuer and banking partner to be announced. Footage and photos: stock placeholders from Coverr.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(()=>{
+  document.documentElement.classList.add('js');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* hero video: landscape or portrait source */
+  const v=document.getElementById('heroVid');
+  const pick=()=>{const want=innerWidth/innerHeight<.85?'assets/hero-tall.mp4':'assets/hero.mp4';if(v.dataset.s!==want){v.dataset.s=want;v.src=want;v.poster=want.includes('tall')?'assets/hero-tall.jpg':'assets/hero.jpg';if(!reduce)v.play().catch(()=>{})}};
+  pick();addEventListener('resize',pick);
+
+  /* entrances */
+  const els=[...document.querySelectorAll('.rv')];
+  if('IntersectionObserver' in window&&!reduce){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const sib=[...e.target.parentElement.querySelectorAll(':scope > .rv')];e.target.style.transitionDelay=(Math.max(0,sib.indexOf(e.target))*80)+'ms';e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+    els.forEach(el=>io.observe(el));setTimeout(()=>els.forEach(el=>el.classList.add('in')),4000);
+  } else els.forEach(el=>el.classList.add('in'));
+
+  /* forms */
+  const okEmail=s=>/^\S+@\S+\.\S+$/.test(s.trim());
+  const extra=document.getElementById('extra'),after=document.getElementById('after');
+  function joined(email){after.textContent="You're on the list. Add your name and, if you want, your school and a handle, then send your crew the link.";extra.hidden=false;document.getElementById('joinEmail').value=email;document.getElementById('xName').focus({preventScroll:true})}
+  document.getElementById('heroForm').addEventListener('submit',e=>{e.preventDefault();const m=document.getElementById('heroEmail').value,n=document.getElementById('heroNote');if(!okEmail(m)){n.textContent='That email looks off. Check it and try again.';return}n.textContent="Nice. Finish signing up below.";joined(m);document.getElementById('join').scrollIntoView({behavior:reduce?'auto':'smooth'})});
+  document.getElementById('joinForm').addEventListener('submit',e=>{e.preventDefault();const m=document.getElementById('joinEmail').value;if(!okEmail(m)){after.textContent='That email looks off. Check it and try again.';return}joined(m)});
+  document.getElementById('xName').addEventListener('input',e=>{const s=(e.target.value.trim().split(/\s+/)[0]||'you').toLowerCase().replace(/[^a-z0-9]/g,'')||'you';document.getElementById('crewLink').textContent='poolapp.co/crew/'+s});
+  const save=()=>{const n=document.getElementById('xName').value.trim();if(!n){after.textContent='Add your name so your crew knows it\'s you.';return}after.textContent=`Saved, ${n.split(/\s+/)[0]}. This is a prototype, so nothing was sent.`};
+  const sb=document.getElementById('xSave');sb.addEventListener('click',save);sb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();save()}});
+  document.getElementById('copy').addEventListener('click',e=>{const c=document.getElementById('crewLink'),b=e.currentTarget;navigator.clipboard.writeText(c.textContent).then(()=>b.textContent='Copied',()=>{const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'})});
+
+  /* type-a-plan */
+  const plans=[
+    [/wing|pizza|taco|dinner|food|brunch/,'c2',96,4,'3 spots near campus fit $24 each. Want me to hold a table?'],
+    [/spring|break|beach|trip|vacation|cabin/,'c5',1800,6,'Found 3 beach houses that fit $300 each. Want me to hold one?'],
+    [/concert|show|festival|tix|ticket|game day/,'c3',360,4,'Four seats together are $90 each. Grab them before they go?'],
+    [/bday|birthday|21st|party/,'c1',150,6,'Cake, decorations and a table for 6: about $25 each.'],
+    [/dorm|grocer|cart|snack|apartment|rent/,'c4',120,4,'Built a shared cart from your usual list. $30 each this week.'],
+    [/road|drive|gas|car/,'c5',400,5,'Gas, tolls and a motel night come to about $80 each.'],
+  ];
+  const cols={c1:'#FF8EC6',c2:'#A7FF9C',c3:'#FF6831',c4:'#FFE04A',c5:'#8FC1FF'};
+  const ini=['Y','M','J','D','A','S','R','K'],ac=['#A7FF9C','#FF8EC6','#FFE04A','#FF6831','#8FC1FF','#FFFFFF','#A7FF9C','#FF8EC6'];
+  const inp=document.getElementById('plan'),card=document.getElementById('pcard');
+  const money=n=>'$'+n.toLocaleString('en-US');
+  function upd(){
+    const raw=inp.value.trim()||'the next plan',t=raw.toLowerCase();
+    const p=plans.find(x=>x[0].test(t))||[null,'c2',100,4,`I can find options for "${raw}" that fit the pool. Want ideas?`];
+    const [,c,goal,crew,drip]=p, each=Math.ceil(goal/crew);
+    card.style.background=cols[c];
+    document.getElementById('pName').firstChild.nodeValue=raw.charAt(0).toUpperCase()+raw.slice(1);
+    document.getElementById('pAmt').firstChild.nodeValue=money(goal);
+    document.getElementById('pGoal').textContent='goal · example';
+    document.getElementById('fCrew').textContent=crew+' friends';
+    document.getElementById('fEach').textContent=money(each);
+    document.getElementById('fDrip').textContent=drip;
+    document.getElementById('pAva').innerHTML=ini.slice(0,Math.min(crew,4)).map((x,i)=>`<span class="d" style="background:${ac[i]}">${x}</span>`).join('')+(crew>4?`<span class="d" style="background:#fff">+${crew-4}</span>`:'');
+  }
+  inp.addEventListener('input',upd);
+  document.querySelectorAll('.ex button').forEach(b=>b.addEventListener('click',()=>{inp.value=b.dataset.plan;upd();inp.focus()}));
+  upd();
+})();
+</script>
