@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
+<title>Pool Touch Grass</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Five sky-and-grass directions for Pool, the social spending app: one shared pool for every crew.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,800..900&family=Big+Shoulders+Display:wght@800..900&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,600..800&family=Instrument+Serif:ital@0;1&family=Onest:wght@400..700&family=Rethink+Sans:wght@600..800&family=Schibsted+Grotesk:wght@700..900&display=swap">
+<style>
+/* Five directions on one theme: blue sky, real clouds, cut-out grass, and one pool per crew.
+   The grey bar and grey labels are the board; everything else is a real design option. */
+:root{
+  --body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --gl:max(16px,env(safe-area-inset-left,0px)); --gr:max(16px,env(safe-area-inset-right,0px));
+  --ease:cubic-bezier(.16,1,.3,1);
+  --chrome:#20232A; --chrome-2:#343843; --label:#ECEEF1; --label-ink:#4A4F5A;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:#0E1B2E;font:400 17px/1.5 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+p{margin:0;max-width:52ch;text-wrap:pretty}
+h1,h2,h3{margin:0;font-weight:inherit;text-wrap:balance}
+ul,ol{margin:0;padding:0;list-style:none}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px;border-radius:6px}
+
+/* ---------- board chrome ---------- */
+.bar{position:sticky;top:0;z-index:60;background:var(--chrome);color:#fff;display:flex;align-items:center;gap:6px;padding:8px var(--gr) 8px var(--gl);overflow-x:auto;scrollbar-width:none;font-size:14px}
+.bar::-webkit-scrollbar{display:none}
+.bar b{color:#AEB3BD;font-weight:600;margin-right:8px;white-space:nowrap}
+.bar a{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;background:var(--chrome-2);text-decoration:none;font-weight:650;white-space:nowrap}
+.bar a:hover{background:#fff;color:#20232A}
+.lab{background:var(--label);color:var(--label-ink);font:600 14px/1.35 var(--body);padding:14px var(--gr) 14px var(--gl);display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}
+.lab b{color:#14171C;font-weight:700}
+.lab span{max-width:62ch}
+.intro{padding:56px var(--gr) 52px var(--gl);background:var(--label);color:#14171C;display:grid;gap:14px}
+.intro h1{font:700 clamp(28px,3.4vw,46px)/1.05 var(--body);letter-spacing:-.025em}
+.intro p{color:var(--label-ink);font-size:18px;max-width:64ch}
+
+/* ---------- shared pieces ---------- */
+.v{position:relative;overflow:hidden;isolation:isolate}
+.hero{position:relative;min-height:max(100svh,740px);overflow:hidden;isolation:isolate}
+.join{display:flex;gap:6px;background:#fff;border-radius:999px;padding:5px;width:min(460px,100%)}
+.join input{flex:1;width:0;min-width:0;border:0;background:transparent;padding:0 16px;font-size:16px;color:#0E1B2E}
+.join input::placeholder{color:#5d6470}
+.join input:focus{outline:none}
+.join:focus-within{outline:3px solid var(--ink,#0E1B2E);outline-offset:3px}
+.join button{flex:none;min-height:48px;padding:0 22px;border-radius:999px;border:0;font-weight:650;cursor:pointer;background:var(--cta,#0E1B2E);color:var(--cta-ink,#fff);white-space:nowrap;transition:transform .2s var(--ease)}
+.join button:hover{transform:translateY(-2px)}
+.note{min-height:1.35em;font-size:14px;font-weight:600}
+.av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+.stack{display:flex}
+.stack .av{box-shadow:0 0 0 2px var(--ring,#fff)} /* taste-skill-ignore: avatar ring */
+.stack .av+.av{margin-left:-9px}
+.crews{display:flex;flex-wrap:wrap;gap:8px}
+.crews li{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;font-weight:650;font-size:15px}
+.clouds{position:absolute;inset:-6% -8%;background-repeat:no-repeat;background-size:cover;background-position:center;pointer-events:none}
+.ex{font-size:14px;opacity:.78}
+
+/* the crew pool card: everything sized from the card's own width */
+.pc{width:var(--w,300px);max-width:100%;aspect-ratio:1.586;border-radius:5.5%/8.7%;position:relative;overflow:hidden;isolation:isolate;container-type:inline-size;line-height:1.1;background:var(--card);color:var(--card-ink)}
+.pc .tp,.pc .bt{position:absolute;left:7%;right:7%;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:2cqw;font-size:5cqw}
+.pc .tp{top:9%}
+.pc .bt{bottom:9%;align-items:flex-end}
+.pc .wm{font-weight:800;font-size:1.8em;line-height:.8;letter-spacing:-.05em}
+.pc .nfc{width:1.3em;height:1.3em}
+.pc .nm{display:block;font-weight:700;font-size:1.1em}
+.pc .no{display:block;font-weight:600;font-size:.8em;letter-spacing:.12em;opacity:.78;margin-top:.3em}
+.pc .stack .av{width:1.9em;height:1.9em}
+.pc .stack .av+.av{margin-left:-.55em}
+
+/* the crew pool feed: one pool, every hangout */
+.feed{background:#fff;color:#0E1B2E;border-radius:26px;padding:18px;display:grid;gap:12px;width:min(380px,100%)}
+.feed .fh{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.feed .fh b{font-weight:700;font-size:17px}
+.feed .fh span{font-size:14px;color:#5d6470}
+.feed .bal{font-weight:700;font-size:44px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.feed .bal small{display:block;font-size:14px;font-weight:600;letter-spacing:0;color:#5d6470;margin-top:6px}
+.feed ul{display:grid;gap:10px}
+.feed li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.feed li b{display:block;font-weight:650;font-size:15px}
+.feed li span{display:block;font-size:13px;color:#5d6470}
+.feed li em{font-style:normal;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}
+.feed li em.in{color:var(--in,#13804A)}
+
+/* =====================================================================
+   V1 · BLISS: Frutiger Aero sky, a glossy real-grass hill, glass bubbles
+   ===================================================================== */
+.v1{--ink:#0A2540;--cta:#0A2540;--cta-ink:#fff;--card:#FFE15A;--card-ink:#0A2540;--in:#0F8A3F;color:var(--ink)}
+.v1 .hero{background:linear-gradient(180deg,#1677E8 0%,#46A8F7 46%,#AFE0FF 100%)} /* taste-skill-ignore: the sky itself */
+.v1 .clouds.a{background-image:url(assets/clouds-a.webp);opacity:.95;animation:drift 60s ease-in-out infinite alternate}
+.v1 .sun{position:absolute;right:12%;top:12%;width:220px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,230,.95) 0 18%,rgba(255,244,190,.55) 34%,rgba(255,255,255,0) 68%);pointer-events:none} /* taste-skill-ignore: sun glow */
+.v1 .hill{position:absolute;left:-2%;right:-2%;bottom:0;height:42%;background:linear-gradient(180deg,#8BEA4E 0%,#4CC63A 30%,#25A033 70%,#17812A 100%); /* taste-skill-ignore: glossy Aero hill */
+ 
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 400' preserveAspectRatio='none'%3E%3Cpath d='M0 150 C 300 40 700 20 1040 92 C 1240 134 1360 120 1440 100 V400 H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 400' preserveAspectRatio='none'%3E%3Cpath d='M0 150 C 300 40 700 20 1040 92 C 1240 134 1360 120 1440 100 V400 H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.v1 .hill::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,0) 22%,rgba(0,40,0,0) 60%,rgba(0,40,0,.28) 100%)} /* taste-skill-ignore: Aero gloss on the hill */
+.v1 .copy{position:relative;z-index:4;padding:clamp(96px,12vh,140px) var(--gr) 0 var(--gl);display:grid;gap:22px;max-width:700px}
+.v1 h1{font-family:"Bricolage Grotesque",var(--body);font-weight:800;font-size:clamp(4rem,8.6vw,9.4rem);line-height:.86;letter-spacing:-.05em;color:#0A2540}
+.v1 h1 span{color:#0E5BD8}
+.v1 .copy p{font-size:clamp(18px,1.5vw,21px);line-height:1.4;color:#06223D}
+.v1 .crew{position:absolute;z-index:3;right:clamp(8px,8vw,140px);bottom:clamp(40px,10vh,110px);height:min(64vh,640px);width:auto}
+.v1 .tuft{position:absolute;z-index:5;left:0;right:0;bottom:0;height:clamp(90px,13vh,150px);background:url(assets/grass.webp) center bottom/auto 100% repeat-x}
+.glass{position:absolute;z-index:6;display:flex;align-items:center;gap:10px;padding:8px 18px 8px 8px;border-radius:999px;color:#0A2540;font-weight:650;font-size:15px;line-height:1.2;white-space:nowrap;
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.62));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px); /* taste-skill-ignore: Aero glass is the point of V1 */
+  box-shadow:inset 0 1px 0 #fff,inset 0 -8px 16px rgba(120,190,255,.25),0 12px 30px -12px rgba(10,60,120,.45)} /* taste-skill-ignore: Frutiger Aero glass bubble floating over the sky */
+.glass small{display:block;font-weight:500;font-size:13px;color:#2E4A66}
+.glass .av{width:36px;height:36px}
+.v1 .g1{right:calc(clamp(8px,8vw,140px) + 470px);top:52%}
+.v1 .g2{right:clamp(8px,4vw,60px);top:24%}
+.v1 .g3{right:calc(clamp(8px,8vw,140px) + 40px);bottom:20%}
+.v1 .crews li{background:rgba(255,255,255,.72);color:#0A2540}
+.v1 .more{background:#EAF6FF;padding:clamp(64px,8vw,120px) var(--gr) clamp(64px,8vw,120px) var(--gl);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.v1 .more h2{font-family:"Bricolage Grotesque",var(--body);font-weight:800;font-size:clamp(2.8rem,5.6vw,5.6rem);line-height:.9;letter-spacing:-.04em}
+.v1 .more .l{display:grid;gap:20px}
+.v1 .more .r{display:grid;gap:16px;justify-items:center}
+.v1 .more .pc{--w:min(360px,100%)}
+@media(max-width:900px){
+  .v1 .crew{left:50%;right:auto;translate:-50% 0;height:auto;width:min(92vw,520px);bottom:70px}
+  .v1 .g1{left:var(--gl);right:auto;top:auto;bottom:46%}.v1 .g2{display:none}.v1 .g3{right:var(--gr);bottom:30%}
+  .v1 .more{grid-template-columns:minmax(0,1fr)}
+}
+@keyframes drift{from{transform:translateX(-3%)}to{transform:translateX(3%)}}
+
+/* =====================================================================
+   V2 · CUT & PASTE: flat sky, paper clouds, cut grass, sticker crew
+   ===================================================================== */
+.v2{--ink:#12243F;--cta:#FF5B3A;--cta-ink:#12243F;--card:#FF5B3A;--card-ink:#12243F;--in:#1C8A3E;color:var(--ink)}
+.v2 .hero{background:#9FD8FF}
+.v2 .paper{position:absolute;inset:0;opacity:.35;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:soft-light}
+.v2 .pcloud{position:absolute;z-index:1;width:var(--cw);color:#fff;filter:drop-shadow(5px 7px 0 rgba(18,36,63,.14))} /* taste-skill-ignore: cut-paper offset */
+.v2 .pcloud.c1{--cw:clamp(140px,17vw,260px);left:6%;top:18%;rotate:-4deg}
+.v2 .pcloud.c2{--cw:clamp(170px,22vw,340px);right:4%;top:12%;rotate:3deg}
+.v2 .pcloud.c3{--cw:clamp(110px,12vw,180px);left:44%;top:30%;rotate:-2deg}
+.v2 .cutgrass{position:absolute;z-index:4;left:0;right:0;bottom:0;height:clamp(110px,18vh,190px);width:100%}
+.v2 .copy{position:relative;z-index:5;padding:clamp(92px,11vh,130px) var(--gr) 0 var(--gl);display:grid;gap:20px;max-width:780px}
+.v2 h1{line-height:.84}
+.v2 h1 .a{display:block;font-family:"Archivo",var(--body);font-weight:900;font-stretch:125%;font-size:clamp(3.6rem,9.4vw,9.6rem);letter-spacing:-.04em;text-transform:uppercase}
+.v2 h1 .b{display:block;font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;font-size:clamp(4.2rem,10.5vw,11rem);letter-spacing:-.02em;margin-top:-.08em;padding-left:.6em}
+.v2 .copy p{font-size:clamp(18px,1.5vw,21px);line-height:1.4;max-width:30ch}
+.v2 .crew{position:absolute;z-index:3;right:clamp(0px,6vw,110px);bottom:clamp(40px,8vh,90px);height:min(66vh,640px);width:auto;rotate:-2deg;
+  filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(6px 8px 0 rgba(18,36,63,.18))} /* taste-skill-ignore: sticker outline */
+.tag{position:absolute;z-index:6;background:#FFF8E7;color:#12243F;font-weight:700;font-size:15px;padding:8px 14px;rotate:var(--r,0deg);box-shadow:3px 4px 0 rgba(18,36,63,.16)} /* taste-skill-ignore: paper label offset */
+.tag::before{content:"";position:absolute;left:50%;top:-9px;width:46px;height:16px;translate:-50% 0;rotate:-6deg;background:rgba(255,236,150,.85)}
+.v2 .t1{--r:-5deg;right:calc(clamp(0px,6vw,110px) + 520px);top:58%}
+.v2 .t2{--r:4deg;right:clamp(10px,3vw,40px);top:34%}
+.v2 .t3{--r:-3deg;right:calc(clamp(0px,6vw,110px) + 250px);bottom:22%;background:#FF5B3A}
+.v2 .t3::before{background:rgba(255,255,255,.7)}
+.v2 .crews li{background:#FFF8E7;color:#12243F;box-shadow:2px 3px 0 rgba(18,36,63,.14)} /* taste-skill-ignore: paper chips */
+.v2 .crews li:nth-child(odd){rotate:-1.5deg}.v2 .crews li:nth-child(even){rotate:1.5deg}
+.v2 .more{background:#42C04F;color:#0E2A16;padding:clamp(64px,8vw,120px) var(--gr) clamp(64px,8vw,120px) var(--gl);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,80px);align-items:center}
+.v2 .more h2{line-height:.9}
+.v2 .more h2 .a{display:block;font-family:"Archivo",var(--body);font-weight:900;font-stretch:125%;font-size:clamp(2.4rem,5vw,5rem);letter-spacing:-.04em;text-transform:uppercase}
+.v2 .more h2 .b{display:block;font-family:"Instrument Serif",serif;font-style:italic;font-size:clamp(2.8rem,5.6vw,5.8rem)}
+.v2 .more .l{display:grid;gap:20px}
+.v2 .more .r{position:relative;display:grid;justify-items:center}
+.v2 .receipt{background:#FFF8E7;rotate:2deg;box-shadow:6px 8px 0 rgba(14,42,22,.22);border-radius:6px} /* taste-skill-ignore: paper receipt offset */
+.v2 .receipt .pc{--w:100%;margin-bottom:4px}
+@media(max-width:900px){
+  .v2 .crew{right:auto;left:50%;translate:-50% 0;height:auto;width:min(94vw,540px);bottom:60px}
+  .v2 .t1{right:auto;left:var(--gl);top:auto;bottom:40%}.v2 .t2{top:auto;bottom:52%}.v2 .t3{right:var(--gr);bottom:20%}
+  .v2 .pcloud.c3{display:none}
+  .v2 .more{grid-template-columns:minmax(0,1fr)}
+}
+
+/* =====================================================================
+   V3 · BIG SKY: Wrapped-loud poster type behind the crew
+   ===================================================================== */
+.v3{--ink:#0B2B5C;--cta:#D4FF3A;--cta-ink:#0B2B5C;--card:#D4FF3A;--card-ink:#0B2B5C;--in:#127A3A;color:#fff}
+.v3 .hero{background:linear-gradient(180deg,#0A6CF0 0%,#2C95FF 55%,#8ACBFF 100%);display:grid;grid-template-rows:auto 1fr} /* taste-skill-ignore: the sky itself */
+.v3 .clouds.b{background-image:url(assets/clouds-b.webp);opacity:.9;animation:drift 70s ease-in-out infinite alternate}
+.v3 .giant{position:relative;z-index:2;padding:clamp(70px,9vh,96px) var(--gr) 0 var(--gl);font-family:"Big Shoulders Display",var(--body);font-weight:900;text-transform:uppercase;line-height:.8;letter-spacing:-.01em;font-size:clamp(5.6rem,19vw,22rem);color:#fff}
+.v3 .giant span{display:block}
+.v3 .giant span+span{color:#D4FF3A;margin-top:.02em}
+.v3 .crew{position:absolute;z-index:3;right:0;bottom:-1vh;width:min(1160px,90vw);height:auto}
+.v3 .tuft{position:absolute;z-index:4;left:0;right:0;bottom:0;height:clamp(90px,14vh,160px);background:url(assets/grass.webp) center bottom/auto 100% repeat-x}
+.v3 .strap{position:absolute;z-index:6;left:var(--gl);bottom:clamp(110px,17vh,180px);display:grid;gap:12px;width:min(420px,calc(100% - 32px))}
+.v3 .strap p.big{background:#D4FF3A;color:#0B2B5C;font-weight:700;font-size:clamp(20px,1.8vw,26px);line-height:1.15;padding:12px 16px;justify-self:start}
+.v3 .strap p.sm{background:#fff;color:#0B2B5C;font-size:16px;line-height:1.4;padding:12px 16px;border-radius:0 0 18px 18px}
+.v3 .strap .note{color:#fff}
+.v3 .more{background:#D4FF3A;color:#0B2B5C;padding:clamp(64px,8vw,120px) var(--gr) clamp(64px,8vw,120px) var(--gl)}
+.v3 .more h2{font-family:"Big Shoulders Display",var(--body);font-weight:900;text-transform:uppercase;font-size:clamp(3.4rem,8vw,8rem);line-height:.84;margin-bottom:clamp(28px,4vw,48px)}
+.wgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.wcard{border-radius:24px;padding:22px;display:grid;gap:10px;align-content:space-between;min-height:300px}
+.wcard .n{font-family:"Big Shoulders Display",var(--body);font-weight:900;font-size:clamp(5rem,9vw,8.4rem);line-height:.8}
+.wcard b{font-weight:700;font-size:19px;line-height:1.2}
+.wcard:nth-child(1){background:#0A6CF0;color:#fff}
+.wcard:nth-child(2){background:#fff;color:#0B2B5C}
+.wcard:nth-child(3){background:#15793A;color:#fff}
+.wcard ol{display:grid;gap:8px;font-weight:650}
+.wcard ol li{display:grid;grid-template-columns:28px 1fr auto;align-items:baseline}
+.wcard ol li i{font-style:normal;font-family:"Big Shoulders Display",var(--body);font-weight:900;font-size:24px}
+.wcard.feedcard{background:#fff;padding:0}
+.wcard.feedcard .feed{width:100%}
+@media(max-width:1100px){.wgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+  .v3 .strap{position:relative;left:auto;bottom:auto;margin:18px var(--gr) 0 var(--gl);z-index:6}
+  .v3 .hero{grid-template-rows:auto auto 1fr}
+  .v3 .crew{width:118vw;right:-6vw}
+}
+@media(max-width:600px){.wgrid{grid-template-columns:minmax(0,1fr)}.wcard{min-height:220px}}
+
+/* =====================================================================
+   V4 · GOLDEN HOUR: warm sky, the crew on video, every crew has a pool
+   ===================================================================== */
+.v4{--ink:#2B1640;--cta:#2B1640;--cta-ink:#FFE9D6;--card:#2B1640;--card-ink:#FFC98B;--in:#1B7A44;color:var(--ink)}
+.v4 .hero{background:linear-gradient(180deg,#8FB4FF 0%,#FFB9C9 52%,#FFD39A 100%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(24px,4vw,64px);padding:clamp(90px,11vh,120px) var(--gr) clamp(80px,10vh,120px) var(--gl)} /* taste-skill-ignore: sunset sky */
+.v4 .clouds.a{background-image:url(assets/clouds-a.webp);opacity:.55;mix-blend-mode:soft-light}
+.v4 .l{position:relative;z-index:3;display:grid;gap:22px}
+.v4 h1{font-family:"Schibsted Grotesk",var(--body);font-weight:900;font-size:clamp(3.8rem,7.6vw,8.4rem);line-height:.86;letter-spacing:-.055em}
+.v4 .l p{font-size:clamp(18px,1.5vw,21px);line-height:1.4}
+.v4 .crews li{background:rgba(255,255,255,.6);color:#2B1640}
+.v4 .r{position:relative;z-index:3;justify-self:center;width:min(500px,100%)}
+.v4 .shot{position:relative;border-radius:32px;overflow:hidden;aspect-ratio:5/6;background:#e9b98f}
+.v4 .shot video{width:100%;height:100%;object-fit:cover}
+.v4 .shot .self{position:absolute;left:14px;top:14px;width:26%;aspect-ratio:3/4;border-radius:14px;object-fit:cover;border:3px solid #FFE9D6}
+.v4 .shot .grassband{position:absolute;left:0;right:0;bottom:0;height:22%;background:url(assets/grass.webp) center bottom/auto 100% repeat-x}
+.v4 .shot .cap{position:absolute;left:14px;right:14px;bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:#FFE9D6;color:#2B1640;border-radius:20px;padding:10px 12px 10px 14px;font-weight:650;font-size:15px}
+.v4 .shot .cap small{display:block;font-weight:500;font-size:13px;color:#6a4a68}
+.v4 .shot .cap .pc{--w:96px;flex:none}
+.v4 .more{background:#FFE9D6;color:#2B1640;padding:clamp(64px,8vw,120px) 0 clamp(64px,8vw,110px)}
+.v4 .more h2{font-family:"Schibsted Grotesk",var(--body);font-weight:900;font-size:clamp(2.8rem,5.6vw,5.6rem);line-height:.9;letter-spacing:-.05em;padding:0 var(--gr) 0 var(--gl);margin-bottom:clamp(24px,3vw,40px)}
+.reel{display:flex;gap:16px;padding:6px var(--gr) 16px var(--gl);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.reel::-webkit-scrollbar{display:none}
+.post{flex:none;width:clamp(240px,22vw,310px);scroll-snap-align:start;margin:0;background:#2B1640;color:#FFE9D6;border-radius:26px;padding:10px 10px 14px}
+.post .ph{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:#553}
+.post .ph video{width:100%;height:100%;object-fit:cover}
+.post .ph .self{position:absolute;left:10px;top:10px;width:30%;aspect-ratio:3/4;border-radius:12px;object-fit:cover;border:2px solid #2B1640}
+.post figcaption{padding:12px 6px 0;display:grid;gap:6px}
+.post figcaption b{font-weight:700;font-size:18px}
+.post figcaption span{font-size:14px;opacity:.85}
+@media(max-width:900px){.v4 .hero{grid-template-columns:minmax(0,1fr)}}
+
+/* =====================================================================
+   V5 · DAYDREAM: pastel sky, mint field, Cash App panels floating like clouds
+   ===================================================================== */
+.v5{--ink:#1D2B53;--cta:#1D2B53;--cta-ink:#fff;--card:#B9A2FF;--card-ink:#1D2B53;--in:#18834A;color:var(--ink)}
+.v5 .hero{background:linear-gradient(180deg,#BFE3FF 0%,#DDF0FF 60%,#F2FAFF 100%)} /* taste-skill-ignore: pastel sky */
+.v5 .clouds.a{background-image:url(assets/clouds-a.webp);opacity:.9}
+.v5 .field{position:absolute;left:-5%;right:-5%;bottom:-12%;height:44%;border-radius:50% 50% 0 0/38% 38% 0 0;background:#9BE7B0}
+.v5 .field::before{content:"";position:absolute;inset:6% 4% auto;height:30%;border-radius:50%;background:#B9F2C8}
+.v5 .copy{position:relative;z-index:4;padding:clamp(96px,12vh,140px) var(--gr) 0 var(--gl);display:grid;gap:22px;max-width:700px}
+.v5 h1{font-family:"Rethink Sans",var(--body);font-weight:800;font-size:clamp(3.8rem,8vw,8.6rem);line-height:.88;letter-spacing:-.05em}
+.v5 h1 em{font-style:normal;color:#7E5CFF}
+.v5 .copy p{font-size:clamp(18px,1.5vw,21px);line-height:1.4}
+.v5 .spot{position:absolute;z-index:2;left:calc(36% - 20px);bottom:clamp(26px,5vh,60px);width:min(40vh,380px);height:40px;border-radius:50%;background:#86DB9E}
+.v5 .crew{position:absolute;z-index:3;left:36%;bottom:clamp(40px,7vh,80px);height:min(36vh,330px);width:auto}
+.v5 .panels{position:absolute;z-index:4;right:clamp(12px,5vw,80px);top:clamp(110px,15vh,160px);display:grid;gap:14px;width:min(380px,40vw)}
+.v5 .panels .feed{box-shadow:0 30px 60px -30px rgba(29,43,83,.35)} /* taste-skill-ignore: panel floating on the sky */
+.v5 .tap{background:#fff;border-radius:22px;padding:14px 16px;display:grid;gap:10px;box-shadow:0 30px 60px -30px rgba(29,43,83,.35)} /* taste-skill-ignore: panel floating on the sky */
+.v5 .tap b{font-weight:700}
+.v5 .tap .row{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.v5 .tap .row span{flex:1}
+.sw{width:42px;height:26px;border-radius:999px;background:#7E5CFF;position:relative;flex:none}
+.sw::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.sw.off{background:#D8DCE6}.sw.off::after{right:auto;left:3px}
+.v5 .crews li{background:#fff;color:#1D2B53}
+@media(max-width:900px){
+  .v5 .panels{position:relative;right:auto;top:auto;width:auto;margin:28px var(--gr) 0 var(--gl)}
+  .v5 .crew{position:relative;left:auto;bottom:auto;height:auto;width:min(80vw,420px);margin:24px auto 0}
+  .v5 .hero{padding-bottom:40px}
+  .v5 .field{height:24%}
+  .v5 .spot{display:none}
+}
+
+footer{background:var(--chrome);color:#B9BEC8;padding:28px var(--gr) 36px var(--gl);font-size:14px}
+footer p{max-width:70ch}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="cloudp" d="M30 90 C10 90 4 66 22 58 C18 36 44 26 58 38 C64 14 104 8 116 34 C132 22 158 30 156 52 C178 52 190 72 176 86 C172 89 168 90 160 90 Z"/>
+    <path id="grassp" d="M0 140 L0 70 L7.9 35.2 L17.5 69.5 L27.1 35.1 L38.8 72.3 L43.4 23.6 L49.1 72.8 L57.1 41.8 L66.9 54.5 L74.0 14.4 L82.5 64.0 L90.1 4.6 L99.4 56.8 L105.4 42.5 L112.8 68.8 L118.2 37.5 L124.7 55.1 L132.5 9.3 L142.1 52.0 L151.3 12.8 L162.6 56.7 L172.4 40.6 L184.4 58.4 L194.1 26.6 L205.9 66.9 L211.5 43.5 L218.4 67.2 L228.1 41.5 L240.0 58.6 L246.4 11.0 L254.3 55.2 L259.1 16.7 L265.1 65.3 L269.6 32.5 L275.1 59.4 L281.3 38.4 L288.8 62.6 L295.0 24.2 L302.6 67.5 L307.4 45.0 L313.3 52.5 L321.9 39.5 L332.3 52.4 L341.1 19.4 L351.8 64.7 L356.3 6.0 L361.9 56.0 L371.5 12.3 L383.3 68.6 L392.8 43.6 L404.5 59.6 L410.9 26.0 L418.7 69.1 L423.8 35.4 L430.0 69.5 L439.2 5.5 L450.4 72.8 L455.3 18.3 L461.4 65.4 L470.9 18.3 L482.5 72.3 L489.9 17.1 L499.0 59.0 L504.5 7.3 L511.1 55.3 L519.4 45.9 L529.4 55.6 L534.2 45.4 L540.0 63.7 L546.7 14.0 L554.9 65.1 L563.8 23.1 L574.8 61.3 L579.6 42.5 L585.4 52.7 L592.6 39.2 L601.4 54.9 L609.8 43.9 L620.1 65.9 L628.9 8.5 L639.6 61.6 L644.9 39.5 L651.4 58.5 L658.3 46.0 L666.8 70.7 L676.6 23.0 L688.5 62.7 L697.0 24.1 L707.3 58.4 L714.0 10.2 L722.1 60.3 L732.0 44.3 L744.0 65.8 L751.2 18.2 L760.0 54.0 L766.0 36.8 L773.3 71.1 L779.7 37.0 L787.6 69.0 L795.8 31.9 L805.9 68.7 L812.4 33.6 L820.3 58.2 L827.4 36.3 L836.1 67.2 L842.2 43.7 L849.6 66.3 L857.3 4.5 L866.6 64.0 L872.5 32.2 L879.6 62.2 L888.5 31.2 L899.4 69.5 L905.8 31.1 L913.6 68.2 L922.6 18.7 L933.5 70.5 L942.7 32.9 L954.0 73.5 L963.6 25.8 L975.5 63.6 L980.9 39.1 L987.4 72.6 L994.5 33.0 L1003.2 67.8 L1011.6 11.2 L1021.9 69.2 L1029.6 32.0 L1038.9 61.3 L1046.8 36.5 L1056.4 66.0 L1064.8 5.2 L1075.0 55.5 L1081.9 31.3 L1090.3 56.8 L1098.5 30.5 L1108.6 52.9 L1115.6 13.5 L1124.2 53.2 L1129.4 17.3 L1135.8 56.0 L1141.4 5.5 L1148.1 62.2 L1154.7 29.7 L1162.7 65.0 L1168.5 41.9 L1175.6 52.0 L1182.3 15.7 L1190.4 61.0 L1195.5 38.9 L1201.8 60.2 L1206.5 29.8 L1212.2 54.1 L1219.7 18.3 L1228.8 64.8 L1238.5 38.4 L1250.3 61.2 L1259.2 31.0 L1270.0 60.1 L1275.3 29.0 L1281.7 64.4 L1291.4 44.7 L1303.2 65.4 L1309.6 41.5 L1317.4 52.0 L1322.5 27.8 L1328.7 65.5 L1334.0 30.4 L1340.4 71.6 L1347.0 22.1 L1354.9 57.0 L1361.0 44.8 L1368.4 60.4 L1378.1 42.4 L1390.0 65.1 L1395.9 45.2 L1403.1 62.9 L1409.8 17.4 L1418.1 73.7 L1425.2 16.0 L1434.0 62.5 L1439.1 30.1 L1440 70 L1440 140Z"/>
+  </defs>
+</svg>
+
+<nav class="bar" aria-label="Directions"><b>Touch grass</b><a href="#v1">V1 Bliss</a><a href="#v2">V2 Cut &amp; paste</a><a href="#v3">V3 Big sky</a><a href="#v4">V4 Golden hour</a><a href="#v5">V5 Daydream</a></nav>
+
+<header class="intro">
+  <h1>Social spending, under a blue sky</h1>
+  <p>Five takes on the sky-and-grass idea. Every one leads with social spending and treats a pool as the crew's: roommates, the group chat, a club, a frat or sorority, a team. One pool covers every hangout. Reply with a number, plus anything you'd steal from another.</p>
+</header>
+
+<main>
+<!-- ===================== V1 ===================== -->
+<div class="lab"><span><b>V1 · Bliss</b> · Frutiger Aero nostalgia: real sky and clouds, a glossy hill of real grass, glass bubbles. Optimistic and airy.</span><span>Bricolage Grotesque · sky blue, grass green, sun yellow, navy ink</span></div>
+<section class="v v1" id="v1" aria-labelledby="v1-h">
+  <div class="hero">
+    <div class="clouds a" aria-hidden="true"></div>
+    <span class="sun" aria-hidden="true"></span>
+    <div class="hill" aria-hidden="true"></div>
+    <div class="copy">
+      <h1 id="v1-h">Social <span>spending.</span></h1>
+      <p>One shared card for your crew. Everyone chips in, the people you trust can tap, and everyone sees where every dollar goes.</p>
+      <form class="join" novalidate data-form><input type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button type="submit">Join the waitlist</button></form>
+      <p class="note" role="status"></p>
+    </div>
+    <img class="crew" src="assets/crew-front.webp" width="952" height="957" alt="Three friends standing together on a grassy hill">
+    <div class="tuft" aria-hidden="true"></div>
+    <p class="glass g1" aria-hidden="true"><img class="av" src="assets/faces/jaylen.jpg" alt="">Jaylen chipped in $40<small>Weekend crew</small></p>
+    <p class="glass g2" aria-hidden="true"><img class="av" src="assets/faces/mia.jpg" alt="">Mia paid $18.40<small>Movie night snacks</small></p>
+    <p class="glass g3" aria-hidden="true"><img class="av" src="assets/faces/leo.jpg" alt="">$214.80 in the pool<small>3 friends · 1 pool</small></p>
+  </div>
+  <div class="more">
+    <div class="l">
+      <h2>One pool for the whole crew</h2>
+      <p>Not one per hangout. Your crew keeps a pool, everyone tops it up, and it covers groceries on Monday, movie night on Friday and the ride home after.</p>
+      <ul class="crews" data-crews></ul>
+    </div>
+    <div class="r">
+      <div class="pc" data-card="Weekend crew" aria-hidden="true"></div>
+      <div class="feed" data-feed></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== V2 ===================== -->
+<div class="lab"><span><b>V2 · Cut &amp; paste</b> · Scrapbook energy: flat sky, cut-paper clouds and grass, the crew as a sticker, taped labels.</span><span>Archivo Expanded + Instrument Serif · sky, grass, tomato, cream, navy ink</span></div>
+<section class="v v2" id="v2" aria-labelledby="v2-h">
+  <div class="hero">
+    <svg class="pcloud c1" viewBox="0 0 200 100" aria-hidden="true"><use href="#cloudp" fill="currentColor"/></svg>
+    <svg class="pcloud c2" viewBox="0 0 200 100" aria-hidden="true"><use href="#cloudp" fill="currentColor"/></svg>
+    <svg class="pcloud c3" viewBox="0 0 200 100" aria-hidden="true"><use href="#cloudp" fill="currentColor"/></svg>
+    <div class="paper" aria-hidden="true"></div>
+    <div class="copy">
+      <h1 id="v2-h"><span class="a">Social</span><span class="b">spending</span></h1>
+      <p>For every crew you're in. One shared card, everyone chips in, nobody fronts it.</p>
+      <form class="join" novalidate data-form><input type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button type="submit">Join the waitlist</button></form>
+      <p class="note" role="status"></p>
+    </div>
+    <img class="crew" src="assets/crew-front.webp" width="952" height="957" alt="Three friends standing together, cut out like a sticker">
+    <svg class="cutgrass" viewBox="0 0 1440 140" preserveAspectRatio="none" aria-hidden="true"><use href="#grassp" fill="#2E9A3D" transform="translate(-14 10)"/><use href="#grassp" fill="#42C04F"/></svg>
+    <p class="tag t1" aria-hidden="true">the group chat</p>
+    <p class="tag t2" aria-hidden="true">roommates</p>
+    <p class="tag t3" aria-hidden="true">touch grass, together</p>
+  </div>
+  <div class="more">
+    <div class="l">
+      <h2><span class="a">One pool.</span><span class="b">Every hangout.</span></h2>
+      <p>Your crew keeps one pool. Top it up whenever, spend it on whatever: the groceries, the snacks, the court, the ride home.</p>
+      <ul class="crews" data-crews></ul>
+    </div>
+    <div class="r"><div class="receipt feed" data-feed data-card-top="Weekend crew"></div></div>
+  </div>
+</section>
+
+<!-- ===================== V3 ===================== -->
+<div class="lab"><span><b>V3 · Big sky</b> · Wrapped-loud: poster type fills the sky, the crew stands in front of it on real grass.</span><span>Big Shoulders Display · deep sky, white, acid lime, grass</span></div>
+<section class="v v3" id="v3" aria-labelledby="v3-h">
+  <div class="hero">
+    <div class="clouds b" aria-hidden="true"></div>
+    <h1 id="v3-h" class="giant"><span>Social</span><span>spending</span></h1>
+    <img class="crew" src="assets/crew-laugh.webp" width="1738" height="955" alt="Three friends laughing together outside">
+    <div class="tuft" aria-hidden="true"></div>
+    <div class="strap">
+      <p class="big">Stop splitting. Start pooling.</p>
+      <p class="sm">One shared card for your crew. Everyone chips in, everyone sees every dollar.</p>
+      <form class="join" novalidate data-form><input type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button type="submit">Join the waitlist</button></form>
+      <p class="note" role="status"></p>
+    </div>
+  </div>
+  <div class="more">
+    <h2>Your crew's month</h2>
+    <div class="wgrid">
+      <div class="wcard"><span class="n">1</span><b>pool for the whole crew. Not one per plan.</b></div>
+      <div class="wcard"><span class="n">23</span><b>things you did together, all paid from it.</b></div>
+      <div class="wcard"><b>Top spends</b><ol><li><i>1</i>Groceries<span>$52</span></li><li><i>2</i>Court time<span>$24</span></li><li><i>3</i>Ride home<span>$24</span></li><li><i>4</i>Movie night<span>$18</span></li></ol><b>0 IOUs.</b></div>
+      <div class="wcard feedcard"><div class="feed" data-feed></div></div>
+    </div>
+    <p class="ex" style="margin-top:20px">Example crew. Names and amounts are illustrative.</p>
+  </div>
+</section>
+
+<!-- ===================== V4 ===================== -->
+<div class="lab"><span><b>V4 · Golden hour</b> · Warm and emotional: sunset sky, the crew on video in BeReal framing, every crew has a pool.</span><span>Schibsted Grotesk · peach, pink, periwinkle sky, plum ink, cream</span></div>
+<section class="v v4" id="v4" aria-labelledby="v4-h">
+  <div class="hero">
+    <div class="clouds a" aria-hidden="true"></div>
+    <div class="l">
+      <h1 id="v4-h">Social spending, finally.</h1>
+      <p>Your crew gets one shared card. Everyone chips in, the people you trust can tap, and every dollar shows up for everyone.</p>
+      <form class="join" novalidate data-form><input type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button type="submit">Join the waitlist</button></form>
+      <p class="note" role="status"></p>
+      <ul class="crews" data-crews></ul>
+    </div>
+    <div class="r">
+      <div class="shot">
+        <video muted playsinline loop preload="none" poster="assets/golden.jpg" data-src="assets/golden.mp4" aria-label="Three friends laughing together on a hillside at sunset"></video>
+        <img class="self" src="assets/faces/leo.jpg" alt="">
+        <div class="grassband" aria-hidden="true"></div>
+        <div class="cap"><span>Weekend crew<small>$214.80 in the pool · 3 friends</small></span><div class="pc" data-card="" aria-hidden="true"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="more">
+    <h2>Every crew has a pool</h2>
+    <div class="reel">
+      <figure class="post"><div class="ph"><video muted playsinline loop preload="none" poster="assets/p-home.jpg" data-src="assets/p-home.mp4" aria-label="Roommates gaming on the couch"></video><img class="self" src="assets/faces/ari.jpg" alt=""></div><figcaption><b>Roommates</b><span>Apt 4B · groceries, Wi-Fi, game nights</span></figcaption></figure>
+      <figure class="post"><div class="ph"><video muted playsinline loop preload="none" poster="assets/p-dinner.jpg" data-src="assets/p-dinner.mp4" aria-label="Friends talking over dinner"></video><img class="self" src="assets/faces/liv.jpg" alt=""></div><figcaption><b>The group chat</b><span>Friday dinners, birthdays, the trip</span></figcaption></figure>
+      <figure class="post"><div class="ph"><video muted playsinline loop preload="none" poster="assets/p-night.jpg" data-src="assets/p-night.mp4" aria-label="Two friends taking a selfie under string lights"></video><img class="self" src="assets/faces/nia.jpg" alt=""></div><figcaption><b>Sorority</b><span>Formals, merch, the big-little reveal</span></figcaption></figure>
+      <figure class="post"><div class="ph"><video muted playsinline loop preload="none" poster="assets/p-tennis.jpg" data-src="assets/p-tennis.mp4" aria-label="Friends high-fiving on a tennis court"></video><img class="self" src="assets/faces/dev.jpg" alt=""></div><figcaption><b>Club</b><span>Court time, balls, food after</span></figcaption></figure>
+      <figure class="post"><div class="ph"><video muted playsinline loop preload="none" poster="assets/p-paddle.jpg" data-src="assets/p-paddle.mp4" aria-label="Friends playing paddleball on the beach"></video><img class="self" src="assets/faces/kai.jpg" alt=""></div><figcaption><b>Intramural team</b><span>Jerseys, gas, the post-game spot</span></figcaption></figure>
+    </div>
+    <p class="ex" style="padding:8px var(--gr) 0 var(--gl)">Example crews. Footage is stock placeholder.</p>
+  </div>
+</section>
+
+<!-- ===================== V5 ===================== -->
+<div class="lab"><span><b>V5 · Daydream</b> · Soft and calm: pastel sky, a mint field, Cash App panels floating like clouds.</span><span>Rethink Sans · pastel sky, mint, lavender, navy ink</span></div>
+<section class="v v5" id="v5" aria-labelledby="v5-h">
+  <div class="hero">
+    <div class="clouds a" aria-hidden="true"></div>
+    <div class="field" aria-hidden="true"></div>
+    <div class="copy">
+      <h1 id="v5-h">Social spending, <em>but easy.</em></h1>
+      <p>One shared card for your crew. Chip in once, spend it on everything you do together, and never chase anyone for money again.</p>
+      <form class="join" novalidate data-form><input type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button type="submit">Join the waitlist</button></form>
+      <p class="note" role="status"></p>
+    </div>
+    <div class="panels">
+      <div class="feed" data-feed></div>
+      <div class="tap" aria-hidden="true"><b>Who can tap</b>
+        <div class="row"><img class="av" src="assets/faces/mia.jpg" alt=""><span>Mia (host)</span><i class="sw"></i></div>
+        <div class="row"><img class="av" src="assets/faces/leo.jpg" alt=""><span>Leo</span><i class="sw"></i></div>
+        <div class="row"><img class="av" src="assets/faces/jaylen.jpg" alt=""><span>Jaylen</span><i class="sw off"></i></div>
+      </div>
+    </div>
+    <span class="spot" aria-hidden="true"></span>
+    <img class="crew" src="assets/crew-stand.webp" width="1041" height="886" alt="Three friends standing in a field">
+  </div>
+</section>
+</main>
+
+<footer><p>Direction board for Pool. Footage and photos are stock from Coverr (placeholder); cut-outs, keyed clouds and grass made from that footage. Names, crews, places and amounts are examples. The Pool card is virtual at launch; no issuer or network is shown. No interest, ever.</p></footer>
+
+<script>
+(()=>{
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const face=(n,alt='')=>`<img class="av" src="assets/faces/${n}.jpg" alt="${alt}">`;
+  const nfc='<svg class="nfc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8.5 8.5a5 5 0 0 1 0 7"/><path d="M12 6a8.5 8.5 0 0 1 0 12"/><path d="M15.5 3.5a12 12 0 0 1 0 17"/></svg>';
+  const card=name=>`<div class="tp"><span class="wm">pool</span>${nfc}</div><div class="bt"><span>${name?`<span class="nm">${name}</span>`:''}<span class="no">•••• 4417</span></span><span class="stack" style="--ring:var(--card)">${face('jaylen')}${face('mia')}${face('leo')}</span></div>`;
+  document.querySelectorAll('[data-card]').forEach(el=>el.innerHTML=card(el.dataset.card));
+
+  /* one pool, every hangout (example data) */
+  const items=[['mia','Mia chipped in','Today','+$40.00',1],['leo','Groceries','Leo · Today','−$52.18'],['jaylen','Movie night snacks','Jaylen · Fri','−$18.40'],['mia','Ride home','Mia · Fri','−$23.60'],['leo','Court time','Leo · Sun','−$24.00'],['jaylen','Jaylen chipped in','Sun','+$40.00',1]];
+  document.querySelectorAll('[data-feed]').forEach(el=>{
+    const top=el.dataset.cardTop?`<div class="pc" aria-hidden="true">${card(el.dataset.cardTop)}</div>`:'';
+    el.innerHTML=`${top}<div class="fh"><b>Weekend crew</b><span class="stack">${face('jaylen','Jaylen')}${face('mia','Mia')}${face('leo','Leo')}</span></div><div class="bal">$214.80<small>in the pool · example</small></div><ul>${items.map(([f,t,s,a,inn])=>`<li>${face(f)}<span><b>${t}</b><span>${s}</span></span><em${inn?' class="in"':''}>${a}</em></li>`).join('')}</ul>`;
+  });
+  document.querySelectorAll('[data-crews]').forEach(el=>el.innerHTML=['Roommates','The group chat','Run club','Frat','Sorority','Intramural team'].map(t=>`<li>${t}</li>`).join(''));
+
+  /* videos play only while on screen */
+  if(!reduce&&'IntersectionObserver' in window){
+    const vo=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else if(v.src)v.pause()}),{threshold:.2});
+    document.querySelectorAll('video[data-src]').forEach(v=>vo.observe(v));
+  }
+
+  /* waitlist forms (prototype) */
+  document.querySelectorAll('[data-form]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const v=f.querySelector('input').value.trim(),n=f.nextElementSibling;n.textContent=/^\S+@\S+\.\S+$/.test(v)?"You're on the list. (Prototype: nothing was sent.)":'That email looks off. Check it and try again.'}));
+})();
+</script>
+
+</body></html>
