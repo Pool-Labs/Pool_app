@@ -1,0 +1,635 @@
+<title>Pool</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Pool is a shared card for you and your friends. Everyone chips in, then you spend it together.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..900&display=swap">
+<style>
+/* Scenes, the Cash App way: each section is one colour field with one product object.
+   The object is always a Pool card, rendered as a real card (see tools/card-render). */
+:root{
+  --pool:#00BDF2; --ink:#000000; --paper:#FFFFFF; --mist:#F2F2F0; --night:#121212; --lime:#D7FF3F;
+  --indigo:#1E2A63; --steel:#E3E5E8; --green:#134A33; --sand:#D8EEF2; --gold:#F1D38E;
+  --f:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --h1:clamp(3.6rem,8vw,9rem);
+  --h2:clamp(2.5rem,4.6vw,5rem);
+  --lead:clamp(1.15rem,1rem + .45vw,1.45rem);
+  --body:clamp(1.0625rem,1rem + .2vw,1.1875rem);
+  --small:.875rem;
+  --gl:max(clamp(16px,2.6vw,40px),env(safe-area-inset-left,0px));
+  --gr:max(clamp(16px,2.6vw,40px),env(safe-area-inset-right,0px));
+  --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--body)/1.5 var(--f);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+p{margin:0;max-width:52ch;text-wrap:pretty}
+h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.045em;line-height:.95;text-wrap:balance}
+h2{font-size:var(--h2)}
+::selection{background:var(--pool);color:var(--ink)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
+.on-dark :focus-visible{outline-color:var(--pool)}
+
+/* ---------- buttons ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;font-weight:650;font-size:var(--body);text-decoration:none;background:var(--ink);color:var(--paper);white-space:nowrap;transition:transform .2s var(--ease),background .2s}
+.pill:hover{transform:translateY(-2px)}
+.pill:active{transform:translateY(1px) scale(.98)}
+.pill.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+.pill.pool{background:var(--pool);color:var(--ink)}
+
+/* ---------- header ---------- */
+.top{position:fixed;z-index:50;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px var(--gr) 14px var(--gl);padding-top:calc(14px + env(safe-area-inset-top,0px));pointer-events:none}
+.top>*{pointer-events:auto}
+.mark{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--ink);color:var(--pool);font:800 30px/1 var(--f);letter-spacing:-.06em;text-decoration:none;padding-bottom:6px}
+.top nav{display:flex;gap:8px;align-items:center}
+.top nav a.lnk{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.top .pill{min-height:44px;font-size:15px}
+@media(max-width:820px){.top nav a.lnk{display:none}}
+
+/* ---------- scene grid: headline | object | copy ---------- */
+.band{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.85fr);column-gap:clamp(20px,3vw,56px);align-items:center;padding:clamp(120px,11vw,170px) var(--gr) clamp(96px,9vw,150px) var(--gl);overflow:hidden}
+.band>.l{grid-column:1}
+.band>.m{grid-column:2;display:grid;place-items:center;position:relative}
+.band>.r{grid-column:3;display:grid;gap:22px;align-content:center}
+.band .r>p,.band .l>p{font-size:var(--lead);line-height:1.35}
+.band .l>p{margin-top:22px}
+.on-dark{color:var(--paper)}
+@media(max-width:960px){
+  .band{grid-template-columns:minmax(0,1fr);row-gap:40px;padding-top:112px;align-content:start}
+  .band>.l,.band>.m,.band>.r{grid-column:1}
+}
+
+/* ---------- shared bits ---------- */
+.card{display:block;width:100%;height:auto;filter:drop-shadow(0 28px 34px rgba(0,0,0,.3)) drop-shadow(0 6px 10px rgba(0,0,0,.18))} /* taste-skill-ignore: rendered card products sit on the page like objects, as in the Cash App references */
+.chip{position:absolute;z-index:5;display:flex;align-items:center;gap:10px;background:var(--paper);color:var(--ink);border-radius:999px;padding:7px 18px 7px 7px;font-weight:650;font-size:15px;line-height:1.2;white-space:nowrap;box-shadow:0 16px 34px -16px rgba(0,0,0,.5)} /* taste-skill-ignore: floating notification over footage */
+.chip img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+.chip small{display:block;font-weight:500;font-size:13px;color:#4a4a4a}
+.chip .ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--pool);flex:none}
+.chip .ic svg{width:18px;height:18px}
+.bubble{position:absolute;z-index:5;max-width:230px;background:var(--paper);color:var(--ink);border-radius:20px 20px 20px 6px;padding:10px 14px;font-size:15px;line-height:1.3;box-shadow:0 16px 34px -16px rgba(0,0,0,.5)} /* taste-skill-ignore: floating chat bubble over footage */
+.bubble b{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#555;margin-bottom:3px}
+.bubble b img{width:18px;height:18px;border-radius:50%;object-fit:cover}
+.faces{display:flex}
+.faces img{width:30px;height:30px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2.5px var(--ring,#fff)} /* taste-skill-ignore: avatar ring, not a shadow */
+.faces img+img{margin-left:-9px}
+.frame{position:relative;width:min(400px,84%);aspect-ratio:4/5;border-radius:32px;overflow:hidden;background:#cfcfcf}
+.frame video,.frame>img{width:100%;height:100%;object-fit:cover}
+.ex{font-size:var(--small);opacity:.78}
+
+/* ---------- hero ---------- */
+.hero{background:var(--pool);grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);padding-top:120px;padding-bottom:110px;min-height:min(100svh,940px)}
+.how-pin{min-height:100svh}
+.hero h1{font-size:var(--h1);line-height:.86;letter-spacing:-.055em}
+.hero .l{display:grid;gap:28px;align-content:center;z-index:2}
+.hero .l>p{margin:0;max-width:30ch}
+.join{display:flex;gap:6px;background:var(--paper);border-radius:999px;padding:5px;width:min(460px,100%);box-shadow:0 12px 30px -18px rgba(0,0,0,.45)} /* taste-skill-ignore: the email field floats on the colour field */
+.join input{flex:1;width:0;min-width:0;border:0;background:transparent;padding:0 16px;font-size:16px;color:var(--ink)}
+.join input::placeholder{color:#5c5c5c}
+.join input:focus{outline:none}
+.join:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.note{min-height:1.4em;font-size:var(--small);font-weight:600;margin-top:-14px}
+.hero .m{grid-column:2;margin-right:calc(-1 * var(--gr))}
+.hero .fanwrap{position:relative;width:100%}
+.hero .fanwrap>img{width:100%;height:auto}
+.hero .c1{left:6%;top:-4%}
+.hero .c2{right:16%;bottom:-2%}
+@media(max-width:960px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero .m{grid-column:1}
+  .hero .fanwrap{width:122%;margin-left:-11%}
+  .hero .c1{left:10%;top:-8%}.hero .c2{right:10%;bottom:-6%}
+}
+@media(max-width:560px){.hero h1{font-size:19vw}}
+
+/* ---------- new way ---------- */
+.newway{padding-top:clamp(88px,7vw,110px)}
+.newway .m .card{position:absolute;width:min(330px,62%);left:-2%;bottom:4%;rotate:-7deg}
+.newway .m .chip.a{right:-4%;top:7%}
+.newway .m .chip.b{right:-1%;top:24%}
+@media(max-width:960px){.newway .m .chip.a{right:2%}.newway .m .chip.b{right:6%}}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:16px;font-size:var(--lead);line-height:1.3}
+.ticks li{display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start}
+.ticks svg{width:24px;height:24px;margin-top:3px}
+
+/* ---------- how ---------- */
+.how{background:var(--night);color:var(--paper)}
+.how .steps-l,.how .steps-r{display:grid}
+.how .st{grid-area:1/1}
+.how .steps-r p{font-size:var(--lead);line-height:1.35;color:#E7E7E4}
+.prog{display:flex;gap:8px;margin-top:30px}
+.prog span{flex:1;font-size:var(--small);font-weight:650;color:#9A9A96;border-top:3px solid #3a3a3a;padding-top:10px;transition:color .3s,border-color .3s}
+.prog span.on{color:var(--paper);border-color:var(--pool)}
+.demo{position:relative;width:min(520px,100%);aspect-ratio:1/1;display:block!important}
+.demo .card{position:absolute;width:84%;left:0;top:6%;transition:transform .7s var(--ease)}
+.panel{position:absolute;right:0;bottom:4%;width:min(320px,72%);background:var(--paper);color:var(--ink);border-radius:26px;padding:18px 18px 16px;display:grid;gap:10px;box-shadow:0 30px 60px -24px rgba(0,0,0,.8)} /* taste-skill-ignore: app panel floating over the card */
+.panel .row1{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.panel .row1 span{font-weight:500;font-size:var(--small);color:#555}
+.panel .amt{font-weight:700;font-size:44px;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.panel .amt small{font-size:15px;font-weight:600;letter-spacing:0;color:#555;margin-left:6px}
+.panel .bar{height:8px;border-radius:9px;background:#ECECEA;overflow:hidden}
+.panel .bar i{display:block;height:100%;width:var(--p,0%);background:var(--pool);border-radius:9px;transition:width .25s linear}
+.panel .who{display:flex;justify-content:space-between;align-items:center}
+.panel .who .faces img{transition:filter .4s,opacity .4s;--ring:#fff}
+.panel .who .faces img.off{filter:grayscale(1);opacity:.35}
+.panel .who span{font-size:var(--small);font-weight:650;font-variant-numeric:tabular-nums}
+.panel .paid{display:none;gap:8px}
+.panel .paid div{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.panel .paid .pts{color:#0A7A3A;font-weight:700}
+.tapped .panel .fillv{display:none}
+.tapped .panel .paid{display:grid}
+.tapped .card{transform:translateY(-22px)}
+.ring{position:absolute;left:43%;top:36%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:3px solid var(--pool);opacity:0;pointer-events:none}
+.tapped .ring{animation:ripple 1.6s var(--ease) infinite}
+.tapped .ring+.ring{animation-delay:.45s}
+@keyframes ripple{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(4)}}
+.how:not(.live) .st{grid-area:auto;margin-bottom:26px}
+.how.live .st{opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .45s,transform .6s var(--ease),visibility 0s .45s;pointer-events:none}
+.how.live .st.on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
+
+/* ---------- chapter intro ---------- */
+.chapter{background:var(--mist);padding:150px var(--gr) 120px var(--gl);display:grid;gap:28px;justify-items:center;text-align:center}
+.chapter h2{font-size:var(--h1);line-height:.88;letter-spacing:-.055em;max-width:14ch}
+@media(max-width:560px){.chapter h2{font-size:var(--h2)}}
+.chapter p{font-size:var(--lead);line-height:1.35;max-width:44ch}
+.jump{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}
+.jump a{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:6px 20px 6px 6px;border-radius:999px;background:var(--paper);text-decoration:none;font-weight:650;transition:transform .2s var(--ease)}
+.jump a:hover{transform:translateY(-2px)}
+.jump img{width:62px;height:auto;border-radius:6px}
+
+/* ---------- hangout scenes ---------- */
+.hang .m{min-height:min(78svh,700px)}
+.hang .m .card{position:absolute;width:min(400px,74%);left:-4%;bottom:2%;z-index:3}
+.hang .m .bubble{right:2%;top:9%}
+.hang .m .chip{right:-1%;top:44%}
+.hang:nth-of-type(even) .m .card{left:auto;right:-6%}
+.hang:nth-of-type(even) .m .bubble{right:auto;left:0}
+.hang:nth-of-type(even) .m .chip{right:auto;left:-3%}
+.sheet{display:grid;gap:0;border-radius:24px;padding:6px 20px;background:var(--sheet,rgba(255,255,255,.08))}
+.sheet>div,.sheet dl>div{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--rule,rgba(255,255,255,.14))} /* taste-skill-ignore: rows of a real data list */
+.sheet>div:last-child,.sheet dl>div:last-child{border-bottom:0}
+.sheet dt{font-size:var(--small);font-weight:600;opacity:.75}
+.sheet dd{margin:0;font-weight:650}
+.sheet dl{display:contents}
+.hang.dinner{background:var(--indigo)}
+.hang.apt{background:var(--steel);--sheet:rgba(255,255,255,.7);--rule:rgba(0,0,0,.08)}
+.hang.golf{background:var(--green)}
+.hang.golf h2{color:var(--gold)}
+.hang.trip{background:var(--sand);--sheet:rgba(255,255,255,.65);--rule:rgba(0,0,0,.08)}
+.hang .faces{--ring:transparent}
+@media(max-width:960px){
+  .hang .m{min-height:0;padding-bottom:12%}
+  .hang .m .card,.hang:nth-of-type(even) .m .card{width:min(320px,64%);left:0;right:auto;bottom:0}
+  .hang:nth-of-type(even) .m .card{left:auto;right:0}
+}
+
+/* ---------- every plan (fan) ---------- */
+.pools{background:var(--ink)}
+.fan{position:relative;width:min(560px,100%);aspect-ratio:1/.9}
+.fan button{all:unset;position:absolute;left:50%;top:44%;width:min(330px,62%);translate:-50% -50%;transform-origin:50% 200%;cursor:pointer;
+  transform:rotate(calc(var(--k,0) * var(--spread,1) * 1deg)) translateY(var(--lift,0px));transition:transform .7s var(--ease)}
+.fan button.front{--lift:-26px}
+.fan button:focus-visible{outline:3px solid var(--pool);outline-offset:4px;border-radius:16px}
+.picker{display:flex;flex-wrap:wrap;gap:8px}
+.picker button{border:0;border-radius:999px;min-height:44px;padding:0 16px;background:#262626;color:var(--paper);font-weight:600;font-size:15px;cursor:pointer;transition:background .2s,color .2s}
+.picker button:hover{background:#3a3a3a}
+.picker button[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.pools .sheet{--sheet:#1b1b1b}
+.pools .sheet h3{font-size:28px;letter-spacing:-.03em;padding:14px 0 4px}
+@media(max-width:960px){.fan{width:min(440px,100%)}}
+
+/* ---------- crews ---------- */
+.crews{background:var(--lime)}
+.board{width:min(460px,100%);background:var(--paper);border-radius:28px;padding:10px;box-shadow:0 40px 70px -30px rgba(0,0,0,.35)} /* taste-skill-ignore: leaderboard panel floating on the colour field */
+.board .row{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:18px;font-weight:650}
+.board .row+.row{margin-top:2px}
+.board .row.me{background:var(--ink);color:var(--paper)}
+.board .rk{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.board .nm{display:flex;flex-direction:column;gap:6px;min-width:0}
+.board .nm>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.board .faces img{width:24px;height:24px;margin-left:-7px}
+.board .faces img:first-child{margin-left:0}
+.board .faces{--ring:var(--paper)}
+.board .me .faces{--ring:var(--ink)}
+.board .pt{text-align:right;font-variant-numeric:tabular-nums;font-weight:800;font-size:20px}
+.board .pt small{display:block;font-size:13px;font-weight:600;color:#5f5f5a}
+.board .me .pt small{color:var(--lime)}
+.earn{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.earn li{display:flex;justify-content:space-between;gap:12px;font-size:var(--body);font-weight:600;border-bottom:2px solid rgba(0,0,0,.12);padding-bottom:10px}
+.earn li b{font-variant-numeric:tabular-nums}
+
+/* ---------- meet + drippy ---------- */
+.meet .chip.a{left:0;top:12%}
+.meet .chip.b{right:0;top:44%}
+.meet .chip.c{left:4%;bottom:10%}
+.drippy{background:var(--night)}
+.chat{width:min(440px,100%);display:grid;gap:12px}
+.chat p{max-width:none}
+.bub{max-width:86%;padding:13px 16px;border-radius:22px;font-size:var(--body);line-height:1.35}
+.bub.me{justify-self:end;background:var(--pool);color:var(--ink);border-bottom-right-radius:6px}
+.bub.dr{background:#262626;border-bottom-left-radius:6px}
+.whod{display:flex;align-items:center;gap:8px;font-size:var(--small);font-weight:650;color:#BDBDB8}
+.whod svg{width:22px;height:22px}
+.opt{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--paper);color:var(--ink);border-radius:18px;padding:10px 14px 10px 10px}
+.opt img{width:72px;height:auto;border-radius:5px}
+.opt b{display:block}
+.opt span{font-size:var(--small);color:#4a4a4a}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button{min-height:44px;border-radius:999px;border:0;padding:0 16px;font-weight:650;cursor:pointer;background:#262626;color:var(--paper)}
+.acts button.go{background:var(--pool);color:var(--ink)}
+
+/* ---------- waitlist ---------- */
+.final{background:var(--pool);padding:140px var(--gr) 120px var(--gl)}
+.final .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center;max-width:1440px;margin:0 auto}
+.final h2{font-size:var(--h1);line-height:.86;letter-spacing:-.055em}
+.final .side{display:grid;gap:22px}
+.final .side>p{font-size:var(--lead);line-height:1.35}
+.final .shot{position:relative;border-radius:32px;overflow:hidden;aspect-ratio:4/3}
+.final .shot video{width:100%;height:100%;object-fit:cover;object-position:62% 50%}
+.final .shot .chip{left:16px;bottom:16px}
+.more{display:grid;gap:12px;background:var(--paper);border-radius:24px;padding:18px;max-width:520px}
+.more label{display:grid;gap:6px;font-weight:650;font-size:15px}
+.more label em{font-style:normal;font-weight:500;color:#5c5c5c}
+.more input,.more select{min-height:48px;border-radius:14px;border:2px solid #E3E3E0;padding:0 12px;background:var(--paper);font-size:16px;min-width:0;width:100%}
+.more input:focus,.more select:focus{outline:none;border-color:var(--ink)}
+.more .two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.2fr);gap:8px}
+.crewlink{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--paper);border-radius:16px;padding:8px 8px 8px 16px}
+.crewlink code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:650 15px var(--f);color:var(--pool)}
+@media(max-width:900px){.final .wrap{grid-template-columns:minmax(0,1fr)}.final h2{font-size:19vw}}
+
+footer{background:var(--ink);color:var(--paper);padding:72px var(--gr) 36px var(--gl)}
+.word{font-weight:800;font-size:clamp(120px,27vw,420px);letter-spacing:-.07em;line-height:.8;margin:0 0 40px -.04em;color:var(--pool)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end}
+.fgrid nav{display:flex;flex-wrap:wrap;gap:10px 26px;font-weight:600}
+.fgrid p{font-size:var(--small);color:#B5B5B0;max-width:56ch;justify-self:end}
+@media(max-width:800px){.fgrid{grid-template-columns:1fr}.fgrid p{justify-self:start}}
+
+/* ---------- motion ---------- */
+@media(prefers-reduced-motion:no-preference){
+  .hero h1 .ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+  .hero h1 .ln>span{display:block;animation:rise .8s var(--ease) both}
+  .hero h1 .ln:nth-child(2)>span{animation-delay:.08s}
+  .hero .fanwrap>img{animation:float 7s ease-in-out infinite alternate}
+  .js .rv{opacity:0;translate:0 26px;transition:opacity .7s var(--ease),translate .9s var(--ease)}
+  .js .rv.in{opacity:1;translate:0 0}
+  .js .hang .m .card.rv{translate:0 60px}
+  .js .hang .m .card.rv.in{translate:0 0}
+}
+@keyframes rise{from{transform:translateY(104%)}}
+@keyframes float{from{transform:translateY(-6px) rotate(-.4deg)}to{transform:translateY(8px) rotate(.4deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<header class="top">
+  <a class="mark" href="#top" aria-label="Pool home">p</a>
+  <nav aria-label="Main"><a class="lnk" href="#how">How it works</a><a class="lnk" href="#hangouts">Hangouts</a><a class="lnk" href="#crews">Crews</a><a class="pill" href="#waitlist">Join the waitlist</a></nav>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="band hero" id="top" aria-labelledby="h1">
+  <div class="l">
+    <h1 id="h1" aria-label="Spend it together."><span class="ln"><span>Spend it</span></span><span class="ln"><span>together.</span></span></h1>
+    <p>Pool is a shared card for you and your friends. Everyone chips in, then you all spend from it: dinners out, the apartment, tee times, trips.</p>
+    <form class="join" data-ui id="heroForm" novalidate><input id="heroEmail" type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button class="pill" type="submit">Join the waitlist</button></form>
+    <p class="note" id="heroNote" role="status"></p>
+  </div>
+  <div class="m">
+    <div class="fanwrap">
+      <img src="assets/cards/fan.webp" width="1600" height="780" alt="Six Pool cards fanned out: Saturday 18 in green with a golf-ball finish, Sushi Friday in indigo, Apt 4B in brushed steel, Tulum '27 in turquoise glitter, Sunday doubles in tennis-ball yellow and Maya's 21st in pink">
+      <div data-ui class="chip c1"><img src="assets/faces/kai.jpg" alt=""><span>Kai chipped in $62<small>Saturday 18</small></span></div>
+      <div data-ui class="chip c2"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span>4 of 4 in<small>$248 ready for the tee time</small></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- A NEW WAY -->
+<section class="band newway" aria-labelledby="nw">
+  <div class="l"><h2 id="nw" class="rv">Spending is social now</h2><p class="rv">Pool is the new way to spend with friends. The money goes in before the plan, and the whole crew spends it together.</p></div>
+  <div class="m">
+    <div class="frame rv"><video muted playsinline loop preload="none" poster="assets/v-laugh.jpg" data-src="assets/v-laugh.mp4" aria-label="Two friends laughing together outside a café"></video></div>
+    <img class="card rv" src="assets/cards/tilt-sushi.webp" width="1000" height="623" alt="Sushi Friday pool card in indigo with a wave pattern">
+    <div data-ui class="chip a"><img src="assets/faces/maya.jpg" alt=""><span>Maya started Sushi Friday<small>$180 goal · 4 friends</small></span></div>
+    <div data-ui class="chip b"><img src="assets/faces/liv.jpg" alt=""><span>Liv chipped in $45<small>3 of 4 in</small></span></div>
+  </div>
+  <div class="r">
+    <ul class="ticks rv">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Chip in before the plan, not after it.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>One card the whole crew can tap.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>No fronting, no chasing, no "u owe me" texts.</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>Everyone sees where every dollar goes.</li>
+    </ul>
+    <a class="pill ghost" href="#how" style="justify-self:start">See how it works</a>
+  </div>
+</section>
+
+<!-- HOW IT WORKS (pinned on wide screens) -->
+<section class="how on-dark" id="how" aria-labelledby="how-h">
+  <div class="how-pin band">
+    <div class="l steps-l">
+      <div class="st on" data-s="0"><h2 id="how-h">Start a pool</h2></div>
+      <div class="st" data-s="1"><h2>Everyone chips in</h2></div>
+      <div class="st" data-s="2"><h2>Tap and go</h2></div>
+      <div class="prog" aria-hidden="true"><span class="on">Start</span><span>Chip in</span><span>Tap</span></div>
+    </div>
+    <div class="m"><div class="demo" id="demo">
+      <span class="ring" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span>
+      <img class="card" src="assets/cards/tilt-sushi.webp" width="1000" height="623" alt="Sushi Friday pool card">
+      <div class="panel" data-ui aria-hidden="true">
+        <div class="row1">Sushi Friday<span>host: Maya</span></div>
+        <div class="fillv"><div class="amt"><span id="amt">$45</span><small>of $180</small></div></div>
+        <div class="bar fillv"><i id="bar"></i></div>
+        <div class="who fillv"><span class="faces" id="demoFaces"><img src="assets/faces/maya.jpg" alt=""><img src="assets/faces/liv.jpg" alt="" class="off"><img src="assets/faces/nia.jpg" alt="" class="off"><img src="assets/faces/kai.jpg" alt="" class="off"></span><span id="inCount">1 of 4 in</span></div>
+        <div class="paid"><div><b>Tanaka Sushi</b><span>$171.40</span></div><div><span>Paid from</span><span>Sushi Friday</span></div><div><span>Left in the pool</span><span>$8.60</span></div><div class="pts"><span>Points</span><span>+40 each</span></div></div>
+      </div>
+    </div></div>
+    <div class="r steps-r">
+      <div class="st on" data-s="0"><p>Name the plan, set the goal and invite your crew. The pool gets its own virtual card right away, and you choose who can tap it.</p></div>
+      <div class="st" data-s="1"><p>Friends add their share in seconds and everyone watches it fill. Nobody fronts the whole thing.</p></div>
+      <div class="st" data-s="2"><p>Pay at the table, the pro shop or online, straight from the pool. Whatever's left stays in for next time.</p></div>
+      <p class="ex">Example pool. Names and amounts are illustrative.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHAPTER: real hangouts -->
+<section class="chapter" id="hangouts" aria-labelledby="ch-h">
+  <h2 id="ch-h" class="rv">Designed for your social life</h2>
+  <p class="rv">The dinners, the apartment, the Saturday rounds, the trip. The social life we all love, with one card for the whole crew.</p>
+  <nav class="jump rv" aria-label="Hangouts">
+    <a href="#dinners"><img src="assets/cards/sushi.webp" alt="">Dinners out</a>
+    <a href="#living"><img src="assets/cards/apt.webp" alt="">Living together</a>
+    <a href="#golf"><img src="assets/cards/golf.webp" alt="">Golf rounds</a>
+    <a href="#trips"><img src="assets/cards/trip.webp" alt="">Trips</a>
+  </nav>
+</section>
+
+<div class="hangs">
+<section class="band hang dinner on-dark" id="dinners" aria-labelledby="hd">
+  <div class="l"><h2 id="hd" class="rv">Dinners out</h2><p class="rv">Everyone's in before the first plate lands. Maya's the host, so she picks who can tap at the table.</p></div>
+  <div class="m">
+    <div class="frame rv"><video muted playsinline loop preload="none" poster="assets/v-cafe.jpg" data-src="assets/v-cafe.mp4" aria-label="Friends sharing food at a café table"></video></div>
+    <img class="card rv" src="assets/cards/tilt-sushi.webp" width="1000" height="623" alt="Sushi Friday card, indigo with a debossed wave pattern">
+    <p data-ui class="bubble"><b><img src="assets/faces/liv.jpg" alt="">Liv</b>sushi friday?? i'm starving</p>
+    <div data-ui class="chip"><img src="assets/faces/kai.jpg" alt=""><span>Kai chipped in $45<small>4 of 4 in</small></span></div>
+  </div>
+  <div class="r">
+    <dl data-ui class="sheet rv">
+      <div><dt>Pool</dt><dd>Sushi Friday</dd></div>
+      <div><dt>Crew</dt><dd><span class="faces"><img src="assets/faces/maya.jpg" alt="Maya"><img src="assets/faces/liv.jpg" alt="Liv"><img src="assets/faces/nia.jpg" alt="Nia"><img src="assets/faces/kai.jpg" alt="Kai"></span></dd></div>
+      <div><dt>Each chips in</dt><dd>$45</dd></div>
+      <div><dt>Covers</dt><dd>The table, the tip, dessert</dd></div>
+      <div><dt>Who can tap</dt><dd>Maya and Kai</dd></div>
+    </dl>
+    <p class="ex">Example pool.</p>
+  </div>
+</section>
+
+<section class="band hang apt" id="living" aria-labelledby="hl">
+  <div class="l"><h2 id="hl" class="rv">Living together</h2><p class="rv">Apt 4B tops up on the 1st. Groceries, Wi-Fi and takeout nights come out of one card, so nobody keeps a tab on the fridge.</p></div>
+  <div class="m">
+    <div class="frame rv"><video muted playsinline loop preload="none" poster="assets/v-roomgames.jpg" data-src="assets/v-roomgames.mp4" aria-label="Roommates playing video games on the couch"></video></div>
+    <img class="card rv" src="assets/cards/tilt-apt.webp" width="1000" height="629" alt="Apt 4B card in brushed stainless steel">
+    <p data-ui class="bubble"><b><img src="assets/faces/jordan.jpg" alt="">Jordan</b>we're out of eggs again</p>
+    <div data-ui class="chip"><img src="assets/faces/ari.jpg" alt=""><span>Ari paid $38.12<small>groceries, from Apt 4B</small></span></div>
+  </div>
+  <div class="r">
+    <dl data-ui class="sheet rv">
+      <div><dt>Pool</dt><dd>Apt 4B</dd></div>
+      <div><dt>Crew</dt><dd><span class="faces"><img src="assets/faces/jordan.jpg" alt="Jordan"><img src="assets/faces/ari.jpg" alt="Ari"><img src="assets/faces/lena.jpg" alt="Lena"></span></dd></div>
+      <div><dt>Each chips in</dt><dd>$120 a month</dd></div>
+      <div><dt>Covers</dt><dd>Groceries, Wi-Fi, cleaning stuff</dd></div>
+      <div><dt>Who can tap</dt><dd>All three</dd></div>
+    </dl>
+    <p class="ex">Example pool.</p>
+  </div>
+</section>
+
+<section class="band hang golf on-dark" id="golf" aria-labelledby="hg">
+  <div class="l"><h2 id="hg" class="rv">Golf rounds</h2><p class="rv">Tee time, cart and a bucket at the range, paid at the pro shop straight from the pool. Save the trash talk for the course.</p></div>
+  <div class="m">
+    <div class="frame rv"><video muted playsinline loop preload="none" poster="assets/v-golf.jpg" data-src="assets/v-golf.mp4" aria-label="Aerial view of a golf green with players putting"></video></div>
+    <img class="card rv" src="assets/cards/tilt-golf.webp" width="1000" height="623" alt="Saturday 18 card, deep green with a golf-ball dimple finish and gold foil">
+    <p data-ui class="bubble"><b><img src="assets/faces/dev.jpg" alt="">Dev</b>8:10 tee time sat. who's in?</p>
+    <div data-ui class="chip"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span>4 of 4 in<small>$248 ready to spend</small></span></div>
+  </div>
+  <div class="r">
+    <dl data-ui class="sheet rv">
+      <div><dt>Pool</dt><dd>Saturday 18</dd></div>
+      <div><dt>Crew</dt><dd><span class="faces"><img src="assets/faces/kai.jpg" alt="Kai"><img src="assets/faces/dev.jpg" alt="Dev"><img src="assets/faces/theo.jpg" alt="Theo"><img src="assets/faces/jordan.jpg" alt="Jordan"></span></dd></div>
+      <div><dt>Each chips in</dt><dd>$62</dd></div>
+      <div><dt>Covers</dt><dd>Tee time, cart, range balls</dd></div>
+      <div><dt>Who can tap</dt><dd>Kai, the host</dd></div>
+    </dl>
+    <p class="ex">Example pool.</p>
+  </div>
+</section>
+
+<section class="band hang trip" id="trips" aria-labelledby="ht">
+  <div class="l"><h2 id="ht" class="rv">Trips</h2><p class="rv">Tulum '27 fills up all semester. By spring break the house, the car and the groceries are covered, and everyone can see every dollar.</p></div>
+  <div class="m">
+    <div class="frame rv"><video muted playsinline loop preload="none" poster="assets/v-picnic.jpg" data-src="assets/v-picnic.mp4" aria-label="Friends having a picnic on a beach under palm trees"></video></div>
+    <img class="card rv" src="assets/cards/tilt-trip.webp" width="1000" height="629" alt="Tulum '27 card in turquoise glitter">
+    <p data-ui class="bubble"><b><img src="assets/faces/zoe.jpg" alt="">Zoe</b>house is booked!!</p>
+    <div data-ui class="chip"><img src="assets/faces/rin.jpg" alt=""><span>Rin chipped in $60<small>$1,840 of $2,460</small></span></div>
+  </div>
+  <div class="r">
+    <dl data-ui class="sheet rv">
+      <div><dt>Pool</dt><dd>Tulum '27</dd></div>
+      <div><dt>Crew</dt><dd><span class="faces"><img src="assets/faces/zoe.jpg" alt="Zoe"><img src="assets/faces/rin.jpg" alt="Rin"><img src="assets/faces/maya.jpg" alt="Maya"><img src="assets/faces/liv.jpg" alt="Liv"><img src="assets/faces/nia.jpg" alt="Nia"><img src="assets/faces/theo.jpg" alt="Theo"></span></dd></div>
+      <div><dt>Each chips in</dt><dd>$410 over the semester</dd></div>
+      <div><dt>Covers</dt><dd>The house, the car, groceries</dd></div>
+      <div><dt>Who can tap</dt><dd>Zoe and Rin</dd></div>
+    </dl>
+    <p class="ex">Example pool.</p>
+  </div>
+</section>
+</div>
+
+<!-- EVERY PLAN -->
+<section class="band pools on-dark" id="pools" aria-labelledby="pools-h">
+  <div class="l"><h2 id="pools-h" class="rv">A pool for every plan</h2><p class="rv" style="color:#D9D9D5">Ski weekends, concerts, Sunday doubles, birthdays, cookouts. Make one for anything your crew does together.</p></div>
+  <div class="m"><div class="fan" id="fan" aria-hidden="true"></div></div>
+  <div class="r">
+    <div class="picker" id="picker" role="group" aria-label="Choose a plan"></div>
+    <div data-ui class="sheet" id="detail" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- CREWS -->
+<section class="band crews" id="crews" aria-labelledby="crews-h">
+  <div class="l"><h2 id="crews-h" class="rv">Your crew, on the board</h2><p class="rv">Every pool you finish earns your crew points. Crews climb the campus leaderboard together.</p></div>
+  <div class="m">
+    <div class="board rv" data-ui role="list" aria-label="Example crew leaderboard">
+      <div class="row me" role="listitem"><span class="rk">1</span><span class="nm"><span>Apt 4B</span><span class="faces"><img src="assets/faces/jordan.jpg" alt=""><img src="assets/faces/ari.jpg" alt=""><img src="assets/faces/lena.jpg" alt=""></span></span><span class="pt">4,120<small>11-week streak</small></span></div>
+      <div class="row" role="listitem"><span class="rk">2</span><span class="nm"><span>Saturday 18</span><span class="faces"><img src="assets/faces/kai.jpg" alt=""><img src="assets/faces/dev.jpg" alt=""><img src="assets/faces/theo.jpg" alt=""></span></span><span class="pt">3,880<small>8-week streak</small></span></div>
+      <div class="row" role="listitem"><span class="rk">3</span><span class="nm"><span>Sushi Friday</span><span class="faces"><img src="assets/faces/maya.jpg" alt=""><img src="assets/faces/liv.jpg" alt=""><img src="assets/faces/nia.jpg" alt=""></span></span><span class="pt">2,960<small>6-week streak</small></span></div>
+      <div class="row" role="listitem"><span class="rk">4</span><span class="nm"><span>Sunday doubles</span><span class="faces"><img src="assets/faces/rin.jpg" alt=""><img src="assets/faces/zoe.jpg" alt=""></span></span><span class="pt">2,410<small>4-week streak</small></span></div>
+    </div>
+  </div>
+  <div class="r">
+    <ul class="earn rv"><li>Chip in on time<b>+10</b></li><li>Finish a pool<b>+40</b></li><li>Keep your streak<b>+25</b></li><li>Bring a friend in<b>+50</b></li></ul>
+    <p class="ex">Example crews. Points are for bragging rights and have no cash value.</p>
+  </div>
+</section>
+
+<!-- MEET PEOPLE -->
+<section class="band meet" aria-labelledby="meet-h">
+  <div class="l"><h2 id="meet-h" class="rv">Find your people</h2><p class="rv">Meet people who are into your thing.</p></div>
+  <div class="m">
+    <div class="frame rv"><video muted playsinline loop preload="none" poster="assets/v-tennis.jpg" data-src="assets/v-tennis.mp4" aria-label="Two friends walking onto a tennis court"></video></div>
+    <div data-ui class="chip a"><img src="assets/faces/rin.jpg" alt=""><span>Sunday doubles<small>2 spots open · 9am</small></span></div>
+    <div data-ui class="chip b"><img src="assets/faces/dev.jpg" alt=""><span>Run club<small>Tue and Thu · 7am</small></span></div>
+    <div data-ui class="chip c"><img src="assets/faces/theo.jpg" alt=""><span>Golf at Pine Ridge<small>1 spot · Saturday</small></span></div>
+  </div>
+  <div class="r">
+    <p>Find people through pickup games, golf, run clubs and dinners near you. There's no money with strangers: start a pool together once you're actually friends.</p>
+  </div>
+</section>
+
+<!-- DRIPPY -->
+<section class="band drippy on-dark" id="drippy" aria-labelledby="dr-h">
+  <div class="l"><h2 id="dr-h" class="rv">Meet Drippy</h2><p class="rv">Your crew's AI planner, built into every pool.</p></div>
+  <div class="m">
+    <div class="chat" data-ui>
+      <p class="bub me">@drippy tee time for 4 this Saturday, under $70 each?</p>
+      <p class="whod"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c-.5 0-.9.3-1.1.7C9.3 5.6 4.5 11.4 4.5 15.6a7.5 7.5 0 0 0 15 0c0-4.2-4.8-10-6.4-12.7a1.2 1.2 0 0 0-1.1-.7Z" fill="#00BDF2"/><circle cx="9.6" cy="15.2" r="1.3" fill="#000"/><circle cx="14.4" cy="15.2" r="1.3" fill="#000"/></svg>Drippy</p>
+      <p class="bub dr">Pine Ridge has 8:10am, $58 each with a cart. That fits Saturday 18. Book it?</p>
+      <div class="opt"><img src="assets/cards/golf.webp" alt=""><span><b>Pine Ridge, 8:10am</b><span>4 players · cart · $232 total</span></span><b>$58</b></div>
+      <div class="acts"><button type="button" class="go" id="book">Book it</button><button type="button" id="moreTimes">Show more times</button></div>
+    </div>
+  </div>
+  <div class="r">
+    <p>Ask for a table, a tee time or a cabin that fits the pool. Drippy finds it, checks the budget with your crew and books it.</p>
+    <p class="ex">Example conversation. Drippy is in development.</p>
+  </div>
+</section>
+
+<!-- WAITLIST -->
+<section class="final" id="waitlist" aria-labelledby="wl-h">
+  <div class="wrap">
+    <div class="side">
+      <h2 id="wl-h">Bring your crew.</h2>
+      <p>Pool is launching in the US, starting with college campuses. Join the waitlist and we'll tell you when it's your turn.</p>
+      <form class="join" data-ui id="wlForm" novalidate><input id="wlEmail" type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button class="pill" type="submit">Join the waitlist</button></form>
+      <p class="note" id="wlNote" role="status"></p>
+      <form class="more" data-ui id="more2" hidden novalidate>
+        <label for="xName">Name<input id="xName" autocomplete="name" placeholder="Maya Chen"></label>
+        <label for="xSchool"><span>School <em>(optional)</em></span><input id="xSchool" placeholder="Your school"></label>
+        <label><span>Social handle <em>(optional)</em></span><span class="two"><select id="xPlat" aria-label="Platform"><option>Instagram</option><option>TikTok</option><option>Snapchat</option><option>X</option><option>BeReal</option></select><input id="xHandle" placeholder="@you" aria-label="Handle"></span></label>
+        <div class="crewlink"><code id="crewLink">poolapp.co/crew/you</code><button class="pill pool" type="button" id="copy">Copy crew link</button></div>
+        <button class="pill" type="submit">Save</button>
+      </form>
+    </div>
+    <div class="shot rv"><video muted playsinline loop preload="none" poster="assets/v-crew.jpg" data-src="assets/v-crew.mp4" aria-label="Three friends sitting together on a harbour wall"></video>
+      <div data-ui class="chip"><img src="assets/faces/nia.jpg" alt=""><span>Nia joined with your link<small>3 of your crew are in</small></span></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p class="word" aria-hidden="true">pool</p>
+  <div class="fgrid">
+    <nav aria-label="Footer"><a href="#how">How it works</a><a href="#hangouts">Hangouts</a><a href="#crews">Crews</a><a href="#drippy">Drippy</a><a href="#waitlist">Waitlist</a></nav>
+    <p>Prototype. No interest, ever. Points have no cash value. The Pool card is virtual at launch; card art is illustrative. Card issuer and banking partner to be announced. Names, crews, places and amounts are examples. Footage is stock placeholder from Coverr.</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+(()=>{
+  document.documentElement.classList.add('js');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const face=n=>`<img src="assets/faces/${n}.jpg" alt="${n[0].toUpperCase()+n.slice(1)}">`;
+
+  /* ---- every plan: fan + picker ---- */
+  const pools=[
+    {id:'sushi',tab:'Dinners out',name:'Sushi Friday',look:'indigo, wave pattern',crew:['maya','liv','nia','kai'],covers:'The table, the tip, dessert',each:'$45',tap:'Maya and Kai'},
+    {id:'apt',tab:'Living together',name:'Apt 4B',look:'brushed steel',crew:['jordan','ari','lena'],covers:'Groceries, Wi-Fi, cleaning stuff',each:'$120 a month',tap:'All three'},
+    {id:'golf',tab:'Golf rounds',name:'Saturday 18',look:'green, golf-ball dimples',crew:['kai','dev','theo','jordan'],covers:'Tee time, cart, range balls',each:'$62',tap:'Kai, the host'},
+    {id:'trip',tab:'Trips',name:"Tulum '27",look:'turquoise glitter',crew:['zoe','rin','maya','liv','nia','theo'],covers:'The house, the car, groceries',each:'$410',tap:'Zoe and Rin'},
+    {id:'ski',tab:'Ski weekends',name:'Tahoe weekend',look:'frosted white, topo lines',crew:['dev','ari','theo','kai'],covers:'Lift tickets, the cabin, gas',each:'$290',tap:'Dev, the host'},
+    {id:'show',tab:'Concerts',name:'Front row',look:'black holographic',crew:['nia','liv','zoe'],covers:'Tickets, merch, the ride home',each:'$130',tap:'Nia, the host'},
+    {id:'tennis',tab:'Doubles',name:'Sunday doubles',look:'tennis-ball felt',crew:['rin','zoe','dev','lena'],covers:'Court time, balls, smoothies after',each:'$18',tap:'Everyone'},
+    {id:'bday',tab:'Birthdays',name:"Maya's 21st",look:'pink pearl',crew:['liv','nia','zoe','rin','kai'],covers:'Dinner, cake, decorations',each:'$35',tap:'Liv, the host'},
+    {id:'bbq',tab:'Cookouts',name:'Backyard cookout',look:'ember orange, grill lines',crew:['theo','jordan','dev','kai','ari'],covers:'Groceries, charcoal, ice',each:'$20',tap:'Theo and Jordan'},
+  ];
+  const fan=document.getElementById('fan'),picker=document.getElementById('picker'),detail=document.getElementById('detail');
+  fan.innerHTML=pools.map((p,i)=>`<button type="button" data-i="${i}" aria-label="Show ${p.name}" tabindex="-1"><img class="card" src="assets/cards/${p.id}.webp" width="900" height="573" alt="${p.name} card, ${p.look}" loading="lazy"></button>`).join('');
+  picker.innerHTML=pools.map((p,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${p.tab}</button>`).join('');
+  let order=pools.map((_,i)=>i);
+  function show(i){
+    order=order.filter(x=>x!==i).concat(i);
+    const n=order.length;
+    /* front card upright in the middle, the rest fanned out behind it */
+    order.forEach((ci,pos)=>{const el=fan.children[ci],front=pos===n-1;el.style.setProperty('--k',front?0:(-30+pos*60/(n-2)).toFixed(1));el.style.zIndex=front?n+1:pos+1;el.classList.toggle('front',front)});
+    picker.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===i)));
+    const p=pools[i];
+    detail.innerHTML=`<h3>${p.name}</h3><dl><div><dt>Crew</dt><dd><span class="faces" style="--ring:#1b1b1b">${p.crew.map(face).join('')}</span></dd></div><div><dt>Each chips in</dt><dd>About ${p.each}</dd></div><div><dt>Covers</dt><dd>${p.covers}</dd></div><div><dt>Who can tap</dt><dd>${p.tap}</dd></div></dl><p class="ex" style="padding:4px 0 14px">Example pool.</p>`;
+  }
+  picker.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+  fan.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+  show(0); show(2);
+
+  /* ---- videos play only in view ---- */
+  const vids=[...document.querySelectorAll('video[data-src]')];
+  if(!reduce&&'IntersectionObserver' in window){
+    const vo=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else if(v.src)v.pause()}),{threshold:.2});
+    vids.forEach(v=>vo.observe(v));
+  }
+
+  /* ---- reveals ---- */
+  const rv=[...document.querySelectorAll('.rv')];
+  if(!reduce&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});rv.forEach(el=>io.observe(el));setTimeout(()=>rv.forEach(el=>el.classList.add('in')),5000)}
+  else rv.forEach(el=>el.classList.add('in'));
+
+  /* ---- how it works ---- */
+  const how=document.getElementById('how'),demo=document.getElementById('demo');
+  const amt=document.getElementById('amt'),bar=document.getElementById('bar'),inCount=document.getElementById('inCount'),faces=[...document.querySelectorAll('#demoFaces img')];
+  const steps=[...how.querySelectorAll('.st')],prog=[...how.querySelectorAll('.prog span')];
+  function setStep(s,fill){
+    steps.forEach(el=>el.classList.toggle('on',+el.dataset.s===s));prog.forEach((el,i)=>el.classList.toggle('on',i<=s));
+    const f=s===0?.25:s===1?.25+.75*fill:1, n=Math.min(4,Math.max(1,Math.round(f*4)));
+    amt.textContent='$'+Math.round(180*f); bar.style.setProperty('--p',(f*100)+'%');
+    faces.forEach((im,i)=>im.classList.toggle('off',i>=n)); inCount.textContent=`${n} of 4 in`;
+    demo.classList.toggle('tapped',s===2);
+  }
+  if(window.gsap&&window.ScrollTrigger&&!reduce){
+    gsap.registerPlugin(ScrollTrigger);
+    how.classList.add('live');
+    ScrollTrigger.matchMedia({
+      '(min-width: 961px)':()=>{
+        const st=ScrollTrigger.create({trigger:how,start:'top top',end:'+=150%',pin:'.how-pin',onUpdate:self=>{const p=self.progress;const s=p<.28?0:p<.7?1:2;setStep(s,Math.min(1,Math.max(0,(p-.28)/.36)))}});
+        /* hangout cards drift against their footage */
+        const tw=gsap.utils.toArray('.hang .m .card').map(c=>gsap.fromTo(c,{y:50},{y:-50,ease:'none',scrollTrigger:{trigger:c.closest('.hang'),start:'top bottom',end:'bottom top',scrub:.6}}));
+        return ()=>{st.kill();tw.forEach(t=>{t.scrollTrigger&&t.scrollTrigger.kill();t.kill()})};
+      },
+      '(max-width: 960px)':()=>{
+        let s=0,t=null;const tick=()=>{s=(s+1)%3;setStep(s,1)};
+        const st=ScrollTrigger.create({trigger:how,start:'top 70%',end:'bottom 30%',onToggle:self=>{clearInterval(t);if(self.isActive){setStep(0,0);t=setInterval(tick,2600)}}});
+        return ()=>{st.kill();clearInterval(t)};
+      }
+    });
+    gsap.fromTo(fan,{'--spread':0},{'--spread':1,ease:'none',scrollTrigger:{trigger:'#pools',start:'top 85%',end:'center center',scrub:.6}});
+  } else { setStep(2,1); }
+
+  /* ---- drippy ---- */
+  document.getElementById('book').addEventListener('click',e=>{e.currentTarget.textContent='Booked from Saturday 18';e.currentTarget.disabled=true});
+  document.getElementById('moreTimes').addEventListener('click',e=>{e.currentTarget.textContent='7:40am · $61 · 9:20am · $55'});
+
+  /* ---- forms ---- */
+  const ok=s=>/^\S+@\S+\.\S+$/.test(s.trim());
+  const more=document.getElementById('more2'),wlNote=document.getElementById('wlNote');
+  function joined(m){document.getElementById('wlEmail').value=m;wlNote.textContent="You're on the list. Add your name, and if you want, your school and a handle. Then send your crew the link.";more.hidden=false}
+  document.getElementById('heroForm').addEventListener('submit',e=>{e.preventDefault();const m=document.getElementById('heroEmail').value,n=document.getElementById('heroNote');if(!ok(m)){n.textContent='That email looks off. Check it and try again.';return}n.textContent="You're in. Finish signing up below.";joined(m);document.getElementById('waitlist').scrollIntoView({behavior:reduce?'auto':'smooth'})});
+  document.getElementById('wlForm').addEventListener('submit',e=>{e.preventDefault();const m=document.getElementById('wlEmail').value;if(!ok(m)){wlNote.textContent='That email looks off. Check it and try again.';return}joined(m)});
+  document.getElementById('xName').addEventListener('input',e=>{const s=(e.target.value.trim().split(/\s+/)[0]||'you').toLowerCase().replace(/[^a-z0-9]/g,'')||'you';document.getElementById('crewLink').textContent='poolapp.co/crew/'+s});
+  more.addEventListener('submit',e=>{e.preventDefault();const n=document.getElementById('xName').value.trim();if(!n){wlNote.textContent="Add your name so your crew knows it's you.";return}wlNote.textContent=`Saved, ${n.split(/\s+/)[0]}. This is a prototype, so nothing was sent.`});
+  document.getElementById('copy').addEventListener('click',e=>{const c=document.getElementById('crewLink'),b=e.currentTarget;const sel=()=>{const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected'};navigator.clipboard?navigator.clipboard.writeText(c.textContent).then(()=>b.textContent='Copied',sel):sel()});
+})();
+</script>

@@ -1,0 +1,254 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>@font-face{font-family:F;src:url(/fonts/figtree.woff2) format('woff2');font-weight:300 900}html,body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search);
+const W = +q.get('w')||1600, H = +q.get('h')||1100, POSE = q.get('pose')||'flat', IDS = (q.get('ids')||'sushi').split(',');
+await document.fonts.load('800 100px F'); await document.fonts.load('600 100px F'); await document.fonts.load('700 100px F');
+
+let seed = 11; const rnd = () => (seed = (seed*16807)%2147483647, (seed-1)/2147483646);
+const TW = 2048, TH = Math.round(2048/1.586);
+const cv = () => { const c = document.createElement('canvas'); c.width = TW; c.height = TH; return c; };
+const ctx2 = c => c.getContext('2d', {willReadFrequently:true});
+
+function heightToNormal(hc, strength){
+  const d = ctx2(hc).getImageData(0,0,TW,TH).data;
+  const out = cv(), oc = ctx2(out), id = oc.createImageData(TW,TH), o = id.data;
+  const h = (x,y) => d[((y<0?0:y>=TH?TH-1:y)*TW + (x<0?0:x>=TW?TW-1:x))*4]/255;
+  for (let y=0;y<TH;y++) for (let x=0;x<TW;x++){
+    const dx = (h(x+1,y)-h(x-1,y))*strength, dy = (h(x,y+1)-h(x,y-1))*strength;
+    const nx=-dx, ny=dy, nz=1, l=Math.hypot(nx,ny,nz), i=(y*TW+x)*4;
+    o[i]=(nx/l*.5+.5)*255; o[i+1]=(ny/l*.5+.5)*255; o[i+2]=(nz/l*.5+.5)*255; o[i+3]=255;
+  }
+  oc.putImageData(id,0,0); return out;
+}
+// roughness (G) + metalness (B)
+const rmStyle = (r,m) => `rgb(0,${Math.round(r*255)},${Math.round(m*255)})`;
+
+/* ---------- prints: logo, contactless mark, pool name ---------- */
+function prints(layers, ink, name){
+  const {color, rm, height} = layers;
+  const jobs = [[color, ink.color], [rm, rmStyle(ink.rough, ink.metal)]];
+  if (height) jobs.push([height, ink.deboss || ink.flat || '#808080']);  // prints sit flat on textured stock
+  for (const [c, fill] of jobs){
+    const g = ctx2(c); g.save(); g.fillStyle = fill; g.strokeStyle = fill;
+    g.textBaseline = 'alphabetic';
+    g.font = '800 150px F'; g.letterSpacing = '-8px'; g.fillText('pool', 120, 228);
+    g.font = '650 84px F'; g.letterSpacing = '-1.5px'; g.fillText(name, 124, TH-122);
+    // contactless mark
+    g.lineWidth = 15; g.lineCap = 'round';
+    const cx = TW-250, cy = 186;
+    for (const r of [34, 66, 98]) { g.beginPath(); g.arc(cx, cy, r, -Math.PI/4.2, Math.PI/4.2); g.stroke(); }
+    g.restore();
+  }
+}
+function fill(c, style){ const g = ctx2(c); g.fillStyle = style; g.fillRect(0,0,TW,TH); return g; }
+function flakes(layers, n, opts){
+  const {color, rm, normal} = layers; const gc = ctx2(color), gr = ctx2(rm), gn = ctx2(normal);
+  for (let i=0;i<n;i++){
+    const x = rnd()*TW, y = rnd()*TH, s = opts.min + rnd()*(opts.max-opts.min);
+    const nx = (rnd()-.5)*1.5, ny = (rnd()-.5)*1.5, l = Math.hypot(nx,ny,1);
+    gn.fillStyle = `rgb(${(nx/l*.5+.5)*255|0},${(ny/l*.5+.5)*255|0},${(1/l*.5+.5)*255|0})`;
+    gn.fillRect(x,y,s,s);
+    gr.fillStyle = rmStyle(opts.rough, opts.metal); gr.fillRect(x,y,s,s);
+    gc.globalAlpha = opts.alpha; gc.fillStyle = opts.tints[(rnd()*opts.tints.length)|0]; gc.fillRect(x,y,s,s); gc.globalAlpha = 1;
+  }
+}
+
+/* ---------- the nine hangout cards + the brand card ---------- */
+const DESIGNS = {
+  // Dinners out: indigo soft-touch with a debossed seigaiha wave, silver foil
+  sushi(L){
+    fill(L.color,'#1E2A63'); fill(L.rm, rmStyle(.6,0)); const gh = fill(L.height,'#808080'); const gc = ctx2(L.color);
+    const R = 92;
+    for (let row=-1; row*R*.5 < TH+R; row++) for (let col=-1; col*R*2 < TW+R*2; col++){
+      const x = col*R*2 + (row%2?R:0), y = row*R*.5;
+      for (const [g, bg, ln] of [[gh,'#808080','#B4B4B4'],[gc,'#1E2A63','#26347A']]){
+        g.fillStyle = bg; g.beginPath(); g.arc(x,y+R,R,Math.PI,0); g.fill();
+        g.strokeStyle = ln; g.lineWidth = 7; for (let k=1;k<=4;k++){ g.beginPath(); g.arc(x,y+R,R*k/4.3,Math.PI,0); g.stroke(); }
+      }
+    }
+    return {name:'Sushi Friday', ink:{color:'#FFFFFF', rough:.35, metal:.2}, normal:2.2, mat:{clearcoat:.25, clearcoatRoughness:.5}, edge:'#16204b'};
+  },
+  // Living together: brushed stainless, laser-etched
+  apt(L){
+    const gc = fill(L.color,'#B7BBC0'), gr = fill(L.rm, rmStyle(.34,1)); fill(L.height,'#808080');
+    for (let y=0;y<TH;y++){ const v = rnd(); gc.fillStyle = `rgba(${v>.5?255:40},${v>.5?255:44},${v>.5?255:52},${.04+rnd()*.07})`; gc.fillRect(0,y,TW,1);
+      gr.fillStyle = rmStyle(.26+rnd()*.16, 1); gr.globalAlpha=.5; gr.fillRect(0,y,TW,1); gr.globalAlpha=1; }
+    const grad = gc.createLinearGradient(0,0,TW,TH); grad.addColorStop(0,'rgba(255,255,255,.18)'); grad.addColorStop(.5,'rgba(255,255,255,0)'); grad.addColorStop(1,'rgba(0,0,0,.12)'); gc.fillStyle = grad; gc.fillRect(0,0,TW,TH);
+    return {name:'Apt 4B', ink:{color:'#2A2D33', rough:.75, metal:.35, deboss:'#6c6c6c'}, normal:1.4, mat:{}, edge:'#9a9ea4', edgeMetal:1};
+  },
+  // Golf rounds: country-club green, golf-ball dimples, gold foil
+  golf(L){
+    fill(L.color,'#134A33'); fill(L.rm, rmStyle(.48,0)); const gh = fill(L.height,'#9A9A9A'); const gc = ctx2(L.color);
+    const s = 50, r = 21;
+    for (let row=0; row*s*.866 < TH+s; row++) for (let col=-1; col*s < TW+s; col++){
+      const x = col*s + (row%2?s/2:0), y = row*s*.866;
+      const g = gh.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,'#3a3a3a'); g.addColorStop(.75,'#7a7a7a'); g.addColorStop(1,'#9A9A9A');
+      gh.fillStyle = g; gh.beginPath(); gh.arc(x,y,r,0,7); gh.fill();
+      const c = gc.createRadialGradient(x-5,y-5,0,x,y,r); c.addColorStop(0,'rgba(0,0,0,.16)'); c.addColorStop(1,'rgba(0,0,0,0)'); gc.fillStyle = c; gc.beginPath(); gc.arc(x,y,r,0,7); gc.fill();
+    }
+    return {name:'Saturday 18', ink:{color:'#F1D38E', rough:.12, metal:1, flat:'#9A9A9A'}, normal:3.2, mat:{clearcoat:.4, clearcoatRoughness:.35}, edge:'#0f3a28'};
+  },
+  // Trips: ocean glitter acrylic
+  trip(L){
+    const gc = ctx2(L.color); const g = gc.createLinearGradient(0,0,TW,TH*1.2); g.addColorStop(0,'#5BE7F2'); g.addColorStop(.45,'#00BDF2'); g.addColorStop(1,'#0B5FA5'); gc.fillStyle = g; gc.fillRect(0,0,TW,TH);
+    fill(L.rm, rmStyle(.3,.15)); fill(L.normal,'rgb(128,128,255)'); fill(L.height,'#808080');
+    flakes(L, 16000, {min:2, max:4.5, rough:.12, metal:.35, alpha:.8, tints:['#ffffff','#E2FDFF','#B5F6FF','#FFF7DD']});
+    return {name:"Tulum '27", ink:{color:'#FFFFFF', rough:.3, metal:0}, normal:0, flakeNormal:true, mat:{clearcoat:1, clearcoatRoughness:.04}, edge:'#2AB8E8'};
+  },
+  // Ski weekends: frost white with debossed topo lines
+  ski(L){
+    fill(L.color,'#EEF3F6'); fill(L.rm, rmStyle(.42,0)); const gh = fill(L.height,'#808080'); fill(L.normal,'rgb(128,128,255)');
+    const gc = ctx2(L.color);
+    const peaks = [[.72,.3,.28,1],[.9,.75,.2,.7],[.45,.85,.25,.55],[.25,.15,.22,.35]];
+    const hid = gh.getImageData(0,0,TW,TH), cid = gc.getImageData(0,0,TW,TH);
+    for (let y=0;y<TH;y++) for (let x=0;x<TW;x++){
+      let v = 0; for (const [px,py,ps,pa] of peaks){ const dx=x/TW-px, dy=(y/TH-py)*.63; v += pa*Math.exp(-(dx*dx+dy*dy)/(ps*ps)); }
+      v += .03*Math.sin(x*.004+y*.006);
+      const f = (v*16)%1, line = f<.06 || f>.94; const i=(y*TW+x)*4;
+      if (line){ hid.data[i]=hid.data[i+1]=hid.data[i+2]=60; cid.data[i]=196; cid.data[i+1]=210; cid.data[i+2]=222; }
+    }
+    gh.putImageData(hid,0,0); gc.putImageData(cid,0,0);
+    flakes(L, 2500, {min:1.5, max:3.5, rough:.1, metal:1, alpha:.9, tints:['#ffffff']});
+    return {name:'Tahoe weekend', ink:{color:'#13213A', rough:.45, metal:0}, normal:1.6, flakeNormal:true, mat:{clearcoat:.6, clearcoatRoughness:.25}, edge:'#dfe7ec'};
+  },
+  // Concerts: black holographic
+  show(L){
+    fill(L.color,'#121216'); fill(L.rm, rmStyle(.24,.92)); fill(L.height,'#808080');
+    const t = cv(), gt = ctx2(t), id = gt.createImageData(TW,TH);
+    for (let y=0;y<TH;y++) for (let x=0;x<TW;x++){ const u=x/TW, v=y/TH; const val = .5+.5*Math.sin(u*9+Math.sin(v*6+u*3)*2.2+v*4); const i=(y*TW+x)*4; id.data[i]=id.data[i+1]=id.data[i+2]=val*255; id.data[i+3]=255; }
+    gt.putImageData(id,0,0); L.thick = t;
+    return {name:'Front row', ink:{color:'#FFFFFF', rough:.45, metal:0}, normal:0, mat:{iridescence:1, iridescenceIOR:1.8, iridescenceThicknessRange:[180,820], clearcoat:.8, clearcoatRoughness:.1}, edge:'#1b1b20', edgeMetal:.8};
+  },
+  // Doubles: optic-yellow felt with the seam
+  tennis(L){
+    const gc = fill(L.color,'#D6EE3E'); fill(L.rm, rmStyle(.95,0)); const gh = fill(L.height,'#808080');
+    for (let i=0;i<220000;i++){ const x=rnd()*TW, y=rnd()*TH; gc.fillStyle = rnd()>.5?'rgba(255,255,200,.22)':'rgba(120,140,0,.16)'; gc.fillRect(x,y,2,2); gh.fillStyle = rnd()>.5?'#8a8a8a':'#767676'; gh.fillRect(x,y,2,2); }
+    const seam = g => { g.beginPath(); g.moveTo(TW*.42,-40); g.bezierCurveTo(TW*.66,TH*.28, TW*.36,TH*.62, TW*.64,TH+40); g.stroke(); };
+    gh.lineCap = gc.lineCap = 'round';
+    gh.strokeStyle = '#5a5a5a'; gh.lineWidth = 64; seam(gh); gh.strokeStyle = '#9a9a9a'; gh.lineWidth = 34; seam(gh);
+    gc.strokeStyle = '#F7F8EC'; gc.lineWidth = 34; seam(gc);
+    const gr = ctx2(L.rm); gr.strokeStyle = rmStyle(.55,0); gr.lineWidth = 34; gr.lineCap='round'; seam(gr);
+    return {name:'Sunday doubles', ink:{color:'#18200A', rough:.8, metal:0}, normal:2.4, mat:{sheen:1, sheenColor:new THREE.Color('#F4FFB8'), sheenRoughness:.55}, edge:'#bcd332'};
+  },
+  // Birthdays: pink pearl with a debossed 21, rose-gold foil
+  bday(L){
+    const gc = ctx2(L.color); const g = gc.createLinearGradient(0,0,TW,TH); g.addColorStop(0,'#FAD3E4'); g.addColorStop(1,'#F29DC3'); gc.fillStyle = g; gc.fillRect(0,0,TW,TH);
+    fill(L.rm, rmStyle(.32,.08)); const gh = fill(L.height,'#808080');
+    gh.font = '900 1050px F'; gh.letterSpacing = '-60px'; gh.fillStyle = '#b8b8b8'; gh.fillText('21', TW*.46, TH*1.04);
+    gc.font = '900 1050px F'; gc.letterSpacing = '-60px'; gc.fillStyle = 'rgba(255,255,255,.22)'; gc.fillText('21', TW*.46, TH*1.04);
+    return {name:"Maya's 21st", ink:{color:'#5A1638', rough:.42, metal:0}, normal:4, mat:{iridescence:.55, iridescenceIOR:1.35, iridescenceThicknessRange:[260,520], clearcoat:1, clearcoatRoughness:.08}, edge:'#f2aac9'};
+  },
+  // Cookouts: ember orange with debossed grill marks
+  bbq(L){
+    const gc = ctx2(L.color); const g = gc.createLinearGradient(0,0,TW,TH); g.addColorStop(0,'#FF7A2E'); g.addColorStop(1,'#E2431C'); gc.fillStyle = g; gc.fillRect(0,0,TW,TH);
+    fill(L.rm, rmStyle(.55,0)); const gh = fill(L.height,'#808080');
+    gh.save(); gc.save(); for (const c of [gh,gc]){ c.translate(TW*.5,TH*.5); c.rotate(-Math.PI/5); }
+    for (let k=-14;k<=14;k++){ gh.fillStyle='#4a4a4a'; gh.fillRect(k*150-9,-TW,18,TW*2); gc.fillStyle='rgba(120,20,0,.16)'; gc.fillRect(k*150-9,-TW,18,TW*2); }
+    gh.restore(); gc.restore();
+    return {name:'Backyard cookout', ink:{color:'#FFFFFF', rough:.4, metal:0}, normal:2, mat:{clearcoat:.3, clearcoatRoughness:.4}, edge:'#d9431b'};
+  },
+  // The Pool brand card: glossy turquoise, embossed p
+  brand(L){
+    const gc = ctx2(L.color); const g = gc.createLinearGradient(0,0,TW,TH); g.addColorStop(0,'#38D3FF'); g.addColorStop(1,'#00A9E0'); gc.fillStyle = g; gc.fillRect(0,0,TW,TH);
+    fill(L.rm, rmStyle(.28,0)); const gh = fill(L.height,'#808080');
+    gh.font = '800 1700px F'; gh.fillStyle = '#c4c4c4'; gh.fillText('p', TW*.56, TH*1.2);
+    gc.font = '800 1700px F'; gc.fillStyle = 'rgba(255,255,255,.14)'; gc.fillText('p', TW*.56, TH*1.2);
+    return {name:'Pool', ink:{color:'#000000', rough:.4, metal:0}, normal:3, mat:{clearcoat:1, clearcoatRoughness:.05}, edge:'#00a3d8'};
+  },
+};
+
+function makeCard(id){
+  const L = {color:cv(), rm:cv(), height:cv(), normal:cv()};
+  fill(L.normal,'rgb(128,128,255)');
+  const d = DESIGNS[id](L);
+  prints(L, d.ink, d.name);
+  let normalTex = null;
+  if (d.normal) { const n = heightToNormal(L.height, d.normal);
+    if (d.flakeNormal) { const g = ctx2(n); g.globalCompositeOperation = 'source-over'; } normalTex = n; }
+  if (d.flakeNormal && d.normal){ // combine: draw flake normals over the height normals where flakes exist
+    const a = ctx2(normalTex).getImageData(0,0,TW,TH), b = ctx2(L.normal).getImageData(0,0,TW,TH);
+    for (let i=0;i<a.data.length;i+=4){ if (b.data[i]!==128||b.data[i+1]!==128){ a.data[i]=b.data[i]; a.data[i+1]=b.data[i+1]; a.data[i+2]=b.data[i+2]; } }
+    ctx2(normalTex).putImageData(a,0,0);
+  } else if (d.flakeNormal) normalTex = L.normal;
+  const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.anisotropy = 16; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  const faceMat = new THREE.MeshPhysicalMaterial(Object.assign({
+    map: tex(L.color,true), roughnessMap: tex(L.rm), metalnessMap: tex(L.rm), roughness:1, metalness:1,
+    normalMap: normalTex ? tex(normalTex) : null, normalScale: new THREE.Vector2(1,1),
+  }, d.mat));
+  if (L.thick) faceMat.iridescenceThicknessMap = tex(L.thick);
+  const edgeMat = new THREE.MeshPhysicalMaterial({color:d.edge, roughness:.35, metalness:d.edgeMetal||0, clearcoat:.5});
+  // geometry: real card proportions, 0.76mm thick
+  const w = 8.56, h = 5.398, r = .318, t = .05;
+  const sh = new THREE.Shape();
+  sh.moveTo(-w/2+r,-h/2); sh.lineTo(w/2-r,-h/2); sh.absarc(w/2-r,-h/2+r,r,-Math.PI/2,0); sh.lineTo(w/2,h/2-r); sh.absarc(w/2-r,h/2-r,r,0,Math.PI/2);
+  sh.lineTo(-w/2+r,h/2); sh.absarc(-w/2+r,h/2-r,r,Math.PI/2,Math.PI); sh.lineTo(-w/2,-h/2+r); sh.absarc(-w/2+r,-h/2+r,r,Math.PI,Math.PI*1.5);
+  const body = new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:t, bevelEnabled:true, bevelThickness:.012, bevelSize:.012, bevelSegments:4, curveSegments:32}), edgeMat);
+  body.position.z = -t-.012;
+  const fg = new THREE.ShapeGeometry(sh, 32); const uv = fg.attributes.uv, pos = fg.attributes.position;
+  for (let i=0;i<uv.count;i++) uv.setXY(i, (pos.getX(i)+w/2)/w, (pos.getY(i)+h/2)/h);
+  const face = new THREE.Mesh(fg, faceMat); face.position.z = .0015;
+  const g = new THREE.Group(); g.add(body); g.add(face);
+  body.castShadow = true; face.castShadow = true;
+  return g;
+}
+
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(1); renderer.setSize(W,H);
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = +(q.get('exp')||1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+function studio(){
+  const s = new THREE.Scene();
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(50,32,16), new THREE.MeshBasicMaterial({color:new THREE.Color(+(q.get('amb')||.32),+(q.get('amb')||.32),+(q.get('amb')||.34)), side:THREE.BackSide})));
+  const panel = (w,h,x,y,z,i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w,h), new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i), side:THREE.DoubleSide})); m.position.set(x,y,z); m.lookAt(0,0,0); s.add(m); };
+  panel(26,16,-12,10,22, +(q.get('kb')||3.2));   // big softbox behind the camera, upper left
+  panel(4,30,24,0,10, 2.2);                      // strip light, right
+  panel(30,6,0,-20,14, .9);                      // low fill
+  panel(20,20,0,30,0, 1.4);                      // top
+  return s;
+}
+scene.environment = pmrem.fromScene(q.get('room')?new RoomEnvironment():studio(), 0.02).texture;
+scene.environmentIntensity = +(q.get('env')||1);
+const key = new THREE.DirectionalLight(0xffffff, +(q.get('key')||1.4)); key.position.set(-6, 9, 12); scene.add(key);
+key.castShadow = true; key.shadow.mapSize.set(4096,4096); key.shadow.radius = 14; key.shadow.blurSamples = 25; key.shadow.bias = -0.0004;
+Object.assign(key.shadow.camera, {left:-14,right:14,top:14,bottom:-14,near:.5,far:60});
+
+const cam = new THREE.PerspectiveCamera(+(q.get('fov')||16), W/H, .1, 200);
+const cards = IDS.map(makeCard);
+if (POSE === 'flat') {
+  const c = cards[0]; c.rotation.set(+(q.get('rx')||-.05), +(q.get('ry')||.04), 0); scene.add(c);
+  const dist = (5.398/2)/Math.tan(THREE.MathUtils.degToRad(cam.fov/2)) * (+(q.get('pad')||1.06)) * Math.max(1, (8.56/5.398)/(W/H));
+  cam.position.set(0,0,dist); cam.lookAt(0,0,0);
+} else if (POSE === 'tilt') {
+  const c = cards[0]; c.rotation.z = +(q.get('rz')||.18);
+  const outer = new THREE.Group(); outer.add(c); outer.rotation.order = 'YXZ'; outer.rotation.set(+(q.get('rx')||-.55), +(q.get('ry')||.3), 0); scene.add(outer);
+  fit();
+} else if (POSE === 'fan') {
+  // cards fanned on a table, seen from above-front, with real contact shadows
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80,80), new THREE.ShadowMaterial({opacity:+(q.get('so')||.22)}));
+  ground.receiveShadow = true; ground.position.z = -.08; scene.add(ground);
+  const n = cards.length, spread = +(q.get('spread')||14);
+  cards.forEach((c,i)=>{ const a = THREE.MathUtils.degToRad((i-(n-1)/2)*spread);
+    const piv = new THREE.Group(); piv.position.set(0,-7,i*.075); c.position.set(0,7,0); piv.add(c); piv.rotation.z = -a; scene.add(piv); });
+  scene.rotation.x = -+(q.get('tiltx')||.62); scene.rotation.z = +(q.get('tiltz')||.0);
+  key.position.set(-4, 6, 16);
+  fit();
+}
+function fit(){
+  scene.updateMatrixWorld(true);
+  const box = new THREE.Box3(); cards.forEach(c => box.expandByObject(c));
+  const sph = box.getBoundingSphere(new THREE.Sphere());
+  const d = sph.radius / Math.sin(THREE.MathUtils.degToRad(Math.min(cam.fov, cam.fov*cam.aspect)/2)) * (+(q.get('pad')||1.02));
+  cam.position.set(sph.center.x, sph.center.y + (+(q.get('cy')||0)), sph.center.z + d); cam.lookAt(sph.center);
+}
+renderer.render(scene, cam);
+window.DONE = true;
+</script></body></html>
