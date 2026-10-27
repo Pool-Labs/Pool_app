@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pool Plans Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--hall:#E4E6E3;--steel:#9AA2A6;--board:#191B1D;--flap:#26292C;--white:#F4F4EF;--amber:#FFB21C;--green:#3FD27B;--ink:#16181A;--d:"Barlow Condensed",system-ui,sans-serif;--f:"Barlow",system-ui,sans-serif;--gl:max(20px,env(safe-area-inset-left));--gr:max(20px,env(safe-area-inset-right))}
+*{box-sizing:border-box}html,body{background:var(--hall)}body{margin:0;color:var(--ink);font:400 18px/1.5 var(--f);-webkit-font-smoothing:antialiased}
+::selection{background:var(--amber);color:var(--ink)}img{display:block;max-width:100%}a{color:inherit}:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.wrap{padding-left:var(--gl);padding-right:var(--gr)}.in{max-width:1360px;margin:0 auto}
+nav{display:flex;align-items:center;justify-content:space-between;padding-block:18px}
+.logo{font:800 32px/1 var(--d);text-transform:uppercase;text-decoration:none;letter-spacing:.02em}
+.links{display:flex;gap:24px;font-weight:600}.links a{text-decoration:none}
+.btn{display:inline-block;border:0;cursor:pointer;background:var(--ink);color:var(--white);font:700 20px/1 var(--d);text-transform:uppercase;letter-spacing:.04em;padding:17px 26px;text-decoration:none;transition:background .15s}
+.btn:hover{background:#000}.btn.a{background:var(--amber);color:var(--ink)}
+@media(max-width:760px){.links{display:none}}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:end;padding-block:20px 34px}
+h1{font:800 clamp(60px,8vw,128px)/.88 var(--d);text-transform:uppercase;margin:0;letter-spacing:-.005em}
+.sub{font-size:clamp(18px,1.4vw,20px);max-width:38ch;margin:0 0 24px}
+/* board */
+.frame{background:var(--steel);padding:16px;border-radius:6px}
+.board{position:relative;background:var(--board);padding:18px 18px 10px;overflow-x:auto}
+table{border-collapse:separate;border-spacing:0 8px;width:100%;min-width:760px;font:600 clamp(18px,1.7vw,26px)/1 var(--d);color:var(--white);text-transform:uppercase}
+th{font:600 14px var(--f);color:#8C9398;text-align:left;padding:0 8px 4px;text-transform:none}
+td{padding:0 6px;white-space:nowrap}
+.cells{display:inline-flex;gap:3px}
+.cells span{display:inline-grid;place-items:center;width:1.05em;height:1.45em;background:var(--flap);border-radius:3px;position:relative}
+.cells span::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#0F1112}
+.cells span.flip{animation:flip .18s steps(2) 2}
+@keyframes flip{50%{transform:scaleY(.15)}}
+tr.filling .st span{color:var(--amber)}tr.funded .st span{color:var(--green)}
+td.act button{font:700 15px var(--f);background:var(--amber);color:var(--ink);border:0;padding:8px 12px;cursor:pointer;text-transform:none}
+td.act button[disabled]{opacity:0;pointer-events:none}
+.ex{font:500 13px var(--f);color:#59626a;margin:10px 0 0}
+@media(max-width:900px){.top{grid-template-columns:1fr}}
+/* how */
+.how{background:var(--board);color:var(--white);margin-top:110px;padding-block:110px}
+h2{font:800 clamp(48px,6vw,96px)/.9 var(--d);text-transform:uppercase;margin:0 0 50px}
+.words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;list-style:none;margin:0;padding:0}
+.big{display:flex;gap:6px;margin-bottom:20px}
+.big span{display:grid;place-items:center;width:clamp(48px,5vw,74px);height:clamp(66px,7vw,104px);background:var(--flap);border-radius:5px;font:700 clamp(40px,4.4vw,66px)/1 var(--d);position:relative}
+.big span::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#0F1112}
+.words b{display:block;font:700 26px/1.1 var(--d);text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+.extras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;margin-top:80px}
+.extras b{display:block;font:700 24px/1.1 var(--d);text-transform:uppercase;margin-bottom:6px;color:var(--green)}
+@media(max-width:900px){.words{grid-template-columns:1fr}.extras{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.extras{grid-template-columns:1fr}}
+.join{padding-block:100px}
+.join form{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;max-width:720px}
+.join input{flex:1 1 220px;min-width:0;font:500 17px var(--f);padding:16px 18px;border:3px solid var(--ink);background:#fff}
+.ok{font:700 26px var(--d);text-transform:uppercase;min-height:1.2em;margin-top:14px}
+footer{padding-block:0 40px;font-size:13px;color:#59626a}
+@media(prefers-reduced-motion:reduce){.cells span.flip{animation:none}}
+</style>
+</head>
+<body>
+<header class="wrap"><div class="in">
+  <nav aria-label="Main"><a class="logo" href="#">Pool</a><div class="links"><a href="#how">How it works</a><a href="#join">Waitlist</a></div><a class="btn" href="#join">Join the waitlist</a></nav>
+  <section class="top">
+    <h1>Every plan, fully funded.</h1>
+    <div><p class="sub">Pool is a shared virtual card for your crew. Everyone chips in before the plan, then you spend it together. No one fronts it, no one chases anyone after.</p><a class="btn a" href="#join">Join the waitlist</a></div>
+  </section>
+  <div class="frame"><div class="board">
+    <table aria-label="Example board of pools">
+      <thead><tr><th>Plan</th><th>Crew</th><th>In</th><th>Status</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Action</span></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div></div>
+  <p class="ex">Example board. Plans, crews and amounts are illustrative.</p>
+</div></header>
+<main>
+  <section class="how wrap" id="how"><div class="in">
+    <h2>How it works</h2>
+    <ol class="words">
+      <li><div class="big" aria-hidden="true"><span>P</span><span>O</span><span>O</span><span>L</span></div><b>Make a pool</b>Name the plan and invite your crew. Every pool gets its own virtual card; you're the host.</li>
+      <li><div class="big" aria-hidden="true"><span>T</span><span>A</span><span>P</span></div><b>Everyone chips in, then taps</b>Friends add their share before the plan. The host decides who can tap the card.</li>
+      <li><div class="big" aria-hidden="true"><span>D</span><span>O</span><span>N</span><span>E</span></div><b>Nobody fronts it</b>The plan's paid from the pool. No chasing anyone afterwards.</li>
+    </ol>
+    <div class="extras">
+      <div><b>Shared carts</b>One cart for the dorm, checked out from the pool.</div>
+      <div><b>Points and crews</b>Chip in on time, finish pools, keep streaks. No cash value.</div>
+      <div><b>Meet your people</b>Find people into the same stuff. Pool once you're friends.</div>
+      <div><b>Drippy</b>Your crew's AI planner finds spots that fit the pool and books them.</div>
+    </div>
+  </div></section>
+  <section class="join wrap" id="join"><div class="in">
+    <h2 style="margin-bottom:0">Board early.</h2>
+    <p>Launching in the US, starting with college campuses.</p>
+    <form novalidate><input aria-label="Name" placeholder="Your name"><input aria-label="Email" type="email" placeholder="Email"><button class="btn">Join the waitlist</button></form>
+    <p class="ok" role="status"></p>
+  </div></section>
+</main>
+<footer class="wrap"><div class="in">Prototype. Plans, names and amounts are examples. Card issuer to be announced.</div></footer>
+<script>
+(()=>{const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const data=[["Friday wings","Dorm 4B",4,4],["Spring break","3rd Floor",5,6],["Concert tix","Film Kids",3,5],["Dorm cart","Dorm 4B",3,3],["Road trip","Skate Club",2,4],["Game night","Hall C",5,5]];
+const pad=(s,n)=>s.toUpperCase().padEnd(n,' ').slice(0,n);
+const cells=(s,n,cls='')=>`<span class="cells ${cls}">${[...pad(s,n)].map(c=>`<span>${c===' '?'&nbsp;':c}</span>`).join('')}</span>`;
+const tb=document.getElementById('rows');
+function render(i){const [p,c,a,t]=data[i],full=a>=t;return `<tr class="${full?'funded':'filling'}" data-i="${i}"><td>${cells(p,12)}</td><td>${cells(c,10)}</td><td>${cells(a+'/'+t,4)}</td><td class="st">${cells(full?'Funded':'Filling',7)}</td><td class="act"><button ${full?'disabled':''} aria-label="Chip in to ${p}">Chip in</button></td></tr>`}
+tb.innerHTML=data.map((_,i)=>render(i)).join('');
+function flipRow(i){const tr=tb.querySelector(`tr[data-i="${i}"]`);const n=document.createElement('tbody');n.innerHTML=render(i);const nr=n.firstElementChild;tr.replaceWith(nr);if(!reduce)nr.querySelectorAll('.cells span').forEach((s,k)=>{setTimeout(()=>s.classList.add('flip'),k*18)})}
+tb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('tr').dataset.i;data[i][2]=Math.min(data[i][3],data[i][2]+1);flipRow(i)});
+if(!reduce){let k=0;setInterval(()=>{const open=data.map((d,i)=>d[2]<d[3]?i:-1).filter(i=>i>=0);if(!open.length)return;const i=open[k++%open.length];data[i][2]++;flipRow(i)},3200)}
+document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const [a,b]=e.target.querySelectorAll('input'),ok=document.querySelector('.ok');if(!a.value.trim()){ok.textContent='Add your name first';return}if(!/^\S+@\S+\.\S+$/.test(b.value)){ok.textContent='Check that email';return}ok.textContent="You're on the board (prototype)"});})();
+</script>
+</body>
+</html>

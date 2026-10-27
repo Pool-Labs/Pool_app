@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pool Athletic Club</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Graduate&family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+:root{--red:#D2302A;--navy:#14213D;--cream:#FFF6E6;--gold:#F4B400;--felt:#1E6B3A;--disp:"Graduate","Rockwell",serif;--body:"Archivo",system-ui,sans-serif;--gl:max(20px,env(safe-area-inset-left));--gr:max(20px,env(safe-area-inset-right))}
+*{box-sizing:border-box}html{background:var(--red)}body{margin:0;font:400 18px/1.5 var(--body);color:var(--cream);background:var(--red);-webkit-font-smoothing:antialiased}
+::selection{background:var(--gold);color:var(--navy)}
+img,video{display:block;max-width:100%}a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{padding-left:var(--gl);padding-right:var(--gr)}.in{max-width:1280px;margin:0 auto}
+nav{display:flex;align-items:center;justify-content:space-between;padding-block:22px}
+.logo{font:400 26px/1 var(--disp);letter-spacing:.02em;text-decoration:none}
+.links{display:flex;gap:26px;font:600 16px var(--body)}.links a{text-decoration:none}
+.btn{display:inline-block;font:800 17px/1 var(--body);font-stretch:110%;padding:17px 26px;border-radius:999px;background:var(--gold);color:var(--navy);text-decoration:none;border:0;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(1px)}
+@media(max-width:760px){.links{display:none}}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:48px;align-items:center;padding-block:24px 96px}
+h1{font:400 clamp(52px,7.4vw,112px)/.92 var(--disp);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{font-size:clamp(18px,1.5vw,21px);max-width:34ch;margin:28px 0 34px}
+.pass{position:relative;justify-self:center;width:min(440px,100%)}
+.pass .ph{aspect-ratio:4/5;border-radius:22px;overflow:hidden;border:10px solid var(--cream)}
+.pass .ph img{width:100%;height:100%;object-fit:cover}
+.patch{position:absolute;left:-46px;top:-40px;width:160px;height:184px;transform:rotate(-9deg)}
+.card{position:absolute;right:-30px;bottom:-44px;width:300px;aspect-ratio:1.586;border-radius:16px;background:var(--navy);color:var(--cream);padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;transform:rotate(5deg);box-shadow:0 26px 40px -18px rgba(10,15,30,.65)}
+.card .t{display:flex;justify-content:space-between;font:400 22px/1 var(--disp)}
+.card .t span{font:700 13px/1 var(--body);color:var(--gold)}
+.card .num{font:400 54px/1 var(--disp);color:var(--gold)}
+.card .b{font:600 14px/1.3 var(--body)}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:72px}.patch{left:-12px;top:-56px;width:120px;height:138px}.card{right:-6px;width:250px}}
+/* season */
+.season{background:var(--navy);padding-block:120px}
+h2{font:400 clamp(40px,5vw,72px)/.95 var(--disp);margin:0 0 18px;text-wrap:balance}
+.lede{max-width:52ch;margin:0 0 56px;font-size:19px}
+.plays{list-style:none;margin:0 0 80px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.plays li{background:var(--cream);color:var(--navy);border-radius:18px;padding:26px 24px 28px;position:relative;overflow:hidden}
+.plays li:nth-child(2){background:var(--gold)}.plays li:nth-child(3){background:var(--red);color:var(--cream)}
+.plays b{display:block;font:400 30px/1 var(--disp);margin:56px 0 10px}
+.plays .jersey{position:absolute;top:18px;left:22px;font:400 46px/1 var(--disp);opacity:.9}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+table{width:100%;border-collapse:collapse;font:700 18px/1.2 var(--body);font-variant-numeric:tabular-nums}
+caption{text-align:left;font:400 30px/1 var(--disp);margin-bottom:18px}
+td{padding:16px 0;border-bottom:2px solid rgba(255,246,230,.18)}td:last-child{text-align:right;color:var(--gold);font:400 30px/1 var(--disp)}
+td:first-child{width:46px;opacity:.6}
+.extras{display:grid;gap:22px}
+.extras div{border-left:0;padding:0}
+.extras b{display:block;font:400 26px/1.05 var(--disp);color:var(--gold);margin-bottom:4px}
+.note{font-size:13px;opacity:.7;margin-top:18px}
+@media(max-width:860px){.plays,.board{grid-template-columns:1fr}}
+/* join */
+.join{padding-block:110px}
+.join form{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;max-width:720px}
+.join input{flex:1 1 220px;min-width:0;font:500 17px var(--body);padding:16px 18px;border-radius:999px;border:3px solid var(--cream);background:transparent;color:var(--cream)}
+.join input::placeholder{color:var(--cream)}
+.ok{font:400 24px var(--disp);color:var(--gold);min-height:1.2em;margin-top:16px}
+footer{padding-block:24px 40px;font-size:13px}
+@media(prefers-reduced-motion:no-preference){.patch{animation:sew 1s cubic-bezier(.16,1,.3,1) both .2s}.card{animation:deal .8s cubic-bezier(.16,1,.3,1) both .45s}}
+@keyframes sew{from{opacity:0;transform:rotate(-30deg) scale(.6)}}
+@keyframes deal{from{opacity:0;transform:rotate(16deg) translate(40px,30px)}}
+</style>
+</head>
+<body>
+<header class="wrap"><div class="in">
+  <nav aria-label="Main"><a class="logo" href="#">Pool A.C.</a><div class="links"><a href="#season">How it works</a><a href="#board">Leaderboard</a><a href="#join">Waitlist</a></div><a class="btn" href="#join">Join the waitlist</a></nav>
+  <section class="hero">
+    <div>
+      <h1>Every crew needs a team fund.</h1>
+      <p class="sub">Pool is a shared virtual card for your crew. Everyone chips in before the plan, then you spend it together. No one fronts it, no one chases anyone after.</p>
+      <a class="btn" href="#join">Join the waitlist</a>
+    </div>
+    <div class="pass">
+      <div class="ph"><img src="assets/crew-still.jpg" alt="Three friends sitting together on a harbour wall in the sun"></div>
+      <svg class="patch" viewBox="0 0 160 184" aria-hidden="true"><path d="M20 10h80c34 0 52 22 52 52s-18 52-52 52H62v60H20z" fill="#1E6B3A"/><path d="M30 20h70c28 0 42 18 42 42s-14 42-42 42H52v60H30z" fill="#FFF6E6"/><path d="M52 44h44c12 0 20 7 20 18s-8 18-20 18H52z" fill="#1E6B3A"/><path d="M30 20h70c28 0 42 18 42 42s-14 42-42 42H52v60H30z" fill="none" stroke="#1E6B3A" stroke-width="2" stroke-dasharray="5 5"/></svg>
+      <div class="card" aria-label="Example team pass card"><div class="t">pool <span>Virtual team card</span></div><div class="num">04</div><div class="b">Dorm 4B<br>Friday wings fund</div></div>
+    </div>
+  </section>
+</div></header>
+
+<main>
+  <section class="season wrap" id="season"><div class="in">
+    <h2>How the season works</h2>
+    <p class="lede">Every plan gets its own pool and its own card. Your crew fills it up front, so the night starts paid for.</p>
+    <ol class="plays">
+      <li><span class="jersey">1</span><b>Start a pool</b>Name the plan: wing night, spring break, the dorm's shared cart. You're the host.</li>
+      <li><span class="jersey">2</span><b>Everyone chips in</b>Friends add their share before the plan, so nobody fronts it.</li>
+      <li><span class="jersey">3</span><b>Spend it together</b>The pool's virtual card pays. You decide who on the team can tap it.</li>
+    </ol>
+    <div class="board" id="board">
+      <table><caption>This week's standings</caption><tbody>
+        <tr><td>1</td><td>Dorm 4B</td><td>4,120</td></tr>
+        <tr><td>2</td><td>3rd Floor</td><td>3,880</td></tr>
+        <tr><td>3</td><td>Skate Club</td><td>2,960</td></tr>
+        <tr><td>4</td><td>Film Kids</td><td>2,410</td></tr>
+      </tbody></table>
+      <div class="extras">
+        <div><b>Points for showing up</b>Chip in on time, finish pools, keep your crew's streak alive. Points have no cash value, only bragging rights.</div>
+        <div><b>Find your league</b>Meet people into the same stuff, from pickup soccer to film nights. Pool together once you're actually friends.</div>
+        <div><b>Drippy, the team manager</b>Pool's AI planner finds spots that fit the pool and books them.</div>
+        <p class="note">Example crews and points.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="join wrap" id="join"><div class="in">
+    <h2>Sign your crew up.</h2>
+    <p class="lede" style="margin-bottom:0">Pool launches in the US, starting with college campuses.</p>
+    <form novalidate><input aria-label="Name" placeholder="Your name" required><input aria-label="Email" type="email" placeholder="Email" required><button class="btn">Join the waitlist</button></form>
+    <p class="ok" role="status"></p>
+  </div></section>
+</main>
+<footer class="wrap"><div class="in">Prototype. Names and amounts are examples. Footage and photos: stock placeholders (Coverr). Card issuer to be announced.</div></footer>
+<script>document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const [n,m]=e.target.querySelectorAll('input');const ok=document.querySelector('.ok');if(!n.value.trim()){ok.textContent='Add your name first.';n.focus();return}if(!/^\S+@\S+\.\S+$/.test(m.value)){ok.textContent='Check that email and try again.';m.focus();return}ok.textContent='You\'re on the roster. (Prototype: nothing was sent.)'});</script>
+</body>
+</html>

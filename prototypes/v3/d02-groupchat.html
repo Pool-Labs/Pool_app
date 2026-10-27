@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pool Group Chat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..900&display=swap">
+<style>
+:root{--ground:#FFFFFF;--ink:#121214;--you:#D4380A;--grey:#EBEBEE;--drip:#0F3D2E;--mint:#C3F5D8;--f:"Schibsted Grotesk",system-ui,sans-serif;--chat:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;--gl:max(20px,env(safe-area-inset-left));--gr:max(20px,env(safe-area-inset-right))}
+*{box-sizing:border-box}html,body{background:var(--ground)}body{margin:0;color:var(--ink);font:400 18px/1.5 var(--f);-webkit-font-smoothing:antialiased}
+::selection{background:var(--you);color:#fff}img,video{display:block;max-width:100%}a{color:inherit}
+:focus-visible{outline:3px solid var(--you);outline-offset:3px}
+.wrap{padding-left:var(--gl);padding-right:var(--gr)}.in{max-width:1320px;margin:0 auto}
+nav{display:flex;align-items:center;justify-content:space-between;padding-block:20px}
+.logo{font:900 30px/1 var(--f);letter-spacing:-.04em;text-decoration:none}
+.links{display:flex;gap:24px;font-weight:600}.links a{text-decoration:none}
+.btn{display:inline-block;border:0;cursor:pointer;background:var(--ink);color:#fff;font:700 17px/1 var(--f);padding:17px 24px;border-radius:999px;text-decoration:none;transition:transform .15s}
+.btn.hot{background:var(--you)}.btn:hover{transform:translateY(-2px)}
+@media(max-width:760px){.links{display:none}}
+.hero{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:start;padding-block:40px 120px}
+.copy{position:sticky;top:40px}
+h1{font:900 clamp(52px,6.6vw,104px)/.9 var(--f);letter-spacing:-.045em;margin:0;text-wrap:balance}
+.sub{font-size:clamp(18px,1.45vw,21px);max-width:36ch;margin:26px 0 32px}
+/* thread */
+.thread{background:#F6F6F8;border-radius:32px;padding:22px 22px 18px;font-family:var(--chat)}
+.th-head{display:flex;align-items:center;gap:12px;padding:4px 6px 18px}
+.th-head .ava{display:flex}.th-head .ava i{width:34px;height:34px;border-radius:50%;margin-left:-10px;border:2px solid #F6F6F8;display:grid;place-items:center;color:#fff;font:700 13px var(--chat);font-style:normal}
+.th-head .ava i:first-child{margin-left:0}
+.th-head b{font:700 17px var(--chat)}.th-head span{display:block;font:400 13px var(--chat);color:#6b6b72}
+.msgs{display:grid;gap:10px;min-height:520px;align-content:start}
+.m{display:flex;gap:10px;align-items:flex-end;animation:pop .35s cubic-bezier(.2,.9,.3,1.3) both}
+.m .a{width:30px;height:30px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font:700 12px var(--chat)}
+.m p{margin:0;max-width:76%;background:var(--grey);padding:11px 15px;border-radius:22px 22px 22px 6px;font:400 clamp(16px,1.25vw,19px)/1.3 var(--chat)}
+.m p small{display:block;font:600 12px var(--chat);color:#6b6b72;margin-bottom:2px}
+.m.me{justify-content:flex-end}.m.me p{background:var(--you);color:#fff;border-radius:22px 22px 6px 22px}
+.m.dr p{background:var(--drip);color:var(--mint)}.m.dr p small{color:#7FE3AE}
+.m .vid{width:min(240px,58%);aspect-ratio:4/5;border-radius:20px;overflow:hidden}
+.m .vid video{width:100%;height:100%;object-fit:cover}
+.poolcard{margin:6px auto;width:min(380px,92%);background:#fff;border-radius:22px;padding:14px;display:grid;gap:12px;box-shadow:0 14px 30px -18px rgba(18,18,20,.35)}
+.pc{aspect-ratio:1.586;border-radius:14px;background:var(--you);color:#fff;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between}
+.pc .wm{font:900 26px/1 var(--f);letter-spacing:-.04em}.pc .nm{font:700 15px var(--f)}
+.meter{height:10px;border-radius:5px;background:var(--grey);overflow:hidden}.meter i{display:block;height:100%;width:var(--w,25%);background:var(--ink);transition:width .6s cubic-bezier(.3,1.2,.4,1)}
+.pcrow{display:flex;justify-content:space-between;font:600 14px var(--chat)}
+.replies{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.replies button{border:2px solid var(--ink);background:#fff;border-radius:999px;padding:10px 14px;font:600 15px var(--chat);cursor:pointer}
+.replies button:hover{background:var(--ink);color:#fff}.replies button:disabled{opacity:.35;cursor:default;background:#fff;color:var(--ink)}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@media(max-width:900px){.hero{grid-template-columns:1fr;gap:36px}.copy{position:static}.msgs{min-height:0}}
+/* section 2 */
+.what{background:var(--you);color:#fff;padding-block:120px}
+h2{font:900 clamp(40px,5.2vw,80px)/.92 var(--f);letter-spacing:-.04em;margin:0 0 56px;max-width:16ch;text-wrap:balance}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
+.grid ol{margin:0;padding:0;list-style:none;display:grid;gap:30px}
+.grid ol b{display:block;font:800 30px/1.05 var(--f);letter-spacing:-.03em;margin-bottom:6px}
+.grid ul{margin:0;padding:0;list-style:none;display:grid;gap:22px;background:#fff;color:var(--ink);border-radius:28px;padding:30px}
+.grid ul b{display:block;font:800 22px/1.15 var(--f);letter-spacing:-.02em}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.join{padding-block:110px}.join h2{margin-bottom:12px}
+.join form{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px;max-width:720px}
+.join input{flex:1 1 220px;min-width:0;font:500 17px var(--f);padding:16px 18px;border-radius:999px;border:2px solid var(--ink);background:#fff}
+.ok{font-weight:700;min-height:1.4em;margin-top:14px}
+footer{padding-block:24px 40px;font-size:13px;color:#55555c}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap"><div class="in">
+  <nav aria-label="Main"><a class="logo" href="#">pool</a><div class="links"><a href="#what">How it works</a><a href="#join">Waitlist</a></div><a class="btn" href="#join">Join the waitlist</a></nav>
+  <section class="hero">
+    <div class="copy">
+      <h1>Make the plan. Pool the money.</h1>
+      <p class="sub">Pool is a shared virtual card for your crew. Everyone chips in before the plan, then you spend it together. No one fronts it, no one chases anyone after.</p>
+      <a class="btn hot" href="#join">Join the waitlist</a>
+    </div>
+    <div class="thread" data-ui aria-label="Example group chat">
+      <div class="th-head"><span class="ava"><i style="background:#2F5BEA">J</i><i style="background:#C9306A">M</i><i style="background:#0E7F52">D</i></span><div><b>dorm 4b</b><span>Jay, Maya, Dev and you</span></div></div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="replies" id="replies"><button data-r="in" disabled>chip in</button><button data-r="dr" disabled>@drippy book it</button><button data-r="re">replay</button></div>
+    </div>
+  </section>
+</div></header>
+
+<main>
+  <section class="what wrap" id="what"><div class="in">
+    <h2>Pool before the plan, not after it.</h2>
+    <div class="grid">
+      <ol>
+        <li><b>Make a pool</b>Name the plan and invite your crew. Every pool gets its own virtual card.</li>
+        <li><b>Everyone chips in</b>Friends add their share up front, so nobody fronts the whole thing.</li>
+        <li><b>Spend it together</b>Tap the pool's card at the counter or checkout. The host decides who can tap.</li>
+      </ol>
+      <ul>
+        <li><b>Shared carts</b>Fill one cart for the dorm, check out from the pool.</li>
+        <li><b>Points and crews</b>Chip in on time, finish pools, keep streaks. Crews climb the leaderboard. Points have no cash value.</li>
+        <li><b>Meet your people</b>Find people into the same stuff. Pool together once you're actually friends.</li>
+        <li><b>Drippy</b>Your crew's AI planner finds spots that fit the pool and books them.</li>
+      </ul>
+    </div>
+  </div></section>
+  <section class="join wrap" id="join"><div class="in">
+    <h2>Get your crew in early.</h2>
+    <p>Launching in the US, starting with college campuses.</p>
+    <form novalidate><input aria-label="Name" placeholder="Your name"><input aria-label="Email" type="email" placeholder="Email"><button class="btn hot">Join the waitlist</button></form>
+    <p class="ok" role="status"></p>
+  </div></section>
+</main>
+<footer class="wrap"><div class="in">Prototype. Chat, names and amounts are examples. Footage: stock placeholders (Coverr). Card issuer to be announced.</div></footer>
+<script>
+(()=>{const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,M=document.getElementById('msgs'),R=document.getElementById('replies');
+const P={jay:['J','#2F5BEA'],maya:['M','#C9306A'],dev:['D','#0E7F52']};let timers=[],inCount=1;
+const el=(h)=>{const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild};
+const msg=(w,t)=>w==='me'?el(`<div class="m me"><p>${t}</p></div>`):w==='dr'?el(`<div class="m dr"><span class="a" style="background:#0F3D2E">D</span><p><small>drippy</small>${t}</p></div>`):el(`<div class="m"><span class="a" style="background:${P[w][1]}">${P[w][0]}</span><p><small>${w}</small>${t}</p></div>`);
+const vid=(w,src)=>el(`<div class="m"><span class="a" style="background:${P[w][1]}">${P[w][0]}</span><div class="vid"><video muted playsinline loop autoplay preload="metadata" poster="assets/${src}.jpg"><source src="assets/${src}.mp4" type="video/mp4"></video></div></div>`);
+const card=()=>el(`<div class="poolcard"><div class="pc"><span class="wm">pool</span><span class="nm">Friday wings</span></div><div class="meter"><i id="mt"></i></div><div class="pcrow"><span id="cnt">1 of 4 in</span><span>$15 each</span></div></div>`);
+const setIn=n=>{inCount=n;const m=document.getElementById('mt');if(m){m.style.setProperty('--w',(n/4*100)+'%');document.getElementById('cnt').textContent=n+' of 4 in'}};
+const add=n=>{M.appendChild(n);while(M.children.length>8)M.firstElementChild.remove()};
+const seq=[()=>msg('jay',"who's down for wings friday??"),()=>vid('maya','laugh'),()=>msg('maya','me obviously'),()=>msg('me',"making a pool so nobody fronts it"),()=>card(),()=>msg('dev','chipped in'),()=>msg('dr','3 wing spots near campus fit $15 a person. Want me to hold a table for 4?')];
+function play(){timers.forEach(clearTimeout);timers=[];M.innerHTML='';R.querySelectorAll('button[data-r="in"],button[data-r="dr"]').forEach(b=>b.disabled=true);
+ add(seq[0]());seq.slice(1).forEach((f,i)=>timers.push(setTimeout(()=>{add(f());if(i===3)setIn(1);if(i===4)setIn(2);if(i===5)R.querySelectorAll('button').forEach(b=>b.disabled=false)},reduce?0:(i+1)*900)))}
+R.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.r==='re')return play();
+ if(b.dataset.r==='in'){add(msg('me','chipped in'));setIn(Math.min(4,inCount+1));b.disabled=true;if(inCount>=3)setTimeout(()=>{add(msg('jay','ok same, done'));setIn(4)},reduce?0:700)}
+ if(b.dataset.r==='dr'){add(msg('me','@drippy book it'));b.disabled=true;setTimeout(()=>add(msg('dr','Booked. Friday 8pm, table for 4. The pool card pays when you get there.')),reduce?0:700)}});
+play();
+document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const [n,m]=e.target.querySelectorAll('input'),ok=document.querySelector('.ok');if(!n.value.trim()){ok.textContent='Add your name first.';return}if(!/^\S+@\S+\.\S+$/.test(m.value)){ok.textContent='Check that email and try again.';return}ok.textContent="You're on the list. (Prototype: nothing was sent.)"});})();
+</script>
+</body>
+</html>

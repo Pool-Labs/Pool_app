@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pool Cut Paper</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Work+Sans:wght@400..800&display=swap">
+<style>
+:root{--paper:#FFFFFF;--ink:#141414;--cobalt:#1D4ED8;--leaf:#21A04B;--poppy:#D02A16;--sun:#FFC21A;--hand:"Caveat Brush","Marker Felt",cursive;--f:"Work Sans",system-ui,sans-serif;--gl:max(20px,env(safe-area-inset-left));--gr:max(20px,env(safe-area-inset-right))}
+*{box-sizing:border-box}html,body{background:var(--paper)}body{margin:0;color:var(--ink);font:400 18px/1.55 var(--f);-webkit-font-smoothing:antialiased}
+::selection{background:var(--sun)}img{display:block;max-width:100%}a{color:inherit}:focus-visible{outline:3px solid var(--cobalt);outline-offset:3px}
+.wrap{padding-left:var(--gl);padding-right:var(--gr)}.in{max-width:1280px;margin:0 auto}
+nav{display:flex;align-items:center;justify-content:space-between;padding-block:22px}
+.logo{font:400 40px/1 var(--hand);text-decoration:none;color:var(--cobalt)}
+.links{display:flex;gap:24px;font-weight:600}.links a{text-decoration:none}
+.cut{display:inline-block;border:0;cursor:pointer;background:var(--poppy);color:#fff;font:700 18px/1 var(--f);padding:18px 26px;text-decoration:none;transform:rotate(-2deg);clip-path:polygon(2% 6%,98% 0,100% 92%,1% 100%);transition:transform .15s}
+.cut:hover{transform:rotate(1deg) scale(1.03)}
+@media(max-width:760px){.links{display:none}}
+.hero{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:center;padding-block:10px 100px}
+h1{font:400 clamp(56px,6.2vw,100px)/.9 var(--hand);margin:0;text-wrap:balance}
+.sub{font-size:clamp(18px,1.4vw,20px);max-width:34ch;margin:24px 0 32px}
+.pun{width:100%;height:auto;overflow:visible}
+.coin{cursor:pointer;transition:transform .25s}
+.coin:hover{transform:translateY(-6px)}
+.coin:focus-visible{outline:none}.coin:focus-visible circle{stroke:var(--ink);stroke-width:6}
+.hint{font:400 26px/1 var(--hand);color:var(--leaf);text-align:right;margin-top:-10px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.hint{text-align:center}}
+.puns{padding-block:110px 90px}
+h2{font:400 clamp(48px,5.6vw,84px)/.9 var(--hand);margin:0 0 60px;max-width:16ch}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;list-style:none;margin:0;padding:0}
+.row li svg{width:100%;height:auto;margin-bottom:18px}
+.row b{display:block;font:400 38px/1 var(--hand);margin-bottom:6px}
+.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 48px;margin-top:90px;background:var(--cobalt);color:#fff;padding:44px;transform:rotate(-.6deg)}
+.more b{display:block;font:400 34px/1 var(--hand);color:var(--sun);margin-bottom:4px}
+@media(max-width:860px){.row,.more{grid-template-columns:1fr}}
+.join{padding-block:100px}
+.join form{display:flex;flex-wrap:wrap;gap:14px;margin-top:24px;max-width:720px}
+.join input{flex:1 1 220px;min-width:0;font:500 17px var(--f);padding:16px 18px;border:3px solid var(--ink);background:#fff}
+.ok{font:400 30px var(--hand);color:var(--leaf);min-height:1.2em;margin-top:12px}
+footer{padding-block:20px 40px;font-size:13px;color:#555}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap"><div class="in">
+  <nav aria-label="Main"><a class="logo" href="#">pool</a><div class="links"><a href="#puns">How it works</a><a href="#join">Waitlist</a></div><a class="cut" href="#join">Join the waitlist</a></nav>
+  <section class="hero">
+    <div>
+      <h1>Chip in together. Spend together.</h1>
+      <p class="sub">Pool is a shared virtual card for your crew. Everyone chips in before the plan, then you spend it together. No one fronts it, no one chases anyone after.</p>
+      <a class="cut" href="#join">Join the waitlist</a>
+    </div>
+    <div>
+      <svg class="pun" viewBox="0 0 640 520" role="img" aria-labelledby="punT">
+        <title id="punT">A pool card filling with water as four friends drop their coins in</title>
+        <defs><clipPath id="poolClip"><rect x="70" y="190" width="500" height="300" rx="34"/></clipPath></defs>
+        <rect x="70" y="190" width="500" height="300" rx="34" fill="#DCE6FF"/>
+        <g clip-path="url(#poolClip)"><rect id="water" x="70" y="430" width="500" height="80" fill="#1D4ED8" style="transition:y .7s cubic-bezier(.3,1.3,.4,1),height .7s cubic-bezier(.3,1.3,.4,1)"/>
+          <path id="wave" d="M70 430 q31 -14 62 0 t62 0 t62 0 t62 0 t62 0 t62 0 t62 0 t62 0 v12 h-500z" fill="#1D4ED8" style="transition:transform .7s cubic-bezier(.3,1.3,.4,1)"/></g>
+        <text x="100" y="250" font-family="Work Sans" font-weight="800" font-size="44" fill="#141414">pool</text>
+        <text x="100" y="465" font-family="Work Sans" font-weight="700" font-size="22" fill="#fff" id="cap">Friday wings  $0 of $60</text>
+        <g stroke="#141414" stroke-width="9" stroke-linecap="round" fill="none"><path d="M500 300 V150 a26 26 0 0 1 52 0"/><path d="M540 300 V150 a26 26 0 0 1 52 0" transform="translate(-4 0)"/><path d="M500 215 h40 M500 255 h40"/></g>
+        <path d="M58 182 C 220 168, 430 176, 584 186 C 596 300, 590 420, 580 500 C 400 512, 200 506, 62 498 C 52 380, 50 280, 58 182" fill="none" stroke="#21A04B" stroke-width="7" stroke-linecap="round"/>
+        <g class="coins">
+          <g class="coin" tabindex="0" role="button" aria-label="Maya chips in $15" data-x="150"><circle cx="150" cy="70" r="40" fill="#D02A16"/><text x="150" y="82" text-anchor="middle" font-family="Caveat Brush" font-size="38" fill="#fff">M</text></g>
+          <g class="coin" tabindex="0" role="button" aria-label="Dev chips in $15" data-x="270"><circle cx="270" cy="96" r="40" fill="#FFC21A"/><text x="270" y="108" text-anchor="middle" font-family="Caveat Brush" font-size="38" fill="#141414">D</text></g>
+          <g class="coin" tabindex="0" role="button" aria-label="Jay chips in $15" data-x="390"><circle cx="390" cy="62" r="40" fill="#21A04B"/><text x="390" y="74" text-anchor="middle" font-family="Caveat Brush" font-size="38" fill="#fff">J</text></g>
+          <g class="coin" tabindex="0" role="button" aria-label="You chip in $15" data-x="250"><circle cx="460" cy="120" r="34" fill="#141414"/><text x="460" y="131" text-anchor="middle" font-family="Caveat Brush" font-size="28" fill="#fff">you</text></g>
+        </g>
+      </svg>
+      <p class="hint">tap a coin to chip in</p>
+    </div>
+  </section>
+</div></header>
+
+<main>
+  <section class="puns wrap" id="puns"><div class="in">
+    <h2>Three moves. That's the whole thing.</h2>
+    <ol class="row">
+      <li><svg viewBox="0 0 300 200" aria-hidden="true"><rect x="20" y="40" width="260" height="140" rx="22" fill="none" stroke="#1D4ED8" stroke-width="8" stroke-dasharray="18 14"/><path d="M220 40 V8" stroke="#141414" stroke-width="7" stroke-linecap="round"/><path d="M222 10 h52 l-12 14 l12 14 h-52z" fill="#D02A16"/></svg><b>Make a pool</b>Name the plan, invite your crew. Every pool gets its own virtual card. You're the host.</li>
+      <li><svg viewBox="0 0 300 200" aria-hidden="true"><circle cx="150" cy="104" r="80" fill="none" stroke="#F2482E" stroke-width="30"/><circle cx="150" cy="24" r="24" fill="#FFC21A"/><circle cx="230" cy="104" r="24" fill="#21A04B"/><circle cx="150" cy="184" r="16" fill="#1D4ED8"/><circle cx="70" cy="104" r="24" fill="#141414"/></svg><b>Everyone chips in</b>Friends add their share before the plan. The pool fills, nobody fronts it.</li>
+      <li><svg viewBox="0 0 300 200" aria-hidden="true"><rect x="40" y="30" width="220" height="140" rx="18" fill="#1D4ED8" transform="rotate(-6 150 100)"/><g fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" transform="rotate(-6 150 100)"><path d="M190 80 a26 26 0 0 1 0 40"/><path d="M206 66 a46 46 0 0 1 0 68"/></g><circle cx="60" cy="40" r="18" fill="#D02A16"/><circle cx="250" cy="34" r="18" fill="#FFC21A"/><circle cx="262" cy="168" r="18" fill="#21A04B"/><circle cx="44" cy="166" r="18" fill="#141414"/></svg><b>Spend it together</b>The pool's card pays at the counter or checkout. The host picks who can tap.</li>
+    </ol>
+    <div class="more">
+      <div><b>Points for showing up</b>Chip in on time, finish pools, keep your streak. No cash value, all bragging rights.</div>
+      <div><b>Crews and leaderboards</b>Your regulars become your crew. Crews climb the board together.</div>
+      <div><b>Meet your people</b>Find people into the same stuff. Pool together once you're actually friends.</div>
+      <div><b>Drippy plans it</b>Your crew's AI planner finds spots that fit the pool and books them.</div>
+    </div>
+  </div></section>
+  <section class="join wrap" id="join"><div class="in">
+    <h2 style="margin-bottom:0">Get your crew in early.</h2>
+    <p>Launching in the US, starting with college campuses.</p>
+    <form novalidate><input aria-label="Name" placeholder="Your name"><input aria-label="Email" type="email" placeholder="Email"><button class="cut">Join the waitlist</button></form>
+    <p class="ok" role="status"></p>
+  </div></section>
+</main>
+<footer class="wrap"><div class="in">Prototype. Names and amounts are examples. Card issuer to be announced.</div></footer>
+<script>
+(()=>{const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let n=0;const water=document.getElementById('water'),wave=document.getElementById('wave'),cap=document.getElementById('cap');
+function fill(){const top=430-n*55;water.setAttribute('y',top);water.setAttribute('height',510-top);wave.style.transform=`translateY(${top-430}px)`;cap.textContent=n>=4?'Friday wings  full, ready to tap':`Friday wings  $${n*15} of $60`}
+document.querySelectorAll('.coin').forEach(c=>{const go=()=>{if(c.dataset.done)return;c.dataset.done=1;n++;
+ const circ=c.querySelector('circle'),cy=+circ.getAttribute('cy');c.style.transition=reduce?'none':'transform .6s cubic-bezier(.5,0,.8,.4),opacity .3s .5s';c.style.transform=`translateY(${360-cy}px)`;c.style.opacity='0';setTimeout(fill,reduce?0:520)};
+ c.addEventListener('click',go);c.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const [a,b]=e.target.querySelectorAll('input'),ok=document.querySelector('.ok');if(!a.value.trim()){ok.textContent='add your name first';return}if(!/^\S+@\S+\.\S+$/.test(b.value)){ok.textContent='check that email';return}ok.textContent="you're in! (prototype, nothing sent)"});})();
+</script>
+</body>
+</html>

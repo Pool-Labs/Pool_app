@@ -1,0 +1,74 @@
+<title>Pool Directions v3</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+/* A plain contact sheet: the ten pages are the colour; this frame stays white and black so they can be compared fairly. */
+:root{--ground:#FFFFFF;--ink:#111111;--soft:#F1F1EE;--accent:#FF5A1F;--f:"Archivo",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.5 var(--f);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}a{color:inherit}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.in{max-width:1240px;margin:0 auto}
+header{padding-block:48px 40px}
+h1{font:900 clamp(44px,7vw,96px)/.9 var(--f);font-stretch:70%;margin:0 0 18px;letter-spacing:-.01em}
+header p{max-width:62ch;margin:0}
+.vp{margin-top:22px;max-width:62ch;background:var(--soft);padding:18px 20px;border-radius:14px}
+.vp b{display:block;font:800 17px var(--f);margin-bottom:4px}
+.dirs{list-style:none;margin:0;padding:0;display:grid;gap:72px;padding-bottom:80px}
+.d{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,180px) minmax(0,.62fr);gap:24px;align-items:start}
+.d .shots{display:contents}
+.d a.big{display:block;border-radius:14px;overflow:hidden;background:var(--soft)}
+.d a.big img{aspect-ratio:16/10;width:100%;object-fit:cover;transition:transform .3s}
+.d a.big:hover img{transform:scale(1.02)}
+.d .m{border-radius:14px;overflow:hidden;background:var(--soft)}
+.d .m img{aspect-ratio:260/563;width:100%;object-fit:cover}
+.d h2{font:900 clamp(30px,3vw,40px)/1 var(--f);font-stretch:75%;margin:0 0 10px}
+.d h2 span{color:#777;font-weight:700}
+.d p{margin:0 0 12px}
+.d dl{margin:0 0 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}
+.d dt{font-weight:800}.d dd{margin:0}
+.open{display:inline-block;background:var(--ink);color:#fff;text-decoration:none;font:800 16px/1 var(--f);padding:14px 20px;border-radius:999px}
+.open:hover{background:var(--accent)}
+@media(max-width:900px){.d{grid-template-columns:minmax(0,1fr) minmax(0,120px)}.d .txt{grid-column:1/-1}}
+footer{padding-block:0 48px;font-size:13px;color:#555}
+</style>
+
+<header class="wrap"><div class="in">
+  <h1>Ten directions for Pool</h1>
+  <p>Each one is a real, clickable homepage in a different world. Same product, same value proposition, same copy rules. Open any of them full screen, try the interactive bit, then tell me which to take forward (or which two to merge).</p>
+  <div class="vp"><b>The value proposition every page leads with</b>Pool is a shared virtual card for your crew. Everyone chips in before the plan, then you spend it together. No one fronts it, no one chases anyone after.</div>
+</div></header>
+
+<main class="wrap"><div class="in">
+<ol class="dirs">
+  <li class="d"><a class="big" href="d01-athletic.html"><img src="thumbs/d01-athletic.jpg" alt="Pool Athletic Club homepage, desktop"></a><div class="m"><img src="thumbs/d01-athletic-m.jpg" alt="Pool Athletic Club homepage, phone"></div>
+    <div class="txt"><h2>1. Pool Athletic Club</h2><p>Your crew is a team and the pool is the team fund. Varsity letters, a chenille patch, a team-pass card, a standings table for points.</p><dl><dt>Headline</dt><dd>Every crew needs a team fund.</dd><dt>Try</dt><dd>The leaderboard table</dd><dt>Risk</dt><dd>Can feel sporty to non-sporty people</dd></dl><a class="open" href="d01-athletic.html">Open</a></div></li>
+
+  <li class="d"><a class="big" href="d02-groupchat.html"><img src="thumbs/d02-groupchat.jpg" alt="Group chat homepage, desktop"></a><div class="m"><img src="thumbs/d02-groupchat-m.jpg" alt="Group chat homepage, phone"></div>
+    <div class="txt"><h2>2. The group chat</h2><p>The hero is the group chat where a plan becomes a pool. A video lands, the pool card fills as people chip in, Drippy offers to book.</p><dl><dt>Headline</dt><dd>Make the plan. Pool the money.</dd><dt>Try</dt><dd>Tap "chip in" and "@drippy book it"</dd><dt>Risk</dt><dd>Closest to Partiful; looks like an app screen</dd></dl><a class="open" href="d02-groupchat.html">Open</a></div></li>
+
+  <li class="d"><a class="big" href="d03-cutpaper.html"><img src="thumbs/d03-cutpaper.jpg" alt="Cut paper homepage, desktop"></a><div class="m"><img src="thumbs/d03-cutpaper-m.jpg" alt="Cut paper homepage, phone"></div>
+    <div class="txt"><h2>3. Cut-paper puns</h2><p>Hand-cut shapes and marker type. The card is a swimming pool; each friend is a coin you drop in to fill it.</p><dl><dt>Headline</dt><dd>Chip in together. Spend together.</dd><dt>Try</dt><dd>Tap the coins to fill the pool</dd><dt>Risk</dt><dd>Hand-drawn can tip into childish</dd></dl><a class="open" href="d03-cutpaper.html">Open</a></div></li>
+
+  <li class="d"><a class="big" href="d04-standard.html"><img src="thumbs/d04-standard.jpg" alt="Category standard homepage, desktop"></a><div class="m"><img src="thumbs/d04-standard-m.jpg" alt="Category standard homepage, phone"></div>
+    <div class="txt"><h2>4. Category standard</h2><p>The Cash App / Monzo pattern played straight: one bold colour, video, a fanned stack of cards, a photo rail.</p><dl><dt>Headline</dt><dd>One card for the whole crew.</dd><dt>Try</dt><dd>Scroll the "Pool for anything" rail</dd><dt>Risk</dt><dd>Familiar; least memorable</dd></dl><a class="open" href="d04-standard.html">Open</a></div></li>
+
+  <li class="d"><a class="big" href="d05-skyhedge.html"><img src="thumbs/d05-skyhedge.jpg" alt="Sky and hedge homepage, desktop"></a><div class="m"><img src="thumbs/d05-skyhedge-m.jpg" alt="Sky and hedge homepage, phone"></div>
+    <div class="txt"><h2>5. Sky and hedge</h2><p>Last round's idea, tightened: moving sky, the hedge wordmark in Caprasimo (closest to your yoga sign), a hedge section for how it works.</p><dl><dt>Headline</dt><dd>Money's more fun together.</dd><dt>Try</dt><dd>Just look; it's the calmest</dd><dt>Risk</dt><dd>Headline is a mood; the card does less work</dd></dl><a class="open" href="d05-skyhedge.html">Open</a></div></li>
+
+  <li class="d"><a class="big" href="d06-flyer.html"><img src="thumbs/d06-flyer.jpg" alt="Flyer wall homepage, desktop"></a><div class="m"><img src="thumbs/d06-flyer-m.jpg" alt="Flyer wall homepage, phone"></div>
+    <div class="txt"><h2>6. Campus flyer wall</h2><p>A dorm corkboard. The hero is a xeroxed flyer with tear-off tabs: tear a tab to chip in. Sticky notes carry the extras.</p><dl><dt>Headline</dt><dd>Everyone chips in. One card pays.</dd><dt>Try</dt><dd>Tear the tabs at the bottom of the flyer</dd><dt>Risk</dt><dd>Busy; needs real photos to land</dd></dl><a class="open" href="d06-flyer.html">Open</a></div></li>
+
+  <li class="d"><a class="big" href="d07-photodump.html"><img src="thumbs/d07-photodump.jpg" alt="Darkroom photo dump homepage, desktop"></a><div class="m"><img src="thumbs/d07-photodump-m.jpg" alt="Darkroom photo dump homepage, phone"></div>
+    <div class="txt"><h2>7. Darkroom photo dump</h2><p>Safelight red. Prints hang on a line and develop in as the page loads, each with a date stamp and the plan it paid for.</p><dl><dt>Headline</dt><dd>The plan, already paid for.</dd><dt>Try</dt><dd>Reload and watch the prints develop</dd><dt>Risk</dt><dd>Relies on great photography</dd></dl><a class="open" href="d07-photodump.html">Open</a></div></li>
+
+  <li class="d"><a class="big" href="d08-poolside.html"><img src="thumbs/d08-poolside.jpg" alt="Poolside homepage, desktop"></a><div class="m"><img src="thumbs/d08-poolside-m.jpg" alt="Poolside homepage, phone"></div>
+    <div class="txt"><h2>8. Poolside</h2><p>The name taken literally: an overhead pool party, painted depth markers, lane ropes. How it works runs 3 FT, 5 FT, 8 FT.</p><dl><dt>Headline</dt><dd>Pool. Tap. Done.</dd><dt>Try</dt><dd>Scroll through the lanes</dd><dt>Risk</dt><dd>The tagline alone doesn't explain the product</dd></dl><a class="open" href="d08-poolside.html">Open</a></div></li>
+
+  <li class="d"><a class="big" href="d09-drop.html"><img src="thumbs/d09-drop.jpg" alt="Streetwear drop homepage, desktop"></a><div class="m"><img src="thumbs/d09-drop-m.jpg" alt="Streetwear drop homepage, phone"></div>
+    <div class="txt"><h2>9. The drop</h2><p>Sold like a streetwear release: one shouted headline, full-bleed footage, product facts as a list, a "size guide" calculator, a lookbook.</p><dl><dt>Headline</dt><dd>One card. Whole crew.</dd><dt>Try</dt><dd>The size guide sliders: plan cost and crew size</dd><dt>Risk</dt><dd>Loud and cool, a little cold</dd></dl><a class="open" href="d09-drop.html">Open</a></div></li>
+
+  <li class="d"><a class="big" href="d10-board.html"><img src="thumbs/d10-board.jpg" alt="Plans board homepage, desktop"></a><div class="m"><img src="thumbs/d10-board-m.jpg" alt="Plans board homepage, phone"></div>
+    <div class="txt"><h2>10. The plans board</h2><p>A split-flap departures board of crews' plans flipping from Filling to Funded. How it works spells POOL, TAP, DONE in flaps.</p><dl><dt>Headline</dt><dd>Every plan, fully funded.</dd><dt>Try</dt><dd>Hit "Chip in" on a row and watch it flip</dd><dt>Risk</dt><dd>Less obviously Gen Z; no people in the hero</dd></dl><a class="open" href="d10-board.html">Open</a></div></li>
+</ol>
+</div></main>
+<footer class="wrap"><div class="in">Prototypes. Names, plans and amounts are examples. Footage and photos are stock placeholders from Coverr; cork texture CC0 via rawpixel. Card issuer to be announced.</div></footer>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pool Sky and Hedge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Albert+Sans:wght@400..800&display=swap">
+<style>
+:root{--sky:#7FC0FA;--hedge:#1F3D17;--leaf:#3F7A22;--cloud:#F8FBFD;--float:#FF7EB6;--d:"Caprasimo","Cooper Black",serif;--f:"Albert Sans",system-ui,sans-serif;--gl:max(20px,env(safe-area-inset-left));--gr:max(20px,env(safe-area-inset-right))}
+*{box-sizing:border-box}html,body{background:var(--cloud)}body{margin:0;color:var(--hedge);font:400 18px/1.5 var(--f);-webkit-font-smoothing:antialiased}
+::selection{background:var(--float);color:var(--hedge)}img,video{display:block;max-width:100%}a{color:inherit}:focus-visible{outline:3px solid var(--hedge);outline-offset:3px}
+.wrap{padding-left:var(--gl);padding-right:var(--gr)}.in{max-width:1320px;margin:0 auto}
+.hero{position:relative;overflow:hidden;background:var(--sky)}
+.sky{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+nav{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding-block:20px}
+.logo{font:400 34px/1 var(--d);text-decoration:none}
+.links{display:flex;gap:24px;font-weight:600}.links a{text-decoration:none}
+.btn{display:inline-block;border:0;cursor:pointer;background:var(--float);color:var(--hedge);font:800 17px/1 var(--f);padding:17px 24px;border-radius:999px;text-decoration:none;transition:transform .15s}
+.btn.dk{background:var(--hedge);color:var(--cloud)}.btn:hover{transform:translateY(-2px)}
+@media(max-width:760px){.links{display:none}}
+.copy{position:relative;z-index:3;max-width:520px;padding-top:clamp(10px,4vh,50px);padding-bottom:140px}
+@media(max-width:860px){.copy{padding-bottom:10px}}
+h1{font:400 clamp(54px,6.8vw,104px)/.92 var(--d);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{font-size:clamp(18px,1.4vw,21px);max-width:36ch;margin:22px 0 30px;font-weight:500}
+.hero{min-height:min(100svh,900px)}.stage{position:absolute;z-index:2;right:0;bottom:0;width:62%;height:78%}
+.wm{position:absolute;right:max(3vw,var(--gr));bottom:80px;width:92%;height:auto;filter:drop-shadow(0 28px 26px rgba(31,61,23,.28))}
+.snap{position:absolute;right:max(5vw,var(--gr));top:0;width:clamp(150px,13vw,210px);aspect-ratio:4/5;border-radius:20px;overflow:visible;transform:rotate(-5deg)}
+.snap video{width:100%;height:100%;object-fit:cover;border-radius:20px;box-shadow:0 22px 40px -14px rgba(20,60,110,.5)}
+.bub{position:absolute;right:70%;top:-30px;white-space:nowrap;background:#fff;color:#111;font:400 15px/1.3 -apple-system,"Segoe UI",sans-serif;padding:10px 14px;border-radius:20px 20px 20px 6px;box-shadow:0 10px 22px -10px rgba(20,60,110,.4)}
+.row{position:absolute;left:0;right:0;bottom:0;height:96px;z-index:2;background:url("assets/hedge-tile.jpg") 0 0/520px auto repeat-x;border-radius:30px 30px 0 0/16px 16px 0 0}
+@media(max-width:860px){.hero{min-height:0}.stage{position:relative;width:auto;right:auto;height:auto;padding:30px 0 0;display:grid;justify-items:center;gap:10px}.wm{position:relative;left:auto;transform:none;bottom:auto;width:94vw;margin-bottom:80px}.snap{position:relative;right:auto;top:auto;width:170px;order:-1;margin-top:40px}.bub{right:auto;left:60%}}
+/* how */
+.how{background:url("assets/hedge-tile.jpg") 0 0/600px auto;color:#fff;position:relative}
+.how::before{content:"";position:absolute;inset:0;background:rgba(14,32,8,.55)}
+.how .in{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:56px;align-items:center;padding-block:120px}
+h2{font:400 clamp(42px,5vw,76px)/.95 var(--d);margin:0 0 40px;text-wrap:balance}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:30px}
+.steps b{display:block;font:400 32px/1.05 var(--d);color:#E6F7C8;margin-bottom:4px}
+.tall{aspect-ratio:4/5;border-radius:26px;overflow:hidden;width:min(400px,100%);justify-self:end}
+.tall video{width:100%;height:100%;object-fit:cover}
+@media(max-width:860px){.how .in{grid-template-columns:1fr}.tall{justify-self:center}}
+.extras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;padding-block:100px 40px}
+.extras b{display:block;font:400 26px/1.05 var(--d);margin-bottom:6px}
+@media(max-width:960px){.extras{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.extras{grid-template-columns:1fr}}
+.join{padding-block:70px 110px}
+.join form{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;max-width:720px}
+.join input{flex:1 1 220px;min-width:0;font:500 17px var(--f);padding:16px 18px;border-radius:999px;border:2px solid var(--hedge);background:#fff}
+.ok{font:400 24px var(--d);min-height:1.2em;margin-top:14px}
+footer{padding-block:0 40px;font-size:13px;color:#4c6145}
+@media(prefers-reduced-motion:no-preference){.wm{animation:grow 1.1s cubic-bezier(.2,.9,.25,1) both}@media(max-width:860px){.wm{animation:none}}.snap{animation:drop .7s cubic-bezier(.16,1,.3,1) both .5s}.bub{animation:pop .4s cubic-bezier(.16,1,.3,1) both 1.2s}}
+@keyframes grow{from{opacity:0;transform:translateY(30px) scale(.94)}}@keyframes drop{from{opacity:0;translate:0 30px}}@keyframes pop{from{opacity:0;scale:.6}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <video class="sky" id="sky" muted playsinline loop autoplay preload="auto" poster="assets/sky.jpg" aria-hidden="true"><source src="assets/sky.mp4" type="video/mp4"></video>
+  <div class="wrap"><div class="in">
+    <nav aria-label="Main"><a class="logo" href="#">pool</a><div class="links"><a href="#how">How it works</a><a href="#join">Waitlist</a></div><a class="btn dk" href="#join">Join the waitlist</a></nav>
+    <div class="copy">
+      <h1>Money's more fun together.</h1>
+      <p class="sub">Pool is a shared virtual card for your crew. Everyone chips in before the plan, then you spend it together. No one fronts it, no one chases anyone after.</p>
+      <a class="btn" href="#join">Join the waitlist</a>
+    </div>
+  </div></div>
+  <div class="stage">
+    <img class="wm" src="assets/hedge-wordmark-caprasimo.webp" alt="pool, grown as a hedge" width="1789" height="678">
+    <div class="snap"><video muted playsinline loop autoplay preload="metadata" poster="assets/selfie.jpg" aria-hidden="true"><source src="assets/selfie.mp4" type="video/mp4"></video><span class="bub">chipped in, see u friday</span></div>
+  </div>
+  <div class="row" aria-hidden="true"></div>
+</header>
+<main>
+  <section class="how wrap" id="how"><div class="in">
+    <div>
+      <h2>Grow the pool, then spend it together.</h2>
+      <ol class="steps">
+        <li><b>Make a pool</b>Name the plan and invite your crew. Every pool gets its own virtual card.</li>
+        <li><b>Everyone chips in</b>Friends add their share before the plan, so nobody fronts it.</li>
+        <li><b>Spend it together</b>The pool's card pays. The host decides who can tap.</li>
+      </ol>
+    </div>
+    <div class="tall"><video muted playsinline loop autoplay preload="metadata" poster="assets/roomies.jpg" aria-hidden="true"><source src="assets/roomies.mp4" type="video/mp4"></video></div>
+  </div></section>
+  <div class="wrap"><div class="in extras">
+    <div><b>Shared carts</b>Fill one cart for the dorm and check out from the pool.</div>
+    <div><b>Points and crews</b>Chip in on time, finish pools, keep streaks. No cash value.</div>
+    <div><b>Meet your people</b>Find people into the same stuff. Pool together once you're friends.</div>
+    <div><b>Drippy</b>Your crew's AI planner finds spots that fit the pool and books them.</div>
+  </div></div>
+  <section class="join wrap" id="join"><div class="in">
+    <h2 style="margin-bottom:0">Bring your crew.</h2>
+    <p>Launching in the US, starting with college campuses.</p>
+    <form novalidate><input aria-label="Name" placeholder="Your name"><input aria-label="Email" type="email" placeholder="Email"><button class="btn">Join the waitlist</button></form>
+    <p class="ok" role="status"></p>
+  </div></section>
+</main>
+<footer class="wrap"><div class="in">Prototype. Names and amounts are examples. Footage: stock placeholders (Coverr). Hedge wordmark rendered in-house. Card issuer to be announced.</div></footer>
+<script>document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const [n,m]=e.target.querySelectorAll('input'),ok=document.querySelector('.ok');if(!n.value.trim()){ok.textContent='Add your name first.';return}if(!/^\S+@\S+\.\S+$/.test(m.value)){ok.textContent='Check that email and try again.';return}ok.textContent="See you in the pool. (Prototype: nothing sent.)"});if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('video').forEach(v=>{v.removeAttribute('autoplay');v.pause()});</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pool Crew Card Drop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{--white:#FFFFFF;--ink:#0D0D0D;--orange:#FF5A00;--stone:#EDEDE8;--f:"Archivo",system-ui,sans-serif;--gl:max(20px,env(safe-area-inset-left));--gr:max(20px,env(safe-area-inset-right))}
+*{box-sizing:border-box}html,body{background:var(--white)}body{margin:0;color:var(--ink);font:400 18px/1.45 var(--f);-webkit-font-smoothing:antialiased}
+::selection{background:var(--orange);color:#fff}img,video{display:block;max-width:100%}a{color:inherit}:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.wrap{padding-left:var(--gl);padding-right:var(--gr)}.in{max-width:1400px;margin:0 auto}
+nav{display:flex;align-items:center;justify-content:space-between;padding-block:16px;font-weight:700}
+.logo{font:900 30px/1 var(--f);font-stretch:62%;letter-spacing:-.01em;text-decoration:none;text-transform:uppercase}
+.links{display:flex;gap:22px}.links a{text-decoration:none}
+.btn{display:inline-block;border:0;cursor:pointer;background:var(--ink);color:#fff;font:800 18px/1 var(--f);font-stretch:85%;text-transform:uppercase;padding:20px 30px;text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--orange);color:var(--ink)}
+@media(max-width:760px){.links{display:none}}
+h1{font:900 clamp(48px,15.5vw,250px)/.82 var(--f);font-stretch:62%;text-transform:uppercase;letter-spacing:-.02em;margin:10px 0 18px}
+.shot{position:relative;aspect-ratio:16/7;overflow:hidden}
+.shot video{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;padding-block:44px 100px;align-items:start}
+.facts p.sub{font-size:clamp(19px,1.6vw,23px);max-width:34ch;margin:0 0 28px;font-weight:500}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px 28px;font-size:19px}
+dt{font:900 19px/1.3 var(--f);font-stretch:75%;text-transform:uppercase}
+dd{margin:0}
+@media(max-width:860px){.facts{grid-template-columns:1fr}.shot{aspect-ratio:4/3}}
+/* size guide */
+.guide{background:var(--orange);color:var(--ink);padding-block:100px}
+h2{font:900 clamp(54px,8vw,128px)/.85 var(--f);font-stretch:62%;text-transform:uppercase;margin:0 0 30px;letter-spacing:-.01em}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:end}
+.calc label{display:grid;gap:10px;font:800 18px var(--f);font-stretch:80%;text-transform:uppercase;margin-bottom:24px}
+.calc input[type=range]{width:100%;accent-color:var(--ink)}
+.calc output{font:900 clamp(90px,14vw,200px)/.8 var(--f);font-stretch:62%;display:block}
+.calc .per{font:700 20px var(--f)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:90px 0 0;padding:0;list-style:none}
+.steps b{display:block;font:900 34px/1 var(--f);font-stretch:70%;text-transform:uppercase;margin-bottom:8px}
+@media(max-width:860px){.calc,.steps{grid-template-columns:1fr}}
+.look{padding-block:100px}
+.lb{display:grid;grid-template-columns:2fr 1fr 1fr;grid-auto-rows:clamp(220px,24vw,360px);gap:10px}
+.lb figure{margin:0;position:relative;overflow:hidden}.lb figure:first-child{grid-row:span 2}
+.lb img{width:100%;height:100%;object-fit:cover}
+.lb figcaption{position:absolute;left:0;bottom:0;background:#fff;padding:8px 12px;font:900 16px var(--f);font-stretch:75%;text-transform:uppercase}
+.extras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;margin-top:70px}
+.extras b{display:block;font:900 24px/1 var(--f);font-stretch:70%;text-transform:uppercase;margin-bottom:6px}
+@media(max-width:860px){.lb{grid-template-columns:1fr 1fr}.lb figure:first-child{grid-column:span 2;grid-row:auto}.extras{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.join{background:var(--ink);color:#fff;padding-block:100px}
+.join form{display:flex;flex-wrap:wrap;gap:0;margin-top:24px;max-width:760px}
+.join input{flex:1 1 220px;min-width:0;font:600 18px var(--f);padding:20px;border:0}
+.join .btn{background:var(--orange);color:var(--ink)}
+.ok{font:900 26px var(--f);font-stretch:70%;text-transform:uppercase;min-height:1.2em;margin-top:16px;color:var(--orange)}
+footer{background:var(--ink);color:#aaa;padding-block:0 40px;font-size:13px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap"><div class="in">
+  <nav aria-label="Main"><a class="logo" href="#">Pool</a><div class="links"><a href="#guide">How it works</a><a href="#look">Lookbook</a><a href="#join">Waitlist</a></div><a class="btn" href="#join">Join the waitlist</a></nav>
+  <h1>One card. Whole crew.</h1>
+</div></header>
+<div class="shot"><video muted playsinline loop autoplay preload="auto" poster="assets/playfight-wide.jpg" aria-hidden="true"><source src="assets/playfight-wide.mp4" type="video/mp4"></video></div>
+<main>
+  <section class="wrap"><div class="in facts">
+    <div><p class="sub">Pool is a shared virtual card for your crew. Everyone chips in before the plan, then you spend it together. No one fronts it, no one chases anyone after.</p><a class="btn" href="#join">Join the waitlist</a></div>
+    <dl><dt>What</dt><dd>A shared virtual card, one per plan</dd><dt>Who</dt><dd>Your crew, roommates, the whole floor</dd><dt>When</dt><dd>Chip in before the plan, not after</dd><dt>Tap</dt><dd>The host decides who can spend</dd><dt>Where</dt><dd>US college campuses first</dd><dt>Status</dt><dd>Waitlist open</dd></dl>
+  </div></section>
+  <section class="guide wrap" id="guide"><div class="in">
+    <h2>Size guide</h2>
+    <div class="calc">
+      <div>
+        <label for="cost">Plan costs <span id="costV">$120</span><input id="cost" type="range" min="20" max="1200" step="10" value="120"></label>
+        <label for="crew">Crew size <span id="crewV">6</span><input id="crew" type="range" min="2" max="12" step="1" value="6"></label>
+      </div>
+      <div><output id="each" for="cost crew">$20</output><span class="per">each, chipped in before. Nobody fronts it.</span></div>
+    </div>
+    <ol class="steps"><li><b>Make a pool</b>Name the plan, invite the crew. You're the host.</li><li><b>Everyone chips in</b>Shares go in before it happens.</li><li><b>Spend together</b>The pool's virtual card pays. You pick who taps.</li></ol>
+  </div></section>
+  <section class="look wrap" id="look"><div class="in">
+    <h2>Lookbook</h2>
+    <div class="lb">
+      <figure><img src="assets/graffiti-still.jpg" alt="Two friends taking a selfie by a graffiti wall" loading="lazy"><figcaption>Night out pool</figcaption></figure>
+      <figure><img src="assets/skate-still.jpg" alt="Skateboarder in a concrete park" loading="lazy"><figcaption>Skate day</figcaption></figure>
+      <figure><img src="assets/crowd-still.jpg" alt="Concert crowd" loading="lazy"><figcaption>Concert crew</figcaption></figure>
+      <figure><img src="assets/gamenight-still.jpg" alt="Board game night" loading="lazy"><figcaption>Game night</figcaption></figure>
+      <figure><img src="assets/trio-still.jpg" alt="Three friends on a waterfront" loading="lazy"><figcaption>Spring break</figcaption></figure>
+    </div>
+    <div class="extras">
+      <div><b>Shared carts</b>One cart for the dorm, checked out from the pool.</div>
+      <div><b>Points and crews</b>Chip in on time, finish pools, keep streaks. No cash value.</div>
+      <div><b>Meet your people</b>Find people into the same stuff. Pool once you're friends.</div>
+      <div><b>Drippy</b>Your crew's AI planner finds spots that fit the pool and books them.</div>
+    </div>
+  </div></section>
+  <section class="join wrap" id="join"><div class="in">
+    <h2 style="margin-bottom:0">Get on the list.</h2>
+    <form novalidate><input aria-label="Name" placeholder="Name"><input aria-label="Email" type="email" placeholder="Email"><button class="btn">Join the waitlist</button></form>
+    <p class="ok" role="status"></p>
+  </div></section>
+</main>
+<footer class="wrap"><div class="in">Prototype. Names and amounts are examples. Footage and photos: stock placeholders (Coverr). Card issuer to be announced.</div></footer>
+<script>
+(()=>{const c=document.getElementById('cost'),k=document.getElementById('crew'),o=document.getElementById('each');const up=()=>{document.getElementById('costV').textContent='$'+(+c.value).toLocaleString('en-US');document.getElementById('crewV').textContent=k.value;o.textContent='$'+Math.ceil(c.value/k.value)};c.oninput=up;k.oninput=up;up();
+document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const [a,b]=e.target.querySelectorAll('input'),ok=document.querySelector('.ok');if(!a.value.trim()){ok.textContent='Add your name first';return}if(!/^\S+@\S+\.\S+$/.test(b.value)){ok.textContent='Check that email';return}ok.textContent="You're on the list (prototype)"});})();
+</script>
+</body>
+</html>

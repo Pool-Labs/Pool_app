@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pool Poolside</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:opsz,wght@10..72,700..900&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{--deck:#F3F6F5;--water:#22BFE3;--deep:#0B3A5B;--rope:#E5332A;--sun:#FFD23F;--d:"Big Shoulders Stencil",Impact,sans-serif;--f:"Barlow",system-ui,sans-serif;--gl:max(20px,env(safe-area-inset-left));--gr:max(20px,env(safe-area-inset-right))}
+*{box-sizing:border-box}html,body{background:var(--deck)}body{margin:0;color:var(--deep);font:500 18px/1.5 var(--f);-webkit-font-smoothing:antialiased}
+::selection{background:var(--sun);color:var(--deep)}img,video{display:block;max-width:100%}a{color:inherit}:focus-visible{outline:3px solid var(--rope);outline-offset:3px}
+.wrap{padding-left:var(--gl);padding-right:var(--gr)}.in{max-width:1320px;margin:0 auto}
+nav{display:flex;align-items:center;justify-content:space-between;padding-block:20px}
+.logo{font:900 36px/1 var(--d);text-decoration:none;font-variation-settings:"opsz" 72}
+.links{display:flex;gap:24px;font-weight:600}.links a{text-decoration:none}
+.btn{display:inline-block;border:0;cursor:pointer;background:var(--deep);color:#fff;font:700 18px/1 var(--f);padding:18px 28px;border-radius:999px;text-decoration:none;transition:transform .15s}
+.btn.y{background:var(--sun);color:var(--deep)}.btn:hover{transform:translateY(-2px)}
+@media(max-width:760px){.links{display:none}}
+.hero{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:56px;align-items:center;padding-block:10px 90px}
+.pool{position:relative;aspect-ratio:9/12;border-radius:120px;overflow:hidden;border:14px solid #fff;outline:3px solid #D5E2E4;max-height:820px;width:100%}
+.pool video{width:100%;height:100%;object-fit:cover}
+.marker{font:900 22px/1 var(--d);letter-spacing:.02em;font-variation-settings:"opsz" 72;color:var(--rope);display:flex;gap:14px;align-items:baseline;margin-bottom:14px}
+.marker b{font-size:44px;color:var(--deep)}
+h1{font:900 clamp(78px,10vw,168px)/.84 var(--d);margin:0;font-variation-settings:"opsz" 72;letter-spacing:-.005em}
+h1 span{display:block}
+.sub{font-size:clamp(18px,1.4vw,21px);max-width:36ch;margin:26px 0 32px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.pool{aspect-ratio:4/5;border-radius:80px;order:2}}
+.rope{height:16px;border-radius:8px;background:repeating-linear-gradient(90deg,var(--rope) 0 30px,#fff 30px 60px)}
+.lanes{background:var(--water);padding-block:110px}
+h2{font:900 clamp(52px,6.4vw,104px)/.88 var(--d);margin:0 0 20px;font-variation-settings:"opsz" 72;color:var(--deep)}
+.lede{max-width:50ch;margin:0 0 50px;font-size:19px}
+.lane{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;padding-block:30px}
+.lane .ft{font:900 64px/1 var(--d);font-variation-settings:"opsz" 72;color:var(--deep)}
+.lane .ft small{display:block;font:700 15px var(--f);color:var(--deep)}
+.lane b{display:block;font:900 40px/1 var(--d);font-variation-settings:"opsz" 72;margin-bottom:6px}
+.lane .ph{aspect-ratio:16/7;border-radius:999px;overflow:hidden}
+.lane .ph img{width:100%;height:100%;object-fit:cover}
+@media(max-width:860px){.lane{grid-template-columns:90px minmax(0,1fr)}.lane .ph{grid-column:1/-1}.lane .ft{font-size:48px}}
+.extras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;padding-block:100px 40px}
+.extras b{display:block;font:900 30px/1 var(--d);font-variation-settings:"opsz" 72;margin-bottom:6px}
+@media(max-width:960px){.extras{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.extras{grid-template-columns:1fr}}
+.join{padding-block:60px 110px}
+.join form{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;max-width:720px}
+.join input{flex:1 1 220px;min-width:0;font:500 17px var(--f);padding:16px 20px;border-radius:999px;border:3px solid var(--deep);background:#fff}
+.ok{font:900 28px var(--d);min-height:1.2em;margin-top:14px}
+footer{padding-block:0 40px;font-size:13px;color:#46677c}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap"><div class="in">
+  <nav aria-label="Main"><a class="logo" href="#">POOL</a><div class="links"><a href="#lanes">How it works</a><a href="#join">Waitlist</a></div><a class="btn" href="#join">Join the waitlist</a></nav>
+  <section class="hero">
+    <div>
+      <p class="marker"><b>3 FT</b>Shallow end, start here</p>
+      <h1 aria-label="Pool. Tap. Done."><span>Pool.</span><span>Tap.</span><span>Done.</span></h1>
+      <p class="sub">Pool is a shared virtual card for your crew. Everyone chips in before the plan, then you spend it together. No one fronts it, no one chases anyone after.</p>
+      <a class="btn y" href="#join">Join the waitlist</a>
+    </div>
+    <div class="pool"><video muted playsinline loop autoplay preload="auto" poster="assets/poolparty.jpg" aria-hidden="true"><source src="assets/poolparty.mp4" type="video/mp4"></video></div>
+  </section>
+</div></header>
+<div class="rope" aria-hidden="true"></div>
+<main>
+  <section class="lanes wrap" id="lanes"><div class="in">
+    <h2>Three lengths. That's it.</h2>
+    <p class="lede">Every plan gets its own pool and its own virtual card, filled before anyone gets in.</p>
+    <div class="rope" aria-hidden="true"></div>
+    <div class="lane"><p class="ft">3 FT<small>Make a pool</small></p><div><b>Name the plan</b>Wing night, spring break, the dorm's shared cart. Invite your crew; you're the host.</div><div class="ph"><img src="assets/crew-still.jpg" alt="Three friends on a harbour wall" loading="lazy"></div></div>
+    <div class="rope" aria-hidden="true"></div>
+    <div class="lane"><p class="ft">5 FT<small>Everyone chips in</small></p><div><b>Fill it up</b>Friends add their share before the plan, so nobody fronts it.</div><div class="ph"><img src="assets/laugh-still.jpg" alt="Friend laughing in the sun" loading="lazy"></div></div>
+    <div class="rope" aria-hidden="true"></div>
+    <div class="lane"><p class="ft">8 FT<small>Spend it together</small></p><div><b>Tap the card</b>The pool's virtual card pays at the counter or checkout. The host picks who can tap.</div><div class="ph"><img src="assets/selfie-still.jpg" alt="Two friends taking a selfie at night" loading="lazy"></div></div>
+    <div class="rope" aria-hidden="true"></div>
+  </div></section>
+  <div class="wrap"><div class="in extras">
+    <div><b>Shared carts</b>One cart for the dorm, checked out from the pool.</div>
+    <div><b>Points and crews</b>Chip in on time, finish pools, keep streaks. No cash value.</div>
+    <div><b>Meet your people</b>Find people into the same stuff. Pool once you're friends.</div>
+    <div><b>Drippy</b>Your crew's AI planner finds spots that fit the pool and books them.</div>
+  </div></div>
+  <section class="join wrap" id="join"><div class="in">
+    <h2 style="margin-bottom:0">Jump in early.</h2>
+    <p>Launching in the US, starting with college campuses.</p>
+    <form novalidate><input aria-label="Name" placeholder="Your name"><input aria-label="Email" type="email" placeholder="Email"><button class="btn">Join the waitlist</button></form>
+    <p class="ok" role="status"></p>
+  </div></section>
+</main>
+<footer class="wrap"><div class="in">Prototype. Names and amounts are examples. Footage and photos: stock placeholders (Coverr). Card issuer to be announced.</div></footer>
+<script>document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const [n,m]=e.target.querySelectorAll('input'),ok=document.querySelector('.ok');if(!n.value.trim()){ok.textContent='Add your name first.';return}if(!/^\S+@\S+\.\S+$/.test(m.value)){ok.textContent='Check that email.';return}ok.textContent="You're in the pool. (Prototype.)"});if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('video').forEach(v=>{v.removeAttribute('autoplay');v.pause()});</script>
+</body>
+</html>

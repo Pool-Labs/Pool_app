@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pool Standard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..900&display=swap">
+<style>
+:root{--aqua:#16C6E0;--ink:#062B33;--white:#FFFFFF;--mist:#E9F8FB;--coral:#FF6B4A;--f:"Hanken Grotesk",system-ui,sans-serif;--gl:max(20px,env(safe-area-inset-left));--gr:max(20px,env(safe-area-inset-right))}
+*{box-sizing:border-box}html{background:var(--aqua)}body{margin:0;color:var(--ink);font:400 18px/1.5 var(--f);background:var(--white);-webkit-font-smoothing:antialiased}
+::selection{background:var(--ink);color:var(--aqua)}img,video{display:block;max-width:100%}a{color:inherit}:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{padding-left:var(--gl);padding-right:var(--gr)}.in{max-width:1280px;margin:0 auto}
+.top{background:var(--aqua)}
+nav{display:flex;align-items:center;justify-content:space-between;padding-block:20px}
+.logo{font:900 30px/1 var(--f);letter-spacing:-.04em;text-decoration:none}
+.links{display:flex;gap:6px}.links a{text-decoration:none;font-weight:600;padding:10px 14px;border-radius:999px}.links a:hover{background:rgba(255,255,255,.4)}
+.btn{display:inline-block;border:0;cursor:pointer;background:var(--ink);color:var(--white);font:700 17px/1 var(--f);padding:17px 24px;border-radius:999px;text-decoration:none;transition:transform .15s}
+.btn.w{background:var(--white);color:var(--ink)}.btn:hover{transform:translateY(-2px)}
+@media(max-width:760px){.links{display:none}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;padding-block:30px 90px}
+h1{font:800 clamp(52px,6.4vw,98px)/.95 var(--f);letter-spacing:-.04em;margin:0;text-wrap:balance}
+.sub{font-size:clamp(18px,1.4vw,21px);max-width:36ch;margin:24px 0 32px}
+.media{position:relative}
+.media .v{aspect-ratio:4/5;border-radius:28px;overflow:hidden;width:min(480px,100%);margin-left:auto}
+.media video{width:100%;height:100%;object-fit:cover}
+.fan{position:absolute;left:0;bottom:-30px;width:300px;height:220px}
+.c{position:absolute;left:0;bottom:0;width:260px;aspect-ratio:1.586;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;transform-origin:20% 120%;box-shadow:0 20px 34px -18px rgba(6,43,51,.6)}
+.c b{font:900 24px/1 var(--f);letter-spacing:-.04em}.c span{font:700 14px var(--f)}
+.c1{background:var(--coral);color:var(--ink);transform:rotate(-16deg)}
+.c2{background:var(--white);color:var(--ink);transform:rotate(-6deg)}
+.c3{background:var(--ink);color:var(--aqua);transform:rotate(5deg)}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.media .v{margin:0 auto}.fan{left:-6px;bottom:-40px;transform:scale(.85);transform-origin:left bottom}}
+/* steps */
+.steps{padding-block:130px 60px}
+h2{font:800 clamp(38px,4.6vw,66px)/1 var(--f);letter-spacing:-.035em;margin:0 0 16px;max-width:18ch;text-wrap:balance}
+.lede{max-width:50ch;margin:0 0 48px}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
+.st li{background:var(--mist);border-radius:24px;padding:28px}
+.st li:first-child{background:var(--aqua)}
+.st b{display:block;font:800 26px/1.1 var(--f);letter-spacing:-.02em;margin-bottom:8px}
+@media(max-width:860px){.st{grid-template-columns:1fr}}
+/* rail */
+.railhead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin:100px 0 32px}
+.rail{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 var(--gr) 20px var(--gl);scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+@media(min-width:1320px){.rail{padding-left:calc((100vw - 1280px)/2)}}
+.tile{flex:none;width:clamp(240px,24vw,320px);scroll-snap-align:start;margin:0}
+.tile .p{aspect-ratio:3/4;border-radius:24px;overflow:hidden;margin-bottom:14px}
+.tile img{width:100%;height:100%;object-fit:cover}
+.tile b{display:block;font:800 22px/1.15 var(--f)}
+.extras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;padding-block:90px 30px}
+.extras b{display:block;font:800 21px/1.2 var(--f);margin-bottom:6px}
+@media(max-width:960px){.extras{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.extras{grid-template-columns:1fr}}
+.join{background:var(--ink);color:var(--white);padding-block:100px}
+.join form{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;max-width:720px}
+.join input{flex:1 1 220px;min-width:0;font:500 17px var(--f);padding:16px 18px;border-radius:999px;border:0}
+.ok{font-weight:700;min-height:1.4em;margin-top:14px;color:var(--aqua)}
+footer{background:var(--ink);color:#9fc6cd;padding-block:0 40px;font-size:13px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top wrap"><div class="in">
+  <nav aria-label="Main"><a class="logo" href="#">pool</a><div class="links"><a href="#how">How it works</a><a href="#any">Things to do</a><a href="#join">Waitlist</a></div><a class="btn" href="#join">Join the waitlist</a></nav>
+  <section class="hero">
+    <div>
+      <h1>One card for the whole crew.</h1>
+      <p class="sub">Pool is a shared virtual card for your crew. Everyone chips in before the plan, then you spend it together. No one fronts it, no one chases anyone after.</p>
+      <a class="btn" href="#join">Join the waitlist</a>
+    </div>
+    <div class="media">
+      <div class="v"><video muted playsinline loop autoplay preload="metadata" poster="assets/laugh.jpg" aria-hidden="true"><source src="assets/laugh.mp4" type="video/mp4"></video></div>
+      <div class="fan" aria-label="Example pool cards"><div class="c c1"><b>pool</b><span>Spring break</span></div><div class="c c2"><b>pool</b><span>Dorm 4B cart</span></div><div class="c c3"><b>pool</b><span>Friday wings</span></div></div>
+    </div>
+  </section>
+</div></div>
+
+<main>
+  <section class="steps wrap" id="how"><div class="in">
+    <h2>Pool the money before the plan.</h2>
+    <p class="lede">Every plan gets its own pool and its own virtual card, so nobody fronts it and nobody has to chase anyone after.</p>
+    <ol class="st">
+      <li><b>Make a pool</b>Name the plan and invite your crew. You're the host.</li>
+      <li><b>Everyone chips in</b>Friends add their share up front. Watch it fill.</li>
+      <li><b>Spend it together</b>Tap the pool's card at the counter or online. The host picks who can tap.</li>
+    </ol>
+    <div class="railhead" id="any"><h2 style="margin:0">Pool for anything.</h2><p style="margin:0;max-width:36ch">If your crew is doing it together, it can come out of one pool.</p></div>
+  </div></section>
+  <div class="rail">
+    <figure class="tile"><div class="p"><img src="assets/gamenight-still.jpg" alt="Friends playing a board game" loading="lazy"></div><b>Game night</b>Snacks for the whole floor</figure>
+    <figure class="tile"><div class="p"><img src="assets/trio-still.jpg" alt="Three friends on a waterfront" loading="lazy"></div><b>Spring break</b>The house, the car, the groceries</figure>
+    <figure class="tile"><div class="p"><img src="assets/crowd-still.jpg" alt="A crowd with hands up at a concert" loading="lazy"></div><b>Concert crew</b>Tickets and the ride there</figure>
+    <figure class="tile"><div class="p"><img src="assets/skate-still.jpg" alt="Skateboarder at a park" loading="lazy"></div><b>Skate day</b>Park passes and pizza after</figure>
+    <figure class="tile"><div class="p"><img src="assets/arcade-still.jpg" alt="Arcade machine" loading="lazy"></div><b>Arcade run</b>Load the card, not your wallet</figure>
+  </div>
+  <div class="wrap"><div class="in extras">
+    <div><b>Shared carts</b>Fill one cart for the dorm, check out from the pool.</div>
+    <div><b>Points and crews</b>Chip in on time, finish pools, keep streaks. Climb the leaderboard. No cash value.</div>
+    <div><b>Meet your people</b>Find people into the same stuff. Pool together once you're friends.</div>
+    <div><b>Drippy</b>Your crew's AI planner finds spots that fit the pool and books them.</div>
+  </div></div>
+  <section class="join wrap" id="join"><div class="in">
+    <h2>Get your crew in early.</h2>
+    <p>Launching in the US, starting with college campuses.</p>
+    <form novalidate><input aria-label="Name" placeholder="Your name"><input aria-label="Email" type="email" placeholder="Email"><button class="btn w">Join the waitlist</button></form>
+    <p class="ok" role="status"></p>
+  </div></section>
+</main>
+<footer class="wrap"><div class="in">Prototype. Names and amounts are examples. Footage and photos: stock placeholders (Coverr). Card issuer to be announced.</div></footer>
+<script>document.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const [n,m]=e.target.querySelectorAll('input'),ok=document.querySelector('.ok');if(!n.value.trim()){ok.textContent='Add your name first.';return}if(!/^\S+@\S+\.\S+$/.test(m.value)){ok.textContent='Check that email and try again.';return}ok.textContent="You're on the list. (Prototype: nothing was sent.)"});</script>
+</body>
+</html>
