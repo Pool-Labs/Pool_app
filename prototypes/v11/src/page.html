@@ -70,8 +70,8 @@
     <h2 id="f-h" class="disp h2 rv">Your crew’s money app</h2>
     <p class="lede rv">One pool and one card for every crew you’re in. Example crews and amounts.</p>
     <div class="fgrid">
-      <div class="imgs rv" id="imgs" aria-hidden="true"></div>
-      <div class="feat rv" id="feat"></div>
+      <div class="imgs rv" id="imgs" aria-hidden="true">{{FEAT_IMGS}}</div>
+      <div class="feat rv" id="feat">{{FEAT_LIST}}</div>
     </div>
   </div>
 </section>
@@ -88,7 +88,7 @@
       <div class="asks" role="group" aria-label="Pick something to ask Drippy">
         <button type="button" data-k="0" aria-pressed="true">Plan a ski weekend</button><button type="button" data-k="1" aria-pressed="false">Book Friday dinner</button><button type="button" data-k="2" aria-pressed="false">Get a court for Sunday</button><button type="button" data-k="3" aria-pressed="false">Check on rent</button>
       </div>
-      <div class="log" id="log" aria-live="polite"></div>
+      <div class="log" id="log" aria-live="polite">{{DRIP0}}</div>
       <p class="fine">Example conversation. Places and prices are examples.</p>
     </div>
     <ul class="can">
@@ -106,14 +106,14 @@
     <p class="lede rv">Roommates, the group chat, your club, your team, your chapter. Each one gets its own pool.</p>
     <a class="btn rv" href="#join">Join with your crew</a>
   </div>
-  <div class="rails"><div class="track" id="r1"></div><div class="track rev" id="r2"></div></div>
-  <p class="fine">Example crews and amounts.</p>
+  <div class="rails"><div class="track" id="r1">{{RAIL1}}</div><div class="track rev" id="r2" style="--dur:80s">{{RAIL2}}</div></div>
+  <p class="fine">Example crews and amounts. <button type="button" class="rp" id="rpause" aria-pressed="false" hidden>Pause</button></p>
 </section>
 
 <section class="sec drops" id="card" aria-labelledby="mk-h">
   <div class="wrap center">
     <h2 id="mk-h" class="disp h2 rv">Collect droplets</h2>
-    <p class="lede rv">Your crew earns droplets for chipping in on time and doing things together. Use them to unlock new styles for your crew’s card. Droplets have no cash value.</p>
+    <p class="lede rv">Your crew earns droplets for chipping in on time and doing things together. Trade them for new looks for your crew’s card. Droplets have no cash value.</p>
   </div>
   <div class="deck" id="deck" role="group" aria-roledescription="carousel" aria-label="Pool card styles. Tap or swipe for the next style.">
 {{DECK}}
@@ -133,7 +133,7 @@
         <li class="rv"><b>Nobody fronts it.</b> Shares go in before the plan, so there’s nothing to chase after.</li>
         <li class="rv"><b>The host sets who can tap.</b> Pick who can spend from the pool, and change it anytime.</li>
         <li class="rv"><b>Every dollar in the open.</b> Each chip-in and each spend shows up for the whole crew.</li>
-        <li class="rv"><b>Droplets, not cash.</b> Droplets unlock card styles and move your crew up the campus leaderboard. They have no cash value.</li>
+        <li class="rv"><b>Droplets, not cash.</b> Droplets get your crew new card looks and move it up the campus leaderboard. They have no cash value.</li>
       </ul>
     </div>
   </div>
@@ -146,7 +146,7 @@
     <details class="rv"><summary>Who can be in a pool?<i>{{PLUS}}</i></summary><p>Anyone you invite: roommates, the group chat, a club, a team, a frat or sorority. You can be in as many crews as you like, and each one has its own pool.</p></details>
     <details class="rv"><summary>What does Drippy do?<i>{{PLUS}}</i></summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it suggests options, books the one you pick, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
     <details class="rv"><summary>Does Pool charge interest?<i>{{PLUS}}</i></summary><p>No. Pool doesn’t lend money, so there’s no interest and no debt. The crew spends what it has put in.</p></details>
-    <details class="rv"><summary>What are droplets?<i>{{PLUS}}</i></summary><p>Droplets are what your crew collects for doing things together and chipping in on time. Use them to unlock new styles for your crew’s card. They have no cash value.</p></details>
+    <details class="rv"><summary>What are droplets?<i>{{PLUS}}</i></summary><p>Droplets are what your crew collects for doing things together and chipping in on time. Trade them for new looks for your crew’s card. They have no cash value.</p></details>
     <details class="rv"><summary>Is there a physical card?<i>{{PLUS}}</i></summary><p>Not at launch. Every crew gets a virtual card as soon as its pool is made.</p></details>
     <details class="rv"><summary>When can my crew start?<i>{{PLUS}}</i></summary><p>Pool isn’t live yet. Join the waitlist with your crew and you’ll get in together.</p></details>
   </div>
@@ -194,7 +194,7 @@
     </div>
     <div class="base">
     <p class="small">Pool isn’t live yet. Names, crews, places and amounts on this page are examples. The Pool card is virtual. Droplets have no cash value. Pool doesn’t lend money and never charges interest. © 2026 Pool.</p>
-    <details class="credits"><summary>Photo credits</summary><p id="credits"></p></details>
+    <details class="credits"><summary>Photo credits</summary><p id="credits">{{CREDITS}}</p></details>
     <a class="btn ghost" href="#join">Join the waitlist</a>
     </div>
   </div>

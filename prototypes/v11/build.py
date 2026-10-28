@@ -35,20 +35,33 @@ def credits_for(text):
             seen.add(c['photographer']); out.append([c['photographer'], c['profile']])
     return used, out
 
+C = json.loads(read('content.json'))
+P = lambda n: f'assets/photos/{n}.webp'
+feat_imgs = ''.join(f'<div class="im{"" if i else " on"}"><img src="{P(f[2])}" alt="" loading="lazy">{f[3]}</div>' for i, f in enumerate(C['features']))
+feat_list = ''.join(f'<button type="button" aria-pressed="{str(i == 0).lower()}">{f[0]}</button><p class="desc"{" hidden" if i else ""}>{f[1]}</p>' for i, f in enumerate(C['features']))
+def rc(c, hide=False):
+    return (f'<div class="rc"{" aria-hidden=\"true\"" if hide else ""}><img src="{P(c[0])}" alt="" loading="lazy"><span class="badge tab">{c[3]}</span>'
+            f'<div class="info"><span><b>{c[1]}</b><small>{c[2]}</small></span><span class="stack">{"".join(face(f) for f in c[4])}</span></div></div>')
+rail = lambda cs: ''.join(rc(c) for c in cs) + ''.join(rc(c, True) for c in cs)  # the second copy only makes the loop seamless
+DRIP0 = ('<div class="msg me">Cabin in Tahoe for 6, Jan 15 to 17, under $900 total</div><div class="msg dr">Three cabins fit your $900. The pool has $960 in it.</div>'
+         '<div class="opts" role="group" aria-label="Pick an option">' + ''.join(f'<button type="button" class="opt" aria-pressed="false"><b>{n}</b><span>{d}</span><strong class="tab">${p}</strong></button>'
+         for n, d, p in [('Pine Hollow cabin', 'Sleeps 6, hot tub', 840), ('Lakeview A-frame', 'Sleeps 6, on the lake', 890), ('Ridge loft', 'Sleeps 6, near the lifts', 760)]) + '</div>')
 page = read('page.html')
+page = page.replace('{{FEAT_IMGS}}', feat_imgs).replace('{{FEAT_LIST}}', feat_list).replace('{{RAIL1}}', rail(C['crews'][:7])).replace('{{RAIL2}}', rail(C['crews'][7:])).replace('{{DRIP0}}', DRIP0)
 page = re.sub(r'\{\{FACES:([\w,]+)\}\}', lambda m: ''.join(face(f) for f in m.group(1).split(',')), page)
 page = re.sub(r'\{\{CARD:([^:}]+):(\w*):([\w,]*)\}\}', lambda m: card(m.group(1), m.group(2), m.group(3).split(',') if m.group(3) else ()), page)
 for k, v in {'DECK': deck, 'CHECK': CHECK, 'PLUS': PLUS, 'ARROW': ARROW, 'LEFT': LEFT, 'RIGHT': RIGHT}.items():
     page = page.replace('{{%s}}' % k, v)
-left = re.findall(r'\{\{[^}]+\}\}', page); assert not left, left
 js = read('site.js')
 used, cred = credits_for(page + js)
+left = [x for x in re.findall(r'\{\{[^}]+\}\}', page) if x != '{{CREDITS}}']; assert not left, left
+page = page.replace('{{CREDITS}}', 'Photos from <a href="https://unsplash.com/?utm_source=pool_website&amp;utm_medium=referral">Unsplash</a> by ' + ', '.join(f'<a href="{u}">{n}</a>' for n, u in cred) + '.')
 css = read('site.css') + '\n' + read('hero.css')
 frag = (f'<title>Pool Homepage</title>\n<meta name="description" content="Pool homepage prototype v11: a tunnel of real hangouts, Klarna-style sections, Drippy the AI agent and droplet card styles.">\n'
         f'<meta name="claude:viewport-fit-sides" content="cover">\n'
         f'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
         f'<link href="{FONTS}" rel="stylesheet">\n<style>\n{css}</style>\n{page}\n'
-        f'<script>window.CREDITS={json.dumps(cred)};</script>\n<script>\n{js}</script>\n')
+        f'<script>\n{js}</script>\n')
 (ROOT / 'index.html').write_text(frag)
 (ROOT / 'standalone.html').write_text('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>\n' + frag + '</body></html>\n')
 json.dump(sorted(used), open(ROOT / 'src/used-photos.json', 'w'))

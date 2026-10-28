@@ -83,12 +83,13 @@ input{caret-color:var(--strong)}
 .nav nav{display:flex;gap:26px;margin-right:auto;font-weight:600;font-size:16px}
 .nav nav a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent;transition:border-color .2s}
 .nav nav a:hover{border-color:var(--ink)}
-.nav .btn{min-height:42px;padding:0 20px}
+.nav .btn{min-height:42px;padding:0 20px;white-space:nowrap}
+@media(max-width:360px){.nav .btn{padding:0 14px;font-size:15px}.brand span{font-size:26px}}
 @media(max-width:860px){.nav nav{display:none}.nav .btn{margin-left:auto}}
 
 /* ---------- the waitlist field ---------- */
 .join{display:flex;gap:6px;background:#fff;border-radius:999px;padding:6px;width:min(100%,460px)}
-.join input{flex:1;min-width:0;border:0;background:transparent;padding:0 16px;font-size:16px;outline:none}
+.join input{flex:1;min-width:0;width:0;border:0;background:transparent;padding:0 16px;font-size:16px;outline:none}
 .join input::placeholder{color:#6B7486}
 .join .btn{min-height:44px;padding:0 20px;flex:none}
 .join:focus-within{outline:3px solid var(--ink);outline-offset:2px}
@@ -161,7 +162,7 @@ input{caret-color:var(--strong)}
 .im.was{transform:translateY(-12%);scale:.92;opacity:.5;z-index:1}
 .im img{width:100%;height:100%;object-fit:cover}
 .im .ov{position:absolute;left:50%;bottom:7%;translate:-50% 0;width:84%;display:grid;gap:8px}
-.gr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;border-radius:15px;background:rgba(23,43,71,.45);color:#fff;font-weight:600;font-size:16px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)} /* taste-skill-ignore: Klarna's glass rows over the photo */
+.gr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;border-radius:15px;background:rgba(23,43,71,.66);color:#fff;font-weight:600;font-size:16px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)} /* taste-skill-ignore: Klarna's glass rows over the photo */
 .gr.sel{background:var(--field);color:var(--ink)}
 .gr i{width:17px;height:17px;border-radius:50%;border:2px solid currentColor;flex:none}
 .gr.sel i{background:currentColor;box-shadow:inset 0 0 0 3px var(--field)} /* taste-skill-ignore: radio dot */
@@ -199,7 +200,8 @@ input{caret-color:var(--strong)}
 .opt span{font-size:15px;color:var(--mute)}
 .opt strong{font-family:var(--fd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:28px;letter-spacing:-.01em;margin-top:6px}
 .opt.picked{background:var(--field)}
-.opts.done .opt:not(.picked){opacity:.45;pointer-events:none}
+.opts.done .opt:not(.picked){opacity:.45;cursor:default}
+.opt:disabled:hover{transform:none;background:var(--step)}
 .rcpt{justify-self:start;width:min(100%,560px);display:grid;gap:10px;background:var(--field);border-radius:22px;padding:16px 18px;animation:pop .45s var(--ease) both}
 .rcpt .top{display:flex;align-items:center;gap:12px}
 .rcpt .top .pc{width:84px;flex:none}
@@ -223,10 +225,12 @@ input{caret-color:var(--strong)}
 /* crews rails */
 .crews{background:var(--f-crew)}
 .crews .center{gap:16px;margin-bottom:clamp(36px,4vw,56px)}
-.rails{overflow:hidden;padding:16px 0;margin:0 var(--side);border-radius:32px;background:var(--ground)}
+.rails{overflow:hidden;padding:4px 0;margin:0 var(--side)}
+.rails{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)} /* taste-skill-ignore: an alpha mask that fades the moving rail into its panel, not a colour fill */
 .track{display:flex;gap:16px;width:max-content;animation:slide var(--dur,70s) linear infinite}
 .track.rev{animation-direction:reverse;margin-top:16px}
-.crews:hover .track{animation-play-state:paused}
+.crews:hover .track,.crews:focus-within .track,.crews.paused .track{animation-play-state:paused}
+.rp{margin-left:10px;border:0;border-radius:999px;min-height:32px;padding:0 14px;background:var(--ground);font:700 14px var(--fb);cursor:pointer}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .rc{position:relative;width:clamp(250px,23vw,330px);aspect-ratio:1.4;border-radius:var(--r);overflow:hidden;flex:none;background:var(--step)}
 .rc img{width:100%;height:100%;object-fit:cover}
@@ -331,6 +335,7 @@ input{caret-color:var(--strong)}
 .foot .base{margin-top:clamp(48px,6vw,80px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end}
 .foot .small{font-size:14px;line-height:1.55;color:#B9C3D3;max-width:72ch}
 .foot .small a{color:#fff}
+.foot :focus-visible{outline-color:#fff}
 
 /* entrance: content is visible by default and only animates when script runs */
 .js .rv{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
@@ -368,7 +373,10 @@ input{caret-color:var(--strong)}
 
 /* ===== Hero: you stand inside a tunnel of hangouts that turns as you scroll,
    then one hangout at a time comes forward with how its pool paid ===== */
-.hero{height:300svh}
+.hero{height:auto}
+.js .hero{height:300svh}
+html:not(.js) .hero .stage{position:relative;top:auto;height:auto;min-height:70svh;padding:80px 0}
+html:not(.js) .core{position:relative}
 .hero .stage{background:var(--f-hero)}
 .twrap{position:absolute;inset:0;z-index:1;perspective:var(--persp,720px);transition:filter .5s var(--ease),opacity .5s var(--ease)}
 .ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
@@ -376,7 +384,7 @@ input{caret-color:var(--strong)}
 .tc img{width:100%;height:100%;object-fit:cover}
 .tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;transition:opacity .25s,translate .35s var(--ease)}
 .tc:hover span,.tc.lit span{opacity:1;translate:-50% 0}
-.core{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;padding:0 var(--gr) 0 var(--gl);pointer-events:none;transition:opacity .4s}
+.core{position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;text-align:center;gap:16px;padding:0 var(--gr) 0 var(--gl);pointer-events:none;transition:opacity .4s}
 .core>*{pointer-events:auto}
 .core .lede{margin:0 auto;font-weight:500;max-width:36ch}
 .core .join{margin:8px auto 0}
@@ -391,9 +399,10 @@ input{caret-color:var(--strong)}
 .fdots i{width:8px;height:8px;border-radius:8px;background:rgba(23,43,71,.25);transition:width .3s var(--ease),background .3s}
 .fdots i.on{width:22px;background:var(--ink)}
 .focus img{border-radius:var(--r);width:100%;aspect-ratio:4/3;object-fit:cover}
-@media(max-width:760px){.focus figure{width:88vw}.focus figcaption{font-size:22px;max-width:none}}
+@media(max-width:760px){.focus figure{width:min(88vw,calc((100svh - var(--top)) * 1.05))}.focus figcaption{font-size:22px;max-width:none}}
+@media(max-height:520px){.focus figure{width:min(50vw,calc((100svh - var(--top)) * .9))}.focus figcaption{font-size:18px;margin-bottom:8px;max-width:none}.fdots{bottom:8px}}
 @media(prefers-reduced-motion:reduce){
-  .hero{height:auto}
+  .hero,.js .hero{height:auto}
   .hero .stage{position:relative;top:auto}
   .focus.static{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);padding:clamp(64px,7vw,110px) var(--gr) clamp(64px,7vw,110px) var(--gl);background:var(--f-hero)}
   .focus.static figure{position:static;opacity:1;visibility:visible;transform:none;translate:none;width:auto}
@@ -473,8 +482,8 @@ input{caret-color:var(--strong)}
     <h2 id="f-h" class="disp h2 rv">Your crew’s money app</h2>
     <p class="lede rv">One pool and one card for every crew you’re in. Example crews and amounts.</p>
     <div class="fgrid">
-      <div class="imgs rv" id="imgs" aria-hidden="true"></div>
-      <div class="feat rv" id="feat"></div>
+      <div class="imgs rv" id="imgs" aria-hidden="true"><div class="im on"><img src="assets/photos/four-friends.webp" alt="" loading="lazy"></div><div class="im"><img src="assets/photos/park-hoops.webp" alt="" loading="lazy"><div class="ov" data-ui><p class="gr"><span>Leo chipped in</span><b class="tab">+$8</b></p><p class="gr"><span>Kai chipped in</span><b class="tab">+$8</b></p><p class="gr sel"><span>10 of 10 in for the court</span><b class="tab">$80</b></p></div></div><div class="im"><img src="assets/photos/dorm-hall.webp" alt="" loading="lazy"><div class="ov" data-ui><p class="gr sel"><span>Maya can tap</span><i></i></p><p class="gr sel"><span>Rin can tap</span><i></i></p><p class="gr"><span>Liv, view only</span><i></i></p></div></div><div class="im"><img src="assets/photos/hike-selfie.webp" alt="" loading="lazy"><div class="ov" data-ui><p class="gr"><span>Trail permits, Leo</span><b class="tab">−$36.00</b></p><p class="gr"><span>Snacks, Mia</span><b class="tab">−$42.50</b></p><p class="gr sel"><span>Left of $200</span><b class="tab">$121.50</b></p></div></div><div class="im"><img src="assets/photos/soccer-match.webp" alt="" loading="lazy"><div class="ov" data-ui><p class="gr"><span>6-week streak</span><b class="tab">+25</b></p><p class="gr sel"><span>Crew droplets</span><b class="tab">2,960</b></p></div></div></div>
+      <div class="feat rv" id="feat"><button type="button" aria-pressed="true">One card per crew</button><p class="desc">Every crew gets its own virtual card, ready the moment you make the pool.</p><button type="button" aria-pressed="false">Everyone chips in</button><p class="desc" hidden>Shares go in before the plan, so nobody fronts it and nobody chases anyone after.</p><button type="button" aria-pressed="false">Pick who can tap</button><p class="desc" hidden>The host decides who can spend from the pool, and can change it anytime.</p><button type="button" aria-pressed="false">See every dollar</button><p class="desc" hidden>Every chip-in and every spend shows up for the whole crew, live.</p><button type="button" aria-pressed="false">Droplets for your crew</button><p class="desc" hidden>Chip in on time and keep streaks to collect droplets. Droplets have no cash value.</p></div>
     </div>
   </div>
 </section>
@@ -491,7 +500,7 @@ input{caret-color:var(--strong)}
       <div class="asks" role="group" aria-label="Pick something to ask Drippy">
         <button type="button" data-k="0" aria-pressed="true">Plan a ski weekend</button><button type="button" data-k="1" aria-pressed="false">Book Friday dinner</button><button type="button" data-k="2" aria-pressed="false">Get a court for Sunday</button><button type="button" data-k="3" aria-pressed="false">Check on rent</button>
       </div>
-      <div class="log" id="log" aria-live="polite"></div>
+      <div class="log" id="log" aria-live="polite"><div class="msg me">Cabin in Tahoe for 6, Jan 15 to 17, under $900 total</div><div class="msg dr">Three cabins fit your $900. The pool has $960 in it.</div><div class="opts" role="group" aria-label="Pick an option"><button type="button" class="opt" aria-pressed="false"><b>Pine Hollow cabin</b><span>Sleeps 6, hot tub</span><strong class="tab">$840</strong></button><button type="button" class="opt" aria-pressed="false"><b>Lakeview A-frame</b><span>Sleeps 6, on the lake</span><strong class="tab">$890</strong></button><button type="button" class="opt" aria-pressed="false"><b>Ridge loft</b><span>Sleeps 6, near the lifts</span><strong class="tab">$760</strong></button></div></div>
       <p class="fine">Example conversation. Places and prices are examples.</p>
     </div>
     <ul class="can">
@@ -509,14 +518,14 @@ input{caret-color:var(--strong)}
     <p class="lede rv">Roommates, the group chat, your club, your team, your chapter. Each one gets its own pool.</p>
     <a class="btn rv" href="#join">Join with your crew</a>
   </div>
-  <div class="rails"><div class="track" id="r1"></div><div class="track rev" id="r2"></div></div>
-  <p class="fine">Example crews and amounts.</p>
+  <div class="rails"><div class="track" id="r1"><div class="rc"><img src="assets/photos/groceries.webp" alt="" loading="lazy"><span class="badge tab">$1,800 pooled</span><div class="info"><span><b>Apt 4B</b><small>4 roommates</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/couch-pizza.webp" alt="" loading="lazy"><span class="badge tab">$42 pooled</span><div class="info"><span><b>Movie night</b><small>Dorm 3C, 3 friends</small></span><span class="stack"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/jeep-snow.webp" alt="" loading="lazy"><span class="badge tab">$960 pooled</span><div class="info"><span><b>Tahoe trip</b><small>6 friends, ski weekend</small></span><span class="stack"><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/theo.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/park-hoops.webp" alt="" loading="lazy"><span class="badge tab">$80 pooled</span><div class="info"><span><b>Pickup hoops</b><small>10 players, Sundays</small></span><span class="stack"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/jaylen.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/birthday-hats.webp" alt="" loading="lazy"><span class="badge tab">$420 pooled</span><div class="info"><span><b>Theo’s 21st</b><small>The group chat, 7</small></span><span class="stack"><img class="av" src="assets/faces/theo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/study-crew.webp" alt="" loading="lazy"><span class="badge tab">$65 pooled</span><div class="info"><span><b>Study group</b><small>Econ 101, 5</small></span><span class="stack"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/burger-night.webp" alt="" loading="lazy"><span class="badge tab">$90 pooled</span><div class="info"><span><b>Burger night</b><small>Dinner crew, 6</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/groceries.webp" alt="" loading="lazy"><span class="badge tab">$1,800 pooled</span><div class="info"><span><b>Apt 4B</b><small>4 roommates</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/couch-pizza.webp" alt="" loading="lazy"><span class="badge tab">$42 pooled</span><div class="info"><span><b>Movie night</b><small>Dorm 3C, 3 friends</small></span><span class="stack"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/jeep-snow.webp" alt="" loading="lazy"><span class="badge tab">$960 pooled</span><div class="info"><span><b>Tahoe trip</b><small>6 friends, ski weekend</small></span><span class="stack"><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/theo.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/park-hoops.webp" alt="" loading="lazy"><span class="badge tab">$80 pooled</span><div class="info"><span><b>Pickup hoops</b><small>10 players, Sundays</small></span><span class="stack"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/jaylen.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/birthday-hats.webp" alt="" loading="lazy"><span class="badge tab">$420 pooled</span><div class="info"><span><b>Theo’s 21st</b><small>The group chat, 7</small></span><span class="stack"><img class="av" src="assets/faces/theo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/study-crew.webp" alt="" loading="lazy"><span class="badge tab">$65 pooled</span><div class="info"><span><b>Study group</b><small>Econ 101, 5</small></span><span class="stack"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/burger-night.webp" alt="" loading="lazy"><span class="badge tab">$90 pooled</span><div class="info"><span><b>Burger night</b><small>Dinner crew, 6</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""></span></div></div></div><div class="track rev" id="r2" style="--dur:80s"><div class="rc"><img src="assets/photos/soccer-match.webp" alt="" loading="lazy"><span class="badge tab">$220 pooled</span><div class="info"><span><b>IM soccer</b><small>Intramural team, 11</small></span><span class="stack"><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""><img class="av" src="assets/faces/rin.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/group-hike.webp" alt="" loading="lazy"><span class="badge tab">$300 pooled</span><div class="info"><span><b>Hike club</b><small>Outdoor club, 12</small></span><span class="stack"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/jaylen.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/campus-crowd.webp" alt="" loading="lazy"><span class="badge tab">$3,120 pooled</span><div class="info"><span><b>Chapter house</b><small>Chapter, 24</small></span><span class="stack"><img class="av" src="assets/faces/theo.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/pickleball-crew.webp" alt="" loading="lazy"><span class="badge tab">$60 pooled</span><div class="info"><span><b>Pickleball club</b><small>6 players, Sundays</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/park-walk.webp" alt="" loading="lazy"><span class="badge tab">$210 pooled</span><div class="info"><span><b>Floor 2</b><small>Dorm floor, 14</small></span><span class="stack"><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/hill-crew.webp" alt="" loading="lazy"><span class="badge tab">$520 pooled</span><div class="info"><span><b>Road trip</b><small>4 friends, summer</small></span><span class="stack"><img class="av" src="assets/faces/jaylen.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/arches-pose.webp" alt="" loading="lazy"><span class="badge tab">$150 pooled</span><div class="info"><span><b>Dance team</b><small>Club, 6</small></span><span class="stack"><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/soccer-match.webp" alt="" loading="lazy"><span class="badge tab">$220 pooled</span><div class="info"><span><b>IM soccer</b><small>Intramural team, 11</small></span><span class="stack"><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""><img class="av" src="assets/faces/rin.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/group-hike.webp" alt="" loading="lazy"><span class="badge tab">$300 pooled</span><div class="info"><span><b>Hike club</b><small>Outdoor club, 12</small></span><span class="stack"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/jaylen.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/campus-crowd.webp" alt="" loading="lazy"><span class="badge tab">$3,120 pooled</span><div class="info"><span><b>Chapter house</b><small>Chapter, 24</small></span><span class="stack"><img class="av" src="assets/faces/theo.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/pickleball-crew.webp" alt="" loading="lazy"><span class="badge tab">$60 pooled</span><div class="info"><span><b>Pickleball club</b><small>6 players, Sundays</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/park-walk.webp" alt="" loading="lazy"><span class="badge tab">$210 pooled</span><div class="info"><span><b>Floor 2</b><small>Dorm floor, 14</small></span><span class="stack"><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/hill-crew.webp" alt="" loading="lazy"><span class="badge tab">$520 pooled</span><div class="info"><span><b>Road trip</b><small>4 friends, summer</small></span><span class="stack"><img class="av" src="assets/faces/jaylen.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/arches-pose.webp" alt="" loading="lazy"><span class="badge tab">$150 pooled</span><div class="info"><span><b>Dance team</b><small>Club, 6</small></span><span class="stack"><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div></div></div>
+  <p class="fine">Example crews and amounts. <button type="button" class="rp" id="rpause" aria-pressed="false" hidden>Pause</button></p>
 </section>
 
 <section class="sec drops" id="card" aria-labelledby="mk-h">
   <div class="wrap center">
     <h2 id="mk-h" class="disp h2 rv">Collect droplets</h2>
-    <p class="lede rv">Your crew earns droplets for chipping in on time and doing things together. Use them to unlock new styles for your crew’s card. Droplets have no cash value.</p>
+    <p class="lede rv">Your crew earns droplets for chipping in on time and doing things together. Trade them for new looks for your crew’s card. Droplets have no cash value.</p>
   </div>
   <div class="deck" id="deck" role="group" aria-roledescription="carousel" aria-label="Pool card styles. Tap or swipe for the next style.">
     <div class="pc" data-name="Pool pink" data-cost="Free with every pool" data-d="0"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""><span class="who"><b>Apt 4B</b><small>Virtual •••• 4417</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div>
@@ -540,7 +549,7 @@ input{caret-color:var(--strong)}
         <li class="rv"><b>Nobody fronts it.</b> Shares go in before the plan, so there’s nothing to chase after.</li>
         <li class="rv"><b>The host sets who can tap.</b> Pick who can spend from the pool, and change it anytime.</li>
         <li class="rv"><b>Every dollar in the open.</b> Each chip-in and each spend shows up for the whole crew.</li>
-        <li class="rv"><b>Droplets, not cash.</b> Droplets unlock card styles and move your crew up the campus leaderboard. They have no cash value.</li>
+        <li class="rv"><b>Droplets, not cash.</b> Droplets get your crew new card looks and move it up the campus leaderboard. They have no cash value.</li>
       </ul>
     </div>
   </div>
@@ -553,7 +562,7 @@ input{caret-color:var(--strong)}
     <details class="rv"><summary>Who can be in a pool?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Anyone you invite: roommates, the group chat, a club, a team, a frat or sorority. You can be in as many crews as you like, and each one has its own pool.</p></details>
     <details class="rv"><summary>What does Drippy do?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it suggests options, books the one you pick, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
     <details class="rv"><summary>Does Pool charge interest?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>No. Pool doesn’t lend money, so there’s no interest and no debt. The crew spends what it has put in.</p></details>
-    <details class="rv"><summary>What are droplets?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Droplets are what your crew collects for doing things together and chipping in on time. Use them to unlock new styles for your crew’s card. They have no cash value.</p></details>
+    <details class="rv"><summary>What are droplets?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Droplets are what your crew collects for doing things together and chipping in on time. Trade them for new looks for your crew’s card. They have no cash value.</p></details>
     <details class="rv"><summary>Is there a physical card?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Not at launch. Every crew gets a virtual card as soon as its pool is made.</p></details>
     <details class="rv"><summary>When can my crew start?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Pool isn’t live yet. Join the waitlist with your crew and you’ll get in together.</p></details>
   </div>
@@ -601,13 +610,12 @@ input{caret-color:var(--strong)}
     </div>
     <div class="base">
     <p class="small">Pool isn’t live yet. Names, crews, places and amounts on this page are examples. The Pool card is virtual. Droplets have no cash value. Pool doesn’t lend money and never charges interest. © 2026 Pool.</p>
-    <details class="credits"><summary>Photo credits</summary><p id="credits"></p></details>
+    <details class="credits"><summary>Photo credits</summary><p id="credits">Photos from <a href="https://unsplash.com/?utm_source=pool_website&amp;utm_medium=referral">Unsplash</a> by <a href="https://unsplash.com/@ninthgrid_?utm_source=pool_website&utm_medium=referral">Ninthgrid</a>, <a href="https://unsplash.com/@leoonliang?utm_source=pool_website&utm_medium=referral">leoon liang</a>, <a href="https://unsplash.com/@silverkblack?utm_source=pool_website&utm_medium=referral">Vitaly Gariev</a>, <a href="https://unsplash.com/@jkmatt?utm_source=pool_website&utm_medium=referral">Jon Matthews</a>, <a href="https://unsplash.com/@zacharytnelson?utm_source=pool_website&utm_medium=referral">Zachary Nelson</a>, <a href="https://unsplash.com/@eliottreyna?utm_source=pool_website&utm_medium=referral">Eliott Reyna</a>, <a href="https://unsplash.com/@galuphotogtaphy?utm_source=pool_website&utm_medium=referral">Alex Lujan</a>, <a href="https://unsplash.com/@brookecagle?utm_source=pool_website&utm_medium=referral">Brooke Cagle</a>, <a href="https://unsplash.com/@evan_marvell?utm_source=pool_website&utm_medium=referral">Evan Marvell</a>, <a href="https://unsplash.com/@meredithspencer22?utm_source=pool_website&utm_medium=referral">Meredith Spencer</a>, <a href="https://unsplash.com/@nickynoodles13?utm_source=pool_website&utm_medium=referral">nicola dowie</a>, <a href="https://unsplash.com/@learnyourstyle?utm_source=pool_website&utm_medium=referral">Bryan reyes</a>, <a href="https://unsplash.com/@spaablauw?utm_source=pool_website&utm_medium=referral">Joppe Spaa</a>, <a href="https://unsplash.com/@rruprrup?utm_source=pool_website&utm_medium=referral">Aleksandra Sapozhnikova</a>, <a href="https://unsplash.com/@apartmentlife?utm_source=pool_website&utm_medium=referral">Apartment Life</a>, <a href="https://unsplash.com/@felixrstg?utm_source=pool_website&utm_medium=referral">Felix Rostig</a>, <a href="https://unsplash.com/@matheusferrero?utm_source=pool_website&utm_medium=referral">Matheus Ferrero</a>, <a href="https://unsplash.com/@crosbyhinze?utm_source=pool_website&utm_medium=referral">Crosby Hinze</a>, <a href="https://unsplash.com/@lukeporter?utm_source=pool_website&utm_medium=referral">Luke Porter</a>, <a href="https://unsplash.com/@kevin_turcios?utm_source=pool_website&utm_medium=referral">kevin turcios</a>, <a href="https://unsplash.com/@juniorreisfoto?utm_source=pool_website&utm_medium=referral">Junior REIS</a>, <a href="https://unsplash.com/@landolakesinc?utm_source=pool_website&utm_medium=referral">Land O'Lakes, Inc.</a>.</p></details>
     <a class="btn ghost" href="#join">Join the waitlist</a>
     </div>
   </div>
 </footer>
 
-<script>window.CREDITS=[["Ninthgrid", "https://unsplash.com/@ninthgrid_?utm_source=pool_website&utm_medium=referral"], ["leoon liang", "https://unsplash.com/@leoonliang?utm_source=pool_website&utm_medium=referral"], ["Vitaly Gariev", "https://unsplash.com/@silverkblack?utm_source=pool_website&utm_medium=referral"], ["Jon Matthews", "https://unsplash.com/@jkmatt?utm_source=pool_website&utm_medium=referral"], ["Zachary Nelson", "https://unsplash.com/@zacharytnelson?utm_source=pool_website&utm_medium=referral"], ["Eliott Reyna", "https://unsplash.com/@eliottreyna?utm_source=pool_website&utm_medium=referral"], ["Alex Lujan", "https://unsplash.com/@galuphotogtaphy?utm_source=pool_website&utm_medium=referral"], ["Brooke Cagle", "https://unsplash.com/@brookecagle?utm_source=pool_website&utm_medium=referral"], ["Evan Marvell", "https://unsplash.com/@evan_marvell?utm_source=pool_website&utm_medium=referral"], ["Meredith Spencer", "https://unsplash.com/@meredithspencer22?utm_source=pool_website&utm_medium=referral"], ["nicola dowie", "https://unsplash.com/@nickynoodles13?utm_source=pool_website&utm_medium=referral"], ["Bryan reyes", "https://unsplash.com/@learnyourstyle?utm_source=pool_website&utm_medium=referral"], ["Joppe Spaa", "https://unsplash.com/@spaablauw?utm_source=pool_website&utm_medium=referral"], ["Aleksandra Sapozhnikova", "https://unsplash.com/@rruprrup?utm_source=pool_website&utm_medium=referral"], ["Apartment Life", "https://unsplash.com/@apartmentlife?utm_source=pool_website&utm_medium=referral"], ["Felix Rostig", "https://unsplash.com/@felixrstg?utm_source=pool_website&utm_medium=referral"], ["Matheus Ferrero", "https://unsplash.com/@matheusferrero?utm_source=pool_website&utm_medium=referral"], ["Crosby Hinze", "https://unsplash.com/@crosbyhinze?utm_source=pool_website&utm_medium=referral"], ["Luke Porter", "https://unsplash.com/@lukeporter?utm_source=pool_website&utm_medium=referral"], ["kevin turcios", "https://unsplash.com/@kevin_turcios?utm_source=pool_website&utm_medium=referral"], ["Junior REIS", "https://unsplash.com/@juniorreisfoto?utm_source=pool_website&utm_medium=referral"], ["Land O'Lakes, Inc.", "https://unsplash.com/@landolakesinc?utm_source=pool_website&utm_medium=referral"]];</script>
 <script>
 (()=>{
   const D=document.documentElement;D.classList.add('js');
@@ -639,9 +647,10 @@ input{caret-color:var(--strong)}
     const fo=document.getElementById('focus');
     fo.innerHTML=FOC.map(([p,c])=>`<figure><figcaption>${c}</figcaption><img src="${P(p)}" alt="" loading="lazy"></figure>`).join('')+'<p class="fdots" aria-hidden="true">'+FOC.map(()=>'<i></i>').join('')+'</p>';
     let upd=()=>{};
-    if(reduce){fo.classList.add('static');fo.setAttribute('aria-label','Hangouts paid from a pool');sec.after(fo)}
+    if(reduce){fo.classList.add('static');fo.setAttribute('role','region');fo.setAttribute('aria-label','Hangouts paid from a pool');sec.after(fo)}
     else{const figs=[...fo.querySelectorAll('figure')],dots=[...fo.querySelectorAll('.fdots i')];let fk=-1;upd=s=>{const on=s>.3,k=on?Math.min(3,Math.floor((s-.3)/.7*4)):-1;sec.classList.toggle('focusing',on);if(k!==fk){figs.forEach((f,j)=>f.classList.toggle('on',j===k));dots.forEach((d,j)=>d.classList.toggle('on',j===k));fk=k}}}
     const core=[...document.querySelectorAll('#ccore>*')];
+    document.getElementById('ccore').addEventListener('focusin',()=>{if(sec.classList.contains('focusing'))scrollTo({top:sec.getBoundingClientRect().top+scrollY-TOP,behavior:'auto'})});
     tick.push(now=>{
       if(!vis(sec))return;
       const W=innerWidth,mob=W<760,cw=mob?132:Math.min(280,W*.19),ch=cw*.66,R=mob?360:Math.max(880,W*.7),gap=ch*(mob?2.1:1.22),s=progress(sec);upd(s);
@@ -657,20 +666,12 @@ input{caret-color:var(--strong)}
 
   /* ===================== your crew's money app (Klarna) ===================== */
   {
-    const F=[
-      ['One card per crew','Every crew gets its own virtual card, ready the moment you make the pool.','four-friends',''],
-      ['Everyone chips in','Shares go in before the plan, so nobody fronts it and nobody chases anyone after.','park-hoops','<div class="ov" data-ui><p class="gr"><span>Leo chipped in</span><b class="tab">+$8</b></p><p class="gr"><span>Kai chipped in</span><b class="tab">+$8</b></p><p class="gr sel"><span>10 of 10 in for the court</span><b class="tab">$80</b></p></div>'],
-      ['Pick who can tap','The host decides who can spend from the pool, and can change it anytime.','dorm-hall','<div class="ov" data-ui><p class="gr sel"><span>Maya can tap</span><i></i></p><p class="gr sel"><span>Rin can tap</span><i></i></p><p class="gr"><span>Liv, view only</span><i></i></p></div>'],
-      ['See every dollar','Every chip-in and every spend shows up for the whole crew, live.','hike-selfie','<div class="ov" data-ui><p class="gr"><span>Trail permits, Leo</span><b class="tab">−$36.00</b></p><p class="gr"><span>Snacks, Mia</span><b class="tab">−$42.50</b></p><p class="gr sel"><span>Left of $200</span><b class="tab">$121.50</b></p></div>'],
-      ['Droplets for your crew','Chip in on time and keep streaks to collect droplets. Droplets have no cash value.','soccer-match','<div class="ov" data-ui><p class="gr"><span>6-week streak</span><b class="tab">+25</b></p><p class="gr sel"><span>Crew droplets</span><b class="tab">2,960</b></p></div>'],
-    ];
-    const imgs=document.getElementById('imgs'),feat=document.getElementById('feat');
-    imgs.innerHTML=F.map((f,i)=>`<div class="im${i?'':' on'}"><img src="${P(f[2])}" alt="" loading="lazy">${f[3]}</div>`).join('');
-    feat.innerHTML=F.map((f,i)=>`<button type="button" aria-pressed="${i===0}">${f[0]}</button><p class="desc"${i?' hidden':''}>${f[1]}</p>`).join('');
+    const imgs=document.getElementById('imgs'),feat=document.getElementById('feat'),fg=feat.closest('.fgrid');
     const ims=[...imgs.children],bs=[...feat.querySelectorAll('button')],ds=[...feat.querySelectorAll('.desc')];let fi=0,ft=null;
     const setF=i=>{if(i===fi)return;ims.forEach((m,j)=>{m.classList.toggle('on',j===i);m.classList.toggle('was',j===fi)});fi=i;bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));ds.forEach((d,j)=>d.hidden=j!==i);setTimeout(()=>ims.forEach((m,j)=>{if(j!==fi)m.classList.remove('was')}),820)};
+    let hold=false;['mouseenter','focusin'].forEach(t=>fg.addEventListener(t,()=>hold=true));fg.addEventListener('mouseleave',()=>{hold=fg.contains(document.activeElement)});fg.addEventListener('focusout',e=>{if(!fg.contains(e.relatedTarget))hold=false});
     bs.forEach((b,i)=>b.addEventListener('click',()=>{setF(i);clearInterval(ft);ft=null}));
-    if(!reduce&&'IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{clearInterval(ft);ft=null;if(e.isIntersecting)ft=setInterval(()=>setF((fi+1)%F.length),3600)}),{threshold:.4}).observe(document.getElementById('features'));
+    if(!reduce&&'IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{clearInterval(ft);ft=null;if(e.isIntersecting)ft=setInterval(()=>{if(!hold)setF((fi+1)%ims.length)},3600)}),{threshold:.4}).observe(document.getElementById('features'));
   }
 
   /* ===================== Drippy: ask, pick an option, see it booked ===================== */
@@ -692,34 +693,33 @@ input{caret-color:var(--strong)}
     ];
     const card=(n,c)=>`<div class="pc ${c}" aria-hidden="true"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""></div>`;
     const log=document.getElementById('log'),bs=[...document.querySelectorAll('.asks button')],crew=document.getElementById('dr-crew'),sec=document.getElementById('drippy');let run=0,started=false;
-    const wait=(ms,id)=>new Promise(r=>setTimeout(()=>r(id===run),reduce?0:ms));
+    let fast=false;
+    const wait=(ms,id)=>fast?Promise.resolve(id===run):new Promise(r=>setTimeout(()=>r(id===run),reduce?0:ms));
     const add=html=>{log.insertAdjacentHTML('beforeend',html);return log.lastElementChild};
-    const typing=async(id,ms=900)=>{if(reduce)return id===run;const t=add('<div class="typing" aria-label="Drippy is typing"><i></i><i></i><i></i></div>');const ok=await wait(ms,id);t.remove();return ok};
+    const typing=async(id,ms=900)=>{if(reduce||fast)return id===run;const t=add('<div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>');const ok=await wait(ms,id);t.remove();return ok};
     async function play(k){
       const id=++run,s=S[k];bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));crew.textContent='for '+s.crew;log.innerHTML='';
       add(`<div class="msg me">${s.ask}</div>`);
       if(!await typing(id))return;
       add(`<div class="msg dr">${s.intro}</div>`);
       if(!await wait(350,id))return;
-      const box=add(`<div class="opts" role="group" aria-label="Pick an option">${s.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}"><b>${o[0]}</b><span>${o[1]}</span>${o[2]?`<strong class="tab">${usd(o[2])}</strong>`:''}</button>`).join('')}</div>`);
+      fast=false;
+      const box=add(`<div class="opts" role="group" aria-label="Pick an option">${s.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="false"><b>${o[0]}</b><span>${o[1]}</span>${o[2]?`<strong class="tab">${usd(o[2])}</strong>`:''}</button>`).join('')}</div>`);
       box.addEventListener('click',async e=>{const b=e.target.closest('.opt');if(!b||box.classList.contains('done'))return;
-        const o=s.opts[+b.dataset.i],r=s.pick(o);b.classList.add('picked');box.classList.add('done');
+        const o=s.opts[+b.dataset.i],r=s.pick(o);b.classList.add('picked');b.setAttribute('aria-pressed','true');box.classList.add('done');box.querySelectorAll('.opt').forEach(x=>{if(x!==b)x.disabled=true});
         add(`<div class="msg me">${r.me}</div>`);if(!await typing(id,1000))return;
         add(`<div class="rcpt"><div class="top">${card(...r.card)}<div><b>${r.title}</b><span>${r.sub}</span></div></div><ul>${r.rows.map(([f,n,st])=>`<li>${f==='you'?'<span class="av you" aria-hidden="true">You</span>':face(f)}${n}${st}</li>`).join('')}</ul></div>`);
         if(!await wait(500,id))return;add(`<div class="msg dr">${r.after}</div>`);
       });
     }
     bs.forEach((b,k)=>b.addEventListener('click',()=>play(k)));
-    if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!started){started=true;play(0)}}),{threshold:.3}).observe(sec);else play(0);
+    fast=true;play(0);
   }
 
   /* ===================== crew rails ===================== */
   {
-    const crews=[['groceries','Apt 4B','4 roommates','$1,800 pooled',['jordan','ari','lena']],['couch-pizza','Movie night','Dorm 3C, 3 friends','$42 pooled',['maya','liv','nia']],['jeep-snow','Tahoe trip','6 friends, ski weekend','$960 pooled',['dev','kai','theo']],['park-hoops','Pickup hoops','10 players, Sundays','$80 pooled',['leo','jaylen','kai']],['birthday-hats','Theo’s 21st','The group chat, 7','$420 pooled',['theo','mia','liv']],['study-crew','Study group','Econ 101, 5','$65 pooled',['leo','mia','kai']],['burger-night','Burger night','Dinner crew, 6','$90 pooled',['rin','maya','leo']],
-                 ['soccer-match','IM soccer','Intramural team, 11','$220 pooled',['mia','liv','rin']],['group-hike','Hike club','Outdoor club, 12','$300 pooled',['leo','mia','jaylen']],['campus-crowd','Chapter house','Chapter, 24','$3,120 pooled',['theo','kai','dev']],['pickleball-crew','Pickleball club','6 players, Sundays','$60 pooled',['rin','dev','leo']],['park-walk','Floor 2','Dorm floor, 14','$210 pooled',['ari','jordan','lena']],['hill-crew','Road trip','4 friends, summer','$520 pooled',['jaylen','leo','kai']],['arches-pose','Dance team','Club, 6','$150 pooled',['mia','nia','liv']]];
-    const rc=c=>`<div class="rc"><img src="${P(c[0])}" alt="" loading="lazy"><span class="badge tab">${c[3]}</span><div class="info"><span><b>${c[1]}</b><small>${c[2]}</small></span><span class="stack">${c[4].map(face).join('')}</span></div></div>`;
-    const A=crews.slice(0,7).map(rc).join(''),B=crews.slice(7).map(rc).join('');
-    document.getElementById('r1').innerHTML=A+A;document.getElementById('r2').innerHTML=B+B;document.getElementById('r2').style.setProperty('--dur','80s');
+    const sec=document.getElementById('crews'),b=document.getElementById('rpause');
+    b.hidden=false;b.addEventListener('click',()=>{const p=sec.classList.toggle('paused');b.setAttribute('aria-pressed',String(p));b.textContent=p?'Play':'Pause'});
   }
 
   /* ===================== droplets: tap or swipe through the card styles ===================== */
@@ -729,8 +729,9 @@ input{caret-color:var(--strong)}
     dots.innerHTML=cards.map(()=>'<i></i>').join('');const di=[...dots.children];
     const draw=()=>{order.forEach((ci,pos)=>cards[ci].dataset.d=String(Math.min(pos,4)));cards.forEach((c,i)=>c.setAttribute('aria-hidden',String(order[0]!==i)));
       const f=cards[order[0]];cap.innerHTML=`${f.dataset.name}<small>${f.dataset.cost}</small>`;di.forEach((d,i)=>d.classList.toggle('on',i===order[0]))};
-    const next=()=>{if(busy)return;busy=true;const f=cards[order[0]];f.classList.add('fly');setTimeout(()=>{f.classList.remove('fly');order.push(order.shift());draw();busy=false},reduce?0:360)};
-    const prev=()=>{if(busy)return;order.unshift(order.pop());draw()};
+    let q=0;
+    const step=()=>{if(busy||!q)return;if(q<0){q++;order.unshift(order.pop());draw();step();return}q--;busy=true;const f=cards[order[0]];f.classList.add('fly');setTimeout(()=>{f.classList.remove('fly');order.push(order.shift());draw();busy=false;step()},reduce?0:q?160:360)};
+    const next=()=>{q=Math.min(q+1,4);step()},prev=()=>{q=Math.max(q-1,-4);step()};
     draw();
     document.getElementById('dnext').addEventListener('click',next);document.getElementById('dprev').addEventListener('click',prev);
     deck.tabIndex=0;deck.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}});
@@ -748,12 +749,12 @@ input{caret-color:var(--strong)}
       if(!okEmail(v)){n.textContent='That email looks off. Check it and try again.';f.querySelector('input').focus();return}
       n.textContent='';document.getElementById('wl-email').value=v;document.getElementById('join').scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(()=>document.getElementById('wl-name').focus({preventScroll:true}),reduce?0:700)}));
     const wl=document.getElementById('wl'),note=document.getElementById('wl-note'),box=document.getElementById('wl-link'),out=document.getElementById('wl-out');
-    wl.addEventListener('submit',e=>{e.preventDefault();const nm=document.getElementById('wl-name'),em=document.getElementById('wl-email');
+    wl.addEventListener('submit',e=>{e.preventDefault();box.hidden=true;const nm=document.getElementById('wl-name'),em=document.getElementById('wl-email');
       [nm,em].forEach(x=>x.removeAttribute('aria-invalid'));
       if(!nm.value.trim()){nm.setAttribute('aria-invalid','true');note.textContent='Add your name so your crew knows it’s you.';nm.focus();return}
       if(!okEmail(em.value.trim())){em.setAttribute('aria-invalid','true');note.textContent='That email looks off. Check it and try again.';em.focus();return}
       const crewN=document.getElementById('wl-crew').value.trim()||nm.value.trim().split(' ')[0]+"'s crew";
-      const slug=crewN.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,28)||'my-crew';
+      const slug=crewN.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+/,'').slice(0,28).replace(/-+$/,'')||'my-crew';
       out.textContent='poolapp.co/c/'+slug;box.hidden=false;
       note.textContent='You’re on the list. Send your crew this link so you get in together. (Prototype: nothing was sent.)'});
     document.getElementById('wl-copy').addEventListener('click',e=>{const t='https://'+out.textContent,b=e.currentTarget;
@@ -769,7 +770,6 @@ input{caret-color:var(--strong)}
     document.querySelectorAll('.how .bar i').forEach(bar=>{if(reduce)return;bar.style.setProperty('--w','0%');new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){bar.style.setProperty('--w','100%');o.disconnect()}}),{threshold:.5}).observe(bar)});
   }
 
-  document.getElementById('credits').innerHTML='Photos from <a href="https://unsplash.com/?utm_source=pool_website&utm_medium=referral">Unsplash</a> by '+(window.CREDITS||[]).map(c=>`<a href="${c[1]}">${c[0]}</a>`).join(', ')+'.';
 
   function frame(now){tick.forEach(f=>f(now));requestAnimationFrame(frame)}
   requestAnimationFrame(frame);
