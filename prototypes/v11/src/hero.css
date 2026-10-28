@@ -12,18 +12,23 @@
 .core>*{pointer-events:auto}
 .core .lede{margin:0 auto;font-weight:500;max-width:36ch}
 .core .join{margin:8px auto 0}
-.focusing .twrap{filter:blur(10px);opacity:.4}
+.focusing .twrap{filter:blur(16px);opacity:.12}
 .focusing .core{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
 .focus{position:absolute;inset:0;z-index:8;pointer-events:none}
-.focus figure{position:absolute;left:50%;top:52%;width:min(54vw,72vh,760px);translate:-50% -50%;opacity:0;visibility:hidden;transform:scale(.92);transition:opacity .45s var(--ease),transform .6s var(--ease),visibility 0s .45s}
+.focus figure{position:absolute;left:50%;top:50%;width:min(50vw,64vh,720px);translate:-50% -50%;opacity:0;visibility:hidden;transform:scale(.92);transition:opacity .45s var(--ease),transform .6s var(--ease),visibility 0s .45s}
 .focus figure.on{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}
-.focus figcaption{display:inline-block;font-weight:800;font-size:18px;line-height:1.3;margin-bottom:12px;max-width:34ch;background:#fff;border-radius:14px;padding:8px 14px}
+.focus figcaption{font-family:var(--fd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;letter-spacing:-.015em;font-size:clamp(26px,2.8vw,40px);line-height:1.08;margin-bottom:18px;max-width:22ch;text-wrap:balance}
+.fdots{position:absolute;left:50%;bottom:clamp(20px,4vh,40px);translate:-50% 0;display:flex;gap:8px;opacity:0;transition:opacity .3s}
+.focusing .fdots{opacity:1}
+.fdots i{width:8px;height:8px;border-radius:8px;background:rgba(23,43,71,.25);transition:width .3s var(--ease),background .3s}
+.fdots i.on{width:22px;background:var(--ink)}
 .focus img{border-radius:var(--r);width:100%;aspect-ratio:4/3;object-fit:cover}
-@media(max-width:760px){.focus figure{width:88vw}}
+@media(max-width:760px){.focus figure{width:88vw}.focus figcaption{font-size:22px;max-width:none}}
 @media(prefers-reduced-motion:reduce){
   .hero{height:auto}
   .hero .stage{position:relative;top:auto}
   .focus.static{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);padding:clamp(64px,7vw,110px) var(--gr) clamp(64px,7vw,110px) var(--gl);background:var(--f-hero)}
   .focus.static figure{position:static;opacity:1;visibility:visible;transform:none;translate:none;width:auto}
+  .focus.static .fdots{display:none}
 }
 @media(prefers-reduced-motion:reduce) and (max-width:860px){.focus.static{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
