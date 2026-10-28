@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Topiary renderer</title>
+<style>html,body{margin:0;background:#9fd2f5}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+/* Renders leafy topiary shapes (like the founder's hedge reference) to transparent PNGs.
+   Each shape is a dark core covered in thousands of small leaf cards scattered over its surface.
+   Usage: topiary.html?scene=row|ball|arch|cone|block&w=2400&h=900 ; window.done is set when the frame is ready. */
+import * as THREE from 'three';
+import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const q = new URLSearchParams(location.search);
+const W = +q.get('w') || 1600, H = +q.get('h') || 900, SCENE = q.get('scene') || 'row', SEED = +q.get('seed') || 7;
+let s = SEED; const rnd = () => (s = (s * 16807) % 2147483647, (s - 1) / 2147483646);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setClearColor(0x000000, 0);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(24, W / H, .1, 200);
+scene.add(new THREE.HemisphereLight(0xd8efff, 0x3d6b1f, 1.25));
+const sun = new THREE.DirectionalLight(0xfff1d6, 3.0); sun.position.set(-6, 10, 7); sun.castShadow = true;
+sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 10, bottom: -4, near: 1, far: 40 }); sun.shadow.bias = -.0004; sun.shadow.radius = 4;
+scene.add(sun);
+const fill = new THREE.DirectionalLight(0xbfe3ff, .7); fill.position.set(6, 3, 6); scene.add(fill);
+
+/* leaves: pointed ovals with a slight cup, scattered through a shallow shell around each core
+   (deep leaves are darker, outer ones lighter, upward-facing ones catch the sky). Same method as tools/hedge-render. */
+const ls = new THREE.Shape(); ls.moveTo(0, -1); ls.bezierCurveTo(.75, -.55, .7, .5, 0, 1.15); ls.bezierCurveTo(-.7, .5, -.75, -.55, 0, -1);
+const LEAF = +q.get('leaf') || .034, FLUFF = +q.get('fluff') || .11, DENS = +q.get('dens') || 2600;
+const leafGeo = new THREE.ShapeGeometry(ls, 5); leafGeo.scale(LEAF, LEAF, LEAF);
+{ const lp = leafGeo.attributes.position; for (let i = 0; i < lp.count; i++) { const x = lp.getX(i) / LEAF, y = lp.getY(i) / LEAF; lp.setZ(i, (-.10 * x * x + .04 * y) * LEAF) } leafGeo.computeVertexNormals(); }
+const leafMat = new THREE.MeshStandardMaterial({ roughness: .62, metalness: 0, side: THREE.DoubleSide });
+const coreMat = new THREE.MeshStandardMaterial({ color: 0x1d3a12, roughness: 1 });
+
+const shapes = [];
+function add(geo, pos, rot = [0, 0, 0], scale = 1) {
+  const core = new THREE.Mesh(geo, coreMat); core.position.set(...pos); core.rotation.set(...rot); core.scale.setScalar(scale);
+  core.castShadow = core.receiveShadow = true; scene.add(core); core.updateMatrixWorld(true);
+  let area = 0; const p = geo.attributes.position, idx = geo.index, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const tri = (i, j, k) => { a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, j); c.fromBufferAttribute(p, k); area += b.sub(a).cross(c.sub(a)).length() / 2 };
+  if (idx) for (let i = 0; i < idx.count; i += 3) tri(idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)); else for (let i = 0; i < p.count; i += 3) tri(i, i + 1, i + 2);
+  shapes.push({ core, n: Math.round(area * scale * scale * DENS) });
+}
+function leaves() {
+  const total = shapes.reduce((t, x) => t + x.n, 0);
+  const mesh = new THREE.InstancedMesh(leafGeo, leafMat, total); mesh.castShadow = true; mesh.receiveShadow = true;
+  const m = new THREE.Matrix4(), qn = new THREE.Quaternion(), qs = new THREE.Quaternion(), p = new THREE.Vector3(), n = new THREE.Vector3(), up = new THREE.Vector3(0, 0, 1), sc = new THREE.Vector3(), tmp = new THREE.Vector3(), col = new THREE.Color();
+  let k = 0;
+  for (const { core, n: cnt } of shapes) {
+    const sampler = new MeshSurfaceSampler(core).build(), nm = new THREE.Matrix3().getNormalMatrix(core.matrixWorld);
+    for (let i = 0; i < cnt; i++) {
+      sampler.sample(p, n); p.applyMatrix4(core.matrixWorld); n.applyMatrix3(nm).normalize();
+      const depth = Math.pow(rnd(), .7);
+      p.addScaledVector(n, -.02 + depth * FLUFF);
+      const ny = n.y;
+      tmp.set(rnd() - .5, rnd() - .5, rnd() - .5).multiplyScalar(1.3); n.add(tmp).normalize();
+      qn.setFromUnitVectors(up, n); qs.setFromAxisAngle(up, rnd() * Math.PI * 2); qn.multiply(qs);
+      const z = .6 + rnd() * .9; sc.set(z, z, z); m.compose(p, qn, sc); mesh.setMatrixAt(k, m);
+      const h = .25 + rnd() * .07, sat = .55 + rnd() * .3, l = (.13 + rnd() * .18) * (.45 + depth * .85) * (.85 + .4 * Math.max(ny, 0));
+      col.setHSL(h, sat, l); if (rnd() < .05) col.offsetHSL(.03, 0, .08); mesh.setColorAt(k, col); k++;
+    }
+  }
+  mesh.count = k; scene.add(mesh); return k;
+}
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: .22 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+const sphere = r => new THREE.SphereGeometry(r, 48, 32);
+const arch = (R, t) => new THREE.TorusGeometry(R, t, 24, 64, Math.PI);
+const block = (w, h, d, r) => new RoundedBoxGeometry(w, h, d, 6, r);
+const cyl = (r, h) => new THREE.CylinderGeometry(r, r, h, 32, 1);
+const cone = (r, h) => new THREE.ConeGeometry(r, h, 48, 8);
+
+function build() {
+  if (SCENE === 'row') {
+    // a garden wall of hedge sculptures, after the founder's reference
+    add(block(2.6, 1.3, 1.4, .3), [-6.4, .65, 0]);
+    add(sphere(.95), [-6.9, 1.95, .1]);
+    add(cyl(.42, 1.6), [-4.2, .8, .2]); add(sphere(.9), [-4.2, 2.3, .2]);
+    add(arch(1.25, .42), [-1.6, 1.2, -.2]); add(cyl(.42, 1.2), [-2.85, .6, -.2]); add(cyl(.42, 1.2), [-.35, .6, -.2]);
+    add(block(3.2, 1.6, 1.6, .35), [1.6, .8, -.6]);
+    add(sphere(1.05), [1.2, 2.45, -.6]);
+    add(sphere(.75), [3.6, .75, .6]);
+    add(cone(.95, 3.0), [5.2, 1.5, -.3]);
+    add(block(1.9, 1.0, 1.3, .3), [7.0, .5, .1]); add(sphere(.7), [7.2, 1.6, .1]);
+    add(sphere(.55), [-2.0, .55, 1.3]); add(sphere(.45), [.3, .45, 1.6]);
+    cam.position.set(0, 3.2, 21); cam.lookAt(0, 1.45, 0);
+  } else if (SCENE === 'ball') { add(sphere(1.2), [0, 1.3, 0]); add(cyl(.12, .3), [0, .1, 0]); cam.position.set(0, 2.2, 8); cam.lookAt(0, 1.25, 0); }
+  else if (SCENE === 'arch') { add(arch(1.25, .42), [0, 1.3, 0]); add(cyl(.42, 1.3), [-1.25, .65, 0]); add(cyl(.42, 1.3), [1.25, .65, 0]); cam.position.set(0, 2.6, 10); cam.lookAt(0, 1.4, 0); }
+  else if (SCENE === 'cone') { add(cone(1.0, 3.0), [0, 1.5, 0]); cam.position.set(0, 2.2, 10); cam.lookAt(0, 1.5, 0); }
+  else if (SCENE === 'block') { add(block(2.6, 1.4, 1.5, .32), [0, .7, 0]); add(sphere(.85), [0, 2.1, 0]); cam.position.set(0, 2.6, 10); cam.lookAt(0, 1.3, 0); }
+  cam.updateProjectionMatrix();
+  return leaves();
+}
+const n = build();
+renderer.render(scene, cam);
+window.leafCount = n; window.done = true;
+</script>
+</body></html>

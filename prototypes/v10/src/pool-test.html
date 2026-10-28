@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@800&display=block" rel="stylesheet">
+<style>html,body{margin:0;background:#FFE1F2}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body><script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { makePool } from './pool3d.js';
+await document.fonts.load('800 150px Figtree');
+const q=new URLSearchParams(location.search), W=innerWidth, H=innerHeight;
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.setPixelRatio(1);
+r.outputColorSpace=THREE.SRGBColorSpace; r.toneMapping=THREE.NoToneMapping; document.body.appendChild(r.domElement);
+const scene=new THREE.Scene(); const pm=new THREE.PMREMGenerator(r); scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;
+scene.add(new THREE.HemisphereLight(0xffffff,0xd6c6ff,.9)); const key=new THREE.DirectionalLight(0xffffff,1.5); key.position.set(-3,5,4); scene.add(key); const rim=new THREE.DirectionalLight(0xffffff,.6); rim.position.set(4,2,-3); scene.add(rim);
+const cam=new THREE.PerspectiveCamera(30,W/H,.1,100); cam.position.set(0,1.4,9.6); cam.lookAt(0,.35,0);
+const P=makePool(THREE); scene.add(P.group);
+const views=(q.get('v')||'0').split(',').map(Number);
+P.group.rotation.set(+(q.get('rx')||0),+(q.get('ry')||0),+(q.get('rz')||0)); P.update(1.2);
+r.render(scene,cam); window.done=true;
+</script></body></html>

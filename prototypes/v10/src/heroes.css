@@ -1,0 +1,93 @@
+/* ===== A · Spiral: hangout photos and Pool cards on a turning helix (Grail), over the sky and the topiary ===== */
+.ha{height:340svh}
+.ha .stage{background:var(--sky)}
+.garden{position:absolute;z-index:1;left:50%;bottom:-3%;width:max(78%,820px);max-width:none;translate:-50% 0;pointer-events:none}
+.hwrap{position:absolute;inset:0;z-index:2;perspective:2600px;perspective-origin:50% 24%;transition:filter .5s var(--ease),opacity .5s var(--ease)}
+.helix{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.hx{position:absolute;width:var(--cw);left:calc(var(--cw)/-2);top:calc(var(--cw)*-.665);aspect-ratio:3/4;transform-style:preserve-3d;will-change:transform}
+.hx.card{aspect-ratio:1/1.586;top:calc(var(--cw)*-.793)}
+.hx .f,.hx .k{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.hx.card .f,.hx.card .k{border-radius:10.3%/6.5%}
+.hx .f>img,.hx .k>img{width:100%;height:100%;object-fit:cover}
+.hx .f .pc{width:100%;height:100%}
+.hx .k{transform:rotateY(180deg);filter:brightness(.86) saturate(.9)}
+.hx .k .pc{width:100%;height:100%}
+.hx .hid{visibility:hidden}
+.focusing .hx .pc>*{visibility:hidden}
+.ha .top{position:absolute;z-index:6;left:0;right:0;top:clamp(18px,3.2vh,40px);display:grid;justify-items:center;gap:12px;text-align:center;padding:0 var(--gr) 0 var(--gl);transition:opacity .4s}
+.ha .top .hero-p{margin:0 auto}
+.ha .top .jf{display:grid;justify-items:center;width:min(100%,460px);margin-top:6px}
+.ha .top .join{width:100%}
+.ha .bot{position:absolute;z-index:6;left:var(--gl);right:var(--gr);bottom:clamp(18px,3.6vh,36px);display:flex;justify-content:center;transition:opacity .4s}
+.ha .bot>div{display:grid;justify-items:center;width:min(100%,460px)}
+@media(max-width:760px){.ha .top{top:16px}.ha .bot .join{width:100%}}
+
+/* ===== C · Tunnel: a tunnel of hangouts turns as you scroll, on a cotton-candy sky ===== */
+.hc{height:320svh}
+.hc .stage{background:var(--bubble)}
+.clouds{position:absolute;z-index:1;left:50%;bottom:-4%;width:max(130%,1700px);max-width:none;translate:-50% 0;pointer-events:none;opacity:.95}
+.twrap{position:absolute;inset:0;z-index:2;perspective:var(--persp,720px);transition:filter .5s var(--ease),opacity .5s var(--ease)}
+.ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.tc{position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;cursor:pointer}
+.tc img{width:100%;height:100%;object-fit:cover}
+.tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;transition:opacity .25s,translate .35s var(--ease)}
+.tc:hover span,.tc.lit span{opacity:1;translate:-50% 0}
+.core{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:0 var(--gr) 0 var(--gl);pointer-events:none;transition:opacity .4s}
+.core>*{pointer-events:auto}
+.core .hero-p{margin:0 auto}
+.core .join{margin:8px auto 0}
+
+/* ===== focus cards (kept from B): the hero blurs and one hangout at a time comes forward ===== */
+.focusing .hwrap,.focusing .twrap{filter:blur(10px);opacity:.45}
+.focusing .top,.focusing .bot,.focusing .core{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.focus{position:absolute;inset:0;z-index:8;pointer-events:none}
+.focus figure{position:absolute;left:50%;top:52%;width:min(54vw,74vh,760px);translate:-50% -50%;opacity:0;visibility:hidden;transform:scale(.92);transition:opacity .45s var(--ease),transform .6s var(--ease),visibility 0s .45s}
+.focus figure.on{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}
+.focus figcaption{display:inline-block;font-weight:800;font-size:18px;line-height:1.3;margin-bottom:12px;max-width:34ch;background:#fff;border-radius:14px;padding:8px 14px}
+.focus img{border-radius:var(--r);width:100%;aspect-ratio:4/3;object-fit:cover}
+@media(max-width:760px){.focus figure{width:88vw}}
+
+/* ===== the logo journey (Hungry Tiger): the real 3D pool turns as you scroll ===== */
+.journey{height:400svh}
+.journey .stage{background:var(--jbg,var(--bubble))}
+.beat{position:absolute;z-index:3;width:min(50%,700px);display:grid;gap:18px;opacity:0;will-change:transform,opacity}
+.beat h2{font-size:calc(clamp(2.8rem,6.2vw,6.4rem)*var(--k));color:var(--ink)}
+.beat h2 .w{display:inline-block}
+.beat h2 .ch{opacity:.22;transition:opacity .25s}
+.beat h2 .ch.on{opacity:1}
+.beat p{font-size:clamp(17px,1.35vw,20px);line-height:1.45;max-width:36ch;font-weight:600}
+.beat.b1{left:var(--gl);top:15%}
+.beat.b2{right:var(--gr);top:19%;text-align:right;justify-items:end}
+.beat.b3{left:50%;top:6%;translate:-50% 0;width:min(88%,1000px);text-align:center;justify-items:center}
+.gl{position:absolute;inset:0;z-index:2;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.gl:active{cursor:grabbing}
+.logo-fb{position:absolute;z-index:2;left:50%;top:50%;width:var(--lw,360px);margin-left:calc(var(--lw,360px)/-2);margin-top:calc(var(--lw,360px)*-.52);pointer-events:none}
+.has3d .logo-fb{display:none}
+.hint{position:absolute;z-index:5;right:var(--gr);bottom:18px;background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;opacity:0;transition:opacity .4s}
+.has3d .hint{opacity:1}
+.jgarden{position:absolute;z-index:1;pointer-events:none}
+.jg-ball{width:clamp(110px,13vw,220px);left:4%;bottom:6%}
+.jg-cone{width:clamp(80px,8vw,150px);right:7%;bottom:8%}
+.jg-arch{width:clamp(140px,15vw,250px);left:44%;bottom:-4%;opacity:.95}
+@media(max-width:760px){
+  .beat{width:auto;left:var(--gl)!important;right:var(--gr)!important;top:5%!important;translate:none!important;text-align:left!important;justify-items:start!important}
+  .beat h2{font-size:calc(clamp(2.6rem,11.5vw,3.6rem)*var(--k))}
+  .beat p{font-size:16px}
+  .jg-arch{display:none}
+}
+
+/* reduced motion: the pinned scenes become plain sections */
+@media(prefers-reduced-motion:reduce){
+  .ha,.hc{height:auto}
+  .ha .stage,.hc .stage{position:relative;top:auto}
+  .focus.static{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);padding:clamp(64px,7vw,110px) var(--gr) clamp(64px,7vw,110px) var(--gl);background:var(--soft)}
+  .focus.static figure{position:static;opacity:1;visibility:visible;transform:none;translate:none;width:auto}
+  .journey{height:auto}
+  .journey .stage{position:relative;top:auto;height:auto;overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px);padding:clamp(80px,9vw,140px) var(--gr) clamp(80px,9vw,140px) var(--gl);align-items:start}
+  .journey .beat{position:static;opacity:1!important;transform:none!important;visibility:visible!important;width:auto;translate:none;text-align:left;justify-items:start}
+  .journey .beat h2{font-size:calc(clamp(2.2rem,3.4vw,3.4rem)*var(--k))}
+  .journey .beat h2 .ch{opacity:1}
+  .journey .gl,.journey .hint,.journey .jgarden,.journey .sky,.journey .garden{display:none}
+  .journey .logo-fb{display:block!important;position:relative;order:-1;grid-column:1/-1;left:auto;top:auto;margin:0 auto;width:min(300px,60vw);transform:none!important;opacity:1!important}
+}
+@media(prefers-reduced-motion:reduce) and (max-width:860px){.journey .stage{grid-template-columns:minmax(0,1fr)}.focus.static{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}

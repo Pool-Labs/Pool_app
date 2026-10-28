@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="en" data-v="c" data-font="seventies" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pool · Version C, Tunnel</title>
+<meta name="description" content="Pool homepage, version C (Tunnel). You stand inside a tunnel of hangouts on a cotton-candy sky. Then four hangouts come forward, and the 3D pool turns over the topiary.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Sniglet:wght@800&family=Modak&family=Titan+One&family=Bagel+Fat+One&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+/* Pool v10: versions A (Spiral) and C (Tunnel) in a Klarna-soft layout.
+   Colours come from the 3D logo: the pool's blue, yellow and pink rings, the bills' green and the navy
+   of the dollar signs. No section sits on plain white; each one has a pastel field from the logo. */
+:root{
+  --ink:#172B47; --mute:#3F4D63; --white:#FFFFFF;
+  --blue:#27BDF8; --yellow:#FFD83A; --pink:#FF52B9; --green:#4FBF63;
+  --sky:#DDF3FE; --sky2:#C9EAFD; --bubble:#FFE1F2; --mint:#DFF5E4; --butter:#FFF3C2;
+  --ground:var(--sky);
+  --lead:var(--blue); --soft:var(--sky); --deep:#0B8AC9; --x3d:#fff;
+  --fd:"Sniglet"; --fw:800; --fv:normal; --fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif; --k:1;
+  --gl:max(20px,env(safe-area-inset-left,0px)); --gr:max(20px,env(safe-area-inset-right,0px));
+  --r:24px; --ease:cubic-bezier(.16,1,.3,1);
+  --barh:44px; /* review bar, not part of the real site */
+  --navh:64px;
+  --top:calc(var(--barh) + var(--navh));
+  --side:max(var(--gl),calc((100vw - 1280px)/2 + 20px));
+  color-scheme:light;
+}
+html[data-v="c"]{--lead:var(--pink);--soft:var(--bubble);--deep:#D3238A;--ground:var(--bubble);--x3d:#fff}
+html[data-font="bubble"]{--fd:"Sniglet";--fw:800;--k:.9}
+html[data-font="modak"]{--fd:"Modak";--fw:400;--k:1.1}
+html[data-font="titan"]{--fd:"Titan One";--fw:400;--k:.92}
+html[data-font="seventies"]{--fd:"Fraunces";--fw:900;--fv:"SOFT" 100,"WONK" 1;--k:.96}
+html[data-font="bagel"]{--fd:"Bagel Fat One";--fw:400;--k:1}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:var(--top)}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.55 var(--fb);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video,canvas{display:block;max-width:100%}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+p{margin:0;text-wrap:pretty;max-width:65ch}
+h1,h2,h3{margin:0;font-weight:inherit;text-wrap:balance}
+ul,ol{margin:0;padding:0;list-style:none}
+figure{margin:0}
+:focus-visible{outline:3px solid var(--deep);outline-offset:3px;border-radius:8px}
+::selection{background:var(--lead);color:var(--ink)}
+
+/* display type: bubbly face; big moments get a short solid extrusion */
+.disp{font-family:var(--fd),system-ui,sans-serif;font-weight:var(--fw);font-variation-settings:var(--fv);letter-spacing:-.01em;line-height:.98}
+html[data-font="modak"] .disp{line-height:.84;letter-spacing:0}
+html[data-font="seventies"] .disp{letter-spacing:-.025em;line-height:.95}
+.x3d{text-shadow:.012em .012em 0 var(--x3d),.024em .024em 0 var(--x3d),.036em .036em 0 var(--x3d),.048em .048em 0 var(--x3d),.06em .06em 0 var(--x3d)} /* taste-skill-ignore: the 3D bubble lettering the founder asked for */
+.h1{font-size:calc(clamp(3.4rem,8.6vw,8.8rem)*var(--k))}
+.h2{font-size:calc(clamp(2.5rem,4.8vw,4.6rem)*var(--k))}
+.lede{font-size:clamp(18px,1.5vw,21px);line-height:1.45;max-width:46ch}
+
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 var(--gr) 0 var(--gl)}
+.sec{padding:clamp(96px,11vw,160px) 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,88px);align-items:center}
+.center{text-align:center;display:grid;justify-items:center}
+.f-sky{background:var(--sky)}.f-bubble{background:var(--bubble)}.f-mint{background:var(--mint)}.f-butter{background:var(--butter)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:700 16px var(--fb);text-decoration:none;cursor:pointer;transition:transform .2s var(--ease)}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.lnk{display:inline-flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;border-bottom:2px solid var(--ink);padding-bottom:2px}
+.lnk svg{width:18px;height:18px;transition:transform .2s var(--ease)}
+.lnk:hover svg{transform:translateX(4px)}
+
+/* ---------- review bar (prototype only) ---------- */
+.rbar{position:fixed;z-index:100;left:0;right:0;top:0;height:var(--barh);display:flex;align-items:center;gap:6px;padding:0 var(--side);background:#EDEDEA;font:600 13px var(--fb);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.rbar::-webkit-scrollbar{display:none}
+.rbar b{font-weight:700;margin-right:4px}
+.rbar a,.rbar button{display:inline-flex;align-items:center;min-height:30px;padding:0 11px;border-radius:999px;border:0;background:transparent;color:var(--ink);text-decoration:none;cursor:pointer;font:600 13px var(--fb)}
+.rbar a[aria-current="page"],.rbar button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.rbar .sp{flex:1 0 12px}
+.rbar .gap{width:10px;flex:none}
+.rbar .fsel{display:none;min-height:30px;border:0;border-radius:999px;background:#fff;padding:0 10px;font:600 13px var(--fb)}
+@media(max-width:620px){.rbar .lg,.rbar .fbtn{display:none}.rbar .fsel{display:block}.rbar{gap:2px}}
+
+/* ---------- site nav ---------- */
+.nav{position:sticky;z-index:90;top:var(--barh);height:var(--navh);display:flex;align-items:center;gap:28px;padding:0 var(--side);background:var(--white)}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none}
+.brand img{width:38px;height:auto}
+.brand span{font-size:calc(30px*var(--k));line-height:1;translate:0 -1px}
+.nav nav{display:flex;gap:26px;margin-right:auto;font-weight:600;font-size:16px}
+.nav nav a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent;transition:border-color .2s}
+.nav nav a:hover{border-color:var(--lead)}
+.nav .btn{min-height:42px;padding:0 20px;font-size:16px}
+@media(max-width:860px){.nav nav{display:none}.nav .btn{margin-left:auto}}
+
+/* ---------- pinned stages ---------- */
+.pin{position:relative}
+.pin .stage{position:sticky;top:var(--top);height:calc(100svh - var(--top));overflow:hidden}
+.sky{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+
+/* ---------- hero copy ---------- */
+.hero-p{font-size:clamp(18px,1.4vw,20px);line-height:1.45;max-width:38ch;font-weight:500}
+.join{display:flex;gap:6px;background:#fff;border-radius:999px;padding:6px;width:min(100%,460px)}
+.join input{flex:1;min-width:0;border:0;background:transparent;padding:0 16px;font-size:16px;outline:none}
+.join .btn{min-height:44px;padding:0 20px;font-size:16px;flex:none}
+.join:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.note{font-size:14px;min-height:1.2em;margin-top:8px;font-weight:600}
+
+/* ---------- the Pool card (flat, Cash App-simple); .v is the vertical version ---------- */
+.pc{position:relative;aspect-ratio:1.586;border-radius:6.5%/10.3%;overflow:hidden;container-type:inline-size;background:var(--blue);color:var(--ink)}
+.pc.v{aspect-ratio:1/1.586;border-radius:10.3%/6.5%}
+.pc.yellow{background:var(--yellow)}.pc.pink{background:var(--pink)}.pc.green{background:var(--green)}.pc.white{background:#fff}
+.pc .wm{position:absolute;left:7%;top:7%;font-family:var(--fd),sans-serif;font-weight:var(--fw);font-variation-settings:var(--fv);font-size:calc(15cqw*var(--k));line-height:.8;letter-spacing:-.01em}
+.pc.v .wm{font-size:calc(24cqw*var(--k));left:9%;top:6%}
+.pc .mini{position:absolute;right:6%;top:6%;width:17%}
+.pc.v .mini{width:26%;right:8%;top:5%}
+.pc .who{position:absolute;left:7%;bottom:9%;right:30%}
+.pc.v .who{left:9%;right:9%;bottom:14%}
+.pc .who b{display:block;font:800 max(13px,7.2cqw)/1.05 var(--fb);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc.v .who b{font-size:max(13px,11cqw)}
+.pc .who small{display:block;font:700 max(13px,4.2cqw)/1.3 var(--fb);letter-spacing:.06em;margin-top:1.4cqw;opacity:.8}
+.pc.v .who small{font-size:max(13px,6.5cqw)}
+.pc .stack{position:absolute;right:7%;bottom:9%;--ring:var(--blue)}
+.pc.v .stack{right:auto;left:9%;bottom:auto;top:52%}
+.pc.yellow .stack{--ring:var(--yellow)}.pc.pink .stack{--ring:var(--pink)}.pc.green .stack{--ring:var(--green)}.pc.white .stack{--ring:#fff}
+.pc .stack .av{width:10cqw;height:10cqw}
+.pc.v .stack .av{width:16cqw;height:16cqw}
+.pc .stack .av+.av{margin-left:-3cqw}
+.pc .lock{position:absolute;right:6%;bottom:9%;background:var(--ink);color:#fff;border-radius:999px;padding:.6em 1em;font:700 max(13px,3.6cqw) var(--fb)}
+@container (max-width:240px){.pc .who small{display:none}.pc .who{right:38%}}
+.av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+.stack{display:flex}
+.stack .av{border:2px solid var(--ring,#fff)}
+.stack .av+.av{margin-left:-9px}
+
+/* ---------- body sections ---------- */
+.what .txt{display:grid;gap:22px;justify-items:start}
+.ph{position:relative;border-radius:var(--r);overflow:hidden;background:#fff}
+.ph>img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3;transition:transform 1.2s var(--ease)}
+.ph:hover>img{transform:scale(1.03)}
+
+/* how a pool works: the "Money is social now" layout, repeated and mirrored */
+.how .head{display:grid;gap:14px;margin-bottom:clamp(48px,6vw,88px)}
+.zig{display:grid;gap:clamp(64px,8vw,120px)}
+.zrow .txt{display:grid;gap:16px;justify-items:start}
+.zrow h3{font-family:var(--fd),sans-serif;font-weight:var(--fw);font-variation-settings:var(--fv);font-size:calc(clamp(2rem,3.4vw,3.2rem)*var(--k));line-height:1}
+.zrow:nth-child(even) .ph{order:2}
+.ui{position:absolute;left:5%;bottom:6%;width:min(62%,330px);background:#fff;border-radius:20px;padding:14px;display:grid;gap:8px}
+.zrow:nth-child(even) .ui{left:auto;right:5%}
+.ui .row{display:flex;align-items:center;gap:10px;background:var(--sky);border-radius:13px;padding:10px 12px;font-size:16px;font-weight:600}
+.ui .row b{margin-left:auto;font-weight:800}
+.ui .row.hi{background:var(--lead)}
+.ui .lab{font-size:14px;font-weight:700;color:var(--mute)}
+.ui .fake{background:var(--sky);border-radius:12px;padding:10px 12px;font-weight:700;font-size:16px}
+.ui .pill{justify-self:start;background:var(--lead);border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px}
+.ui .bar{height:10px;border-radius:10px;background:var(--sky);overflow:hidden}
+.ui .bar i{display:block;height:100%;width:var(--w,100%);background:var(--lead);border-radius:10px;transition:width 1.4s var(--ease)}
+.ui .tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:800}
+.ui .tot span{font-size:26px;letter-spacing:-.02em}
+.ui .ok{width:20px;height:20px;flex:none;border-radius:50%;background:var(--green);display:grid;place-items:center}
+.ui .ok svg{width:12px;height:12px}
+.ui .pc{width:100%}
+
+.feats h2,.feats .lede{text-align:center;margin-left:auto;margin-right:auto}
+.feats .lede{margin-top:14px}
+.fgrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center;max-width:1040px;margin:clamp(40px,5vw,72px) auto 0}
+.imgs{position:relative;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;background:#fff}
+.im{position:absolute;inset:0;transform:translateY(100%);transition:transform .8s var(--ease),opacity .8s var(--ease),scale .8s var(--ease)}
+.im.on{transform:none;z-index:2}
+.im.was{transform:translateY(-12%);scale:.92;opacity:.5;z-index:1}
+.im img{width:100%;height:100%;object-fit:cover}
+.im .ov{position:absolute;left:50%;bottom:7%;translate:-50% 0;width:84%;display:grid;gap:8px}
+.gr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;border-radius:15px;background:rgba(23,43,71,.42);color:#fff;font-weight:600;font-size:16px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)} /* taste-skill-ignore: Klarna's glass rows over the photo */
+.gr.sel{background:var(--lead);color:var(--ink)}
+.gr i{width:17px;height:17px;border-radius:50%;border:2px solid currentColor;flex:none}
+.gr.sel i{background:currentColor;box-shadow:inset 0 0 0 3px var(--lead)} /* taste-skill-ignore: radio dot */
+.feat{display:grid;gap:4px}
+.feat button{all:unset;cursor:pointer;font-family:var(--fd),sans-serif;font-weight:var(--fw);font-variation-settings:var(--fv);font-size:calc(clamp(1.9rem,3vw,2.9rem)*var(--k));line-height:1.05;color:#9DB0C2;transition:color .3s}
+.feat button[aria-pressed="true"]{color:var(--ink)}
+.feat button:hover{color:var(--mute)}
+.feat button[aria-pressed="true"]:hover{color:var(--ink)}
+.feat button:focus-visible{outline:3px solid var(--deep);outline-offset:4px;border-radius:8px}
+.feat .desc{max-width:40ch;margin:4px 0 14px;font-size:17px}
+
+/* Drippy */
+.drip .txt{display:grid;gap:20px;justify-items:start}
+.drip .can{display:grid;gap:0}
+.drip .can li{padding:14px 0;font-size:18px;font-weight:600}
+.drip .can li+li{border-top:2px solid rgba(23,43,71,.1)}
+.chat{background:#fff;border-radius:28px;padding:clamp(16px,2vw,24px);display:grid;gap:14px}
+.chat .hd{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.chat .hd img{width:30px;height:auto}
+.chat .hd small{font-weight:600;font-size:14px;color:var(--mute);margin-left:auto}
+.log{display:grid;gap:10px;min-height:340px;align-content:start}
+.msg{max-width:88%;padding:11px 15px;border-radius:20px;font-size:16px;line-height:1.4;animation:pop .45s var(--ease) both}
+.msg.me{justify-self:end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
+.msg.dr{justify-self:start;background:var(--sky);border-bottom-left-radius:6px}
+.msg.dr.ok{background:var(--mint)}
+.opt{display:flex;justify-content:space-between;gap:12px;background:#fff;border-radius:12px;padding:9px 12px;margin-top:8px;font-weight:600}
+.opt b{font-weight:800}
+.typing{justify-self:start;display:flex;gap:5px;background:var(--sky);border-radius:20px;padding:14px 16px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.35;animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{50%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.asks{display:flex;flex-wrap:wrap;gap:8px}
+.asks button{border:0;border-radius:999px;min-height:40px;padding:0 14px;background:var(--soft);font:700 15px var(--fb);cursor:pointer;transition:transform .15s var(--ease)}
+.asks button:hover{transform:translateY(-2px)}
+.asks button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.chat .fine{font-size:14px;color:var(--mute)}
+
+/* crews rails */
+.crews .center{gap:16px;margin-bottom:clamp(36px,4vw,56px)}
+.rails{margin:0 var(--gr) 0 var(--gl);border-radius:32px;overflow:hidden;background:rgba(255,255,255,.55);padding:16px 0}
+.track{display:flex;gap:16px;width:max-content;animation:slide var(--dur,70s) linear infinite}
+.track.rev{animation-direction:reverse;margin-top:16px}
+.crews:hover .track{animation-play-state:paused}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.rc{position:relative;width:clamp(250px,23vw,330px);aspect-ratio:1.4;border-radius:var(--r);overflow:hidden;flex:none;background:#fff}
+.rc img{width:100%;height:100%;object-fit:cover}
+.rc .badge{position:absolute;left:12px;top:12px;background:var(--lead);color:var(--ink);border-radius:999px;padding:4px 11px;font-size:14px;font-weight:800}
+.rc .info{position:absolute;left:10px;right:10px;bottom:10px;background:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.rc .info>span:first-child{min-width:0}
+.rc .info b{display:block;font-weight:800;font-size:16px;line-height:1.2}
+.rc .info small{display:block;font-size:14px;color:var(--mute);font-weight:600}
+.rc .info .stack{margin-left:auto;--ring:#fff}
+.rc .info .stack .av{width:26px;height:26px}
+.crews .fine{text-align:center;font-size:14px;color:var(--mute);margin-top:22px}
+
+/* droplets: style your card */
+.drops .txt{display:grid;gap:20px;justify-items:start}
+.bal{display:inline-flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:8px 16px 8px 10px;font-weight:700}
+.bal img{width:22px;height:auto}
+.bal b{font-weight:800}
+.fld{display:grid;gap:8px;width:min(100%,420px)}
+.fld>span,.drops legend{font-weight:700;font-size:16px}
+.fld input,.fld select{min-height:52px;border:0;border-radius:14px;background:#fff;padding:0 16px;font-size:17px;font-weight:600;outline:none;width:100%}
+.fld input:focus,.fld select:focus{outline:3px solid var(--deep);outline-offset:1px}
+.drops fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:min(100%,520px)}
+.drops legend{padding:0;margin-bottom:10px}
+.sty{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 12px 6px 8px;border-radius:16px;background:#fff;cursor:pointer;font-weight:700;font-size:15px;transition:transform .15s var(--ease)}
+.sty:hover{transform:translateY(-2px)}
+.sty input{position:absolute;opacity:0;pointer-events:none}
+.sty i{width:30px;height:30px;border-radius:50%;background:var(--c);flex:none;border:2px solid rgba(23,43,71,.12)}
+.sty small{display:block;font-weight:600;color:var(--mute);font-size:14px}
+.sty:has(input:checked){outline:3px solid var(--ink);outline-offset:-3px}
+.sty:has(input:focus-visible){outline:3px solid var(--deep);outline-offset:2px}
+.mk{display:grid;gap:18px;justify-items:center;perspective:1200px}
+.mk .pc{width:min(100%,520px);transition:transform .5s var(--ease),background .35s}
+.mk .cap{font-weight:600;font-size:16px}
+
+.why .txt{display:grid;gap:26px}
+.facts{display:grid;gap:0}
+.facts li{padding:18px 0;font-size:18px;line-height:1.45}
+.facts li+li{border-top:2px solid rgba(23,43,71,.1)}
+.facts b{display:block;font-weight:800;font-size:20px;margin-bottom:2px}
+
+.faq .wrap{max-width:900px}
+.faq h2{margin-bottom:clamp(28px,3vw,44px)}
+.faq details{background:#fff;border-radius:18px;margin-bottom:10px}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 22px;font-weight:700;font-size:18px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary i{width:30px;height:30px;flex:none;border-radius:50%;background:var(--soft);display:grid;place-items:center;transition:transform .3s var(--ease),background .2s}
+.faq summary i svg{width:14px;height:14px}
+.faq details[open] summary i{transform:rotate(45deg);background:var(--lead)}
+.faq details p{padding:0 22px 22px;max-width:62ch}
+
+.panel{background:var(--lead);border-radius:32px;padding:clamp(28px,5vw,72px)}
+.panel .txt{display:grid;gap:18px}
+.panel form{display:grid;gap:12px;margin-top:8px}
+.panel .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.panel .hand{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.panel .hand select{width:auto}
+.panel .fld{width:100%}
+.panel .fld>span{font-size:14px}
+.panel .opt{font-weight:500;opacity:.8;display:inline;background:none;padding:0;margin:0}
+.panel .btn{justify-self:start;margin-top:6px}
+.crewlink{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:12px 14px;font-weight:700}
+.crewlink output{font-weight:800}
+.crewlink button{margin-left:auto;border:0;border-radius:999px;background:var(--soft);min-height:36px;padding:0 14px;font-weight:700;cursor:pointer}
+.life{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:center}
+.life figure{position:absolute;width:58%;border-radius:22px;overflow:hidden;background:#fff}
+.life figure img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.life figcaption{position:absolute;left:10px;bottom:10px;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700}
+.life figure:nth-child(1){left:0;top:4%;rotate:-6deg}
+.life figure:nth-child(2){right:0;top:0;rotate:5deg;width:52%}
+.life figure:nth-child(3){left:24%;bottom:0;rotate:-1deg;width:50%}
+
+.foot{background:var(--soft);padding:clamp(64px,7vw,110px) 0 28px;overflow:hidden;position:relative}
+.foot .cols{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:32px;position:relative;z-index:2}
+.foot .cols p{max-width:40ch;font-weight:500}
+.foot h3{font-weight:800;font-size:16px;margin-bottom:10px}
+.foot li{margin:6px 0}
+.foot li a{text-decoration:none;font-weight:600}
+.foot li a:hover{text-decoration:underline}
+/* the giant wordmark takes its colours from the founder's POOL lettering */
+.giant{font-size:calc(31vw*var(--k));line-height:.8;text-align:center;margin:clamp(40px,5vw,80px) 0 clamp(24px,3vw,40px);text-shadow:.008em .008em 0 var(--ink),.016em .016em 0 var(--ink),.024em .024em 0 var(--ink),.032em .032em 0 var(--ink)} /* taste-skill-ignore: the wordmark's 3D extrusion */
+.giant span:nth-child(1){color:var(--blue)}.giant span:nth-child(2){color:var(--yellow)}.giant span:nth-child(3){color:var(--pink)}.giant span:nth-child(4){color:var(--green)}
+.foot .small{font-size:14px;line-height:1.5;color:var(--mute);max-width:62ch}
+.foot .small a{font-weight:600}
+
+/* entrance */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.no-js .rv{opacity:1;transform:none}
+
+@media(max-width:860px){
+  .two,.fgrid{grid-template-columns:minmax(0,1fr)}
+  .zrow:nth-child(even) .ph{order:0}
+  .imgs{max-width:440px;width:100%;margin:0 auto}
+  .foot .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .foot .cols>div:first-child{grid-column:1/-1}
+  .panel .row2{grid-template-columns:minmax(0,1fr)}
+  .life{max-width:400px}
+  .why .two .ph{order:2}
+  .ui{width:min(70%,300px)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+
+/* ===== A · Spiral: hangout photos and Pool cards on a turning helix (Grail), over the sky and the topiary ===== */
+.ha{height:340svh}
+.ha .stage{background:var(--sky)}
+.garden{position:absolute;z-index:1;left:50%;bottom:-3%;width:max(78%,820px);max-width:none;translate:-50% 0;pointer-events:none}
+.hwrap{position:absolute;inset:0;z-index:2;perspective:2600px;perspective-origin:50% 24%;transition:filter .5s var(--ease),opacity .5s var(--ease)}
+.helix{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.hx{position:absolute;width:var(--cw);left:calc(var(--cw)/-2);top:calc(var(--cw)*-.665);aspect-ratio:3/4;transform-style:preserve-3d;will-change:transform}
+.hx.card{aspect-ratio:1/1.586;top:calc(var(--cw)*-.793)}
+.hx .f,.hx .k{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.hx.card .f,.hx.card .k{border-radius:10.3%/6.5%}
+.hx .f>img,.hx .k>img{width:100%;height:100%;object-fit:cover}
+.hx .f .pc{width:100%;height:100%}
+.hx .k{transform:rotateY(180deg);filter:brightness(.86) saturate(.9)}
+.hx .k .pc{width:100%;height:100%}
+.hx .hid{visibility:hidden}
+.focusing .hx .pc>*{visibility:hidden}
+.ha .top{position:absolute;z-index:6;left:0;right:0;top:clamp(18px,3.2vh,40px);display:grid;justify-items:center;gap:12px;text-align:center;padding:0 var(--gr) 0 var(--gl);transition:opacity .4s}
+.ha .top .hero-p{margin:0 auto}
+.ha .top .jf{display:grid;justify-items:center;width:min(100%,460px);margin-top:6px}
+.ha .top .join{width:100%}
+.ha .bot{position:absolute;z-index:6;left:var(--gl);right:var(--gr);bottom:clamp(18px,3.6vh,36px);display:flex;justify-content:center;transition:opacity .4s}
+.ha .bot>div{display:grid;justify-items:center;width:min(100%,460px)}
+@media(max-width:760px){.ha .top{top:16px}.ha .bot .join{width:100%}}
+
+/* ===== C · Tunnel: a tunnel of hangouts turns as you scroll, on a cotton-candy sky ===== */
+.hc{height:320svh}
+.hc .stage{background:var(--bubble)}
+.clouds{position:absolute;z-index:1;left:50%;bottom:-4%;width:max(130%,1700px);max-width:none;translate:-50% 0;pointer-events:none;opacity:.95}
+.twrap{position:absolute;inset:0;z-index:2;perspective:var(--persp,720px);transition:filter .5s var(--ease),opacity .5s var(--ease)}
+.ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.tc{position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;cursor:pointer}
+.tc img{width:100%;height:100%;object-fit:cover}
+.tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;transition:opacity .25s,translate .35s var(--ease)}
+.tc:hover span,.tc.lit span{opacity:1;translate:-50% 0}
+.core{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:0 var(--gr) 0 var(--gl);pointer-events:none;transition:opacity .4s}
+.core>*{pointer-events:auto}
+.core .hero-p{margin:0 auto}
+.core .join{margin:8px auto 0}
+
+/* ===== focus cards (kept from B): the hero blurs and one hangout at a time comes forward ===== */
+.focusing .hwrap,.focusing .twrap{filter:blur(10px);opacity:.45}
+.focusing .top,.focusing .bot,.focusing .core{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.focus{position:absolute;inset:0;z-index:8;pointer-events:none}
+.focus figure{position:absolute;left:50%;top:52%;width:min(54vw,74vh,760px);translate:-50% -50%;opacity:0;visibility:hidden;transform:scale(.92);transition:opacity .45s var(--ease),transform .6s var(--ease),visibility 0s .45s}
+.focus figure.on{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}
+.focus figcaption{display:inline-block;font-weight:800;font-size:18px;line-height:1.3;margin-bottom:12px;max-width:34ch;background:#fff;border-radius:14px;padding:8px 14px}
+.focus img{border-radius:var(--r);width:100%;aspect-ratio:4/3;object-fit:cover}
+@media(max-width:760px){.focus figure{width:88vw}}
+
+/* ===== the logo journey (Hungry Tiger): the real 3D pool turns as you scroll ===== */
+.journey{height:400svh}
+.journey .stage{background:var(--jbg,var(--bubble))}
+.beat{position:absolute;z-index:3;width:min(50%,700px);display:grid;gap:18px;opacity:0;will-change:transform,opacity}
+.beat h2{font-size:calc(clamp(2.8rem,6.2vw,6.4rem)*var(--k));color:var(--ink)}
+.beat h2 .w{display:inline-block}
+.beat h2 .ch{opacity:.22;transition:opacity .25s}
+.beat h2 .ch.on{opacity:1}
+.beat p{font-size:clamp(17px,1.35vw,20px);line-height:1.45;max-width:36ch;font-weight:600}
+.beat.b1{left:var(--gl);top:15%}
+.beat.b2{right:var(--gr);top:19%;text-align:right;justify-items:end}
+.beat.b3{left:50%;top:6%;translate:-50% 0;width:min(88%,1000px);text-align:center;justify-items:center}
+.gl{position:absolute;inset:0;z-index:2;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.gl:active{cursor:grabbing}
+.logo-fb{position:absolute;z-index:2;left:50%;top:50%;width:var(--lw,360px);margin-left:calc(var(--lw,360px)/-2);margin-top:calc(var(--lw,360px)*-.52);pointer-events:none}
+.has3d .logo-fb{display:none}
+.hint{position:absolute;z-index:5;right:var(--gr);bottom:18px;background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;opacity:0;transition:opacity .4s}
+.has3d .hint{opacity:1}
+.jgarden{position:absolute;z-index:1;pointer-events:none}
+.jg-ball{width:clamp(110px,13vw,220px);left:4%;bottom:6%}
+.jg-cone{width:clamp(80px,8vw,150px);right:7%;bottom:8%}
+.jg-arch{width:clamp(140px,15vw,250px);left:44%;bottom:-4%;opacity:.95}
+@media(max-width:760px){
+  .beat{width:auto;left:var(--gl)!important;right:var(--gr)!important;top:5%!important;translate:none!important;text-align:left!important;justify-items:start!important}
+  .beat h2{font-size:calc(clamp(2.6rem,11.5vw,3.6rem)*var(--k))}
+  .beat p{font-size:16px}
+  .jg-arch{display:none}
+}
+
+/* reduced motion: the pinned scenes become plain sections */
+@media(prefers-reduced-motion:reduce){
+  .ha,.hc{height:auto}
+  .ha .stage,.hc .stage{position:relative;top:auto}
+  .focus.static{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);padding:clamp(64px,7vw,110px) var(--gr) clamp(64px,7vw,110px) var(--gl);background:var(--soft)}
+  .focus.static figure{position:static;opacity:1;visibility:visible;transform:none;translate:none;width:auto}
+  .journey{height:auto}
+  .journey .stage{position:relative;top:auto;height:auto;overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px);padding:clamp(80px,9vw,140px) var(--gr) clamp(80px,9vw,140px) var(--gl);align-items:start}
+  .journey .beat{position:static;opacity:1!important;transform:none!important;visibility:visible!important;width:auto;translate:none;text-align:left;justify-items:start}
+  .journey .beat h2{font-size:calc(clamp(2.2rem,3.4vw,3.4rem)*var(--k))}
+  .journey .beat h2 .ch{opacity:1}
+  .journey .gl,.journey .hint,.journey .jgarden,.journey .sky,.journey .garden{display:none}
+  .journey .logo-fb{display:block!important;position:relative;order:-1;grid-column:1/-1;left:auto;top:auto;margin:0 auto;width:min(300px,60vw);transform:none!important;opacity:1!important}
+}
+@media(prefers-reduced-motion:reduce) and (max-width:860px){.journey .stage{grid-template-columns:minmax(0,1fr)}.focus.static{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="rbar" role="navigation" aria-label="Prototype versions">
+  <b>Pool v10</b>
+  <a href="a.html">A<span class="lg"> · Spiral</span></a><a href="c.html" aria-current="page">C<span class="lg"> · Tunnel</span></a>
+  <span class="gap"></span><b class="lg">Font</b>
+  <span class="fbtn"><button type="button" data-font="bubble">Bubble</button><button type="button" data-font="modak">Modak</button><button type="button" data-font="titan">Titan</button><button type="button" data-font="seventies">70s</button><button type="button" data-font="bagel">Bagel</button></span>
+  <select class="fsel" aria-label="Font"><option value="bubble">Bubble</option><option value="modak">Modak</option><option value="titan">Titan</option><option value="seventies">70s</option><option value="bagel">Bagel</option></select>
+  <span class="sp"></span><a href="index.html">All<span class="lg"> versions</span></a>
+</div>
+
+<header class="nav">
+  <a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="38" height="40"><span class="disp">pool</span></a>
+  <nav aria-label="Main"><a href="#how">How it works</a><a href="#drippy">Drippy</a><a href="#crews">Crews</a><a href="#faq">FAQ</a></nav>
+  <a class="btn" href="#join">Join the waitlist</a>
+</header>
+
+<main>
+<section class="pin hc" id="hero" aria-labelledby="hero-h">
+  <div class="stage" id="tstage">
+    <img class="clouds" src="assets/garden/clouds.webp" alt="" aria-hidden="true">
+    <div class="twrap" aria-hidden="true"><div class="ring" id="ring"></div></div>
+    <div class="core" id="ccore"><h1 id="hero-h" class="disp h1 x3d">Spend it together</h1><p class="hero-p">One shared pool and one card for your crew. Everyone chips in, everyone sees every dollar.</p><form class="join" data-hero novalidate><input type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button class="btn" type="submit">Join the waitlist</button></form><p class="note" role="status"></p>
+</div>
+    <div class="focus" id="focus"></div>
+  </div>
+</section>
+
+<section class="pin journey" id="journey" aria-label="How a pool comes together" style="--jbg:var(--sky)">
+  <div class="stage" id="jstage">
+    <img class="sky" src="assets/photos/sky-cumulus.webp" alt="" aria-hidden="true">
+    <img class="garden" src="assets/garden/row.webp" alt="" aria-hidden="true">
+    <div class="beat b1"><h2 class="disp x3d">Every crew gets a pool</h2><p>Roommates, the group chat, your club, your team. Each crew has its own pool and its own virtual card.</p></div>
+    <div class="beat b2"><h2 class="disp x3d">Everyone chips in first</h2><p>Shares go in before the plan. Nobody fronts it, and nobody chases anyone after.</p></div>
+    <div class="beat b3"><h2 class="disp x3d">Then spend it together</h2><p>Rent, road trips, birthdays, Friday pizza. One tap from the pool, and the whole crew sees it.</p></div>
+
+    <img class="logo-fb" id="jfb" src="assets/logo/pool-960.webp" alt="" aria-hidden="true">
+    <canvas class="gl" id="jgl" aria-label="The Pool logo in 3D. Drag sideways to spin it."></canvas>
+    <p class="hint" aria-hidden="true">Drag to spin</p>
+  </div>
+</section>
+
+
+<section class="sec what f-sky" id="what" aria-labelledby="what-h">
+  <div class="wrap two">
+    <div class="txt">
+      <h2 id="what-h" class="disp h2 rv">Money is social now</h2>
+      <p class="lede rv">Almost everything good happens with other people: dinners, trips, game nights, the apartment you share.</p>
+      <p class="rv">But every account, card and app is built for one person. So somebody fronts it, everyone else owes them, and the group chat gets awkward. Pool is the money app for the life you share.</p>
+      <a class="lnk rv" href="#how">See how a pool works <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <figure class="ph rv"><img src="assets/photos/friends-couch.webp" alt="A crew of eight friends on a couch in their shared apartment" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="sec how f-bubble" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="how-h" class="disp h2 rv">How a pool works</h2>
+      <p class="lede rv">Three steps, and nobody has to front anything.</p>
+    </div>
+    <div class="zig">
+      <div class="zrow two">
+        <figure class="ph rv"><img src="assets/photos/movie-couch.webp" alt="Two roommates on their couch with popcorn" loading="lazy">
+          <div class="ui" data-ui aria-hidden="true"><span class="lab">Crew name</span><span class="fake">Dorm 3C</span><div class="row"><span class="stack" style="--ring:var(--sky)"><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span>Ari, Jordan, Lena and you</div><span class="pill">Create pool</span></div>
+        </figure>
+        <div class="txt"><h3 class="rv">Start a pool for your crew</h3><p class="lede rv">Name it, add your friends and say what it's for: the apartment, the ski trip, Sunday pickleball.</p><p class="rv">One crew, one pool, for everything you do together. Make another for every other crew you're in.</p></div>
+      </div>
+      <div class="zrow two">
+        <figure class="ph rv"><img src="assets/photos/tailgate.webp" alt="Four friends leaning on their car before a game" loading="lazy">
+          <div class="ui" data-ui aria-hidden="true"><div class="tot"><span>$480</span><small>of $480 in</small></div><div class="bar"><i style="--w:100%"></i></div><div class="row"><span class="ok"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Rin chipped in<b>+$120</b></div><div class="row"><span class="ok"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Dev chipped in<b>+$120</b></div><div class="row hi"><span class="ok"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>You chipped in<b>+$120</b></div></div>
+        </figure>
+        <div class="txt"><h3 class="rv">Everyone chips in</h3><p class="lede rv">Each friend adds their share from their own bank. The pool fills up before anyone spends a dollar.</p><p class="rv">No fronting, no chasing, no "u owe me" texts after.</p></div>
+      </div>
+      <div class="zrow two">
+        <figure class="ph rv"><img src="assets/photos/road-trip.webp" alt="Two friends on a road trip, one driving" loading="lazy">
+          <div class="ui" data-ui aria-hidden="true"><div class="pc green"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""><span class="who"><b>Road trip</b><small>Virtual •••• 4417</small></span><span class="stack"><img class="av" src="assets/faces/jaylen.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div><div class="row hi">Gas · Jaylen tapped<b>−$48.20</b></div><div class="row">Left in the pool<b>$471.80</b></div></div>
+        </figure>
+        <div class="txt"><h3 class="rv">Tap the crew card</h3><p class="lede rv">Pay from the pool with your crew's virtual card. The whole crew sees it the second it happens.</p><p class="rv">The host picks who can tap, and can change it anytime.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec feats f-mint" id="features" aria-labelledby="f-h">
+  <div class="wrap">
+    <h2 id="f-h" class="disp h2 rv">Your crew's money app</h2>
+    <p class="lede rv">One pool and one card for every crew you're in.</p>
+    <div class="fgrid">
+      <div class="imgs rv" id="imgs" aria-hidden="true"></div>
+      <div class="feat rv" id="feat"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec drip f-sky" id="drippy" aria-labelledby="dr-h">
+  <div class="wrap two">
+    <div class="txt">
+      <h2 id="dr-h" class="disp h2 rv">Meet Drippy</h2>
+      <p class="lede rv">The AI agent that does the planning for your crew. Tell it what you want and what you want to spend.</p>
+      <ul class="can rv">
+        <li>Suggests options that fit your budget</li>
+        <li>Books it and pays from the pool</li>
+        <li>Reminds everyone to chip in</li>
+        <li>Tells you when the pool is running low</li>
+      </ul>
+    </div>
+    <div class="chat rv" data-ui>
+      <div class="hd"><img src="assets/logo/drippy.webp" alt="" width="30" height="44">Drippy<small>Ski crew</small></div>
+      <div class="asks" role="group" aria-label="Try asking Drippy">
+        <button type="button" data-k="0" aria-pressed="true">Plan a ski weekend</button><button type="button" data-k="1" aria-pressed="false">Book Friday dinner</button><button type="button" data-k="2" aria-pressed="false">Check on rent</button>
+      </div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <p class="fine">Example conversation. Places and prices are examples.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec crews f-bubble" id="crews" aria-labelledby="c-h">
+  <div class="wrap center">
+    <h2 id="c-h" class="disp h2 rv">Pool with every crew you're in</h2>
+    <p class="lede rv">Roommates, the group chat, your club, your team, your chapter. Each one gets its own pool.</p>
+    <a class="btn rv" href="#join">Start your crew</a>
+  </div>
+  <div class="rails"><div class="track" id="r1"></div><div class="track rev" id="r2"></div></div>
+  <p class="fine">Example crews and amounts.</p>
+</section>
+
+<section class="sec drops f-mint" id="card" aria-labelledby="mk-h">
+  <div class="wrap two">
+    <div class="txt">
+      <h2 id="mk-h" class="disp h2 rv">Collect droplets</h2>
+      <p class="lede rv">Your crew earns droplets for doing things together, chipping in on time and keeping streaks. Then spend them to style your crew's card.</p>
+      <p class="bal rv"><img src="assets/logo/drippy.webp" alt="" width="22" height="32"><span>Apt 4B has <b id="mk-bal">1,240</b> droplets</span></p>
+      <label class="fld rv"><span>Crew name</span><input id="mk-name" maxlength="18" value="Apt 4B" autocomplete="off"></label>
+      <fieldset class="rv" id="mk-col"><legend>Card style</legend>
+        <label class="sty" style="--c:var(--blue)"><input type="radio" name="mkc" value="" data-cost="0"><i></i><span>Pool blue<small>Free</small></span></label>
+        <label class="sty" style="--c:var(--yellow)"><input type="radio" name="mkc" value="yellow" data-cost="300"><i></i><span>Sunny<small>300 droplets</small></span></label>
+        <label class="sty" style="--c:var(--pink)"><input type="radio" name="mkc" value="pink" data-cost="600" checked><i></i><span>Bubblegum<small>600 droplets</small></span></label>
+        <label class="sty" style="--c:var(--green)"><input type="radio" name="mkc" value="green" data-cost="900"><i></i><span>Bills green<small>900 droplets</small></span></label>
+        <label class="sty" style="--c:#fff"><input type="radio" name="mkc" value="white" data-cost="1500"><i></i><span>Cloud<small>1,500 droplets</small></span></label>
+      </fieldset>
+      <a class="btn rv" href="#join">Join the waitlist to start collecting</a>
+    </div>
+    <div class="mk rv" id="mk" data-ui>
+      <div class="pc pink"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""><span class="who"><b>Apt 4B</b><small>Virtual •••• 4417</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div>
+      <p class="cap">Droplets have no cash value.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec why f-sky" id="why" aria-labelledby="why-h">
+  <div class="wrap two">
+    <figure class="ph rv"><img src="assets/photos/cafe-pizza.webp" alt="Four friends laughing over pizza and coffee at a cafe table" loading="lazy"></figure>
+    <div class="txt">
+      <h2 id="why-h" class="disp h2 rv">Built for crews, not debt</h2>
+      <ul class="facts">
+        <li class="rv"><b>No interest, ever.</b> Pool doesn't lend money. You spend what your crew has put in.</li>
+        <li class="rv"><b>Nobody fronts it.</b> Shares go in before the plan, so there's nothing to chase after.</li>
+        <li class="rv"><b>The host holds the card.</b> Pick who can tap, and change it anytime.</li>
+        <li class="rv"><b>Every dollar in the open.</b> Each chip-in and each spend shows up for the whole crew.</li>
+        <li class="rv"><b>Droplets, not cash.</b> Droplets restyle your card and move your crew up the campus board. They have no cash value.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec faq f-bubble" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <h2 id="faq-h" class="disp h2 rv">Questions, answered</h2>
+    <details class="rv" open><summary>Is Pool a bill-splitting app?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>No. Splitting apps tidy up after someone has already paid. With Pool your crew chips in first and pays together from one pool, so nobody fronts anything and nobody owes anyone.</p></details>
+    <details class="rv"><summary>Who can be in a pool?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Anyone you invite: roommates, the group chat, a club, a team, a frat or sorority. You can be in as many crews as you like, and each one has its own pool.</p></details>
+    <details class="rv"><summary>What does Drippy do?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Drippy is Pool's AI agent. Tell it the plan and your budget, and it suggests options, books them, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
+    <details class="rv"><summary>Does Pool charge interest?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>No. Pool doesn't lend money, so there's no interest and no debt. The crew spends what it has put in.</p></details>
+    <details class="rv"><summary>What are droplets?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Droplets are what your crew collects for doing things together and chipping in on time. Spend them on new looks for your crew's card. They have no cash value.</p></details>
+    <details class="rv"><summary>Is there a physical card?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Not at launch. Every crew gets a virtual card as soon as its pool is made.</p></details>
+    <details class="rv"><summary>When can my crew start?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>We're letting crews in from the waitlist. Join with your crew and you'll get in together.</p></details>
+  </div>
+</section>
+
+<section class="sec wl f-mint" id="join" aria-labelledby="wl-h">
+  <div class="wrap">
+    <div class="panel two">
+      <div class="txt">
+        <h2 id="wl-h" class="disp h2 rv">Get your crew in first</h2>
+        <p class="lede rv">Join the waitlist and we'll let your crew in together.</p>
+        <form id="wl" class="rv" novalidate>
+          <div class="row2">
+            <label class="fld"><span>Name</span><input id="wl-name" autocomplete="name" required></label>
+            <label class="fld"><span>Email</span><input id="wl-email" type="email" autocomplete="email" required></label>
+          </div>
+          <div class="row2">
+            <label class="fld"><span>School <span class="opt">(optional)</span></span><input id="wl-school" autocomplete="organization"></label>
+            <label class="fld"><span>Crew name <span class="opt">(optional)</span></span><input id="wl-crew" autocomplete="off"></label>
+          </div>
+          <div class="fld"><span id="h-lab">Social handle <span class="opt">(optional)</span></span>
+            <div class="hand"><select id="wl-plat" aria-label="Platform"><option>Instagram</option><option>TikTok</option><option>Snapchat</option><option>X</option></select><input id="wl-handle" placeholder="@yourname" aria-labelledby="h-lab" autocomplete="off"></div>
+          </div>
+          <button class="btn" type="submit">Join the waitlist</button>
+          <p class="note" id="wl-note" role="status"></p>
+          <div class="crewlink" id="wl-link" hidden>Your crew link <output id="wl-out">poolapp.co/c/your-crew</output><button type="button" id="wl-copy">Copy</button></div>
+        </form>
+      </div>
+      <div class="life rv" aria-hidden="true">
+        <figure><img src="assets/photos/campus-jump.webp" alt="" loading="lazy"><figcaption>Snow day</figcaption></figure>
+        <figure><img src="assets/photos/game-day.webp" alt="" loading="lazy"><figcaption>Game day</figcaption></figure>
+        <figure><img src="assets/photos/pickleball-crew.webp" alt="" loading="lazy"><figcaption>Pickleball club</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="38" height="40"><span class="disp">pool</span></a><p style="margin-top:12px">The money app for the life you share. One pool and one virtual card for every crew you're in.</p></div>
+      <div><h3>Pool</h3><ul><li><a href="#how">How it works</a></li><li><a href="#drippy">Drippy</a></li><li><a href="#crews">Crews</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h3>Get in</h3><ul><li><a href="#join">Join the waitlist</a></li><li><a href="#card">Style your card</a></li><li><a href="https://poolapp.co">poolapp.co</a></li></ul></div>
+    </div>
+    <p class="giant disp" aria-hidden="true"><span>p</span><span>o</span><span>o</span><span>l</span></p>
+    <p class="small">Pool is in early access. Names, crews, places and amounts on this page are examples. The Pool card is virtual. Droplets have no cash value. Pool doesn't lend money and never charges interest. <span id="credits"></span> Topiary renders made for this prototype. © 2026 Pool.</p>
+  </div>
+</footer>
+
+<script>window.CREDITS=[["yang joe", "https://unsplash.com/@montage_joe?utm_source=pool_website&utm_medium=referral"], ["Vitaly Gariev", "https://unsplash.com/@silverkblack?utm_source=pool_website&utm_medium=referral"], ["Zachary Nelson", "https://unsplash.com/@zacharytnelson?utm_source=pool_website&utm_medium=referral"], ["Meredith Spencer", "https://unsplash.com/@meredithspencer22?utm_source=pool_website&utm_medium=referral"], ["Land O'Lakes, Inc.", "https://unsplash.com/@landolakesinc?utm_source=pool_website&utm_medium=referral"], ["Nicholas Green", "https://unsplash.com/@nickxshotz?utm_source=pool_website&utm_medium=referral"], ["Anthony DELANOIX", "https://unsplash.com/@anthonydelanoix?utm_source=pool_website&utm_medium=referral"], ["Jason Briscoe", "https://unsplash.com/@jsnbrsc?utm_source=pool_website&utm_medium=referral"], ["Jimmy Dean", "https://unsplash.com/@jimmydean?utm_source=pool_website&utm_medium=referral"], ["Joel Mott", "https://unsplash.com/@joelmott?utm_source=pool_website&utm_medium=referral"], ["Ninthgrid", "https://unsplash.com/@ninthgrid_?utm_source=pool_website&utm_medium=referral"], ["leoon liang", "https://unsplash.com/@leoonliang?utm_source=pool_website&utm_medium=referral"], ["Karina lago", "https://unsplash.com/@karinalago?utm_source=pool_website&utm_medium=referral"], ["Jon Matthews", "https://unsplash.com/@jkmatt?utm_source=pool_website&utm_medium=referral"], ["Micah & Sammie Chaffin", "https://unsplash.com/@micahandsammiechaffin?utm_source=pool_website&utm_medium=referral"], ["Eddy Billard", "https://unsplash.com/@eddybllrd?utm_source=pool_website&utm_medium=referral"], ["Derrick Pare", "https://unsplash.com/@kderrick049?utm_source=pool_website&utm_medium=referral"], ["Michael Proctor", "https://unsplash.com/@mproctor?utm_source=pool_website&utm_medium=referral"], ["Zac Harris", "https://unsplash.com/@zackeithharris?utm_source=pool_website&utm_medium=referral"], ["Apartment Life", "https://unsplash.com/@apartmentlife?utm_source=pool_website&utm_medium=referral"], ["2H Media", "https://unsplash.com/@2hmedia?utm_source=pool_website&utm_medium=referral"], ["Zbyn\u011bk Skr\u010den\u00fd", "https://unsplash.com/@skrcenyz?utm_source=pool_website&utm_medium=referral"], ["Kumiko SHIMIZU", "https://unsplash.com/@shimikumi32?utm_source=pool_website&utm_medium=referral"]];</script>
+<script>
+(()=>{
+  const D=document.documentElement,V=D.dataset.v;D.classList.remove('no-js');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const P=n=>`assets/photos/${n}.webp`;
+  const face=n=>`<img class="av" src="assets/faces/${n}.jpg" alt="">`;
+  const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>1-Math.pow(1-t,3),eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const card=o=>`<div class="pc${o.v?' v':''}${o.c?' '+o.c:''}"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""><span class="who"><b>${o.n}</b><small>Virtual •••• ${o.no||'4417'}</small></span>${o.f?`<span class="stack">${o.f.map(face).join('')}</span>`:''}</div>`;
+
+  /* pinned stages sit under the review bar and the site nav */
+  let TOP=108;const measure=()=>{const cs=getComputedStyle(D);TOP=parseFloat(cs.getPropertyValue('--barh'))+parseFloat(cs.getPropertyValue('--navh'))};measure();addEventListener('resize',measure);
+  const progress=el=>{const r=el.getBoundingClientRect(),span=el.offsetHeight-(innerHeight-TOP);return span>0?clamp((TOP-r.top)/span):0};
+  const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
+  const tick=[];let mx=0,my=0,tx=0,ty=0,vel=0,fv=0,lastY=scrollY;
+  addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});
+  addEventListener('scroll',()=>{vel+=Math.abs(scrollY-lastY);lastY=scrollY},{passive:true});
+
+  /* ---------- review bar: font switch (kept per version, per viewer) ---------- */
+  {
+    const fk='pool-v10-font-'+V;
+    try{const f=localStorage.getItem(fk);if(f&&/^(bubble|modak|titan|seventies|bagel)$/.test(f))D.dataset.font=f}catch(e){}
+    const fb=[...document.querySelectorAll('.rbar [data-font]')],fsel=document.querySelector('.rbar .fsel');
+    const mark=()=>{fb.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.font===D.dataset.font)));fsel.value=D.dataset.font};mark();
+    const set=f=>{D.dataset.font=f;mark();try{localStorage.setItem(fk,f)}catch(e){}};
+    fb.forEach(b=>b.addEventListener('click',()=>set(b.dataset.font)));fsel.addEventListener('change',()=>set(fsel.value));
+  }
+
+  /* ---------- the hangout cards that come forward one at a time (kept from version B) ---------- */
+  const FOC=[['groceries',"Apt 4B's Sunday grocery run, paid from the pool"],['jeep-snow','Tahoe weekend. Everyone chipped in before the drive'],['birthday-hats',"Nia's 21st. The cake came out of the pool"],['pickleball-crew','Sunday pickleball. Courts covered by the club pool']];
+  function focus(sec,start){
+    const fo=sec.querySelector('.focus');
+    fo.innerHTML=FOC.map(([p,c])=>`<figure><figcaption>${c}</figcaption><img src="${P(p)}" alt="" loading="lazy"></figure>`).join('');
+    if(reduce){fo.classList.add('static');fo.setAttribute('aria-label','Hangouts paid from a pool');sec.after(fo);return()=>{}}
+    const figs=[...fo.children];let fk=-1;
+    return s=>{const on=s>start,k=on?Math.min(FOC.length-1,Math.floor((s-start)/(1-start)*FOC.length)):-1;sec.classList.toggle('focusing',on);if(k!==fk){figs.forEach((f,j)=>f.classList.toggle('on',j===k));fk=k}};
+  }
+
+
+  /* ===================== C · Tunnel: you stand inside a tunnel of hangouts ===================== */
+  {
+    const ph=[['groceries','Apt 4B'],['cafe-pizza','Pizza Friday'],['jeep-snow','Tahoe trip'],['concert-heart','Front row'],['friends-couch','The group chat'],['pickleball-crew','Pickleball club'],['campus-selfie','Study group'],['birthday-hats',"Nia's 21st"],['cooking-crew','Pasta night'],['surf-trip','Surf trip'],['frat-house','Sigma house'],['game-day','Game day'],['movie-couch','Movie night'],['board-game','Game night'],['tailgate','Tailgate'],['party-lights','House party'],['car-friends','Late night'],['road-trip','Road trip'],['campus-jump','Snow day'],['birthday-couch','Surprise party'],['picnic-selfie','Picnic'],['concert-crowd','Festival'],['seawall','Coast run'],['cooking-duo','Roomie dinner']];
+    const rows=5,per=13,ring=document.getElementById('ring'),stg=document.getElementById('tstage'),sec=document.getElementById('hero'),tc=[];
+    for(let r=0;r<rows;r++)for(let k=0;k<per;k++){const [p,l]=ph[(r*7+k*5)%ph.length],el=document.createElement('div');el.className='tc';el.innerHTML=`<img src="${P(p)}" alt="" loading="lazy"><span>${l} · pooled with Pool</span>`;ring.appendChild(el);tc.push({el,r,a:k*360/per+(r%2?360/per/2:0)})}
+    let lit=0;setInterval(()=>{if(reduce||!vis(sec))return;tc[lit].el.classList.remove('lit');const ok=tc.map((c,i)=>i).filter(i=>tc[i].da<(innerWidth<760?20:55)&&tc[i].o===1);if(!ok.length)return;lit=ok[Math.floor(Math.random()*ok.length)];tc[lit].el.classList.add('lit')},1800);
+    const upd=focus(sec,.26);
+    tick.push(now=>{
+      if(!vis(sec))return;
+      const W=innerWidth,mob=W<760,cw=mob?150:Math.min(280,W*.19),ch=cw*.66,R=mob?460:Math.max(880,W*.7),gap=ch*1.22,s=progress(sec);upd(s);
+      stg.style.setProperty('--persp',(mob?380:720)+'px');ring.style.setProperty('--cw',cw+'px');ring.style.setProperty('--ch',ch+'px');
+      const th=s*160+(reduce?0:now/1000*2);
+      tc.forEach(c=>{const a=(c.a+th)%360,y=(c.r-2)*gap,da=Math.abs(((a+540)%360)-180),o=(Math.abs(c.r-2)<=1&&da<(c.r===2?(mob?80:60):(mob?60:34)))?.04:1;
+        c.da=da;c.o=o;c.el.style.transform=`translateY(${y}px) rotateY(${a}deg) translateZ(${-R}px)`;c.el.style.opacity=o;c.el.style.pointerEvents=o<.5?'none':'auto';c.el.style.visibility=o<.5?'hidden':'visible'});
+    });
+  }
+
+  /* ===================== the logo journey (Hungry Tiger) =====================
+     The scroll position picks a pose for the 3D pool (place, size, turn); gl.js renders it with three.js.
+     If WebGL can't start, the flat logo image takes the same path instead. */
+  {
+    const sec=document.getElementById('journey'),stage=document.getElementById('jstage'),fb=document.getElementById('jfb');
+    const beats=[...stage.querySelectorAll('.beat')];
+    beats.forEach(b=>{const h=b.querySelector('h2'),t=h.textContent;h.setAttribute('aria-label',t);
+      h.innerHTML=t.split(' ').map(w=>`<span class="w" aria-hidden="true">${[...w].map(c=>`<span class="ch">${c}</span>`).join('')}</span>`).join(' ');b._ch=[...h.querySelectorAll('.ch')]});
+    const KD=[[0,{x:.27,y:-.04,s:.86,rx:.35,ry:-.9,rz:-.22}],[.1,{x:.25,y:.05,s:1,rx:.22,ry:.2,rz:-.08}],[.33,{x:.25,y:.04,s:1,rx:.12,ry:1.1,rz:-.04}],[.43,{x:-.24,y:.06,s:1,rx:-.28,ry:3.7,rz:.2}],[.64,{x:-.25,y:.04,s:1,rx:.1,ry:4.6,rz:.08}],[.73,{x:0,y:.21,s:.84,rx:.55,ry:6.6,rz:0}],[.9,{x:0,y:.2,s:.86,rx:.45,ry:7.4,rz:-.04}],[1,{x:.06,y:1.2,s:.55,rx:1.4,ry:9.4,rz:.6}]];
+    const KM=[[0,{x:.1,y:.12,s:.86,rx:.35,ry:-.9,rz:-.2}],[.1,{x:.1,y:.22,s:1,rx:.22,ry:.2,rz:-.08}],[.33,{x:.1,y:.21,s:1,rx:.12,ry:1.1,rz:-.04}],[.43,{x:-.1,y:.23,s:1,rx:-.28,ry:3.7,rz:.2}],[.64,{x:-.1,y:.22,s:1,rx:.1,ry:4.6,rz:.08}],[.73,{x:0,y:.24,s:.94,rx:.55,ry:6.6,rz:0}],[.9,{x:0,y:.23,s:.94,rx:.45,ry:7.4,rz:-.04}],[1,{x:.05,y:1.2,s:.55,rx:1.4,ry:9.4,rz:.6}]];
+    const WIN=[[0,.36],[.38,.67],[.69,1]],shown=beats.map(()=>-1);
+    tick.push((now,dt)=>{
+      if(!vis(sec))return;
+      const q=progress(sec),W=stage.clientWidth,H=stage.clientHeight,mob=W<760,K=mob?KM:KD;
+      let a=K[0],b=K[K.length-1],t=0;
+      for(let i=0;i<K.length-1;i++){if(q<=K[i+1][0]){a=K[i];b=K[i+1];t=(q-a[0])/((b[0]-a[0])||1);break}}
+      t=reduce?(t<.5?0:1):eio(clamp(t));
+      const pose={};for(const k in a[1])pose[k]=lerp(a[1][k],b[1][k],t);
+      if(!reduce){pose.y+=Math.sin(now/900)*.006;pose.rz+=Math.sin(now/1300)*.03;pose.ry+=mx*.5}
+      if(window.POOL3D)window.POOL3D.frame(pose,q,now,mob,W,H,fv);
+      else{const lw=mob?Math.min(W*.64,H*.36):Math.min(H*.52,W*.32);fb.style.setProperty('--lw',lw+'px');
+        fb.style.transform=`translate(${pose.x*W}px,${pose.y*H}px) rotate(${pose.rz*57}deg) rotateY(${Math.sin(pose.ry)*22}deg) scale(${pose.s})`}
+      beats.forEach((el,i)=>{const [s0,s1]=WIN[i],u=(q-s0)/(s1-s0),inn=i===0?1:clamp(u/.14),out=i===beats.length-1?1:clamp((1-u)/.12),o=Math.min(inn,out);
+        el.style.opacity=o;el.style.transform=`translateY(${(1-ease(inn))*34-(1-out)*24}px)`;el.style.visibility=o<=0?'hidden':'visible';
+        const n=el._ch.length,lit=reduce?n:Math.round(clamp((u-.06)/.42)*n);
+        if(lit!==shown[i]){shown[i]=lit;el._ch.forEach((c,j)=>c.classList.toggle('on',j<lit))}});
+    });
+  }
+
+  /* ===================== features (Klarna "everyday money app") ===================== */
+  {
+    const F=[
+      ['One card per crew','Every crew gets its own virtual card, ready the moment you make the pool.','cafe-pizza',''],
+      ['Everyone chips in','Shares go in before the plan, so nobody fronts it and nobody chases anyone after.','beach-cheer','<div class="ov" data-ui><p class="gr"><span>Mia chipped in</span><b>+$140</b></p><p class="gr"><span>Leo chipped in</span><b>+$140</b></p><p class="gr sel"><span>8 of 8 in</span><b>$1,120</b></p></div>'],
+      ['Pick who can tap','The host decides who can spend from the pool, and can change it anytime.','cooking-crew','<div class="ov" data-ui><p class="gr sel"><span>Maya can tap</span><i></i></p><p class="gr sel"><span>Rin can tap</span><i></i></p><p class="gr"><span>Liv, view only</span><i></i></p></div>'],
+      ['See every dollar','Every chip-in and every spend shows up for the whole crew, live.','surf-trip','<div class="ov" data-ui><p class="gr"><span>Gas · Leo</span><b>−$48.20</b></p><p class="gr"><span>Board rental · Mia</span><b>−$120.00</b></p><p class="gr sel"><span>Left in the pool</span><b>$511.80</b></p></div>'],
+      ['Droplets for your crew','Chip in on time and keep streaks to collect droplets and climb the campus board. Droplets have no cash value.','campus-selfie','<div class="ov" data-ui><p class="gr"><span>6-week streak</span><b>+25</b></p><p class="gr sel"><span>Crew droplets</span><b>2,960</b></p></div>'],
+    ];
+    const imgs=document.getElementById('imgs'),feat=document.getElementById('feat');
+    imgs.innerHTML=F.map((f,i)=>`<div class="im${i?'':' on'}"><img src="${P(f[2])}" alt="" loading="lazy">${f[3]}</div>`).join('');
+    feat.innerHTML=F.map((f,i)=>`<button type="button" aria-pressed="${i===0}">${f[0]}</button><p class="desc"${i?' hidden':''}>${f[1]}</p>`).join('');
+    const ims=[...imgs.children],bs=[...feat.querySelectorAll('button')],ds=[...feat.querySelectorAll('.desc')];let fi=0,ft=null;
+    const setF=i=>{if(i===fi)return;ims.forEach((m,j)=>{m.classList.toggle('on',j===i);m.classList.toggle('was',j===fi)});fi=i;bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));ds.forEach((d,j)=>d.hidden=j!==i);setTimeout(()=>ims.forEach((m,j)=>{if(j!==fi)m.classList.remove('was')}),820)};
+    bs.forEach((b,i)=>b.addEventListener('click',()=>{setF(i);clearInterval(ft);ft=null}));
+    if(!reduce&&'IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{clearInterval(ft);ft=null;if(e.isIntersecting)ft=setInterval(()=>setF((fi+1)%F.length),3600)}),{threshold:.4}).observe(document.getElementById('features'));
+  }
+
+  /* ===================== Drippy: tap an ask, watch the reply come in ===================== */
+  {
+    const S=[
+      [['me','Drippy, cabin in Tahoe for 6, Jan 12 to 14, under $900 total'],['dr','Here are three that fit:<span class="opt">Pine Hollow cabin · sleeps 6<b>$840</b></span><span class="opt">Lakeview A-frame · sleeps 6<b>$890</b></span><span class="opt">Ridge loft · sleeps 5<b>$760</b></span>'],['me','Book Pine Hollow'],['dr ok','Booked and paid $840 from Ski crew. Kai and Theo haven\'t chipped in yet, so I\'ll remind them tonight.']],
+      [['me','Dinner for 8 on Friday, around $40 each'],['dr','Two places have a table for 8 at 7:30:<span class="opt">Nori House · sushi<b>about $38</b></span><span class="opt">Casa Verde · tacos<b>about $42</b></span>'],['me','Nori House'],['dr ok','Booked for 7:30. Everyone\'s share is already in the pool, so the bill is covered.']],
+      [['me','How are we doing for rent?'],['dr','Apt 4B has $1,800 of $2,400. Lena and Ari still need to chip in $300 each, and rent is due in 4 days.'],['me','Remind them'],['dr ok','Sent. I\'ll tell you the moment it\'s all in.']],
+    ];
+    const log=document.getElementById('log'),bs=[...document.querySelectorAll('.asks button')],sec=document.getElementById('drippy');let run=0,started=false;
+    const play=k=>{const id=++run;bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));log.innerHTML='';
+      if(reduce){log.innerHTML=S[k].map(([w,t])=>`<div class="msg ${w}">${t}</div>`).join('');return}
+      let i=0;const next=()=>{if(id!==run||i>=S[k].length)return;const [w,t]=S[k][i++];
+        if(w.startsWith('dr')){const ty=document.createElement('div');ty.className='typing';ty.innerHTML='<i></i><i></i><i></i>';log.appendChild(ty);setTimeout(()=>{if(id!==run)return;ty.remove();log.insertAdjacentHTML('beforeend',`<div class="msg ${w}">${t}</div>`);setTimeout(next,900)},900)}
+        else{log.insertAdjacentHTML('beforeend',`<div class="msg ${w}">${t}</div>`);setTimeout(next,600)}};next()};
+    bs.forEach((b,k)=>b.addEventListener('click',()=>play(k)));
+    if('IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!started){started=true;play(0)}}),{threshold:.35}).observe(sec);else play(0);
+  }
+
+  /* ===================== crew rails (Klarna "brands you love") ===================== */
+  {
+    const crews=[['groceries','Apt 4B','Roommates · 4','$1,240 pooled',['jordan','ari','lena']],['cafe-pizza','Pizza Friday','The group chat · 6','$310 pooled',['maya','liv','nia']],['jeep-snow','Tahoe trip','Ski weekend · 5','$1,860 pooled',['dev','kai','theo']],['concert-heart','Front row','Club crew · 5','$640 pooled',['nia','liv','rin']],['pickleball-crew','Pickleball club','Sundays · 6','$96 pooled',['rin','dev','leo']],['birthday-hats',"Nia's 21st",'The group chat · 7','$420 pooled',['nia','mia','liv']],['board-game','Game night','Dorm 3C · 4','$58 pooled',['ari','jordan','lena']],
+                 ['movie-couch','Movie night','Roommates · 2','$40 pooled',['maya','rin']],['surf-trip','Surf trip','Road trip · 4','$880 pooled',['leo','jaylen','mia']],['frat-house','Sigma house','Chapter · 24','$3,100 pooled',['theo','kai','dev']],['cooking-crew','Pasta night','Roommates · 3','$64 pooled',['maya','rin','liv']],['game-day','Game day','Intramural team · 12','$360 pooled',['rin','dev','lena']],['road-trip','Road trip','The group chat · 4','$520 pooled',['jaylen','leo','kai']],['friends-couch','House 12','Roommates · 8','$2,960 pooled',['mia','leo','nia']]];
+    const rc=c=>`<div class="rc"><img src="${P(c[0])}" alt="" loading="lazy"><span class="badge">${c[3]}</span><div class="info"><span><b>${c[1]}</b><small>${c[2]}</small></span><span class="stack">${c[4].map(face).join('')}</span></div></div>`;
+    const A=crews.slice(0,7).map(rc).join(''),B=crews.slice(7).map(rc).join('');
+    document.getElementById('r1').innerHTML=A+A;document.getElementById('r2').innerHTML=B+B;document.getElementById('r2').style.setProperty('--dur','80s');
+  }
+
+  /* ===================== droplets: restyle the crew card (the live thing) ===================== */
+  {
+    const mk=document.getElementById('mk'),c=mk.querySelector('.pc'),name=document.getElementById('mk-name'),BAL=1240;
+    const draw=()=>{const r=document.querySelector('input[name="mkc"]:checked'),col=r.value,cost=+r.dataset.cost;
+      c.className='pc'+(col?' '+col:'');c.querySelector('.who b').textContent=name.value.trim()||'Your crew';
+      let lk=c.querySelector('.lock');if(cost>BAL){if(!lk){lk=document.createElement('span');lk.className='lock';c.appendChild(lk)}lk.textContent=`Unlocks at ${cost.toLocaleString('en-US')} droplets`}else if(lk)lk.remove();
+      c.querySelector('.stack').hidden=cost>BAL};
+    mk.closest('section').addEventListener('input',draw);draw();
+    if(!reduce)mk.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*16}deg) rotateX(${-y*12}deg)`});
+    mk.addEventListener('pointerleave',()=>{c.style.transform=''});
+  }
+
+  /* ===================== waitlist ===================== */
+  {
+    const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+    document.querySelectorAll('form[data-hero]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const v=f.querySelector('input').value.trim(),n=f.nextElementSibling;
+      if(!okEmail(v)){n.textContent='That email looks off. Check it and try again.';f.querySelector('input').focus();return}
+      n.textContent='';document.getElementById('wl-email').value=v;document.getElementById('join').scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(()=>document.getElementById('wl-name').focus({preventScroll:true}),reduce?0:700)}));
+    const wl=document.getElementById('wl'),note=document.getElementById('wl-note'),box=document.getElementById('wl-link'),out=document.getElementById('wl-out');
+    wl.addEventListener('submit',e=>{e.preventDefault();const nm=document.getElementById('wl-name'),em=document.getElementById('wl-email');
+      [nm,em].forEach(x=>x.removeAttribute('aria-invalid'));
+      if(!nm.value.trim()){nm.setAttribute('aria-invalid','true');note.textContent='Add your name so your crew knows it\'s you.';nm.focus();return}
+      if(!okEmail(em.value.trim())){em.setAttribute('aria-invalid','true');note.textContent='That email looks off. Check it and try again.';em.focus();return}
+      const crew=document.getElementById('wl-crew').value.trim()||nm.value.trim().split(' ')[0]+"'s crew";
+      const slug=crew.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,28)||'my-crew';
+      out.textContent='poolapp.co/c/'+slug;box.hidden=false;
+      note.textContent=`You're on the list. Send your crew this link so you get in together. (Prototype: nothing was sent.)`});
+    document.getElementById('wl-copy').addEventListener('click',e=>{const t='https://'+out.textContent,b=e.currentTarget;
+      const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1600)};
+      if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{getSelection().selectAllChildren(out)});else getSelection().selectAllChildren(out)});
+  }
+
+  /* ===================== entrances ===================== */
+  {
+    const rv=[...document.querySelectorAll('.rv')];
+    if(reduce||!('IntersectionObserver' in window))rv.forEach(el=>el.classList.add('in'));
+    else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,sib=[...el.parentElement.children].filter(x=>x.classList.contains('rv'));el.style.transitionDelay=Math.min(4,sib.indexOf(el))*80+'ms';el.classList.add('in');io.unobserve(el)}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});rv.forEach(el=>io.observe(el))}
+    document.querySelectorAll('.how .bar i').forEach(bar=>{if(reduce)return;bar.style.setProperty('--w','0%');new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){bar.style.setProperty('--w','100%');o.disconnect()}}),{threshold:.5}).observe(bar)});
+  }
+
+  /* ===================== photo credits (Unsplash) ===================== */
+  document.getElementById('credits').innerHTML='Photos from <a href="https://unsplash.com/?utm_source=pool_website&utm_medium=referral">Unsplash</a> by '+(window.CREDITS||[]).map(c=>`<a href="${c[1]}">${c[0]}</a>`).join(', ')+'.';
+
+  /* ---------- frame loop ---------- */
+  let last=performance.now();
+  function frame(now){const dt=clamp(now-last,0,64);last=now;fv=vel;vel=0;mx=lerp(mx,tx,.06);my=lerp(my,ty,.06);tick.forEach(f=>f(now,dt));requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+})();
+</script>
+<script type="module">
+/* The journey's 3D pool. site.js picks the pose from the scroll position; this renders it with three.js,
+   adds a drag-to-spin with momentum, and drops 3D coins and bills through the scene. */
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+/* The Pool logo as a real 3D object: three glossy inflatable rings (blue, yellow, pink) holding a heap of
+   coins and bills, a candy-coloured splash rising out of it, and money flying around the top.
+   Built in three.js so it can turn to any angle as the page scrolls, like the Hungry Tiger jar. */
+function makePool(THREE, { font = '800 150px Figtree, sans-serif' } = {}) {
+  let sd = 5; const rnd = () => (sd = (sd * 16807) % 2147483647, (sd - 1) / 2147483646);
+  const C = { blue: 0x08a8f5, yellow: 0xffcc00, pink: 0xff3aa8, green: 0x2fb64d, gold: 0xffb800, navy: '#1c3a5c' };
+  const plastic = c => new THREE.MeshPhysicalMaterial({ color: c, roughness: .26, clearcoat: 1, clearcoatRoughness: .1, metalness: 0, envMapIntensity: .55 });
+
+  /* coin face and bill art, drawn once on canvases */
+  const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t };
+  const coinTex = tex(256, 256, (g, w) => {
+    g.fillStyle = '#ffc928'; g.fillRect(0, 0, w, w);
+    g.strokeStyle = '#e8a200'; g.lineWidth = 22; g.beginPath(); g.arc(128, 128, 116, 0, 7); g.stroke();
+    g.strokeStyle = C.navy; g.lineWidth = 8; g.beginPath(); g.arc(128, 128, 90, 0, 7); g.stroke();
+    g.fillStyle = C.navy; g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 128, 136);
+  });
+  const billTex = tex(512, 256, (g, w, h) => {
+    g.fillStyle = '#5cc76d'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = '#3fa455'; g.lineWidth = 18; g.strokeRect(9, 9, w - 18, h - 18);
+    g.strokeStyle = C.navy; g.lineWidth = 7; g.beginPath(); g.roundRect(34, 30, w - 68, h - 60, 14); g.stroke();
+    g.beginPath(); g.arc(w / 2, h / 2, 62, 0, 7); g.stroke();
+    g.fillStyle = C.navy; g.font = font.replace(/\d+px/, '96px'); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', w / 2, h / 2 + 6);
+    for (const [x, y] of [[62, 58], [w - 62, 58], [62, h - 58], [w - 62, h - 58]]) { g.beginPath(); g.arc(x, y, 12, 0, 7); g.stroke() }
+  });
+  const coinFace = new THREE.MeshPhysicalMaterial({ map: coinTex, roughness: .32, clearcoat: .7, clearcoatRoughness: .2, envMapIntensity: .5 });
+  const coinSide = new THREE.MeshPhysicalMaterial({ color: 0xe39a00, roughness: .35, clearcoat: .6, envMapIntensity: .5 });
+  const coinMats = [coinSide, coinFace, coinFace];
+  const billFace = new THREE.MeshStandardMaterial({ map: billTex, roughness: .55 });
+  const billEdge = new THREE.MeshStandardMaterial({ color: 0x3fa455, roughness: .6 });
+  const billMats = [billEdge, billEdge, billFace, billFace, billEdge, billEdge];
+  const coinGeo = new THREE.CylinderGeometry(.2, .2, .065, 40);
+  const billGeo = new THREE.BoxGeometry(.52, .016, .25, 8, 1, 4);
+  { // bills curl a little, like the logo's
+    const p = billGeo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setY(i, p.getY(i) + .06 * Math.cos(x * 6.8) - .03) } billGeo.computeVertexNormals();
+  }
+
+  const pool = new THREE.Group();
+  /* the three rings, stacked */
+  const ringGeo = new THREE.TorusGeometry(1.12, .27, 48, 140);
+  [[C.blue, 0], [C.yellow, -.45], [C.pink, -.9]].forEach(([c, y]) => { const r = new THREE.Mesh(ringGeo, plastic(c)); r.rotation.x = Math.PI / 2; r.position.y = y; pool.add(r) });
+  const floor = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, .16, 64), plastic(C.blue)); floor.position.y = -1.1; pool.add(floor);
+  /* the heap: a low golden dome covered in coins and bills */
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xe9a90f, roughness: .5 }));
+  dome.scale.set(1.0, .46, 1.0); dome.position.y = -.02; pool.add(dome);
+  const heapY = r => -.02 + .46 * Math.sqrt(Math.max(0, 1 - (r / 1.0) ** 2));
+  const NC = 58, NB = 16;
+  const coins = new THREE.InstancedMesh(coinGeo, coinMats, NC), bills = new THREE.InstancedMesh(billGeo, billMats, NB);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+  for (let i = 0; i < NC; i++) { const r = Math.sqrt(rnd()) * .95, a = rnd() * 6.283; v.set(Math.cos(a) * r, heapY(r) + .03, Math.sin(a) * r); e.set((rnd() - .5) * 1.1, rnd() * 6.3, (rnd() - .5) * 1.1); m.compose(v, q.setFromEuler(e), one); coins.setMatrixAt(i, m) }
+  for (let i = 0; i < NB; i++) { const r = Math.sqrt(rnd()) * .85, a = rnd() * 6.283; v.set(Math.cos(a) * r, heapY(r) + .05, Math.sin(a) * r); e.set((rnd() - .5) * .8, rnd() * 6.3, (rnd() - .5) * .8); m.compose(v, q.setFromEuler(e), one); bills.setMatrixAt(i, m) }
+  pool.add(coins, bills);
+
+  /* the splash: tapered glossy tubes that curl out of the heap, each ending in a round drop */
+  function splash(pts, r0, r1, color) {
+    const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+    const seg = 80, rad = 20, fr = curve.computeFrenetFrames(seg, false), pos = [], idx = [];
+    for (let i = 0; i <= seg; i++) {
+      const t = i / seg, P = curve.getPointAt(t), N = fr.normals[i], B = fr.binormals[i], r = r0 + (r1 - r0) * Math.pow(t, .8);
+      for (let j = 0; j <= rad; j++) { const a = j / rad * 6.283; pos.push(P.x + r * (Math.cos(a) * N.x + Math.sin(a) * B.x), P.y + r * (Math.cos(a) * N.y + Math.sin(a) * B.y), P.z + r * (Math.cos(a) * N.z + Math.sin(a) * B.z)) }
+    }
+    for (let i = 0; i < seg; i++) for (let j = 0; j < rad; j++) { const a = i * (rad + 1) + j, b = a + rad + 1; idx.push(a, b, a + 1, b, b + 1, a + 1) }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const mat = plastic(color), mesh = new THREE.Mesh(g, mat);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(r1 * 1.35, 24, 16), mat); tip.position.copy(curve.getPointAt(1)); mesh.add(tip);
+    return mesh;
+  }
+  const sp = new THREE.Group();
+  sp.add(splash([[0, -.1, 0], [.03, .55, .03], [-.04, 1.1, 0], [-.2, 1.6, .02], [-.4, 1.85, 0]], .26, .09, C.yellow));
+  sp.add(splash([[.06, .6, 0], [.3, 1.05, 0], [.58, 1.33, .02], [.84, 1.42, 0]], .16, .08, C.yellow));
+  sp.add(splash([[-.16, -.1, .1], [-.34, .45, .12], [-.6, .9, .1], [-.78, 1.12, .05]], .19, .075, C.pink));
+  sp.add(splash([[.2, -.1, -.1], [.36, .35, -.1], [.52, .66, -.08], [.6, .84, -.05]], .14, .07, C.blue));
+  pool.add(sp);
+  /* loose drops around the splash */
+  const dropGeo = new THREE.SphereGeometry(.095, 24, 16); dropGeo.scale(1, 1.45, 1);
+  const drops = [[-.75, 1.5, .1, C.green], [.95, 1.05, .05, C.yellow], [-.95, .72, .1, C.green], [.25, 1.78, -.05, C.yellow], [-.4, 1.95, 0, C.green], [.78, 1.6, 0, C.yellow], [-.62, 1.28, .2, C.pink]].map(([x, y, z, c]) => { const d = new THREE.Mesh(dropGeo, plastic(c)); d.position.set(x, y, z); d.rotation.z = Math.atan2(x, 1) * .8; pool.add(d); return d });
+  /* money flying above, which keeps moving on its own */
+  const fly = [];
+  const addFly = (geo, mats, x, y, z, s) => { const o = new THREE.Mesh(geo, mats); o.position.set(x, y, z); o.scale.setScalar(s); o.userData = { x, y, z, ph: rnd() * 6.3, sp: .6 + rnd() * .6 }; pool.add(o); fly.push(o) };
+  addFly(coinGeo, coinMats, -1.25, 1.15, .1, 1.6); addFly(coinGeo, coinMats, 1.3, 1.85, -.1, 1.5); addFly(coinGeo, coinMats, .2, 2.25, .1, 1.1);
+  addFly(billGeo, billMats, -.75, 2.05, 0, 1.45); addFly(billGeo, billMats, .55, 2.35, -.1, 1.4); addFly(billGeo, billMats, 1.25, 1.0, .1, 1.35);
+
+  const group = new THREE.Group(); group.add(pool); pool.position.y = -.3;
+  const update = t => {
+    fly.forEach(o => { const u = o.userData; o.position.y = u.y + Math.sin(t * u.sp + u.ph) * .07; o.rotation.set(Math.sin(t * .7 + u.ph) * .6 + .9, t * u.sp * .8 + u.ph, Math.cos(t * .5 + u.ph) * .4) });
+    drops.forEach((d, i) => { d.position.y += Math.sin(t * 1.3 + i) * .0008 });
+    sp.children.forEach((s, i) => { s.rotation.y = Math.sin(t * .9 + i * 1.7) * .05; s.scale.y = 1 + Math.sin(t * 1.6 + i) * .025 });
+  };
+  /* separate falling money for the page scene */
+  const fallers = (n, spread = 6) => {
+    const g = new THREE.Group(), items = [];
+    for (let i = 0; i < n; i++) { const isBill = i % 3 === 0, o = new THREE.Mesh(isBill ? billGeo : coinGeo, isBill ? billMats : coinMats); const sc = (isBill ? 1.6 : 1.7) * (.7 + rnd() * .7); o.userData = { s: sc, x: (rnd() - .5) * spread * 1.6, z: -2.5 + rnd() * 3.2, sp: .6 + rnd() * .9, ph: rnd(), rx: rnd() * 6, ry: rnd() * 6, w: .8 + rnd() * 1.6 }; g.add(o); items.push(o) }
+    return { group: g, items };
+  };
+  return { group, pool, update, fallers };
+}
+
+
+const cv = document.getElementById('jgl');
+if (cv) {
+  let renderer = null;
+  try { renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }) } catch (e) { renderer = null }
+  if (renderer) {
+    try { await document.fonts.load('800 150px Figtree') } catch (e) {}
+    renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping; renderer.setClearColor(0, 0);
+    const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(new RoomEnvironment(), .04).texture;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xd6c6ff, .9));
+    const key = new THREE.DirectionalLight(0xffffff, 1.5); key.position.set(-3, 5, 4); scene.add(key);
+    const rim = new THREE.DirectionalLight(0xffffff, .6); rim.position.set(4, 2, -3); scene.add(rim);
+    const FOV = 30, cam = new THREE.PerspectiveCamera(FOV, 1, .1, 200);
+    const P = makePool(THREE, { font: '800 150px Figtree, sans-serif' }); scene.add(P.group);
+    const F = P.fallers(16); scene.add(F.group);
+
+    /* drag sideways to spin the pool; it keeps turning a little after you let go */
+    let spin = 0, spinV = 0, drag = false, lx = 0;
+    cv.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; spinV = 0; cv.setPointerCapture(e.pointerId) });
+    cv.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - lx; lx = e.clientX; spin += dx * .012; spinV = dx * .012 });
+    const end = () => { drag = false }; cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+    let w = 0, h = 0;
+    window.POOL3D = {
+      frame(pose, q, now, mob, W, H) {
+        const dpr = Math.min(devicePixelRatio || 1, mob ? 1.5 : 1.75);
+        if (W !== w || H !== h) { w = W; h = H; renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix() }
+        const dist = 14; cam.position.set(0, 0, dist); cam.lookAt(0, 0, 0);
+        const vh = 2 * dist * Math.tan(THREE.MathUtils.degToRad(FOV / 2)), vw = vh * cam.aspect;
+        const base = mob ? Math.min(.46 * vh / 4.4, .8 * vw / 3.2) : Math.min(.74 * vh / 4.4, .4 * vw / 3.2);
+        if (!drag) { spinV *= .94; spin += spinV }
+        P.group.position.set(pose.x * vw, -pose.y * vh, 0);
+        P.group.scale.setScalar(pose.s * base);
+        P.group.rotation.set(pose.rx, pose.ry + spin + now / 1000 * .12, pose.rz);
+        P.update(now / 1000);
+        const on = q > .005 && q < .995; F.group.visible = on;
+        if (on) F.items.forEach(o => { const u = o.userData, yy = ((q * u.sp * 1.8 + u.ph + now / 1000 * .01 * u.sp) % 1.35) - .2;
+          o.position.set(u.x * vw / 9.6, vh / 2 - yy * vh, u.z); o.rotation.set(u.rx + q * 9 * u.w + now / 1000 * u.w * .4, u.ry + q * 6, now / 1000 * .3 * u.w); o.scale.setScalar(u.s * base * (mob ? .5 : .75)) });
+        renderer.render(scene, cam);
+      }
+    };
+    document.documentElement.classList.add('has3d');
+  }
+}
+</script>
+</body>
+</html>
