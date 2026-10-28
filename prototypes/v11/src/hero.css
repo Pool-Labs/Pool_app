@@ -1,0 +1,29 @@
+/* ===== Hero: you stand inside a tunnel of hangouts that turns as you scroll,
+   then one hangout at a time comes forward with how its pool paid ===== */
+.hero{height:300svh}
+.hero .stage{background:var(--f-hero)}
+.twrap{position:absolute;inset:0;z-index:1;perspective:var(--persp,720px);transition:filter .5s var(--ease),opacity .5s var(--ease)}
+.ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.tc{position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;cursor:pointer}
+.tc img{width:100%;height:100%;object-fit:cover}
+.tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;transition:opacity .25s,translate .35s var(--ease)}
+.tc:hover span,.tc.lit span{opacity:1;translate:-50% 0}
+.core{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;padding:0 var(--gr) 0 var(--gl);pointer-events:none;transition:opacity .4s}
+.core>*{pointer-events:auto}
+.core .lede{margin:0 auto;font-weight:500;max-width:36ch}
+.core .join{margin:8px auto 0}
+.focusing .twrap{filter:blur(10px);opacity:.4}
+.focusing .core{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.focus{position:absolute;inset:0;z-index:8;pointer-events:none}
+.focus figure{position:absolute;left:50%;top:52%;width:min(54vw,72vh,760px);translate:-50% -50%;opacity:0;visibility:hidden;transform:scale(.92);transition:opacity .45s var(--ease),transform .6s var(--ease),visibility 0s .45s}
+.focus figure.on{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}
+.focus figcaption{display:inline-block;font-weight:800;font-size:18px;line-height:1.3;margin-bottom:12px;max-width:34ch;background:#fff;border-radius:14px;padding:8px 14px}
+.focus img{border-radius:var(--r);width:100%;aspect-ratio:4/3;object-fit:cover}
+@media(max-width:760px){.focus figure{width:88vw}}
+@media(prefers-reduced-motion:reduce){
+  .hero{height:auto}
+  .hero .stage{position:relative;top:auto}
+  .focus.static{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);padding:clamp(64px,7vw,110px) var(--gr) clamp(64px,7vw,110px) var(--gl);background:var(--f-hero)}
+  .focus.static figure{position:static;opacity:1;visibility:visible;transform:none;translate:none;width:auto}
+}
+@media(prefers-reduced-motion:reduce) and (max-width:860px){.focus.static{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
