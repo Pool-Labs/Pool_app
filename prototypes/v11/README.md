@@ -29,7 +29,7 @@ python3 prototypes/v11/build.py
    - Drippy answers with options that fit the pool. Pick one, and a booking receipt appears, showing who has chipped in or who was reminded.
    - Every number adds up against the pool's balance.
 6. **Pool with every crew you're in:** two drifting rails of crew cards.
-7. **Collect droplets:** laid out like Cash App's card page. A big pink panel holds a rack of card styles hanging from clips, fanned in perspective, with the statement beside it. There is no logo on the cards, a few designs are shown as examples, and the copy makes no promise about how much a crew can customize. The rack sways a little when the page moves.
+7. **Collect droplets:** laid out like Cash App's card page. A big pink panel holds a rack of card styles hanging from hooks on a rail, fanned in perspective, with the statement beside it. There is no logo on the cards, a few designs are shown as examples, and the copy makes no promise about how much a crew can customize. The rack sways a little when the page moves.
 8. **Built for crews, not debt**, then the **FAQ** and the **waitlist**: name, email, optional school and crew, a handle with a platform picker, and a crew link.
 9. **Footer:** the logo, links, the fine print and the photo credits.
 
@@ -39,7 +39,7 @@ The pink accent is the default. The three dots in the nav (inside the menu on ph
 
 ## Background mockups
 
-`mockups/board.html` is a separate board, not part of the site. It shows seven no-white background options as screenshots of this page with only the backgrounds changed:
+`mockups/board.html` is a separate board, not part of the site. It shows eight no-white background options as screenshots of this page with only the backgrounds changed:
 
 - **A.** A rainbow wash down the whole page.
 - **B.** Pink and sky alternating.
@@ -48,6 +48,7 @@ The pink accent is the default. The three dots in the nav (inside the menu on ph
 - **E.** The logo's coins and bills, blurred, in pool water.
 - **F.** 70s rings.
 - **G.** Pastel blocks with coins.
+- **H.** Pastels with bold accents and coins.
 
 The shots come from `mockups/src/shoot.js` (run it with the prototypes folder served on port 8765 and an output folder as its argument). It layers each option's CSS from `mockups/src/options.js` over the real page. The coins, bills and drops in `mockups/fx/` are the cutouts from the logo (also in `../v9/assets/logo/`).
 

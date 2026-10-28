@@ -49,15 +49,15 @@ The layout follows Klarna's rhythm: big rounded photo cards, soft colour fields 
 
 ## Glass
 
-The founder asked for iOS and Instagram-style bars: detached, rounded and see-through. The nav, the desktop colour popover and the phone menu use one glass recipe: white at 60% (94% for the phone menu, so text behind it never shows), a 22px backdrop blur with saturation, a hairline inner edge and a soft drop shadow. The blur sits on a layer behind the nav, so the nav is not a backdrop root and its menu can blur the page as well. Nothing else on the page is glass.
+The founder asked for iOS and Instagram-style bars: detached, rounded and see-through. The nav, the desktop colour popover and the phone menu use one glass recipe: white at 72% (94% for the phone menu, so text behind it never shows), a 22px backdrop blur with saturation, a bright top edge, a faint navy outline so the bar holds its shape over white, and a soft drop shadow. A blurred strip behind the bar softens whatever scrolls under it, and the open phone menu dims and blurs the page behind it. The blur sits on a layer behind the nav, so the nav is not a backdrop root and its menu can blur the page as well. Nothing else on the page is glass.
 
 ## The card rack
 
-- **Layout:** Cash App's spotlight, a 1400px rounded field holding the rack on the left and the statement on the right. On phones the rack sits on top and the text below.
+- **Layout:** Cash App's spotlight, a 1400px rounded field holding the rack on the left and the statement on the right. The cards hang from hooks on a chrome rail, fanned in perspective, and shade each other. On phones the statement comes first, and the rack gets its own landscape panel below it.
 - **Designs:** a few styles, shown as examples: Pool pink, lime, navy, pearl, the pool's rings, and pool water with sparkles. Some repeat along the rail, as on Cash App's.
-- **No logo image** on any card. Only the front card carries a small vertical "pool" wordmark, where Cash App's cards carry their Visa mark.
+- **No logo or wordmark** on any card. Each face is a picture of the card with its sheen, so the rack reads as real cards, as on Cash App's page.
 - **Copy** promises no specific customization: droplets "can get your crew's card a new look". Styles are labelled as examples, and droplets have no cash value.
-- **Motion:** the cards sway a little with scroll speed and settle; a hovered card lifts. Reduced motion turns both off.
+- **Motion:** the cards sway a little with scroll speed and settle; a hovered card turns toward you. Reduced motion turns both off.
 
 ## Principles
 
