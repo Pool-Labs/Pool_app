@@ -16,7 +16,7 @@ Gen Z and young adults in the US, 18 to 35. Launch audience is college students:
 
 ## Product Purpose
 
-Pool is a social money app. A group makes a pool for something they're doing together, everyone chips in, and the pool spends from one shared virtual card. Tagline: "Pool. Tap. Done." Success is a crew doing more things together without anyone fronting money or chasing anyone afterwards.
+Pool is a social money app. A crew (roommates, the group chat, a club, a team, a chapter) makes one pool for everything it does together, everyone chips in, and the pool spends from one shared virtual card. Tagline: "Pool. Tap. Done." Success is a crew doing more things together without anyone fronting money or chasing anyone afterwards.
 
 ## Positioning
 
@@ -24,10 +24,10 @@ Pool is not a bill-splitting app and must never read like one. Splitting apps se
 
 ## Operating Context
 
-- A pool is made per plan; it has its own virtual card and a host.
+- A pool belongs to a crew, not to one plan: one pool and one virtual card per crew, used across all its plans (founder decision, October 2026). It has a host.
 - Members chip in before the plan; the host decides per pool who can spend from the card (everyone, or specific people).
 - Shared carts: a group fills one cart and checks out from the pool.
-- Points: earned for chipping in on time, completing pools, streaks with your crew, inviting friends, and more. Points have no cash value.
+- Droplets (the points, named by the founder): earned for chipping in on time, streaks with your crew, inviting friends, and more. They unlock card styles and leaderboard standing. Droplets have no cash value.
 - Crews and leaderboards: your regular group is your crew; crews climb leaderboards.
 - Meeting people: Pool connects people with similar interests and activities. There is no money sharing with strangers; if a friendship builds, they can pool together later.
 - Drippy: Pool's AI agent, which helps plan (finding spots that fit the pool's budget, booking). Mockups are still to come.

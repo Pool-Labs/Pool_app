@@ -20,11 +20,11 @@
 
   /* ===================== hero: the tunnel, then the hangout cards ===================== */
   {
-    const ph=[['groceries','Apt 4B'],['campus-walk','Coffee run'],['jeep-snow','Tahoe trip'],['park-hoops','Pickup hoops'],['leaves-laugh','Fall break'],['pickleball-crew','Pickleball club'],['lecture-selfie','Econ 101 crew'],['birthday-hats',"Nia's 21st"],['couch-pizza','Movie night'],['soccer-match','IM soccer'],['frat-house','Sigma house'],['group-hike','Hike club'],['tacos','Taco Tuesday'],['study-crew','Study group'],['team-huddle','IM basketball'],['four-friends','The group chat'],['dorm-hall','Dorm 3C'],['hill-crew','Road trip'],['campus-jump','Snow day'],['pizza-table','Pizza Friday'],['sunset-dance','Sunset hike'],['campus-crowd','Orientation crew'],['arches-pose','Dance team'],['hike-selfie','Spring break']];
+    const ph=[['groceries','Apt 4B'],['campus-walk','Coffee run'],['jeep-snow','Tahoe trip'],['park-hoops','Pickup hoops'],['lawn-laugh','Study break'],['pickleball-crew','Pickleball club'],['lecture-selfie','Econ 101 crew'],['birthday-hats',"Nia's 21st"],['couch-pizza','Movie night'],['soccer-match','IM soccer'],['park-walk','Floor 2'],['group-hike','Hike club'],['burger-night','Burger night'],['study-crew','Study group'],['pizza-duo','Pizza run'],['four-friends','The group chat'],['dorm-hall','Dorm 3C'],['hill-crew','Road trip'],['campus-jump','Snow day'],['pizza-table','Pizza Friday'],['trail-selfie','Weekend hike'],['campus-crowd','Orientation crew'],['arches-pose','Dance team'],['hike-selfie','Spring break']];
     const rows=5,per=13,ring=document.getElementById('ring'),stg=document.getElementById('tstage'),sec=document.getElementById('hero'),tc=[];
-    for(let r=0;r<rows;r++)for(let k=0;k<per;k++){const [p,l]=ph[(r*7+k*5)%ph.length],el=document.createElement('div');el.className='tc';el.innerHTML=`<img src="${P(p)}" alt="" loading="lazy"><span>${l}, pooled with Pool</span>`;ring.appendChild(el);tc.push({el,r,a:k*360/per+(r%2?360/per/2:0)})}
+    for(let r=0;r<rows;r++)for(let k=0;k<per;k++){const [p,l]=ph[(r*7+k*5)%ph.length],el=document.createElement('div');el.className='tc';el.innerHTML=`<img src="${P(p)}" alt="" loading="lazy"><span>${l}</span>`;ring.appendChild(el);tc.push({el,r,a:k*360/per+(r%2?360/per/2:0)})}
     let lit=0;setInterval(()=>{if(reduce||!vis(sec))return;tc[lit].el.classList.remove('lit');const ok=tc.map((c,i)=>i).filter(i=>tc[i].da<(innerWidth<760?20:55)&&tc[i].o===1);if(!ok.length)return;lit=ok[Math.floor(Math.random()*ok.length)];tc[lit].el.classList.add('lit')},1800);
-    const FOC=[['groceries',"Apt 4B's Sunday grocery run, paid from the pool"],['jeep-snow','Tahoe weekend. Everyone chipped in before the drive'],['birthday-hats',"Nia's 21st. The cake came out of the pool"],['pickleball-crew','Sunday pickleball. Courts covered by the club pool']];
+    const FOC=[['groceries',"Apt 4B's Sunday grocery run, paid from the pool"],['jeep-snow','Tahoe weekend. Everyone chipped in before the drive'],['birthday-hats',"Nia's 21st. The cake came out of the pool"],['pickleball-crew','Sunday pickleball. The club pool paid for the courts']];
     const fo=document.getElementById('focus');
     fo.innerHTML=FOC.map(([p,c])=>`<figure><figcaption>${c}</figcaption><img src="${P(p)}" alt="" loading="lazy"></figure>`).join('');
     let upd=()=>{};
@@ -44,9 +44,9 @@
   {
     const F=[
       ['One card per crew','Every crew gets its own virtual card, ready the moment you make the pool.','four-friends',''],
-      ['Everyone chips in','Shares go in before the plan, so nobody fronts it and nobody chases anyone after.','park-hoops','<div class="ov" data-ui><p class="gr"><span>Leo chipped in</span><b class="tab">+$8</b></p><p class="gr"><span>Kai chipped in</span><b class="tab">+$8</b></p><p class="gr sel"><span>6 of 6 in for the court</span><b class="tab">$48</b></p></div>'],
+      ['Everyone chips in','Shares go in before the plan, so nobody fronts it and nobody chases anyone after.','park-hoops','<div class="ov" data-ui><p class="gr"><span>Leo chipped in</span><b class="tab">+$8</b></p><p class="gr"><span>Kai chipped in</span><b class="tab">+$8</b></p><p class="gr sel"><span>10 of 10 in for the court</span><b class="tab">$80</b></p></div>'],
       ['Pick who can tap','The host decides who can spend from the pool, and can change it anytime.','dorm-hall','<div class="ov" data-ui><p class="gr sel"><span>Maya can tap</span><i></i></p><p class="gr sel"><span>Rin can tap</span><i></i></p><p class="gr"><span>Liv, view only</span><i></i></p></div>'],
-      ['See every dollar','Every chip-in and every spend shows up for the whole crew, live.','hike-selfie','<div class="ov" data-ui><p class="gr"><span>Trail permits, Leo</span><b class="tab">−$36.00</b></p><p class="gr"><span>Snacks, Mia</span><b class="tab">−$42.50</b></p><p class="gr sel"><span>Left in the pool</span><b class="tab">$121.50</b></p></div>'],
+      ['See every dollar','Every chip-in and every spend shows up for the whole crew, live.','hike-selfie','<div class="ov" data-ui><p class="gr"><span>Trail permits, Leo</span><b class="tab">−$36.00</b></p><p class="gr"><span>Snacks, Mia</span><b class="tab">−$42.50</b></p><p class="gr sel"><span>Left of $200</span><b class="tab">$121.50</b></p></div>'],
       ['Droplets for your crew','Chip in on time and keep streaks to collect droplets. Droplets have no cash value.','soccer-match','<div class="ov" data-ui><p class="gr"><span>6-week streak</span><b class="tab">+25</b></p><p class="gr sel"><span>Crew droplets</span><b class="tab">2,960</b></p></div>'],
     ];
     const imgs=document.getElementById('imgs'),feat=document.getElementById('feat');
@@ -62,18 +62,18 @@
   {
     const ok='<em class="ok">Chipped in</em>';
     const S=[
-      {crew:'Ski crew',ask:'Cabin in Tahoe for 6, Jan 12 to 14, under $900 total',intro:'Three cabins fit your $900. The pool has $960 in it.',
-       opts:[['Pine Hollow cabin','Sleeps 6, hot tub',840],['Lakeview A-frame','Sleeps 6, on the lake',890],['Ridge loft','Sleeps 5, near the lifts',760]],
-       pick:o=>({me:`Book ${o[0]}`,title:`Booked ${o[0]}`,sub:`Paid ${usd(o[2])} from Ski crew`,card:['Ski crew','navy'],rows:[['dev','Dev',ok],['theo','Theo',ok],['kai','Kai',ok],['mia','Mia',ok]],after:`${usd(960-o[2])} left in the pool for gas and lift snacks.`})},
+      {crew:'Ski crew',ask:'Cabin in Tahoe for 6, Jan 15 to 17, under $900 total',intro:'Three cabins fit your $900. The pool has $960 in it.',
+       opts:[['Pine Hollow cabin','Sleeps 6, hot tub',840],['Lakeview A-frame','Sleeps 6, on the lake',890],['Ridge loft','Sleeps 6, near the lifts',760]],
+       pick:o=>({me:`Book ${o[0]}`,title:`Booked ${o[0]}`,sub:`Paid ${usd(o[2])} from the Ski crew pool`,card:['Ski crew','navy'],rows:[['dev','Dev',ok],['theo','Theo',ok],['kai','Kai',ok],['mia','Mia',ok]],after:`${usd(960-o[2])} left in the pool for gas and lift snacks.`})},
       {crew:'Dinner club',ask:'Table for 8 on Friday, around $40 each',intro:'Two places have a table for 8 at 7:30. Everyone has chipped in $40, so the pool has $320.',
-       opts:[['Nori House','Sushi, 10 min walk',304],['Casa Verde','Tacos, patio seating',312]],
-       pick:o=>({me:`${o[0]}, please`,title:`Table for 8 at ${o[0]}`,sub:`Friday 7:30. About ${usd(o[2])}, paid from Dinner club`,card:['Dinner club',''],rows:[['maya','Maya',ok],['liv','Liv',ok],['nia','Nia',ok],['rin','Rin',ok]],after:`The bill is covered. About ${usd(320-o[2])} stays in the pool.`})},
+       opts:[['Nori House','Sushi, about $38 each',304],['Casa Verde','Tacos, about $39 each',312]],
+       pick:o=>({me:`${o[0]}, please`,title:`Table for 8 at ${o[0]}`,sub:`Friday 7:30. The bill comes out of the pool on the night`,card:['Dinner club',''],rows:[['maya','Maya',ok],['liv','Liv',ok],['nia','Nia',ok],['rin','Rin',ok]],after:`Everyone's share is already in, so the bill is covered. It should come to about ${usd(o[2])}.`})},
       {crew:'Pickleball club',ask:'A court for 6 on Sunday morning, under $60',intro:'Three courts are open. The pool has $60 in it.',
        opts:[['Campus rec center','10:00 to 12:00',24],['Riverside courts','9:00 to 11:00',40],['The Dink Club','9:30 to 11:30, indoor',56]],
-       pick:o=>({me:`Book ${o[0]}`,title:`Court booked at ${o[0]}`,sub:`Sunday ${o[1].split(' ')[0]}. Paid ${usd(o[2])} from Pickleball club`,card:['Pickleball club','lime'],rows:[['rin','Rin',ok],['dev','Dev',ok],['leo','Leo',ok],['jaylen','Jaylen',ok]],after:`${usd(60-o[2])} left in the pool for next week.`})},
+       pick:o=>({me:`Book ${o[0]}`,title:`Court booked at ${o[0]}`,sub:`Sunday ${o[1].split(' ')[0]}. Paid ${usd(o[2])} from the Pickleball club pool`,card:['Pickleball club','lime'],rows:[['rin','Rin',ok],['dev','Dev',ok],['leo','Leo',ok],['jaylen','Jaylen',ok]],after:`${usd(60-o[2])} left in the pool for next week.`})},
       {crew:'Apt 4B',ask:'How are we doing for rent?',intro:'Apt 4B has $1,800 of $2,400. Lena and Ari each have $300 left to chip in, and rent is due in 4 days.',
        opts:[['Remind Lena and Ari','Send a nudge now',0],['Remind them tomorrow','Wait one more day',0]],
-       pick:o=>({me:o[0],title:o[0].includes('tomorrow')?'Reminder set for tomorrow':'Reminders sent to Lena and Ari',sub:'Rent is due in 4 days',card:['Apt 4B',''],rows:[['jordan','Jordan',ok],['lena','Lena','<em>$300 to go</em>'],['ari','Ari','<em>$300 to go</em>'],['maya','You',ok]],after:"I'll tell you the moment it's all in."})},
+       pick:o=>({me:o[0],title:o[0].includes('tomorrow')?'Reminder set for tomorrow':'Reminders sent to Lena and Ari',sub:'Rent is due in 4 days',card:['Apt 4B',''],rows:[['jordan','Jordan',ok],['lena','Lena','<em>$300 to go</em>'],['ari','Ari','<em>$300 to go</em>'],['you','You',ok]],after:"I'll tell you the moment it's all in."})},
     ];
     const card=(n,c)=>`<div class="pc ${c}"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""><span class="who"><b>${n}</b></span></div>`;
     const log=document.getElementById('log'),bs=[...document.querySelectorAll('.asks button')],crew=document.getElementById('dr-crew'),sec=document.getElementById('drippy');let run=0,started=false;
@@ -90,7 +90,7 @@
       box.addEventListener('click',async e=>{const b=e.target.closest('.opt');if(!b||box.classList.contains('done'))return;
         const o=s.opts[+b.dataset.i],r=s.pick(o);b.classList.add('picked');box.classList.add('done');
         add(`<div class="msg me">${r.me}</div>`);if(!await typing(id,1000))return;
-        add(`<div class="rcpt"><div class="top">${card(...r.card)}<div><b>${r.title}</b><span>${r.sub}</span></div></div><ul>${r.rows.map(([f,n,st])=>`<li>${face(f)}${n}${st}</li>`).join('')}</ul></div>`);
+        add(`<div class="rcpt"><div class="top">${card(...r.card)}<div><b>${r.title}</b><span>${r.sub}</span></div></div><ul>${r.rows.map(([f,n,st])=>`<li>${f==='you'?'<span class="av you" aria-hidden="true">You</span>':face(f)}${n}${st}</li>`).join('')}</ul></div>`);
         if(!await wait(500,id))return;add(`<div class="msg dr">${r.after}</div>`);
       });
     }
@@ -100,8 +100,8 @@
 
   /* ===================== crew rails ===================== */
   {
-    const crews=[['groceries','Apt 4B','4 roommates','$1,240 pooled',['jordan','ari','lena']],['couch-pizza','Movie night','Dorm 3C, 3 friends','$42 pooled',['maya','liv','nia']],['jeep-snow','Tahoe trip','6 friends, ski weekend','$960 pooled',['dev','kai','theo']],['park-hoops','Pickup hoops','10 players, Sundays','$80 pooled',['leo','jaylen','kai']],['birthday-hats',"Nia's 21st",'The group chat, 7','$420 pooled',['nia','mia','liv']],['study-crew','Study group','Econ 101, 5','$65 pooled',['kai','theo','dev']],['tacos','Taco Tuesday','The group chat, 6','$90 pooled',['rin','maya','leo']],
-                 ['soccer-match','IM soccer','Intramural team, 11','$220 pooled',['mia','liv','rin']],['group-hike','Hike club','Outdoor club, 12','$300 pooled',['leo','mia','jaylen']],['frat-house','Sigma house','Chapter, 24','$3,100 pooled',['theo','kai','dev']],['pickleball-crew','Pickleball club','6 players, Sundays','$60 pooled',['rin','dev','leo']],['campus-crowd','Floor 2','Dorm floor, 14','$210 pooled',['ari','jordan','lena']],['hill-crew','Road trip','4 friends, summer','$520 pooled',['jaylen','leo','kai']],['arches-pose','Dance team','Club, 6','$150 pooled',['mia','nia','liv']]];
+    const crews=[['groceries','Apt 4B','4 roommates','$1,800 pooled',['jordan','ari','lena']],['couch-pizza','Movie night','Dorm 3C, 3 friends','$42 pooled',['maya','liv','nia']],['jeep-snow','Tahoe trip','6 friends, ski weekend','$960 pooled',['dev','kai','theo']],['park-hoops','Pickup hoops','10 players, Sundays','$80 pooled',['leo','jaylen','kai']],['birthday-hats',"Nia's 21st",'The group chat, 7','$420 pooled',['nia','mia','liv']],['study-crew','Study group','Econ 101, 5','$65 pooled',['leo','mia','kai']],['burger-night','Burger night','Dinner crew, 6','$90 pooled',['rin','maya','leo']],
+                 ['soccer-match','IM soccer','Intramural team, 11','$220 pooled',['mia','liv','rin']],['group-hike','Hike club','Outdoor club, 12','$300 pooled',['leo','mia','jaylen']],['campus-crowd','Chapter house','Chapter, 24','$3,120 pooled',['theo','kai','dev']],['pickleball-crew','Pickleball club','6 players, Sundays','$60 pooled',['rin','dev','leo']],['park-walk','Floor 2','Dorm floor, 14','$210 pooled',['ari','jordan','lena']],['hill-crew','Road trip','4 friends, summer','$520 pooled',['jaylen','leo','kai']],['arches-pose','Dance team','Club, 6','$150 pooled',['mia','nia','liv']]];
     const rc=c=>`<div class="rc"><img src="${P(c[0])}" alt="" loading="lazy"><span class="badge tab">${c[3]}</span><div class="info"><span><b>${c[1]}</b><small>${c[2]}</small></span><span class="stack">${c[4].map(face).join('')}</span></div></div>`;
     const A=crews.slice(0,7).map(rc).join(''),B=crews.slice(7).map(rc).join('');
     document.getElementById('r1').innerHTML=A+A;document.getElementById('r2').innerHTML=B+B;document.getElementById('r2').style.setProperty('--dur','80s');

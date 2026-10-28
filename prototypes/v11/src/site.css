@@ -174,7 +174,7 @@ input{caret-color:var(--strong)}
 .asks button{border:0;border-radius:999px;min-height:44px;padding:0 18px;background:var(--step);font:700 15px var(--fb);cursor:pointer;transition:transform .15s var(--ease),background .2s}
 .asks button:hover{transform:translateY(-2px)}
 .asks button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.log{display:grid;gap:12px;min-height:380px;align-content:start}
+.log{display:grid;gap:12px;min-height:260px;align-content:start}
 .msg{max-width:min(78%,620px);padding:12px 16px;border-radius:22px;font-size:17px;line-height:1.4;animation:pop .45s var(--ease) both}
 .msg.me{justify-self:end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
 .msg.dr{justify-self:start;background:var(--soft);border-bottom-left-radius:6px}
@@ -209,7 +209,7 @@ input{caret-color:var(--strong)}
 /* crews rails */
 .crews{background:var(--f-crew)}
 .crews .center{gap:16px;margin-bottom:clamp(36px,4vw,56px)}
-.rails{overflow:hidden;padding:4px 0;margin:0 var(--side);border-radius:28px}
+.rails{overflow:hidden;padding:16px 0;margin:0 var(--side);border-radius:32px;background:var(--ground)}
 .track{display:flex;gap:16px;width:max-content;animation:slide var(--dur,70s) linear infinite}
 .track.rev{animation-direction:reverse;margin-top:16px}
 .crews:hover .track{animation-play-state:paused}
@@ -248,6 +248,8 @@ input{caret-color:var(--strong)}
 .dots{display:flex;gap:6px;justify-content:center;margin-top:12px}
 .dots i{width:8px;height:8px;border-radius:50%;background:#D4D7DD;transition:background .2s,width .2s}
 .dots i.on{background:var(--ink);width:20px;border-radius:8px}
+.drops .dfine{text-align:center;font-size:14px;color:var(--mute);margin:16px auto 0}
+.av.you{display:grid;place-items:center;background:var(--ink);color:#fff;font:800 12px var(--fb)}
 
 /* why */
 .why .txt{display:grid;gap:26px}
