@@ -22,7 +22,9 @@
     document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target)){set(false);setC(false)}});
     nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget)){set(false);setC(false)}});
     /* the colour switch lives in the menu on phones and in its own popover on wider screens */
-    const mq=matchMedia('(max-width:860px)'),place=()=>{if(mq.matches)menu.appendChild(rb);else cb.after(rb);setC(false)};place();mq.addEventListener('change',place);
+    /* on phones the menu follows its button, so Tab goes from the button into the menu */
+    const mq=matchMedia('(max-width:860px)'),brand=nav.querySelector('.brand'),place=()=>{const had=rb.contains(document.activeElement);set(false);setC(false);
+      if(mq.matches){mb.after(menu);menu.appendChild(rb)}else{brand.after(menu);cb.after(rb)}if(had)(mq.matches?mb:cb).focus()};place();mq.addEventListener('change',place);
     /* the link for the section on screen is lit */
     const ls=[...menu.querySelectorAll(':scope>a[href^="#"]:not(.btn)')],secs=ls.map(a=>document.querySelector(a.getAttribute('href')));
     let lit=-2;tick.push(()=>{const mid=innerHeight*.4;let k=-1;secs.forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.top<mid&&r.bottom>mid)k=i});
@@ -126,7 +128,7 @@
   {
     const rack=document.getElementById('rack');let last=scrollY,ang=0,vel=0;
     if(!reduce)tick.push(()=>{const y=scrollY,d=y-last;last=y;if(!vis(rack)&&Math.abs(ang)<.01)return;
-      vel+=clamp(d*.012,-.6,.6)-ang*.045;vel*=.9;ang=clamp(ang+vel,-5,5);rack.style.setProperty('--sw',ang.toFixed(3))});
+      vel+=clamp(d*.006,-.3,.3)-ang*.045;vel*=.9;ang=clamp(ang+vel,-2.5,2.5);if(Math.abs(ang)<.005&&Math.abs(vel)<.005)ang=vel=0;rack.style.setProperty('--sw',ang.toFixed(3))});
   }
 
   /* ===================== waitlist ===================== */

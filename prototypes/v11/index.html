@@ -101,12 +101,13 @@ input{caret-color:var(--strong)}
 .nav.open .mbtn i:first-child{transform:translateY(4px) rotate(45deg)}
 .nav.open .mbtn i:last-child{transform:translateY(-4px) rotate(-45deg)}
 @media(max-width:360px){.nav .cta{padding:0 14px;font-size:15px}.brand span{font-size:26px}}
+@media(max-width:340px){.js .nav .cta{display:none}} /* the menu carries the waitlist button there */
 @media(max-width:860px){
   .nav{padding-left:14px}
   .nav nav,.cbtn{display:none}
   .mbtn{display:grid}
   /* the phone menu: a second glass panel that drops below the bar */
-  .nav.open nav{display:grid;position:absolute;left:0;right:0;top:calc(100% + 8px);gap:2px;padding:10px;border-radius:28px;background:rgba(255,255,255,.94);box-shadow:var(--glass-edge);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);animation:drop .35s var(--ease) both} /* taste-skill-ignore: the phone menu is the same glass as the bar */
+  .nav.open nav{display:grid;position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:calc(100dvh - var(--navt) - var(--navh) - 20px);overflow-y:auto;overscroll-behavior:contain;gap:2px;padding:10px;border-radius:28px;background:rgba(255,255,255,.94);box-shadow:var(--glass-edge);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);animation:drop .35s var(--ease) both} /* taste-skill-ignore: the phone menu is the same glass as the bar */
   .nav.open nav a:not(.btn){min-height:54px;padding:0 16px;border-radius:18px;font-family:var(--fd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:26px;letter-spacing:-.01em}
   .nav.open nav .btn{display:inline-flex;margin-top:6px;min-height:52px}
 }
@@ -114,8 +115,12 @@ input{caret-color:var(--strong)}
 /* iOS's scroll edge: the strip behind the floating bar softens what scrolls under it */
 body::before{content:"";position:fixed;z-index:89;left:0;right:0;top:0;height:calc(var(--navt) + var(--navh) + 28px);pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)} /* taste-skill-ignore: an alpha mask on the blur, not a colour fill */
 /* the open phone menu dims and blurs the page behind it, and the page stops scrolling */
+@media(max-width:860px){
 body:has(.nav.open)::after{content:"";position:fixed;inset:0;z-index:89;background:rgba(23,43,71,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fade .3s both} /* taste-skill-ignore: the scrim behind the open phone menu */
 html:has(.nav.open){overflow:hidden}
+/* without script there is no menu button, so the links stay reachable as a second glass row */
+html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(100% + 8px);overflow-x:auto;scrollbar-width:none;padding:4px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:var(--glass-edge)} /* taste-skill-ignore: the no-script link row floats with the nav */
+}
 @keyframes fade{from{opacity:0}}
 
 /* ---------- the waitlist field ---------- */
@@ -405,7 +410,7 @@ html:has(.nav.open){overflow:hidden}
    then one hangout at a time comes forward with how its pool paid ===== */
 .hero{height:auto}
 .js .hero{height:300svh}
-html:not(.js) .hero .stage{position:relative;top:auto;height:auto;min-height:70svh;padding:80px 0}
+html:not(.js) .hero .stage{position:relative;top:auto;height:auto;min-height:70svh;padding:160px 0 80px} /* clears the nav and, on phones, its no-script link row */
 html:not(.js) .core{position:relative}
 .hero .stage{background:var(--f-hero)}
 .twrap{position:absolute;inset:0;z-index:1;perspective:var(--persp,720px);transition:filter .5s var(--ease),opacity .5s var(--ease)}
@@ -678,7 +683,9 @@ html:not(.js) .core{position:relative}
     document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target)){set(false);setC(false)}});
     nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget)){set(false);setC(false)}});
     /* the colour switch lives in the menu on phones and in its own popover on wider screens */
-    const mq=matchMedia('(max-width:860px)'),place=()=>{if(mq.matches)menu.appendChild(rb);else cb.after(rb);setC(false)};place();mq.addEventListener('change',place);
+    /* on phones the menu follows its button, so Tab goes from the button into the menu */
+    const mq=matchMedia('(max-width:860px)'),brand=nav.querySelector('.brand'),place=()=>{const had=rb.contains(document.activeElement);set(false);setC(false);
+      if(mq.matches){mb.after(menu);menu.appendChild(rb)}else{brand.after(menu);cb.after(rb)}if(had)(mq.matches?mb:cb).focus()};place();mq.addEventListener('change',place);
     /* the link for the section on screen is lit */
     const ls=[...menu.querySelectorAll(':scope>a[href^="#"]:not(.btn)')],secs=ls.map(a=>document.querySelector(a.getAttribute('href')));
     let lit=-2;tick.push(()=>{const mid=innerHeight*.4;let k=-1;secs.forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.top<mid&&r.bottom>mid)k=i});
@@ -782,7 +789,7 @@ html:not(.js) .core{position:relative}
   {
     const rack=document.getElementById('rack');let last=scrollY,ang=0,vel=0;
     if(!reduce)tick.push(()=>{const y=scrollY,d=y-last;last=y;if(!vis(rack)&&Math.abs(ang)<.01)return;
-      vel+=clamp(d*.012,-.6,.6)-ang*.045;vel*=.9;ang=clamp(ang+vel,-5,5);rack.style.setProperty('--sw',ang.toFixed(3))});
+      vel+=clamp(d*.006,-.3,.3)-ang*.045;vel*=.9;ang=clamp(ang+vel,-2.5,2.5);if(Math.abs(ang)<.005&&Math.abs(vel)<.005)ang=vel=0;rack.style.setProperty('--sw',ang.toFixed(3))});
   }
 
   /* ===================== waitlist ===================== */

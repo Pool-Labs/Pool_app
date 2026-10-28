@@ -2,7 +2,7 @@
    then one hangout at a time comes forward with how its pool paid ===== */
 .hero{height:auto}
 .js .hero{height:300svh}
-html:not(.js) .hero .stage{position:relative;top:auto;height:auto;min-height:70svh;padding:80px 0}
+html:not(.js) .hero .stage{position:relative;top:auto;height:auto;min-height:70svh;padding:160px 0 80px} /* clears the nav and, on phones, its no-script link row */
 html:not(.js) .core{position:relative}
 .hero .stage{background:var(--f-hero)}
 .twrap{position:absolute;inset:0;z-index:1;perspective:var(--persp,720px);transition:filter .5s var(--ease),opacity .5s var(--ease)}
