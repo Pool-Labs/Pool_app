@@ -1,0 +1,821 @@
+<!doctype html>
+<html lang="en" data-v="b" data-font="modak" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pool · Version B, Cloud</title>
+<meta name="description" content="Pool homepage, version B (Cloud). Hangout photos float around the headline, then four come forward with how their pool paid. The 3D pool follows in its own scene.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;600;700;800&family=Modak&family=Rubik+Doodle+Shadow&family=Titan+One&display=swap" rel="stylesheet">
+<style>
+/* Pool v9: three full-site versions in a Klarna-soft layout.
+   Colours come from the 3D logo: the pool's blue, yellow and pink rings, the bills' green and the navy
+   of the dollar signs. Each version leads with one ring colour (A blue, B pink, C yellow). The display
+   face is bubbly; body text is Figtree. */
+:root{
+  --ground:#F7F7F5; --white:#FFFFFF; --step:#EDEDEA; --ink:#172B47; --mute:#4A576C;
+  --blue:#27BDF8; --yellow:#FFD83A; --pink:#FF52B9; --green:#4FBF63;
+  --sky:#DDF3FE; --butter:#FFF3C2; --bubble:#FFE1F2; --mint:#DFF5E4;
+  --lead:var(--blue); --soft:var(--sky); --deep:#0B8AC9;
+  --fd:"Bagel Fat One"; --fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif; --k:1;
+  --gl:max(20px,env(safe-area-inset-left,0px)); --gr:max(20px,env(safe-area-inset-right,0px));
+  --r:24px; --ease:cubic-bezier(.16,1,.3,1);
+  --barh:44px; /* review bar, not part of the real site */
+  --navh:64px;
+  --top:calc(var(--barh) + var(--navh));
+  --side:max(var(--gl),calc((100vw - 1280px)/2 + 20px));
+  color-scheme:light;
+}
+html[data-v="b"]{--lead:var(--pink);--soft:var(--bubble);--deep:#D3238A}
+html[data-v="c"]{--lead:var(--yellow);--soft:var(--butter);--deep:#E2A400}
+html[data-font="bagel"]{--fd:"Bagel Fat One";--k:1}
+html[data-font="modak"]{--fd:"Modak";--k:1.1}
+html[data-font="doodle"]{--fd:"Rubik Doodle Shadow";--k:.98}
+html[data-font="titan"]{--fd:"Titan One";--k:.92}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:var(--top)}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.55 var(--fb);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video,canvas{display:block;max-width:100%}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+p{margin:0;text-wrap:pretty;max-width:65ch}
+h1,h2,h3{margin:0;font-weight:inherit;text-wrap:balance}
+ul,ol{margin:0;padding:0;list-style:none}
+figure{margin:0}
+:focus-visible{outline:3px solid var(--deep);outline-offset:3px;border-radius:8px}
+::selection{background:var(--lead);color:var(--ink)}
+
+/* display type: bubbly face with a short stepped extrusion in the lead colour */
+.disp{font-family:var(--fd),system-ui,sans-serif;font-weight:400;letter-spacing:-.01em;line-height:.98}
+html[data-font="modak"] .disp{line-height:.84;letter-spacing:0}
+.x3d{text-shadow:.012em .012em 0 var(--lead),.024em .024em 0 var(--lead),.036em .036em 0 var(--lead),.048em .048em 0 var(--lead),.06em .06em 0 var(--lead)} /* taste-skill-ignore: the 3D bubble lettering the founder asked for, drawn as a solid extrusion */
+html[data-font="doodle"] .x3d{text-shadow:none}
+.h1{font-size:calc(clamp(3.4rem,8.4vw,8.6rem)*var(--k))}
+.h2{font-size:calc(clamp(2.5rem,4.8vw,4.6rem)*var(--k))}
+.lede{font-size:clamp(18px,1.5vw,21px);line-height:1.45;max-width:46ch}
+
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 var(--gr) 0 var(--gl)}
+.sec{padding:clamp(96px,11vw,170px) 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,88px);align-items:center}
+.center{text-align:center;display:grid;justify-items:center}
+
+/* buttons: navy pill, one radius everywhere */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:700 16px var(--fb);text-decoration:none;cursor:pointer;transition:transform .2s var(--ease),background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn.lt{background:#fff;color:var(--ink)}
+.lnk{display:inline-flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;border-bottom:2px solid var(--lead);padding-bottom:2px}
+.lnk svg{width:18px;height:18px;transition:transform .2s var(--ease)}
+.lnk:hover svg{transform:translateX(4px)}
+
+/* ---------- review bar (prototype only) ---------- */
+.rbar{position:fixed;z-index:100;left:0;right:0;top:0;height:var(--barh);display:flex;align-items:center;gap:6px;padding:0 var(--gr) 0 var(--gl);background:var(--step);font:600 13px var(--fb);overflow-x:auto;scrollbar-width:none;white-space:nowrap;padding:0 var(--side)}
+.rbar::-webkit-scrollbar{display:none}
+.rbar b{font-weight:700;margin-right:4px}
+.rbar a,.rbar button{display:inline-flex;align-items:center;min-height:30px;padding:0 11px;border-radius:999px;border:0;background:transparent;color:var(--ink);text-decoration:none;cursor:pointer;font:600 13px var(--fb)}
+.rbar a[aria-current="page"],.rbar button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.rbar .sp{flex:1 0 12px}
+.rbar .gap{width:10px;flex:none}
+.rbar .fsel{display:none;min-height:30px;border:0;border-radius:999px;background:#fff;padding:0 10px;font:600 13px var(--fb)}
+@media(max-width:620px){.rbar .lg,.rbar .fbtn{display:none}.rbar .fsel{display:block}.rbar{gap:2px}}
+
+/* ---------- site nav ---------- */
+.nav{position:sticky;z-index:90;top:var(--barh);height:var(--navh);display:flex;align-items:center;gap:28px;padding:0 var(--side);background:var(--white)}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none}
+.brand img{width:38px;height:auto}
+.brand span{font-size:calc(30px*var(--k));line-height:1;translate:0 -1px}
+.nav nav{display:flex;gap:26px;margin-right:auto;font-weight:600;font-size:16px}
+.nav nav a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent;transition:border-color .2s}
+.nav nav a:hover{border-color:var(--lead)}
+.nav .btn{min-height:42px;padding:0 20px;font-size:16px}
+@media(max-width:860px){.nav nav{display:none}.nav .btn{margin-left:auto}}
+
+/* ---------- pinned stages ---------- */
+.pin{position:relative}
+.pin .stage{position:sticky;top:var(--top);height:calc(100svh - var(--top));overflow:hidden}
+
+/* ---------- hero copy shared by all three ---------- */
+.hero-h{color:var(--ink)}
+.hero-p{font-size:clamp(18px,1.4vw,20px);line-height:1.45;max-width:38ch}
+.join{display:flex;gap:6px;background:#fff;border-radius:999px;padding:6px;width:min(100%,460px)}
+.join input{flex:1;min-width:0;border:0;background:transparent;padding:0 16px;font-size:16px;outline:none}
+.join .btn{min-height:44px;padding:0 20px;font-size:16px;flex:none}
+.join:focus-within{outline:3px solid var(--lead);outline-offset:2px}
+.note{font-size:14px;min-height:1.2em;margin-top:8px}
+
+/* ---------- the Pool card (flat, Cash App-simple) ---------- */
+.pc{position:relative;aspect-ratio:1.586;border-radius:6.5%/10.3%;overflow:hidden;container-type:inline-size;background:var(--blue);color:var(--ink)}
+.pc.yellow{background:var(--yellow)}.pc.pink{background:var(--pink)}.pc.green{background:var(--green)}.pc.white{background:#fff}
+.pc .wm{position:absolute;left:7%;top:7%;font-family:var(--fd),sans-serif;font-size:calc(15cqw*var(--k));line-height:.8;letter-spacing:-.01em}
+.pc .mini{position:absolute;right:6%;top:6%;width:17%}
+.pc .who{position:absolute;left:7%;bottom:9%;right:30%}
+.pc .who b{display:block;font:800 max(13px,7.2cqw)/1.05 var(--fb);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .who small{display:block;font:700 max(13px,4.2cqw)/1.3 var(--fb);letter-spacing:.06em;margin-top:1.4cqw;opacity:.8}
+.pc .stack{position:absolute;right:7%;bottom:9%;--ring:var(--blue)}
+.pc.yellow .stack{--ring:var(--yellow)}.pc.pink .stack{--ring:var(--pink)}.pc.green .stack{--ring:var(--green)}.pc.white .stack{--ring:#fff}
+.pc .stack .av{width:10cqw;height:10cqw}
+.pc .stack .av+.av{margin-left:-3cqw}
+@container (max-width:240px){.pc .who small{display:none}.pc .who{right:38%}}
+.av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+.stack{display:flex}
+.stack .av{border:2px solid var(--ring,#fff)}
+.stack .av+.av{margin-left:-9px}
+
+/* ---------- the 3D logo canvas ---------- */
+.logo3d{position:absolute;aspect-ratio:442/480;pointer-events:none}
+.logo3d canvas{width:100%;height:100%}
+
+/* ---------- logo journey (Hungry Tiger) ---------- */
+.journey{height:380svh;background:var(--soft)}
+.journey .stage{background:var(--soft)}
+.beat{position:absolute;z-index:3;width:min(46%,620px);display:grid;gap:18px;opacity:0;will-change:transform,opacity}
+.beat h2{font-size:calc(clamp(2.8rem,6.4vw,6.6rem)*var(--k));color:var(--ink)}
+.beat h2 .ch{opacity:.2;transition:opacity .25s}
+.beat h2 .ch.on{opacity:1}
+.beat p{font-size:clamp(17px,1.35vw,20px);line-height:1.45;max-width:36ch;font-weight:500}
+.beat.b1{left:var(--gl);top:16%}
+.beat.b2{right:var(--gr);top:20%;text-align:right;justify-items:end}
+.beat.b3{left:50%;top:7%;translate:-50% 0;width:min(88%,1000px);text-align:center;justify-items:center}
+.money{position:absolute;inset:0;pointer-events:none}
+.money img{position:absolute;left:0;top:0;width:var(--s);height:auto;will-change:transform}
+@media(max-width:760px){
+  .beat{width:auto;left:var(--gl)!important;right:var(--gr)!important;top:5%!important;translate:none!important;text-align:left!important;justify-items:start!important}
+  .beat h2{font-size:calc(clamp(2.6rem,11.5vw,3.6rem)*var(--k))}
+  .beat p{font-size:16px}
+}
+
+/* ---------- body sections ---------- */
+.what{background:var(--white)}
+.what .txt{display:grid;gap:22px;justify-items:start}
+.what .txt p:not(.lede){max-width:46ch}
+.ph{border-radius:var(--r);overflow:hidden;background:var(--step)}
+.ph img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3;transition:transform 1.2s var(--ease)}
+.ph:hover img{transform:scale(1.03)}
+
+.how{background:var(--step)}
+.how .head{display:grid;gap:14px;margin-bottom:clamp(40px,5vw,72px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,2.4vw,36px)}
+.step{display:grid;gap:14px;align-content:start}
+.step h3{font:800 clamp(22px,1.9vw,27px)/1.15 var(--fb);letter-spacing:-.01em;margin-top:10px}
+.step p{max-width:34ch}
+.ui{background:#fff;border-radius:20px;padding:20px;display:grid;gap:10px;min-height:250px;align-content:center}
+.ui .row{display:flex;align-items:center;gap:10px;background:var(--ground);border-radius:14px;padding:11px 13px;font-size:16px;font-weight:600}
+.ui .row b{margin-left:auto;font-weight:800}
+.ui .row.hi{background:var(--soft)}
+.ui .lab{font-size:14px;font-weight:700;color:var(--mute)}
+.ui .fake{background:var(--ground);border-radius:12px;padding:11px 13px;font-weight:700;font-size:16px}
+.ui .pill{justify-self:start;background:var(--lead);border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px}
+.ui .bar{height:10px;border-radius:10px;background:var(--ground);overflow:hidden}
+.ui .bar i{display:block;height:100%;width:var(--w,75%);background:var(--lead);border-radius:10px;transition:width 1.4s var(--ease)}
+.ui .tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:800}
+.ui .tot span{font-size:28px;letter-spacing:-.02em}
+.ui .ok{width:20px;height:20px;flex:none;border-radius:50%;background:var(--green);display:grid;place-items:center}
+.ui .ok svg{width:12px;height:12px}
+.ui .pc{width:72%;justify-self:center}
+
+.feats{background:var(--white)}
+.feats h2,.feats .lede{text-align:center;margin-left:auto;margin-right:auto}
+.feats .lede{margin-top:14px}
+.fgrid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center;max-width:1040px;margin:clamp(40px,5vw,72px) auto 0}
+.imgs{position:relative;aspect-ratio:4/5;border-radius:var(--r);overflow:hidden;background:var(--step)}
+.im{position:absolute;inset:0;transform:translateY(100%);transition:transform .8s var(--ease),opacity .8s var(--ease),scale .8s var(--ease)}
+.im.on{transform:none;z-index:2}
+.im.was{transform:translateY(-12%);scale:.92;opacity:.5;z-index:1}
+.im img{width:100%;height:100%;object-fit:cover}
+.im .ov{position:absolute;left:50%;bottom:7%;translate:-50% 0;width:84%;display:grid;gap:8px}
+.gr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:rgba(23,43,71,.42);color:#fff;font-weight:600;font-size:16px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)} /* taste-skill-ignore: Klarna's glass rows over the photo */
+.gr.sel{background:var(--lead);color:var(--ink)}
+.gr i{width:17px;height:17px;border-radius:50%;border:2px solid currentColor;flex:none}
+.gr.sel i{background:currentColor;box-shadow:inset 0 0 0 3px var(--lead)} /* taste-skill-ignore: radio dot */
+.feat{display:grid;gap:4px}
+.feat button{all:unset;cursor:pointer;font-family:var(--fd),sans-serif;font-size:calc(clamp(1.9rem,3vw,2.9rem)*var(--k));line-height:1.05;color:#B9C0CB;transition:color .3s}
+.feat button[aria-pressed="true"]{color:var(--ink)}
+.feat button:hover{color:var(--mute)}
+.feat button[aria-pressed="true"]:hover{color:var(--ink)}
+.feat button:focus-visible{outline:3px solid var(--deep);outline-offset:4px;border-radius:8px}
+.feat .desc{max-width:40ch;margin:4px 0 14px;font-size:17px}
+
+.crews{background:var(--ground)}
+.rails{margin:0 var(--gr) 0 var(--gl);border-radius:32px;overflow:hidden;background:var(--soft);padding:16px 0}
+.crews .center{gap:16px;margin-bottom:clamp(36px,4vw,56px)}
+.track{display:flex;gap:16px;width:max-content;animation:slide var(--dur,70s) linear infinite}
+.track.rev{animation-direction:reverse;margin-top:16px}
+.crews:hover .track{animation-play-state:paused}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.rc{position:relative;width:clamp(250px,23vw,330px);aspect-ratio:1.4;border-radius:var(--r);overflow:hidden;flex:none;background:var(--step)}
+.rc img{width:100%;height:100%;object-fit:cover}
+.rc .badge{position:absolute;left:12px;top:12px;background:var(--lead);color:var(--ink);border-radius:999px;padding:4px 11px;font-size:14px;font-weight:800}
+.rc .info{position:absolute;left:10px;right:10px;bottom:10px;background:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.rc .info>span:first-child{min-width:0}
+.rc .info b{display:block;font-weight:800;font-size:16px;line-height:1.2}
+.rc .info small{display:block;font-size:14px;color:var(--mute);font-weight:600}
+.rc .info .stack{margin-left:auto;--ring:#fff}
+.rc .info .stack .av{width:26px;height:26px}
+.crews .fine{text-align:center;font-size:14px;color:var(--mute);margin-top:22px}
+
+.cardmk{background:var(--soft)}
+.cardmk .txt{display:grid;gap:20px;justify-items:start}
+.fld{display:grid;gap:8px;width:min(100%,420px)}
+.fld>span,.cardmk legend{font-weight:700;font-size:16px}
+.fld input,.fld select{min-height:52px;border:0;border-radius:14px;background:#fff;padding:0 16px;font-size:17px;font-weight:600;outline:none;width:100%}
+.fld input:focus,.fld select:focus{outline:3px solid var(--deep);outline-offset:1px}
+.cardmk fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.cardmk legend{padding:0;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;background:#fff;font-weight:700;font-size:16px;cursor:pointer;transition:transform .15s var(--ease),background .2s}
+.chip:hover{transform:translateY(-2px)}
+.chip input,.swatch input{position:absolute;opacity:0;pointer-events:none}
+.chip:has(input:checked){background:var(--ink);color:#fff}
+.chip:has(input:focus-visible),.swatch:has(input:focus-visible){outline:3px solid var(--deep);outline-offset:2px}
+.swatch{position:relative;width:46px;height:46px;border-radius:50%;cursor:pointer;background:var(--c);transition:transform .15s var(--ease)}
+.swatch:hover{transform:scale(1.08)}
+.swatch:has(input:checked){outline:3px solid var(--ink);outline-offset:3px}
+.mk{display:grid;gap:18px;justify-items:center;perspective:1200px}
+.mk .pc{width:min(100%,520px);transition:transform .5s var(--ease),background .35s}
+.mk .cap{font-weight:600;font-size:16px}
+
+.why{background:var(--white)}
+.why .txt{display:grid;gap:26px}
+.facts{display:grid;gap:0}
+.facts li{padding:18px 0;font-size:18px;line-height:1.45}
+.facts li+li{border-top:2px solid var(--step)}
+.facts b{display:block;font-weight:800;font-size:20px;margin-bottom:2px}
+
+.faq{background:var(--ground)}
+.faq .wrap{max-width:900px}
+.faq h2{margin-bottom:clamp(28px,3vw,44px)}
+.faq details{background:#fff;border-radius:18px;margin-bottom:10px}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 22px;font-weight:700;font-size:18px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary i{width:30px;height:30px;flex:none;border-radius:50%;background:var(--soft);display:grid;place-items:center;transition:transform .3s var(--ease),background .2s}
+.faq summary i svg{width:14px;height:14px}
+.faq details[open] summary i{transform:rotate(45deg);background:var(--lead)}
+.faq details p{padding:0 22px 22px;max-width:62ch}
+
+.wl{background:var(--white)}
+.panel{background:var(--lead);border-radius:32px;padding:clamp(28px,5vw,72px)}
+.panel .txt{display:grid;gap:18px}
+.panel form{display:grid;gap:12px;margin-top:8px}
+.panel .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.panel .hand{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.panel .hand select{width:auto}
+.panel .fld{width:100%}
+.panel .fld>span{font-size:14px}
+.panel .opt{font-weight:500;opacity:.8}
+.panel .btn{justify-self:start;margin-top:6px}
+.crewlink{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:12px 14px;font-weight:700}
+.crewlink output{font-weight:800}
+.crewlink button{margin-left:auto;border:0;border-radius:999px;background:var(--soft);min-height:36px;padding:0 14px;font-weight:700;cursor:pointer}
+.life{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:center}
+.life figure{position:absolute;width:58%;border-radius:22px;overflow:hidden;background:var(--step)}
+.life figure img{width:100%;aspect-ratio:4/5;object-fit:cover}
+.life figcaption{position:absolute;left:10px;bottom:10px;background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
+.life figure:nth-child(1){left:0;top:4%;rotate:-6deg}
+.life figure:nth-child(2){right:0;top:0;rotate:5deg;width:52%}
+.life figure:nth-child(3){left:24%;bottom:0;rotate:-1deg;width:50%}
+
+.foot{background:var(--soft);padding:clamp(64px,7vw,110px) 0 28px;overflow:hidden}
+.foot .cols{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:32px}
+.foot .cols p{max-width:40ch;font-weight:500}
+.foot h3{font-weight:800;font-size:16px;margin-bottom:10px}
+.foot li{margin:6px 0}
+.foot li a{text-decoration:none;font-weight:600}
+.foot li a:hover{text-decoration:underline}
+.giant{font-size:calc(31vw*var(--k));line-height:.8;text-align:center;margin:clamp(40px,5vw,80px) 0 clamp(24px,3vw,40px);color:var(--lead);text-shadow:.008em .008em 0 var(--ink),.016em .016em 0 var(--ink),.024em .024em 0 var(--ink),.032em .032em 0 var(--ink)} /* taste-skill-ignore: the wordmark's 3D extrusion */
+html[data-v="c"] .giant{color:var(--yellow)}
+.foot .small{font-size:14px;line-height:1.5;color:var(--mute);max-width:75ch}
+.foot .small a{font-weight:600}
+
+/* entrance */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.no-js .rv{opacity:1;transform:none}
+
+@media(max-width:860px){
+  .two,.fgrid{grid-template-columns:minmax(0,1fr)}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .imgs{max-width:440px;width:100%;margin:0 auto}
+  .foot .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .foot .cols>div:first-child{grid-column:1/-1}
+  .panel .row2{grid-template-columns:minmax(0,1fr)}
+  .life{max-width:400px}
+  .why .two .ph{order:2}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+
+
+/* ===== A · Orbit: hangouts and Pool cards circle the 3D pool, then the pool tumbles down the page ===== */
+.ha{height:560svh}
+.ha .stage{background:var(--ground);perspective:2200px;perspective-origin:50% 46%}
+.ha .top{position:absolute;z-index:6;left:0;right:0;top:clamp(18px,3.4vh,40px);display:grid;justify-items:center;text-align:center;padding:0 var(--gr) 0 var(--gl)}
+.ha .top{gap:12px}
+.ha .top .hero-p{margin:0 auto}
+.ha .bot{position:absolute;z-index:6;left:var(--gl);right:var(--gr);bottom:clamp(18px,3.6vh,36px);display:flex;justify-content:center}
+.ha .bot>div{display:grid;justify-items:center;width:min(100%,460px)}
+.orbit{position:absolute;z-index:4;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.oi{position:absolute;width:var(--cw);aspect-ratio:1.586;left:calc(var(--cw)/-2);top:calc(var(--cw)/-3.172);transform-style:preserve-3d;will-change:transform}
+.oi .f,.oi .k{position:absolute;inset:0;border-radius:6.5%/10.3%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.oi .f>img,.oi .k>img{width:100%;height:100%;object-fit:cover}
+.oi .f .pc{width:100%;height:100%}
+.oi .k{transform:rotateY(180deg)}
+.oi .k>img{transform:scaleX(-1)}
+.oi .k.cb{background:var(--soft);display:grid;place-items:center;container-type:inline-size}
+.oi .k.cb img{width:30%}
+.oi .hid{visibility:hidden}
+@media(max-width:760px){.oi .pc .wm,.oi .pc .who{visibility:hidden}}
+.orbit .logo3d{width:var(--lw);left:calc(var(--lw)/-2);top:calc(var(--lw)*-.543)}
+@media(max-width:760px){
+  .ha .top{top:16px}
+  .ha .bot .join{width:100%}
+}
+
+/* ===== B · Cloud: hangout photos float around the headline, then four come forward ===== */
+.hb{height:330svh}
+.hb .stage{background:var(--ground)}
+.cloud{position:absolute;inset:0;pointer-events:none;transition:filter .5s var(--ease),opacity .5s var(--ease)}
+.hb.focusing .cloud{filter:blur(10px);opacity:.45}
+.cl{position:absolute;left:50%;top:50%;width:var(--w);border-radius:16px;overflow:hidden;will-change:transform}
+.cl img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.cl.chipc{width:auto;overflow:visible;border-radius:0}
+.chipc span.c{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:7px 18px 7px 7px;font-weight:700;font-size:16px;white-space:nowrap}
+.chipc .av{width:36px;height:36px}
+.chipc small{display:block;font-weight:600;font-size:14px;color:var(--mute)}
+.core{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:0 var(--gr) 0 var(--gl);pointer-events:none;transition:opacity .4s}
+.core>*{pointer-events:auto}
+.core .logo3d{position:relative;width:clamp(120px,11vw,170px);margin-bottom:-6px}
+.core .hero-p{margin:0 auto}
+.core .join{margin:8px auto 0}
+.hb.focusing .core{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.hb.focusing .core>*{pointer-events:none}
+.focus{position:absolute;inset:0;z-index:8;pointer-events:none}
+.focus figure{position:absolute;left:50%;top:52%;width:min(54vw,74vh,760px);translate:-50% -50%;opacity:0;visibility:hidden;transform:scale(.92);transition:opacity .45s var(--ease),transform .6s var(--ease),visibility 0s .45s}
+.focus figure.on{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}
+.focus figcaption{font-weight:800;font-size:18px;line-height:1.3;margin-bottom:12px;max-width:32ch}
+.focus img{border-radius:var(--r);width:100%;aspect-ratio:4/3;object-fit:cover}
+@media(max-width:760px){.focus figure{width:88vw}}
+@media(prefers-reduced-motion:reduce){
+  .hb{height:auto}
+  .hb .stage{position:relative;top:auto}
+  .focus.static{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);padding:clamp(64px,7vw,110px) var(--gr) clamp(64px,7vw,110px) var(--gl);background:var(--ground)}
+  .focus.static figure{position:static;opacity:1;transform:none;translate:none;width:auto}
+}
+@media(prefers-reduced-motion:reduce) and (max-width:860px){.focus.static{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* ===== C · Tunnel: you stand inside a tunnel of hangouts that turns as you scroll ===== */
+.hc{height:230svh}
+.hc .stage{background:var(--soft);perspective:var(--persp,720px)}
+.ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.tc{position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--step);cursor:pointer}
+.tc img{width:100%;height:100%;object-fit:cover}
+.tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;transition:opacity .25s,translate .35s var(--ease)}
+.tc:hover span,.tc.lit span{opacity:1;translate:-50% 0}
+
+/* ===== shared journey section (B and C) ===== */
+.journey .stage{perspective:1400px}
+.journey .logo3d{z-index:4;left:50%;top:50%;width:var(--lw);margin-left:calc(var(--lw)/-2);margin-top:calc(var(--lw)*-.543);will-change:transform}
+.beat h2 .w{display:inline-block}
+
+/* reduced motion: the logo journey becomes a plain three-column section (kept last so it wins) */
+@media(prefers-reduced-motion:reduce){
+  /* the logo journey becomes a plain three-column section */
+  .ha{height:auto}
+  .ha .stage{position:relative;top:auto}
+  .journey{height:auto}
+  .journey .stage{position:relative;top:auto;height:auto;overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px);padding:clamp(80px,9vw,140px) var(--gr) clamp(80px,9vw,140px) var(--gl);align-items:start}
+  .journey .beat{position:static;opacity:1!important;transform:none!important;visibility:visible!important;width:auto;translate:none;text-align:left;justify-items:start}
+  .journey .beat h2{font-size:calc(clamp(2.2rem,3.4vw,3.4rem)*var(--k))}
+  .journey .beat h2 .ch{opacity:1}
+  .journey .money{display:none}
+  .journey .logo3d{position:relative;order:-1;grid-column:1/-1;left:auto;top:auto;margin:0 auto;width:min(300px,60vw);transform:none!important;opacity:1!important}
+}
+@media(prefers-reduced-motion:reduce) and (max-width:760px){.journey .stage{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="rbar" role="navigation" aria-label="Prototype versions">
+  <b>Pool v9</b>
+  <a href="a.html">A<span class="lg"> · Orbit</span></a><a href="b.html" aria-current="page">B<span class="lg"> · Cloud</span></a><a href="c.html">C<span class="lg"> · Tunnel</span></a>
+  <span class="gap"></span><b class="lg">Font</b>
+  <span class="fbtn"><button type="button" data-font="bagel">Bagel</button><button type="button" data-font="modak">Modak</button><button type="button" data-font="doodle">Doodle</button><button type="button" data-font="titan">Titan</button></span>
+  <select class="fsel" aria-label="Font"><option value="bagel">Bagel</option><option value="modak">Modak</option><option value="doodle">Doodle</option><option value="titan">Titan</option></select>
+  <span class="sp"></span><a href="index.html">All<span class="lg"> versions</span></a>
+</div>
+
+<header class="nav">
+  <a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="38" height="40"><span class="disp">pool</span></a>
+  <nav aria-label="Main"><a href="#how">How it works</a><a href="#crews">Crews</a><a href="#card">The card</a><a href="#faq">FAQ</a></nav>
+  <a class="btn" href="#join">Join the waitlist</a>
+</header>
+
+<main>
+<section class="pin hb" id="hero" aria-labelledby="hero-h">
+  <div class="stage">
+    <div class="cloud" id="cloud" aria-hidden="true"></div>
+    <div class="core">
+      <div class="logo3d" id="blogo" aria-hidden="true"><canvas></canvas></div>
+      <h1 id="hero-h" class="disp h1 x3d hero-h">Spend it together</h1>
+      <p class="hero-p">One shared pool and one card for your crew. Everyone chips in, everyone sees every dollar.</p>
+      <form class="join" data-hero novalidate><input type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button class="btn" type="submit">Join the waitlist</button></form><p class="note" role="status"></p>
+
+    </div>
+    <div class="focus" id="focus"></div>
+  </div>
+</section>
+
+<section class="pin journey" id="journey" aria-label="How a pool comes together">
+  <div class="stage" id="jstage">
+    <div class="beat b1"><h2 class="disp x3d">Every crew gets a pool</h2><p>Roommates, the group chat, your club, your team. Each crew has its own pool and its own virtual card.</p></div>
+    <div class="beat b2"><h2 class="disp x3d">Everyone chips in first</h2><p>Shares go in before the plan. Nobody fronts it, and nobody chases anyone after.</p></div>
+    <div class="beat b3"><h2 class="disp x3d">Then spend it together</h2><p>Rent, road trips, birthdays, Friday pizza. One tap from the pool, and the whole crew sees it.</p></div>
+
+    <div class="money" id="jmoney" aria-hidden="true"></div>
+    <div class="logo3d" id="jlogo" aria-hidden="true"><canvas></canvas></div>
+  </div>
+</section>
+
+
+<section class="sec what" id="what" aria-labelledby="what-h">
+  <div class="wrap two">
+    <div class="txt">
+      <h2 id="what-h" class="disp h2 rv">Money is social now</h2>
+      <p class="lede rv">Almost everything good happens with other people: dinners, trips, game nights, the apartment you share.</p>
+      <p class="rv">But every account, card and app is built for one person. So somebody fronts it, everyone else owes them, and the group chat gets awkward. Pool is the money app for the life you share.</p>
+      <a class="lnk rv" href="#how">See how a pool works <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <figure class="ph rv"><img src="assets/photos/friends-couch.webp" alt="A crew of eight friends on a couch in their shared apartment" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="sec how" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="how-h" class="disp h2 rv">How a pool works</h2>
+      <p class="lede rv">Three steps, and nobody has to front anything.</p>
+    </div>
+    <div class="steps">
+      <article class="step rv">
+        <div class="ui" data-ui>
+          <span class="lab">Crew name</span><span class="fake">Apt 4B</span>
+          <span class="lab">What it's for</span><span class="fake">Rent and groceries</span>
+          <div class="row"><span class="stack" style="--ring:var(--ground)"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span>Jordan, Ari, Lena and you</div>
+          <span class="pill">Create pool</span>
+        </div>
+        <h3>Start a pool for your crew</h3>
+        <p>Name it, add your friends and say what it's for: the apartment, the ski trip, Sunday pickleball.</p>
+      </article>
+      <article class="step rv">
+        <div class="ui" data-ui>
+          <div class="tot"><span>$1,200</span><small>of $1,200 in</small></div>
+          <div class="bar"><i style="--w:100%"></i></div>
+          <div class="row"><span class="ok"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Jordan chipped in<b>+$300</b></div>
+          <div class="row"><span class="ok"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Ari chipped in<b>+$300</b></div>
+          <div class="row"><span class="ok"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Lena chipped in<b>+$300</b></div>
+          <div class="row hi"><span class="ok"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>You chipped in<b>+$300</b></div>
+        </div>
+        <h3>Everyone chips in</h3>
+        <p>Each friend adds their share from their own bank. The pool fills up before anyone spends a dollar.</p>
+      </article>
+      <article class="step rv">
+        <div class="ui" data-ui>
+          <div class="pc yellow"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""><span class="who"><b>Apt 4B</b><small>Virtual •••• 4417</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div>
+          <div class="row hi">Groceries · Jordan tapped<b>−$86.20</b></div>
+          <div class="row">Left in the pool<b>$1,113.80</b></div>
+        </div>
+        <h3>Tap the crew card</h3>
+        <p>Pay from the pool with your crew's virtual card. The whole crew sees it the second it happens.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec feats" id="features" aria-labelledby="f-h">
+  <div class="wrap">
+    <h2 id="f-h" class="disp h2 rv">Your crew's money app</h2>
+    <p class="lede rv">One pool and one card for every crew you're in.</p>
+    <div class="fgrid">
+      <div class="imgs rv" id="imgs" aria-hidden="true"></div>
+      <div class="feat rv" id="feat"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec crews" id="crews" aria-labelledby="c-h">
+  <div class="wrap center">
+    <h2 id="c-h" class="disp h2 rv">Pool with every crew you're in</h2>
+    <p class="lede rv">Roommates, the group chat, your club, your team, your chapter. Each one gets its own pool.</p>
+    <a class="btn rv" href="#join">Start your crew</a>
+  </div>
+  <div class="rails"><div class="track" id="r1"></div>
+  <div class="track rev" id="r2"></div></div>
+  <p class="fine">Example crews and amounts.</p>
+</section>
+
+<section class="sec cardmk" id="card" aria-labelledby="mk-h">
+  <div class="wrap two">
+    <div class="txt">
+      <h2 id="mk-h" class="disp h2 rv">Make your crew's card</h2>
+      <p class="lede rv">Every crew gets its own virtual card. Name yours and pick its colour.</p>
+      <label class="fld rv"><span>Crew name</span><input id="mk-name" maxlength="18" value="Apt 4B" autocomplete="off"></label>
+      <fieldset class="rv" id="mk-type"><legend>Your crew is</legend>
+        <label class="chip"><input type="radio" name="mkt" value="Roommates" checked>Roommates</label>
+        <label class="chip"><input type="radio" name="mkt" value="Group chat">Group chat</label>
+        <label class="chip"><input type="radio" name="mkt" value="Club">Club</label>
+        <label class="chip"><input type="radio" name="mkt" value="Team">Team</label>
+        <label class="chip"><input type="radio" name="mkt" value="Chapter">Frat or sorority</label>
+      </fieldset>
+      <fieldset class="rv" id="mk-col"><legend>Colour</legend>
+        <label class="swatch" style="--c:var(--blue)"><input type="radio" name="mkc" value="" aria-label="Blue"></label>
+        <label class="swatch" style="--c:var(--yellow)"><input type="radio" name="mkc" value="yellow" aria-label="Yellow"></label>
+        <label class="swatch" style="--c:var(--pink)"><input type="radio" name="mkc" value="pink" aria-label="Pink" checked></label>
+        <label class="swatch" style="--c:var(--green)"><input type="radio" name="mkc" value="green" aria-label="Green"></label>
+        <label class="swatch" style="--c:#fff"><input type="radio" name="mkc" value="white" aria-label="White"></label>
+      </fieldset>
+      <button class="btn rv" type="button" id="mk-go">Save it and join the waitlist</button>
+    </div>
+    <div class="mk rv" id="mk">
+      <div class="pc pink"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""><span class="who"><b>Apt 4B</b><small>Virtual •••• 4417</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div>
+      <p class="cap">Virtual card. Ready the moment the pool is made.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec why" id="why" aria-labelledby="why-h">
+  <div class="wrap two">
+    <figure class="ph rv"><img src="assets/photos/cafe-pizza.webp" alt="Four friends laughing over pizza and coffee at a cafe table" loading="lazy"></figure>
+    <div class="txt">
+      <h2 id="why-h" class="disp h2 rv">Built for crews, not debt</h2>
+      <ul class="facts">
+        <li class="rv"><b>No interest, ever.</b> Pool doesn't lend money. You spend what your crew has put in.</li>
+        <li class="rv"><b>Nobody fronts it.</b> Shares go in before the plan, so there's nothing to chase after.</li>
+        <li class="rv"><b>The host holds the card.</b> Pick who can tap, and change it anytime.</li>
+        <li class="rv"><b>Every dollar in the open.</b> Each chip-in and each spend shows up for the whole crew.</li>
+        <li class="rv"><b>Points, not cash.</b> Crew points put your crew on the campus board. They have no cash value.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec faq" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <h2 id="faq-h" class="disp h2 rv">Questions, answered</h2>
+    <details class="rv" open><summary>Is Pool a bill-splitting app?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>No. Splitting apps tidy up after someone has already paid. With Pool your crew chips in first and pays together from one pool, so nobody fronts anything and nobody owes anyone.</p></details>
+    <details class="rv"><summary>Who can be in a pool?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Anyone you invite: roommates, the group chat, a club, a team, a frat or sorority. You can be in as many crews as you like, and each one has its own pool.</p></details>
+    <details class="rv"><summary>Does Pool charge interest?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>No. Pool doesn't lend money, so there's no interest and no debt. The crew spends what it has put in.</p></details>
+    <details class="rv"><summary>Who can use the card?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>The host picks who can tap. Everyone in the crew sees each payment the moment it happens.</p></details>
+    <details class="rv"><summary>What are crew points?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Points your crew earns for doing things together and chipping in on time. They move your crew up the campus board and have no cash value.</p></details>
+    <details class="rv"><summary>Is there a physical card?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Not at launch. Every crew gets a virtual card as soon as its pool is made.</p></details>
+    <details class="rv"><summary>When can my crew start?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>We're letting crews in from the waitlist. Join with your crew and you'll get in together.</p></details>
+  </div>
+</section>
+
+<section class="sec wl" id="join" aria-labelledby="wl-h">
+  <div class="wrap">
+    <div class="panel two">
+      <div class="txt">
+        <h2 id="wl-h" class="disp h2 rv">Get your crew in first</h2>
+        <p class="lede rv">Join the waitlist and we'll let your crew in together.</p>
+        <form id="wl" class="rv" novalidate>
+          <div class="row2">
+            <label class="fld"><span>Name</span><input id="wl-name" autocomplete="name" required></label>
+            <label class="fld"><span>Email</span><input id="wl-email" type="email" autocomplete="email" required></label>
+          </div>
+          <div class="row2">
+            <label class="fld"><span>School <span class="opt">(optional)</span></span><input id="wl-school" autocomplete="organization"></label>
+            <label class="fld"><span>Crew name <span class="opt">(optional)</span></span><input id="wl-crew" autocomplete="off"></label>
+          </div>
+          <div class="fld"><span id="h-lab">Social handle <span class="opt">(optional)</span></span>
+            <div class="hand"><select id="wl-plat" aria-label="Platform"><option>Instagram</option><option>TikTok</option><option>Snapchat</option><option>X</option></select><input id="wl-handle" placeholder="@yourname" aria-labelledby="h-lab" autocomplete="off"></div>
+          </div>
+          <button class="btn" type="submit">Join the waitlist</button>
+          <p class="note" id="wl-note" role="status"></p>
+          <div class="crewlink" id="wl-link" hidden>Your crew link <output id="wl-out">poolapp.co/c/your-crew</output><button type="button" id="wl-copy">Copy</button></div>
+        </form>
+      </div>
+      <div class="life rv" aria-hidden="true">
+        <figure><img src="assets/photos/road-trip.webp" alt="" loading="lazy"><figcaption>Road trip</figcaption></figure>
+        <figure><img src="assets/photos/game-day.webp" alt="" loading="lazy"><figcaption>Game day</figcaption></figure>
+        <figure><img src="assets/photos/pickleball-crew.webp" alt="" loading="lazy"><figcaption>Pickleball club</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="38" height="40"><span class="disp">pool</span></a><p style="margin-top:12px">The money app for the life you share. One pool and one virtual card for every crew you're in.</p></div>
+      <div><h3>Pool</h3><ul><li><a href="#how">How it works</a></li><li><a href="#crews">Crews</a></li><li><a href="#card">The card</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h3>Get in</h3><ul><li><a href="#join">Join the waitlist</a></li><li><a href="#card">Make your crew's card</a></li><li><a href="https://poolapp.co">poolapp.co</a></li></ul></div>
+    </div>
+    <p class="giant disp" aria-hidden="true">pool</p>
+    <p class="small">Pool is in early access. Names, crews and amounts on this page are examples. The Pool card is virtual. Crew points have no cash value. Pool doesn't lend money and never charges interest. <span id="credits"></span> © 2026 Pool.</p>
+  </div>
+</footer>
+
+<script>window.CREDITS=[["yang joe", "https://unsplash.com/@montage_joe?utm_source=pool_website&utm_medium=referral"], ["Vitaly Gariev", "https://unsplash.com/@silverkblack?utm_source=pool_website&utm_medium=referral"], ["Meredith Spencer", "https://unsplash.com/@meredithspencer22?utm_source=pool_website&utm_medium=referral"], ["Anthony DELANOIX", "https://unsplash.com/@anthonydelanoix?utm_source=pool_website&utm_medium=referral"], ["Jason Briscoe", "https://unsplash.com/@jsnbrsc?utm_source=pool_website&utm_medium=referral"], ["Joel Mott", "https://unsplash.com/@joelmott?utm_source=pool_website&utm_medium=referral"], ["Ninthgrid", "https://unsplash.com/@ninthgrid_?utm_source=pool_website&utm_medium=referral"], ["leoon liang", "https://unsplash.com/@leoonliang?utm_source=pool_website&utm_medium=referral"], ["Jon Matthews", "https://unsplash.com/@jkmatt?utm_source=pool_website&utm_medium=referral"], ["Eddy Billard", "https://unsplash.com/@eddybllrd?utm_source=pool_website&utm_medium=referral"], ["Michael Proctor", "https://unsplash.com/@mproctor?utm_source=pool_website&utm_medium=referral"], ["Zac Harris", "https://unsplash.com/@zackeithharris?utm_source=pool_website&utm_medium=referral"], ["Apartment Life", "https://unsplash.com/@apartmentlife?utm_source=pool_website&utm_medium=referral"], ["2H Media", "https://unsplash.com/@2hmedia?utm_source=pool_website&utm_medium=referral"]];</script>
+<script>
+(()=>{
+  const D=document.documentElement,V=D.dataset.v;D.classList.remove('no-js');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const P=n=>`assets/photos/${n}.webp`;
+  const face=n=>`<img class="av" src="assets/faces/${n}.jpg" alt="">`;
+  const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>1-Math.pow(1-t,3),eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const card=o=>`<div class="pc ${o.c||''}"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""><span class="who"><b>${o.n}</b><small>Virtual •••• ${o.no||'4417'}</small></span>${o.f?`<span class="stack">${o.f.map(face).join('')}</span>`:''}</div>`;
+
+  /* pinned stages sit under the review bar and the site nav */
+  let TOP=108;const measure=()=>{const cs=getComputedStyle(D);TOP=parseFloat(cs.getPropertyValue('--barh'))+parseFloat(cs.getPropertyValue('--navh'))};measure();addEventListener('resize',measure);
+  const progress=el=>{const r=el.getBoundingClientRect(),span=el.offsetHeight-(innerHeight-TOP);return span>0?clamp((TOP-r.top)/span):0};
+  const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
+  const tick=[];let mx=0,my=0,tx=0,ty=0,vel=0,fv=0,lastY=scrollY;
+  addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5},{passive:true});
+  addEventListener('scroll',()=>{vel+=Math.abs(scrollY-lastY);lastY=scrollY},{passive:true});
+
+  /* ---------- review bar: font switch (kept per version, per viewer) ---------- */
+  const fk='pool-v9-font-'+V;
+  try{const f=localStorage.getItem(fk);if(f)D.dataset.font=f}catch(e){}
+  const fb=[...document.querySelectorAll('.rbar [data-font]')];
+  const markFont=()=>fb.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.font===D.dataset.font)));markFont();
+  const fsel=document.querySelector('.rbar .fsel');
+  const setFont=f=>{D.dataset.font=f;markFont();fsel.value=f;try{localStorage.setItem(fk,f)}catch(e){}};fsel.value=D.dataset.font;
+  fb.forEach(b=>b.addEventListener('click',()=>setFont(b.dataset.font)));fsel.addEventListener('change',()=>setFont(fsel.value));
+
+  /* ---------- the 3D logo: 45 cut-out frames of the founder's loop, drawn on canvas.
+     It plays slowly on its own and runs faster while you scroll or swipe. ---------- */
+  const LOGO={n:45,frames:[],f:0,cv:[]};
+  for(let i=0;i<LOGO.n;i++){const im=new Image();im.decoding='async';im.src=`assets/logo/seq/${String(i).padStart(2,'0')}.webp`;LOGO.frames.push(im)}
+  const addLogo=cv=>LOGO.cv.push({cv,ctx:cv.getContext('2d'),last:-1});
+  tick.push((now,dt)=>{
+    LOGO.f=(((LOGO.f+(reduce?0:dt/1000*7.5+Math.min(fv,160)*.05))%LOGO.n)+LOGO.n)%LOGO.n;
+    let k=Math.floor(LOGO.f),im=LOGO.frames[k];
+    if(!(im.complete&&im.naturalWidth)){const j=LOGO.frames.findIndex(x=>x.complete&&x.naturalWidth);if(j<0)return;k=j;im=LOGO.frames[j]}
+    LOGO.cv.forEach(c=>{if(!vis(c.cv))return;const dpr=Math.min(2,devicePixelRatio||1),W=Math.round(c.cv.offsetWidth*dpr),H=Math.round(c.cv.offsetHeight*dpr);if(!W)return;
+      if(c.cv.width!==W||c.cv.height!==H){c.cv.width=W;c.cv.height=H;c.last=-1}
+      if(c.last===k)return;c.last=k;c.ctx.clearRect(0,0,W,H);c.ctx.drawImage(im,0,0,W,H)});
+  });
+
+  /* ---------- the logo journey (Hungry Tiger): the pool travels between three beats,
+     tumbles and flips on the way, money falls past it, then it drops out of sight ---------- */
+  const KD=[[0,{x:.27,y:-.16,s:.86,rz:-28,ry:-30,o:1}],[.1,{x:.24,y:.07,s:1,rz:-9,ry:16,o:1}],[.33,{x:.25,y:.05,s:1,rz:-5,ry:22,o:1}],[.43,{x:-.24,y:.06,s:1,rz:10,ry:-378,o:1}],[.64,{x:-.25,y:.04,s:1,rz:6,ry:-383,o:1}],[.73,{x:0,y:.21,s:.78,rz:0,ry:-360,o:1}],[.88,{x:0,y:.2,s:.8,rz:-3,ry:-360,o:1}],[1,{x:.06,y:1.05,s:.5,rz:38,ry:-360,o:0}]];
+  const KM=[[0,{x:.14,y:.08,s:.86,rz:-24,ry:-24,o:1}],[.1,{x:.12,y:.2,s:1,rz:-8,ry:14,o:1}],[.33,{x:.13,y:.19,s:1,rz:-5,ry:18,o:1}],[.43,{x:-.12,y:.21,s:1,rz:8,ry:-375,o:1}],[.64,{x:-.13,y:.2,s:1,rz:6,ry:-378,o:1}],[.73,{x:0,y:.23,s:.92,rz:0,ry:-360,o:1}],[.88,{x:0,y:.22,s:.92,rz:-3,ry:-360,o:1}],[1,{x:.05,y:1.05,s:.5,rz:38,ry:-360,o:0}]];
+  const WIN=[[0,.36],[.38,.67],[.69,1]];
+  function journey({stage,logo,money,start}){
+    addLogo(logo.querySelector('canvas'));
+    const beats=[...stage.querySelectorAll('.beat')];
+    beats.forEach(b=>{const h=b.querySelector('h2'),t=h.textContent;h.setAttribute('aria-label',t);
+      h.innerHTML=t.split(' ').map(w=>`<span class="w" aria-hidden="true">${[...w].map(c=>`<span class="ch">${c}</span>`).join('')}</span>`).join(' ');b._ch=[...h.querySelectorAll('.ch')]});
+    const kinds=['bill','coin','drop1','coin2','bill','drop2','coin','coin2','drop3','bill','coin','drop4','coin2','drop1'];
+    let sd=11;const rnd=()=>(sd=(sd*16807)%2147483647,(sd-1)/2147483646);
+    const mon=kinds.map(n=>{const d=rnd(),r=rnd();return{n,x:d>.86?(r<.5?r*.2-.04:.84+r*.2):r*1.08-.04,d,sp:.7+rnd()*1.1,ph:rnd(),rs:(rnd()-.5)*300,r0:rnd()*360,sz:(n.startsWith('drop')?.5:1)*lerp(30,112,d)}});
+    money.innerHTML=mon.map(m=>`<img src="assets/logo/${m.n}.webp" alt="" style="--s:${m.sz}px">`).join('');
+    const mel=[...money.children];
+    mon.forEach((m,i)=>{if(m.d<.18||m.d>.86)mel[i].style.filter=`blur(${m.d<.18?2.5:1.5}px)`});
+    const shown=new Array(beats.length).fill(-1);
+    return (q,now,W,H,mob,pre='')=>{
+      const K=mob?KM:KD,keys=start?[[0,start],...K.slice(1)]:K;
+      const lw=mob?Math.min(W*.64,H*.36/1.086):Math.min(H*.58/1.086,W*.32);logo.style.setProperty('--lw',lw+'px');
+      let a=keys[0],b=keys[keys.length-1],t=0;
+      for(let i=0;i<keys.length-1;i++){if(q<=keys[i+1][0]){a=keys[i];b=keys[i+1];t=(q-a[0])/((b[0]-a[0])||1);break}}
+      t=reduce?(t<.5?0:1):eio(clamp(t));
+      const A=a[1],B=b[1],g=k=>lerp(A[k],B[k],t);
+      const bob=reduce?0:Math.sin(now/900)*7,sway=reduce?0:Math.sin(now/1300)*2.5;
+      logo.style.transform=`translate3d(${g('x')*W}px,${g('y')*H+bob}px,0) ${pre} rotateY(${g('ry')+mx*16}deg) rotateZ(${g('rz')+sway}deg) scale(${g('s')})`;
+      logo.style.opacity=g('o');
+      beats.forEach((el,i)=>{const [s0,s1]=WIN[i],u=(q-s0)/(s1-s0),inn=i===0&&!start?1:clamp(u/.14),out=i===beats.length-1?1:clamp((1-u)/.12),o=Math.min(inn,out);
+        el.style.opacity=o;el.style.transform=`translateY(${(1-ease(inn))*34-(1-out)*24}px)`;el.style.visibility=o<=0?'hidden':'visible';
+        const n=el._ch.length,lit=reduce?n:Math.round(clamp((u-.06)/.42)*n);
+        if(lit!==shown[i]){shown[i]=lit;el._ch.forEach((c,j)=>c.classList.toggle('on',j<lit))}});
+      const fade=clamp(q/.05)*clamp((1-q)/.05),sc=mob?.62:1;
+      mel.forEach((el,i)=>{const m=mon[i],yy=((q*m.sp*1.8+m.ph+(reduce?0:now/1000*.012*m.sp))%1.35)-.2,r=m.r0+q*m.rs*2.4+(reduce?0:now/1000*m.rs*.06);
+        el.style.transform=`translate(${m.x*W}px,${yy*H}px) rotate(${r}deg) scale(${sc})`;el.style.opacity=fade;el.style.zIndex=!mob&&m.d>.86?5:2});
+    };
+  }
+
+
+  /* ===================== B · Cloud ===================== */
+  {
+    const items=[
+      {p:'campus-selfie',x:-27,y:-27,w:11,d:.7},{p:'cafe-pizza',x:-13,y:-36,w:9,d:.3},{p:'concert-heart',x:16,y:-29,w:10,d:.85},{p:'beach-cheer',x:34,y:-19,w:12,d:.55},
+      {p:'groceries',x:-43,y:-5,w:9,d:.9},{p:'cooking-crew',x:-19,y:7,w:12,d:.12},{p:'jeep-snow',x:22,y:5,w:13,d:.2},{p:'picnic-selfie',x:37,y:16,w:11,d:.95},
+      {p:'birthday-hats',x:-28,y:24,w:12,d:.75},{p:'pickleball-crew',x:-6,y:32,w:12,d:.6},{p:'movie-couch',x:13,y:29,w:10,d:.4},{p:'road-trip',x:28,y:31,w:9,d:.5},
+      {p:'frat-house',x:-40,y:15,w:8,d:.3,mob:0},{p:'surf-trip',x:42,y:-4,w:8,d:.3,mob:0},{p:'game-day',x:-14,y:-19,w:8,d:.15,mob:0},
+      {chip:1,x:-33,y:17,d:1,m:[-8,28]}
+    ];
+    const cloud=document.getElementById('cloud');
+    cloud.innerHTML=items.map(it=>it.chip?`<div class="cl chipc"><span class="c">${face('maya')}<span>Maya chipped in $30<small>Pizza Friday</small></span></span></div>`:`<div class="cl" style="--w:${it.w}vw"><img src="${P(it.p)}" alt="" loading="lazy"></div>`).join('');
+    const foc=[['groceries',"Apt 4B's Sunday grocery run, paid from the pool"],['jeep-snow','Tahoe weekend. Everyone chipped in before the drive'],['birthday-hats',"Nia's 21st. The cake came out of the pool"],['pickleball-crew','Sunday pickleball. Courts covered by the club pool']];
+    const fo=document.getElementById('focus');
+    fo.innerHTML=foc.map(([p,c])=>`<figure><figcaption>${c}</figcaption><img src="${P(p)}" alt="" loading="lazy"></figure>`).join('');
+    addLogo(document.querySelector('#blogo canvas'));
+    if(reduce){fo.classList.add('static');fo.setAttribute('aria-label','Hangouts paid from a pool');document.getElementById('hero').after(fo)}
+    const figs=[...fo.children],cls=[...cloud.children],sec=document.getElementById('hero');let t0=0,fk=-1;
+    tick.push(now=>{
+      if(!vis(sec))return;if(!t0)t0=now;
+      const W=innerWidth,mob=W<760,s=progress(sec),e=ease(reduce?1:clamp((now-t0)/1300));
+      const focusing=s>.2,k=focusing?Math.min(foc.length-1,Math.floor((s-.2)/.8*foc.length)):-1;
+      sec.classList.toggle('focusing',focusing);
+      if(k!==fk){figs.forEach((f,j)=>f.classList.toggle('on',j===k));fk=k}
+      cls.forEach((el,i)=>{const it=items[i];
+        const hide=mob&&(it.mob===0||(!it.chip&&Math.abs(it.y)<26&&Math.abs(it.x)<30));el.style.display=hide?'none':'';if(hide)return;
+        const d=it.d,spread=1+Math.min(s,.2)*2.2;
+        const [ix,iy]=mob&&it.m?it.m:[it.x*(mob?1.15:1),it.y*(mob?1.22:1)];
+        const px=reduce?0:-mx*44*(d+.2),py=reduce?0:-my*32*(d+.2),drift=reduce?0:Math.sin(now/2400+i)*5*(1-d*.5);
+        const sc=it.chip?(.5+.5*e)*(mob?.92:1.05):(.6+d*.5)*(.5+.5*e)*(mob?1.5:1);
+        el.style.transform=`translate(-50%,-50%) translate(${ix*spread*e}vw,${iy*spread*e}vh) translate(${px}px,${py+drift}px) scale(${sc})`;
+        const inCore=!it.chip&&Math.abs(ix)<36&&iy>-24&&iy<20;el.style.filter=d<.3||inCore?`blur(${Math.max(.3-d,.08)*12}px)`:'none';el.style.opacity=e*(inCore?.7:1);el.style.zIndex=inCore?1:d>.7?6:d<.35?1:3});
+    });
+  }
+
+
+  /* ===================== the logo journey section (B and C) ===================== */
+  {
+    const sec=document.getElementById('journey'),stage=document.getElementById('jstage');
+    const J=journey({stage,logo:document.getElementById('jlogo'),money:document.getElementById('jmoney')});
+    tick.push(now=>{if(!vis(sec))return;const W=stage.clientWidth,H=stage.clientHeight;J(progress(sec),now,W,H,W<760)});
+  }
+
+  /* ===================== features (Klarna "everyday money app") ===================== */
+  {
+    const F=[
+      ['One card per crew','Every crew gets its own virtual card, ready the moment you make the pool.','cafe-pizza',`<div class="ov" data-ui>${card({n:'Pizza Friday',c:'pink',f:['maya','liv','nia']})}</div>`],
+      ['Everyone chips in','Shares go in before the plan, so nobody fronts it and nobody chases anyone after.','birthday-hats','<div class="ov" data-ui><p class="gr"><span>Liv chipped in</span><b>+$30</b></p><p class="gr"><span>Kai chipped in</span><b>+$30</b></p><p class="gr sel"><span>4 of 4 in</span><b>$120</b></p></div>'],
+      ['Pick who can tap','The host decides who can spend from the pool, and can change it anytime.','groceries','<div class="ov" data-ui><p class="gr sel"><span>Jordan can tap</span><i></i></p><p class="gr sel"><span>Ari can tap</span><i></i></p><p class="gr"><span>Lena, view only</span><i></i></p></div>'],
+      ['See every dollar','Every chip-in and every spend shows up for the whole crew, live.','jeep-snow','<div class="ov" data-ui><p class="gr"><span>Gas · Dev</span><b>−$48.20</b></p><p class="gr"><span>Cabin · Kai</span><b>−$640.00</b></p><p class="gr sel"><span>Left in the pool</span><b>$112.00</b></p></div>'],
+      ['Points for your crew','Chip in on time and keep streaks to climb the campus board. Points have no cash value.','campus-selfie','<div class="ov" data-ui><p class="gr"><span>6-week streak</span><b>+25</b></p><p class="gr sel"><span>Crew points</span><b>2,960</b></p></div>'],
+    ];
+    const imgs=document.getElementById('imgs'),feat=document.getElementById('feat');
+    imgs.innerHTML=F.map((f,i)=>`<div class="im${i?'':' on'}"><img src="${P(f[2])}" alt="" loading="lazy">${f[3]}</div>`).join('');
+    feat.innerHTML=F.map((f,i)=>`<button type="button" aria-pressed="${i===0}">${f[0]}</button><p class="desc"${i?' hidden':''}>${f[1]}</p>`).join('');
+    const ims=[...imgs.children],bs=[...feat.querySelectorAll('button')],ds=[...feat.querySelectorAll('.desc')];let fi=0,ft=null;
+    const setF=i=>{if(i===fi)return;ims.forEach((m,j)=>{m.classList.toggle('on',j===i);m.classList.toggle('was',j===fi)});fi=i;bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));ds.forEach((d,j)=>d.hidden=j!==i);setTimeout(()=>ims.forEach((m,j)=>{if(j!==fi)m.classList.remove('was')}),820)};
+    bs.forEach((b,i)=>b.addEventListener('click',()=>{setF(i);clearInterval(ft);ft=null}));
+    if(!reduce&&'IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{clearInterval(ft);ft=null;if(e.isIntersecting)ft=setInterval(()=>setF((fi+1)%F.length),3600)}),{threshold:.4}).observe(document.getElementById('features'));
+  }
+
+  /* ===================== crew rails (Klarna "brands you love") ===================== */
+  {
+    const crews=[['groceries','Apt 4B','Roommates · 4','$1,240 pooled',['jordan','ari','lena']],['cafe-pizza','Pizza Friday','The group chat · 6','$310 pooled',['maya','liv','nia']],['jeep-snow','Tahoe trip','Ski weekend · 5','$1,860 pooled',['dev','kai','theo']],['concert-heart','Front row','Club crew · 5','$640 pooled',['nia','liv','rin']],['pickleball-crew','Pickleball club','Sundays · 6','$96 pooled',['rin','dev','leo']],['birthday-hats',"Nia's 21st",'The group chat · 7','$420 pooled',['nia','mia','liv']],['board-game','Game night','Dorm 3C · 4','$58 pooled',['ari','jordan','lena']],
+                 ['movie-couch','Movie night','Roommates · 2','$40 pooled',['maya','rin']],['surf-trip','Surf trip','Road trip · 4','$880 pooled',['leo','jaylen','mia']],['frat-house','Sigma house','Chapter · 24','$3,100 pooled',['theo','kai','dev']],['cooking-crew','Pasta night','Roommates · 3','$64 pooled',['maya','rin','liv']],['game-day','Game day','Intramural team · 12','$360 pooled',['rin','dev','lena']],['road-trip','Road trip','The group chat · 4','$520 pooled',['jaylen','leo','kai']],['friends-couch','House 12','Roommates · 8','$2,960 pooled',['mia','leo','nia']]];
+    const rc=c=>`<div class="rc"><img src="${P(c[0])}" alt="" loading="lazy"><span class="badge">${c[3]}</span><div class="info"><span><b>${c[1]}</b><small>${c[2]}</small></span><span class="stack">${c[4].map(face).join('')}</span></div></div>`;
+    const A=crews.slice(0,7).map(rc).join(''),B=crews.slice(7).map(rc).join('');
+    document.getElementById('r1').innerHTML=A+A;document.getElementById('r2').innerHTML=B+B;
+    document.getElementById('r2').style.setProperty('--dur','80s');
+  }
+
+  /* ===================== card maker (the live thing) ===================== */
+  {
+    const mk=document.getElementById('mk'),c=mk.querySelector('.pc'),name=document.getElementById('mk-name');
+    const facesBy={Roommates:['jordan','ari','lena'],'Group chat':['maya','liv','nia'],Club:['nia','liv','rin'],Team:['rin','dev','leo'],Chapter:['theo','kai','dev']};
+    const draw=()=>{const t=document.querySelector('input[name="mkt"]:checked').value,col=document.querySelector('input[name="mkc"]:checked').value;
+      c.className='pc'+(col?' '+col:'');c.querySelector('.who b').textContent=name.value.trim()||'Your crew';
+      c.querySelector('.who small').textContent=`${t==='Chapter'?'Frat or sorority':t} · •••• 4417`;
+      c.querySelector('.stack').innerHTML=facesBy[t].map(face).join('')};
+    mk.closest('section').addEventListener('input',draw);draw();
+    if(!reduce)mk.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*16}deg) rotateX(${-y*12}deg)`});
+    mk.addEventListener('pointerleave',()=>{c.style.transform=''});
+    document.getElementById('mk-go').addEventListener('click',()=>{document.getElementById('wl-crew').value=name.value.trim();document.getElementById('join').scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(()=>document.getElementById('wl-name').focus({preventScroll:true}),reduce?0:700)});
+  }
+
+  /* ===================== waitlist ===================== */
+  {
+    const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+    document.querySelectorAll('form[data-hero]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const v=f.querySelector('input').value.trim(),n=f.nextElementSibling;
+      if(!okEmail(v)){n.textContent='That email looks off. Check it and try again.';f.querySelector('input').focus();return}
+      n.textContent='';document.getElementById('wl-email').value=v;document.getElementById('join').scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(()=>document.getElementById('wl-name').focus({preventScroll:true}),reduce?0:700)}));
+    const wl=document.getElementById('wl'),note=document.getElementById('wl-note'),box=document.getElementById('wl-link'),out=document.getElementById('wl-out');
+    wl.addEventListener('submit',e=>{e.preventDefault();const nm=document.getElementById('wl-name'),em=document.getElementById('wl-email');
+      [nm,em].forEach(x=>x.removeAttribute('aria-invalid'));
+      if(!nm.value.trim()){nm.setAttribute('aria-invalid','true');note.textContent='Add your name so your crew knows it\'s you.';nm.focus();return}
+      if(!okEmail(em.value.trim())){em.setAttribute('aria-invalid','true');note.textContent='That email looks off. Check it and try again.';em.focus();return}
+      const crew=document.getElementById('wl-crew').value.trim()||nm.value.trim().split(' ')[0]+"'s crew";
+      const slug=crew.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,28)||'my-crew';
+      out.textContent='poolapp.co/c/'+slug;box.hidden=false;
+      note.textContent=`You're on the list. Send your crew this link so you get in together. (Prototype: nothing was sent.)`});
+    document.getElementById('wl-copy').addEventListener('click',e=>{const t='https://'+out.textContent,b=e.currentTarget;
+      const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1600)};
+      if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{getSelection().selectAllChildren(out)});else getSelection().selectAllChildren(out)});
+  }
+
+  /* ===================== entrances ===================== */
+  {
+    const rv=[...document.querySelectorAll('.rv')];
+    if(reduce||!('IntersectionObserver' in window))rv.forEach(el=>el.classList.add('in'));
+    else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,sib=[...el.parentElement.children].filter(x=>x.classList.contains('rv'));el.style.transitionDelay=Math.min(4,sib.indexOf(el))*80+'ms';el.classList.add('in');io.unobserve(el)}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});rv.forEach(el=>io.observe(el))}
+    const bar=document.querySelector('.how .bar i');if(bar&&!reduce){bar.style.setProperty('--w','0%');new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){bar.style.setProperty('--w','100%');o.disconnect()}}),{threshold:.5}).observe(bar)}
+  }
+
+  /* ===================== photo credits (Unsplash) ===================== */
+  document.getElementById('credits').innerHTML='Photos from <a href="https://unsplash.com/?utm_source=pool_website&utm_medium=referral">Unsplash</a> by '+(window.CREDITS||[]).map(c=>`<a href="${c[1]}">${c[0]}</a>`).join(', ')+'.';
+
+  /* ---------- frame loop ---------- */
+  let last=performance.now();
+  function frame(now){const dt=clamp(now-last,0,64);last=now;fv=vel;vel=0;mx=lerp(mx,tx,.06);my=lerp(my,ty,.06);tick.forEach(f=>f(now,dt));requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

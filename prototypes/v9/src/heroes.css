@@ -1,0 +1,85 @@
+/* ===== A · Orbit: hangouts and Pool cards circle the 3D pool, then the pool tumbles down the page ===== */
+.ha{height:560svh}
+.ha .stage{background:var(--ground);perspective:2200px;perspective-origin:50% 46%}
+.ha .top{position:absolute;z-index:6;left:0;right:0;top:clamp(18px,3.4vh,40px);display:grid;justify-items:center;text-align:center;padding:0 var(--gr) 0 var(--gl)}
+.ha .top{gap:12px}
+.ha .top .hero-p{margin:0 auto}
+.ha .bot{position:absolute;z-index:6;left:var(--gl);right:var(--gr);bottom:clamp(18px,3.6vh,36px);display:flex;justify-content:center}
+.ha .bot>div{display:grid;justify-items:center;width:min(100%,460px)}
+.orbit{position:absolute;z-index:4;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.oi{position:absolute;width:var(--cw);aspect-ratio:1.586;left:calc(var(--cw)/-2);top:calc(var(--cw)/-3.172);transform-style:preserve-3d;will-change:transform}
+.oi .f,.oi .k{position:absolute;inset:0;border-radius:6.5%/10.3%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.oi .f>img,.oi .k>img{width:100%;height:100%;object-fit:cover}
+.oi .f .pc{width:100%;height:100%}
+.oi .k{transform:rotateY(180deg)}
+.oi .k>img{transform:scaleX(-1)}
+.oi .k.cb{background:var(--soft);display:grid;place-items:center;container-type:inline-size}
+.oi .k.cb img{width:30%}
+.oi .hid{visibility:hidden}
+@media(max-width:760px){.oi .pc .wm,.oi .pc .who{visibility:hidden}}
+.orbit .logo3d{width:var(--lw);left:calc(var(--lw)/-2);top:calc(var(--lw)*-.543)}
+@media(max-width:760px){
+  .ha .top{top:16px}
+  .ha .bot .join{width:100%}
+}
+
+/* ===== B · Cloud: hangout photos float around the headline, then four come forward ===== */
+.hb{height:330svh}
+.hb .stage{background:var(--ground)}
+.cloud{position:absolute;inset:0;pointer-events:none;transition:filter .5s var(--ease),opacity .5s var(--ease)}
+.hb.focusing .cloud{filter:blur(10px);opacity:.45}
+.cl{position:absolute;left:50%;top:50%;width:var(--w);border-radius:16px;overflow:hidden;will-change:transform}
+.cl img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.cl.chipc{width:auto;overflow:visible;border-radius:0}
+.chipc span.c{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:7px 18px 7px 7px;font-weight:700;font-size:16px;white-space:nowrap}
+.chipc .av{width:36px;height:36px}
+.chipc small{display:block;font-weight:600;font-size:14px;color:var(--mute)}
+.core{position:absolute;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:0 var(--gr) 0 var(--gl);pointer-events:none;transition:opacity .4s}
+.core>*{pointer-events:auto}
+.core .logo3d{position:relative;width:clamp(120px,11vw,170px);margin-bottom:-6px}
+.core .hero-p{margin:0 auto}
+.core .join{margin:8px auto 0}
+.hb.focusing .core{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.hb.focusing .core>*{pointer-events:none}
+.focus{position:absolute;inset:0;z-index:8;pointer-events:none}
+.focus figure{position:absolute;left:50%;top:52%;width:min(54vw,74vh,760px);translate:-50% -50%;opacity:0;visibility:hidden;transform:scale(.92);transition:opacity .45s var(--ease),transform .6s var(--ease),visibility 0s .45s}
+.focus figure.on{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}
+.focus figcaption{font-weight:800;font-size:18px;line-height:1.3;margin-bottom:12px;max-width:32ch}
+.focus img{border-radius:var(--r);width:100%;aspect-ratio:4/3;object-fit:cover}
+@media(max-width:760px){.focus figure{width:88vw}}
+@media(prefers-reduced-motion:reduce){
+  .hb{height:auto}
+  .hb .stage{position:relative;top:auto}
+  .focus.static{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);padding:clamp(64px,7vw,110px) var(--gr) clamp(64px,7vw,110px) var(--gl);background:var(--ground)}
+  .focus.static figure{position:static;opacity:1;transform:none;translate:none;width:auto}
+}
+@media(prefers-reduced-motion:reduce) and (max-width:860px){.focus.static{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* ===== C · Tunnel: you stand inside a tunnel of hangouts that turns as you scroll ===== */
+.hc{height:230svh}
+.hc .stage{background:var(--soft);perspective:var(--persp,720px)}
+.ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.tc{position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--step);cursor:pointer}
+.tc img{width:100%;height:100%;object-fit:cover}
+.tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;transition:opacity .25s,translate .35s var(--ease)}
+.tc:hover span,.tc.lit span{opacity:1;translate:-50% 0}
+
+/* ===== shared journey section (B and C) ===== */
+.journey .stage{perspective:1400px}
+.journey .logo3d{z-index:4;left:50%;top:50%;width:var(--lw);margin-left:calc(var(--lw)/-2);margin-top:calc(var(--lw)*-.543);will-change:transform}
+.beat h2 .w{display:inline-block}
+
+/* reduced motion: the logo journey becomes a plain three-column section (kept last so it wins) */
+@media(prefers-reduced-motion:reduce){
+  /* the logo journey becomes a plain three-column section */
+  .ha{height:auto}
+  .ha .stage{position:relative;top:auto}
+  .journey{height:auto}
+  .journey .stage{position:relative;top:auto;height:auto;overflow:visible;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,3vw,48px);padding:clamp(80px,9vw,140px) var(--gr) clamp(80px,9vw,140px) var(--gl);align-items:start}
+  .journey .beat{position:static;opacity:1!important;transform:none!important;visibility:visible!important;width:auto;translate:none;text-align:left;justify-items:start}
+  .journey .beat h2{font-size:calc(clamp(2.2rem,3.4vw,3.4rem)*var(--k))}
+  .journey .beat h2 .ch{opacity:1}
+  .journey .money{display:none}
+  .journey .logo3d{position:relative;order:-1;grid-column:1/-1;left:auto;top:auto;margin:0 auto;width:min(300px,60vw);transform:none!important;opacity:1!important}
+}
+@media(prefers-reduced-motion:reduce) and (max-width:760px){.journey .stage{grid-template-columns:minmax(0,1fr)}}

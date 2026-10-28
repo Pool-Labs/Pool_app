@@ -1,0 +1,197 @@
+<div class="rbar" role="navigation" aria-label="Prototype versions">
+  <b>Pool v9</b>
+  <a href="a.html"{{CUR_A}}>A<span class="lg"> · Orbit</span></a><a href="b.html"{{CUR_B}}>B<span class="lg"> · Cloud</span></a><a href="c.html"{{CUR_C}}>C<span class="lg"> · Tunnel</span></a>
+  <span class="gap"></span><b class="lg">Font</b>
+  <span class="fbtn"><button type="button" data-font="bagel">Bagel</button><button type="button" data-font="modak">Modak</button><button type="button" data-font="doodle">Doodle</button><button type="button" data-font="titan">Titan</button></span>
+  <select class="fsel" aria-label="Font"><option value="bagel">Bagel</option><option value="modak">Modak</option><option value="doodle">Doodle</option><option value="titan">Titan</option></select>
+  <span class="sp"></span><a href="index.html">All<span class="lg"> versions</span></a>
+</div>
+
+<header class="nav">
+  <a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="38" height="40"><span class="disp">pool</span></a>
+  <nav aria-label="Main"><a href="#how">How it works</a><a href="#crews">Crews</a><a href="#card">The card</a><a href="#faq">FAQ</a></nav>
+  <a class="btn" href="#join">Join the waitlist</a>
+</header>
+
+<main>
+{{HERO}}
+{{JOURNEY}}
+
+<section class="sec what" id="what" aria-labelledby="what-h">
+  <div class="wrap two">
+    <div class="txt">
+      <h2 id="what-h" class="disp h2 rv">Money is social now</h2>
+      <p class="lede rv">Almost everything good happens with other people: dinners, trips, game nights, the apartment you share.</p>
+      <p class="rv">But every account, card and app is built for one person. So somebody fronts it, everyone else owes them, and the group chat gets awkward. Pool is the money app for the life you share.</p>
+      <a class="lnk rv" href="#how">See how a pool works <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <figure class="ph rv"><img src="assets/photos/friends-couch.webp" alt="A crew of eight friends on a couch in their shared apartment" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="sec how" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="how-h" class="disp h2 rv">How a pool works</h2>
+      <p class="lede rv">Three steps, and nobody has to front anything.</p>
+    </div>
+    <div class="steps">
+      <article class="step rv">
+        <div class="ui" data-ui>
+          <span class="lab">Crew name</span><span class="fake">Apt 4B</span>
+          <span class="lab">What it's for</span><span class="fake">Rent and groceries</span>
+          <div class="row"><span class="stack" style="--ring:var(--ground)">{{FACES:jordan,ari,lena}}</span>Jordan, Ari, Lena and you</div>
+          <span class="pill">Create pool</span>
+        </div>
+        <h3>Start a pool for your crew</h3>
+        <p>Name it, add your friends and say what it's for: the apartment, the ski trip, Sunday pickleball.</p>
+      </article>
+      <article class="step rv">
+        <div class="ui" data-ui>
+          <div class="tot"><span>$1,200</span><small>of $1,200 in</small></div>
+          <div class="bar"><i style="--w:100%"></i></div>
+          <div class="row"><span class="ok">{{CHECK}}</span>Jordan chipped in<b>+$300</b></div>
+          <div class="row"><span class="ok">{{CHECK}}</span>Ari chipped in<b>+$300</b></div>
+          <div class="row"><span class="ok">{{CHECK}}</span>Lena chipped in<b>+$300</b></div>
+          <div class="row hi"><span class="ok">{{CHECK}}</span>You chipped in<b>+$300</b></div>
+        </div>
+        <h3>Everyone chips in</h3>
+        <p>Each friend adds their share from their own bank. The pool fills up before anyone spends a dollar.</p>
+      </article>
+      <article class="step rv">
+        <div class="ui" data-ui>
+          {{CARD:Apt 4B:yellow:jordan,ari,lena}}
+          <div class="row hi">Groceries · Jordan tapped<b>−$86.20</b></div>
+          <div class="row">Left in the pool<b>$1,113.80</b></div>
+        </div>
+        <h3>Tap the crew card</h3>
+        <p>Pay from the pool with your crew's virtual card. The whole crew sees it the second it happens.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec feats" id="features" aria-labelledby="f-h">
+  <div class="wrap">
+    <h2 id="f-h" class="disp h2 rv">Your crew's money app</h2>
+    <p class="lede rv">One pool and one card for every crew you're in.</p>
+    <div class="fgrid">
+      <div class="imgs rv" id="imgs" aria-hidden="true"></div>
+      <div class="feat rv" id="feat"></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec crews" id="crews" aria-labelledby="c-h">
+  <div class="wrap center">
+    <h2 id="c-h" class="disp h2 rv">Pool with every crew you're in</h2>
+    <p class="lede rv">Roommates, the group chat, your club, your team, your chapter. Each one gets its own pool.</p>
+    <a class="btn rv" href="#join">Start your crew</a>
+  </div>
+  <div class="rails"><div class="track" id="r1"></div>
+  <div class="track rev" id="r2"></div></div>
+  <p class="fine">Example crews and amounts.</p>
+</section>
+
+<section class="sec cardmk" id="card" aria-labelledby="mk-h">
+  <div class="wrap two">
+    <div class="txt">
+      <h2 id="mk-h" class="disp h2 rv">Make your crew's card</h2>
+      <p class="lede rv">Every crew gets its own virtual card. Name yours and pick its colour.</p>
+      <label class="fld rv"><span>Crew name</span><input id="mk-name" maxlength="18" value="Apt 4B" autocomplete="off"></label>
+      <fieldset class="rv" id="mk-type"><legend>Your crew is</legend>
+        <label class="chip"><input type="radio" name="mkt" value="Roommates" checked>Roommates</label>
+        <label class="chip"><input type="radio" name="mkt" value="Group chat">Group chat</label>
+        <label class="chip"><input type="radio" name="mkt" value="Club">Club</label>
+        <label class="chip"><input type="radio" name="mkt" value="Team">Team</label>
+        <label class="chip"><input type="radio" name="mkt" value="Chapter">Frat or sorority</label>
+      </fieldset>
+      <fieldset class="rv" id="mk-col"><legend>Colour</legend>
+        <label class="swatch" style="--c:var(--blue)"><input type="radio" name="mkc" value="" aria-label="Blue"{{MKC_BLUE}}></label>
+        <label class="swatch" style="--c:var(--yellow)"><input type="radio" name="mkc" value="yellow" aria-label="Yellow"{{MKC_YELLOW}}></label>
+        <label class="swatch" style="--c:var(--pink)"><input type="radio" name="mkc" value="pink" aria-label="Pink"{{MKC_PINK}}></label>
+        <label class="swatch" style="--c:var(--green)"><input type="radio" name="mkc" value="green" aria-label="Green"></label>
+        <label class="swatch" style="--c:#fff"><input type="radio" name="mkc" value="white" aria-label="White"></label>
+      </fieldset>
+      <button class="btn rv" type="button" id="mk-go">Save it and join the waitlist</button>
+    </div>
+    <div class="mk rv" id="mk">
+      {{MKCARD}}
+      <p class="cap">Virtual card. Ready the moment the pool is made.</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec why" id="why" aria-labelledby="why-h">
+  <div class="wrap two">
+    <figure class="ph rv"><img src="assets/photos/cafe-pizza.webp" alt="Four friends laughing over pizza and coffee at a cafe table" loading="lazy"></figure>
+    <div class="txt">
+      <h2 id="why-h" class="disp h2 rv">Built for crews, not debt</h2>
+      <ul class="facts">
+        <li class="rv"><b>No interest, ever.</b> Pool doesn't lend money. You spend what your crew has put in.</li>
+        <li class="rv"><b>Nobody fronts it.</b> Shares go in before the plan, so there's nothing to chase after.</li>
+        <li class="rv"><b>The host holds the card.</b> Pick who can tap, and change it anytime.</li>
+        <li class="rv"><b>Every dollar in the open.</b> Each chip-in and each spend shows up for the whole crew.</li>
+        <li class="rv"><b>Points, not cash.</b> Crew points put your crew on the campus board. They have no cash value.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec faq" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <h2 id="faq-h" class="disp h2 rv">Questions, answered</h2>
+    <details class="rv" open><summary>Is Pool a bill-splitting app?<i>{{PLUS}}</i></summary><p>No. Splitting apps tidy up after someone has already paid. With Pool your crew chips in first and pays together from one pool, so nobody fronts anything and nobody owes anyone.</p></details>
+    <details class="rv"><summary>Who can be in a pool?<i>{{PLUS}}</i></summary><p>Anyone you invite: roommates, the group chat, a club, a team, a frat or sorority. You can be in as many crews as you like, and each one has its own pool.</p></details>
+    <details class="rv"><summary>Does Pool charge interest?<i>{{PLUS}}</i></summary><p>No. Pool doesn't lend money, so there's no interest and no debt. The crew spends what it has put in.</p></details>
+    <details class="rv"><summary>Who can use the card?<i>{{PLUS}}</i></summary><p>The host picks who can tap. Everyone in the crew sees each payment the moment it happens.</p></details>
+    <details class="rv"><summary>What are crew points?<i>{{PLUS}}</i></summary><p>Points your crew earns for doing things together and chipping in on time. They move your crew up the campus board and have no cash value.</p></details>
+    <details class="rv"><summary>Is there a physical card?<i>{{PLUS}}</i></summary><p>Not at launch. Every crew gets a virtual card as soon as its pool is made.</p></details>
+    <details class="rv"><summary>When can my crew start?<i>{{PLUS}}</i></summary><p>We're letting crews in from the waitlist. Join with your crew and you'll get in together.</p></details>
+  </div>
+</section>
+
+<section class="sec wl" id="join" aria-labelledby="wl-h">
+  <div class="wrap">
+    <div class="panel two">
+      <div class="txt">
+        <h2 id="wl-h" class="disp h2 rv">Get your crew in first</h2>
+        <p class="lede rv">Join the waitlist and we'll let your crew in together.</p>
+        <form id="wl" class="rv" novalidate>
+          <div class="row2">
+            <label class="fld"><span>Name</span><input id="wl-name" autocomplete="name" required></label>
+            <label class="fld"><span>Email</span><input id="wl-email" type="email" autocomplete="email" required></label>
+          </div>
+          <div class="row2">
+            <label class="fld"><span>School <span class="opt">(optional)</span></span><input id="wl-school" autocomplete="organization"></label>
+            <label class="fld"><span>Crew name <span class="opt">(optional)</span></span><input id="wl-crew" autocomplete="off"></label>
+          </div>
+          <div class="fld"><span id="h-lab">Social handle <span class="opt">(optional)</span></span>
+            <div class="hand"><select id="wl-plat" aria-label="Platform"><option>Instagram</option><option>TikTok</option><option>Snapchat</option><option>X</option></select><input id="wl-handle" placeholder="@yourname" aria-labelledby="h-lab" autocomplete="off"></div>
+          </div>
+          <button class="btn" type="submit">Join the waitlist</button>
+          <p class="note" id="wl-note" role="status"></p>
+          <div class="crewlink" id="wl-link" hidden>Your crew link <output id="wl-out">poolapp.co/c/your-crew</output><button type="button" id="wl-copy">Copy</button></div>
+        </form>
+      </div>
+      <div class="life rv" aria-hidden="true">
+        <figure><img src="assets/photos/road-trip.webp" alt="" loading="lazy"><figcaption>Road trip</figcaption></figure>
+        <figure><img src="assets/photos/game-day.webp" alt="" loading="lazy"><figcaption>Game day</figcaption></figure>
+        <figure><img src="assets/photos/pickleball-crew.webp" alt="" loading="lazy"><figcaption>Pickleball club</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="cols">
+      <div><a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="38" height="40"><span class="disp">pool</span></a><p style="margin-top:12px">The money app for the life you share. One pool and one virtual card for every crew you're in.</p></div>
+      <div><h3>Pool</h3><ul><li><a href="#how">How it works</a></li><li><a href="#crews">Crews</a></li><li><a href="#card">The card</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+      <div><h3>Get in</h3><ul><li><a href="#join">Join the waitlist</a></li><li><a href="#card">Make your crew's card</a></li><li><a href="https://poolapp.co">poolapp.co</a></li></ul></div>
+    </div>
+    <p class="giant disp" aria-hidden="true">pool</p>
+    <p class="small">Pool is in early access. Names, crews and amounts on this page are examples. The Pool card is virtual. Crew points have no cash value. Pool doesn't lend money and never charges interest. <span id="credits"></span> © 2026 Pool.</p>
+  </div>
+</footer>

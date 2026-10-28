@@ -1,0 +1,42 @@
+<title>Pool Site Versions</title>
+<meta name="description" content="Three full Pool homepages in a Klarna-style layout, each with its own hero, lead colour and bubbly font.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;600;700;800&family=Modak&family=Rubik+Doodle+Shadow&family=Titan+One&display=swap" rel="stylesheet">
+<style>
+:root{--ground:#F7F7F5;--ink:#172B47;--mute:#4A576C;--step:#EDEDEA;--blue:#27BDF8;--sky:#DDF3FE;--gl:max(20px,env(safe-area-inset-left,0px));--gr:max(20px,env(safe-area-inset-right,0px));color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ground:#121722;--ink:#EEF2F8;--mute:#AEB8C8;--step:#1C2331;--sky:#15324A}}
+:root[data-theme="dark"]{--ground:#121722;--ink:#EEF2F8;--mute:#AEB8C8;--step:#1C2331;--sky:#15324A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.55 "Figtree",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.disp{font-family:"Bagel Fat One",system-ui,sans-serif;font-weight:400;line-height:.98}
+main{max-width:1280px;margin:0 auto;padding:clamp(40px,6vw,88px) var(--gr) 64px var(--gl)}
+header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:center;margin-bottom:clamp(36px,5vw,64px)}
+header img{width:clamp(96px,12vw,150px);height:auto}
+h1{margin:0;font-size:clamp(2.8rem,7vw,6.4rem);text-shadow:.012em .012em 0 var(--blue),.024em .024em 0 var(--blue),.036em .036em 0 var(--blue),.048em .048em 0 var(--blue)} /* taste-skill-ignore: 3D bubble lettering */
+header p{margin:14px 0 0;max-width:58ch;font-size:clamp(17px,1.5vw,20px)}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
+.tile{display:grid;gap:16px;text-decoration:none;color:inherit}
+.tile img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border-radius:20px;background:var(--step);transition:transform .4s cubic-bezier(.16,1,.3,1)}
+.tile:hover img{transform:translateY(-4px)}
+.tile:focus-visible{outline:3px solid var(--blue);outline-offset:6px;border-radius:22px}
+.t{display:grid;gap:6px}
+.t b{font-size:clamp(1.9rem,2.6vw,2.6rem);font-weight:400}
+.t small{font-size:14px;color:var(--mute);font-weight:600}
+.notes{margin-top:clamp(56px,7vw,96px);background:var(--sky);border-radius:28px;padding:clamp(24px,4vw,48px)}
+.notes h2{margin:0 0 14px;font-size:clamp(2rem,3.4vw,3rem)}
+.notes li{margin:10px 0;max-width:80ch}
+.notes ul{display:block}
+@media(max-width:900px){ul{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main>
+  <header><img src="assets/logo/pool-960.webp" alt="The Pool logo: an inflatable pool full of coins and bills" width="919" height="960"><div><h1 class="disp">Pool, three ways</h1><p>Three full homepages with the same Klarna-style body. Each one has its own hero, lead colour and bubbly font. Open one and scroll all the way down. The bar at the top of each lets you jump between them and try the other fonts.</p></div></header>
+  <ul><li><a class="tile" href="a.html"><img src="assets/previews/a.webp" alt="Version A first screen" width="1200" height="713" loading="lazy"><span class="t"><b class="disp" style="font-family:Bagel Fat One">A · Orbit</b><span>Hangout photos and Pool cards circle the 3D pool. Scroll and the pool breaks out and tumbles down the page.</span><small>Lead colour blue · Bagel Fat One</small></span></a></li><li><a class="tile" href="b.html"><img src="assets/previews/b.webp" alt="Version B first screen" width="1200" height="713" loading="lazy"><span class="t"><b class="disp" style="font-family:Modak">B · Cloud</b><span>Hangout photos float around the headline, then four come forward with how their pool paid. The 3D pool follows in its own scene.</span><small>Lead colour pink · Modak</small></span></a></li><li><a class="tile" href="c.html"><img src="assets/previews/c.webp" alt="Version C first screen" width="1200" height="713" loading="lazy"><span class="t"><b class="disp" style="font-family:Rubik Doodle Shadow">C · Tunnel</b><span>You stand inside a tunnel of hangouts that turns as you scroll, with the 3D pool at the centre.</span><small>Lead colour yellow · Rubik Doodle Shadow</small></span></a></li></ul>
+  <section class="notes" aria-labelledby="n-h"><h2 id="n-h" class="disp">What changed this round</h2><ul>
+    <li>Your 3D logo is cut out of its white background frame by frame, so the loop floats over the page. It plays on its own and runs faster while you scroll or swipe. In each version it travels down the page like the Hungry Tiger jar: it moves between three beats, flips on the way, money falls past it, and then it drops out of sight.</li>
+    <li>In A (your H5 pick) the orbit is only hangout photos, with a Pool payment card every third spot, circling the logo.</li>
+    <li>The dinner-table photo is gone. So are three more that showed a low neckline or drinks. Six new Unsplash photos replace them, and every photo is credited in each page's footer.</li>
+    <li>Everything below the hero follows Klarna's site: soft off-white and pastel sections, big rounded photo cards, a three-step how-it-works with real app slices, the feature list with sliding photos, crew rails, FAQ and a giant-wordmark footer.</li>
+    <li>The colours come from the logo: the pool's blue, yellow and pink rings, the green of the bills and the navy of the dollar signs. No black blocks. Try the card maker halfway down each page.</li>
+  </ul></section>
+</main>
