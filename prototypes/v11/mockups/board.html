@@ -3,8 +3,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1&display=swap" rel="stylesheet">
 <style>
-/* A review board: each option is a row of real screenshots of the v11 page with only its backgrounds changed.
-   Big switchable desktop view on the left, three phone shots beside it, swatches and the idea above. */
+/* A review board: the whole page for every option side by side first, then each option as a row of real
+   screenshots of the v11 page with only its backgrounds changed. Any picture opens full size. */
 :root{
   --bg:#F7F1F4; --surface:#FFFFFF; --ink:#172B47; --mute:#4A5870; --accent:#FF4FA7; --line:#E8DDE3;
   --fd:"Fraunces",Georgia,serif; --fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -12,6 +12,7 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111A27;--surface:#192536;--ink:#EEF2F8;--mute:#AEB9CB;--accent:#FF6DB6;--line:#26344A;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#111A27;--surface:#192536;--ink:#EEF2F8;--mute:#AEB9CB;--accent:#FF6DB6;--line:#26344A;color-scheme:dark}
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--fb);-webkit-font-smoothing:antialiased}
 .wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 h1,h2,h3{margin:0;font-weight:inherit;text-wrap:balance}
@@ -21,44 +22,57 @@ img{display:block;max-width:100%;height:auto}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .disp{font-family:var(--fd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;letter-spacing:-.02em;line-height:.98}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+button.zoom{all:unset;cursor:zoom-in;display:block;border-radius:inherit}
+button.zoom:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
-header{padding-block:56px 32px}
+header{padding-block:56px 28px}
 header h1{font-size:clamp(2.6rem,6vw,4.6rem)}
-header .lede{margin-top:16px;font-size:clamp(18px,1.6vw,21px);max-width:60ch}
-.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;padding:0;list-style:none}
-.jump a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 8px;border-radius:999px;background:var(--surface);text-decoration:none;font-weight:700;font-size:15px}
-.jump a b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sw,var(--accent));color:#172B47;font-family:var(--fd);font-weight:900}
-.jump a:hover{outline:2px solid var(--ink);outline-offset:0}
+header .lede{margin-top:16px;font-size:clamp(18px,1.6vw,21px);max-width:62ch}
 
-.opt{padding-block:48px;scroll-margin-top:12px}
-.opt+.opt{border-top:2px solid var(--line)}
+/* the whole page for every option, side by side */
+.strip{padding-block:8px 40px}
+.strip h2{font-size:clamp(1.6rem,2.6vw,2.2rem);margin-bottom:6px}
+.strip p{color:var(--mute);margin-bottom:18px}
+.pages{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:12px;max-height:880px;overflow:hidden;border-radius:16px}
+.pages a{display:grid;gap:8px;text-decoration:none;font-weight:700;font-size:14px;align-content:start}
+.pages a b{display:flex;align-items:center;gap:8px;min-height:44px;line-height:1.2}
+.pages a b i{font-style:normal;flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sw);color:#172B47;font-family:var(--fd);font-weight:900}
+.pages img{border-radius:10px;width:100%}
+.pages a:hover img{outline:3px solid var(--accent);outline-offset:-3px}
+
+.opt{padding-block:48px;scroll-margin-top:12px;border-top:2px solid var(--line)}
 .ohead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start;margin-bottom:22px}
 .letter{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;font-size:46px;color:#172B47;background:var(--sw)}
 .ohead h2{font-size:clamp(1.9rem,3.2vw,2.8rem)}
 .ohead .idea{margin-top:10px;max-width:68ch}
 .ohead .from{margin-top:8px;font-size:15px;color:var(--mute)}
-.pick{display:inline-block;margin-left:10px;vertical-align:middle;font:800 14px var(--fb);letter-spacing:0;background:var(--accent);color:#fff;border-radius:999px;padding:4px 12px;translate:0 -6px}
+.pick{display:inline-block;margin-left:10px;vertical-align:middle;font:800 14px var(--fb);background:var(--accent);color:#fff;border-radius:999px;padding:4px 12px;translate:0 -6px}
 .sw{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding:0;list-style:none}
 .sw li{display:flex;align-items:center;gap:7px;background:var(--surface);border-radius:999px;padding:4px 11px 4px 5px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
 .sw i{width:20px;height:20px;border-radius:50%;background:var(--c)}
-.sw li.wash i{width:120px;border-radius:10px;background:linear-gradient(90deg,#FFC9E3,#FFD3C6,#FFE6AE,#F4F2A8,#D9F3B9,#C3EEDC,#C6E6FB,#D9DDFB,#F7D3EE,#FFC9E3)}
+.sw li.wash i{width:120px;border-radius:10px;background:linear-gradient(90deg,#FFB8DA,#FFC9B8,#FFDF9A,#F1EE94,#CDF0A6,#B4EBD2,#B8DEFA,#CCD3FA,#F5C6E8,#FFB8DA)}
 .sw img{width:20px;height:20px;object-fit:contain}
 
 .view{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}
 .big{border-radius:18px;overflow:hidden;background:var(--surface);aspect-ratio:16/10}
 .big img{width:100%;height:100%;object-fit:cover}
-.thumbs img,.phones img{width:100%}
-.thumbs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:10px}
+.thumbs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:10px}
 .thumbs button{all:unset;cursor:pointer;display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute);text-align:center}
-.thumbs button img{border-radius:8px;aspect-ratio:16/10;object-fit:cover;outline:3px solid transparent;outline-offset:-3px;transition:outline-color .2s}
+.thumbs button img{width:100%;border-radius:8px;aspect-ratio:16/10;object-fit:cover;outline:3px solid transparent;outline-offset:-3px;transition:outline-color .2s}
 .thumbs button[aria-pressed="true"]{color:var(--ink)}
 .thumbs button[aria-pressed="true"] img{outline-color:var(--accent)}
 .thumbs button:hover img{outline-color:var(--line)}
 .thumbs button:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
-.phones{display:grid;grid-template-columns:repeat(3,132px);gap:10px}
-.phones figure{margin:0;display:grid;gap:6px}
-.phones img{border-radius:14px;aspect-ratio:390/844;object-fit:cover;background:var(--surface)}
+.phones{display:grid;grid-template-columns:repeat(2,150px);gap:10px}
+.phones figure{margin:0;display:grid;gap:6px;border-radius:14px}
+.phones img{width:100%;border-radius:14px;aspect-ratio:390/844;object-fit:cover;background:var(--surface)}
 .phones figcaption{font-size:13px;font-weight:600;color:var(--mute);text-align:center}
+
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1400px);max-height:94vh}
+dialog::backdrop{background:rgba(17,26,39,.82)}
+dialog img{max-height:86vh;width:auto;border-radius:14px;margin:0 auto}
+dialog form{display:flex;justify-content:flex-end;margin-bottom:8px}
+dialog button{border:0;border-radius:999px;min-height:44px;padding:0 18px;background:#fff;color:#172B47;font:700 15px var(--fb);cursor:pointer}
 
 .close{padding-block:56px 72px;border-top:2px solid var(--line)}
 .close h2{font-size:clamp(1.9rem,3.2vw,2.8rem)}
@@ -68,22 +82,28 @@ header .lede{margin-top:16px;font-size:clamp(18px,1.6vw,21px);max-width:60ch}
 .close li{margin:6px 0}
 .small{font-size:14px;color:var(--mute);margin-top:28px;max-width:80ch}
 
-@media(max-width:1100px){.view{grid-template-columns:minmax(0,1fr)}.phones{grid-template-columns:repeat(3,minmax(0,1fr));max-width:520px}}
+@media(max-width:1100px){.view{grid-template-columns:minmax(0,1fr)}.phones{grid-template-columns:repeat(4,minmax(0,1fr));max-width:640px}}
+@media(max-width:900px){.pages{grid-template-columns:repeat(4,minmax(0,1fr));max-height:none}}
 @media(max-width:640px){
   .ohead{grid-template-columns:minmax(0,1fr)}
   .letter{width:56px;height:56px;border-radius:18px;font-size:34px}
-  .thumbs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .phones{grid-template-columns:repeat(2,minmax(0,1fr))}
   .close .cols{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-html{scroll-behavior:smooth}
 </style>
 
 <header class="wrap">
   <h1 class="disp">Pool backgrounds</h1>
-  <p class="lede">Seven ways to drop the white. Every picture is the real v11 page with only its backgrounds changed: same type, photos, glass nav and card rack. None of this is on the site yet. Reply with a letter, or mix two.</p>
-  <ul class="jump" id="jump"></ul>
+  <p class="lede">Eight ways to drop the white. Every picture is the real v11 page with only its backgrounds changed: same type, photos, glass nav and card rack. None of this is on the site yet. Reply with a letter, or mix two.</p>
 </header>
+
+<section class="strip wrap" aria-labelledby="s-h">
+  <h2 id="s-h" class="disp">All eight, top to bottom</h2>
+  <p>Each column is the whole page under the hero. Pick one to jump to its screens.</p>
+  <div class="pages" id="pages"></div>
+</section>
 
 <main id="opts"></main>
 
@@ -93,9 +113,9 @@ html{scroll-behavior:smooth}
     <div>
       <h3>References</h3>
       <ul>
-        <li><a href="https://mobbin.com/sites/sections/0c7c853b-8214-40b8-9b04-0c5723553f6a">Gumroad</a>: big coins floating across a yellow band and spilling into the next section (E, G).</li>
-        <li><a href="https://mobbin.com/sites/sections/948a2210-22be-4d0c-a6cc-37cd0e6795b1">Fluz</a> and <a href="https://mobbin.com/sites/sections/89902361-2c1c-4df7-8f82-a9db42e6a031">Fluz</a> again: shiny coins and gems on candy colours (D, E).</li>
-        <li><a href="https://mobbin.com/sites/sections/21fcb8eb-4325-4c03-8a0d-2e39a62eb33f">Jeton</a>: one saturated colour as the whole field, with a floating pill nav (D).</li>
+        <li><a href="https://mobbin.com/sites/sections/0c7c853b-8214-40b8-9b04-0c5723553f6a">Gumroad</a>: big coins floating across a yellow band and into the next section (E, G, H).</li>
+        <li><a href="https://mobbin.com/sites/sections/948a2210-22be-4d0c-a6cc-37cd0e6795b1">Fluz</a> and <a href="https://mobbin.com/sites/sections/89902361-2c1c-4df7-8f82-a9db42e6a031">Fluz</a> again: shiny coins and gems on candy colours (D, E, H).</li>
+        <li><a href="https://mobbin.com/sites/sections/21fcb8eb-4325-4c03-8a0d-2e39a62eb33f">Jeton</a>: one saturated colour as the whole field (D, H).</li>
         <li><a href="https://mobbin.com/sites/sections/5721083b-7b9e-4b8f-97b8-54a2ff817195">Phantom</a>: a detached glass nav over soft colour (already on the site).</li>
         <li><a href="https://creativereview.co.uk/klarna-brand-refresh">Klarna’s refresh</a>: pink kept, balanced by a few secondary backgrounds (B).</li>
         <li><a href="https://cash.app/card">Cash App’s card page</a>: the card rack, now in the droplets section.</li>
@@ -105,32 +125,35 @@ html{scroll-behavior:smooth}
     <div>
       <h3>What each choice changes</h3>
       <ul>
-        <li>Only section grounds, plus the coins or rings layer in E, F and G. Text and buttons keep the same navy ink, which passes contrast on every ground. In D, the small grey notes would turn navy too.</li>
-        <li>The coins, bills and drops are the ones inside the Pool logo, blurred and kept away from the words.</li>
-        <li>The droplets and waitlist panels keep a contrasting colour in every option, so they still read as panels.</li>
-        <li>Each option works with the pink or lime accent. The review pill is hidden in these shots.</li>
+        <li>Section grounds, plus the coins or rings layer in E, F, G and H. Text and buttons keep the same navy ink, which passes contrast on every ground.</li>
+        <li>The coins, bills and drops are the ones inside the Pool logo. They are blurred and kept at least 40px from any words, photos or controls. On phones they stay small and at the very edges.</li>
+        <li>The droplets and waitlist panels keep a contrasting colour in every option, so they still read as panels. The Drippy panel turns frosted instead of white.</li>
+        <li>Each option works with the pink or lime accent.</li>
       </ul>
     </div>
   </div>
   <p class="small">Photos on the page are from Unsplash, credited in the site’s footer. Pinterest didn’t return anything usable through search, so the references are from Mobbin and the brands’ own sites.</p>
 </section>
 
+<dialog id="zoom" aria-label="Screenshot, full size"><form method="dialog"><button type="submit">Close</button></form><img alt=""></dialog>
+
 <script>
 (()=>{
-  const SHOTS=[['hero','Hero'],['how-seam','Social to How'],['drippy','Drippy'],['crews-seam','Drippy to Crews'],['card','Droplets'],['join-seam','FAQ to waitlist']];
-  const PH=[['hero','Hero'],['how-seam','Social to How'],['card','Droplets']];
+  const SHOTS=[['how-seam','Social to How'],['hero','Hero'],['features','Features'],['drippy','Drippy'],['crews-seam','Drippy to Crews'],['why','Why'],['join-seam','FAQ to waitlist']];
+  const PH=[['hero','Hero'],['how-seam','Social to How'],['drippy','Drippy'],['card','Droplets']];
   const coin='<img src="fx/coin.webp" alt="">',bill='<img src="fx/bill.webp" alt="">';
   const O=[
-    {k:'A',sw:'#FFE6AE',name:'Rainbow wash',idea:'One soft rainbow runs down the whole page: pink at the top, then peach, butter, mint and sky, and back to pink by the waitlist. No section has its own colour. The page itself does.',from:'From your note about the whole background sharing rainbow hues.',cols:[['wash','Top to bottom']]},
-    {k:'B',sw:'#CFE8FB',name:'Two-tone, alternating',idea:'Pink and sky blue take turns, section by section, the way Klarna pairs its pink with one other ground. The droplets panel flips to blue on pink.',from:'Klarna, Cash App.',cols:[['#FFC9E3','Pink'],['#CFE8FB','Sky']]},
-    {k:'C',sw:'#C8EEB0',name:'Pastel blocks',idea:'Each section gets its own light hue from the logo’s rainbow: pink, butter, mint, sky, peach and lime. Every section is a different colour and none of them is white.',from:'The logo’s ring colours, softened.',cols:[['#FFC9E3','Pink'],['#FFE9A8','Butter'],['#C8EEB0','Mint'],['#C9E6FB','Sky'],['#FFD5BD','Peach'],['#DDF5A6','Lime']]},
-    {k:'D',sw:'#FFD83A',name:'Bold blocks',idea:'The logo’s ring colours at full strength: hot pink, sunflower, pool blue and lime. The loudest option and the closest to Cash App’s and Jeton’s saturated fields. One pale pink section gives the eye a rest.',from:'Jeton, Fluz, Cash App.',cols:[['#FF52B9','Hot pink'],['#FFD83A','Sunflower'],['#27BDF8','Pool blue'],['#C6F04D','Lime']]},
-    {k:'E',sw:'#BFE6FB',name:'Coins and bills in the pool',idea:'The whole page is pool water. The coins, bills and drops from the logo float behind everything, blurred as if they were under water. They drift across section edges and stay out of the words.',from:'Gumroad’s floating coins, Fluz, and the Pool logo itself.',cols:[['#BFE6FB','Pool water'],[coin,'Logo coins'],[bill,'Logo bills']]},
-    {k:'F',sw:'#FF52B9',name:'70s rings',idea:'A soft pink ground. The pool’s rings (blue, yellow, pink and green) rise as quarter arcs from the bottom corners, alternating sides, section by section. It pairs with the 70s type.',from:'70s rainbow arcs, the inflatable pool in the logo.',cols:[['#FFE6F2','Ground'],['#27BDF8','Blue'],['#FFD83A','Yellow'],['#FF52B9','Pink'],['#4FBF63','Green']]},
-    {k:'G',sw:'#FFC9E3',pick:true,name:'Pastel blocks with coins',idea:'C’s colour per section, with E’s blurred coins and bills drifting at the edges. The colour changes every section and the logo’s money floats through all of it. If you want it louder, give two or three sections D’s bold colours, for example the droplets and waitlist sections.',from:'C and E combined.',cols:[['#FFC9E3','Pink'],['#FFE9A8','Butter'],['#C8EEB0','Mint'],['#C9E6FB','Sky'],[coin,'Coins']]},
+    {k:'A',sw:'#FFDF9A',name:'Rainbow wash',short:'Rainbow wash',idea:'One rainbow runs down the whole page: pink at the top, then peach, butter, mint and sky, and back to pink by the waitlist. No section has its own colour. The page itself does.',from:'Your note about the whole background sharing rainbow hues.',cols:[['wash','Top to bottom']]},
+    {k:'B',short:'Two-tone',sw:'#B5DCFA',name:'Two-tone, alternating',idea:'Pink and sky blue take turns, section by section, the way Klarna pairs its pink with one other ground. The droplets panel flips to blue on pink.',from:'Klarna, Cash App.',cols:[['#FFB8DA','Pink'],['#B5DCFA','Sky']]},
+    {k:'C',short:'Pastel blocks',sw:'#B8EB9C',name:'Pastel blocks',idea:'Each section gets its own colour from the logo’s rainbow: pink, butter, mint, sky, peach and lime. Every section is a different colour and none of them is white.',from:'The logo’s ring colours, softened.',cols:[['#FFB8DA','Pink'],['#FFE38A','Butter'],['#B8EB9C','Mint'],['#B5DCFA','Sky'],['#FFC6A6','Peach'],['#D2F28A','Lime']]},
+    {k:'D',short:'Bold blocks',sw:'#FFD83A',name:'Bold blocks',idea:'The logo’s ring colours at full strength: hot pink, sunflower, pool blue and lime, with a soft pink section now and then to rest the eye. The loudest option, closest to Cash App’s and Jeton’s saturated fields.',from:'Jeton, Fluz, Cash App.',cols:[['#FF52B9','Hot pink'],['#FFD83A','Sunflower'],['#27BDF8','Pool blue'],['#C6F04D','Lime'],['#FFB8DA','Soft pink']]},
+    {k:'E',short:'Coins in the pool',sw:'#B5DFF8',name:'Coins and bills in the pool',idea:'The whole page is pool water. The coins, bills and drops from the logo float behind everything, blurred as if under water, and drift across section edges in the margins.',from:'Gumroad’s floating coins, Fluz, and the Pool logo itself.',cols:[['#B5DFF8','Pool water'],[coin,'Logo coins'],[bill,'Logo bills']]},
+    {k:'F',short:'70s rings',sw:'#FFE38A',name:'70s rings',idea:'A butter ground. The pool’s rings rise as quarter arcs from the bottom corners of each section, alternating sides. It pairs with the 70s type.',from:'70s rainbow arcs, the inflatable pool in the logo.',cols:[['#FFE38A','Ground'],['#27BDF8','Blue'],['#FF52B9','Pink'],['#4FBF63','Green']]},
+    {k:'G',short:'Pastels and coins',sw:'#FFB8DA',name:'Pastel blocks with coins',idea:'C’s colour per section, with E’s blurred coins and bills drifting in the margins of every section.',from:'C and E combined.',cols:[['#FFB8DA','Pink'],['#FFE38A','Butter'],['#B8EB9C','Mint'],['#B5DCFA','Sky'],[coin,'Coins']]},
+    {k:'H',short:'Bold, pastels, coins',sw:'#FF52B9',pick:true,name:'Pastels, bold accents and coins',idea:'G, turned up. A hot pink hero and waitlist, a lime Drippy section and a pool-blue droplets panel punch through the pastels, and the logo’s coins drift in the margins. Loud at the big moments, calm where you read.',from:'C, D and E combined: Cash App’s single loud colour with Klarna’s soft grounds.',cols:[['#FF52B9','Hot pink'],['#C6F04D','Lime'],['#27BDF8','Pool blue'],['#FFE38A','Butter'],['#B5DCFA','Sky'],[coin,'Coins']]},
   ];
   const sw=c=>c.map(([v,n])=>v==='wash'?`<li class="wash"><i></i>${n}</li>`:v.startsWith('<')?`<li>${v}${n}</li>`:`<li><i style="--c:${v}"></i>${n} <span>${v}</span></li>`).join('');
-  document.getElementById('jump').innerHTML=O.map(o=>`<li><a href="#opt-${o.k}" style="--sw:${o.sw}"><b>${o.k}</b>${o.name}</a></li>`).join('');
+  document.getElementById('pages').innerHTML=O.map(o=>`<a href="#opt-${o.k}" style="--sw:${o.sw}"><b><i>${o.k}</i>${o.short}</b><img src="img/${o.k}-full.webp" alt="Option ${o.k}, the whole page" width="300" height="2284" loading="lazy"></a>`).join('');
   document.getElementById('opts').innerHTML=O.map(o=>`
   <section class="opt wrap" id="opt-${o.k}" aria-labelledby="h-${o.k}" style="--sw:${o.sw}">
     <div class="ohead"><span class="letter disp" aria-hidden="true">${o.k}</span>
@@ -138,13 +161,16 @@ html{scroll-behavior:smooth}
     </div>
     <div class="view">
       <div>
-        <div class="big"><img src="img/${o.k}-d-hero.webp" alt="Option ${o.k}, desktop: Hero" width="1200" height="750"></div>
+        <div class="big"><button type="button" class="zoom" aria-label="Open full size"><img src="img/${o.k}-d-${SHOTS[0][0]}.webp" alt="Option ${o.k}, desktop: ${SHOTS[0][1]}" width="1200" height="750"></button></div>
         <div class="thumbs" role="group" aria-label="Option ${o.k} desktop screens">${SHOTS.map(([s,l],i)=>`<button type="button" data-s="${s}" data-l="${l}" aria-pressed="${i===0}"><img src="img/${o.k}-d-${s}.webp" alt="" loading="lazy" width="1200" height="750">${l}</button>`).join('')}</div>
       </div>
-      <div class="phones">${PH.map(([s,l])=>`<figure><img src="img/${o.k}-m-${s}.webp" alt="Option ${o.k}, phone: ${l}" loading="lazy" width="390" height="844"><figcaption>${l}</figcaption></figure>`).join('')}</div>
+      <div class="phones">${PH.map(([s,l])=>`<figure><button type="button" class="zoom" aria-label="Open ${l} on a phone, full size"><img src="img/${o.k}-m-${s}.webp" alt="Option ${o.k}, phone: ${l}" loading="lazy" width="390" height="844"></button><figcaption>${l}</figcaption></figure>`).join('')}</div>
     </div>
   </section>`).join('');
   document.querySelectorAll('.opt').forEach(sec=>{const big=sec.querySelector('.big img'),k=sec.id.slice(4),bs=[...sec.querySelectorAll('.thumbs button')];
     bs.forEach(b=>b.addEventListener('click',()=>{big.src=`img/${k}-d-${b.dataset.s}.webp`;big.alt=`Option ${k}, desktop: ${b.dataset.l}`;bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}))});
+  const dlg=document.getElementById('zoom'),zi=dlg.querySelector('img');
+  document.addEventListener('click',e=>{const z=e.target.closest('button.zoom');if(!z)return;const im=z.querySelector('img');zi.src=im.src;zi.alt=im.alt;dlg.showModal()});
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 })();
 </script>

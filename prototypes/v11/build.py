@@ -17,17 +17,13 @@ def card(name, cls='', faces=(), extra='', inner=''):
     return (f'<div class="pc{(" " + cls) if cls else ""}"{extra}>{inner}<span class="wm">pool</span>'
             f'<span class="who"><b>{name}</b><small>Virtual •••• 4417</small></span>{st}</div>')
 
-# droplets: Cash App's card rack. Portrait card styles hang from clips, fanned in perspective, the front one last.
-RINGS = ('<svg class="art" viewBox="0 0 200 317" aria-hidden="true" preserveAspectRatio="xMidYMax slice">'
-         + ''.join(f'<circle cx="100" cy="317" r="{r}" fill="{c}"/>' for r, c in [(290, '#27BDF8'), (232, '#FFD83A'), (174, '#FF52B9'), (116, '#4FBF63'), (60, '#FFFFFF')]) + '</svg>')
+# droplets: Cash App's card rack. Portrait card styles hang from hooks on a rail, fanned in perspective, the front one last.
 CLIP = ('<svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/>'
         '<path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg>')
-face_img = lambda n: f'<img class="art" src="assets/cards/{n}.webp" alt="">'  # fades and sparkle print, kept as pictures
+face_img = lambda n: f'<img class="art" src="assets/cards/{n}.webp" alt="">'  # each face is a picture of the card, sheen included
 WIRE = '<svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>'  # the wire each card hangs from
-STYLES = {'pink': '', 'lime': '', 'navy': '', 'pearl': face_img('pearl'), 'rings': RINGS, 'water': face_img('water')}
-RACK = ['navy', 'lime', 'pink', 'pearl', 'navy', 'rings', 'lime', 'pink', 'water']  # back to front
-front = len(RACK) - 1  # only the front card carries the small wordmark
-rack = '\n'.join(f'      <div class="hc {c}" style="--i:{front - i}">{WIRE}{CLIP}<div class="face">{STYLES[c]}{"<span class=\"wm\">pool</span>" if i == front else ""}</div></div>' for i, c in enumerate(RACK))
+RACK = ['pink', 'lime', 'navy', 'lime', 'pink', 'pearl', 'navy', 'rings', 'lime', 'pink', 'water']  # back to front: six designs, some repeat along the rail
+rack = '\n'.join(f'      <div class="hc {c}" style="--i:{len(RACK) - 1 - i}">{WIRE}{CLIP}<div class="face">{face_img(c)}</div></div>' for i, c in enumerate(RACK))
 
 credits_all = json.loads((ROOT / 'assets/photos/credits.json').read_text())
 def credits_for(text):

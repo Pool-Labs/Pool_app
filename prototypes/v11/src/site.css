@@ -12,7 +12,7 @@
   --navt:12px; --navh:60px; /* the nav floats 12px below the top of the screen */
   --clear:calc(var(--navt) + var(--navh) + 16px); /* what content keeps clear of the nav */
   --top:0px; /* pinned stages start at the very top, under the floating nav */
-  --glass:rgba(255,255,255,.6); --glass-edge:inset 0 0 0 1px rgba(255,255,255,.6),0 12px 32px -12px rgba(23,43,71,.28);
+  --glass:rgba(255,255,255,.72); --glass-edge:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.45),0 0 0 .5px rgba(23,43,71,.12),0 12px 32px -12px rgba(23,43,71,.28);
   color-scheme:light;
 }
 html[data-accent="lime"]{--field:#DDF5A6;--strong:#9BD40F;--tint:#33450A;--soft:#EEFAD2}
@@ -75,10 +75,10 @@ input{caret-color:var(--strong)}
 .rbar button:hover{background:rgba(255,255,255,.7)}
 .rbar button i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 .rbar button[aria-pressed="true"]{background:var(--ink);color:#fff}
-#menu .rbar{display:flex;position:static;flex-wrap:wrap;margin-top:6px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--step);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none}
+#menu .rbar{display:flex;position:static;flex-wrap:wrap;margin-top:6px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--step);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none} /* taste-skill-ignore: turns the popover glass off inside the menu */
 
 /* site nav: a floating glass bar, not attached to the top */
-.nav{position:fixed;z-index:90;top:var(--navt);left:50%;translate:-50% 0;width:min(calc(100% - 24px),1180px);height:var(--navh);display:flex;align-items:center;gap:8px;padding:0 8px 0 18px;border-radius:999px}
+.nav{position:fixed;z-index:90;top:var(--navt);left:50%;translate:-50% 0;width:min(calc(100% - 24px),1000px);height:var(--navh);display:flex;align-items:center;gap:8px;padding:0 8px 0 18px;border-radius:999px}
 .nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--glass);box-shadow:var(--glass-edge)} /* taste-skill-ignore: the floating nav, lifted off the page */
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;margin-right:auto}
 .brand img{width:34px;height:auto}
@@ -86,7 +86,7 @@ input{caret-color:var(--strong)}
 .nav nav{display:flex;align-items:center;gap:2px;font-weight:600;font-size:16px}
 .nav nav a:not(.btn){text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;transition:background .2s}
 .nav nav a:not(.btn):hover{background:rgba(255,255,255,.7)}
-.nav nav a[aria-current]{background:#fff}
+.nav nav a[aria-current]{background:rgba(23,43,71,.1)}
 .nav nav .btn{display:none}
 .nav .btn{min-height:44px;padding:0 20px;white-space:nowrap}
 .nav .cta{margin-left:8px}
@@ -105,6 +105,12 @@ input{caret-color:var(--strong)}
   .nav.open nav .btn{display:inline-flex;margin-top:6px;min-height:52px}
 }
 @keyframes drop{from{opacity:0;transform:translateY(-8px) scale(.98)}}
+/* iOS's scroll edge: the strip behind the floating bar softens what scrolls under it */
+body::before{content:"";position:fixed;z-index:89;left:0;right:0;top:0;height:calc(var(--navt) + var(--navh) + 28px);pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)} /* taste-skill-ignore: an alpha mask on the blur, not a colour fill */
+/* the open phone menu dims and blurs the page behind it, and the page stops scrolling */
+body:has(.nav.open)::after{content:"";position:fixed;inset:0;z-index:89;background:rgba(23,43,71,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fade .3s both} /* taste-skill-ignore: the scrim behind the open phone menu */
+html:has(.nav.open){overflow:hidden}
+@keyframes fade{from{opacity:0}}
 
 /* ---------- the waitlist field ---------- */
 .join{display:flex;gap:6px;background:#fff;border-radius:999px;padding:6px;width:min(100%,460px)}
@@ -256,31 +262,34 @@ input{caret-color:var(--strong)}
 .rc .info .stack .av{width:26px;height:26px}
 .crews .fine{text-align:center;font-size:14px;color:var(--mute);margin:22px auto 0}
 
-/* droplets: Cash App's card rack. One big rounded field; card styles hang from clips on a rail,
-   fanned in perspective, the front one turned almost to face you. The text sits on the right. */
+/* droplets: Cash App's card rack. One big rounded field; card styles hang from hooks on a rail, fanned in
+   perspective, the front one turned almost to face you, the statement on the right. On phones the statement
+   comes first and the rack sits below in a landscape panel of its own, as on cash.app/card. */
 .drops{background:var(--f-drop);padding-left:var(--gl);padding-right:var(--gr)}
-.rackp{position:relative;max-width:1400px;margin:0 auto;min-height:min(760px,86svh);border-radius:32px;background:var(--field);overflow:hidden;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center}
-.rackp .txt{display:grid;gap:20px;justify-items:start;padding:clamp(40px,5vw,72px) clamp(28px,5vw,80px) clamp(40px,5vw,72px) 0;position:relative;z-index:30}
-.rackp .lede{max-width:30ch;font-size:clamp(20px,1.8vw,26px);line-height:1.3}
+.rackp{position:relative;max-width:1400px;margin:0 auto;min-height:800px;border-radius:32px;background:var(--field);overflow:hidden;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);align-items:center}
+.rackp .txt{display:grid;gap:18px;justify-items:start;padding:clamp(40px,5vw,72px) clamp(28px,4vw,64px) clamp(40px,5vw,72px) 0;position:relative;z-index:30}
+.rackp .h2{font-size:clamp(2rem,3vw,2.9rem)}
+.rackp .lede{max-width:24ch;font-size:clamp(20px,1.8vw,26px);line-height:1.3}
 .rackp .fine{font-size:14px;font-weight:600;color:var(--tint)}
-.rack{position:relative;height:100%;min-height:inherit;perspective:1000px;perspective-origin:85% 10%;--w:clamp(200px,19.5vw,286px);--dx:calc(var(--w) * .2);--dy:calc(var(--w) * .085);--sw:0}
-.hc{--f:min(var(--i),1);position:absolute;width:var(--w);aspect-ratio:1/1.586;right:calc(var(--w) * (.16 + var(--f) * .34 + var(--i) * .165));top:calc(var(--w) * (.3 + var(--f) * .1 + var(--i) * .075));z-index:calc(20 - var(--i));transform-origin:50% -10%;
-  transform:rotateZ(calc(var(--sw) * (1deg + var(--i) * .12deg))) rotateY(calc(18deg + var(--f) * 46deg + var(--i) * 1.6deg));transition:transform .6s var(--ease),translate .5s var(--ease)}
-.hc .wire{position:absolute;left:50%;bottom:calc(100% + 44px);width:8px;height:900px;margin-left:-4px}
-.hc .clip{position:absolute;left:50%;bottom:calc(100% - 4px);width:20px;margin-left:-10px;height:auto;z-index:2}
-.hc .face{filter:brightness(calc(1 - var(--i) * .025));position:absolute;inset:0;border-radius:7%/4.5%;overflow:hidden;container-type:inline-size;background:var(--c,#FF4FA7)}
+/* --w card width, --fr the front card's offset from the right, --cg the clip, --r0 the rail's height, --k its slope per card */
+.rack{position:relative;height:100%;min-height:inherit;perspective:1500px;perspective-origin:62% 40%;--w:clamp(200px,20vw,290px);--fr:.16;--cg:calc(var(--w) * .15);--r0:calc(var(--w) * .07);--k:calc(var(--w) * .03);--sw:0;
+  filter:drop-shadow(-24px 36px 34px rgba(90,36,64,.22))} /* taste-skill-ignore: the cards' shadow on the wall behind them, part of the picture */
+.rack::before{content:"";position:absolute;z-index:25;height:7px;border-radius:4px;background:#B9C1CA;box-shadow:inset 0 2px 0 #F4F6F8,inset 0 -2px 0 #7C8692,0 3px 6px -2px rgba(23,43,71,.3); width:calc(var(--w) * 5);right:calc(var(--w) * (var(--fr) + .5) - 28px);top:calc(var(--r0) - 3px);transform-origin:calc(100% - 28px) 50%;rotate:-8.53deg} /* taste-skill-ignore: the chrome rail, a drawn object */
+.hc{--f:min(var(--i),1);--wh:calc(var(--w) * (.3 + var(--f) * .08 + var(--i) * .1) - var(--cg) - var(--r0) - var(--k) * (var(--i) + var(--f) * 1.58));
+  position:absolute;width:var(--w);aspect-ratio:1/1.586;right:calc(var(--w) * (var(--fr) + var(--f) * .3 + var(--i) * .2));top:calc(var(--w) * (.3 + var(--f) * .08 + var(--i) * .1));z-index:calc(20 - var(--i));
+  transform-origin:50% calc(-1 * (var(--cg) + var(--wh)));transform:rotateZ(calc(var(--sw) * (1deg + var(--i) * .12deg))) rotateY(calc(16deg + var(--f) * 40deg + var(--i) * 1deg + var(--lift,0deg)));transition:transform .6s var(--ease)}
+.hc .wire{position:absolute;left:50%;bottom:calc(100% + var(--cg));width:8px;height:var(--wh);margin-left:-4px}
+.hc::before{content:"";position:absolute;left:50%;bottom:calc(100% + var(--cg) + var(--wh) - 7px);width:12px;height:12px;margin-left:-8px;border:2.4px solid #9AA3AE;border-left-color:transparent;border-radius:50%} /* taste-skill-ignore: the hook over the rail, a drawn object */
+.hc .clip{position:absolute;left:50%;bottom:calc(100% - 6px);width:calc(var(--w) * .1);margin-left:calc(var(--w) * -.05);height:auto;z-index:2}
+.hc .face{position:absolute;inset:0;border-radius:7%/4.5%;overflow:hidden;background:#FF4FA7;filter:drop-shadow(-12px 0 16px rgba(23,43,71,.32))} /* taste-skill-ignore: each card shades the one behind it, part of the picture */
 .hc::after{content:"";position:absolute;left:50%;top:-1.5%;width:16%;height:4.5%;margin-left:-8%;border-radius:3px;background:#B8C0C9;box-shadow:inset 0 -2px 0 #8E98A4;z-index:3} /* taste-skill-ignore: the metal clamp that pinches the card */
 .hc .face .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hc .wm{position:absolute;right:9%;top:12%;writing-mode:vertical-rl;rotate:180deg;font-family:var(--fd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:12cqw;line-height:1;letter-spacing:-.01em;color:var(--ink);z-index:2}
-.hc.pink{--c:#FF4FA7}.hc.lime{--c:#C6F04D}.hc.navy{--c:#172B47}.hc.navy .wm{color:var(--field)}
-.hc.rings{--c:#D7EEFF}.hc.water{--c:#2FC9E8}.hc.pearl{--c:#F4E6FF}
-.hc.water .wm{color:#fff}
-.hc:hover{translate:0 -18px}
+.hc:hover{--lift:-12deg}
 @media(max-width:860px){
-  .rackp{grid-template-columns:minmax(0,1fr);min-height:0;align-items:start}
-  .rack{height:clamp(380px,112vw,520px);min-height:0;--w:clamp(150px,40vw,230px);perspective-origin:80% 0%}
-  .hc{right:calc(var(--w) * .12 + var(--i) * var(--dx))}
-  .rackp .txt{padding:8px 24px 40px}
+  .rackp{display:flex;flex-direction:column-reverse;background:none;border-radius:0;overflow:visible;min-height:0}
+  .rackp .txt{padding:0 4px 22px;gap:12px}
+  .rackp .lede{max-width:30ch}
+  .rack{width:100%;height:auto;aspect-ratio:1.25;min-height:0;background:var(--field);border-radius:24px;overflow:hidden;--w:clamp(112px,31vw,180px);--fr:.62;perspective-origin:60% 30%;filter:none}
 }
 .av.you{display:grid;place-items:center;background:var(--ink);color:#fff;font:800 12px var(--fb)}
 
