@@ -10,20 +10,24 @@ FONTS = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;8
 CHECK = '<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg>'
 PLUS = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg>'
 ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
-LEFT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>'
-RIGHT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>'
 face = lambda n: f'<img class="av" src="assets/faces/{n}.jpg" alt="">'
 
 def card(name, cls='', faces=(), extra='', inner=''):
     st = f'<span class="stack">{"".join(face(f) for f in faces)}</span>' if faces else ''
-    return (f'<div class="pc{(" " + cls) if cls else ""}"{extra}>{inner}<span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt="">'
+    return (f'<div class="pc{(" " + cls) if cls else ""}"{extra}>{inner}<span class="wm">pool</span>'
             f'<span class="who"><b>{name}</b><small>Virtual •••• 4417</small></span>{st}</div>')
 
-SUN = ('<svg class="art" viewBox="0 0 317 200" aria-hidden="true" preserveAspectRatio="xMidYMid slice">'
-       + ''.join(f'<circle cx="317" cy="200" r="{r}" fill="{c}"/>' for r, c in [(250, '#FF4FA7'), (200, '#FF8A3D'), (150, '#FFC93C'), (100, '#C6F04D'), (55, '#7CC8F7')]) + '</svg>')
-DECK = [('Pool pink', 'Free with every pool', '', ''), ('Midnight', '300 droplets', 'navy', ''), ('Lime', '600 droplets', 'lime', ''),
-        ('Sunrise', '900 droplets', 'sun', SUN), ('Your crew photo', '1,500 droplets', 'photo', '<img class="bg" src="assets/photos/arches-pose.webp" alt="">')]
-deck = '\n'.join('    ' + card('Apt 4B', cls, ('jordan', 'ari', 'lena'), f' data-name="{n}" data-cost="{c}" data-d="{i}"', inner) for i, (n, c, cls, inner) in enumerate(DECK))
+# droplets: Cash App's card rack. Portrait card styles hang from clips, fanned in perspective, the front one last.
+RINGS = ('<svg class="art" viewBox="0 0 200 317" aria-hidden="true" preserveAspectRatio="xMidYMax slice">'
+         + ''.join(f'<circle cx="100" cy="317" r="{r}" fill="{c}"/>' for r, c in [(290, '#27BDF8'), (232, '#FFD83A'), (174, '#FF52B9'), (116, '#4FBF63'), (60, '#FFFFFF')]) + '</svg>')
+CLIP = ('<svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/>'
+        '<path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg>')
+face_img = lambda n: f'<img class="art" src="assets/cards/{n}.webp" alt="">'  # fades and sparkle print, kept as pictures
+WIRE = '<svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg>'  # the wire each card hangs from
+STYLES = {'pink': '', 'lime': '', 'navy': '', 'pearl': face_img('pearl'), 'rings': RINGS, 'water': face_img('water')}
+RACK = ['navy', 'lime', 'pink', 'pearl', 'navy', 'rings', 'lime', 'pink', 'water']  # back to front
+front = len(RACK) - 1  # only the front card carries the small wordmark
+rack = '\n'.join(f'      <div class="hc {c}" style="--i:{front - i}">{WIRE}{CLIP}<div class="face">{STYLES[c]}{"<span class=\"wm\">pool</span>" if i == front else ""}</div></div>' for i, c in enumerate(RACK))
 
 credits_all = json.loads((ROOT / 'assets/photos/credits.json').read_text())
 def credits_for(text):
@@ -50,7 +54,7 @@ page = read('page.html')
 page = page.replace('{{FEAT_IMGS}}', feat_imgs).replace('{{FEAT_LIST}}', feat_list).replace('{{RAIL1}}', rail(C['crews'][:7])).replace('{{RAIL2}}', rail(C['crews'][7:])).replace('{{DRIP0}}', DRIP0)
 page = re.sub(r'\{\{FACES:([\w,]+)\}\}', lambda m: ''.join(face(f) for f in m.group(1).split(',')), page)
 page = re.sub(r'\{\{CARD:([^:}]+):(\w*):([\w,]*)\}\}', lambda m: card(m.group(1), m.group(2), m.group(3).split(',') if m.group(3) else ()), page)
-for k, v in {'DECK': deck, 'CHECK': CHECK, 'PLUS': PLUS, 'ARROW': ARROW, 'LEFT': LEFT, 'RIGHT': RIGHT}.items():
+for k, v in {'RACK': rack, 'CHECK': CHECK, 'PLUS': PLUS, 'ARROW': ARROW}.items():
     page = page.replace('{{%s}}' % k, v)
 js = read('site.js')
 used, cred = credits_for(page + js)

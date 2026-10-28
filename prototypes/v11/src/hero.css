@@ -26,8 +26,8 @@ html:not(.js) .core{position:relative}
 .fdots i{width:8px;height:8px;border-radius:8px;background:rgba(23,43,71,.25);transition:width .3s var(--ease),background .3s}
 .fdots i.on{width:22px;background:var(--ink)}
 .focus img{border-radius:var(--r);width:100%;aspect-ratio:4/3;object-fit:cover}
-@media(max-width:760px){.focus figure{width:min(88vw,calc((100svh - var(--top)) * 1.05))}.focus figcaption{font-size:22px;max-width:none}}
-@media(max-height:520px){.focus figure{width:min(50vw,calc((100svh - var(--top)) * .9))}.focus figcaption{font-size:18px;margin-bottom:8px;max-width:none}.fdots{bottom:8px}}
+@media(max-width:760px){.focus figure{width:min(88vw,calc((100svh - var(--clear) - 24px) * 1.05))}.focus figcaption{font-size:22px;max-width:none}}
+@media(max-height:520px){.focus figure{width:min(50vw,calc((100svh - var(--clear)) * .9))}.focus figcaption{font-size:18px;margin-bottom:8px;max-width:none}.fdots{bottom:8px}}
 @media(prefers-reduced-motion:reduce){
   .hero,.js .hero{height:auto}
   .hero .stage{position:relative;top:auto}

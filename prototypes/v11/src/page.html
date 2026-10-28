@@ -1,14 +1,15 @@
-<div class="rbar" role="group" aria-label="Prototype colour options">
-  <b>Pool v11, colour</b>
-  <button type="button" data-accent="pink" style="--c:#FF4FA7"><i></i>Pink</button>
-  <button type="button" data-accent="lime" style="--c:#9BD40F"><i></i>Lime</button>
-  <button type="button" data-accent="rainbow" style="--c:#7CC8F7"><i></i>Soft rainbow</button>
-</div>
-
-<header class="nav">
+<header class="nav" id="nav">
   <a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="36" height="38"><span class="disp">pool</span></a>
-  <nav aria-label="Main"><a href="#how">How it works</a><a href="#drippy">Drippy</a><a href="#crews">Crews</a><a href="#faq">FAQ</a></nav>
-  <a class="btn" href="#join">Join the waitlist</a>
+  <nav aria-label="Main" id="menu"><a href="#how">How it works</a><a href="#drippy">Drippy</a><a href="#crews">Crews</a><a href="#faq">FAQ</a><a class="btn" href="#join">Join the waitlist</a></nav>
+  <button class="cbtn" type="button" id="cbtn" aria-expanded="false" aria-controls="rbar" aria-label="Prototype colour options" hidden><i style="--c:#FF4FA7"></i><i style="--c:#9BD40F"></i><i style="--c:#7CC8F7"></i></button>
+  <div class="rbar" id="rbar" role="group" aria-label="Prototype colour options">
+    <b>Colour</b>
+    <button type="button" data-accent="pink" style="--c:#FF4FA7"><i></i>Pink</button>
+    <button type="button" data-accent="lime" style="--c:#9BD40F"><i></i>Lime</button>
+    <button type="button" data-accent="rainbow" style="--c:#7CC8F7"><i></i>Soft rainbow</button>
+  </div>
+  <a class="btn cta" href="#join">Join the waitlist</a>
+  <button class="mbtn" type="button" id="mbtn" aria-expanded="false" aria-controls="menu" aria-label="Menu" hidden><i></i><i></i></button>
 </header>
 
 <main>
@@ -111,16 +112,16 @@
 </section>
 
 <section class="sec drops" id="card" aria-labelledby="mk-h">
-  <div class="wrap center">
-    <h2 id="mk-h" class="disp h2 rv">Collect droplets</h2>
-    <p class="lede rv">Your crew earns droplets for chipping in on time and doing things together. Trade them for new looks for your crew’s card. Droplets have no cash value.</p>
+  <div class="rackp">
+    <div class="rack" id="rack" role="img" aria-label="Example Pool card styles hanging from clips on a rail: pink, lime, navy, pearl, the pool rings and pool water with sparkles">
+{{RACK}}
+    </div>
+    <div class="txt">
+      <h2 id="mk-h" class="disp h2 rv">Collect droplets</h2>
+      <p class="lede rv">Your crew collects droplets for chipping in on time and doing things together. They move you up the campus leaderboard and can get your crew’s card a new look.</p>
+      <p class="fine rv">Example card styles. Droplets have no cash value.</p>
+    </div>
   </div>
-  <div class="deck" id="deck" role="group" aria-roledescription="carousel" aria-label="Pool card styles. Tap or swipe for the next style.">
-{{DECK}}
-  </div>
-  <div class="dctl"><button type="button" id="dprev" aria-label="Previous card style">{{LEFT}}</button><p id="dcap" aria-live="polite">Pool pink<small>Free with every pool</small></p><button type="button" id="dnext" aria-label="Next card style">{{RIGHT}}</button></div>
-  <div class="dots" id="dots" aria-hidden="true"></div>
-  <p class="fine dfine">Example styles and droplet prices.</p>
 </section>
 
 <section class="sec why" id="why" aria-labelledby="why-h">

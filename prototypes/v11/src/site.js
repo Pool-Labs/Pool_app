@@ -5,14 +5,33 @@
   const face=n=>`<img class="av" src="assets/faces/${n}.jpg" alt="">`;
   const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
   const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
-  let TOP=104;const measure=()=>{const cs=getComputedStyle(D);TOP=parseFloat(cs.getPropertyValue('--barh'))+parseFloat(cs.getPropertyValue('--navh'))};measure();addEventListener('resize',measure);
+  const TOP=0; /* the nav floats over the page, so pinned stages start at the very top */
   const progress=el=>{const r=el.getBoundingClientRect(),span=el.offsetHeight-(innerHeight-TOP);return span>0?clamp((TOP-r.top)/span):0};
   const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
   const tick=[];
 
+  /* ---------- nav: floating glass bar; on phones the links open as a glass menu ---------- */
+  {
+    const nav=document.getElementById('nav'),mb=document.getElementById('mbtn'),menu=document.getElementById('menu'),cb=document.getElementById('cbtn'),rb=document.getElementById('rbar');mb.hidden=false;cb.hidden=false;
+    const set=o=>{nav.classList.toggle('open',o);mb.setAttribute('aria-expanded',String(o));mb.setAttribute('aria-label',o?'Close menu':'Menu')};
+    const setC=o=>{nav.classList.toggle('copen',o);cb.setAttribute('aria-expanded',String(o))};
+    mb.addEventListener('click',()=>set(!nav.classList.contains('open')));
+    cb.addEventListener('click',()=>setC(!nav.classList.contains('copen')));
+    menu.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+    addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(nav.classList.contains('open')){set(false);mb.focus()}if(nav.classList.contains('copen')){setC(false);cb.focus()}});
+    document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target)){set(false);setC(false)}});
+    nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget)){set(false);setC(false)}});
+    /* the colour switch lives in the menu on phones and in its own popover on wider screens */
+    const mq=matchMedia('(max-width:860px)'),place=()=>{if(mq.matches)menu.appendChild(rb);else cb.after(rb);setC(false)};place();mq.addEventListener('change',place);
+    /* the link for the section on screen is lit */
+    const ls=[...menu.querySelectorAll(':scope>a[href^="#"]:not(.btn)')],secs=ls.map(a=>document.querySelector(a.getAttribute('href')));
+    let lit=-2;tick.push(()=>{const mid=innerHeight*.4;let k=-1;secs.forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.top<mid&&r.bottom>mid)k=i});
+      if(k!==lit){lit=k;ls.forEach((a,i)=>{if(i===k)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}});
+  }
+
   /* ---------- review bar: accent colour (prototype only, remembered per viewer) ---------- */
   {
-    const bs=[...document.querySelectorAll('.rbar [data-accent]')],key='pool-v11-accent';
+    const bs=[...document.querySelectorAll('#rbar [data-accent]')],key='pool-v11-accent';
     let a='pink';try{const s=localStorage.getItem(key);if(/^(pink|lime|rainbow)$/.test(s||''))a=s}catch(e){}
     const set=v=>{a=v;if(v==='pink')delete D.dataset.accent;else D.dataset.accent=v;bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accent===v)));try{localStorage.setItem(key,v)}catch(e){}};
     set(a);bs.forEach(b=>b.addEventListener('click',()=>set(b.dataset.accent)));
@@ -72,7 +91,7 @@
        opts:[['Remind Lena and Ari','Send a nudge now',0],['Remind them tomorrow','Wait one more day',0]],
        pick:o=>({me:o[0],title:o[0].includes('tomorrow')?'Reminder set for tomorrow':'Reminders sent to Lena and Ari',sub:'Rent is due in 4 days',card:['Apt 4B',''],rows:[['jordan','Jordan',ok],['lena','Lena','<em>$300 to go</em>'],['ari','Ari','<em>$300 to go</em>'],['you','You',ok]],after:'I’ll tell you the moment it’s all in.'})},
     ];
-    const card=(n,c)=>`<div class="pc ${c}" aria-hidden="true"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""></div>`;
+    const card=(n,c)=>`<div class="pc ${c}" aria-hidden="true"><span class="wm">pool</span></div>`;
     const log=document.getElementById('log'),bs=[...document.querySelectorAll('.asks button')],crew=document.getElementById('dr-crew'),sec=document.getElementById('drippy');let run=0,started=false;
     let fast=false;
     const wait=(ms,id)=>fast?Promise.resolve(id===run):new Promise(r=>setTimeout(()=>r(id===run),reduce?0:ms));
@@ -103,24 +122,11 @@
     b.hidden=false;b.addEventListener('click',()=>{const p=sec.classList.toggle('paused');b.setAttribute('aria-pressed',String(p));b.textContent=p?'Play':'Pause'});
   }
 
-  /* ===================== droplets: tap or swipe through the card styles ===================== */
+  /* ===================== droplets: the card rack sways when the page moves ===================== */
   {
-    const deck=document.getElementById('deck'),cards=[...deck.querySelectorAll('.pc')],cap=document.getElementById('dcap'),dots=document.getElementById('dots');
-    const n=cards.length;let order=cards.map((c,i)=>i),busy=false;
-    dots.innerHTML=cards.map(()=>'<i></i>').join('');const di=[...dots.children];
-    const draw=()=>{order.forEach((ci,pos)=>cards[ci].dataset.d=String(Math.min(pos,4)));cards.forEach((c,i)=>c.setAttribute('aria-hidden',String(order[0]!==i)));
-      const f=cards[order[0]];cap.innerHTML=`${f.dataset.name}<small>${f.dataset.cost}</small>`;di.forEach((d,i)=>d.classList.toggle('on',i===order[0]))};
-    let q=0;
-    const step=()=>{if(busy||!q)return;if(q<0){q++;order.unshift(order.pop());draw();step();return}q--;busy=true;const f=cards[order[0]];f.classList.add('fly');setTimeout(()=>{f.classList.remove('fly');order.push(order.shift());draw();busy=false;step()},reduce?0:q?160:360)};
-    const next=()=>{q=Math.min(q+1,4);step()},prev=()=>{q=Math.max(q-1,-4);step()};
-    draw();
-    document.getElementById('dnext').addEventListener('click',next);document.getElementById('dprev').addEventListener('click',prev);
-    deck.tabIndex=0;deck.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}});
-    let x0=null,moved=0;
-    deck.addEventListener('pointerdown',e=>{x0=e.clientX;moved=0;deck.setPointerCapture(e.pointerId)});
-    deck.addEventListener('pointermove',e=>{if(x0===null)return;moved=e.clientX-x0;if(!reduce)cards[order[0]].style.transform=`translateX(${moved}px) rotate(${moved/30}deg)`});
-    const up=()=>{if(x0===null)return;cards[order[0]].style.transform='';const m=moved;x0=null;if(m<-40)next();else if(m>40)prev();else if(Math.abs(m)<6)next()};
-    deck.addEventListener('pointerup',up);deck.addEventListener('pointercancel',()=>{x0=null;cards[order[0]].style.transform=''});
+    const rack=document.getElementById('rack');let last=scrollY,ang=0,vel=0;
+    if(!reduce)tick.push(()=>{const y=scrollY,d=y-last;last=y;if(!vis(rack)&&Math.abs(ang)<.01)return;
+      vel+=clamp(d*.012,-.6,.6)-ang*.045;vel*=.9;ang=clamp(ang+vel,-5,5);rack.style.setProperty('--sw',ang.toFixed(3))});
   }
 
   /* ===================== waitlist ===================== */

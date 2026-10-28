@@ -15,7 +15,7 @@ One ground, one ink, one accent. The page is mostly white, with one strong colou
 | Accent strong | `#FF4FA7` | The pink of the logo's ring. Used on small things only: card art and selected states. |
 | Tint text on pink | `#5A2440` | Secondary text on pink fields. |
 
-The review bar has two other accents to compare, each applied the same way:
+The colour switch in the nav (prototype only) has two other accents to compare, each applied the same way:
 - **Lime:** field `#DDF5A6`, strong `#9BD40F`.
 - **Soft rainbow:** a different light hue per field (pink, butter, mint, sky, peach), with the same ink and buttons throughout.
 
@@ -30,24 +30,38 @@ The review bar has two other accents to compare, each applied the same way:
 The layout follows Klarna's rhythm: big rounded photo cards, soft colour fields and one idea per screen. Text sits left on a single 1280px grid, except the hero and the Drippy section, which are centred.
 
 ```
-[nav: logo + pool | links | Join the waitlist]
+[floating glass nav, 12px below the top: logo + pool | links | colour dots | Join the waitlist]
+   phones: logo | Join | menu button -> glass dropdown with the links, the button and the colour switch
 [HERO pink: tunnel of hangout photos turning, "Spend it together" + join field centred]
-   -> cards come forward: Apt 4B groceries, Tahoe, Nia's 21st, Sunday pickleball
+   -> cards come forward: Apt 4B groceries, Tahoe, Theo's 21st, Sunday pickleball
 [Money is social now: text | big photo]
 [How a pool works: photo | text, text | photo, photo | text]
 [Your crew's money app: photo stack | feature list]
 [Meet Drippy, full width on pink: heading, ask chips, wide conversation with option cards you can pick, then a booking receipt and reminders]
 [Pool with every crew you're in: two rails of crew cards]
-[Collect droplets: one line, one card; tap or swipe through the styles]
+[Collect droplets: Cash App's card rack. One big rounded pink panel; nine portrait card styles
+   hang from clips on wires, fanned in perspective, front card on the right; statement on the right]
 [Built for crews, not debt: photo | facts]
 [FAQ]
 [Waitlist panel on pink]
 [Footer: logo, links, fine print. No giant wordmark.]
 ```
 
+## Glass
+
+The founder asked for iOS and Instagram-style bars: detached, rounded and see-through. The nav, the desktop colour popover and the phone menu use one glass recipe: white at 60% (94% for the phone menu, so text behind it never shows), a 22px backdrop blur with saturation, a hairline inner edge and a soft drop shadow. The blur sits on a layer behind the nav, so the nav is not a backdrop root and its menu can blur the page as well. Nothing else on the page is glass.
+
+## The card rack
+
+- **Layout:** Cash App's spotlight, a 1400px rounded field holding the rack on the left and the statement on the right. On phones the rack sits on top and the text below.
+- **Designs:** a few styles, shown as examples: Pool pink, lime, navy, pearl, the pool's rings, and pool water with sparkles. Some repeat along the rail, as on Cash App's.
+- **No logo image** on any card. Only the front card carries a small vertical "pool" wordmark, where Cash App's cards carry their Visa mark.
+- **Copy** promises no specific customization: droplets "can get your crew's card a new look". Styles are labelled as examples, and droplets have no cash value.
+- **Motion:** the cards sway a little with scroll speed and settle; a hovered card lifts. Reduced motion turns both off.
+
 ## Principles
 
-- **One memorable thing:** the tunnel hero. Everything after it is quiet and orderly.
+- **One memorable thing:** the tunnel hero. Everything after it is quiet and orderly; the card rack is the one other picture-led moment.
 - **Real friends, college-aged:** dorms, campus, sports, food and outdoor plans. Nothing staged around drinks.
 - **The app shows itself in small honest slices:** chip-ins, a card, a booking, all marked as examples.
 - **No 3D remodels, rendered foliage or keyed clouds** until the founder supplies source files or references.

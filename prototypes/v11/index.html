@@ -15,8 +15,10 @@
   --gl:max(20px,env(safe-area-inset-left,0px)); --gr:max(20px,env(safe-area-inset-right,0px));
   --side:max(var(--gl),calc((100vw - 1280px)/2 + 20px));
   --r:24px; --ease:cubic-bezier(.16,1,.3,1);
-  --barh:40px; /* review bar, prototype only */
-  --navh:64px; --top:calc(var(--barh) + var(--navh));
+  --navt:12px; --navh:60px; /* the nav floats 12px below the top of the screen */
+  --clear:calc(var(--navt) + var(--navh) + 16px); /* what content keeps clear of the nav */
+  --top:0px; /* pinned stages start at the very top, under the floating nav */
+  --glass:rgba(255,255,255,.6); --glass-edge:inset 0 0 0 1px rgba(255,255,255,.6),0 12px 32px -12px rgba(23,43,71,.28);
   color-scheme:light;
 }
 html[data-accent="lime"]{--field:#DDF5A6;--strong:#9BD40F;--tint:#33450A;--soft:#EEFAD2}
@@ -29,7 +31,7 @@ html[data-accent="rainbow"] .crews{--field:#FFD2B5;--soft:#FFEEE3;--tint:#6B3415
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;scroll-padding-top:var(--top)}
+html{scroll-behavior:smooth;scroll-padding-top:var(--clear)}
 body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.55 var(--fb);-webkit-font-smoothing:antialiased;overflow-x:clip}
 img,canvas{display:block;max-width:100%}
 a{color:inherit;text-underline-offset:3px}
@@ -64,26 +66,51 @@ input{caret-color:var(--strong)}
 .lnk svg{width:18px;height:18px;transition:transform .2s var(--ease)}
 .lnk:hover svg{transform:translateX(4px)}
 
-/* ---------- review bar (prototype only) ---------- */
-.rbar{position:fixed;z-index:100;left:0;right:0;top:0;height:var(--barh);display:flex;align-items:center;gap:6px;padding:0 var(--side);background:#E9E9E6;font:600 13px var(--fb);white-space:nowrap;overflow-x:auto;scrollbar-width:none}
-.rbar::-webkit-scrollbar{display:none}
-.rbar b{font-weight:700;margin-right:6px}
-.rbar button{display:inline-flex;align-items:center;gap:7px;min-height:28px;padding:0 11px;border-radius:999px;border:0;background:transparent;color:var(--ink);cursor:pointer;font:600 13px var(--fb)}
+/* ---------- glass: the nav, its phone menu and the review pill float, detached and rounded, like iOS ---------- */
+/* the nav's glass lives on a layer behind it, so the nav is not a backdrop root and its phone menu and colour popover can blur the page too */
+.rbar,.nav::before{-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8)} /* taste-skill-ignore: founder asked for iOS-style floating glass bars */
+
+/* prototype colour switch: a small button in the nav opens it as glass; on phones it sits inside the menu */
+.cbtn{display:grid;grid-auto-flow:column;gap:3px;place-content:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.75);cursor:pointer;flex:none;margin-left:8px}
+.cbtn i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.cbtn[aria-expanded="true"]{background:#fff}
+.rbar{display:none;position:absolute;right:0;top:calc(100% + 8px);align-items:center;gap:2px;padding:6px 6px 6px 16px;border-radius:999px;background:var(--glass);box-shadow:var(--glass-edge);font:600 13px var(--fb);white-space:nowrap} /* taste-skill-ignore: a floating popover, the shadow is its lift off the page */
+.nav.copen .rbar{display:flex;animation:drop .3s var(--ease) both}
+.rbar b{font-weight:700;margin-right:8px}
+.rbar button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border-radius:999px;border:0;background:transparent;color:var(--ink);cursor:pointer;font:600 13px var(--fb);transition:background .2s}
+.rbar button:hover{background:rgba(255,255,255,.7)}
 .rbar button i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 .rbar button[aria-pressed="true"]{background:var(--ink);color:#fff}
-@media(max-width:520px){.rbar b{display:none}.rbar{justify-content:center}}
+#menu .rbar{display:flex;position:static;flex-wrap:wrap;margin-top:6px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--step);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none}
 
-/* ---------- site nav ---------- */
-.nav{position:sticky;z-index:90;top:var(--barh);height:var(--navh);display:flex;align-items:center;gap:28px;padding:0 var(--side);background:var(--white)}
-.brand{display:flex;align-items:center;gap:8px;text-decoration:none}
-.brand img{width:36px;height:auto}
+/* site nav: a floating glass bar, not attached to the top */
+.nav{position:fixed;z-index:90;top:var(--navt);left:50%;translate:-50% 0;width:min(calc(100% - 24px),1180px);height:var(--navh);display:flex;align-items:center;gap:8px;padding:0 8px 0 18px;border-radius:999px}
+.nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--glass);box-shadow:var(--glass-edge)} /* taste-skill-ignore: the floating nav, lifted off the page */
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;margin-right:auto}
+.brand img{width:34px;height:auto}
 .brand span{font-size:30px;line-height:1;translate:0 -2px}
-.nav nav{display:flex;gap:26px;margin-right:auto;font-weight:600;font-size:16px}
-.nav nav a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent;transition:border-color .2s}
-.nav nav a:hover{border-color:var(--ink)}
-.nav .btn{min-height:42px;padding:0 20px;white-space:nowrap}
-@media(max-width:360px){.nav .btn{padding:0 14px;font-size:15px}.brand span{font-size:26px}}
-@media(max-width:860px){.nav nav{display:none}.nav .btn{margin-left:auto}}
+.nav nav{display:flex;align-items:center;gap:2px;font-weight:600;font-size:16px}
+.nav nav a:not(.btn){text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;transition:background .2s}
+.nav nav a:not(.btn):hover{background:rgba(255,255,255,.7)}
+.nav nav a[aria-current]{background:#fff}
+.nav nav .btn{display:none}
+.nav .btn{min-height:44px;padding:0 20px;white-space:nowrap}
+.nav .cta{margin-left:8px}
+.mbtn{display:none;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.75);cursor:pointer;place-content:center;gap:6px;flex:none}
+.mbtn i{display:block;width:18px;height:2px;border-radius:2px;background:var(--ink);transition:transform .3s var(--ease)}
+.nav.open .mbtn i:first-child{transform:translateY(4px) rotate(45deg)}
+.nav.open .mbtn i:last-child{transform:translateY(-4px) rotate(-45deg)}
+@media(max-width:360px){.nav .cta{padding:0 14px;font-size:15px}.brand span{font-size:26px}}
+@media(max-width:860px){
+  .nav{padding-left:14px}
+  .nav nav,.cbtn{display:none}
+  .mbtn{display:grid}
+  /* the phone menu: a second glass panel that drops below the bar */
+  .nav.open nav{display:grid;position:absolute;left:0;right:0;top:calc(100% + 8px);gap:2px;padding:10px;border-radius:28px;background:rgba(255,255,255,.94);box-shadow:var(--glass-edge);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);animation:drop .35s var(--ease) both} /* taste-skill-ignore: the phone menu is the same glass as the bar */
+  .nav.open nav a:not(.btn){min-height:54px;padding:0 16px;border-radius:18px;font-family:var(--fd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:26px;letter-spacing:-.01em}
+  .nav.open nav .btn{display:inline-flex;margin-top:6px;min-height:52px}
+}
+@keyframes drop{from{opacity:0;transform:translateY(-8px) scale(.98)}}
 
 /* ---------- the waitlist field ---------- */
 .join{display:flex;gap:6px;background:#fff;border-radius:999px;padding:6px;width:min(100%,460px)}
@@ -96,7 +123,6 @@ input{caret-color:var(--strong)}
 /* ---------- the Pool card ---------- */
 .pc{position:relative;aspect-ratio:1.586;border-radius:6.5%/10.3%;overflow:hidden;container-type:inline-size;background:var(--strong);color:var(--ink)}
 .pc .wm{position:absolute;left:7%;top:7%;font-family:var(--fd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:15cqw;line-height:.8;letter-spacing:-.02em}
-.pc .mini{position:absolute;right:6%;top:6%;width:17%}
 .pc .who{position:absolute;left:7%;bottom:9%;right:32%}
 .pc .who b{display:block;font:800 max(13px,7cqw)/1.05 var(--fb);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc .who small{display:block;font:700 max(13px,4.2cqw)/1.3 var(--fb);letter-spacing:.06em;margin-top:1.4cqw}
@@ -105,11 +131,6 @@ input{caret-color:var(--strong)}
 .pc .stack .av+.av{margin-left:-3cqw}
 .pc.navy{background:var(--ink);color:#fff}.pc.navy .wm{color:var(--field)}.pc.navy .stack{--ring:var(--ink)}
 .pc.lime{background:#C6F04D}.pc.lime .stack{--ring:#C6F04D}
-.pc.sun{background:#fff}.pc.sun .stack{--ring:#fff}
-.pc.sun svg.art{position:absolute;inset:0;width:100%;height:100%}
-.pc.photo{color:#fff}.pc.photo>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pc.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,43,71,.35),rgba(23,43,71,0) 35%,rgba(23,43,71,0) 55%,rgba(23,43,71,.55))} /* taste-skill-ignore: neutral scrim so card type reads over the crew photo */
-.pc.photo>*:not(img.bg){z-index:2}.pc.photo .stack{--ring:#fff}
 @container (max-width:240px){.pc .who small{display:none}.pc .who{right:38%}}
 .av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
 .stack{display:flex}
@@ -241,30 +262,32 @@ input{caret-color:var(--strong)}
 .rc .info .stack .av{width:26px;height:26px}
 .crews .fine{text-align:center;font-size:14px;color:var(--mute);margin:22px auto 0}
 
-/* droplets: one card, tap or swipe through the styles */
-.drops{background:var(--f-drop)}
-.drops .center{gap:14px}
-.drops .lede{text-align:center}
-.deck{position:relative;width:min(88vw,460px);aspect-ratio:1.586;margin:clamp(80px,8vw,112px) auto 0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.deck:active{cursor:grabbing}
-.deck .pc{position:absolute;inset:0;transition:transform .55s var(--ease),opacity .4s}
-.deck .pc[data-d="0"]{z-index:5;transform:none}
-.deck .pc[data-d="1"]{z-index:4;transform:translate(6%,-6%) rotate(5deg) scale(.95)}
-.deck .pc[data-d="2"]{z-index:3;transform:translate(11%,-11%) rotate(10deg) scale(.9)}
-.deck .pc[data-d="3"]{z-index:2;transform:translate(15%,-15%) rotate(14deg) scale(.86);opacity:.7}
-.deck .pc[data-d="4"]{z-index:1;transform:translate(18%,-18%) rotate(17deg) scale(.82);opacity:0}
-.deck .pc:not([data-d="0"]) .wm,.deck .pc:not([data-d="0"]) .who,.deck .pc:not([data-d="0"]) .stack{visibility:hidden}
-.deck .pc.fly{transform:translate(-120%,4%) rotate(-12deg)!important;opacity:0}
-.dctl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:28px}
-.dctl button{width:44px;height:44px;border-radius:50%;border:0;background:var(--step);display:grid;place-items:center;cursor:pointer;transition:transform .15s var(--ease)}
-.dctl button:hover{transform:scale(1.06)}
-.dctl button svg{width:18px;height:18px}
-.dctl p{min-width:15ch;text-align:center;font-weight:700}
-.dctl p small{display:block;font-weight:600;font-size:14px;color:var(--mute)}
-.dots{display:flex;gap:6px;justify-content:center;margin-top:12px}
-.dots i{width:8px;height:8px;border-radius:50%;background:#D4D7DD;transition:background .2s,width .2s}
-.dots i.on{background:var(--ink);width:20px;border-radius:8px}
-.drops .dfine{text-align:center;font-size:14px;color:var(--mute);margin:16px auto 0}
+/* droplets: Cash App's card rack. One big rounded field; card styles hang from clips on a rail,
+   fanned in perspective, the front one turned almost to face you. The text sits on the right. */
+.drops{background:var(--f-drop);padding-left:var(--gl);padding-right:var(--gr)}
+.rackp{position:relative;max-width:1400px;margin:0 auto;min-height:min(760px,86svh);border-radius:32px;background:var(--field);overflow:hidden;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center}
+.rackp .txt{display:grid;gap:20px;justify-items:start;padding:clamp(40px,5vw,72px) clamp(28px,5vw,80px) clamp(40px,5vw,72px) 0;position:relative;z-index:30}
+.rackp .lede{max-width:30ch;font-size:clamp(20px,1.8vw,26px);line-height:1.3}
+.rackp .fine{font-size:14px;font-weight:600;color:var(--tint)}
+.rack{position:relative;height:100%;min-height:inherit;perspective:1000px;perspective-origin:85% 10%;--w:clamp(200px,19.5vw,286px);--dx:calc(var(--w) * .2);--dy:calc(var(--w) * .085);--sw:0}
+.hc{--f:min(var(--i),1);position:absolute;width:var(--w);aspect-ratio:1/1.586;right:calc(var(--w) * (.16 + var(--f) * .34 + var(--i) * .165));top:calc(var(--w) * (.3 + var(--f) * .1 + var(--i) * .075));z-index:calc(20 - var(--i));transform-origin:50% -10%;
+  transform:rotateZ(calc(var(--sw) * (1deg + var(--i) * .12deg))) rotateY(calc(18deg + var(--f) * 46deg + var(--i) * 1.6deg));transition:transform .6s var(--ease),translate .5s var(--ease)}
+.hc .wire{position:absolute;left:50%;bottom:calc(100% + 44px);width:8px;height:900px;margin-left:-4px}
+.hc .clip{position:absolute;left:50%;bottom:calc(100% - 4px);width:20px;margin-left:-10px;height:auto;z-index:2}
+.hc .face{filter:brightness(calc(1 - var(--i) * .025));position:absolute;inset:0;border-radius:7%/4.5%;overflow:hidden;container-type:inline-size;background:var(--c,#FF4FA7)}
+.hc::after{content:"";position:absolute;left:50%;top:-1.5%;width:16%;height:4.5%;margin-left:-8%;border-radius:3px;background:#B8C0C9;box-shadow:inset 0 -2px 0 #8E98A4;z-index:3} /* taste-skill-ignore: the metal clamp that pinches the card */
+.hc .face .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hc .wm{position:absolute;right:9%;top:12%;writing-mode:vertical-rl;rotate:180deg;font-family:var(--fd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:12cqw;line-height:1;letter-spacing:-.01em;color:var(--ink);z-index:2}
+.hc.pink{--c:#FF4FA7}.hc.lime{--c:#C6F04D}.hc.navy{--c:#172B47}.hc.navy .wm{color:var(--field)}
+.hc.rings{--c:#D7EEFF}.hc.water{--c:#2FC9E8}.hc.pearl{--c:#F4E6FF}
+.hc.water .wm{color:#fff}
+.hc:hover{translate:0 -18px}
+@media(max-width:860px){
+  .rackp{grid-template-columns:minmax(0,1fr);min-height:0;align-items:start}
+  .rack{height:clamp(380px,112vw,520px);min-height:0;--w:clamp(150px,40vw,230px);perspective-origin:80% 0%}
+  .hc{right:calc(var(--w) * .12 + var(--i) * var(--dx))}
+  .rackp .txt{padding:8px 24px 40px}
+}
 .av.you{display:grid;place-items:center;background:var(--ink);color:#fff;font:800 12px var(--fb)}
 
 /* why */
@@ -335,8 +358,8 @@ input{caret-color:var(--strong)}
 .foot .small a{color:#fff}
 .foot :focus-visible{outline-color:#fff}
 
-/* entrance: content is visible by default and only animates when script runs */
-.js .rv{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+/* entrance: every part is readable at rest; with script it rises the last 24px and firms up as it enters */
+.js .rv{opacity:.5;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .js .rv.in{opacity:1;transform:none}
 
 @media(max-width:860px){
@@ -397,8 +420,8 @@ html:not(.js) .core{position:relative}
 .fdots i{width:8px;height:8px;border-radius:8px;background:rgba(23,43,71,.25);transition:width .3s var(--ease),background .3s}
 .fdots i.on{width:22px;background:var(--ink)}
 .focus img{border-radius:var(--r);width:100%;aspect-ratio:4/3;object-fit:cover}
-@media(max-width:760px){.focus figure{width:min(88vw,calc((100svh - var(--top)) * 1.05))}.focus figcaption{font-size:22px;max-width:none}}
-@media(max-height:520px){.focus figure{width:min(50vw,calc((100svh - var(--top)) * .9))}.focus figcaption{font-size:18px;margin-bottom:8px;max-width:none}.fdots{bottom:8px}}
+@media(max-width:760px){.focus figure{width:min(88vw,calc((100svh - var(--clear) - 24px) * 1.05))}.focus figcaption{font-size:22px;max-width:none}}
+@media(max-height:520px){.focus figure{width:min(50vw,calc((100svh - var(--clear)) * .9))}.focus figcaption{font-size:18px;margin-bottom:8px;max-width:none}.fdots{bottom:8px}}
 @media(prefers-reduced-motion:reduce){
   .hero,.js .hero{height:auto}
   .hero .stage{position:relative;top:auto}
@@ -408,17 +431,18 @@ html:not(.js) .core{position:relative}
 }
 @media(prefers-reduced-motion:reduce) and (max-width:860px){.focus.static{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
-<div class="rbar" role="group" aria-label="Prototype colour options">
-  <b>Pool v11, colour</b>
-  <button type="button" data-accent="pink" style="--c:#FF4FA7"><i></i>Pink</button>
-  <button type="button" data-accent="lime" style="--c:#9BD40F"><i></i>Lime</button>
-  <button type="button" data-accent="rainbow" style="--c:#7CC8F7"><i></i>Soft rainbow</button>
-</div>
-
-<header class="nav">
+<header class="nav" id="nav">
   <a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="36" height="38"><span class="disp">pool</span></a>
-  <nav aria-label="Main"><a href="#how">How it works</a><a href="#drippy">Drippy</a><a href="#crews">Crews</a><a href="#faq">FAQ</a></nav>
-  <a class="btn" href="#join">Join the waitlist</a>
+  <nav aria-label="Main" id="menu"><a href="#how">How it works</a><a href="#drippy">Drippy</a><a href="#crews">Crews</a><a href="#faq">FAQ</a><a class="btn" href="#join">Join the waitlist</a></nav>
+  <button class="cbtn" type="button" id="cbtn" aria-expanded="false" aria-controls="rbar" aria-label="Prototype colour options" hidden><i style="--c:#FF4FA7"></i><i style="--c:#9BD40F"></i><i style="--c:#7CC8F7"></i></button>
+  <div class="rbar" id="rbar" role="group" aria-label="Prototype colour options">
+    <b>Colour</b>
+    <button type="button" data-accent="pink" style="--c:#FF4FA7"><i></i>Pink</button>
+    <button type="button" data-accent="lime" style="--c:#9BD40F"><i></i>Lime</button>
+    <button type="button" data-accent="rainbow" style="--c:#7CC8F7"><i></i>Soft rainbow</button>
+  </div>
+  <a class="btn cta" href="#join">Join the waitlist</a>
+  <button class="mbtn" type="button" id="mbtn" aria-expanded="false" aria-controls="menu" aria-label="Menu" hidden><i></i><i></i></button>
 </header>
 
 <main>
@@ -467,7 +491,7 @@ html:not(.js) .core{position:relative}
       </li>
       <li class="zrow two">
         <figure class="ph rv"><img src="assets/photos/pizza-table.webp" alt="Four friends reaching for slices of pizza at a cafe table" loading="lazy">
-          <div class="ui" data-ui aria-hidden="true"><div class="pc navy"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""><span class="who"><b>Game night</b><small>Virtual •••• 4417</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""></span></div><div class="row hi">Pizza, Rin tapped<b class="tab">−$54.20</b></div><div class="row">Left in the pool<b class="tab">$41.80</b></div></div>
+          <div class="ui" data-ui aria-hidden="true"><div class="pc navy"><span class="wm">pool</span><span class="who"><b>Game night</b><small>Virtual •••• 4417</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""></span></div><div class="row hi">Pizza, Rin tapped<b class="tab">−$54.20</b></div><div class="row">Left in the pool<b class="tab">$41.80</b></div></div>
         </figure>
         <div class="txt"><h3 class="h3 rv">Tap the crew card</h3><p class="lede rv">Pay from the pool with your crew’s virtual card. The whole crew sees it the second it happens.</p><p class="rv">The host picks who can tap, and can change it anytime.</p></div>
       </li>
@@ -521,20 +545,24 @@ html:not(.js) .core{position:relative}
 </section>
 
 <section class="sec drops" id="card" aria-labelledby="mk-h">
-  <div class="wrap center">
-    <h2 id="mk-h" class="disp h2 rv">Collect droplets</h2>
-    <p class="lede rv">Your crew earns droplets for chipping in on time and doing things together. Trade them for new looks for your crew’s card. Droplets have no cash value.</p>
+  <div class="rackp">
+    <div class="rack" id="rack" role="img" aria-label="Example Pool card styles hanging from clips on a rail: pink, lime, navy, pearl, the pool rings and pool water with sparkles">
+      <div class="hc navy" style="--i:8"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"></div></div>
+      <div class="hc lime" style="--i:7"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"></div></div>
+      <div class="hc pink" style="--i:6"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"></div></div>
+      <div class="hc pearl" style="--i:5"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/pearl.webp" alt=""></div></div>
+      <div class="hc navy" style="--i:4"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"></div></div>
+      <div class="hc rings" style="--i:3"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><svg class="art" viewBox="0 0 200 317" aria-hidden="true" preserveAspectRatio="xMidYMax slice"><circle cx="100" cy="317" r="290" fill="#27BDF8"/><circle cx="100" cy="317" r="232" fill="#FFD83A"/><circle cx="100" cy="317" r="174" fill="#FF52B9"/><circle cx="100" cy="317" r="116" fill="#4FBF63"/><circle cx="100" cy="317" r="60" fill="#FFFFFF"/></svg></div></div>
+      <div class="hc lime" style="--i:2"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"></div></div>
+      <div class="hc pink" style="--i:1"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"></div></div>
+      <div class="hc water" style="--i:0"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/water.webp" alt=""><span class="wm">pool</span></div></div>
+    </div>
+    <div class="txt">
+      <h2 id="mk-h" class="disp h2 rv">Collect droplets</h2>
+      <p class="lede rv">Your crew collects droplets for chipping in on time and doing things together. They move you up the campus leaderboard and can get your crew’s card a new look.</p>
+      <p class="fine rv">Example card styles. Droplets have no cash value.</p>
+    </div>
   </div>
-  <div class="deck" id="deck" role="group" aria-roledescription="carousel" aria-label="Pool card styles. Tap or swipe for the next style.">
-    <div class="pc" data-name="Pool pink" data-cost="Free with every pool" data-d="0"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""><span class="who"><b>Apt 4B</b><small>Virtual •••• 4417</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div>
-    <div class="pc navy" data-name="Midnight" data-cost="300 droplets" data-d="1"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""><span class="who"><b>Apt 4B</b><small>Virtual •••• 4417</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div>
-    <div class="pc lime" data-name="Lime" data-cost="600 droplets" data-d="2"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""><span class="who"><b>Apt 4B</b><small>Virtual •••• 4417</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div>
-    <div class="pc sun" data-name="Sunrise" data-cost="900 droplets" data-d="3"><svg class="art" viewBox="0 0 317 200" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><circle cx="317" cy="200" r="250" fill="#FF4FA7"/><circle cx="317" cy="200" r="200" fill="#FF8A3D"/><circle cx="317" cy="200" r="150" fill="#FFC93C"/><circle cx="317" cy="200" r="100" fill="#C6F04D"/><circle cx="317" cy="200" r="55" fill="#7CC8F7"/></svg><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""><span class="who"><b>Apt 4B</b><small>Virtual •••• 4417</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div>
-    <div class="pc photo" data-name="Your crew photo" data-cost="1,500 droplets" data-d="4"><img class="bg" src="assets/photos/arches-pose.webp" alt=""><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""><span class="who"><b>Apt 4B</b><small>Virtual •••• 4417</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div>
-  </div>
-  <div class="dctl"><button type="button" id="dprev" aria-label="Previous card style"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><p id="dcap" aria-live="polite">Pool pink<small>Free with every pool</small></p><button type="button" id="dnext" aria-label="Next card style"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
-  <div class="dots" id="dots" aria-hidden="true"></div>
-  <p class="fine dfine">Example styles and droplet prices.</p>
 </section>
 
 <section class="sec why" id="why" aria-labelledby="why-h">
@@ -622,14 +650,33 @@ html:not(.js) .core{position:relative}
   const face=n=>`<img class="av" src="assets/faces/${n}.jpg" alt="">`;
   const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
   const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
-  let TOP=104;const measure=()=>{const cs=getComputedStyle(D);TOP=parseFloat(cs.getPropertyValue('--barh'))+parseFloat(cs.getPropertyValue('--navh'))};measure();addEventListener('resize',measure);
+  const TOP=0; /* the nav floats over the page, so pinned stages start at the very top */
   const progress=el=>{const r=el.getBoundingClientRect(),span=el.offsetHeight-(innerHeight-TOP);return span>0?clamp((TOP-r.top)/span):0};
   const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
   const tick=[];
 
+  /* ---------- nav: floating glass bar; on phones the links open as a glass menu ---------- */
+  {
+    const nav=document.getElementById('nav'),mb=document.getElementById('mbtn'),menu=document.getElementById('menu'),cb=document.getElementById('cbtn'),rb=document.getElementById('rbar');mb.hidden=false;cb.hidden=false;
+    const set=o=>{nav.classList.toggle('open',o);mb.setAttribute('aria-expanded',String(o));mb.setAttribute('aria-label',o?'Close menu':'Menu')};
+    const setC=o=>{nav.classList.toggle('copen',o);cb.setAttribute('aria-expanded',String(o))};
+    mb.addEventListener('click',()=>set(!nav.classList.contains('open')));
+    cb.addEventListener('click',()=>setC(!nav.classList.contains('copen')));
+    menu.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+    addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(nav.classList.contains('open')){set(false);mb.focus()}if(nav.classList.contains('copen')){setC(false);cb.focus()}});
+    document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target)){set(false);setC(false)}});
+    nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget)){set(false);setC(false)}});
+    /* the colour switch lives in the menu on phones and in its own popover on wider screens */
+    const mq=matchMedia('(max-width:860px)'),place=()=>{if(mq.matches)menu.appendChild(rb);else cb.after(rb);setC(false)};place();mq.addEventListener('change',place);
+    /* the link for the section on screen is lit */
+    const ls=[...menu.querySelectorAll(':scope>a[href^="#"]:not(.btn)')],secs=ls.map(a=>document.querySelector(a.getAttribute('href')));
+    let lit=-2;tick.push(()=>{const mid=innerHeight*.4;let k=-1;secs.forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.top<mid&&r.bottom>mid)k=i});
+      if(k!==lit){lit=k;ls.forEach((a,i)=>{if(i===k)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}});
+  }
+
   /* ---------- review bar: accent colour (prototype only, remembered per viewer) ---------- */
   {
-    const bs=[...document.querySelectorAll('.rbar [data-accent]')],key='pool-v11-accent';
+    const bs=[...document.querySelectorAll('#rbar [data-accent]')],key='pool-v11-accent';
     let a='pink';try{const s=localStorage.getItem(key);if(/^(pink|lime|rainbow)$/.test(s||''))a=s}catch(e){}
     const set=v=>{a=v;if(v==='pink')delete D.dataset.accent;else D.dataset.accent=v;bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.accent===v)));try{localStorage.setItem(key,v)}catch(e){}};
     set(a);bs.forEach(b=>b.addEventListener('click',()=>set(b.dataset.accent)));
@@ -689,7 +736,7 @@ html:not(.js) .core{position:relative}
        opts:[['Remind Lena and Ari','Send a nudge now',0],['Remind them tomorrow','Wait one more day',0]],
        pick:o=>({me:o[0],title:o[0].includes('tomorrow')?'Reminder set for tomorrow':'Reminders sent to Lena and Ari',sub:'Rent is due in 4 days',card:['Apt 4B',''],rows:[['jordan','Jordan',ok],['lena','Lena','<em>$300 to go</em>'],['ari','Ari','<em>$300 to go</em>'],['you','You',ok]],after:'I’ll tell you the moment it’s all in.'})},
     ];
-    const card=(n,c)=>`<div class="pc ${c}" aria-hidden="true"><span class="wm">pool</span><img class="mini" src="assets/logo/pool-160.webp" alt=""></div>`;
+    const card=(n,c)=>`<div class="pc ${c}" aria-hidden="true"><span class="wm">pool</span></div>`;
     const log=document.getElementById('log'),bs=[...document.querySelectorAll('.asks button')],crew=document.getElementById('dr-crew'),sec=document.getElementById('drippy');let run=0,started=false;
     let fast=false;
     const wait=(ms,id)=>fast?Promise.resolve(id===run):new Promise(r=>setTimeout(()=>r(id===run),reduce?0:ms));
@@ -720,24 +767,11 @@ html:not(.js) .core{position:relative}
     b.hidden=false;b.addEventListener('click',()=>{const p=sec.classList.toggle('paused');b.setAttribute('aria-pressed',String(p));b.textContent=p?'Play':'Pause'});
   }
 
-  /* ===================== droplets: tap or swipe through the card styles ===================== */
+  /* ===================== droplets: the card rack sways when the page moves ===================== */
   {
-    const deck=document.getElementById('deck'),cards=[...deck.querySelectorAll('.pc')],cap=document.getElementById('dcap'),dots=document.getElementById('dots');
-    const n=cards.length;let order=cards.map((c,i)=>i),busy=false;
-    dots.innerHTML=cards.map(()=>'<i></i>').join('');const di=[...dots.children];
-    const draw=()=>{order.forEach((ci,pos)=>cards[ci].dataset.d=String(Math.min(pos,4)));cards.forEach((c,i)=>c.setAttribute('aria-hidden',String(order[0]!==i)));
-      const f=cards[order[0]];cap.innerHTML=`${f.dataset.name}<small>${f.dataset.cost}</small>`;di.forEach((d,i)=>d.classList.toggle('on',i===order[0]))};
-    let q=0;
-    const step=()=>{if(busy||!q)return;if(q<0){q++;order.unshift(order.pop());draw();step();return}q--;busy=true;const f=cards[order[0]];f.classList.add('fly');setTimeout(()=>{f.classList.remove('fly');order.push(order.shift());draw();busy=false;step()},reduce?0:q?160:360)};
-    const next=()=>{q=Math.min(q+1,4);step()},prev=()=>{q=Math.max(q-1,-4);step()};
-    draw();
-    document.getElementById('dnext').addEventListener('click',next);document.getElementById('dprev').addEventListener('click',prev);
-    deck.tabIndex=0;deck.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();next()}else if(e.key==='ArrowLeft'){e.preventDefault();prev()}});
-    let x0=null,moved=0;
-    deck.addEventListener('pointerdown',e=>{x0=e.clientX;moved=0;deck.setPointerCapture(e.pointerId)});
-    deck.addEventListener('pointermove',e=>{if(x0===null)return;moved=e.clientX-x0;if(!reduce)cards[order[0]].style.transform=`translateX(${moved}px) rotate(${moved/30}deg)`});
-    const up=()=>{if(x0===null)return;cards[order[0]].style.transform='';const m=moved;x0=null;if(m<-40)next();else if(m>40)prev();else if(Math.abs(m)<6)next()};
-    deck.addEventListener('pointerup',up);deck.addEventListener('pointercancel',()=>{x0=null;cards[order[0]].style.transform=''});
+    const rack=document.getElementById('rack');let last=scrollY,ang=0,vel=0;
+    if(!reduce)tick.push(()=>{const y=scrollY,d=y-last;last=y;if(!vis(rack)&&Math.abs(ang)<.01)return;
+      vel+=clamp(d*.012,-.6,.6)-ang*.045;vel*=.9;ang=clamp(ang+vel,-5,5);rack.style.setProperty('--sw',ang.toFixed(3))});
   }
 
   /* ===================== waitlist ===================== */
