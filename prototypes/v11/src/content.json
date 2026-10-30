@@ -186,5 +186,91 @@
     "liv"
    ]
   ]
+ ],
+ "moments": [
+  [
+   "kitchen-taste",
+   "Taco Tuesday",
+   "Apt 4B",
+   36
+  ],
+  [
+   "beach-walk",
+   "Beach day",
+   "the spring break crew",
+   120
+  ],
+  [
+   "skate-line",
+   "Rink Saturday",
+   "Floor 2",
+   48
+  ],
+  [
+   "guitar-picnic",
+   "Sunday picnic",
+   "Music club",
+   40
+  ],
+  [
+   "karaoke-duo",
+   "Karaoke night",
+   "the group chat",
+   64
+  ],
+  [
+   "surf-trip",
+   "Surf trip",
+   "Board club",
+   210
+  ],
+  [
+   "birthday-hats",
+   "Theo’s 21st",
+   "the group chat",
+   420
+  ],
+  [
+   "couch-crew",
+   "Movie marathon",
+   "House 12",
+   54
+  ],
+  [
+   "ice-selfie",
+   "First snow",
+   "Hike club",
+   30
+  ],
+  [
+   "quad-picnic",
+   "Picnic in the quad",
+   "Floor 2",
+   72
+  ],
+  [
+   "cafe-duo",
+   "Coffee run",
+   "Study group",
+   14
+  ],
+  [
+   "rink-lights",
+   "Skate night",
+   "Dorm 3C",
+   60
+  ],
+  [
+   "pickleball-crew",
+   "Sunday pickleball",
+   "Pickleball club",
+   60
+  ],
+  [
+   "jeep-snow",
+   "Tahoe trip",
+   "Ski crew",
+   960
+  ]
  ]
 }

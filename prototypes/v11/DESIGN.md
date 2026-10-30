@@ -34,8 +34,8 @@ The layout follows Klarna's rhythm: big rounded photo cards, soft colour fields 
    phones: logo | Join | menu button -> glass dropdown with the links, the button and the colour switch
 [HERO pink: tunnel of hangout photos turning, "Spend it together" + join field centred]
    -> cards come forward: Apt 4B groceries, Tahoe, Theo's 21st, Sunday pickleball
-[Money is social now: text | big photo]
-[How a pool works: photo | text, text | photo, photo | text]
+[Money is social now: text | the whirlpool of friends' plans, flowing into the pool]
+[How a pool works: photo | text, text | photo, photo | text]   (one band with the section above)
 [Your crew's money app: photo stack | feature list]
 [Meet Drippy, full width on pink: heading, ask chips, wide conversation with option cards you can pick, then a booking receipt and reminders]
 [Pool with every crew you're in: two rails of crew cards]
@@ -46,6 +46,15 @@ The layout follows Klarna's rhythm: big rounded photo cards, soft colour fields 
 [Waitlist panel on pink]
 [Footer: logo, links, fine print. No giant wordmark.]
 ```
+
+## The whirlpool
+
+"Money is social now" shows the point instead of saying it: many plans, many friends, all flowing into one pool. It also starts the liquid idea the founder wants to explore for the backgrounds.
+- **Layout:** 14 rounded 4:5 photo cards on a two-turn spiral, squashed a little so it reads as a whirlpool seen from above. Photos are large at the rim and shrink toward the centre.
+- **Flow:** photos drift inward and fade out at the centre. New ones grow in at the rim, underneath the others.
+- **Interaction:** scrolling stirs the flow and dragging spins it with momentum. Pointing at a photo (or tapping it) stops the flow and lifts it with its plan label. The line under the swirl names the featured plan.
+- **Fallbacks:** the Pause button stops it. Reduced motion keeps it still and draggable. Without script, the cards sit at their resting positions, rendered at build time.
+- **Shared ground:** the section shares its background with "How a pool works", with a tighter seam, so the two read as one.
 
 ## Glass
 

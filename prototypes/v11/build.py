@@ -25,6 +25,26 @@ WIRE = '<svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hi
 RACK = ['pink', 'lime', 'navy', 'lime', 'pink', 'pearl', 'navy', 'rings', 'lime', 'pink', 'water']  # back to front: six designs, some repeat along the rail
 rack = '\n'.join(f'      <div class="hc {c}" style="--i:{len(RACK) - 1 - i}">{WIRE}{CLIP}<div class="face">{face_img(c)}</div></div>' for i, c in enumerate(RACK))
 
+# money is social now: a whirlpool of friends' plans that flows into the pool. These are the resting positions
+# (and the no-script layout); site.js runs the same spiral and keeps it moving.
+import math
+TURNS = 1.8
+def spin_at(u, base=-1.9):
+    a = base + u * 2 * math.pi * TURNS
+    r = .37 * (1 - u) ** .8
+    g = min(1, u / .07)  # a photo grows in at the rim instead of fading in full size
+    s = (.18 + .82 * (1 - u) ** 1.35) * (.55 + .45 * g)
+    o = min(g * g, (1 - u) / .12)
+    return 50 + r * math.cos(a) * 100, 50 + r * math.sin(a) * 86 / .9, s, math.degrees(a) * .18 - 8, o
+def spin_cards(ms):
+    out = []
+    for i, (ph, plan, crew, amt) in enumerate(ms):
+        u = (i + .5) / len(ms)
+        x, y, s, rot, o = spin_at(u)
+        out.append(f'<div class="sc" style="left:{x:.1f}%;top:{y:.1f}%;transform:translate(-50%,-50%) rotate({rot:.1f}deg) scale({s:.3f});opacity:{o:.2f};z-index:{1 if u < .07 else round((1 - u) * 100)}" data-plan="{plan}" data-crew="{crew}" data-amt="{amt}">'
+                   f'<img src="assets/photos/{ph}.webp" alt="" loading="lazy" draggable="false"><span>{plan}</span></div>')
+    return '\n'.join(out)
+
 credits_all = json.loads((ROOT / 'assets/photos/credits.json').read_text())
 def credits_for(text):
     used = [n for n in credits_all if re.search(r"['\"/]" + re.escape(n) + r"(?:\.webp)?['\"]", text)]
@@ -47,7 +67,7 @@ DRIP0 = ('<div class="msg me">Cabin in Tahoe for 6, Jan 15 to 17, under $900 tot
          '<div class="opts" role="group" aria-label="Pick an option">' + ''.join(f'<button type="button" class="opt" aria-pressed="false"><b>{n}</b><span>{d}</span><strong class="tab">${p}</strong></button>'
          for n, d, p in [('Pine Hollow cabin', 'Sleeps 6, hot tub', 840), ('Lakeview A-frame', 'Sleeps 6, on the lake', 890), ('Ridge loft', 'Sleeps 6, near the lifts', 760)]) + '</div>')
 page = read('page.html')
-page = page.replace('{{FEAT_IMGS}}', feat_imgs).replace('{{FEAT_LIST}}', feat_list).replace('{{RAIL1}}', rail(C['crews'][:7])).replace('{{RAIL2}}', rail(C['crews'][7:])).replace('{{DRIP0}}', DRIP0)
+page = page.replace('{{SPIN}}', spin_cards(C['moments'])).replace('{{FEAT_IMGS}}', feat_imgs).replace('{{FEAT_LIST}}', feat_list).replace('{{RAIL1}}', rail(C['crews'][:7])).replace('{{RAIL2}}', rail(C['crews'][7:])).replace('{{DRIP0}}', DRIP0)
 page = re.sub(r'\{\{FACES:([\w,]+)\}\}', lambda m: ''.join(face(f) for f in m.group(1).split(',')), page)
 page = re.sub(r'\{\{CARD:([^:}]+):(\w*):([\w,]*)\}\}', lambda m: card(m.group(1), m.group(2), m.group(3).split(',') if m.group(3) else ()), page)
 for k, v in {'RACK': rack, 'CHECK': CHECK, 'PLUS': PLUS, 'ARROW': ARROW}.items():

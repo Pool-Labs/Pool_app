@@ -66,6 +66,38 @@
     });
   }
 
+  /* ===================== money is social now: the whirlpool ===================== */
+  /* Friends' plans flow slowly inward into the pool. Scrolling stirs it, dragging spins it, pointing at a
+     photo stops the flow and lifts that photo with its plan. Reduced motion keeps it still but draggable. */
+  {
+    const box=document.getElementById('spin'),cards=[...box.querySelectorAll('.sc')],cap=document.getElementById('spincap'),pb=document.getElementById('spause'),N=cards.length,T=1.8,TAU=Math.PI*2;
+    const at=u=>{const a=base+u*TAU*T,r=.37*Math.pow(1-u,.8),g=Math.min(1,u/.07);return [r*Math.cos(a),r*Math.sin(a)*.86,(.18+.82*Math.pow(1-u,1.35))*(.55+.45*g),a*180/Math.PI*.18-8,Math.min(g*g,(1-u)/.12)]};
+    let phase=0,base=-1.9,vel=0,paused=false,drag=null,hot=-1,B=box.offsetWidth,shown='',lastY=scrollY,last=performance.now();
+    const L=cards.map(()=>0),wrap=x=>((x%1)+1)%1;
+    addEventListener('resize',()=>{B=box.offsetWidth});
+    function draw(){
+      let best=-1,bs=0;
+      cards.forEach((c,i)=>{const u=wrap((i+.5)/N+phase),[x,y,s,rot,o]=at(u);L[i]+=((i===hot?1:0)-L[i])*.2;
+        const k=L[i];c.style.transform=`translate(-50%,-50%) translate(${(x*B).toFixed(1)}px,${(y*B).toFixed(1)}px) rotate(${(rot*(1-k)).toFixed(2)}deg) scale(${(s*(1+.16*k)).toFixed(3)})`;
+        c.style.opacity=Math.max(o,k).toFixed(3);c.style.zIndex=i===hot?200:u<.07?1:Math.round((1-u)*100);c.classList.toggle('lab',s>.72&&o>.9);if(o>.9&&s>bs){bs=s;best=i}});
+      const f=cards[hot>=0?hot:best];if(!f)return;const html=`<b>${f.dataset.plan}</b> with ${f.dataset.crew}, $${Number(f.dataset.amt).toLocaleString('en-US')} pooled`;
+      if(html!==shown){shown=html;cap.innerHTML=html}
+    }
+    draw();
+    pb.hidden=false;pb.addEventListener('click',()=>{paused=!paused;vel=0;pb.setAttribute('aria-pressed',String(paused));pb.textContent=paused?'Play':'Pause'});
+    const ang=e=>{const r=box.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
+    box.addEventListener('pointerdown',e=>{drag={a:ang(e),moved:0,card:e.target.closest('.sc')};box.setPointerCapture(e.pointerId);box.classList.add('grab')});
+    box.addEventListener('pointermove',e=>{
+      if(drag){const a=ang(e);let d=a-drag.a;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;drag.a=a;drag.moved+=Math.abs(d);if(drag.moved>.05)hot=-1;base+=d*.35;phase+=d/(TAU*T);vel=d/(TAU*T)*.6;return}
+      if(e.pointerType==='mouse'){const c=e.target.closest('.sc');hot=c?cards.indexOf(c):-1}});
+    const up=()=>{if(!drag)return;if(drag.moved<.05&&drag.card){const i=cards.indexOf(drag.card);hot=hot===i?-1:i}drag=null;box.classList.remove('grab')};
+    box.addEventListener('pointerup',up);box.addEventListener('pointercancel',()=>{drag=null;box.classList.remove('grab')});
+    box.addEventListener('pointerleave',e=>{if(!drag&&e.pointerType==='mouse')hot=-1});
+    tick.push(now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const y=scrollY,dy=y-lastY;lastY=y;if(!vis(box))return;
+      if(!reduce&&!paused){if(hot<0&&!drag)phase+=dt*.012;phase+=dy*.00006}
+      phase+=vel;vel*=.92;if(Math.abs(vel)<1e-5)vel=0;draw()});
+  }
+
   /* ===================== your crew's money app (Klarna) ===================== */
   {
     const imgs=document.getElementById('imgs'),feat=document.getElementById('feat'),fg=feat.closest('.fgrid');

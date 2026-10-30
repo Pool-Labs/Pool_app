@@ -21,7 +21,10 @@ python3 prototypes/v11/build.py
 
 0. **Nav:** a floating glass bar, detached from the top and rounded, like iOS. The link for the section on screen is lit. On phones a menu button opens a glass dropdown with the links, the waitlist button and the colour switch.
 1. **Hero:** a tunnel of 24 hangout photos turns as you scroll. "Spend it together" and the waitlist field sit in the calm centre. Further down, the tunnel blurs and four hangouts come forward with captions: Apt 4B groceries, Tahoe, Theo's 21st and Sunday pickleball.
-2. **Money is social now:** text beside a big photo.
+2. **Money is social now:** the text beside a whirlpool of 14 photos of friends' plans.
+   - The photos flow slowly inward into the pool. Scrolling stirs them and dragging spins them.
+   - Pointing at a photo, or tapping it, stops the flow and lifts it with its plan. The line under the swirl names the featured plan, for example "Taco Tuesday with Apt 4B, $36 pooled".
+   - A Pause button stops the motion. This section and "How a pool works" share one background, so they read as one.
 3. **How a pool works:** the same layout three times, with the photo switching sides. Each photo carries a small slice of the app: the crew's name, chip-ins, the card and a spend.
 4. **Your crew's money app:** Klarna's feature list. The photo slides up as each feature turns on.
 5. **Meet Drippy:** one full-width interactive panel.
@@ -54,4 +57,4 @@ The shots come from `mockups/src/shoot.js` (run it with the prototypes folder se
 
 ## Photos
 
-All photos are from Unsplash. `assets/photos/credits.json` records the photographer and link for each, and the footer credits every photographer whose photo the page uses (`src/used-photos.json`). This round added 23 new college-aged photos: campus, dorm, studying, pickup basketball, intramural soccer, hiking, pizza and tacos. Photos with drinks or revealing outfits were left out. The four hangout cards the founder picked keep their photos.
+All photos are from Unsplash. `assets/photos/credits.json` records the photographer and link for each, and the footer credits every photographer whose photo the page uses (`src/used-photos.json`). Round 11 added 23 new college-aged photos: campus, dorm, studying, pickup basketball, intramural soccer, hiking, pizza and tacos. Round 13 added 11 more for the whirlpool: cooking, a beach day, skating, picnics, karaoke, a surf trip, a couch movie marathon and a coffee run. Photos with drinks or revealing outfits were left out. The four hangout cards the founder picked keep their photos.
