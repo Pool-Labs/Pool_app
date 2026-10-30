@@ -156,20 +156,29 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .what+.how{padding-top:clamp(40px,4vw,64px)}
 .what .txt{display:grid;gap:22px;justify-items:start}
 /* the whirlpool: friends' plans flow inward into the pool; drag or scroll to stir it, point at one to stop it */
-.whirl{display:grid;gap:14px;justify-items:center}
-.spin{position:relative;width:min(100%,600px);aspect-ratio:1/.9;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.spin.grab{cursor:grabbing}
-.sc{position:absolute;width:31%;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--step);transform-origin:50% 50%;transition:box-shadow .3s}
-.js .sc{left:50%!important;top:50%!important}
-.sc img{width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
-.sc span{position:absolute;left:8px;bottom:8px;max-width:calc(100% - 16px);background:#fff;border-radius:999px;padding:5px 11px;font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;translate:0 6px;transition:opacity .25s,translate .35s var(--ease)}
-.sc.lab span,.sc.hot span{opacity:1;translate:0 0}
+.whirl{display:grid;gap:0;justify-items:center}
+.spin{position:relative;width:min(100%,600px);aspect-ratio:1/.84;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.js .spin{cursor:grab}
+.js .spin.grab{cursor:grabbing}
+/* the pool the plans drain into, and the ripple each one leaves */
+.spin::before,.spin .rip{content:"";position:absolute;left:50%;top:50%;width:22%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:var(--field);pointer-events:none}
+.spin .rip{opacity:0}
+.spin .rip.go{animation:ripple 1.6s var(--ease)}
+@keyframes ripple{from{opacity:.55;scale:1}to{opacity:0;scale:1.9}}
+.sc{position:absolute;width:26%;aspect-ratio:4/5;border-radius:18px;transform-origin:50% 50%;transition:box-shadow .3s}
+.js .sc{left:50%!important;top:50%!important;will-change:transform,opacity}
+.sc img{width:100%;height:100%;object-fit:cover;border-radius:inherit;background:var(--step);pointer-events:none;-webkit-user-drag:none} /* the label may run past the photo's edge */
+/* the label keeps a readable size whatever the card's scale */
+.sc span{position:absolute;left:8px;bottom:8px;transform-origin:0 100%;scale:var(--k,1);background:#fff;border-radius:999px;padding:5px 11px;font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;opacity:0;translate:0 6px;transition:opacity .25s,translate .35s var(--ease)}
+.sc.lab span,.sc.feat span,.sc.hot span{opacity:1;translate:0 0}
 .sc.hot{box-shadow:0 18px 40px -14px rgba(23,43,71,.45)} /* taste-skill-ignore: the card you point at lifts off the swirl */
-.spincap{display:grid;justify-items:center;gap:6px;text-align:center;min-height:3.2em}
-#spincap{font-size:17px}
+.spincap{display:grid;justify-items:center;gap:4px;text-align:center;margin-top:6px}
+#spincap{font-size:17px;min-height:1.55em;text-wrap:balance}
+@media(max-width:640px){#spincap{min-height:3.1em}} /* room for two lines, so the page doesn't jump as plans change */
 #spincap b{font-weight:800}
 .spincap .fine{font-size:14px;color:var(--mute)}
-@media(max-width:640px){.sc.lab span{opacity:0}.sc.hot span{opacity:1}} /* small cards on phones: the line under the swirl names the plan */
+.whirl .rp{margin:10px 0 0}
+@media(max-width:640px){.sc.lab span,.sc.feat span{opacity:0}.sc.hot span{opacity:1}.sc.feat img{outline:3px solid #fff}} /* phones: the line under the swirl names the plan, and its photo is ringed */
 
 /* how a pool works: the same layout three times, photo switching sides */
 .how{background:var(--f-how)}
@@ -271,7 +280,8 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .track{display:flex;gap:16px;width:max-content;animation:slide var(--dur,70s) linear infinite}
 .track.rev{animation-direction:reverse;margin-top:16px}
 .crews:hover .track,.crews:focus-within .track,.crews.paused .track{animation-play-state:paused}
-.rp{margin-left:10px;border:0;border-radius:999px;min-height:32px;padding:0 14px;background:var(--ground);font:700 14px var(--fb);cursor:pointer}
+.rp{margin-left:10px;border:0;border-radius:999px;min-height:36px;padding:0 16px;background:rgba(23,43,71,.09);font:700 14px var(--fb);cursor:pointer;transition:background .2s}
+.rp:hover{background:rgba(23,43,71,.15)}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .rc{position:relative;width:clamp(250px,23vw,330px);aspect-ratio:1.4;border-radius:var(--r);overflow:hidden;flex:none;background:var(--step)}
 .rc img{width:100%;height:100%;object-fit:cover}

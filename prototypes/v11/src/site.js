@@ -67,35 +67,49 @@
   }
 
   /* ===================== money is social now: the whirlpool ===================== */
-  /* Friends' plans flow slowly inward into the pool. Scrolling stirs it, dragging spins it, pointing at a
-     photo stops the flow and lifts that photo with its plan. Reduced motion keeps it still but draggable. */
+  /* Friends' plans flow slowly inward into the pool while the whole swirl turns. Scrolling stirs it,
+     dragging spins it, pointing at (or tapping) a photo stops the flow and lifts it with its plan.
+     Reduced motion keeps it still but draggable. The same spiral is in build.py for the no-script layout. */
   {
-    const box=document.getElementById('spin'),cards=[...box.querySelectorAll('.sc')],cap=document.getElementById('spincap'),pb=document.getElementById('spause'),N=cards.length,T=1.8,TAU=Math.PI*2;
-    const at=u=>{const a=base+u*TAU*T,r=.37*Math.pow(1-u,.8),g=Math.min(1,u/.07);return [r*Math.cos(a),r*Math.sin(a)*.86,(.18+.82*Math.pow(1-u,1.35))*(.55+.45*g),a*180/Math.PI*.18-8,Math.min(g*g,(1-u)/.12)]};
-    let phase=0,base=-1.9,vel=0,paused=false,drag=null,hot=-1,B=box.offsetWidth,shown='',lastY=scrollY,last=performance.now();
-    const L=cards.map(()=>0),wrap=x=>((x%1)+1)%1;
+    const box=document.getElementById('spin'),cards=[...box.querySelectorAll('.sc')],cap=document.getElementById('spincap'),pb=document.getElementById('spause');
+    const N=cards.length,T=1.8,SQ=.86,TAU=Math.PI*2,wrap=x=>((x%1)+1)%1;
+    const rip=document.createElement('i');rip.className='rip';rip.setAttribute('aria-hidden','true');box.prepend(rip);
+    const at=u=>{const a=base+u*TAU*T,r=.38*Math.pow(1-u,.8),g=Math.min(1,u/.035);
+      return [r*Math.cos(a),r*Math.sin(a)*SQ,(.18+.82*Math.pow(1-u,1.35))*(.3+.7*g),(a-base)*180/Math.PI*.18-27.6,Math.min(1,u/.02,(1-u)/.12)]};
+    let phase=0,base=-1.9,vel=0,paused=false,drag=null,hot=-1,B=box.offsetWidth,shown='',lastY=scrollY,last=performance.now(),prevU=null;
+    const L=cards.map(()=>0),O=cards.map(()=>1);
     addEventListener('resize',()=>{B=box.offsetWidth});
     function draw(){
-      let best=-1,bs=0;
-      cards.forEach((c,i)=>{const u=wrap((i+.5)/N+phase),[x,y,s,rot,o]=at(u);L[i]+=((i===hot?1:0)-L[i])*.2;
-        const k=L[i];c.style.transform=`translate(-50%,-50%) translate(${(x*B).toFixed(1)}px,${(y*B).toFixed(1)}px) rotate(${(rot*(1-k)).toFixed(2)}deg) scale(${(s*(1+.16*k)).toFixed(3)})`;
-        c.style.opacity=Math.max(o,k).toFixed(3);c.style.zIndex=i===hot?200:u<.07?1:Math.round((1-u)*100);c.classList.toggle('lab',s>.72&&o>.9);if(o>.9&&s>bs){bs=s;best=i}});
-      const f=cards[hot>=0?hot:best];if(!f)return;const html=`<b>${f.dataset.plan}</b> with ${f.dataset.crew}, $${Number(f.dataset.amt).toLocaleString('en-US')} pooled`;
+      let best=-1,bs=0;const us=[];
+      cards.forEach((c,i)=>{const u=wrap((i+.5)/N+phase);us.push(u);const [x,y,s,rot,o]=at(u);O[i]=o;L[i]+=((i===hot?1:0)-L[i])*.2;
+        const k=L[i],sc=s+(Math.max(s*1.16,.72)-s)*k;   /* a lifted photo comes up to a readable size */
+        c.style.transform=`translate(-50%,-50%) translate(${(x*B).toFixed(1)}px,${(y*B).toFixed(1)}px) rotate(${(rot*(1-k)).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        c.style.opacity=Math.max(o,k).toFixed(3);c.style.zIndex=i===hot?200:Math.round((1-u)*100);c.style.setProperty('--k',Math.min(1.7,1/sc).toFixed(3));
+        c.classList.toggle('hot',i===hot);c.classList.toggle('lab',s>.72&&o>.9);if(o>.9&&s>bs){bs=s;best=i}});
+      const fi=hot>=0?hot:best;cards.forEach((c,i)=>c.classList.toggle('feat',i===fi&&hot<0));
+      /* a ripple each time a plan drains into the pool */
+      if(prevU&&!reduce)us.forEach((u,i)=>{if(prevU[i]<.96&&u>=.96){rip.classList.remove('go');void rip.offsetWidth;rip.classList.add('go')}});prevU=us;
+      const f=cards[fi];if(!f)return;const html=`<b>${f.dataset.plan}</b> with ${f.dataset.crew}, $${Number(f.dataset.amt).toLocaleString('en-US')} pooled`;
       if(html!==shown){shown=html;cap.innerHTML=html}
     }
     draw();
-    pb.hidden=false;pb.addEventListener('click',()=>{paused=!paused;vel=0;pb.setAttribute('aria-pressed',String(paused));pb.textContent=paused?'Play':'Pause'});
+    if(!reduce){pb.hidden=false;pb.addEventListener('click',()=>{paused=!paused;vel=0;pb.textContent=paused?'Play':'Pause'})}
     const ang=e=>{const r=box.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
-    box.addEventListener('pointerdown',e=>{drag={a:ang(e),moved:0,card:e.target.closest('.sc')};box.setPointerCapture(e.pointerId);box.classList.add('grab')});
+    const pick=e=>{const c=e.target.closest('.sc'),i=c?cards.indexOf(c):-1;return i>=0&&O[i]>.6?i:-1};  /* fading photos can't be picked */
+    box.addEventListener('pointerdown',e=>{drag={a:ang(e),t:performance.now(),moved:0,i:pick(e),type:e.pointerType};vel=0;box.setPointerCapture(e.pointerId);box.classList.add('grab')});
     box.addEventListener('pointermove',e=>{
-      if(drag){const a=ang(e);let d=a-drag.a;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;drag.a=a;drag.moved+=Math.abs(d);if(drag.moved>.05)hot=-1;base+=d*.35;phase+=d/(TAU*T);vel=d/(TAU*T)*.6;return}
-      if(e.pointerType==='mouse'){const c=e.target.closest('.sc');hot=c?cards.indexOf(c):-1}});
-    const up=()=>{if(!drag)return;if(drag.moved<.05&&drag.card){const i=cards.indexOf(drag.card);hot=hot===i?-1:i}drag=null;box.classList.remove('grab')};
-    box.addEventListener('pointerup',up);box.addEventListener('pointercancel',()=>{drag=null;box.classList.remove('grab')});
+      if(drag){const a=ang(e),now=performance.now();let d=a-drag.a;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;
+        const dp=d/(TAU*T);phase+=dp;vel=dp/Math.max(.008,(now-drag.t)/1000);drag.a=a;drag.t=now;drag.moved+=Math.abs(d);if(drag.moved>.05)hot=-1;return}
+      if(e.pointerType==='mouse')hot=pick(e)});
+    const up=()=>{if(!drag)return;if(drag.moved<.05&&drag.type!=='mouse'){const i=drag.i;hot=i<0||hot===i?-1:i}if(drag.moved<.05)vel=0;drag=null;box.classList.remove('grab')};
+    box.addEventListener('pointerup',up);box.addEventListener('pointercancel',()=>{drag=null;vel=0;box.classList.remove('grab')});
     box.addEventListener('pointerleave',e=>{if(!drag&&e.pointerType==='mouse')hot=-1});
-    tick.push(now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const y=scrollY,dy=y-lastY;lastY=y;if(!vis(box))return;
-      if(!reduce&&!paused){if(hot<0&&!drag)phase+=dt*.012;phase+=dy*.00006}
-      phase+=vel;vel*=.92;if(Math.abs(vel)<1e-5)vel=0;draw()});
+    document.addEventListener('pointerdown',e=>{if(!box.contains(e.target))hot=-1});
+    tick.push(now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const y=scrollY,dy=y-lastY;lastY=y;
+      if(!vis(box)){hot=-1;return}
+      if(!reduce&&!paused){if(hot<0&&!drag){phase+=dt*.012;base+=dt*.052}phase+=dy*.00006}
+      if(!drag&&vel){phase+=vel*dt;vel*=Math.pow(.05,dt);if(Math.abs(vel)<.002)vel=0}
+      draw()});
   }
 
   /* ===================== your crew's money app (Klarna) ===================== */

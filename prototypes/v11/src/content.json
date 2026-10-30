@@ -80,7 +80,7 @@
    "birthday-hats",
    "Theo’s 21st",
    "The group chat, 7",
-   "$420 pooled",
+   "$440 pooled",
    [
     "theo",
     "mia",
@@ -189,8 +189,8 @@
  ],
  "moments": [
   [
-   "kitchen-taste",
-   "Taco Tuesday",
+   "game-day",
+   "Game day",
    "Apt 4B",
    36
   ],
@@ -203,11 +203,11 @@
   [
    "skate-line",
    "Rink Saturday",
-   "Floor 2",
+   "Dorm 3C",
    48
   ],
   [
-   "guitar-picnic",
+   "forest-guitar",
    "Sunday picnic",
    "Music club",
    40
@@ -215,20 +215,20 @@
   [
    "karaoke-duo",
    "Karaoke night",
-   "the group chat",
+   "Dance team",
    64
   ],
   [
-   "surf-trip",
-   "Surf trip",
-   "Board club",
+   "car-roof",
+   "Road trip",
+   "Hike club",
    210
   ],
   [
    "birthday-hats",
    "Theo’s 21st",
    "the group chat",
-   420
+   440
   ],
   [
    "couch-crew",
@@ -237,13 +237,13 @@
    54
   ],
   [
-   "ice-selfie",
-   "First snow",
-   "Hike club",
-   30
+   "cocoa-night",
+   "Cocoa night",
+   "Floor 2",
+   18
   ],
   [
-   "quad-picnic",
+   "blanket-laugh",
    "Picnic in the quad",
    "Floor 2",
    72
@@ -255,10 +255,10 @@
    14
   ],
   [
-   "rink-lights",
-   "Skate night",
-   "Dorm 3C",
-   60
+   "finals-week",
+   "Finals week",
+   "Econ 101 crew",
+   30
   ],
   [
    "pickleball-crew",
