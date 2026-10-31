@@ -1,0 +1,276 @@
+{
+ "features": [
+  [
+   "One card per pool",
+   "Every pool gets its own virtual card, ready the moment you make it.",
+   "four-friends",
+   ""
+  ],
+  [
+   "Everyone chips in",
+   "Shares go in before the plan, once or every month, so nobody fronts it and nobody chases anyone after.",
+   "park-hoops",
+   "<div class=\"ov\" data-ui><p class=\"gr\"><span>Leo chipped in</span><b class=\"tab\">+$22</b></p><p class=\"gr\"><span>Kai chipped in</span><b class=\"tab\">+$22</b></p><p class=\"gr sel\"><span>10 of 10 in for the season</span><b class=\"tab\">$220</b></p></div>"
+  ],
+  [
+   "Pick who can tap",
+   "The host decides who can spend from the pool, and can change it anytime.",
+   "dorm-hall",
+   "<div class=\"ov\" data-ui><p class=\"gr sel\"><span>Maya can tap</span><i></i></p><p class=\"gr sel\"><span>Rin can tap</span><i></i></p><p class=\"gr\"><span>Liv, view only</span><i></i></p></div>"
+  ],
+  [
+   "See every dollar",
+   "Every chip-in and every spend shows up for everyone in the pool, live.",
+   "hike-selfie",
+   "<div class=\"ov\" data-ui><p class=\"gr\"><span>Trail permits, Leo</span><b class=\"tab\">−$36.00</b></p><p class=\"gr\"><span>Cabin deposit, Mia</span><b class=\"tab\">−$240.00</b></p><p class=\"gr sel\"><span>Left of $900</span><b class=\"tab\">$624.00</b></p></div>"
+  ],
+  [
+   "Droplets for your pool",
+   "Chip in on time and keep streaks to collect droplets. Droplets have no cash value.",
+   "soccer-match",
+   "<div class=\"ov\" data-ui><p class=\"gr\"><span>6-week streak</span><b class=\"tab\">+25</b></p><p class=\"gr sel\"><span>Pool droplets</span><b class=\"tab\">2,960</b></p></div>"
+  ]
+ ],
+ "moments": [
+  [
+   "game-day",
+   "Game day",
+   "Apt 4B",
+   1800
+  ],
+  [
+   "beach-walk",
+   "Beach day",
+   "Spring break",
+   2100
+  ],
+  [
+   "skate-line",
+   "Rink Saturday",
+   "Floor 2",
+   560
+  ],
+  [
+   "forest-guitar",
+   "Sunday picnic",
+   "Music club",
+   300
+  ],
+  [
+   "karaoke-duo",
+   "Karaoke night",
+   "Dance team",
+   1200
+  ],
+  [
+   "car-roof",
+   "Road trip",
+   "Summer trip",
+   750
+  ],
+  [
+   "birthday-hats",
+   "Theo’s 21st",
+   "Birthday fund",
+   440
+  ],
+  [
+   "couch-crew",
+   "Movie marathon",
+   "House 12",
+   980
+  ],
+  [
+   "cocoa-night",
+   "Cocoa night",
+   "Dorm 3C",
+   180
+  ],
+  [
+   "blanket-laugh",
+   "Picnic in the quad",
+   "Friday hangouts",
+   640
+  ],
+  [
+   "cafe-duo",
+   "Coffee run",
+   "Study group",
+   210
+  ],
+  [
+   "finals-week",
+   "Finals week",
+   "Econ 101 study group",
+   260
+  ],
+  [
+   "pickleball-crew",
+   "Sunday pickleball",
+   "Pickleball club",
+   360
+  ],
+  [
+   "jeep-snow",
+   "Tahoe trip",
+   "Ski club",
+   2400
+  ]
+ ],
+ "pools": [
+  [
+   "groceries",
+   "Apt 4B",
+   "Rent and groceries, 4 roommates",
+   "$1,800 pooled",
+   [
+    "jordan",
+    "ari",
+    "lena"
+   ]
+  ],
+  [
+   "burger-night",
+   "Friday dinners",
+   "Every week, 6 friends",
+   "$640 pooled",
+   [
+    "rin",
+    "maya",
+    "leo"
+   ]
+  ],
+  [
+   "soccer-match",
+   "IM soccer",
+   "Season fund, 11 teammates",
+   "$1,450 pooled",
+   [
+    "mia",
+    "liv",
+    "rin"
+   ]
+  ],
+  [
+   "campus-crowd",
+   "Chapter house",
+   "Chapter, 24",
+   "$3,120 pooled",
+   [
+    "theo",
+    "kai",
+    "dev"
+   ]
+  ],
+  [
+   "pizza-duo",
+   "Lunch club",
+   "Daily, 5 coworkers",
+   "$520 pooled",
+   [
+    "maya",
+    "nia",
+    "liv"
+   ]
+  ],
+  [
+   "jeep-snow",
+   "Ski club",
+   "All season, 6 friends",
+   "$2,400 pooled",
+   [
+    "dev",
+    "kai",
+    "theo"
+   ]
+  ],
+  [
+   "couch-pizza",
+   "Movie nights",
+   "Dorm 3C, every Thursday",
+   "$180 pooled",
+   [
+    "maya",
+    "liv",
+    "nia"
+   ]
+  ],
+  [
+   "pickleball-crew",
+   "Pickleball club",
+   "Sundays, 8 players",
+   "$360 pooled",
+   [
+    "rin",
+    "dev",
+    "leo"
+   ]
+  ],
+  [
+   "birthday-hats",
+   "Birthday fund",
+   "The group chat, 7",
+   "$440 pooled",
+   [
+    "theo",
+    "mia",
+    "liv"
+   ]
+  ],
+  [
+   "group-hike",
+   "Hike club",
+   "Outdoor club, 12",
+   "$900 pooled",
+   [
+    "leo",
+    "mia",
+    "jaylen"
+   ]
+  ],
+  [
+   "arches-pose",
+   "Dance team",
+   "Costumes and travel, 14",
+   "$1,200 pooled",
+   [
+    "mia",
+    "nia",
+    "liv"
+   ]
+  ],
+  [
+   "park-hoops",
+   "Pickup hoops",
+   "Every Tuesday, 10 players",
+   "$220 pooled",
+   [
+    "leo",
+    "jaylen",
+    "kai"
+   ]
+  ],
+  [
+   "park-walk",
+   "Floor 2",
+   "Hall events, 20",
+   "$560 pooled",
+   [
+    "ari",
+    "jordan",
+    "lena"
+   ]
+  ],
+  [
+   "hill-crew",
+   "Summer trip",
+   "Road trip fund, 5 friends",
+   "$750 pooled",
+   [
+    "jaylen",
+    "leo",
+    "kai"
+   ]
+  ]
+ ]
+}
