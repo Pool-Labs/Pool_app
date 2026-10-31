@@ -87,6 +87,12 @@
     });
   }
 
+  /* ===================== hero: the live pool fills once, so the idea lands in the first seconds ===================== */
+  {
+    const n=document.getElementById('hp-n'),arc=document.getElementById('hp-arc'),box=document.getElementById('hpool'),set=k=>{n.textContent=k+' of 6 in';arc.style.strokeDashoffset=(94.25*(1-k/6)).toFixed(2);box.classList.toggle('full',k===6)};
+    if(!reduce){let k=3;set(k);setTimeout(function step(){k++;set(k);if(k<6)setTimeout(step,650)},1100)}else set(6);
+  }
+
   /* ===================== money is social now: the whirlpool ===================== */
   /* Friends' plans flow slowly inward into the pool while the whole swirl turns. Scrolling stirs it,
      dragging spins it, pointing at (or tapping) a photo stops the flow and lifts it with its plan.
@@ -184,6 +190,10 @@
        opts:[['Remind Lena and Ari','Send a nudge now',0],['Remind them tomorrow','Wait one more day',0]],
        pick:o=>({me:o[0],ask:`${o[0].includes('tomorrow')?'I’ll remind them tomorrow.':'Reminders sent to Lena and Ari.'} Want me to pay the $2,400 rent from the pool on the 1st, once it’s all in?`,yes:'Yes, pay it on the 1st',ok1:['jordan','Jordan'],conf:'',
          title:'Rent scheduled for Nov 1',sub:'$2,400 from the Apt 4B pool, paid once everyone’s in',card:['Apt 4B',''],rows:[['jordan','Jordan',ok],['lena','Lena','<em>$300 to go</em>'],['ari','Ari','<em>$300 to go</em>'],['you','You',ok]],after:'I’ll pay it the moment the last $600 lands, and tell you when it’s done.'})},
+      {pool:'Friday hangouts',ask:'What’s the plan this weekend? 6 of us, around $30 each',intro:'Three ideas that fit. The Friday hangouts pool has $640, and all 6 of you are free Saturday after 11.',
+       opts:[['Pickleball and brunch','Court at 11, brunch at 1',168],['Taco night','Casa Verde, 7:30',228],['Movie night in','Dorm 3C, pizza and snacks',54]],
+       pick:o=>({me:`Let’s do ${o[0].toLowerCase()}`,ask:`${o[0]} comes to ${usd(o[2])} for 6, about ${usd(o[2]/6)} each. I’ll book it and pay from the pool.`,yes:'Yes, book it',ok1:['liv','Liv'],conf:'WK-2210',
+         title:`Saturday sorted: ${o[0].toLowerCase()}`,sub:`${usd(o[2])} from the Friday hangouts pool. Everyone has the plan`,card:['Friday hangouts',''],rows:[['liv','Liv',ok],['maya','Maya',ok],['dev','Dev',ok],['rin','Rin',ok]],after:`Booked. ${usd(640-o[2])} left in the pool for next weekend.`})},
     ];
     const card=(n,c)=>`<div class="pc ${c}" aria-hidden="true"><span class="wm">Pool</span></div>`;
     const log=document.getElementById('log'),bs=[...document.querySelectorAll('.asks button')],poolName=document.getElementById('dr-pool');let run=0;

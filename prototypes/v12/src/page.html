@@ -22,6 +22,7 @@
     <div class="core" id="ccore">
       <h1 id="hero-h" class="disp h1">Spend it together</h1>
       <p class="lede">One shared pool and one card for your friends. Everyone chips in, everyone sees every dollar.</p>
+      <p class="hpool" id="hpool" aria-hidden="true"><span class="stack" style="--ring:#fff">{{FACES:maya,dev,liv}}</span><span class="hp-t"><b>Friday dinners</b> <span id="hp-n">6 of 6 in</span></span><span class="hp-ring" id="hp-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#F3E3EB" stroke-width="4"/><circle id="hp-arc" cx="18" cy="18" r="15" fill="none" stroke="#FF4FA7" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/><circle class="hp-done" cx="18" cy="18" r="17" fill="#FF4FA7"/><path class="hp-done" d="M11.5 18.5l4.2 4.2 8.8-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></p>
       <form class="join" data-hero novalidate><input type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button class="btn" type="submit">Join the waitlist</button></form><p class="note" role="status"></p>
     </div>
     <div class="focus" id="focus"></div>
@@ -141,7 +142,7 @@
     <div class="agent rv" data-ui>
       <div class="hd"><span class="dchar dav"><img src="assets/logo/drippy.webp" alt="" width="28" height="41"></span><b>Ask Drippy</b><span id="dr-pool">for Ski club</span></div>
       <div class="asks" role="group" aria-label="Pick something to ask Drippy">
-        <button type="button" data-k="0" aria-pressed="true">Plan a ski weekend</button><button type="button" data-k="1" aria-pressed="false">Book Friday dinner</button><button type="button" data-k="2" aria-pressed="false">Get a court for Sunday</button><button type="button" data-k="3" aria-pressed="false">Check on rent</button>
+        <button type="button" data-k="0" aria-pressed="true">Plan a ski weekend</button><button type="button" data-k="1" aria-pressed="false">Book Friday dinner</button><button type="button" data-k="2" aria-pressed="false">Get a court for Sunday</button><button type="button" data-k="3" aria-pressed="false">Check on rent</button><button type="button" data-k="4" aria-pressed="false">What’s the plan this weekend?</button>
       </div>
       <div class="log" id="log" aria-live="polite">{{DRIP0}}</div>
       <p class="fine">A preview of Drippy. Places and prices are examples.</p>

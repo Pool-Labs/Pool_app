@@ -667,6 +667,19 @@ html:not(.js) .story{aspect-ratio:auto}
   .cmp td.us::before{color:var(--tint)}
 }
 
+/* the hero's live pool: the core idea in the first three seconds */
+.hpool{display:inline-flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:6px 8px 6px 8px;font-size:15px;font-weight:600;margin:0 auto;white-space:nowrap}
+.hp-done{opacity:0;transition:opacity .35s}
+.hpool.full .hp-done{opacity:1}
+.hpool .av{width:26px;height:26px}
+.hpool .stack .av+.av{margin-left:-8px}
+.hp-t b{font-weight:800}
+.hp-ring{width:28px;height:28px;flex:none}
+.hp-ring svg{width:100%;height:100%;display:block}
+#hp-arc{transition:stroke-dashoffset .6s var(--ease)}
+@media(max-width:760px){.hpool{font-size:14px}}
+@media(max-width:760px) and (max-height:700px){.hpool{display:none}} /* short phones: the tunnel needs the room */
+
 /* ===== Hero: you stand inside a tunnel of hangouts that turns as you scroll,
    then one hangout at a time comes forward with how its pool paid ===== */
 .hero{height:auto}
@@ -739,6 +752,7 @@ html:not(.js) .core{position:relative}
     <div class="core" id="ccore">
       <h1 id="hero-h" class="disp h1">Spend it together</h1>
       <p class="lede">One shared pool and one card for your friends. Everyone chips in, everyone sees every dollar.</p>
+      <p class="hpool" id="hpool" aria-hidden="true"><span class="stack" style="--ring:#fff"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span><span class="hp-t"><b>Friday dinners</b> <span id="hp-n">6 of 6 in</span></span><span class="hp-ring" id="hp-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#F3E3EB" stroke-width="4"/><circle id="hp-arc" cx="18" cy="18" r="15" fill="none" stroke="#FF4FA7" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/><circle class="hp-done" cx="18" cy="18" r="17" fill="#FF4FA7"/><path class="hp-done" d="M11.5 18.5l4.2 4.2 8.8-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></p>
       <form class="join" data-hero novalidate><input type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button class="btn" type="submit">Join the waitlist</button></form><p class="note" role="status"></p>
     </div>
     <div class="focus" id="focus"></div>
@@ -871,7 +885,7 @@ html:not(.js) .core{position:relative}
     <div class="agent rv" data-ui>
       <div class="hd"><span class="dchar dav"><img src="assets/logo/drippy.webp" alt="" width="28" height="41"></span><b>Ask Drippy</b><span id="dr-pool">for Ski club</span></div>
       <div class="asks" role="group" aria-label="Pick something to ask Drippy">
-        <button type="button" data-k="0" aria-pressed="true">Plan a ski weekend</button><button type="button" data-k="1" aria-pressed="false">Book Friday dinner</button><button type="button" data-k="2" aria-pressed="false">Get a court for Sunday</button><button type="button" data-k="3" aria-pressed="false">Check on rent</button>
+        <button type="button" data-k="0" aria-pressed="true">Plan a ski weekend</button><button type="button" data-k="1" aria-pressed="false">Book Friday dinner</button><button type="button" data-k="2" aria-pressed="false">Get a court for Sunday</button><button type="button" data-k="3" aria-pressed="false">Check on rent</button><button type="button" data-k="4" aria-pressed="false">What’s the plan this weekend?</button>
       </div>
       <div class="log" id="log" aria-live="polite"><div class="msg me">Cabin in Tahoe for 6, Jan 15 to 17, under $900 total</div><div class="msg dr">Three cabins fit your $900. The pool has $960 in it.</div><div class="opts" role="group" aria-label="Pick an option"><button type="button" class="opt" aria-pressed="false"><b>Pine Hollow cabin</b><span>Sleeps 6, hot tub</span><strong class="tab">$840</strong></button><button type="button" class="opt" aria-pressed="false"><b>Lakeview A-frame</b><span>Sleeps 6, on the lake</span><strong class="tab">$890</strong></button><button type="button" class="opt" aria-pressed="false"><b>Ridge loft</b><span>Sleeps 6, near the lifts</span><strong class="tab">$760</strong></button></div></div>
       <p class="fine">A preview of Drippy. Places and prices are examples.</p>
@@ -1208,6 +1222,12 @@ window.DRIPPY=(()=>{
     });
   }
 
+  /* ===================== hero: the live pool fills once, so the idea lands in the first seconds ===================== */
+  {
+    const n=document.getElementById('hp-n'),arc=document.getElementById('hp-arc'),box=document.getElementById('hpool'),set=k=>{n.textContent=k+' of 6 in';arc.style.strokeDashoffset=(94.25*(1-k/6)).toFixed(2);box.classList.toggle('full',k===6)};
+    if(!reduce){let k=3;set(k);setTimeout(function step(){k++;set(k);if(k<6)setTimeout(step,650)},1100)}else set(6);
+  }
+
   /* ===================== money is social now: the whirlpool ===================== */
   /* Friends' plans flow slowly inward into the pool while the whole swirl turns. Scrolling stirs it,
      dragging spins it, pointing at (or tapping) a photo stops the flow and lifts it with its plan.
@@ -1305,6 +1325,10 @@ window.DRIPPY=(()=>{
        opts:[['Remind Lena and Ari','Send a nudge now',0],['Remind them tomorrow','Wait one more day',0]],
        pick:o=>({me:o[0],ask:`${o[0].includes('tomorrow')?'I’ll remind them tomorrow.':'Reminders sent to Lena and Ari.'} Want me to pay the $2,400 rent from the pool on the 1st, once it’s all in?`,yes:'Yes, pay it on the 1st',ok1:['jordan','Jordan'],conf:'',
          title:'Rent scheduled for Nov 1',sub:'$2,400 from the Apt 4B pool, paid once everyone’s in',card:['Apt 4B',''],rows:[['jordan','Jordan',ok],['lena','Lena','<em>$300 to go</em>'],['ari','Ari','<em>$300 to go</em>'],['you','You',ok]],after:'I’ll pay it the moment the last $600 lands, and tell you when it’s done.'})},
+      {pool:'Friday hangouts',ask:'What’s the plan this weekend? 6 of us, around $30 each',intro:'Three ideas that fit. The Friday hangouts pool has $640, and all 6 of you are free Saturday after 11.',
+       opts:[['Pickleball and brunch','Court at 11, brunch at 1',168],['Taco night','Casa Verde, 7:30',228],['Movie night in','Dorm 3C, pizza and snacks',54]],
+       pick:o=>({me:`Let’s do ${o[0].toLowerCase()}`,ask:`${o[0]} comes to ${usd(o[2])} for 6, about ${usd(o[2]/6)} each. I’ll book it and pay from the pool.`,yes:'Yes, book it',ok1:['liv','Liv'],conf:'WK-2210',
+         title:`Saturday sorted: ${o[0].toLowerCase()}`,sub:`${usd(o[2])} from the Friday hangouts pool. Everyone has the plan`,card:['Friday hangouts',''],rows:[['liv','Liv',ok],['maya','Maya',ok],['dev','Dev',ok],['rin','Rin',ok]],after:`Booked. ${usd(640-o[2])} left in the pool for next weekend.`})},
     ];
     const card=(n,c)=>`<div class="pc ${c}" aria-hidden="true"><span class="wm">Pool</span></div>`;
     const log=document.getElementById('log'),bs=[...document.querySelectorAll('.asks button')],poolName=document.getElementById('dr-pool');let run=0;
