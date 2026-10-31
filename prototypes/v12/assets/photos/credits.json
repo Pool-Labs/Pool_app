@@ -302,5 +302,69 @@
   "alt": "A group of friends at a coffee shop",
   "w": 3997,
   "h": 2665
+ },
+ "dorm-floor": {
+  "photographer": "Emmanuel Yeboah Okine",
+  "profile": "https://unsplash.com/@emmanuel_okine?utm_source=pool_website&utm_medium=referral",
+  "photo": "https://unsplash.com/photos/a-group-of-women-standing-next-to-each-other-in-a-hallway-54YRS8qOTvY?utm_source=pool_website&utm_medium=referral",
+  "alt": "Three friends laughing in a dorm hallway",
+  "w": 1400,
+  "h": 933
+ },
+ "hill-lawn": {
+  "photographer": "Joel Frank",
+  "profile": "https://unsplash.com/@joey_joel116?utm_source=pool_website&utm_medium=referral",
+  "photo": "https://unsplash.com/photos/a-group-of-young-people-sitting-on-top-of-a-grass-covered-field-03Y3eoDaKYo?utm_source=pool_website&utm_medium=referral",
+  "alt": "Five friends sitting together on a grassy hill",
+  "w": 1400,
+  "h": 933
+ },
+ "hotpot-table": {
+  "photographer": "tommao wang",
+  "profile": "https://unsplash.com/@tommaomaoer?utm_source=pool_website&utm_medium=referral",
+  "photo": "https://unsplash.com/photos/group-of-friends-gathered-around-a-table-for-a-meal-MAFMkfevd7w?utm_source=pool_website&utm_medium=referral",
+  "alt": "Group of friends gathered around a table for a meal",
+  "w": 1400,
+  "h": 933
+ },
+ "sunset-hill": {
+  "photographer": "Andrei Castanha",
+  "profile": "https://unsplash.com/@andreicastanha?utm_source=pool_website&utm_medium=referral",
+  "photo": "https://unsplash.com/photos/a-group-of-people-sitting-on-top-of-a-grass-covered-hillside-G_TXBfh8zK8?utm_source=pool_website&utm_medium=referral",
+  "alt": "A group of people sitting on top of a grass covered hillside",
+  "w": 1400,
+  "h": 933
+ },
+ "icecream-table": {
+  "photographer": "Patrick Marion",
+  "profile": "https://unsplash.com/@patrickmarion03?utm_source=pool_website&utm_medium=referral",
+  "photo": "https://unsplash.com/photos/group-of-friends-sitting-around-a-table-indoors-plAbojmGv5c?utm_source=pool_website&utm_medium=referral",
+  "alt": "Group of friends sitting around a table indoors",
+  "w": 1400,
+  "h": 1050
+ },
+ "boardgame-laugh": {
+  "photographer": "Evan Marvell",
+  "profile": "https://unsplash.com/@evan_marvell?utm_source=pool_website&utm_medium=referral",
+  "photo": "https://unsplash.com/photos/young-women-laughing-and-playing-a-board-game-together-5VdmdLY1Ouc?utm_source=pool_website&utm_medium=referral",
+  "alt": "Young women laughing and playing a board game together",
+  "w": 1400,
+  "h": 788
+ },
+ "dorm-candles": {
+  "photographer": "Ilya Semenov",
+  "profile": "https://unsplash.com/@si1og?utm_source=pool_website&utm_medium=referral",
+  "photo": "https://unsplash.com/photos/people-celebrating-birthday-with-cake-Q821Dxp7mNs?utm_source=pool_website&utm_medium=referral",
+  "alt": "Four people gathered around a birthday cake with lit candles in a dimly lit room",
+  "w": 1400,
+  "h": 933
+ },
+ "campus-balcony": {
+  "photographer": "Creab ThePolymath",
+  "profile": "https://unsplash.com/@cr_eab?utm_source=pool_website&utm_medium=referral",
+  "photo": "https://unsplash.com/photos/a-group-of-people-sitting-on-the-side-of-a-building-jDXMQf3LPX8?utm_source=pool_website&utm_medium=referral",
+  "alt": "Classmates leaning on a campus balcony, laughing over a phone",
+  "w": 900,
+  "h": 600
  }
 }
