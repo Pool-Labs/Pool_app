@@ -500,10 +500,10 @@ html[data-bg="drips"] main>.sec::after,html[data-bg="drips"] .hero .stage::after
 .seg button{border:0;border-radius:999px;min-height:44px;padding:0 20px;background:transparent;font:700 16px var(--fb);color:var(--ink);cursor:pointer;transition:background .25s,color .25s}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .seg.nudge #seg-new{animation:nudge 1.4s var(--ease) 2}
-@keyframes nudge{40%{background:var(--strong);color:#fff;transform:scale(1.05)}}
+@keyframes nudge{40%{background:var(--ink);color:#fff;transform:scale(1.06)}}
 .chatwrap{display:grid;gap:10px;justify-items:center}
 .chat{width:min(100%,440px);background:#fff;border-radius:28px;padding:16px;display:grid;gap:12px}
-.ch-hd{display:flex;align-items:center;gap:10px;padding:2px 4px 10px;border-bottom:1px solid #F0E6EC}
+.ch-hd{display:flex;align-items:center;gap:10px;padding:2px 4px 4px}
 .ch-hd b{font-weight:800}
 .ch-hd small{margin-left:auto;font-size:14px;font-weight:600;color:var(--mute)}
 .ch-hd .av{width:28px;height:28px}
@@ -544,3 +544,30 @@ html[data-bg="drips"] main>.sec::after,html[data-bg="drips"] .hero .stage::after
 .gj-slots .av.you{width:44px;height:44px;font-size:13px}
 .gjoin>p{font-size:16px}
 .gjoin .glink{background:#fff}
+
+/* ---------- your year, pooled: a story you tap through, Wrapped-style, in the logo's loud colours ---------- */
+.recap .txt{display:grid;gap:18px;justify-items:start}
+.story{position:relative;justify-self:center;width:min(100%,360px);aspect-ratio:9/16;border-radius:30px;overflow:hidden;background:#172B47;color:#fff;user-select:none;-webkit-user-select:none}
+.st-bars{position:absolute;left:14px;right:14px;top:14px;display:flex;gap:5px;z-index:4}
+.st-bars i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden;position:relative}
+.st-bars i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(var(--p,0));transform-origin:0 50%}
+.st-slides,.st{position:absolute;inset:0}
+.st{isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:28px 24px 34px;opacity:0;transition:opacity .45s var(--ease)}
+.st.on{opacity:1}
+html:not(.js) .st{position:relative;opacity:1}
+html:not(.js) .st-slides{position:relative;display:grid}
+html:not(.js) .story{aspect-ratio:auto}
+.st img{position:absolute;inset:0;width:100%;height:58%;object-fit:cover;z-index:-1}
+.st .k{font-weight:800;font-size:16px;letter-spacing:.01em}
+.st .big{font-size:clamp(2.6rem,9vw,3.6rem);line-height:.95}
+.st .sm{font-size:17px;line-height:1.35;max-width:24ch}
+.s1{background:#FF4FA7;color:#172B47}.s2{background:#FFD83A;color:#172B47}.s3{background:#27BDF8;color:#172B47}.s4{background:#C6F04D;color:#172B47}.s5{background:#FF4FA7;color:#172B47}
+.s2,.s4{justify-content:center}
+.s2 .big,.s4 .big{font-size:clamp(3.4rem,13vw,5rem)}
+.st-tap{position:absolute;top:0;bottom:0;width:38%;border:0;background:transparent;cursor:pointer;z-index:3}
+.st-tap.prev{left:0}.st-tap.next{right:0;width:62%}
+.st-tap:focus-visible{outline:3px solid #fff;outline-offset:-6px;border-radius:24px}
+.st-play{position:absolute;right:12px;top:28px;z-index:5;width:44px;height:44px;border:0;border-radius:50%;background:rgba(23,43,71,.35);display:grid;place-items:center;cursor:pointer}
+.st-play svg{width:16px;height:16px;fill:#fff}
+.st-play .py{display:none}
+.story.paused .st-play .pz{display:none}.story.paused .st-play .py{display:block}

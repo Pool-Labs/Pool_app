@@ -229,6 +229,21 @@
       vel+=clamp(d*.006,-.3,.3)-ang*.045;vel*=.9;ang=clamp(ang+vel,-2.5,2.5);if(Math.abs(ang)<.005&&Math.abs(vel)<.005)ang=vel=0;rack.style.setProperty('--sw',ang.toFixed(3))});
   }
 
+  /* ===================== your year, pooled: tap through the story, it plays itself while in view ===================== */
+  {
+    const st=document.getElementById('story'),sl=[...st.querySelectorAll('.st')],bars=[...st.querySelectorAll('.st-bars i')],pb=document.getElementById('st-play'),N=sl.length,DUR=3600;
+    let i=0,t0=performance.now(),paused=reduce,held=false;
+    const go=k=>{i=(k+N)%N;t0=performance.now();sl.forEach((s,j)=>{s.classList.toggle('on',j===i);s.setAttribute('aria-hidden',String(j!==i))});bars.forEach((b,j)=>b.style.setProperty('--p',j<i?1:0))};
+    go(0);
+    st.querySelector('.prev').addEventListener('click',()=>go(i-1));st.querySelector('.next').addEventListener('click',()=>go(i+1));
+    pb.hidden=false;const setP=v=>{paused=v;st.classList.toggle('paused',v);pb.setAttribute('aria-label',v?'Play the recap':'Pause the recap');t0=performance.now()-(parseFloat(bars[i].style.getPropertyValue('--p'))||0)*DUR};
+    setP(paused);pb.addEventListener('click',()=>setP(!paused));
+    st.addEventListener('pointerdown',()=>{held=true});addEventListener('pointerup',()=>{if(held){held=false;t0=performance.now()-(parseFloat(bars[i].style.getPropertyValue('--p'))||0)*DUR}});
+    st.addEventListener('focusin',()=>{held=true});st.addEventListener('focusout',()=>{held=false});
+    tick.push(now=>{if(!vis(st)||paused||held){if(!paused&&!held)t0=now-(parseFloat(bars[i].style.getPropertyValue('--p'))||0)*DUR;return}
+      const f=Math.min(1,(now-t0)/DUR);bars[i].style.setProperty('--p',f.toFixed(3));if(f>=1)go(i+1)});
+  }
+
   /* ===================== waitlist ===================== */
   {
     const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);

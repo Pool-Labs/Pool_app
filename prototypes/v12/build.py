@@ -94,7 +94,7 @@ for k, v in {'RACK': rack, 'CHECK': CHECK, 'PLUS': PLUS, 'ARROW': ARROW}.items()
 # v12 grounds: every section is a shade of pastel pink, never white, and the section above drips into it.
 # The colours sit here, in page order, so sections can move without the drips going wrong.
 PINK, BLUSH, ROSE = '#FFC9E3', '#FFE4F0', '#FFD3E7'
-GROUNDS = {'hero': PINK, 'what': BLUSH, 'fix': BLUSH, 'how': BLUSH, 'features': ROSE, 'drippy': PINK, 'groups': BLUSH, 'card': ROSE,
+GROUNDS = {'hero': PINK, 'what': BLUSH, 'fix': BLUSH, 'how': BLUSH, 'features': ROSE, 'drippy': PINK, 'groups': BLUSH, 'card': ROSE, 'recap': PINK,
            'why': BLUSH, 'faq': ROSE, 'join': BLUSH}
 def grounds(html):
     prev = None
