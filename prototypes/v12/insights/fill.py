@@ -72,6 +72,7 @@ PSYCH = '''<section id="people" aria-labelledby="people-h">
 </section>'''
 
 CH = [
+ ('The social layer of money', 'Your positioning, now on the page: the what-is section, the first FAQ and the footer. Nobody fronts; groups share and spend together.'),
  ('The hero ring ends on “Booked”', '“Friday dinners” fills from 3 of 6 to 6 of 6, then books. The map shows up in the first three seconds, Bier’s rule.'),
  ('Four headlines to compare', 'The approved “Spend it together”, plus “Everyone’s in”, “Nobody fronts. Nobody chases.” and “Stop being the bank”, in the three-dot menu.'),
  ('Always know who’s in (new)', 'The same Tahoe trip two ways: a group chat where Maya is still out $320, and a pool that fills, says what happens next, then books. Zelle’s 76%, cited.'),
@@ -80,9 +81,9 @@ CH = [
  ('Drippy asks, then books', 'One friend has said yes, and your yes books it. Receipts carry a confirmation number. 32% would let an agent choose if they approve first; 9% would let it act alone.'),
  ('Drippy shows its work', 'Each search, hold and payment ticks over before the answer, and one of its six jobs is now “Shows its work”.'),
  ('A weekly ask', '“What’s the plan this weekend?” gives Drippy a weekly habit, after Locket’s weekly Rollcall.'),
- ('Pick how Drippy nudges you', 'Chill, hype or spicy, and always private. Cleo’s opt-in personality without the public shaming.'),
+ ('Drippy, in one chat window', 'Idea bubbles and a type box. Drippy books, answers money questions (“What did we spend on food?”), and sends nudges you pick the tone of, privately.'),
  ('Your year, pooled (new, a proposal)', 'A tap-through recap of a group’s year with earned awards only, after Spotify Wrapped and Partiful’s year in review.'),
- ('No one person holds the money', 'A new fact, a comparison table against splitting apps and collect-by-link pools, and an FAQ line. Paying in first is common now; this is the edge.'),
+ ('No one person holds the money', 'A new fact and an FAQ line. Paying in first is common now; this is the edge. Per your call, the page makes no comparisons with bill-splitting apps.'),
  ('Build your pool (new)', 'Pick the purpose, the people, how often and how much. See your year together and what one person would otherwise front, then save it into the waitlist. Ally’s $250 a month, cited.'),
  ('A waitlist that says why it asks', 'A line under each optional field, and after you join, a card with a seat for each friend in your group.'),
  ('FAQ built for trust', 'Who controls the money, whether Drippy can spend without asking, where the money will be kept, what if a plan costs more than you can spend, and what happens if someone leaves.'),

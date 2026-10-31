@@ -18,13 +18,25 @@ Pastel pink everywhere, never white (the founder's rule). Three pinks alternate 
 
 White appears only as surfaces: the chat and app panels, the form fields, the glass.
 
+Every colour is a token, so the prototype's Colour switch can recolour the page:
+- **Grounds:** `--g1`, `--g2` and `--g3` (strong, light, mid). The build tags each section with its role (`data-g`) and the role above it (`data-p`, which draws the drips).
+- **Surfaces and text:** `--surface` for panels, `--ink` for text, `--on-ink` for text on ink-filled buttons, `--veil` for see-through chips, and `--field`, `--soft`, `--tint` and `--strong` for accents.
+- **Pastel palettes** (pink, lilac, butter, mint, sky, peach) change the grounds and accents and keep the navy ink.
+- **Navy** swaps the founder's two colours: navy grounds, pastel pink type, pink buttons with navy text, and lighter navy panels.
+- **Blocks** turns every other section navy, with pink type (`data-alt`). The rest go pink, and each drips into the next.
+- **Fixed whatever the palette:** the story slides, the card art and the footer keep their own colours.
+
 ## Grounds
 
-Each section's ground drips into the next. A seamless SVG drip tile (`assets/fx/drips.svg`) is drawn as a CSS mask on the top edge of every section, filled with the colour of the section above. A faint pool-floor light (`assets/fx/caustics.webp`) plays over everything in soft-light blend at 26%. Both are CSS only. The prototype menu switches between drips and light (the default), drips only, light only, and plain.
+Each section's ground drips into the next. A seamless SVG drip tile (`assets/fx/drips.svg`) is drawn as a CSS mask on the top edge of every section, filled with the colour of the section above. Everything moves, gently:
+- **The drips** swell a little, and drops form at the five long drip tips and fall.
+- **Pool light** comes from an `.fx` layer in each section (`assets/fx/caustics.webp`). Two layers of it drift in different directions in soft-light blend, at 26% and 16%, like light on a pool floor. On navy grounds it steps back to 13% and 8%.
+- **Background options** in the prototype menu: drips and light (the default), drips, pool light, ripples (rings spread like drops landing in water), waves (the seams flow, `assets/fx/wave.svg`) and plain.
+- **Cost:** layers animate only while on screen (`.fx.run`), drops and ripples are made only for visible sections, and reduced motion stops all of it.
 
 ## Type
 
-- **Display:** Fraunces Black with SOFT 100 and WONK 1, at -0.02em tracking. It is used for every heading and the wordmark. The prototype font slider swaps the display face among 12 faces; the logo keeps Fraunces.
+- **Display:** Fraunces Black with SOFT 100 and WONK 1, at -0.02em tracking, for every heading and the wordmark. The prototype's Font switch compares it with Shrikhand, the founder's other finalist; the logo keeps Fraunces.
 - **Text:** Figtree 400 to 800.
 - **Sizes:** display, h3, lede 18 to 20px, body 16 to 18px, small 14px. Numbers use tabular figures.
 - **Hero headline options** (prototype menu): "Spend it together", "Everyone's in", "Nobody fronts. Nobody chases." and "Stop being the bank". Any option over 20 characters steps down a size, and the two-sentence one breaks between its sentences.
@@ -38,11 +50,11 @@ Each section's ground drips into the next. A seamless SVG drip tile (`assets/fx/
 [Fix: text + cited figure + "The usual way / With Pool" switch | the Tahoe chat, two ways]
 [How: three photo rows with app slices]
 [Features: photo stack | the Klarna-style list]
-[Drippy pink: mascot, ask chips, the chat with steps, options, a group yes and a receipt | six jobs | the nudge picker]
-[Groups: two rails of group cards]
+[Drippy pink: mascot, then one chat window: the conversation scrolls inside it, idea bubbles and a type box sit at the bottom]
+[Groups: two rails of group cards, always moving, stopping under the pointer or a finger]
 [Card rack: Cash App's hanging cards | "Get your own custom Pool card"]
 [Recap pink: text | the tap-through story]
-[Why: photo | six facts, then the comparison table]
+[Why: photo | six facts. No comparisons with bill-splitting apps: Pool is the social layer of money]
 [Build pink: text + cited figure | the pool builder]
 [Join: the waitlist, with why-we-ask hints and the group card after joining | three photos]
 [FAQ: frosted questions]
@@ -54,7 +66,7 @@ Each section's ground drips into the next. A seamless SVG drip tile (`assets/fx/
 One visual answer, repeated: faces, a progress ring or bar, a plain-language status, then "Booked".
 - **Hero chip:** "Friday dinners" goes from 3 of 6 in to 6 of 6, then "Booked" with a pink check. The host's chip-in is the head start, so the ring never starts empty.
 - **The Tahoe chat, with Pool:** the meter fills, each friend's row lights up, and the status line reads "Maya said yes. Drippy books it when all 6 are in", then "One more and Drippy books it", then a navy "Booked" pill. The host's yes comes first, so the page never shows a booking nobody approved.
-- **Drippy:** each step ticks over (a spinner, then a green check) before every answer and every booking: what it searched, what it kept, what it held, what it paid.
+- **Drippy:** each step ticks over (a spinner, then a green check) before every answer and every booking: what it searched, what it kept, what it held, what it paid. Spending answers show one total and their rows on one scale.
 - **Receipts:** every booking shows the card, a confirmation number and who chipped in.
 
 Status words are "in", "not in yet" and "Booked", never "owes". Nudges are private, and nobody is named for being late.
@@ -69,8 +81,8 @@ Cash App's spotlight: a rounded field holding a rail of hanging cards fanned in 
 
 ## Motion
 
-- The tunnel turns; the whirlpool flows inward and responds to scroll and drag; the rails scroll; the card rack sways with scroll speed; the recap story advances every 3.6 seconds while in view.
-- Every moving piece has a pause or stops on reduced motion. Reduced motion shows end states: the ring reads "Booked", each chat jumps to its end, and Drippy's steps appear already done.
+- The tunnel turns, the grounds move (see Grounds), and the whirlpool flows inward and responds to scroll and drag. The rails scroll, the card rack sways with scroll speed, and the recap story advances every 3.6 seconds while in view.
+- Every moving piece stops on hover, touch or reduced motion. Reduced motion shows end states: the ring reads "Booked", each chat jumps to its end, and Drippy's steps appear already done.
 
 ## Principles
 

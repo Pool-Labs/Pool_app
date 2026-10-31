@@ -9,9 +9,7 @@ read = lambda n: (SRC / n).read_text()
 # Figtree for text, Fraunces for display, and the display faces the prototype font slider can try. Browsers only
 # download the faces a page actually uses, so the extra families cost nothing until one is picked.
 FONTS = ('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1'
-         '&family=Titan+One&family=Unbounded:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Syne:wght@800'
-         '&family=Dela+Gothic+One&family=Shrikhand&family=Bagel+Fat+One&family=Lilita+One&family=Righteous&family=Rubik+Wet+Paint'
-         '&family=Climate+Crisis&display=swap')
+         '&family=Shrikhand&display=swap')  # the founder's two finalists: Fraunces and Shrikhand
 CHECK = '<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg>'
 PLUS = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg>'
 ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
@@ -82,9 +80,12 @@ def rc(c, hide=False):
     return (f'<div class="rc"{" aria-hidden=\"true\"" if hide else ""}><img src="{P(c[0])}" alt="" loading="lazy"><span class="badge tab">{c[3]}</span>'
             f'<div class="info"><span><b>{c[1]}</b><small>{c[2]}</small></span><span class="stack">{"".join(face(f) for f in c[4])}</span></div></div>')
 rail = lambda cs: ''.join(rc(c) for c in cs) + ''.join(rc(c, True) for c in cs)  # the second copy only makes the loop seamless
-DRIP0 = ('<div class="msg me">Cabin in Tahoe for 6, Jan 15 to 17, under $900 total</div><div class="msg dr">Three cabins fit your $900. The Ski club pool has $2,400 in it.</div>'
+DRIP0 = ('<div class="msg dr">Hey, I’m Drippy. I plan, book and pay from your pool, and I can tell you where the money went. Try an idea below.</div>'
+         '<div class="msg me">Cabin in Tahoe for 6, Jan 15 to 17, under $900 total</div>'
+         '<ul class="work" aria-label="What Drippy did"><li class="on">Searched 14 cabins near Tahoe for Jan 15 to 17</li><li class="on">Kept the 3 that sleep 6 for under $900</li></ul>'
+         '<div class="msg dr">Three cabins fit your $900. The Ski club pool has $2,400 in it.</div>'
          '<div class="opts" role="group" aria-label="Pick an option">' + ''.join(f'<button type="button" class="opt" aria-pressed="false"><b>{n}</b><span>{d}</span><strong class="tab">${p}</strong></button>'
-         for n, d, p in [('Pine Hollow cabin', 'Sleeps 6, hot tub', 840), ('Lakeview A-frame', 'Sleeps 6, on the lake', 890), ('Ridge loft', 'Sleeps 6, near the lifts', 760)]) + '</div>')
+         for n, d, p in [('Pine Hollow', 'Sleeps 6, hot tub', 840), ('Lakeview A-frame', 'On the lake', 890), ('Ridge loft', 'Near the lifts', 760)]) + '</div>')
 page = read('page.html')
 page = page.replace('{{SPIN}}', spin_cards(C['moments'])).replace('{{SPINCAP}}', spin_caption(C['moments'][0])).replace('{{FEAT_IMGS}}', feat_imgs).replace('{{FEAT_LIST}}', feat_list).replace('{{RAIL1}}', rail(C['pools'][:7])).replace('{{RAIL2}}', rail(C['pools'][7:])).replace('{{DRIP0}}', DRIP0)
 page = re.sub(r'\{\{FACES:([\w,]+)\}\}', lambda m: ''.join(face(f) for f in m.group(1).split(',')), page)
@@ -97,23 +98,27 @@ PINK, BLUSH, ROSE = '#FFC9E3', '#FFE4F0', '#FFD3E7'
 GROUNDS = {'hero': PINK, 'what': BLUSH, 'fix': BLUSH, 'how': BLUSH, 'features': ROSE, 'drippy': PINK, 'groups': BLUSH, 'card': ROSE, 'recap': PINK,
            'why': BLUSH, 'build': PINK, 'join': BLUSH, 'faq': ROSE}
 def grounds(html):
-    prev = None
+    """Tag each section with its ground role (data-g), the role above it when that differs (data-p, which draws the drips),
+    and data-alt on every other section, which the pink-and-navy blocks palette turns navy."""
+    role = {PINK: '1', BLUSH: '2', ROSE: '3'}
+    prev, idx = None, 0
     def tag(m):
-        nonlocal prev
-        sid = m.group(2); bg = GROUNDS.get(sid, BLUSH)
-        style = f'--bg:{bg}' + (f';--prev:{prev}' if prev and prev != bg else '')
-        prev = bg
-        return f'{m.group(1)} style="{style}"'
+        nonlocal prev, idx
+        g = role[GROUNDS.get(m.group(2), BLUSH)]
+        attrs = f' data-g="{g}"' + (f' data-p="{prev}"' if prev and prev != g else '') + (' data-alt' if idx % 2 else '')
+        prev, idx = g, idx + 1
+        return m.group(1) + attrs
     html = re.sub(r'(<section class="[^"]*" id="([\w-]+)")', tag, html)
-    return html.replace('<footer class="foot">', f'<footer class="foot" style="--prev:{prev}">')
+    return html.replace('<footer class="foot">', f'<footer class="foot" data-p="{prev}">')
 page = grounds(page)
+page = re.sub(r'(<section class="sec [^"]*"[^>]*>)', r'\1<i class="fx" aria-hidden="true"></i>', page)  # each section's layer for light, drops and ripples
 js = read('drippy.js') + '\n' + read('site.js')
 used, cred = credits_for(page + js)
 left = [x for x in re.findall(r'\{\{[^}]+\}\}', page) if x != '{{CREDITS}}']; assert not left, left
 page = page.replace('{{CREDITS}}', 'Photos from <a href="https://unsplash.com/?utm_source=pool_website&amp;utm_medium=referral">Unsplash</a> by ' + ', '.join(f'<a href="{u}">{n}</a>' for n, u in cred) + '.')
 css = read('site.css') + '\n' + read('hero.css')
 head = (f'<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
-        f'<title>Pool Homepage v12</title>\n<meta name="description" content="Pool homepage prototype v12: the money app for friend groups. Chip in first, spend together, and let Drippy handle the plans.">\n'
+        f'<title>Pool Homepage v12</title>\n<meta name="description" content="Pool homepage prototype v12: the social layer of money. Friend groups pool money first, spend together from one virtual card, and nobody fronts.">\n'
         f'<meta name="claude:viewport-fit-sides" content="cover">\n'
         f'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
         f'<link href="{FONTS}" rel="stylesheet">\n<style>\n{css}</style>\n')

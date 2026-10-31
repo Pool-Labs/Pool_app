@@ -2,15 +2,17 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pool Homepage v12</title>
-<meta name="description" content="Pool homepage prototype v12: the money app for friend groups. Chip in first, spend together, and let Drippy handle the plans.">
+<meta name="description" content="Pool homepage prototype v12: the social layer of money. Friend groups pool money first, spend together from one virtual card, and nobody fronts.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1&family=Titan+One&family=Unbounded:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Syne:wght@800&family=Dela+Gothic+One&family=Shrikhand&family=Bagel+Fat+One&family=Lilita+One&family=Righteous&family=Rubik+Wet+Paint&family=Climate+Crisis&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1&family=Shrikhand&display=swap" rel="stylesheet">
 <style>
 /* Pool v12. One page, one display face (Fraunces, the 70s soft serif; the prototype font slider tries others),
    one ink, pastel pink grounds that drip into each other, after Klarna and Cash App. See DESIGN.md. */
 :root{
   --ground:#FFFFFF; --step:#F3F3F1; --ink:#172B47; --mute:#3F4D63; --white:#FFFFFF;
+  --g1:#FFC9E3; --g2:#FFE4F0; --g3:#FFD3E7; /* section grounds: strong, light, mid (the palette switch changes them) */
+  --surface:#fff; --on-ink:#fff; --veil:rgba(255,255,255,.7); --menu:rgba(255,255,255,.94); --foot:#172B47; /* panels, text on ink, see-through chips, the phone menu, the footer */
   --field:#FFC9E3; --strong:#FF4FA7; --tint:#5A2440; --soft:#FFE6F2;
   --f-hero:var(--field); --f-drip:var(--field); --f-join:var(--field); --f-how:var(--step); --f-feat:var(--ground); --f-groups:var(--step); --f-drop:var(--ground);
   --fd:"Fraunces",Georgia,serif; --fdw:900; --fdv:"SOFT" 100,"WONK" 1; --fdz:1; --fdl:.96; /* display face: family, weight, axes, size and leading (the font slider changes them) */ --fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -23,18 +25,11 @@
   --glass:rgba(255,255,255,.72); --glass-edge:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.45),0 0 0 .5px rgba(23,43,71,.12),0 12px 32px -12px rgba(23,43,71,.28);
   color-scheme:light;
 }
-html[data-accent="lime"]{--field:#DDF5A6;--strong:#9BD40F;--tint:#33450A;--soft:#EEFAD2}
-html[data-accent="rainbow"]{--field:#FFC9E3;--strong:#FF4FA7;--tint:#5A2440;--soft:#FFE6F2;
-  --f-hero:#D7EEFF;--f-drip:#FFE9A8;--f-join:#FFC9E3;--f-how:#DDF5C8;--f-feat:var(--ground);--f-groups:#FFE0CC;--f-drop:var(--ground)}
-html[data-accent="rainbow"] .hero{--field:#BFE2FB;--soft:#EAF6FF;--tint:#1F4A6B}
-html[data-accent="rainbow"] .drip{--field:#FFE38A;--soft:#FFF4D1;--tint:#5C4500}
-html[data-accent="rainbow"] .how,html[data-accent="rainbow"] .what{--field:#C8EEB0;--soft:#ECF9E4;--tint:#2F5A1C}
-html[data-accent="rainbow"] .groups{--field:#FFD2B5;--soft:#FFEEE3;--tint:#6B3415}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:var(--clear)}
-body{margin:0;background:var(--ground);color:var(--ink);font:400 17px/1.55 var(--fb);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;background:var(--g2);color:var(--ink);font:400 17px/1.55 var(--fb);-webkit-font-smoothing:antialiased;overflow-x:clip}
 img,canvas{display:block;max-width:100%}
 a{color:inherit;text-underline-offset:3px}
 button,input,select{font:inherit;color:inherit}
@@ -60,10 +55,10 @@ input{caret-color:var(--strong)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,88px);align-items:center}
 .center{text-align:center;display:grid;justify-items:center}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:700 16px var(--fb);text-decoration:none;cursor:pointer;transition:transform .2s var(--ease),background .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--ink);color:var(--on-ink);font:700 16px var(--fb);text-decoration:none;cursor:pointer;transition:transform .2s var(--ease),background .2s}
 @media(hover:hover){.btn:hover{transform:translateY(-2px)}}
 .btn:active{transform:translateY(1px) scale(.98)}
-.btn.ghost{background:#fff;color:var(--ink)}
+.btn.ghost{background:var(--surface);color:var(--ink)}
 .lnk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;text-decoration:none;border-bottom:2px solid var(--ink);padding-bottom:2px}
 .lnk svg{width:18px;height:18px;transition:transform .2s var(--ease)}
 .lnk:hover svg{transform:translateX(4px)}
@@ -73,21 +68,17 @@ input{caret-color:var(--strong)}
 .rbar,.nav::before{-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8)} /* taste-skill-ignore: founder asked for iOS-style floating glass bars */
 
 /* prototype colour switch: a small button in the nav opens it as glass; on phones it sits inside the menu */
-.cbtn{display:grid;grid-auto-flow:column;gap:3px;place-content:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.75);cursor:pointer;flex:none;margin-left:8px}
+.cbtn{display:grid;grid-auto-flow:column;gap:3px;place-content:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--veil);cursor:pointer;flex:none;margin-left:8px}
 .cbtn i{width:8px;height:8px;border-radius:50%;background:var(--c)}
-.cbtn[aria-expanded="true"]{background:#fff}
+.cbtn[aria-expanded="true"]{background:var(--surface)}
 .rbar{display:none;position:absolute;right:0;top:calc(100% + 8px);flex-direction:column;align-items:stretch;gap:6px;padding:8px 8px 10px 16px;border-radius:24px;background:var(--glass);box-shadow:var(--glass-edge);font:600 14px var(--fb);white-space:nowrap} /* taste-skill-ignore: a floating popover, the shadow is its lift off the page */
 .nav.copen .rbar{display:flex;animation:drop .3s var(--ease) both}
 .rbar b{font-weight:700;margin-right:8px}
 .rrow{display:flex;align-items:center;gap:2px}
-.frow{gap:10px;padding-right:8px}
-.frow b{min-width:44px}
-.frow input{flex:1;min-width:120px;accent-color:var(--ink);height:44px;cursor:pointer}
-.frow output{min-width:14ch;font-weight:700;font-size:14px}
 .rbar button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px;border-radius:999px;border:0;background:transparent;color:var(--ink);cursor:pointer;font:600 14px var(--fb);transition:background .2s}
-.rbar button:hover{background:rgba(255,255,255,.7)}
+.rbar button:hover{background:var(--veil)}
 .rbar button i{width:12px;height:12px;border-radius:50%;background:var(--c)}
-.rbar button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.rbar button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
 #menu .rbar{display:flex;position:static;white-space:normal;margin-top:6px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--step);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none} /* taste-skill-ignore: turns the popover glass off inside the menu */
 
 /* site nav: a floating glass bar, not attached to the top */
@@ -98,12 +89,12 @@ input{caret-color:var(--strong)}
 .brand span{font-size:30px;line-height:1;translate:0 -2px;font-family:"Fraunces",Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1}
 .nav nav{display:flex;align-items:center;gap:2px;font-weight:600;font-size:16px}
 .nav nav a:not(.btn){text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;transition:background .2s}
-.nav nav a:not(.btn):hover{background:rgba(255,255,255,.7)}
+.nav nav a:not(.btn):hover{background:var(--veil)}
 .nav nav a[aria-current]{background:rgba(23,43,71,.1)}
 .nav nav .btn{display:none}
 .nav .btn{min-height:44px;padding:0 20px;white-space:nowrap}
 .nav .cta{margin-left:8px}
-.mbtn{display:none;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.75);cursor:pointer;place-content:center;gap:6px;flex:none}
+.mbtn{display:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--veil);cursor:pointer;place-content:center;gap:6px;flex:none}
 .mbtn i{display:block;width:18px;height:2px;border-radius:2px;background:var(--ink);transition:transform .3s var(--ease)}
 .nav.open .mbtn i:first-child{transform:translateY(4px) rotate(45deg)}
 .nav.open .mbtn i:last-child{transform:translateY(-4px) rotate(-45deg)}
@@ -114,13 +105,12 @@ input{caret-color:var(--strong)}
   .nav nav,.cbtn{display:none}
   .mbtn{display:grid}
   /* the phone menu: a second glass panel that drops below the bar */
-  .nav.open nav{grid-template-columns:minmax(0,1fr);display:grid;position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:calc(100dvh - var(--navt) - var(--navh) - 20px);overflow-y:auto;overscroll-behavior:contain;gap:2px;padding:10px;border-radius:28px;background:rgba(255,255,255,.94);box-shadow:var(--glass-edge);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);animation:drop .35s var(--ease) both} /* taste-skill-ignore: the phone menu is the same glass as the bar */
+  .nav.open nav{grid-template-columns:minmax(0,1fr);display:grid;position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:calc(100dvh - var(--navt) - var(--navh) - 20px);overflow-y:auto;overscroll-behavior:contain;gap:2px;padding:10px;border-radius:28px;background:var(--menu);box-shadow:var(--glass-edge);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);animation:drop .35s var(--ease) both} /* taste-skill-ignore: the phone menu is the same glass as the bar */
   .nav.open nav>a:not(.btn){min-height:54px;padding:0 16px;border-radius:18px;font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);font-size:26px;letter-spacing:-.01em}
   .nav.open nav .btn{display:inline-flex;margin-top:6px;min-height:52px}
 }
 @keyframes drop{from{opacity:0;transform:translateY(-8px) scale(.98)}}
 #menu .rrow{flex-wrap:wrap;row-gap:4px}
-#menu .frow output{min-width:0}
 /* iOS's scroll edge: the strip behind the floating bar softens what scrolls under it */
 body::before{content:"";position:fixed;z-index:89;left:0;right:0;top:0;height:calc(var(--navt) + var(--navh) + 28px);pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)} /* taste-skill-ignore: an alpha mask on the blur, not a colour fill */
 /* the open phone menu dims and blurs the page behind it, and the page stops scrolling */
@@ -128,12 +118,12 @@ body::before{content:"";position:fixed;z-index:89;left:0;right:0;top:0;height:ca
 body:has(.nav.open)::after{content:"";position:fixed;inset:0;z-index:89;background:rgba(23,43,71,.2);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:fade .3s both} /* taste-skill-ignore: the scrim behind the open phone menu */
 html:has(.nav.open){overflow:hidden}
 /* without script there is no menu button, so the links stay reachable as a second glass row */
-html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(100% + 8px);overflow-x:auto;scrollbar-width:none;padding:4px;border-radius:999px;background:rgba(255,255,255,.94);box-shadow:var(--glass-edge)} /* taste-skill-ignore: the no-script link row floats with the nav */
+html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(100% + 8px);overflow-x:auto;scrollbar-width:none;padding:4px;border-radius:999px;background:var(--menu);box-shadow:var(--glass-edge)} /* taste-skill-ignore: the no-script link row floats with the nav */
 }
 @keyframes fade{from{opacity:0}}
 
 /* ---------- the waitlist field ---------- */
-.join{display:flex;gap:6px;background:#fff;border-radius:999px;padding:6px;width:min(100%,460px)}
+.join{display:flex;gap:6px;background:var(--surface);border-radius:999px;padding:6px;width:min(100%,460px)}
 .join input{flex:1;min-width:0;width:0;border:0;background:transparent;padding:0 16px;font-size:16px;outline:none}
 .join input::placeholder{color:#6B7486}
 .join .btn{min-height:44px;padding:0 20px;flex:none}
@@ -149,12 +139,12 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .pc .stack{position:absolute;right:7%;bottom:9%;--ring:var(--strong)}
 .pc .stack .av{width:10cqw;height:10cqw}
 .pc .stack .av+.av{margin-left:-3cqw}
-.pc.navy{background:var(--ink);color:#fff}.pc.navy .wm{color:var(--field)}.pc.navy .stack{--ring:var(--ink)}
+.pc.navy{background:#172B47;color:#fff}.pc.navy .wm{color:#FFC9E3}.pc.navy .stack{--ring:#172B47} /* a navy card is a card design, not the theme */
 .pc.lime{background:#C6F04D}.pc.lime .stack{--ring:#C6F04D}
 @container (max-width:240px){.pc .who small{display:none}.pc .who{right:38%}}
 .av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
 .stack{display:flex}
-.stack .av{border:2px solid var(--ring,#fff)}
+.stack .av{border:2px solid var(--ring,var(--surface))}
 .stack .av+.av{margin-left:-9px}
 
 /* ---------- pinned stage ---------- */
@@ -184,7 +174,7 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .js .sc{left:50%!important;top:50%!important;will-change:transform,opacity}
 .sc img{width:100%;height:100%;object-fit:cover;border-radius:inherit;background:var(--step);pointer-events:none;-webkit-user-drag:none} /* the label may run past the photo's edge */
 /* the label keeps a readable size whatever the card's scale */
-.sc span{position:absolute;left:8px;bottom:8px;transform-origin:0 100%;scale:var(--k,1);background:#fff;border-radius:999px;padding:5px 11px;font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;opacity:0;translate:0 6px;transition:opacity .25s,translate .35s var(--ease)}
+.sc span{position:absolute;left:8px;bottom:8px;transform-origin:0 100%;scale:var(--k,1);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:14px;font-weight:700;line-height:1.2;white-space:nowrap;opacity:0;translate:0 6px;transition:opacity .25s,translate .35s var(--ease)}
 .sc.lab span,.sc.feat span,.sc.hot span{opacity:1;translate:0 0}
 .sc.hot{box-shadow:0 18px 40px -14px rgba(23,43,71,.45)} /* taste-skill-ignore: the card you point at lifts off the swirl */
 .spincap{display:grid;justify-items:center;gap:4px;text-align:center;margin-top:6px}
@@ -201,14 +191,14 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .zig{display:grid;gap:clamp(64px,8vw,120px)}
 .zrow .txt{display:grid;gap:16px;justify-items:start}
 .zrow:nth-child(even) .ph{order:2}
-.ui{position:absolute;left:5%;bottom:6%;width:min(52%,300px);background:#fff;border-radius:20px;padding:14px;display:grid;gap:8px}
+.ui{position:absolute;left:5%;bottom:6%;width:min(52%,300px);background:var(--surface);border-radius:20px;padding:14px;display:grid;gap:8px}
 .zrow:nth-child(even) .ui{left:auto;right:5%}
 .ui .row{display:flex;align-items:center;gap:10px;background:var(--step);border-radius:13px;padding:10px 12px;font-size:16px;font-weight:600}
 .ui .row b{margin-left:auto;font-weight:800;white-space:nowrap}
 .ui .row.hi{background:var(--field)}
 .ui .lab{font-size:14px;font-weight:700;color:var(--mute)}
 .ui .fake{background:var(--step);border-radius:12px;padding:10px 12px;font-weight:700}
-.ui .pill{justify-self:start;background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}
+.ui .pill{justify-self:start;background:var(--ink);color:var(--on-ink);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}
 .ui .bar{height:10px;border-radius:10px;background:var(--step);overflow:hidden}
 .ui .bar i{display:block;height:100%;width:var(--w,100%);background:var(--strong);border-radius:10px;transition:width 1.4s var(--ease)}
 .ui .tot{display:flex;justify-content:space-between;align-items:baseline;font-weight:800}
@@ -232,7 +222,7 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .gr i{width:17px;height:17px;border-radius:50%;border:2px solid currentColor;flex:none}
 .gr.sel i{background:currentColor;box-shadow:inset 0 0 0 3px var(--field)} /* taste-skill-ignore: radio dot */
 .feat{display:grid;gap:4px}
-.feat button{all:unset;cursor:pointer;font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);letter-spacing:-.015em;font-size:clamp(1.9rem,3vw,2.8rem);line-height:1.08;color:#6B7486;transition:color .3s}
+.feat button{all:unset;cursor:pointer;font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);letter-spacing:-.015em;font-size:clamp(1.9rem,3vw,2.8rem);line-height:1.08;color:var(--dim);transition:color .3s}
 .feat button[aria-pressed="true"]{color:var(--ink)}
 .feat button:hover{color:var(--mute)}
 .feat button[aria-pressed="true"]:hover{color:var(--ink)}
@@ -244,57 +234,6 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .drip .center{gap:16px}
 .drip .mascot{width:64px;height:auto;margin-bottom:4px}
 .drip .lede{text-align:center}
-.agent{max-width:1040px;margin:clamp(36px,4vw,56px) auto 0;background:#fff;border-radius:32px;padding:clamp(18px,2.4vw,32px);display:grid;gap:18px}
-.agent .hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.agent .hd img{width:28px;height:auto}
-.agent .hd b{font-weight:800;font-size:18px}
-.agent .hd span{font-weight:600;color:var(--mute);font-size:15px}
-.asks{display:flex;flex-wrap:wrap;gap:8px}
-.asks button{border:0;border-radius:999px;min-height:44px;padding:0 18px;background:var(--step);font:700 15px var(--fb);cursor:pointer;transition:transform .15s var(--ease),background .2s}
-.asks button:hover{transform:translateY(-2px)}
-.asks button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.log{display:grid;gap:12px;align-content:start}
-.msg{max-width:min(78%,620px);padding:12px 16px;border-radius:22px;font-size:17px;line-height:1.4;animation:pop .45s var(--ease) both}
-.msg.me{justify-self:end;background:var(--ink);color:#fff;border-bottom-right-radius:6px}
-.msg.dr{justify-self:start;background:var(--soft);border-bottom-left-radius:6px}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;animation:pop .45s var(--ease) both}
-.opt{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:4px;background:var(--step);border-radius:20px;padding:16px 18px;transition:transform .15s var(--ease),background .2s}
-.opt:hover{transform:translateY(-2px);background:var(--soft)}
-.opt:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.opt b{font-weight:800;font-size:17px}
-.opt span{font-size:15px;color:var(--mute)}
-.opt strong{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);font-size:28px;letter-spacing:-.01em;margin-top:6px}
-.opt.picked{background:var(--field)}
-.opts.done .opt:not(.picked){opacity:.45;cursor:default}
-.opt:disabled:hover{transform:none;background:var(--step)}
-.rcpt{justify-self:start;width:min(100%,560px);display:grid;gap:10px;background:var(--field);border-radius:22px;padding:16px 18px;animation:pop .45s var(--ease) both}
-.rcpt .top{display:flex;align-items:center;gap:12px}
-.rcpt .top .pc{width:84px;flex:none}
-.rcpt .top b{display:block;font-weight:800}
-.rcpt .top>div>span{display:block;font-size:15px;color:var(--tint);font-weight:600}
-.rcpt .top .pc{width:72px}
-.rcpt ul{display:grid;gap:6px}
-.rcpt li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 10px;font-weight:600;font-size:15px}
-.rcpt li em{margin-left:auto;font-style:normal;font-weight:700;font-size:14px;color:var(--mute)}
-.rcpt li em.ok{color:#1E7A39}
-.cfm{justify-self:start;max-width:min(88%,560px);display:grid;gap:12px;background:var(--soft);border-radius:22px;border-bottom-left-radius:6px;padding:14px 16px;animation:pop .45s var(--ease) both}
-.cfm p{font-size:17px;line-height:1.4}
-.cbtns{display:flex;flex-wrap:wrap;gap:8px}
-.cbtns button{border:0;border-radius:999px;min-height:44px;padding:0 18px;font:700 15px var(--fb);cursor:pointer;transition:transform .15s var(--ease),opacity .2s}
-.cbtns .yes{background:var(--ink);color:#fff}
-.cbtns .no{background:#fff;color:var(--ink)}
-.cbtns button:hover{transform:translateY(-2px)}
-.cfm.done button{cursor:default;transform:none}
-.cfm.done button:not(.picked){opacity:.45}
-.typing{justify-self:start;display:flex;gap:5px;background:var(--soft);border-radius:20px;padding:14px 16px}
-.typing i{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.35;animation:blink 1s infinite}
-.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-@keyframes blink{50%{opacity:1}}
-@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
-.can{max-width:1040px;margin:32px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 28px}
-.can li{font-size:16px;line-height:1.4}
-.can b{display:block;font-weight:800;font-size:17px;margin-bottom:2px}
-.agent .fine{font-size:14px;color:var(--mute)}
 
 /* crews rails */
 .groups{background:var(--f-groups)}
@@ -303,7 +242,7 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .rails{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)} /* taste-skill-ignore: an alpha mask that fades the moving rail into its panel, not a colour fill */
 .track{display:flex;gap:16px;width:max-content;animation:slide var(--dur,70s) linear infinite}
 .track.rev{animation-direction:reverse;margin-top:16px}
-.rails:focus-within .track,.groups.paused .track{animation-play-state:paused}
+.rails:focus-within .track,.rails.held .track{animation-play-state:paused}
 @media(hover:hover){.rails:hover .track{animation-play-state:paused}} /* hovering the photos pauses them; the Play button is outside the rails */
 .rp{margin-left:10px;border:0;border-radius:999px;min-height:44px;padding:0 16px;background:rgba(23,43,71,.09);font:700 14px var(--fb);cursor:pointer;transition:background .2s}
 .rp:hover{background:rgba(23,43,71,.15)}
@@ -311,11 +250,11 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .rc{position:relative;width:clamp(250px,23vw,330px);aspect-ratio:1.4;border-radius:var(--r);overflow:hidden;flex:none;background:var(--step)}
 .rc img{width:100%;height:100%;object-fit:cover}
 .rc .badge{position:absolute;left:12px;top:12px;background:var(--field);color:var(--ink);border-radius:999px;padding:4px 11px;font-size:14px;font-weight:800}
-.rc .info{position:absolute;left:10px;right:10px;bottom:10px;background:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px}
+.rc .info{position:absolute;left:10px;right:10px;bottom:10px;background:var(--surface);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px}
 .rc .info>span:first-child{min-width:0}
 .rc .info b{display:block;font-weight:800;font-size:16px;line-height:1.2}
 .rc .info small{display:block;font-size:14px;color:var(--mute);font-weight:600}
-.rc .info .stack{margin-left:auto;--ring:#fff}
+.rc .info .stack{margin-left:auto;--ring:var(--surface)}
 .rc .info .stack .av{width:26px;height:26px}
 .groups .fine{text-align:center;font-size:14px;color:var(--mute);margin:22px auto 0}
 
@@ -349,7 +288,7 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
   .rackp .lede{max-width:30ch}
   .rack{width:100%;height:auto;aspect-ratio:1/1.02;min-height:0;background:var(--field);border-radius:24px;overflow:hidden;--w:clamp(140px,42vw,230px);--fr:.4;perspective-origin:60% 30%;filter:none}
 }
-.av.you{display:grid;place-items:center;background:var(--ink);color:#fff;font:800 12px var(--fb)}
+.av.you{display:grid;place-items:center;background:var(--ink);color:var(--on-ink);font:800 12px var(--fb)}
 
 /* why */
 .why{background:var(--step)}
@@ -366,39 +305,39 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .wl{background:var(--step)}
 .faq .wrap{max-width:900px}
 .faq h2{margin-bottom:clamp(28px,3vw,44px)}
-.faq details{background:#fff;border-radius:18px;margin-bottom:10px}
+.faq details{background:var(--surface);border-radius:18px;margin-bottom:10px}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 22px;font-weight:700;font-size:18px}
 .faq summary::-webkit-details-marker{display:none}
 .faq details p{padding:0 22px 22px;max-width:62ch}
 
 /* waitlist */
-.panel{background:var(--f-join);border-radius:32px;padding:clamp(28px,5vw,72px)}
+.panel{background:var(--field);border-radius:32px;padding:clamp(28px,5vw,72px)}
 .panel .txt{display:grid;gap:18px}
 .panel form{display:grid;gap:12px;margin-top:8px}
 .panel .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .fld{display:grid;gap:8px}
 .fld>span{font-weight:700;font-size:14px}
 .fld .opt-l{font-weight:500;color:var(--tint)}
-.fld input,.fld select{min-height:52px;border:0;border-radius:14px;background:#fff;padding:0 16px;font-size:17px;font-weight:600;outline:none;width:100%}
+.fld input,.fld select{min-height:52px;border:0;border-radius:14px;background:var(--surface);padding:0 16px;font-size:17px;font-weight:600;outline:none;width:100%}
 .fld input:focus,.fld select:focus{outline:3px solid var(--ink);outline-offset:1px}
 .fld input[aria-invalid="true"]{outline:3px solid #C21D5C}
 .hand{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
-.fld select{-webkit-appearance:none;appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5l5 5 5-5%27 fill=%27none%27 stroke=%27%23172B47%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") no-repeat right 14px center/12px 8px}
+.fld select{-webkit-appearance:none;appearance:none;padding-right:38px;background:var(--surface) var(--arrow) no-repeat right 14px center/12px 8px}
 .hand select{width:auto}
 .panel .btn{justify-self:start;margin-top:6px}
-.glink{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:12px 14px;font-weight:700}
+.glink{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--surface);border-radius:16px;padding:12px 14px;font-weight:700}
 .glink output{font-weight:800}
 .glink button{margin-left:auto;border:0;border-radius:999px;background:var(--step);min-height:44px;padding:0 14px;font-weight:700;cursor:pointer}
 .life{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:center}
 .life figure{position:absolute;width:58%;border-radius:22px;overflow:hidden;background:var(--step)}
 .life figure img{width:100%;aspect-ratio:4/5;object-fit:cover}
-.life figcaption{position:absolute;left:10px;top:10px;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700}
+.life figcaption{position:absolute;left:10px;top:10px;background:var(--surface);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700}
 .life figure:nth-child(1){left:0;top:4%;rotate:-6deg}
 .life figure:nth-child(2){right:0;top:0;rotate:5deg;width:52%}
 .life figure:nth-child(3){left:24%;bottom:0;rotate:-1deg;width:50%}
 
 /* footer: a designed close, no giant wordmark */
-.foot{background:var(--ink);color:#fff;padding:clamp(64px,7vw,104px) 0 32px}
+.foot{background:var(--foot);color:#fff;padding:clamp(64px,7vw,104px) 0 32px}
 .foot .cols{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr));gap:32px;align-items:start}
 .foot .brand span{color:#fff}
 .foot .tag{font-size:clamp(28px,3vw,40px);margin-top:18px;color:var(--field)}
@@ -426,7 +365,6 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
   .two,.fgrid{grid-template-columns:minmax(0,1fr)}
   .zrow:nth-child(even) .ph{order:0}
   .imgs{max-width:440px;width:100%;margin:0 auto}
-  .can{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .foot .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .foot .cols>div:first-child{grid-column:1/-1}
   .foot .base{grid-template-columns:minmax(0,1fr)}
@@ -446,7 +384,6 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
   .deck{width:min(74vw,460px);translate:-7% 0}
   .asks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .asks button{min-height:48px;padding:6px 12px;font-size:14px;line-height:1.2;border-radius:16px}
-  .can{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:374px){
   .join{flex-direction:column;border-radius:28px}
@@ -466,17 +403,48 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 main>.sec{position:relative;isolation:isolate;background:var(--bg)}
 .hero .stage{isolation:isolate}
 .foot{position:relative;isolation:isolate}
-main>.sec[style*="--prev"]::before,.foot::before{content:"";position:absolute;left:0;right:0;top:-1px;height:120px;z-index:-1;pointer-events:none;background:var(--prev);
+main>.sec[data-p]::before,html[data-pal="blocks"] main>.sec:not(:first-child)::before,.foot::before{content:"";position:absolute;left:0;right:0;top:-2px;height:120px;z-index:-1;pointer-events:none;background:var(--prev);
   -webkit-mask:url(assets/fx/drips.svg) repeat-x 0 0/960px 120px;mask:url(assets/fx/drips.svg) repeat-x 0 0/960px 120px}
-main>.sec::after,.hero .stage::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(assets/fx/caustics.webp) 0 0/440px 440px;opacity:.26;mix-blend-mode:soft-light}
-html[data-bg="light"] main>.sec::before,html[data-bg="light"] .foot::before,html[data-bg="plain"] main>.sec::before,html[data-bg="plain"] .foot::before{display:none}
-html[data-bg="drips"] main>.sec::after,html[data-bg="drips"] .hero .stage::after,html[data-bg="plain"] main>.sec::after,html[data-bg="plain"] .hero .stage::after{display:none}
-@media(max-width:760px){main>.sec[style*="--prev"]::before,.foot::before{height:84px;-webkit-mask-size:640px 80px;mask-size:640px 80px}main>.sec::after,.hero .stage::after{background-size:320px 320px}}
+/* moving grounds: an fx layer in each section holds the pool light, the falling drops and the ripples */
+.fx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.fx::before,.fx::after{content:"";position:absolute;mix-blend-mode:soft-light;will-change:transform}
+.fx::after{top:-440px;left:-440px;right:0;bottom:0;background:url(assets/fx/caustics.webp) 0 0/440px 440px;opacity:.26;animation:caus 36s linear infinite}
+.fx::before{top:-660px;left:0;right:-660px;bottom:0;background:url(assets/fx/caustics.webp) 0 0/660px 660px;opacity:.16;animation:caus2 58s linear infinite}
+@keyframes caus{to{transform:translate3d(440px,440px,0)}}
+@keyframes caus2{to{transform:translate3d(-660px,660px,0)}}
+.fx:not(.run)::before,.fx:not(.run)::after{animation-play-state:paused}
+/* drips: the edge swells a little, and drops form at the tips and fall */
+main>.sec[data-p]::before,html[data-pal="blocks"] main>.sec:not(:first-child)::before,.foot::before{transform-origin:50% 0;animation:swell 6s ease-in-out infinite alternate}
+@keyframes swell{to{transform:scaleY(1.12)}}
+.drop{position:absolute;width:9px;height:12px;margin-left:-4.5px;background:var(--prev);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:fall var(--d,3s) cubic-bezier(.5,0,.9,.4) forwards}
+@keyframes fall{0%{transform:translateY(-6px) scale(.3,.5);opacity:0}18%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(var(--fy,70px)) scale(.85,1.05);opacity:0}}
+/* ripples: rings spread across the ground like drops landing in a pool */
+:root{--ripc:rgba(255,79,167,.42);--ripc:color-mix(in srgb,var(--strong) 48%,transparent)}  /* the palette accent at half strength reads on every pastel */
+html[data-pal="navy"],html[data-pal="blocks"] main>section[data-alt]{--ripc:rgba(255,201,227,.35)}
+.wrip{position:absolute;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;border:2px solid var(--ripc);animation:wrip 3.6s cubic-bezier(.2,.6,.35,1) forwards}
+.wrip::after{content:"";position:absolute;inset:22%;border-radius:50%;border:1.5px solid var(--ripc);opacity:.7}
+@keyframes wrip{from{transform:scale(.08,.04);opacity:1}to{transform:scale(1,.42);opacity:0}}
+/* waves: the seam between sections becomes a wave that keeps flowing */
+html[data-bg="waves"] main>.sec[data-p]::before,html[data-bg="waves"][data-pal="blocks"] main>.sec:not(:first-child)::before,html[data-bg="waves"] .foot::before{height:60px;-webkit-mask:url(assets/fx/wave.svg) repeat-x 0 0/480px 60px;mask:url(assets/fx/wave.svg) repeat-x 0 0/480px 60px;animation:wave 9s linear infinite}
+@keyframes wave{to{-webkit-mask-position:480px 0;mask-position:480px 0}}
+/* which layers each background option shows */
+html[data-bg="light"] main>.sec::before,html[data-bg="light"] .foot::before,html[data-bg="ripples"] main>.sec::before,html[data-bg="ripples"] .foot::before,html[data-bg="plain"] main>.sec::before,html[data-bg="plain"] .foot::before{display:none}
+html[data-bg="drips"] .fx::before,html[data-bg="drips"] .fx::after,html[data-bg="ripples"] .fx::before,html[data-bg="ripples"] .fx::after,html[data-bg="waves"] .fx::before,html[data-bg="waves"] .fx::after,html[data-bg="plain"] .fx::before,html[data-bg="plain"] .fx::after{display:none}
+@media(max-width:760px){
+  main>.sec[data-p]::before,html[data-pal="blocks"] main>.sec:not(:first-child)::before,.foot::before{height:84px;-webkit-mask-size:640px 80px;mask-size:640px 80px}
+  .fx::after{top:-320px;left:-320px;background-size:320px 320px;animation-name:caus-m}
+  .fx::before{top:-480px;right:-480px;background-size:480px 480px;animation-name:caus2-m}
+  html[data-bg="waves"] main>.sec[data-p]::before,html[data-bg="waves"][data-pal="blocks"] main>.sec:not(:first-child)::before,html[data-bg="waves"] .foot::before{height:44px;-webkit-mask-size:320px 44px;mask-size:320px 44px;animation-name:wave-m}
+}
+@keyframes caus-m{to{transform:translate3d(320px,320px,0)}}
+@keyframes caus2-m{to{transform:translate3d(-480px,480px,0)}}
+@keyframes wave-m{to{-webkit-mask-position:320px 0;mask-position:320px 0}}
+@media(prefers-reduced-motion:reduce){.fx::before,.fx::after,main>.sec::before,.foot::before{animation:none!important}.drop,.wrip{display:none}}
 /* on pink grounds, the light-grey surfaces become frosted white */
-.faq details{background:rgba(255,255,255,.66)!important}
+.faq details{background:var(--veil)!important}
 .why .facts li+li{border-top-color:rgba(23,43,71,.12)}
-.rp{background:rgba(255,255,255,.6)}
-.rp:hover{background:rgba(255,255,255,.85)}
+.rp{background:var(--veil)}
+.rp:hover{background:var(--surface)}
 
 /* Drippy, drawn: the mascot over the Drippy heading, the avatar in the chat, and the picker in the options */
 .dchar{display:inline-grid;place-items:center}
@@ -484,7 +452,7 @@ html[data-bg="drips"] main>.sec::after,html[data-bg="drips"] .hero .stage::after
 .drip .mascot{width:84px}
 .dav{width:34px}
 .dpick{display:flex;flex-wrap:wrap;gap:4px}
-.dpick button{width:44px;height:44px;padding:5px 9px;border:0;border-radius:12px;background:rgba(255,255,255,.6);cursor:pointer}
+.dpick button{width:44px;height:44px;padding:5px 9px;border:0;border-radius:12px;background:var(--veil);cursor:pointer}
 .dpick button svg{width:100%;height:100%}
 .dpick button[aria-pressed="true"]{background:var(--ink)}
 .drow{align-items:flex-start}
@@ -502,13 +470,13 @@ html[data-bg="drips"] main>.sec::after,html[data-bg="drips"] .hero .stage::after
 .fix{padding-top:clamp(40px,4vw,64px);padding-bottom:clamp(40px,4vw,64px)}
 .fix+.how{padding-top:clamp(56px,6vw,96px)}
 .fix .txt{display:grid;gap:20px;justify-items:start}
-.seg{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:rgba(255,255,255,.7)}
+.seg{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:var(--veil)}
 .seg button{border:0;border-radius:999px;min-height:44px;padding:0 20px;background:transparent;font:700 16px var(--fb);color:var(--ink);cursor:pointer;transition:background .25s,color .25s}
-.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
 .seg.nudge #seg-new{animation:nudge 1.4s var(--ease) 2}
 @keyframes nudge{40%{background:var(--field);transform:scale(1.06)}} /* text stays navy through every frame */
 .chatwrap{display:grid;gap:10px;justify-items:center}
-.chat{width:min(100%,440px);background:#fff;border-radius:28px;padding:16px;display:grid;gap:12px}
+.chat{width:min(100%,440px);background:var(--surface);border-radius:28px;padding:16px;display:grid;gap:12px}
 .ch-hd{display:flex;align-items:center;gap:10px;padding:2px 4px 4px}
 .ch-hd b{font-weight:800}
 .ch-hd small{margin-left:auto;font-size:14px;font-weight:600;color:var(--mute)}
@@ -522,10 +490,10 @@ html[data-bg="drips"] main>.sec::after,html[data-bg="drips"] .hero .stage::after
 .meter{background:var(--soft);border-radius:20px;padding:14px 16px;display:grid;gap:10px}
 .mt-top{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
 .mt-top b{font-size:30px;letter-spacing:-.02em;font-weight:800}
-.mt-bar{height:12px;border-radius:12px;background:#fff;overflow:hidden}
+.mt-bar{height:12px;border-radius:12px;background:var(--surface);overflow:hidden}
 .mt-bar i{display:block;height:100%;width:var(--w,100%);background:var(--strong);border-radius:12px;transition:width .6s var(--ease)}
 .ch-rows{display:grid;gap:6px}
-.ch-rows li{display:flex;align-items:center;gap:10px;background:#F8F5F7;border-radius:14px;padding:8px 12px;font-size:15px;transition:opacity .4s,transform .4s var(--ease)}
+.ch-rows li{display:flex;align-items:center;gap:10px;background:var(--step);border-radius:14px;padding:8px 12px;font-size:15px;transition:opacity .4s,transform .4s var(--ease)}
 .ch-rows li b{font-weight:700}
 .ch-rows li em{margin-left:auto;font-style:normal;font-weight:700;font-size:14px;color:#1E7A39}
 .ch-rows .av{width:30px;height:30px}
@@ -540,7 +508,7 @@ html[data-bg="drips"] main>.sec::after,html[data-bg="drips"] .hero .stage::after
 @media(max-width:640px){.ch-rows li{padding:6px 10px}.ch-rows .av{width:26px;height:26px}.chat{padding:12px;border-radius:24px}}
 
 /* after joining: your group's spot on the list, with a seat for each friend you bring */
-.gjoin{display:grid;gap:12px;background:rgba(255,255,255,.75);border-radius:22px;padding:16px}
+.gjoin{display:grid;gap:12px;background:var(--veil);border-radius:22px;padding:16px}
 .gj-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:700}
 .gj-top b{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);font-size:24px;letter-spacing:-.01em}
 .gj-top span{font-size:15px;color:var(--tint)}
@@ -550,7 +518,7 @@ html[data-bg="drips"] main>.sec::after,html[data-bg="drips"] .hero .stage::after
 .gj-slots li.me{border:0}
 .gj-slots .av.you{width:44px;height:44px;font-size:13px}
 .gjoin>p{font-size:16px}
-.gjoin .glink{background:#fff}
+.gjoin .glink{background:var(--surface)}
 
 /* ---------- your year, pooled: a story you tap through, Wrapped-style, in the logo's loud colours ---------- */
 .recap .txt{display:grid;gap:18px;justify-items:start}
@@ -581,7 +549,7 @@ html:not(.js) .story{aspect-ratio:auto}
 
 /* ---------- build your pool: pick it, see your year together, save it into the waitlist ---------- */
 .build .txt{display:grid;gap:18px;justify-items:start}
-.builder{background:#fff;border-radius:30px;padding:clamp(16px,2vw,24px);display:grid;gap:16px}
+.builder{background:var(--surface);border-radius:30px;padding:clamp(16px,2vw,24px);display:grid;gap:16px}
 .bd-card{position:relative;aspect-ratio:1.586;border-radius:6.5%/10.3%;overflow:hidden;background:#FF4FA7 center/cover no-repeat;color:#fff;container-type:inline-size;width:min(100%,340px);justify-self:center;transition:background-image .3s}
 .bd-card .bw{position:absolute;left:7%;top:8%;font-family:"Fraunces",Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:11cqw;line-height:1}
 .bd-card .bn{position:absolute;left:7%;right:30%;bottom:22%;font-weight:800;font-size:7.4cqw;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -593,10 +561,10 @@ html:not(.js) .story{aspect-ratio:auto}
 .bd-l output{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
 .bd-chips{display:flex;flex-wrap:wrap;gap:6px}
 .bd-chips button,.bd-seg button{border:0;border-radius:999px;min-height:44px;padding:0 14px;background:var(--step);font:700 15px var(--fb);color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
-.bd-chips button[aria-pressed="true"],.bd-seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.bd-chips button[aria-pressed="true"],.bd-seg button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
 .bd-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:end}
 .bd-step{justify-self:start;display:inline-flex;align-items:center;gap:4px;background:var(--step);border-radius:999px;padding:3px}
-.bd-step button{width:44px;height:44px;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.bd-step button{width:44px;height:44px;border:0;border-radius:50%;background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
 .bd-step button svg{width:14px;height:14px}
 .bd-step output{min-width:3ch;text-align:center;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
 .bd-seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--step);border-radius:999px;padding:3px;justify-self:start}
@@ -615,57 +583,20 @@ html:not(.js) .story{aspect-ratio:auto}
 @media(max-width:480px){.bd-row{grid-template-columns:minmax(0,1fr)}}
 
 /* Drippy's confirm step shows who has already said yes: one more yes books it */
-.apr{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--tint)}
-.apr .av{width:26px;height:26px}
-.rcpt .top .conf{display:block;margin-top:3px;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--tint);font-variant-numeric:tabular-nums}
 
 /* cited figures: a small source chip right after the claim */
-.src{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.7);font:700 13px var(--fb);color:var(--tint);text-decoration:none;vertical-align:2px}
-.src:hover{background:#fff;text-decoration:underline}
+.src{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--veil);font:700 13px var(--fb);color:var(--tint);text-decoration:none;vertical-align:2px}
+.src:hover{background:var(--surface);text-decoration:underline}
 .fld .hint{font-size:14px;color:var(--tint);font-weight:500}
-/* how Pool is different: a real table; Pool's column is the one in colour */
-.cmpw{margin-top:clamp(56px,6vw,88px);display:grid;gap:22px}
-.cmp-scroll{overflow-x:auto;border-radius:24px;background:rgba(255,255,255,.7)}
-.cmp{width:100%;min-width:640px;border-collapse:collapse;font-size:16px}
-.cmp th,.cmp td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:1px solid rgba(23,43,71,.1)}
-.cmp tbody tr:last-child th,.cmp tbody tr:last-child td{border-bottom:0}
-.cmp thead th{font-weight:800;font-size:15px;color:var(--mute)}
-.cmp tbody th{font-weight:800;width:20%}
-.cmp td.us,.cmp th.us{background:var(--field);color:var(--ink);font-weight:700}
-.cmp thead th.us{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);font-size:22px;color:var(--ink)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* pick how Drippy nudges you: one private reminder, three tones */
-.nudge{max-width:1040px;margin:40px auto 0;background:rgba(255,255,255,.72);border-radius:28px;padding:clamp(18px,2.4vw,28px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
-.ng-l{display:grid;gap:10px;justify-items:start}
-.ng-h{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);font-size:clamp(1.5rem,2.2vw,2rem);line-height:1.05;letter-spacing:-.01em}
-.ng-l p{font-size:16px}
-.ng-seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--step)}
-.ng-seg button{border:0;border-radius:999px;min-height:44px;padding:0 18px;background:transparent;font:700 15px var(--fb);color:var(--ink);cursor:pointer}
-.ng-seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.ng-card{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:22px;padding:14px 16px}
-.ng-card .dav{width:36px;flex:none}
-.ng-b{display:grid;grid-template-columns:1fr auto;gap:2px 8px;min-width:0}
-.ng-b b{font-weight:800}
-.ng-b small{font-size:13px;color:var(--mute);font-weight:600}
-.ng-b p{grid-column:1/-1;font-size:16px;line-height:1.4}
-@media(max-width:760px){.nudge{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){
   /* phones: one card per question, Pool's answer last and in colour, nothing scrolls sideways */
-  .cmp-scroll{overflow:visible;background:none;border-radius:0}
-  .cmp{min-width:0;display:block}
-  .cmp thead{display:none}
-  .cmp tbody{display:grid;gap:10px}
-  .cmp tr{display:grid;background:rgba(255,255,255,.75);border-radius:20px;overflow:hidden}
-  .cmp th,.cmp td{display:block;border:0;padding:8px 16px}
-  .cmp tbody th{width:auto;padding-top:14px;font-size:17px}
-  .cmp td::before{content:attr(data-l);display:block;font-size:13px;font-weight:800;color:var(--mute)}
-  .cmp td.us{padding-bottom:14px}
-  .cmp td.us::before{color:var(--tint)}
 }
 
 /* the hero's live pool: the core idea in the first three seconds */
-.hpool{display:inline-flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:6px 8px 6px 8px;font-size:15px;font-weight:600;margin:0 auto;white-space:nowrap}
+.hpool{display:inline-flex;align-items:center;gap:10px;background:var(--surface);border-radius:999px;padding:6px 8px 6px 8px;font-size:15px;font-weight:600;margin:0 auto;white-space:nowrap}
 .hp-done{opacity:0;transition:opacity .35s}
 .hpool.full .hp-done{opacity:1}
 .hpool .av{width:26px;height:26px}
@@ -685,7 +616,7 @@ html:not(.js) .story{aspect-ratio:auto}
 .rbar .hrow{flex-wrap:wrap;white-space:normal;max-width:min(560px,calc(100vw - 48px));row-gap:2px}
 /* never wonder who's paid: what happens next, while the pool fills */
 .mt-st{font-size:14px;font-weight:700;color:var(--mute);transition:color .3s}
-.mt-st.ok{display:inline-flex;align-items:center;gap:6px;justify-self:start;color:#fff;background:var(--ink);border-radius:999px;padding:3px 12px 3px 8px}
+.mt-st.ok{display:inline-flex;align-items:center;gap:6px;justify-self:start;color:var(--on-ink);background:var(--ink);border-radius:999px;padding:3px 12px 3px 8px}
 :root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l2.9 2.9 6.1-6.4' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .mt-st.ok::before{content:"";width:14px;height:14px;flex:none;background:var(--tick) center/contain no-repeat}
 /* Drippy shows its work: each step ticks over before the answer */
@@ -701,11 +632,10 @@ html:not(.js) .story{aspect-ratio:auto}
 .h1.long{max-width:12ch;margin-left:auto;margin-right:auto}
 .hp-t b::after{content:" ·";font-weight:600}
 .hpool.full #hp-n{font-weight:800;color:var(--tint)}
-@media(min-width:861px){.log{min-height:300px}} /* the chat keeps its size between asks, so the page doesn't jump */
 @media(max-width:600px){.h1.long{font-size:calc(min(2.6rem,10.4vw) * var(--fdz))}}
 
 .sec.wl{padding-top:clamp(64px,7vw,104px);padding-bottom:clamp(64px,7vw,104px)} /* the pink panel brings its own room */
-.faq summary::after{content:"";width:30px;height:30px;flex:none;border-radius:50%;background:var(--step) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23172B47' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .3s var(--ease),background-color .2s}
+.faq summary::after{content:"";width:30px;height:30px;flex:none;border-radius:50%;background:var(--step) var(--plus) center/14px no-repeat;transition:transform .3s var(--ease),background-color .2s}
 .faq details[open] summary::after{transform:rotate(45deg);background-color:var(--field)}
 .bd-card[data-s="lime"],.bd-card[data-s="pearl"],.bd-card[data-s="rings"]{color:#172B47} /* same ink as the rack prints on light card looks */
 .feat button{padding:6px 0} /* each feature is a 44px target */
@@ -718,6 +648,115 @@ html:not(.js) .story{aspect-ratio:auto}
 }
 @media(max-width:360px){.life figcaption{font-size:12px;padding:4px 6px}}
 
+/* ===== Drippy: one chat window. Messages scroll inside it, the ideas sit above the box you type in ===== */
+.dchat{max-width:760px;margin:clamp(32px,4vw,48px) auto 0;background:var(--surface);border-radius:32px;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:min(660px,78svh)}
+.dc-hd{display:flex;align-items:center;gap:12px;padding:12px 20px;background:var(--soft)}
+.dc-hd .dav{width:34px;flex:none}
+.dc-hd .dav img{width:28px;height:auto}
+.dc-hd b{display:block;font-weight:800;font-size:17px;line-height:1.2}
+.dc-hd span{display:block;font-size:14px;font-weight:600;color:var(--mute)}
+.dchat .log{display:grid;grid-auto-rows:max-content;align-content:start;gap:10px;overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 22px;scroll-behavior:smooth}
+.dchat .log:focus-visible{outline-offset:-4px}
+.msg{max-width:min(82%,520px);padding:10px 14px;border-radius:20px;font-size:16px;line-height:1.4;animation:pop .4s var(--ease) both}
+.msg.me{justify-self:end;background:var(--ink);color:var(--on-ink);border-bottom-right-radius:6px}
+.msg.dr{justify-self:start;background:var(--soft);border-bottom-left-radius:6px}
+.dc-ft{display:grid;gap:10px;padding:10px 12px 12px;background:var(--soft)}
+.asks{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.asks::-webkit-scrollbar{display:none}
+@media(min-width:601px){.asks{flex-wrap:wrap;overflow:visible}} /* desktop: every idea in view */
+@media(max-width:600px){.asks{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}} /* taste-skill-ignore: an alpha mask that shows the row scrolls, not a colour fill */
+.asks button{flex:none;border:0;border-radius:999px;min-height:40px;padding:0 14px;background:var(--surface);font:700 14px var(--fb);color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.asks button:hover{background:var(--field)}
+.asks button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
+.dc-in{display:flex;align-items:center;gap:8px;background:var(--surface);border-radius:999px;padding:4px 4px 4px 16px}
+.dc-in:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+.dc-in input{flex:1;min-width:0;min-height:40px;border:0;background:transparent;font:500 16px var(--fb);color:var(--ink);outline:none}
+.dc-in input::placeholder{color:var(--mute)}
+.dc-in button{width:40px;height:40px;flex:none;border:0;border-radius:50%;background:var(--ink);color:var(--on-ink);display:grid;place-items:center;cursor:pointer}
+.dc-in button svg{width:16px;height:16px}
+.dc-fine{max-width:760px;margin:12px auto 0;text-align:center;font-size:14px;color:var(--mute)}
+/* options: small cards in a row that scrolls sideways when it runs out of room */
+.opts{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px;animation:pop .4s var(--ease) both}
+.opts::-webkit-scrollbar{display:none}
+.opt{all:unset;box-sizing:border-box;flex:1 0 150px;max-width:220px;cursor:pointer;display:grid;gap:2px;align-content:start;background:var(--step);border-radius:16px;padding:10px 12px;transition:background .2s}
+.opt:hover{background:var(--soft)}
+.opt:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.opt b{font-weight:800;font-size:15px;line-height:1.25}
+.opt span{font-size:13px;color:var(--mute);line-height:1.3}
+.opt strong{font-weight:800;font-size:17px;margin-top:4px}
+.opt.picked{background:var(--field)}
+.opts.done .opt:not(.picked){opacity:.45;cursor:default}
+.opt:disabled:hover{background:var(--step)}
+/* asking for a yes */
+.cfm{justify-self:start;max-width:min(88%,480px);display:grid;gap:10px;background:var(--soft);border-radius:20px;border-bottom-left-radius:6px;padding:12px 14px;animation:pop .4s var(--ease) both}
+.cfm p{font-size:16px;line-height:1.4}
+.apr{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--tint)}
+.apr .av{width:24px;height:24px}
+.cbtns{display:flex;flex-wrap:wrap;gap:6px}
+.cbtns button{border:0;border-radius:999px;min-height:40px;padding:0 16px;font:700 14px var(--fb);cursor:pointer}
+.cbtns .yes{background:var(--ink);color:var(--on-ink)}
+.cbtns .no{background:var(--surface);color:var(--ink)}
+.cfm.done button{cursor:default}
+.cfm.done button:not(.picked){opacity:.45}
+/* receipts: the card, what happened, and who got it */
+.rcpt{justify-self:start;width:min(100%,440px);display:grid;gap:8px;background:var(--field);border-radius:20px;padding:12px 14px;animation:pop .4s var(--ease) both}
+.rcpt .top{display:flex;align-items:center;gap:12px}
+.rcpt .top .pc{width:64px;flex:none}
+.rcpt .top b{display:block;font-weight:800;font-size:15px}
+.rcpt .top>div>span{display:block;font-size:14px;color:var(--tint);font-weight:600}
+.rcpt .top .conf{margin-top:2px;font-size:12px;font-weight:700;letter-spacing:.02em}
+.rc-who{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.rc-who .av{width:24px;height:24px}
+.rc-who .stack .av+.av{margin-left:-7px}
+/* a spending answer: one total, three rows on one scale */
+.ins{justify-self:start;width:min(100%,400px);display:grid;gap:6px;background:var(--surface);border-radius:20px;padding:14px 16px;box-shadow:inset 0 0 0 2px var(--soft);animation:pop .4s var(--ease) both} /* taste-skill-ignore: an inset ring sets the card off inside the white chat */
+.ins-k{font-size:13px;font-weight:800;color:var(--mute)}
+.ins-big{font-size:40px;line-height:1}
+.ins ul{display:grid;gap:8px;margin-top:6px}
+.ins li{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:14px;font-weight:600}
+.ins li b{font-weight:800}
+.ins li i{grid-column:1/-1;height:6px;border-radius:6px;background:var(--step);position:relative;overflow:hidden}
+.ins li i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:6px;background:var(--strong)}
+.ins-sm{font-size:14px;color:var(--mute);margin-top:4px}
+/* the exact nudge Kai would get, shown before it's sent */
+.nprev{justify-self:start;display:flex;gap:10px;align-items:flex-start;max-width:min(88%,440px);background:var(--surface);border-radius:18px;padding:12px 14px;box-shadow:inset 0 0 0 2px var(--field);animation:pop .4s var(--ease) both} /* taste-skill-ignore: an inset ring marks the preview as a separate message */
+.nprev .dav{width:30px;flex:none}
+.nprev b{display:block;font-size:13px;font-weight:800;color:var(--mute)}
+.nprev p{font-size:15px;line-height:1.4}
+.typing{justify-self:start;display:flex;gap:5px;background:var(--soft);border-radius:18px;padding:12px 14px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.35;animation:tdot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{50%{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+@media(max-width:600px){.dchat{border-radius:26px;height:min(620px,80svh)}.dchat .log{padding:14px 12px 18px}.msg{max-width:88%}.opt{flex-basis:140px}}
+
+/* ===== palettes: every section's ground comes from its role, so one switch recolours the page ===== */
+main>section[data-g="1"]{--bg:var(--g1)}main>section[data-g="2"]{--bg:var(--g2)}main>section[data-g="3"]{--bg:var(--g3)}
+[data-p="1"]{--prev:var(--g1)}[data-p="2"]{--prev:var(--g2)}[data-p="3"]{--prev:var(--g3)}
+main>section{color:var(--ink)}
+html[data-pal="lilac"]{--g1:#DCCBFF;--g2:#EFE7FF;--g3:#E5D9FF;--field:#DCCBFF;--strong:#7C4DFF;--soft:#F2ECFF;--tint:#3D2A6E}
+html[data-pal="butter"]{--g1:#FFE38A;--g2:#FFF3C9;--g3:#FFEBA6;--field:#FFE38A;--strong:#D99000;--soft:#FFF6D8;--tint:#594200}
+html[data-pal="mint"]{--g1:#BDEFD3;--g2:#E2F9EC;--g3:#CCF4DE;--field:#BDEFD3;--strong:#0E9F69;--soft:#E7FAF0;--tint:#0D4A33}
+html[data-pal="sky"]{--g1:#C3E5FF;--g2:#E4F3FF;--g3:#D2ECFF;--field:#C3E5FF;--strong:#1A8FE0;--soft:#E9F5FF;--tint:#123E66}
+html[data-pal="peach"]{--g1:#FFD1BB;--g2:#FFE9DE;--g3:#FFDBCA;--field:#FFD1BB;--strong:#F2602E;--soft:#FFEEE6;--tint:#5C2913}
+/* navy: the founder's two colours swapped, navy page and pastel pink type */
+html[data-pal="navy"]{--g1:#172B47;--g2:#1B3150;--g3:#203858;--ink:#FFC9E3;--on-ink:#172B47;--mute:#E8BED2;--surface:#223B60;--step:#2B486F;--soft:#29446B;--field:#3A5986;--tint:#FFDDEC;
+  --veil:rgba(255,255,255,.1);--glass:rgba(23,43,71,.74);--menu:rgba(23,43,71,.97);--foot:#0F1E33;color-scheme:dark}
+/* blocks: pink and navy take turns, section by section; the navy ones get pink type */
+html[data-pal="blocks"] main>section:not([data-alt]){--bg:var(--g1)}
+html[data-pal="blocks"] main>.sec:not([data-alt]):not(:first-child){--prev:#172B47}
+html[data-pal="blocks"] main>section[data-alt]{--bg:#172B47;--prev:var(--g1);--ink:#FFC9E3;--on-ink:#172B47;--mute:#E8BED2;--surface:#223B60;--step:#2B486F;--soft:#29446B;--field:#3A5986;--tint:#FFDDEC;--veil:rgba(255,255,255,.1)}
+html[data-pal="blocks"] .foot{--prev:var(--g1)}
+.rbar .wrow{flex-wrap:wrap;white-space:normal;max-width:min(560px,calc(100vw - 48px));row-gap:2px}
+.rbar button i{box-shadow:inset 0 0 0 1.5px rgba(23,43,71,.22)} /* taste-skill-ignore: a swatch edge so pale colours show on the glass */
+
+/* icons drawn as images take their colour from the theme too */
+:root{--arrow:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5l5 5 5-5%27 fill=%27none%27 stroke=%27%23172B47%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");--plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23172B47' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");--dim:#6B7486}
+html[data-pal="navy"],html[data-pal="blocks"] main>section[data-alt]{--arrow:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5l5 5 5-5%27 fill=%27none%27 stroke=%27%23FFC9E3%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");--plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23FFC9E3' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");--dim:#B79CBF}
+/* the pool light reads stronger on navy, so it steps back there */
+html[data-pal="navy"] .fx::after,html[data-pal="blocks"] main>section[data-alt] .fx::after{opacity:.13}
+html[data-pal="navy"] .fx::before,html[data-pal="blocks"] main>section[data-alt] .fx::before{opacity:.08}
+
 /* ===== Hero: you stand inside a tunnel of hangouts that turns as you scroll,
    then one hangout at a time comes forward with how its pool paid ===== */
 .hero{height:auto}
@@ -725,12 +764,12 @@ html:not(.js) .story{aspect-ratio:auto}
 @media(max-width:760px){.js .hero{height:420svh}} /* phones: each hangout photo gets more scroll before the next */
 html:not(.js) .hero .stage{position:relative;top:auto;height:auto;min-height:70svh;padding:160px 0 80px} /* clears the nav and, on phones, its no-script link row */
 html:not(.js) .core{position:relative}
-.hero .stage{background:var(--f-hero)}
+.hero .stage{background:var(--bg)}
 .twrap{position:absolute;inset:0;z-index:1;perspective:var(--persp,720px);transition:filter .5s var(--ease),opacity .5s var(--ease)}
 .ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
-.tc{transition:opacity .35s,visibility .35s;position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;cursor:pointer}
+.tc{transition:opacity .35s,visibility .35s;position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);cursor:pointer}
 .tc img{width:100%;height:100%;object-fit:cover}
-.tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;transition:opacity .25s,translate .35s var(--ease)}
+.tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:var(--surface);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;transition:opacity .25s,translate .35s var(--ease)}
 .tc:hover span,.tc.lit span{opacity:1;translate:-50% 0}
 /* Safari sorts 3D layers by depth and ignores z-index against flat ones: lifting the copy onto its own 3D layer keeps it in front of the ring */
 .core{transform:translateZ(1px);position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;text-align:center;gap:16px;padding:0 var(--gr) 0 var(--gl);pointer-events:none;transition:opacity .4s}
@@ -770,19 +809,32 @@ html:not(.js) .core{position:relative}
 <header class="nav" id="nav">
   <a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="36" height="38"><span class="disp">Pool</span></a>
   <nav aria-label="Main" id="menu"><a href="#how">How it works</a><a href="#drippy">Drippy</a><a href="#groups">Groups</a><a href="#faq">FAQ</a><a class="btn" href="#join">Join the waitlist</a></nav>
-  <button class="cbtn" type="button" id="cbtn" aria-expanded="false" aria-controls="rbar" aria-label="Prototype options: headline, background, font and Drippy" hidden><i style="--c:#FF4FA7"></i><i style="--c:#FFD83A"></i><i style="--c:#27BDF8"></i></button>
+  <button class="cbtn" type="button" id="cbtn" aria-expanded="false" aria-controls="rbar" aria-label="Prototype options: colour, headline, background, font and Drippy" hidden><i style="--c:#FF4FA7"></i><i style="--c:#FFD83A"></i><i style="--c:#27BDF8"></i></button>
   <div class="rbar" id="rbar" role="group" aria-label="Prototype options">
+    <div class="rrow wrow"><b>Colour</b>
+    <button type="button" data-pal="pink"><i style="--c:#FFC9E3"></i>Pink</button>
+    <button type="button" data-pal="lilac"><i style="--c:#DCCBFF"></i>Lilac</button>
+    <button type="button" data-pal="butter"><i style="--c:#FFE38A"></i>Butter</button>
+    <button type="button" data-pal="mint"><i style="--c:#BDEFD3"></i>Mint</button>
+    <button type="button" data-pal="sky"><i style="--c:#C3E5FF"></i>Sky</button>
+    <button type="button" data-pal="peach"><i style="--c:#FFD1BB"></i>Peach</button>
+    <button type="button" data-pal="navy"><i style="--c:#172B47"></i>Navy</button>
+    <button type="button" data-pal="blocks"><i style="--c:#FFC9E3"></i><i style="--c:#172B47"></i>Blocks</button></div>
     <div class="rrow hrow"><b>Headline</b>
     <button type="button" data-head="0">Spend it together</button>
     <button type="button" data-head="1">Everyone’s in</button>
     <button type="button" data-head="2">Nobody fronts. Nobody chases.</button>
     <button type="button" data-head="3">Stop being the bank</button></div>
-    <div class="rrow"><b>Background</b>
+    <div class="rrow wrow"><b>Background</b>
     <button type="button" data-bgopt="drips-light">Drips and light</button>
     <button type="button" data-bgopt="drips">Drips</button>
-    <button type="button" data-bgopt="light">Light</button>
+    <button type="button" data-bgopt="light">Pool light</button>
+    <button type="button" data-bgopt="ripples">Ripples</button>
+    <button type="button" data-bgopt="waves">Waves</button>
     <button type="button" data-bgopt="plain">Plain</button></div>
-    <div class="rrow frow"><label for="fpick"><b>Font</b></label><input type="range" id="fpick" min="0" max="11" step="1" value="0" aria-valuetext="Fraunces"><output id="fname" for="fpick">Fraunces</output></div>
+    <div class="rrow"><b>Font</b>
+    <button type="button" data-font="0">Fraunces</button>
+    <button type="button" data-font="1">Shrikhand</button></div>
     <div class="rrow drow"><b>Drippy</b><span id="dpick" class="dpick" role="group" aria-label="Drippy character"></span></div>
   </div>
   <a class="btn cta" href="#join">Join the waitlist</a>
@@ -790,25 +842,25 @@ html:not(.js) .core{position:relative}
 </header>
 
 <main>
-<section class="pin hero" id="hero" style="--bg:#FFC9E3" aria-labelledby="hero-h">
-  <div class="stage" id="tstage">
+<section class="pin hero" id="hero" data-g="1" aria-labelledby="hero-h">
+  <div class="stage" id="tstage"><i class="fx" aria-hidden="true"></i>
     <div class="twrap" aria-hidden="true"><div class="ring" id="ring"></div></div>
     <div class="core" id="ccore">
       <h1 id="hero-h" class="disp h1">Spend it together</h1>
       <p class="lede">One shared pool and one card for your friends. Everyone chips in, everyone sees every dollar.</p>
-      <p class="hpool" id="hpool" aria-hidden="true"><span class="stack" style="--ring:#fff"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span><span class="hp-t"><b>Friday dinners</b> <span id="hp-n">6 of 6 in</span></span><span class="hp-ring" id="hp-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#F3E3EB" stroke-width="4"/><circle id="hp-arc" cx="18" cy="18" r="15" fill="none" stroke="#FF4FA7" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/><circle class="hp-done" cx="18" cy="18" r="17" fill="#FF4FA7"/><path class="hp-done" d="M11.5 18.5l4.2 4.2 8.8-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></p>
+      <p class="hpool" id="hpool" aria-hidden="true"><span class="stack" style="--ring:var(--surface)"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span><span class="hp-t"><b>Friday dinners</b> <span id="hp-n">6 of 6 in</span></span><span class="hp-ring" id="hp-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#F3E3EB" stroke-width="4"/><circle id="hp-arc" cx="18" cy="18" r="15" fill="none" stroke="#FF4FA7" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/><circle class="hp-done" cx="18" cy="18" r="17" fill="#FF4FA7"/><path class="hp-done" d="M11.5 18.5l4.2 4.2 8.8-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></p>
       <form class="join" data-hero novalidate><input type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button class="btn" type="submit">Join the waitlist</button></form><p class="note" role="status"></p>
     </div>
     <div class="focus" id="focus"></div>
   </div>
 </section>
 
-<section class="sec what" id="what" style="--bg:#FFE4F0;--prev:#FFC9E3" aria-labelledby="what-h">
+<section class="sec what" id="what" data-g="2" data-p="1" data-alt aria-labelledby="what-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap two">
     <div class="txt">
       <h2 id="what-h" class="disp h2 rv">Money is social now</h2>
       <p class="lede rv">Almost everything good happens with other people: dinners, trips, game nights, the apartment you share.</p>
-      <p class="rv">But most accounts, cards and apps are built for one person. So somebody fronts it, everyone else owes them, and friends start keeping score. Pool is the money app for the life you share.</p>
+      <p class="rv">But most accounts, cards and apps are built for one person. So somebody fronts it, everyone else owes them, and friends start keeping score. Pool is the social layer of money. Your group pools it, spends it and sees it together, so nobody has to front.</p>
       <a class="lnk rv" href="#how">See how a pool works <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
     <figure class="whirl rv" id="whirl">
@@ -834,7 +886,7 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec fix" id="fix" style="--bg:#FFE4F0" aria-labelledby="fix-h">
+<section class="sec fix" id="fix" data-g="2" aria-labelledby="fix-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap two">
     <div class="txt">
       <h2 id="fix-h" class="disp h2 rv">Always know who’s in</h2>
@@ -847,12 +899,12 @@ html:not(.js) .core{position:relative}
     </div>
     <div class="chatwrap rv" data-ui>
       <div class="chat old" id="chat-old">
-        <div class="ch-hd"><span class="stack" style="--ring:#fff"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/theo.jpg" alt=""></span><b>Tahoe trip</b><small>6 people</small></div>
+        <div class="ch-hd"><span class="stack" style="--ring:var(--surface)"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/theo.jpg" alt=""></span><b>Tahoe trip</b><small>6 people</small></div>
         <ol class="ch-log" aria-label="An example group chat">
           <li class="m"><span>Maya</span>who’s in for Tahoe? cabin is $960 for 6</li>
           <li class="m r"><span>Dev</span>in!!</li>
           <li class="m r"><span>Theo</span>yesss</li>
-          <li class="m"><span>Maya</span>ok I’ll book it. everyone venmo me $160</li>
+          <li class="m"><span>Maya</span>ok I’ll book it. everyone send me $160</li>
           <li class="t">2 weeks later</li>
           <li class="m"><span>Maya</span>still missing 3 of you</li>
           <li class="m r"><span>Liv</span>omg sorry doing it now</li>
@@ -862,7 +914,7 @@ html:not(.js) .core{position:relative}
         <p class="ch-foot">Maya is still out <b class="tab">$320</b>. Nobody’s sure who paid.</p>
       </div>
       <div class="chat new" id="chat-new">
-        <div class="ch-hd"><span class="stack" style="--ring:#fff"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/theo.jpg" alt=""></span><b>Tahoe trip</b><small>Trip pool</small></div>
+        <div class="ch-hd"><span class="stack" style="--ring:var(--surface)"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/theo.jpg" alt=""></span><b>Tahoe trip</b><small>Trip pool</small></div>
         <div class="meter"><div class="mt-top"><b class="tab" id="mt-amt">$960</b><span id="mt-of">6 of 6 in</span></div><div class="mt-bar"><i id="mt-fill"></i></div><p class="mt-st ok" id="mt-st">Booked</p></div>
         <ul class="ch-rows" id="mt-rows" aria-label="Who has chipped in">
           <li><img class="av" src="assets/faces/maya.jpg" alt=""><b>Maya</b><em>Chipped in $160</em></li>
@@ -879,7 +931,7 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec how" id="how" style="--bg:#FFE4F0" aria-labelledby="how-h">
+<section class="sec how" id="how" data-g="2" data-alt aria-labelledby="how-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap">
     <div class="head">
       <h2 id="how-h" class="disp h2 rv">How a pool works</h2>
@@ -908,7 +960,7 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec feats" id="features" style="--bg:#FFD3E7;--prev:#FFE4F0" aria-labelledby="f-h">
+<section class="sec feats" id="features" data-g="3" data-p="2" aria-labelledby="f-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap">
     <h2 id="f-h" class="disp h2 rv">Your group’s money app</h2>
     <p class="lede rv">One pool and one card for every group you’re in. Example groups and amounts.</p>
@@ -919,51 +971,38 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec drip" id="drippy" style="--bg:#FFC9E3;--prev:#FFD3E7" aria-labelledby="dr-h">
+<section class="sec drip" id="drippy" data-g="1" data-p="3" data-alt aria-labelledby="dr-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap">
     <div class="center">
       <span class="mascot dchar rv" data-label="Drippy"><img src="assets/logo/drippy.webp" alt="" width="82" height="119"></span>
       <h2 id="dr-h" class="disp h2 rv">Meet Drippy</h2>
-      <p class="lede rv">Pool’s AI agent. Tell Drippy the vibe and the budget, and it does the scrolling. It books what your group picks and pays from the pool, and nothing gets booked without a yes.</p>
+      <p class="lede rv">Pool’s AI agent. Tell Drippy the vibe and the budget, and it does the scrolling. It books what your group picks, pays from the pool and tells you where the money went. Nothing gets booked without a yes.</p>
     </div>
-    <div class="agent rv" data-ui>
-      <div class="hd"><span class="dchar dav"><img src="assets/logo/drippy.webp" alt="" width="28" height="41"></span><b>Ask Drippy</b><span id="dr-pool">for Ski club</span></div>
-      <div class="asks" role="group" aria-label="Pick something to ask Drippy">
-        <button type="button" data-k="0" aria-pressed="true">Plan a ski weekend</button><button type="button" data-k="1" aria-pressed="false">Book Friday dinner</button><button type="button" data-k="2" aria-pressed="false">Get a court for Sunday</button><button type="button" data-k="3" aria-pressed="false">Check on rent</button><button type="button" data-k="4" aria-pressed="false">What’s the plan this weekend?</button>
+    <div class="dchat rv" data-ui>
+      <div class="dc-hd"><span class="dchar dav" data-label=""><img src="assets/logo/drippy.webp" alt="" width="28" height="41"></span><div><b>Drippy</b><span id="dr-pool">for Ski club</span></div></div>
+      <div class="log" id="log" role="log" aria-live="polite" aria-label="Chat with Drippy" tabindex="0"><div class="msg dr">Hey, I’m Drippy. I plan, book and pay from your pool, and I can tell you where the money went. Try an idea below.</div><div class="msg me">Cabin in Tahoe for 6, Jan 15 to 17, under $900 total</div><ul class="work" aria-label="What Drippy did"><li class="on">Searched 14 cabins near Tahoe for Jan 15 to 17</li><li class="on">Kept the 3 that sleep 6 for under $900</li></ul><div class="msg dr">Three cabins fit your $900. The Ski club pool has $2,400 in it.</div><div class="opts" role="group" aria-label="Pick an option"><button type="button" class="opt" aria-pressed="false"><b>Pine Hollow</b><span>Sleeps 6, hot tub</span><strong class="tab">$840</strong></button><button type="button" class="opt" aria-pressed="false"><b>Lakeview A-frame</b><span>On the lake</span><strong class="tab">$890</strong></button><button type="button" class="opt" aria-pressed="false"><b>Ridge loft</b><span>Near the lifts</span><strong class="tab">$760</strong></button></div></div>
+      <div class="dc-ft">
+        <div class="asks" role="group" aria-label="Try asking Drippy">
+          <button type="button" data-k="0" aria-pressed="true">Plan a ski weekend</button><button type="button" data-k="1" aria-pressed="false">What did we spend on food?</button><button type="button" data-k="2" aria-pressed="false">Book Friday dinner</button><button type="button" data-k="3" aria-pressed="false">Nudge Kai for Tahoe</button><button type="button" data-k="4" aria-pressed="false">Are we good for rent?</button><button type="button" data-k="5" aria-pressed="false">Plan this weekend</button>
+        </div>
+        <form class="dc-in" id="dc-in" novalidate><input id="dc-q" type="text" placeholder="Ask Drippy anything" aria-label="Ask Drippy anything" autocomplete="off" maxlength="140"><button type="submit" aria-label="Send"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></button></form>
       </div>
-      <div class="log" id="log" aria-live="polite"><div class="msg me">Cabin in Tahoe for 6, Jan 15 to 17, under $900 total</div><div class="msg dr">Three cabins fit your $900. The Ski club pool has $2,400 in it.</div><div class="opts" role="group" aria-label="Pick an option"><button type="button" class="opt" aria-pressed="false"><b>Pine Hollow cabin</b><span>Sleeps 6, hot tub</span><strong class="tab">$840</strong></button><button type="button" class="opt" aria-pressed="false"><b>Lakeview A-frame</b><span>Sleeps 6, on the lake</span><strong class="tab">$890</strong></button><button type="button" class="opt" aria-pressed="false"><b>Ridge loft</b><span>Sleeps 6, near the lifts</span><strong class="tab">$760</strong></button></div></div>
-      <p class="fine">A preview of Drippy. Places and prices are examples.</p>
     </div>
-    <ul class="can">
-      <li class="rv"><b>Does the scrolling</b>Finds places that fit the vibe, the date and what the pool holds, so nobody gets priced out.</li>
-      <li class="rv"><b>Books on a yes</b>Nothing gets booked until your group says yes. Then it pays from the pool.</li>
-      <li class="rv"><b>Shows its work</b>Every search, hold and payment shows up for the whole pool, with a receipt.</li>
-      <li class="rv"><b>Handles the nudges</b>Reminds whoever hasn’t chipped in, privately, so nobody has to be that friend.</li>
-      <li class="rv"><b>Finds a time that works</b>Checks who’s free before it books, so the plan actually happens.</li>
-      <li class="rv"><b>Watches the balance</b>Tells you before the pool runs low, and keeps rent on schedule.</li>
-    </ul>
-    <div class="nudge rv" data-ui>
-      <div class="ng-l">
-        <h3 class="ng-h">Pick how Drippy nudges you</h3>
-        <p>Only you see your nudges. Drippy never calls anyone out in front of the group.</p>
-        <div class="ng-seg" id="ng-seg" role="group" aria-label="Nudge style"><button type="button" data-n="chill" aria-pressed="true">Chill</button><button type="button" data-n="hype" aria-pressed="false">Hype</button><button type="button" data-n="spicy" aria-pressed="false">Spicy</button></div>
-      </div>
-      <div class="ng-card"><span class="dchar dav" data-label=""></span><div class="ng-b"><b>Drippy</b><small>now</small><p id="ng-text" aria-live="polite">Hey Kai, Tahoe’s just waiting on your $160. No rush, the cabin’s held till Friday.</p></div></div>
-    </div>
+    <p class="fine dc-fine">A preview of Drippy. Places, prices and amounts are examples.</p>
   </div>
 </section>
 
-<section class="sec groups" id="groups" style="--bg:#FFE4F0;--prev:#FFC9E3" aria-labelledby="c-h">
+<section class="sec groups" id="groups" data-g="2" data-p="1" aria-labelledby="c-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap center">
     <h2 id="c-h" class="disp h2 rv">A pool for every group you’re in</h2>
     <p class="lede rv">It takes more than 200 hours together before you can call someone a close friend.<a class="src" href="https://news.ku.edu/2018/03/06/study-reveals-number-hours-it-takes-make-friend" aria-label="Hall, 2018 (source)">Hall, 2018</a> Give your roommates, your team, your chapter and the coworkers you eat with every day a pool each, for as long as you’re together.</p>
     <a class="btn rv" href="#join">Join with your friends</a>
   </div>
   <div class="rails"><div class="track" id="r1"><div class="rc"><img src="assets/photos/groceries.webp" alt="" loading="lazy"><span class="badge tab">$1,800 pooled</span><div class="info"><span><b>Apt 4B</b><small>Rent and groceries, 4 roommates</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/burger-night.webp" alt="" loading="lazy"><span class="badge tab">$640 pooled</span><div class="info"><span><b>Friday dinners</b><small>Every week, 6 friends</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/soccer-match.webp" alt="" loading="lazy"><span class="badge tab">$1,430 pooled</span><div class="info"><span><b>IM soccer</b><small>Season fund, 11 teammates</small></span><span class="stack"><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""><img class="av" src="assets/faces/rin.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/campus-crowd.webp" alt="" loading="lazy"><span class="badge tab">$3,120 pooled</span><div class="info"><span><b>Chapter house</b><small>Chapter, 24</small></span><span class="stack"><img class="av" src="assets/faces/theo.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/pizza-duo.webp" alt="" loading="lazy"><span class="badge tab">$520 pooled</span><div class="info"><span><b>Lunch club</b><small>Daily, 5 coworkers</small></span><span class="stack"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/jeep-snow.webp" alt="" loading="lazy"><span class="badge tab">$2,400 pooled</span><div class="info"><span><b>Ski club</b><small>All season, 6 friends</small></span><span class="stack"><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/theo.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/couch-pizza.webp" alt="" loading="lazy"><span class="badge tab">$180 pooled</span><div class="info"><span><b>Movie nights</b><small>Dorm 3C, every Thursday</small></span><span class="stack"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/groceries.webp" alt="" loading="lazy"><span class="badge tab">$1,800 pooled</span><div class="info"><span><b>Apt 4B</b><small>Rent and groceries, 4 roommates</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/burger-night.webp" alt="" loading="lazy"><span class="badge tab">$640 pooled</span><div class="info"><span><b>Friday dinners</b><small>Every week, 6 friends</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/soccer-match.webp" alt="" loading="lazy"><span class="badge tab">$1,430 pooled</span><div class="info"><span><b>IM soccer</b><small>Season fund, 11 teammates</small></span><span class="stack"><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""><img class="av" src="assets/faces/rin.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/campus-crowd.webp" alt="" loading="lazy"><span class="badge tab">$3,120 pooled</span><div class="info"><span><b>Chapter house</b><small>Chapter, 24</small></span><span class="stack"><img class="av" src="assets/faces/theo.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/pizza-duo.webp" alt="" loading="lazy"><span class="badge tab">$520 pooled</span><div class="info"><span><b>Lunch club</b><small>Daily, 5 coworkers</small></span><span class="stack"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/jeep-snow.webp" alt="" loading="lazy"><span class="badge tab">$2,400 pooled</span><div class="info"><span><b>Ski club</b><small>All season, 6 friends</small></span><span class="stack"><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/theo.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/couch-pizza.webp" alt="" loading="lazy"><span class="badge tab">$180 pooled</span><div class="info"><span><b>Movie nights</b><small>Dorm 3C, every Thursday</small></span><span class="stack"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""></span></div></div></div><div class="track rev" id="r2" style="--dur:80s"><div class="rc"><img src="assets/photos/pickleball-crew.webp" alt="" loading="lazy"><span class="badge tab">$360 pooled</span><div class="info"><span><b>Pickleball club</b><small>Sundays, 8 players</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/birthday-hats.webp" alt="" loading="lazy"><span class="badge tab">$440 pooled</span><div class="info"><span><b>Birthday fund</b><small>The group chat, 7</small></span><span class="stack"><img class="av" src="assets/faces/theo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/group-hike.webp" alt="" loading="lazy"><span class="badge tab">$900 pooled</span><div class="info"><span><b>Hike club</b><small>Outdoor club, 12</small></span><span class="stack"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/jaylen.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/arches-pose.webp" alt="" loading="lazy"><span class="badge tab">$1,200 pooled</span><div class="info"><span><b>Dance team</b><small>Costumes and travel, 14</small></span><span class="stack"><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/park-hoops.webp" alt="" loading="lazy"><span class="badge tab">$220 pooled</span><div class="info"><span><b>Pickup hoops</b><small>Every Tuesday, 10 players</small></span><span class="stack"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/jaylen.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/park-walk.webp" alt="" loading="lazy"><span class="badge tab">$560 pooled</span><div class="info"><span><b>Floor 2</b><small>Hall events, 20</small></span><span class="stack"><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/hill-crew.webp" alt="" loading="lazy"><span class="badge tab">$750 pooled</span><div class="info"><span><b>Summer trip</b><small>Road trip fund, 5 friends</small></span><span class="stack"><img class="av" src="assets/faces/jaylen.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/pickleball-crew.webp" alt="" loading="lazy"><span class="badge tab">$360 pooled</span><div class="info"><span><b>Pickleball club</b><small>Sundays, 8 players</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/birthday-hats.webp" alt="" loading="lazy"><span class="badge tab">$440 pooled</span><div class="info"><span><b>Birthday fund</b><small>The group chat, 7</small></span><span class="stack"><img class="av" src="assets/faces/theo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/group-hike.webp" alt="" loading="lazy"><span class="badge tab">$900 pooled</span><div class="info"><span><b>Hike club</b><small>Outdoor club, 12</small></span><span class="stack"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/jaylen.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/arches-pose.webp" alt="" loading="lazy"><span class="badge tab">$1,200 pooled</span><div class="info"><span><b>Dance team</b><small>Costumes and travel, 14</small></span><span class="stack"><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/park-hoops.webp" alt="" loading="lazy"><span class="badge tab">$220 pooled</span><div class="info"><span><b>Pickup hoops</b><small>Every Tuesday, 10 players</small></span><span class="stack"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/jaylen.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/park-walk.webp" alt="" loading="lazy"><span class="badge tab">$560 pooled</span><div class="info"><span><b>Floor 2</b><small>Hall events, 20</small></span><span class="stack"><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/hill-crew.webp" alt="" loading="lazy"><span class="badge tab">$750 pooled</span><div class="info"><span><b>Summer trip</b><small>Road trip fund, 5 friends</small></span><span class="stack"><img class="av" src="assets/faces/jaylen.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div></div></div></div>
-  <p class="fine">Example groups and amounts. <button type="button" class="rp" id="rpause" aria-pressed="false" aria-label="Pause the group photos" hidden>Pause</button></p>
+  <p class="fine">Example groups and amounts.</p>
 </section>
 
-<section class="sec drops" id="card" style="--bg:#FFD3E7;--prev:#FFE4F0" aria-labelledby="mk-h">
+<section class="sec drops" id="card" data-g="3" data-p="2" data-alt aria-labelledby="mk-h"><i class="fx" aria-hidden="true"></i>
   <div class="rackp">
     <div class="rack" id="rack" role="img" aria-label="Example Pool card styles hanging from hooks on a rail: pink, lime, navy, pearl, the pool’s rings, and pool water with sparkles">
       <div class="hc pink" style="--i:10"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/pink.webp" alt=""><svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="#fff"><text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text><text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">IM soccer</text><text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• 2291</text><text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">05/30</text></svg></div></div>
@@ -985,7 +1024,7 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec recap" id="recap" style="--bg:#FFC9E3;--prev:#FFD3E7" aria-labelledby="rc-h">
+<section class="sec recap" id="recap" data-g="1" data-p="3" aria-labelledby="rc-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap two">
     <div class="txt">
       <h2 id="rc-h" class="disp h2 rv">Your year, pooled</h2>
@@ -1008,7 +1047,7 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec why" id="why" style="--bg:#FFE4F0;--prev:#FFC9E3" aria-labelledby="why-h">
+<section class="sec why" id="why" data-g="2" data-p="1" data-alt aria-labelledby="why-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap two">
     <figure class="ph rv"><img src="assets/photos/study-laugh.webp" alt="Four friends laughing over laptops at a study table" loading="lazy"></figure>
     <div class="txt">
@@ -1023,23 +1062,9 @@ html:not(.js) .core{position:relative}
       </ul>
     </div>
   </div>
-  <div class="wrap cmpw">
-    <h3 class="h3 rv" id="cmp-h">Not another way to pay someone back</h3>
-    <div class="cmp-scroll rv" role="region" aria-labelledby="cmp-h" tabindex="0">
-      <table class="cmp">
-        <thead><tr><th scope="col"><span class="vh">Question</span></th><th scope="col">Splitting apps</th><th scope="col">Collect-by-link pools</th><th scope="col" class="us">Pool</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">Who fronts it?</th><td data-l="Splitting apps">One friend pays, then chases everyone</td><td data-l="Collect-by-link pools">Nobody. Everyone pays in first</td><td class="us" data-l="Pool">Nobody. Everyone chips in first</td></tr>
-          <tr><th scope="row">Where the money sits</th><td data-l="Splitting apps">With whoever paid</td><td data-l="Collect-by-link pools">In the organizer’s own balance</td><td class="us" data-l="Pool">In the pool, never in one person’s account</td></tr>
-          <tr><th scope="row">How it’s spent</th><td data-l="Splitting apps">Whoever paid already spent it</td><td data-l="Collect-by-link pools">The organizer cashes out and pays</td><td class="us" data-l="Pool">From the group’s own card, by whoever the host lets tap</td></tr>
-          <tr><th scope="row">How long it lasts</th><td data-l="Splitting apps">One bill at a time</td><td data-l="Collect-by-link pools">One goal, then it closes</td><td class="us" data-l="Pool">As long as your group is together</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
 </section>
 
-<section class="sec build" id="build" style="--bg:#FFC9E3;--prev:#FFE4F0" aria-labelledby="bd-h">
+<section class="sec build" id="build" data-g="1" data-p="2" aria-labelledby="bd-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap two">
     <div class="txt">
       <h2 id="bd-h" class="disp h2 rv">Build your pool</h2>
@@ -1076,7 +1101,7 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec wl" id="join" style="--bg:#FFE4F0;--prev:#FFC9E3" aria-labelledby="wl-h">
+<section class="sec wl" id="join" data-g="2" data-p="1" data-alt aria-labelledby="wl-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap">
     <div class="panel two">
       <div class="txt">
@@ -1112,10 +1137,10 @@ html:not(.js) .core{position:relative}
     </div>
   </div>
 </section>
-<section class="sec faq" id="faq" style="--bg:#FFD3E7;--prev:#FFE4F0" aria-labelledby="faq-h">
+<section class="sec faq" id="faq" data-g="3" data-p="2" aria-labelledby="faq-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap">
     <h2 id="faq-h" class="disp h2 rv">Questions, answered</h2>
-    <details class="rv" open><summary>Is Pool a bill-splitting app?</summary><p>No. Splitting apps tidy up after someone has already paid. With Pool your group chips in first and pays together from one pool, so nobody fronts anything and nobody owes anyone.</p></details>
+    <details class="rv" open><summary>What is Pool?</summary><p>Pool is the social layer of money. Your group chips into one shared pool, spends together from one virtual card, and everyone sees every dollar. Nobody fronts, and nobody has to chase anyone.</p></details>
     <details class="rv"><summary>Who can be in a pool?</summary><p>Anyone you invite: roommates, a team, a club, a chapter, coworkers, the group chat. You can be in as many groups as you like, and each one has its own pool for as long as you need it.</p></details>
     <details class="rv"><summary>Who controls the money in a pool?</summary><p>The host decides who can spend from the pool, and can change it anytime. Every chip-in and every spend shows up for everyone in the pool, so nothing moves without the group seeing it. Nobody can move the pool’s money into their own account, the host included.</p></details>
     <details class="rv"><summary>What does Drippy do?</summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it finds options, books the one your group picks, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
@@ -1132,10 +1157,10 @@ html:not(.js) .core{position:relative}
 
 </main>
 
-<footer class="foot" style="--prev:#FFD3E7">
+<footer class="foot" data-p="3">
   <div class="wrap">
     <div class="cols">
-      <div><a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="36" height="38"><span class="disp">Pool</span></a><p class="tag disp">Pool. Tap. Done.</p><p>The money app for the life you share. One pool and one virtual card for every group you’re in.</p></div>
+      <div><a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="36" height="38"><span class="disp">Pool</span></a><p class="tag disp">Pool. Tap. Done.</p><p>The social layer of money. One pool and one virtual card for every group you’re in.</p></div>
       <div><h3>Pool</h3><ul><li><a href="#how">How it works</a></li><li><a href="#drippy">Drippy</a></li><li><a href="#groups">Groups</a></li><li><a href="#faq">FAQ</a></li></ul></div>
       <div><h3>Get in</h3><ul><li><a href="#join">Join the waitlist</a></li><li><a href="#card">Card styles</a></li><li><a href="https://poolapp.co">poolapp.co</a></li></ul></div>
     </div>
@@ -1216,12 +1241,16 @@ window.DRIPPY=(()=>{
   /* ---------- prototype options: the background layers and the Drippy character (remembered per viewer) ---------- */
   {
     const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+    /* colour: pastel grounds with the navy ink, the navy page with pink type, or pink and navy blocks */
+    const pls=[...document.querySelectorAll('#rbar [data-pal]')],pk='pool-v12-pal';
+    const setP=v=>{if(v==='pink')delete D.dataset.pal;else D.dataset.pal=v;pls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===v)));put(pk,v)};
+    let pv=get(pk);if(!pls.some(b=>b.dataset.pal===pv))pv='pink';setP(pv);pls.forEach(b=>b.addEventListener('click',()=>setP(b.dataset.pal)));
     const bs=[...document.querySelectorAll('#rbar [data-bgopt]')],bk='pool-v12-bg';
     const setBg=v=>{if(v==='drips-light')delete D.dataset.bg;else D.dataset.bg=v;bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bgopt===v)));put(bk,v)};
     let bg=get(bk);if(!bs.some(b=>b.dataset.bgopt===bg))bg='drips-light';setBg(bg);bs.forEach(b=>b.addEventListener('click',()=>setBg(b.dataset.bgopt)));
     const dp=document.getElementById('dpick'),dk='pool-v12-drippy',R=window.DRIPPY;
     dp.innerHTML=R.list.map(c=>`<button type="button" data-dk="${c.k}" aria-label="${c.name}" title="${c.name}">${R.svg(c.k)}</button>`).join('');
-    const setD=k=>{document.querySelectorAll('.dchar').forEach(el=>{el.innerHTML=R.svg(k,el.dataset.label||'')});dp.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dk===k)));put(dk,k)};
+    const setD=k=>{D.dataset.drippy=k;document.querySelectorAll('.dchar').forEach(el=>{el.innerHTML=R.svg(k,el.dataset.label||'')});dp.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dk===k)));put(dk,k)};
     let d=get(dk);if(!R.list.some(c=>c.k===d))d='A';setD(d);dp.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setD(b.dataset.dk)});
     /* hero headline: the approved line, plus three from the research to compare in place */
     const hb=[...document.querySelectorAll('#rbar [data-head]')],h1=document.getElementById('hero-h'),hk='pool-v12-head',H=hb.map(b=>b.textContent);
@@ -1229,20 +1258,15 @@ window.DRIPPY=(()=>{
     let hi=parseInt(get(hk),10);if(!(hi>=0&&hi<H.length))hi=0;setH(hi);hb.forEach((b,j)=>b.addEventListener('click',()=>setH(j)));
   }
 
-  /* ---------- prototype font slider: try the display face in a dozen Gen Z faces (remembered per viewer) ---------- */
+  /* ---------- prototype font: the two finalists, Fraunces and Shrikhand (remembered per viewer) ---------- */
   {
-    /* name, family stack, weight, variation axes, size factor (wide faces run smaller), leading */
-    const F=[['Fraunces','"Fraunces",Georgia,serif',900,'"SOFT" 100,"WONK" 1',1,.96],['Titan One','"Titan One",system-ui,sans-serif',400,'normal',.92,1],
-      ['Unbounded','"Unbounded",system-ui,sans-serif',800,'normal',.78,1.02],['Bricolage Grotesque','"Bricolage Grotesque",system-ui,sans-serif',800,'normal',.98,.95],
-      ['Syne','"Syne",system-ui,sans-serif',800,'normal',.9,1],['Dela Gothic One','"Dela Gothic One",system-ui,sans-serif',400,'normal',.82,1.05],
-      ['Shrikhand','"Shrikhand",Georgia,serif',400,'normal',.92,1.05],['Bagel Fat One','"Bagel Fat One",system-ui,sans-serif',400,'normal',.9,1],
-      ['Lilita One','"Lilita One",system-ui,sans-serif',400,'normal',1.02,1],['Righteous','"Righteous",system-ui,sans-serif',400,'normal',.96,1],
-      ['Rubik Wet Paint','"Rubik Wet Paint",system-ui,sans-serif',400,'normal',.9,1.05],['Climate Crisis','"Climate Crisis",system-ui,sans-serif',400,'normal',.72,1]];
-    const r=document.getElementById('fpick'),out=document.getElementById('fname'),key='pool-v12-font';r.max=F.length-1;
-    const set=i=>{const f=F[i];[['--fd',f[1]],['--fdw',f[2]],['--fdv',f[3]],['--fdz',f[4]],['--fdl',f[5]]].forEach(([k,v])=>D.style.setProperty(k,v));
-      out.textContent=f[0];r.value=i;r.setAttribute('aria-valuetext',f[0]);try{localStorage.setItem(key,String(i))}catch(e){}};
-    let i=0;try{const v=+localStorage.getItem(key);if(v>=0&&v<F.length)i=v}catch(e){}
-    set(i);r.addEventListener('input',()=>set(+r.value));
+    /* family stack, weight, variation axes, size factor, leading */
+    const F=[['"Fraunces",Georgia,serif',900,'"SOFT" 100,"WONK" 1',1,.96],['"Shrikhand",Georgia,serif',400,'normal',.9,1.04]];
+    const bs=[...document.querySelectorAll('#rbar [data-font]')],key='pool-v12-font';
+    const set=i=>{const f=F[i];[['--fd',f[0]],['--fdw',f[1]],['--fdv',f[2]],['--fdz',f[3]],['--fdl',f[4]]].forEach(([k,v])=>D.style.setProperty(k,v));
+      bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));try{localStorage.setItem(key,String(i))}catch(e){}};
+    let i=0;try{const v=+localStorage.getItem(key);i=v===1||v===6?1:0}catch(e){}  /* 6 was Shrikhand on the old 12-font slider */
+    set(i);bs.forEach((b,j)=>b.addEventListener('click',()=>set(j)));
   }
 
   /* ===================== hero: the tunnel, then the hangout cards ===================== */
@@ -1359,77 +1383,121 @@ window.DRIPPY=(()=>{
     if(!reduce&&'IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{clearInterval(ft);ft=null;if(e.isIntersecting)ft=setInterval(()=>{if(!hold)setF((fi+1)%ims.length)},3600)}),{threshold:.4}).observe(document.getElementById('features'));
   }
 
-  /* ===================== Drippy: ask, pick an option, tell it to book, see it paid ===================== */
+  /* ===================== Drippy: one chat window. Tap an idea: Drippy shows its work, asks, books and keeps receipts ===================== */
   {
-    const ok='<em class="ok">Chipped in</em>';
-    const S=[
-      {pool:'Ski club',ask:'Cabin in Tahoe for 6, Jan 15 to 17, under $900 total',look:['Searched 14 cabins near Tahoe for Jan 15 to 17','Kept the 3 that sleep 6 for under $900'],intro:'Three cabins fit your $900. The Ski club pool has $2,400 in it.',
-       opts:[['Pine Hollow cabin','Sleeps 6, hot tub',840],['Lakeview A-frame','Sleeps 6, on the lake',890],['Ridge loft','Sleeps 6, near the lifts',760]],
-       pick:o=>({me:`${o[0]} looks good`,ask:`${o[0]}, Jan 15 to 17, is ${usd(o[2])} all in. I can book it and pay from the Ski club pool, which leaves ${usd(2400-o[2])} for the season.`,yes:'Go ahead, book it',ok1:['dev','Dev'],conf:'PH-4821',work:[`Held ${o[0]} for Jan 15 to 17`,`Paid ${usd(o[2])} from the Ski club pool`],
-         title:`Booked and paid: ${o[0]}`,sub:`${usd(o[2])} from the Ski club pool. Confirmation sent to everyone`,card:['Ski club','navy'],rows:[['dev','Dev',ok],['theo','Theo',ok],['kai','Kai',ok],['mia','Mia',ok]],after:`Done. ${usd(2400-o[2])} left in the pool for lift tickets and gas.`})},
-      {pool:'Friday dinners',ask:'Table for 6 on Friday, around $40 each',look:['Checked 9 places near campus for Friday at 7:30','Kept the 2 with a table for 6 around $40 each'],intro:'Two places have a table for 6 at 7:30. The Friday dinners pool has $640, so this one’s covered.',
-       opts:[['Nori House','Sushi, about $38 each',228],['Casa Verde','Tacos, about $39 each',234]],
-       pick:o=>({me:`${o[0]}, please`,ask:`I can reserve ${o[0]} for 6 at 7:30 and pay the bill from the pool on the night, about ${usd(o[2])} with tip.`,yes:'Go ahead, book it',ok1:['maya','Maya'],conf:'NH-7730',work:[`Reserved ${o[0]} for 6 at 7:30`,'Set the bill to come out of the pool on the night'],
-         title:`Table for 6 at ${o[0]}`,sub:`Friday 7:30. The bill comes out of the Friday dinners pool on the night`,card:['Friday dinners',''],rows:[['maya','Maya',ok],['liv','Liv',ok],['nia','Nia',ok],['rin','Rin',ok]],after:`Booked. After Friday you’ll still have about ${usd(640-o[2])} for next week.`})},
-      {pool:'Pickleball club',ask:'A court for 8 on Sunday morning, under $60',look:['Checked 5 courts for Sunday morning','Kept the 3 open for under $60'],intro:'Three courts are open. The Pickleball club pool has $360 in it.',
-       opts:[['Campus rec center','10:00 to 12:00',24],['Riverside courts','9:00 to 11:00',40],['The Dink Club','9:30 to 11:30, indoor',56]],
-       pick:o=>({me:`Let’s do ${o[0]}`,ask:`${o[0]}, Sunday ${o[1].split(' ')[0]}, is ${usd(o[2])}. Want me to book it and pay from the pool?`,yes:'Yes, book it',ok1:['rin','Rin'],conf:'CT-1058',work:[`Booked ${o[0]} for Sunday ${o[1].split(' ')[0]}`,`Paid ${usd(o[2])} from the Pickleball club pool`],
-         title:`Court booked at ${o[0]}`,sub:`Sunday ${o[1].split(' ')[0]}. Paid ${usd(o[2])} from the Pickleball club pool`,card:['Pickleball club','lime'],rows:[['rin','Rin',ok],['dev','Dev',ok],['leo','Leo',ok],['jaylen','Jaylen',ok]],after:`All set. ${usd(360-o[2])} left in the pool for the rest of the month.`})},
-      {pool:'Apt 4B',ask:'How are we doing for rent?',look:['Checked the Apt 4B pool','Checked who’s chipped in for November'],intro:'Apt 4B has $1,800 of $2,400, and rent is due in 4 days. Two of you still have to chip in.',
-       opts:[['Nudge them now','Privately, from Drippy',0],['Nudge them tomorrow','Wait one more day',0]],
-       pick:o=>({me:o[0],ask:`${o[0].includes('tomorrow')?'I’ll nudge them tomorrow, privately.':'Done. I nudged them privately.'} Want me to pay the $2,400 rent from the pool on the 1st, once it’s all in?`,yes:'Yes, pay it on the 1st',apr:'Your yes schedules it.',hold:'No problem. I’ll check back tomorrow.',label:'Approve this?',ok1:['jordan','Jordan'],conf:'',work:['Scheduled $2,400 for Nov 1','Set it to go once everyone’s in'],
-         title:'Rent scheduled for Nov 1',sub:'$2,400 from the Apt 4B pool, paid once everyone’s in',card:['Apt 4B',''],rows:[['jordan','Jordan',ok],['you','You',ok],['+2','2 more','<em>Nudged privately</em>']],after:'I’ll pay it once the last $600 is in, and tell you when it’s done.'})},
-      {pool:'Friday hangouts',ask:'What’s the plan this weekend? 6 of us, around $30 each',look:['Checked when all 6 of you are free','Found 11 ideas near campus','Kept the 3 that fit $30 each or less'],intro:'Three ideas that fit. The Friday hangouts pool has $640, and all 6 of you are free Saturday after 11.',
-       opts:[['Pickleball and brunch','Court at 11, brunch at 1',168],['Taco night','Casa Verde, 7:30',180],['Movie night in','Dorm 3C, pizza and snacks',54]],
-       pick:o=>({me:`Let’s do ${o[0].toLowerCase()}`,ask:`${o[0]} comes to ${usd(o[2])} for 6, about ${usd(o[2]/6)} each. I’ll book it and pay from the pool.`,yes:'Yes, book it',ok1:['liv','Liv'],conf:'WK-2210',work:[`Locked in ${o[0].toLowerCase()} for Saturday`,`Paid ${usd(o[2])} from the pool`,'Sent everyone the plan'],
-         title:`Saturday sorted: ${o[0].toLowerCase()}`,sub:`${usd(o[2])} from the Friday hangouts pool. Everyone has the plan`,card:['Friday hangouts',''],rows:[['liv','Liv',ok],['maya','Maya',ok],['dev','Dev',ok],['rin','Rin',ok]],after:`Booked. ${usd(640-o[2])} left in the pool for next weekend.`})},
-    ];
+    const R=window.DRIPPY,av=()=>R.svg(D.dataset.drippy||'A','');
     const card=(n,c)=>`<div class="pc ${c}" aria-hidden="true"><span class="wm">Pool</span></div>`;
-    const log=document.getElementById('log'),bs=[...document.querySelectorAll('.asks button')],poolName=document.getElementById('dr-pool');let run=0;
-    let fast=false;
+    const S=[
+      {pool:'Ski club',ask:'Cabin in Tahoe for 6, Jan 15 to 17, under $900 total',look:['Searched 14 cabins near Tahoe for Jan 15 to 17','Kept the 3 that sleep 6 for under $900'],
+       intro:'Three cabins fit your $900. The Ski club pool has $2,400 in it.',
+       opts:[['Pine Hollow','Sleeps 6, hot tub',840],['Lakeview A-frame','On the lake',890],['Ridge loft','Near the lifts',760]],
+       pick:o=>({me:`${o[0]} looks good`,ask:`${o[0]}, Jan 15 to 17, is ${usd(o[2])} all in. I can book it from the Ski club pool, which leaves ${usd(2400-o[2])} for the season.`,yes:'Go ahead, book it',ok1:['dev','Dev'],
+         work:[`Held ${o[0]} for Jan 15 to 17`,`Paid ${usd(o[2])} from the Ski club pool`],
+         rc:{card:['Ski club','navy'],title:`Booked: ${o[0]}`,sub:`${usd(o[2])} from the Ski club pool`,conf:'PH-4821',who:['dev','theo','kai','mia'],note:'Receipt sent to all 6'},
+         after:`Done. ${usd(2400-o[2])} left in the pool for lift tickets and gas.`})},
+      {pool:'Apt 4B',ask:'How much did we spend on food this year?',look:['Went through 214 payments from the Apt 4B pool','Sorted out groceries, takeout and dinners'],
+       intro:'Here’s Apt 4B’s food so far this year.',
+       ins:{title:'Food in 2026, Apt 4B',total:4800,rows:[['Groceries',3120],['Casa Verde, 11 Fridays',840],['Takeout',840]],foot:'About $100 each a month. Groceries are the big one.'},
+       pick:()=>({ask:'Want a heads-up if groceries go over $70 in a week?',yes:'Yes, watch it',label:'Watch groceries?',hold:'No problem. Ask me anytime.',
+         work:['Set a $70 weekly watch on groceries'],after:'Done. If a week goes over $70, the whole pool gets a heads-up.'})},
+      {pool:'Friday dinners',ask:'Table for 6 on Friday, around $40 each',look:['Checked 9 places near campus for Friday at 7:30','Kept the 2 with a table for 6 around $40 each'],
+       intro:'Two places have a table for 6 at 7:30. The Friday dinners pool has $640, so this one’s covered.',
+       opts:[['Nori House','Sushi, about $38 each',228],['Casa Verde','Tacos, about $39 each',234]],
+       pick:o=>({me:`${o[0]}, please`,ask:`I can reserve ${o[0]} for 6 at 7:30 and pay the bill from the pool on the night, about ${usd(o[2])} with tip.`,yes:'Go ahead, book it',ok1:['maya','Maya'],
+         work:[`Reserved ${o[0]} for 6 at 7:30`,'Set the bill to come out of the pool on the night'],
+         rc:{card:['Friday dinners',''],title:`Table for 6 at ${o[0]}`,sub:'Friday 7:30, paid from the pool on the night',conf:'NH-7730',who:['maya','liv','nia','rin'],note:'Receipt sent to all 6'},
+         after:`Booked. After Friday you’ll still have about ${usd(640-o[2])} for next week.`})},
+      {pool:'Ski club',ask:'Can you nudge Kai about Tahoe?',look:['Checked the Tahoe pool: 5 of 6 in'],
+       intro:'Kai’s the last one in. How should I say it?',
+       opts:[['Chill','No pressure',0],['Hype','All caps energy',0],['Spicy','A little roast',0]],
+       pick:o=>({me:o[0],preview:{Chill:'Hey Kai, Tahoe’s just waiting on your $160. No rush, the cabin’s held till Friday.',Hype:'KAI. Tahoe is 5 of 6 and you’re the final boss. $160 and we’re booked.',Spicy:'Kai, the hot tub has your name on it. $160 and you’re in.'}[o[0]],
+         ask:'Only Kai sees this. Send it?',yes:'Send it',label:'Send the nudge?',hold:'No problem. I’ll keep it for later.',
+         work:['Sent to Kai, privately'],after:'Sent. I’ll tell you when Kai’s in. Nobody else sees a thing.'})},
+      {pool:'Apt 4B',ask:'Are we good for rent?',look:['Checked the Apt 4B pool','Checked who’s chipped in for November'],
+       intro:'Apt 4B has $1,800 of $2,400, and rent is due in 4 days. Two of you still have to chip in.',
+       opts:[['Nudge them now','Privately, from me',0],['Nudge them tomorrow','Wait one more day',0]],
+       pick:o=>({me:o[0],ask:`${o[0].includes('tomorrow')?'I’ll nudge them tomorrow, privately.':'Done. I nudged them privately.'} Want me to pay the $2,400 rent from the pool on the 1st, once it’s all in?`,yes:'Yes, pay it on the 1st',ok1:['jordan','Jordan'],apr:'Your yes schedules it.',label:'Approve this?',hold:'No problem. I’ll check back tomorrow.',
+         work:['Scheduled $2,400 for Nov 1','Set it to go once everyone’s in'],
+         rc:{card:['Apt 4B',''],title:'Rent scheduled for Nov 1',sub:'$2,400 from the Apt 4B pool, once everyone’s in',conf:'',who:['jordan','you'],note:'2 more nudged privately'},
+         after:'I’ll pay it once the last $600 is in, and tell you when it’s done.'})},
+      {pool:'Friday hangouts',ask:'What’s the plan this weekend? 6 of us, around $30 each',look:['Checked when all 6 of you are free','Found 11 ideas near campus','Kept the 3 that fit $30 each or less'],
+       intro:'Three ideas that fit. The Friday hangouts pool has $640, and all 6 of you are free Saturday after 11.',
+       opts:[['Pickleball and brunch','Court at 11, brunch at 1',168],['Taco night','Casa Verde, 7:30',180],['Movie night in','Dorm 3C, pizza and snacks',54]],
+       pick:o=>({me:`Let’s do ${o[0].toLowerCase()}`,ask:`${o[0]} comes to ${usd(o[2])} for 6, about ${usd(o[2]/6)} each. I’ll book it and pay from the pool.`,yes:'Yes, book it',ok1:['liv','Liv'],
+         work:[`Locked in ${o[0].toLowerCase()} for Saturday`,`Paid ${usd(o[2])} from the pool`,'Sent everyone the plan'],
+         rc:{card:['Friday hangouts',''],title:`Saturday sorted: ${o[0].toLowerCase()}`,sub:`${usd(o[2])} from the Friday hangouts pool`,conf:'WK-2210',who:['liv','maya','dev','rin'],note:'Everyone has the plan'},
+         after:`Booked. ${usd(640-o[2])} left in the pool for next weekend.`})},
+    ];
+    const log=document.getElementById('log'),bs=[...document.querySelectorAll('.asks button')],poolName=document.getElementById('dr-pool');
+    let run=0,fast=false,first=true;
     const wait=(ms,id)=>fast?Promise.resolve(id===run):new Promise(r=>setTimeout(()=>r(id===run),reduce?0:ms));
-    let touched=false;log.closest('.agent').addEventListener('pointerdown',()=>{touched=true});log.closest('.agent').addEventListener('keydown',()=>{touched=true});
-    const add=html=>{log.insertAdjacentHTML('beforeend',html);const el=log.lastElementChild;if(touched)requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.bottom>innerHeight-16)el.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})});return el};
+    const add=html=>{log.insertAdjacentHTML('beforeend',html);const el=log.lastElementChild;log.scrollTop=log.scrollHeight;return el};  /* only the chat scrolls, never the page */
     const typing=async(id,ms=900)=>{if(reduce||fast)return id===run;const t=add('<div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>');const ok=await wait(ms,id);t.remove();return ok};
     /* Drippy narrates each step, so the group sees the work, not just the answer */
     const work=async(id,steps)=>{const ul=add(`<ul class="work" aria-label="What Drippy did">${steps.map(t=>`<li>${t}</li>`).join('')}</ul>`),li=[...ul.children];
       if(reduce||fast){li.forEach(l=>l.classList.add('on'));return id===run}
-      for(const l of li){l.classList.add('run');if(!await wait(560,id))return false;l.classList.remove('run');l.classList.add('on')}return id===run};
+      for(const l of li){l.classList.add('run');log.scrollTop=log.scrollHeight;if(!await wait(560,id))return false;l.classList.remove('run');l.classList.add('on')}return id===run};
+    const who=list=>list.map(f=>f==='you'?'<span class="av you" aria-hidden="true">You</span>':face(f)).join('');
+    const rcpt=c=>`<div class="rcpt"><div class="top">${card(...c.card)}<div><b>${c.title}</b><span>${c.sub}</span>${c.conf?`<span class="conf">Confirmation ${c.conf}</span>`:''}</div></div><p class="rc-who"><span class="stack">${who(c.who)}</span>${c.note}</p></div>`;
+    const ins=c=>{const max=Math.max(...c.rows.map(r=>r[1]));return `<div class="ins"><p class="ins-k">${c.title}</p><p class="ins-big disp tab">${usd(c.total)}</p><ul>${c.rows.map(([l,v])=>`<li><span>${l}</span><b class="tab">${usd(v)}</b><i style="--w:${Math.round(v/max*100)}%"></i></li>`).join('')}</ul><p class="ins-sm">${c.foot}</p></div>`};
+    function ask(id,r){
+      if(r.preview)add(`<div class="nprev"><span class="dchar dav" data-label="">${av()}</span><div><b>Drippy to Kai</b><p>${r.preview}</p></div></div>`);
+      const cf=add(`<div class="cfm"><p>${r.ask}</p>${r.ok1?`<p class="apr">${face(r.ok1[0])}${r.ok1[1]} said yes. ${r.apr||'Your yes books it.'}</p>`:''}<div class="cbtns" role="group" aria-label="${r.label||'Book it?'}"><button type="button" class="yes">${r.yes}</button><button type="button" class="no">Not yet</button></div></div>`);
+      cf.addEventListener('click',async ev=>{const btn=ev.target.closest('button');if(!btn||cf.classList.contains('done'))return;cf.classList.add('done');cf.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x===btn)x.classList.add('picked')});
+        if(btn.classList.contains('no')){add('<div class="msg me">Not yet</div>');if(!await typing(id,700))return;add(`<div class="msg dr">${r.hold||'No problem. I’ll hold it for 24 hours and check back with everyone.'}</div>`);return}
+        add(`<div class="msg me">${r.yes.replace(/^Yes, |^Go ahead, /,'Go ahead and ')}</div>`);
+        if(!await wait(300,id)||!await work(id,r.work))return;
+        if(r.rc)add(rcpt(r.rc));
+        if(!await wait(450,id))return;add(`<div class="msg dr">${r.after}</div>`)});
+    }
     async function play(k){
       const id=++run,s=S[k];bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));poolName.textContent='for '+s.pool;log.innerHTML='';
+      if(first)add('<div class="msg dr">Hey, I’m Drippy. I plan, book and pay from your pool, and I can tell you where the money went. Try an idea below.</div>');
       add(`<div class="msg me">${s.ask}</div>`);
       if(!await wait(300,id)||!await work(id,s.look))return;
       add(`<div class="msg dr">${s.intro}</div>`);
+      if(s.ins)add(ins(s.ins));
       if(!await wait(350,id))return;
       fast=false;
+      if(!s.opts){if(!await wait(500,id))return;ask(id,s.pick());return}
       const box=add(`<div class="opts" role="group" aria-label="Pick an option">${s.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="false"><b>${o[0]}</b><span>${o[1]}</span>${o[2]?`<strong class="tab">${usd(o[2])}</strong>`:''}</button>`).join('')}</div>`);
       box.addEventListener('click',async e=>{const b=e.target.closest('.opt');if(!b||box.classList.contains('done'))return;
         const o=s.opts[+b.dataset.i],r=s.pick(o);b.classList.add('picked');b.setAttribute('aria-pressed','true');box.classList.add('done');box.querySelectorAll('.opt').forEach(x=>{if(x!==b)x.disabled=true});
-        add(`<div class="msg me">${r.me}</div>`);if(!await typing(id,900))return;
-        /* Drippy offers to book and pay; the person tells it to go ahead */
-        const cf=add(`<div class="cfm"><p>${r.ask}</p><p class="apr">${face(r.ok1[0])}${r.ok1[1]} said yes. ${r.apr||'Your yes books it.'}</p><div class="cbtns" role="group" aria-label="${r.label||'Book it?'}"><button type="button" class="yes">${r.yes}</button><button type="button" class="no">Not yet</button></div></div>`);
-        cf.addEventListener('click',async ev=>{const btn=ev.target.closest('button');if(!btn||cf.classList.contains('done'))return;cf.classList.add('done');cf.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x===btn)x.classList.add('picked')});
-          if(btn.classList.contains('no')){add('<div class="msg me">Not yet</div>');if(!await typing(id,700))return;add(`<div class="msg dr">${r.hold||'No problem. I’ll hold it for 24 hours and check back with everyone.'}</div>`);return}
-          add(`<div class="msg me">${r.yes.replace(/^Yes, |^Go ahead, /,'Go ahead and ')}</div>`);if(!await wait(300,id)||!await work(id,r.work))return;
-          add(`<div class="rcpt"><div class="top">${card(...r.card)}<div><b>${r.title}</b><span>${r.sub}</span>${r.conf?`<span class="conf">Confirmation ${r.conf}</span>`:''}</div></div><ul>${r.rows.map(([f,n,st])=>`<li>${f==='you'?'<span class="av you" aria-hidden="true">You</span>':f.startsWith('+')?`<span class="av you" aria-hidden="true">${f}</span>`:face(f)}${n}${st}</li>`).join('')}</ul></div>`);
-          if(!await wait(500,id))return;add(`<div class="msg dr">${r.after}</div>`)});
-      });
+        add(`<div class="msg me">${r.me}</div>`);if(!await typing(id,800))return;
+        ask(id,r)});
     }
-    bs.forEach((b,k)=>b.addEventListener('click',()=>play(k)));
+    bs.forEach((b,k)=>b.addEventListener('click',()=>{first=false;play(k)}));
+    /* typing works too; the preview is honest about what it can answer today */
+    const fm=document.getElementById('dc-in'),q=document.getElementById('dc-q');
+    fm.addEventListener('submit',async e=>{e.preventDefault();const t=q.value.trim();if(!t)return;q.value='';const id=++run;
+      add(`<div class="msg me">${t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</div>`);
+      if(!await typing(id,800))return;add('<div class="msg dr">I’ll answer anything about your pool once Pool is live. For now, tap one of the ideas below.</div>')});
     fast=true;play(0);
   }
 
-  /* ===================== pick how Drippy nudges you ===================== */
+  /* ===================== moving grounds: drops fall from the drips and ripples spread, only where you're looking ===================== */
   {
-    const T={chill:'Hey Kai, Tahoe’s just waiting on your $160. No rush, the cabin’s held till Friday.',hype:'KAI. Tahoe is 5 of 6 and you’re the final boss. $160 and we’re booked.',spicy:'Kai, the hot tub has your name on it. $160 and you’re in.'};
-    const bs=[...document.querySelectorAll('#ng-seg button')],out=document.getElementById('ng-text');
-    bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));out.textContent=T[b.dataset.n]}));
+    const fxs=[...document.querySelectorAll('.fx')],on=new Set(),first=document.querySelector('main>section');
+    const TIPS=[[874,80.6],[744.6,47.5],[452.5,96.5],[452.5,96.5],[217.8,94.8],[217.8,94.8],[66.6,40.7]];  /* drip tips in the 960px tile; the long ones twice */
+    if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)on.add(e.target);else on.delete(e.target);e.target.classList.toggle('run',e.isIntersecting)}),{rootMargin:'80px 0px'});fxs.forEach(f=>io.observe(f))}
+    const drips=sec=>sec!==first&&(sec.hasAttribute('data-p')||D.dataset.pal==='blocks');
+    function drop(fx){const tile=innerWidth<760?640:960,k=tile/960,t=TIPS[Math.floor(Math.random()*TIPS.length)],x=Math.floor(Math.random()*Math.ceil(fx.clientWidth/tile))*tile+t[0]*k;if(x>fx.clientWidth-8)return;
+      const d=document.createElement('i');d.className='drop';d.style.left=x+'px';d.style.top=(t[1]*k*1.06-4)+'px';d.style.setProperty('--fy',(46+Math.random()*64)+'px');d.style.setProperty('--d',(2.4+Math.random()*1.4).toFixed(2)+'s');
+      fx.appendChild(d);d.addEventListener('animationend',()=>d.remove())}
+    function ripple(fx){const r=document.createElement('i');r.className='wrip';r.style.left=(6+Math.random()*88)+'%';r.style.top=(12+Math.random()*76)+'%';fx.appendChild(r);r.addEventListener('animationend',()=>r.remove())}
+    let last=0;
+    tick.push(now=>{if(reduce||now-last<650)return;last=now;const m=D.dataset.bg||'drips-light';
+      on.forEach(fx=>{const sec=fx.closest('section');
+        if((m==='drips-light'||m==='drips')&&sec&&drips(sec)&&Math.random()<.6)drop(fx);
+        if(m==='ripples'&&Math.random()<.75)ripple(fx)})});
   }
 
-  /* ===================== group rails ===================== */
+  /* ===================== group rails: always moving; they stop under the pointer, or while a finger rests on them ===================== */
   {
-    const sec=document.getElementById('groups'),b=document.getElementById('rpause');
-    if(!reduce){b.hidden=false;b.addEventListener('click',()=>{const p=sec.classList.toggle('paused');b.setAttribute('aria-pressed',String(p));b.textContent=p?'Play':'Pause';b.setAttribute('aria-label',(p?'Play':'Pause')+' the group photos')})}
+    const rails=document.querySelector('.rails');let t=0;
+    rails.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){clearTimeout(t);rails.classList.add('held')}});
+    const up=e=>{if(e.pointerType!=='mouse'){clearTimeout(t);t=setTimeout(()=>rails.classList.remove('held'),1200)}};
+    rails.addEventListener('pointerup',up);rails.addEventListener('pointercancel',up);
   }
 
   /* ===================== droplets: the card rack sways when the page moves ===================== */

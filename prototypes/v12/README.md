@@ -20,15 +20,11 @@ Published, private to the owner until shared:
 3. **Always know who's in:** the same Tahoe plan, two ways. "The usual way" plays a group chat where Maya fronts $960 and is still chasing $320 weeks later. "With Pool" shows the pool filling as each friend chips in, with a line saying what happens next ("One more and Drippy books it"), then "Booked". This is Pool's version of Uber's map: you always know who's in. Opens with a cited figure: 76% of Gen Z who fronted money for a group expense weren't fully repaid (Zelle, 2026).
 4. **How a pool works:** three steps, with app slices. "Money in means you're in" and "The money's already in" come from the psychology research.
 5. **Your group's money app:** the Klarna-style feature list.
-6. **Meet Drippy:**
-   - The chat demo, where Drippy now asks before it books. One friend has already said yes, and your yes books it. Receipts carry a confirmation number.
-   - Drippy shows its work: each search, hold and payment ticks over before the answer.
-   - Six things Drippy does, including "Shows its work".
-   - A nudge picker (chill, hype, spicy). Nudges are private, and Drippy never calls anyone out in front of the group.
-7. **A pool for every group you're in:** long-term groups with real-sized amounts. It opens with a cited figure: it takes more than 200 hours together to become close friends (Hall, 2018).
+6. **Meet Drippy:** one chat window. Small idea bubbles under the conversation, and a box you can type in. Drippy shows its work, offers options as small cards, asks for the group's yes, books and posts a receipt. It also answers money questions ("What did we spend on food?" returns Apt 4B's year by category) and sends nudges you pick the tone of (chill, hype, spicy), privately.
+7. **A pool for every group you're in:** long-term groups with real-sized amounts, opening with a cited figure: it takes more than 200 hours together before you can call someone a close friend (Hall, 2018). The rails keep moving and stop while the pointer or a finger is on them.
 8. **Get your own custom Pool card:** Cash App's card rack.
 9. **Your year, pooled:** a tap-through story recap of a group's year, in the logo's loud colours. Example numbers. Proposed feature, not yet confirmed.
-10. **Built for friends, not debt:** the trust list, now including "No one person holds the money", plus "Not another way to pay someone back". This table compares splitting apps, collect-by-link pools and Pool, and turns into cards on phones.
+10. **Built for friends, not debt:** the trust list, including "No one person holds the money". Pool doesn't compare itself with bill-splitting apps anywhere on the page: it's positioned as the social layer of money.
 11. **Build your pool:**
     - Pick what the pool is for, how many of you, how often and how much, plus a card look.
     - See the group's year together, and what one person would otherwise front.
@@ -36,7 +32,7 @@ Published, private to the owner until shared:
 12. **Get your group in first:**
     - The waitlist, with a line under each optional field saying why it's asked.
     - After you join, a card shows your group's spot on the list, with a seat for each friend you planned for.
-13. **Questions, answered:** now covers who controls the money, whether Drippy can spend without asking, where the money will be kept, what if a plan costs more than you can spend, and what happens if someone leaves. It claims no bank or insurance before a partner is signed.
+13. **Questions, answered:** opens with "What is Pool?" (the social layer of money), then who controls the money, whether Drippy can spend without asking, where the money will be kept, what if a plan costs more than you can spend, and what happens if someone leaves. It claims no bank or insurance before a partner is signed.
 
 ## Grounds
 
@@ -45,9 +41,10 @@ Every section is a shade of pastel pink, never white. The section above drips in
 ## Prototype options
 
 The three dots in the nav (inside the menu on phones) open:
+- **Colour:** eight palettes. Pink (default), lilac, butter, mint, sky and peach keep the navy type. Navy swaps the two colours: a navy page with pastel pink type. Blocks alternates pink and navy sections, each dripping into the next.
 - **Headline:** the approved "Spend it together", plus three lines from the research: "Everyone's in", "Nobody fronts. Nobody chases." and "Stop being the bank".
-- **Background:** drips and light, drips, light, or plain.
-- **Font:** a slider through 12 display faces. The logo keeps its own face.
+- **Background:** six moving options. Drips and light: the drips swell, drops fall from their tips, and pool light drifts. Drips. Pool light. Ripples: rings spread like drops landing in water. Waves: the seams flow. Plain. Each runs only while on screen and stops with reduced motion.
+- **Font:** the two finalists, Fraunces and Shrikhand. The logo keeps Fraunces.
 - **Drippy:** the eight characters from the character board. Every Drippy on the page redraws.
 
 Choices are remembered in the browser.
