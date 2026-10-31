@@ -1,76 +1,80 @@
-# Pool homepage v11: design plan
+# Pool homepage v12: design plan
 
-The founder pinned the type (70s soft serif), the hero (the tunnel and the hangout cards that come forward), the reference brands (Klarna and Cash App) and which sections to keep. This plan fixes the rest so the whole page reads as one system.
+v12 keeps everything the founder approved in v11: the tunnel hero, Fraunces, the Cash App card rack, the floating glass nav, the whirlpool, and Drippy's booking step. It adds one idea from the research, Pool as the map. Every demo on the page shows who's in, what happens next, what Drippy is doing and where the money went, the way Uber's map shows where the car is.
 
 ## Colour
 
-One ground, one ink, one accent. The page is mostly white, with one strong colour used as full fields.
+Pastel pink everywhere, never white (the founder's rule). Three pinks alternate as section grounds, and one navy ink carries all text.
 
 | Role | Hex | Use |
 |---|---|---|
-| Ground | `#FFFFFF` | Most sections. |
-| Step | `#F3F3F1` | Alternate sections and resting surfaces. Separates areas with tone, not lines. |
-| Ink | `#172B47` | All text, buttons and icons. This is the navy of the logo's dollar signs, used in place of black. |
-| Accent field | `#FFC9E3` | Whole sections in Pool pink: the hero, Drippy and the waitlist. |
-| Accent strong | `#FF4FA7` | The pink of the logo's ring. Used on small things only: card art and selected states. |
-| Tint text on pink | `#5A2440` | Secondary text on pink fields. |
+| Pink | `#FFC9E3` | Hero, Drippy, the year recap, Build your pool. Also the accent field inside panels. |
+| Blush | `#FFE4F0` | What, the fix chat, How, Groups, Why, the waitlist. |
+| Rose | `#FFD3E7` | Features, the card rack, the FAQ. |
+| Ink | `#172B47` | All text, buttons and icons: the navy of the logo's dollar signs. |
+| Strong pink | `#FF4FA7` | The logo ring's pink, on small things only: progress, rings, card art, selected states. |
+| Tint on pink | `#5A2440` | Secondary text on pink. |
+| Done green | `#1E7A39` | Only for "Chipped in" and Drippy's finished steps. |
 
-The colour switch in the nav (prototype only) has two other accents to compare, each applied the same way:
-- **Lime:** field `#DDF5A6`, strong `#9BD40F`.
-- **Soft rainbow:** a different light hue per field (pink, butter, mint, sky, peach), with the same ink and buttons throughout.
+White appears only as surfaces: the chat and app panels, the form fields, the glass.
+
+## Grounds
+
+Each section's ground drips into the next. A seamless SVG drip tile (`assets/fx/drips.svg`) is drawn as a CSS mask on the top edge of every section, filled with the colour of the section above. A faint pool-floor light (`assets/fx/caustics.webp`) plays over everything in soft-light blend at 26%. Both are CSS only. The prototype menu switches between drips and light (the default), drips only, light only, and plain.
 
 ## Type
 
-- **Display:** Fraunces Black with SOFT 100 and WONK 1, after the founder's "pure hot yoga" sign. It is used for every heading, the wordmark and the card art. It has no extrusion, outline or shadow, and is set at -0.02em tracking.
-- **Text:** Figtree 400, 500 and 700 for body, buttons and app slices.
-- **Sizes:** five on the page: display (hero and section titles), the h3 step title, lede 20px, body 17px and small 14px.
+- **Display:** Fraunces Black with SOFT 100 and WONK 1, at -0.02em tracking. It is used for every heading and the wordmark. The prototype font slider swaps the display face among 12 faces; the logo keeps Fraunces.
+- **Text:** Figtree 400 to 800.
+- **Sizes:** display, h3, lede 18 to 20px, body 16 to 18px, small 14px. Numbers use tabular figures.
+- **Hero headline options** (prototype menu): "Spend it together", "Everyone's in", "Nobody fronts. Nobody chases." and "Stop being the bank". Any option over 20 characters steps down a size, and the two-sentence one breaks between its sentences.
 
-## Layout
-
-The layout follows Klarna's rhythm: big rounded photo cards, soft colour fields and one idea per screen. Text sits left on a single 1280px grid, except the hero and the Drippy section, which are centred.
+## The page
 
 ```
-[floating glass nav, 12px below the top: logo + pool | links | colour dots | Join the waitlist]
-   phones: logo | Join | menu button -> glass dropdown with the links, the button and the colour switch
-[HERO pink: tunnel of hangout photos turning, "Spend it together" + join field centred]
-   -> cards come forward: Apt 4B groceries, Tahoe, Theo's 21st, Sunday pickleball
-[Money is social now: text | the whirlpool of friends' plans, flowing into the pool]
-[How a pool works: photo | text, text | photo, photo | text]   (one band with the section above)
-[Your crew's money app: photo stack | feature list]
-[Meet Drippy, full width on pink: heading, ask chips, wide conversation with option cards you can pick, then a booking receipt and reminders]
-[Pool with every crew you're in: two rails of crew cards]
-[Collect droplets: Cash App's card rack. One big rounded pink panel; nine portrait card styles
-   hang from clips on wires, fanned in perspective, front card on the right; statement on the right]
-[Built for crews, not debt: photo | facts]
-[FAQ]
-[Waitlist panel on pink]
-[Footer: logo, links, fine print. No giant wordmark.]
+[floating glass nav: logo | links | three dots (prototype options) | Join the waitlist]
+[HERO pink: the tunnel of hangouts, headline, lede, the "Friday dinners" ring chip, email field]
+[What: text | the whirlpool of friends' plans]
+[Fix: text + cited figure + "The usual way / With Pool" switch | the Tahoe chat, two ways]
+[How: three photo rows with app slices]
+[Features: photo stack | the Klarna-style list]
+[Drippy pink: mascot, ask chips, the chat with steps, options, a group yes and a receipt | six jobs | the nudge picker]
+[Groups: two rails of group cards]
+[Card rack: Cash App's hanging cards | "Get your own custom Pool card"]
+[Recap pink: text | the tap-through story]
+[Why: photo | six facts, then the comparison table]
+[Build pink: text + cited figure | the pool builder]
+[Join: the waitlist, with why-we-ask hints and the group card after joining | three photos]
+[FAQ: frosted questions]
+[Footer]
 ```
 
-## The whirlpool
+## The map motif
 
-"Money is social now" shows the point instead of saying it: many plans, many friends, all flowing into one pool. It also starts the liquid idea the founder wants to explore for the backgrounds.
-- **Layout:** 14 rounded 4:5 photo cards on a two-turn spiral, squashed a little so it reads as a whirlpool seen from above. Photos are large at the rim and shrink toward the centre.
-- **Flow:** photos drift inward while the whole swirl turns slowly. They drain into a small disc of the accent colour (the pool) and leave a ripple as each one goes. New ones grow in small at the rim.
-- **Interaction:** scrolling stirs the flow and dragging spins it with momentum. Pointing at a photo (or tapping it) stops the flow and lifts it with its plan label. The line under the swirl names the featured plan.
-- **Fallbacks:** the Pause button stops it. Reduced motion keeps it still and draggable. Without script, the cards sit at their resting positions, rendered at build time.
-- **Shared ground:** the section shares its background with "How a pool works", with a tighter seam, so the two read as one.
+One visual answer, repeated: faces, a progress ring or bar, a plain-language status, then "Booked".
+- **Hero chip:** "Friday dinners" goes from 3 of 6 in to 6 of 6, then "Booked" with a pink check. The host's chip-in is the head start, so the ring never starts empty.
+- **The Tahoe chat, with Pool:** the meter fills, each friend's row lights up, and the status line reads "Drippy books it when all 6 are in", then "One more and Drippy books it", then a navy "Booked" pill.
+- **Drippy:** each step ticks over (a spinner, then a green check) before every answer and every booking: what it searched, what it kept, what it held, what it paid.
+- **Receipts:** every booking shows the card, a confirmation number and who chipped in.
+
+Status words are "in", "not in yet" and "Booked", never "owes". Nudges are private, and nobody is named for being late.
 
 ## Glass
 
-The founder asked for iOS and Instagram-style bars: detached, rounded and see-through. The nav, the desktop colour popover and the phone menu use one glass recipe: white at 72% (94% for the phone menu, so text behind it never shows), a 22px backdrop blur with saturation, a bright top edge, a faint navy outline so the bar holds its shape over white, and a soft drop shadow. A blurred strip behind the bar softens whatever scrolls under it, and the open phone menu dims and blurs the page behind it. The blur sits on a layer behind the nav, so the nav is not a backdrop root and its menu can blur the page as well. Nothing else on the page is glass.
+The nav, the desktop prototype popover and the phone menu share one glass recipe: white at 72% (94% for the phone menu), a 22px backdrop blur with saturation, a bright top edge, a faint navy outline and a soft shadow. A blurred strip behind the bar softens what scrolls under it. Nothing else is glass.
 
 ## The card rack
 
-- **Layout:** Cash App's spotlight, a 1400px rounded field holding the rack on the left and the statement on the right. The cards hang from hooks on a chrome rail, fanned in perspective, and shade each other. On phones the statement comes first, and the rack gets its own landscape panel below it.
-- **Designs:** a few styles, shown as examples: Pool pink, lime, navy, pearl, the pool's rings, and pool water with sparkles. Some repeat along the rail, as on Cash App's.
-- **No logo or wordmark** on any card. Each face is a picture of the card with its sheen, so the rack reads as real cards, as on Cash App's page.
-- **Copy** promises no specific customization: droplets "can get your crew's card a new look". Styles are labelled as examples, and droplets have no cash value.
-- **Motion:** the cards sway a little with scroll speed and settle; a hovered card turns toward you. Reduced motion turns both off.
+Cash App's spotlight: a rounded field holding a rail of hanging cards fanned in perspective, with the statement beside it. Cards are flat pictures of the card with sheen and SVG-printed details (Pool, the pool's name, the last four digits and the expiry). The copy promises no custom art: droplets buy new looks from preset styles.
+
+## Motion
+
+- The tunnel turns; the whirlpool flows inward and responds to scroll and drag; the rails scroll; the card rack sways with scroll speed; the recap story advances every 3.6 seconds while in view.
+- Every moving piece has a pause or stops on reduced motion. Reduced motion shows end states: the ring reads "Booked", each chat jumps to its end, and Drippy's steps appear already done.
 
 ## Principles
 
-- **One memorable thing:** the tunnel hero. Everything after it is quiet and orderly; the card rack is the one other picture-led moment.
-- **Real friends, college-aged:** dorms, campus, sports, food and outdoor plans. Nothing staged around drinks.
-- **The app shows itself in small honest slices:** chip-ins, a card, a booking, all marked as examples.
-- **No 3D remodels, rendered foliage or keyed clouds** until the founder supplies source files or references.
+- **One memorable thing:** the tunnel hero. The rest is calm, with one interactive demo per section.
+- **Show, then say:** each claim has a demo beside it, marked as an example.
+- **Real friends, college-aged:** dorms, campus, sports, food and outdoor plans. No drinks, no brand logos.
+- **Cited figures only:** Zelle 2026, Ally 2025 and Hall 2018, each with a source chip. Everything else is labelled as an example.

@@ -56,7 +56,7 @@ input{caret-color:var(--strong)}
 .lede{font-size:clamp(18px,1.45vw,20px);line-height:1.45;max-width:46ch}
 
 .wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 var(--gr) 0 var(--gl)}
-.sec{padding:clamp(96px,11vw,160px) 0}
+.sec{padding:clamp(88px,9vw,128px) 0}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,88px);align-items:center}
 .center{text-align:center;display:grid;justify-items:center}
 
@@ -369,9 +369,6 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .faq details{background:#fff;border-radius:18px;margin-bottom:10px}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 22px;font-weight:700;font-size:18px}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary i{width:30px;height:30px;flex:none;border-radius:50%;background:var(--step);display:grid;place-items:center;transition:transform .3s var(--ease),background .2s}
-.faq summary i svg{width:14px;height:14px}
-.faq details[open] summary i{transform:rotate(45deg);background:var(--field)}
 .faq details p{padding:0 22px 22px;max-width:62ch}
 
 /* waitlist */
@@ -588,7 +585,7 @@ html:not(.js) .story{aspect-ratio:auto}
 .bd-card{position:relative;aspect-ratio:1.586;border-radius:6.5%/10.3%;overflow:hidden;background:#FF4FA7 center/cover no-repeat;color:#fff;container-type:inline-size;width:min(100%,340px);justify-self:center;transition:background-image .3s}
 .bd-card .bw{position:absolute;left:7%;top:8%;font-family:"Fraunces",Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:11cqw;line-height:1}
 .bd-card .bn{position:absolute;left:7%;right:30%;bottom:22%;font-weight:800;font-size:7.4cqw;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bd-card .bnum,.bd-card .bexp{position:absolute;bottom:9%;font-weight:700;font-size:5cqw;letter-spacing:.08em;font-variant-numeric:tabular-nums;opacity:.92}
+.bd-card .bnum,.bd-card .bexp{position:absolute;bottom:9%;font-weight:700;font-size:5cqw;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .bd-card .bnum{left:7%}.bd-card .bexp{right:7%}
 .bd-card[data-s="lime"],.bd-card[data-s="pearl"],.bd-card[data-s="rings"]{color:var(--ink)}
 .bd-f{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
@@ -705,6 +702,11 @@ html:not(.js) .story{aspect-ratio:auto}
 .hpool.full #hp-n{font-weight:800;color:var(--tint)}
 @media(min-width:861px){.log{min-height:300px}} /* the chat keeps its size between asks, so the page doesn't jump */
 @media(max-width:600px){.h1.long{font-size:calc(min(2.6rem,10.4vw) * var(--fdz))}}
+
+.sec.wl{padding-top:clamp(64px,7vw,104px);padding-bottom:clamp(64px,7vw,104px)} /* the pink panel brings its own room */
+.faq summary::after{content:"";width:30px;height:30px;flex:none;border-radius:50%;background:linear-gradient(var(--ink),var(--ink)) center/12px 2px no-repeat,linear-gradient(var(--ink),var(--ink)) center/2px 12px no-repeat,var(--step);transition:transform .3s var(--ease),background-color .2s}
+.faq details[open] summary::after{transform:rotate(45deg);background-color:var(--field)}
+.bd-card[data-s="lime"],.bd-card[data-s="pearl"],.bd-card[data-s="rings"]{color:#172B47} /* same ink as the rack prints on light card looks */
 
 /* ===== Hero: you stand inside a tunnel of hangouts that turns as you scroll,
    then one hangout at a time comes forward with how its pool paid ===== */
@@ -1103,18 +1105,18 @@ html:not(.js) .core{position:relative}
 <section class="sec faq" id="faq" style="--bg:#FFD3E7;--prev:#FFE4F0" aria-labelledby="faq-h">
   <div class="wrap">
     <h2 id="faq-h" class="disp h2 rv">Questions, answered</h2>
-    <details class="rv" open><summary>Is Pool a bill-splitting app?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>No. Splitting apps tidy up after someone has already paid. With Pool your group chips in first and pays together from one pool, so nobody fronts anything and nobody owes anyone.</p></details>
-    <details class="rv"><summary>Who can be in a pool?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Anyone you invite: roommates, a team, a club, a chapter, coworkers, the group chat. You can be in as many groups as you like, and each one has its own pool for as long as you need it.</p></details>
-    <details class="rv"><summary>Who controls the money in a pool?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>The host decides who can spend from the pool, and can change it anytime. Every chip-in and every spend shows up for everyone in the pool the second it happens, so nothing moves without the group seeing it. Nobody can move the pool’s money into their own account, the host included.</p></details>
-    <details class="rv"><summary>What does Drippy do?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it finds options, books the one your group picks, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
-    <details class="rv"><summary>Can Drippy spend without asking?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>No. Drippy finds the options and asks first. Nothing gets booked or paid until your group says yes, and every booking and receipt shows up for the whole pool.</p></details>
-    <details class="rv"><summary>Where will our money be kept?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Pool isn’t a bank. Pools will be held at a partner bank, which we’ll name before anyone puts money in. Your pool’s money is never in one person’s account, every member’s share is tracked, and every chip-in and spend is visible to the whole pool.</p></details>
-    <details class="rv"><summary>What if a plan costs more than I can spend?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Your group agrees what each person chips in when you set up the pool, so nobody has to explain their budget plan by plan. Drippy plans to what the pool holds, and you can sit a round out privately.</p></details>
-    <details class="rv"><summary>What if someone leaves the group?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Their share of what’s left goes back to them, and the pool carries on for everyone else.</p></details>
-    <details class="rv"><summary>Does Pool charge interest?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>No. Pool doesn’t lend money, so there’s no interest and no debt. The group spends what it has put in.</p></details>
-    <details class="rv"><summary>What are droplets?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Droplets are what your pool collects for doing things together and chipping in on time. Trade them for new looks for your pool’s card. They have no cash value.</p></details>
-    <details class="rv"><summary>Is there a physical card?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Not at launch. Every pool gets a virtual card as soon as it’s made.</p></details>
-    <details class="rv"><summary>When can we start?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Pool isn’t live yet. Join the waitlist with your friends and you’ll get in together.</p></details>
+    <details class="rv" open><summary>Is Pool a bill-splitting app?</summary><p>No. Splitting apps tidy up after someone has already paid. With Pool your group chips in first and pays together from one pool, so nobody fronts anything and nobody owes anyone.</p></details>
+    <details class="rv"><summary>Who can be in a pool?</summary><p>Anyone you invite: roommates, a team, a club, a chapter, coworkers, the group chat. You can be in as many groups as you like, and each one has its own pool for as long as you need it.</p></details>
+    <details class="rv"><summary>Who controls the money in a pool?</summary><p>The host decides who can spend from the pool, and can change it anytime. Every chip-in and every spend shows up for everyone in the pool the second it happens, so nothing moves without the group seeing it. Nobody can move the pool’s money into their own account, the host included.</p></details>
+    <details class="rv"><summary>What does Drippy do?</summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it finds options, books the one your group picks, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
+    <details class="rv"><summary>Can Drippy spend without asking?</summary><p>No. Drippy finds the options and asks first. Nothing gets booked or paid until your group says yes, and every booking and receipt shows up for the whole pool.</p></details>
+    <details class="rv"><summary>Where will our money be kept?</summary><p>Pool isn’t a bank. Pools will be held at a partner bank, which we’ll name before anyone puts money in. Your pool’s money is never in one person’s account, every member’s share is tracked, and every chip-in and spend is visible to the whole pool.</p></details>
+    <details class="rv"><summary>What if a plan costs more than I can spend?</summary><p>Your group agrees what each person chips in when you set up the pool, so nobody has to explain their budget plan by plan. Drippy plans to what the pool holds, and you can sit a round out privately.</p></details>
+    <details class="rv"><summary>What if someone leaves the group?</summary><p>Their share of what’s left goes back to them, and the pool carries on for everyone else.</p></details>
+    <details class="rv"><summary>Does Pool charge interest?</summary><p>No. Pool doesn’t lend money, so there’s no interest and no debt. The group spends what it has put in.</p></details>
+    <details class="rv"><summary>What are droplets?</summary><p>Droplets are what your pool collects for doing things together and chipping in on time. Trade them for new looks for your pool’s card. They have no cash value.</p></details>
+    <details class="rv"><summary>Is there a physical card?</summary><p>Not at launch. Every pool gets a virtual card as soon as it’s made.</p></details>
+    <details class="rv"><summary>When can we start?</summary><p>Pool isn’t live yet. Join the waitlist with your friends and you’ll get in together.</p></details>
   </div>
 </section>
 

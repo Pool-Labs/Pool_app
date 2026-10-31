@@ -47,7 +47,7 @@ input{caret-color:var(--strong)}
 .lede{font-size:clamp(18px,1.45vw,20px);line-height:1.45;max-width:46ch}
 
 .wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 var(--gr) 0 var(--gl)}
-.sec{padding:clamp(96px,11vw,160px) 0}
+.sec{padding:clamp(88px,9vw,128px) 0}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,88px);align-items:center}
 .center{text-align:center;display:grid;justify-items:center}
 
@@ -360,9 +360,6 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .faq details{background:#fff;border-radius:18px;margin-bottom:10px}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 22px;font-weight:700;font-size:18px}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary i{width:30px;height:30px;flex:none;border-radius:50%;background:var(--step);display:grid;place-items:center;transition:transform .3s var(--ease),background .2s}
-.faq summary i svg{width:14px;height:14px}
-.faq details[open] summary i{transform:rotate(45deg);background:var(--field)}
 .faq details p{padding:0 22px 22px;max-width:62ch}
 
 /* waitlist */
@@ -579,7 +576,7 @@ html:not(.js) .story{aspect-ratio:auto}
 .bd-card{position:relative;aspect-ratio:1.586;border-radius:6.5%/10.3%;overflow:hidden;background:#FF4FA7 center/cover no-repeat;color:#fff;container-type:inline-size;width:min(100%,340px);justify-self:center;transition:background-image .3s}
 .bd-card .bw{position:absolute;left:7%;top:8%;font-family:"Fraunces",Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:11cqw;line-height:1}
 .bd-card .bn{position:absolute;left:7%;right:30%;bottom:22%;font-weight:800;font-size:7.4cqw;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bd-card .bnum,.bd-card .bexp{position:absolute;bottom:9%;font-weight:700;font-size:5cqw;letter-spacing:.08em;font-variant-numeric:tabular-nums;opacity:.92}
+.bd-card .bnum,.bd-card .bexp{position:absolute;bottom:9%;font-weight:700;font-size:5cqw;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .bd-card .bnum{left:7%}.bd-card .bexp{right:7%}
 .bd-card[data-s="lime"],.bd-card[data-s="pearl"],.bd-card[data-s="rings"]{color:var(--ink)}
 .bd-f{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
@@ -696,3 +693,8 @@ html:not(.js) .story{aspect-ratio:auto}
 .hpool.full #hp-n{font-weight:800;color:var(--tint)}
 @media(min-width:861px){.log{min-height:300px}} /* the chat keeps its size between asks, so the page doesn't jump */
 @media(max-width:600px){.h1.long{font-size:calc(min(2.6rem,10.4vw) * var(--fdz))}}
+
+.sec.wl{padding-top:clamp(64px,7vw,104px);padding-bottom:clamp(64px,7vw,104px)} /* the pink panel brings its own room */
+.faq summary::after{content:"";width:30px;height:30px;flex:none;border-radius:50%;background:linear-gradient(var(--ink),var(--ink)) center/12px 2px no-repeat,linear-gradient(var(--ink),var(--ink)) center/2px 12px no-repeat,var(--step);transition:transform .3s var(--ease),background-color .2s}
+.faq details[open] summary::after{transform:rotate(45deg);background-color:var(--field)}
+.bd-card[data-s="lime"],.bd-card[data-s="pearl"],.bd-card[data-s="rings"]{color:#172B47} /* same ink as the rack prints on light card looks */
