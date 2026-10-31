@@ -680,6 +680,32 @@ html:not(.js) .story{aspect-ratio:auto}
 @media(max-width:760px){.hpool{font-size:14px}}
 @media(max-width:760px) and (max-height:700px){.hpool{display:none}} /* short phones: the tunnel needs the room */
 
+/* ===== v12 research pass ===== */
+/* hero: longer headline options from the prototype menu set a size down so the tunnel keeps its room */
+.h1.long{font-size:calc(clamp(2.6rem,6.2vw,4.8rem) * var(--fdz))}
+/* the headline row wraps inside the glass popover */
+.rbar .hrow{flex-wrap:wrap;white-space:normal;max-width:min(560px,calc(100vw - 48px));row-gap:2px}
+/* never wonder who's paid: what happens next, while the pool fills */
+.mt-st{font-size:14px;font-weight:700;color:var(--mute);transition:color .3s}
+.mt-st.ok{display:inline-flex;align-items:center;gap:6px;justify-self:start;color:#fff;background:var(--ink);border-radius:999px;padding:3px 12px 3px 8px}
+:root{--tick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.4l2.9 2.9 6.1-6.4' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.mt-st.ok::before{content:"";width:14px;height:14px;flex:none;background:var(--tick) center/contain no-repeat}
+/* Drippy shows its work: each step ticks over before the answer */
+.work{justify-self:start;display:grid;gap:6px;padding:2px 2px 2px 4px;animation:pop .45s var(--ease) both}
+.work li{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600;color:var(--mute);opacity:.45;transition:opacity .3s,color .3s}
+.work li::before{content:"";width:18px;height:18px;flex:none;border-radius:50%;box-sizing:border-box;border:2px solid currentColor;transition:background .3s,border-color .3s}
+.work li.run{opacity:1;color:var(--ink)}
+.work li.run::before{border-color:var(--strong) var(--strong) transparent transparent;animation:wspin .7s linear infinite}
+.work li.on{opacity:1;color:var(--ink)}
+.work li.on::before{border:0;background:#1E7A39 var(--tick) center/12px no-repeat}
+@keyframes wspin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.work li.run::before{animation:none}}
+.h1.long{max-width:12ch;margin-left:auto;margin-right:auto}
+.hp-t b::after{content:" ·";font-weight:600}
+.hpool.full #hp-n{font-weight:800;color:var(--tint)}
+@media(min-width:861px){.log{min-height:300px}} /* the chat keeps its size between asks, so the page doesn't jump */
+@media(max-width:600px){.h1.long{font-size:calc(min(2.6rem,10.4vw) * var(--fdz))}}
+
 /* ===== Hero: you stand inside a tunnel of hangouts that turns as you scroll,
    then one hangout at a time comes forward with how its pool paid ===== */
 .hero{height:auto}
@@ -714,6 +740,7 @@ html:not(.js) .core{position:relative}
   .js .ring{top:37%}
   .js .core{place-content:end center;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));gap:12px}
   .js .core .h1{font-size:calc(clamp(2.6rem,12vw,3.4rem) * var(--fdz))}
+  .js .core .h1.long{font-size:calc(min(2.6rem,10.4vw) * var(--fdz))} /* the two-sentence headline option keeps each sentence on one line */
   .js .core .lede{font-size:17px}
 }
 @media(max-width:760px){.focus figure{width:min(88vw,calc((100svh - var(--clear) - 24px) * 1.05))}.focus figcaption{font-size:22px;max-width:none}}
@@ -731,8 +758,13 @@ html:not(.js) .core{position:relative}
 <header class="nav" id="nav">
   <a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="36" height="38"><span class="disp">Pool</span></a>
   <nav aria-label="Main" id="menu"><a href="#how">How it works</a><a href="#drippy">Drippy</a><a href="#groups">Groups</a><a href="#faq">FAQ</a><a class="btn" href="#join">Join the waitlist</a></nav>
-  <button class="cbtn" type="button" id="cbtn" aria-expanded="false" aria-controls="rbar" aria-label="Prototype options: background, font and Drippy" hidden><i style="--c:#FF4FA7"></i><i style="--c:#FFD83A"></i><i style="--c:#27BDF8"></i></button>
+  <button class="cbtn" type="button" id="cbtn" aria-expanded="false" aria-controls="rbar" aria-label="Prototype options: headline, background, font and Drippy" hidden><i style="--c:#FF4FA7"></i><i style="--c:#FFD83A"></i><i style="--c:#27BDF8"></i></button>
   <div class="rbar" id="rbar" role="group" aria-label="Prototype options">
+    <div class="rrow hrow"><b>Headline</b>
+    <button type="button" data-head="0">Spend it together</button>
+    <button type="button" data-head="1">Everyone’s in</button>
+    <button type="button" data-head="2">Nobody fronts. Nobody chases.</button>
+    <button type="button" data-head="3">Stop being the bank</button></div>
     <div class="rrow"><b>Background</b>
     <button type="button" data-bgopt="drips-light">Drips and light</button>
     <button type="button" data-bgopt="drips">Drips</button>
@@ -764,7 +796,7 @@ html:not(.js) .core{position:relative}
     <div class="txt">
       <h2 id="what-h" class="disp h2 rv">Money is social now</h2>
       <p class="lede rv">Almost everything good happens with other people: dinners, trips, game nights, the apartment you share.</p>
-      <p class="rv">But every account, card and app is built for one person. So somebody fronts it, everyone else owes them, and the group chat gets awkward. Pool is the money app for the life you share.</p>
+      <p class="rv">But every account, card and app is built for one person. So somebody fronts it, everyone else owes them, and friends start keeping score. Pool is the money app for the life you share.</p>
       <a class="lnk rv" href="#how">See how a pool works <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
     <figure class="whirl rv" id="whirl">
@@ -795,7 +827,7 @@ html:not(.js) .core{position:relative}
     <div class="txt">
       <h2 id="fix-h" class="disp h2 rv">Never wonder who’s paid</h2>
       <p class="lede rv">76% of Gen Z who fronted money for a group say they were never fully paid back.<a class="src" href="https://www.zelle.com/press-releases/new-zelle-research-group-chat-lit-settling-another-story" aria-label="Source: Zelle research, 2026">Zelle, 2026</a> The money isn’t the hard part. Fronting it, chasing it and not knowing who’s paid is.</p>
-      <p class="rv">In a pool, everyone chips in before the plan, and everyone watches it fill up. Nobody plays bank, nobody sends the awkward reminder, and nobody has to keep track.</p>
+      <p class="rv">In a pool, everyone chips in before the plan and watches it fill up. The planner stops being the bank, nobody sends the awkward reminder, and nobody keeps score.</p>
       <div class="seg rv" role="group" aria-label="Show the same plan">
         <button type="button" id="seg-old" aria-pressed="true" aria-controls="chat-old">The usual way</button>
         <button type="button" id="seg-new" aria-pressed="false" aria-controls="chat-new">With Pool</button>
@@ -819,7 +851,7 @@ html:not(.js) .core{position:relative}
       </div>
       <div class="chat new" id="chat-new">
         <div class="ch-hd"><span class="stack" style="--ring:#fff"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/theo.jpg" alt=""></span><b>Tahoe trip</b><small>Ski club pool</small></div>
-        <div class="meter"><div class="mt-top"><b class="tab" id="mt-amt">$960</b><span id="mt-of">6 of 6 in</span></div><div class="mt-bar"><i id="mt-fill"></i></div></div>
+        <div class="meter"><div class="mt-top"><b class="tab" id="mt-amt">$960</b><span id="mt-of">6 of 6 in</span></div><div class="mt-bar"><i id="mt-fill"></i></div><p class="mt-st ok" id="mt-st">Booked</p></div>
         <ul class="ch-rows" id="mt-rows" aria-label="Who has chipped in">
           <li><img class="av" src="assets/faces/maya.jpg" alt=""><b>Maya</b><em>Chipped in $160</em></li>
           <li><img class="av" src="assets/faces/dev.jpg" alt=""><b>Dev</b><em>Chipped in $160</em></li>
@@ -852,13 +884,13 @@ html:not(.js) .core{position:relative}
         <figure class="ph rv"><img src="assets/photos/game-night.webp" alt="Three friends on a couch with pizza, watching the game" loading="lazy">
           <div class="ui" data-ui aria-hidden="true"><div class="tot"><span class="tab">$480</span><small>of $480 in for October</small></div><div class="bar"><i style="--w:100%"></i></div><div class="row"><span class="ok"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Rin chipped in<b class="tab">+$160</b></div><div class="row"><span class="ok"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>Dev chipped in<b class="tab">+$160</b></div><div class="row hi"><span class="ok"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg></span>You chipped in<b class="tab">+$160</b></div></div>
         </figure>
-        <div class="txt"><h3 class="h3 rv">Everyone chips in</h3><p class="lede rv">Each person adds their share from their own bank, once or every month. The pool fills up before anyone spends a dollar.</p><p class="rv">No fronting, no chasing, no “u owe me” texts after.</p></div>
+        <div class="txt"><h3 class="h3 rv">Everyone chips in</h3><p class="lede rv">Each person adds their share from their own bank, once or every month. The pool fills up before anyone spends a dollar.</p><p class="rv">Money in means you’re in. No fronting, no chasing, no “u owe me” texts after.</p></div>
       </li>
       <li class="zrow two">
         <figure class="ph rv"><img src="assets/photos/pizza-table.webp" alt="Four friends reaching for slices of pizza at a cafe table" loading="lazy">
           <div class="ui" data-ui aria-hidden="true"><div class="pc navy"><span class="wm">Pool</span><span class="who"><b>Friday dinners</b><small>Virtual •••• 4417</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""></span></div><div class="row hi">Dinner for 6, Rin tapped<b class="tab">−$154.20</b></div><div class="row">Left in the pool<b class="tab">$325.80</b></div></div>
         </figure>
-        <div class="txt"><h3 class="h3 rv">Tap the pool card</h3><p class="lede rv">Pay from the pool with your group’s virtual card. Everyone in the pool sees it the second it happens.</p><p class="rv">The host picks who can tap, and can change it anytime.</p></div>
+        <div class="txt"><h3 class="h3 rv">Tap the pool card</h3><p class="lede rv">Dinner’s already paid for. Tap your group’s virtual card, the bill comes out of the pool, and everyone sees it the second it happens.</p><p class="rv">Nobody reaches for their own card. The host picks who can tap, and can change it anytime.</p></div>
       </li>
     </ol>
   </div>
@@ -891,9 +923,9 @@ html:not(.js) .core{position:relative}
       <p class="fine">A preview of Drippy. Places and prices are examples.</p>
     </div>
     <ul class="can">
-      <li class="rv"><b>Does the scrolling</b>Finds places that fit the vibe, the date and what the pool can spend.</li>
+      <li class="rv"><b>Does the scrolling</b>Finds places that fit the vibe, the date and what the pool holds, so nobody gets priced out.</li>
       <li class="rv"><b>Books on a yes</b>Nothing gets booked until your group says yes. Then it pays from the pool.</li>
-      <li class="rv"><b>Receipts for everyone</b>Every booking and every charge shows up for the whole pool.</li>
+      <li class="rv"><b>Shows its work</b>Every search, hold and payment shows up for the whole pool as it happens, with a receipt.</li>
       <li class="rv"><b>Handles the nudges</b>Reminds whoever hasn’t chipped in, privately, so nobody has to be that friend.</li>
       <li class="rv"><b>Finds a time that works</b>Checks who’s free before it books, so the plan actually happens.</li>
       <li class="rv"><b>Watches the balance</b>Tells you before the pool runs low, and keeps rent on schedule.</li>
@@ -912,7 +944,7 @@ html:not(.js) .core{position:relative}
 <section class="sec groups" id="groups" style="--bg:#FFE4F0;--prev:#FFC9E3" aria-labelledby="c-h">
   <div class="wrap center">
     <h2 id="c-h" class="disp h2 rv">A pool for every group you’re in</h2>
-    <p class="lede rv">Roommates, your team, your chapter, the coworkers you eat with every day. Each group gets its own pool, for as long as you’re together.</p>
+    <p class="lede rv">It takes more than 200 hours together to become close friends.<a class="src" href="https://news.ku.edu/2018/03/06/study-reveals-number-hours-it-takes-make-friend" aria-label="Source: Jeffrey Hall, University of Kansas, 2018">Hall, 2018</a> Roommates, your team, your chapter, the coworkers you eat with every day: give each group its own pool, and the plans keep happening.</p>
     <a class="btn rv" href="#join">Join with your friends</a>
   </div>
   <div class="rails"><div class="track" id="r1"><div class="rc"><img src="assets/photos/groceries.webp" alt="" loading="lazy"><span class="badge tab">$1,800 pooled</span><div class="info"><span><b>Apt 4B</b><small>Rent and groceries, 4 roommates</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/burger-night.webp" alt="" loading="lazy"><span class="badge tab">$640 pooled</span><div class="info"><span><b>Friday dinners</b><small>Every week, 6 friends</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/soccer-match.webp" alt="" loading="lazy"><span class="badge tab">$1,450 pooled</span><div class="info"><span><b>IM soccer</b><small>Season fund, 11 teammates</small></span><span class="stack"><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""><img class="av" src="assets/faces/rin.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/campus-crowd.webp" alt="" loading="lazy"><span class="badge tab">$3,120 pooled</span><div class="info"><span><b>Chapter house</b><small>Chapter, 24</small></span><span class="stack"><img class="av" src="assets/faces/theo.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/pizza-duo.webp" alt="" loading="lazy"><span class="badge tab">$520 pooled</span><div class="info"><span><b>Lunch club</b><small>Daily, 5 coworkers</small></span><span class="stack"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/jeep-snow.webp" alt="" loading="lazy"><span class="badge tab">$2,400 pooled</span><div class="info"><span><b>Ski club</b><small>All season, 6 friends</small></span><span class="stack"><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/theo.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/couch-pizza.webp" alt="" loading="lazy"><span class="badge tab">$180 pooled</span><div class="info"><span><b>Movie nights</b><small>Dorm 3C, every Thursday</small></span><span class="stack"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/groceries.webp" alt="" loading="lazy"><span class="badge tab">$1,800 pooled</span><div class="info"><span><b>Apt 4B</b><small>Rent and groceries, 4 roommates</small></span><span class="stack"><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/burger-night.webp" alt="" loading="lazy"><span class="badge tab">$640 pooled</span><div class="info"><span><b>Friday dinners</b><small>Every week, 6 friends</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/soccer-match.webp" alt="" loading="lazy"><span class="badge tab">$1,450 pooled</span><div class="info"><span><b>IM soccer</b><small>Season fund, 11 teammates</small></span><span class="stack"><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""><img class="av" src="assets/faces/rin.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/campus-crowd.webp" alt="" loading="lazy"><span class="badge tab">$3,120 pooled</span><div class="info"><span><b>Chapter house</b><small>Chapter, 24</small></span><span class="stack"><img class="av" src="assets/faces/theo.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/pizza-duo.webp" alt="" loading="lazy"><span class="badge tab">$520 pooled</span><div class="info"><span><b>Lunch club</b><small>Daily, 5 coworkers</small></span><span class="stack"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/jeep-snow.webp" alt="" loading="lazy"><span class="badge tab">$2,400 pooled</span><div class="info"><span><b>Ski club</b><small>All season, 6 friends</small></span><span class="stack"><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""><img class="av" src="assets/faces/theo.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/couch-pizza.webp" alt="" loading="lazy"><span class="badge tab">$180 pooled</span><div class="info"><span><b>Movie nights</b><small>Dorm 3C, every Thursday</small></span><span class="stack"><img class="av" src="assets/faces/maya.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""></span></div></div></div><div class="track rev" id="r2" style="--dur:80s"><div class="rc"><img src="assets/photos/pickleball-crew.webp" alt="" loading="lazy"><span class="badge tab">$360 pooled</span><div class="info"><span><b>Pickleball club</b><small>Sundays, 8 players</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/birthday-hats.webp" alt="" loading="lazy"><span class="badge tab">$440 pooled</span><div class="info"><span><b>Birthday fund</b><small>The group chat, 7</small></span><span class="stack"><img class="av" src="assets/faces/theo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/group-hike.webp" alt="" loading="lazy"><span class="badge tab">$900 pooled</span><div class="info"><span><b>Hike club</b><small>Outdoor club, 12</small></span><span class="stack"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/jaylen.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/arches-pose.webp" alt="" loading="lazy"><span class="badge tab">$1,200 pooled</span><div class="info"><span><b>Dance team</b><small>Costumes and travel, 14</small></span><span class="stack"><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/park-hoops.webp" alt="" loading="lazy"><span class="badge tab">$220 pooled</span><div class="info"><span><b>Pickup hoops</b><small>Every Tuesday, 10 players</small></span><span class="stack"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/jaylen.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/park-walk.webp" alt="" loading="lazy"><span class="badge tab">$560 pooled</span><div class="info"><span><b>Floor 2</b><small>Hall events, 20</small></span><span class="stack"><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div></div><div class="rc"><img src="assets/photos/hill-crew.webp" alt="" loading="lazy"><span class="badge tab">$750 pooled</span><div class="info"><span><b>Summer trip</b><small>Road trip fund, 5 friends</small></span><span class="stack"><img class="av" src="assets/faces/jaylen.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/pickleball-crew.webp" alt="" loading="lazy"><span class="badge tab">$360 pooled</span><div class="info"><span><b>Pickleball club</b><small>Sundays, 8 players</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/birthday-hats.webp" alt="" loading="lazy"><span class="badge tab">$440 pooled</span><div class="info"><span><b>Birthday fund</b><small>The group chat, 7</small></span><span class="stack"><img class="av" src="assets/faces/theo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/group-hike.webp" alt="" loading="lazy"><span class="badge tab">$900 pooled</span><div class="info"><span><b>Hike club</b><small>Outdoor club, 12</small></span><span class="stack"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/jaylen.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/arches-pose.webp" alt="" loading="lazy"><span class="badge tab">$1,200 pooled</span><div class="info"><span><b>Dance team</b><small>Costumes and travel, 14</small></span><span class="stack"><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/nia.jpg" alt=""><img class="av" src="assets/faces/liv.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/park-hoops.webp" alt="" loading="lazy"><span class="badge tab">$220 pooled</span><div class="info"><span><b>Pickup hoops</b><small>Every Tuesday, 10 players</small></span><span class="stack"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/jaylen.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/park-walk.webp" alt="" loading="lazy"><span class="badge tab">$560 pooled</span><div class="info"><span><b>Floor 2</b><small>Hall events, 20</small></span><span class="stack"><img class="av" src="assets/faces/ari.jpg" alt=""><img class="av" src="assets/faces/jordan.jpg" alt=""><img class="av" src="assets/faces/lena.jpg" alt=""></span></div></div><div class="rc" aria-hidden="true"><img src="assets/photos/hill-crew.webp" alt="" loading="lazy"><span class="badge tab">$750 pooled</span><div class="info"><span><b>Summer trip</b><small>Road trip fund, 5 friends</small></span><span class="stack"><img class="av" src="assets/faces/jaylen.jpg" alt=""><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span></div></div></div></div>
@@ -936,7 +968,7 @@ html:not(.js) .core{position:relative}
     </div>
     <div class="txt">
       <h2 id="mk-h" class="disp h2 rv">Get your own custom Pool card</h2>
-      <p class="lede rv">Your pool collects droplets for chipping in on time and showing up together, week after week. Spend them on new looks for your pool’s card.</p>
+      <p class="lede rv">Your pool collects droplets for chipping in on time and showing up together, week after week. Spend them together on new looks for your pool’s card.</p>
     </div>
   </div>
 </section>
@@ -972,6 +1004,7 @@ html:not(.js) .core{position:relative}
       <ul class="facts">
         <li class="rv"><b>No interest, ever.</b> Pool doesn’t lend money. You spend what your group has put in.</li>
         <li class="rv"><b>Nobody fronts it.</b> Shares go in before the plan, so there’s nothing to chase after.</li>
+        <li class="rv"><b>Nobody holds the money.</b> It sits in the pool, never in one person’s account, and nobody can move it to themselves. The host can’t either.</li>
         <li class="rv"><b>The host sets who can tap.</b> Pick who can spend from the pool, and change it anytime.</li>
         <li class="rv"><b>Every dollar in the open.</b> Each chip-in and each spend shows up for everyone in the pool.</li>
         <li class="rv"><b>Droplets, not cash.</b> Droplets get your pool new card looks and move it up the campus leaderboard. They have no cash value.</li>
@@ -999,7 +1032,7 @@ html:not(.js) .core{position:relative}
     <div class="txt">
       <h2 id="bd-h" class="disp h2 rv">Build your pool</h2>
       <p class="lede rv">Young adults spend about $250 a month on plans with friends, and only 18% budget for it.<a class="src" href="https://media.ally.com/2025-07-30-New-Ally-Bank-Survey-Reveals-the-Hidden-Financial-Cost-of-Friendships" aria-label="Source: Ally Bank survey, 2025">Ally, 2025</a> Pick what your pool is for, who’s in and how much, and see your year together.</p>
-      <p class="rv">Save it, and it’s waiting for your group the day Pool opens.</p>
+      <p class="rv">You agree the amount once, at the start, so nobody has to talk budgets plan by plan. Save it, and it’s waiting for your group the day Pool opens.</p>
     </div>
     <div class="builder rv" data-ui id="builder">
       <div class="bd-card" id="bd-card" aria-hidden="true"><span class="bw">Pool</span><span class="bn" id="bd-name">Friday dinners</span><span class="bnum">•••• 2026</span><span class="bexp">10/30</span></div>
@@ -1072,10 +1105,12 @@ html:not(.js) .core{position:relative}
     <h2 id="faq-h" class="disp h2 rv">Questions, answered</h2>
     <details class="rv" open><summary>Is Pool a bill-splitting app?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>No. Splitting apps tidy up after someone has already paid. With Pool your group chips in first and pays together from one pool, so nobody fronts anything and nobody owes anyone.</p></details>
     <details class="rv"><summary>Who can be in a pool?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Anyone you invite: roommates, a team, a club, a chapter, coworkers, the group chat. You can be in as many groups as you like, and each one has its own pool for as long as you need it.</p></details>
-    <details class="rv"><summary>Who controls the money in a pool?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>The host decides who can spend from the pool, and can change it anytime. Every chip-in and every spend shows up for everyone in the pool the second it happens, so nothing moves without the group seeing it.</p></details>
+    <details class="rv"><summary>Who controls the money in a pool?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>The host decides who can spend from the pool, and can change it anytime. Every chip-in and every spend shows up for everyone in the pool the second it happens, so nothing moves without the group seeing it. Nobody can move the pool’s money into their own account, the host included.</p></details>
     <details class="rv"><summary>What does Drippy do?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it finds options, books the one your group picks, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
     <details class="rv"><summary>Can Drippy spend without asking?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>No. Drippy finds the options and asks first. Nothing gets booked or paid until your group says yes, and every booking and receipt shows up for the whole pool.</p></details>
     <details class="rv"><summary>Where will our money be kept?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Pool isn’t a bank. Pools will be held at a partner bank, which we’ll name before anyone puts money in. Your pool’s money is never in one person’s account, every member’s share is tracked, and every chip-in and spend is visible to the whole pool.</p></details>
+    <details class="rv"><summary>What if a plan costs more than I can spend?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Your group agrees what each person chips in when you set up the pool, so nobody has to explain their budget plan by plan. Drippy plans to what the pool holds, and you can sit a round out privately.</p></details>
+    <details class="rv"><summary>What if someone leaves the group?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Their share of what’s left goes back to them, and the pool carries on for everyone else.</p></details>
     <details class="rv"><summary>Does Pool charge interest?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>No. Pool doesn’t lend money, so there’s no interest and no debt. The group spends what it has put in.</p></details>
     <details class="rv"><summary>What are droplets?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Droplets are what your pool collects for doing things together and chipping in on time. Trade them for new looks for your pool’s card. They have no cash value.</p></details>
     <details class="rv"><summary>Is there a physical card?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Not at launch. Every pool gets a virtual card as soon as it’s made.</p></details>
@@ -1176,6 +1211,10 @@ window.DRIPPY=(()=>{
     dp.innerHTML=R.list.map(c=>`<button type="button" data-dk="${c.k}" aria-label="${c.name}" title="${c.name}">${R.svg(c.k)}</button>`).join('');
     const setD=k=>{document.querySelectorAll('.dchar').forEach(el=>{el.innerHTML=R.svg(k,el.dataset.label||'')});dp.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dk===k)));put(dk,k)};
     let d=get(dk);if(!R.list.some(c=>c.k===d))d='A';setD(d);dp.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setD(b.dataset.dk)});
+    /* hero headline: the approved line, plus three from the research to compare in place */
+    const hb=[...document.querySelectorAll('#rbar [data-head]')],h1=document.getElementById('hero-h'),hk='pool-v12-head',H=hb.map(b=>b.textContent);
+    const setH=i=>{h1.innerHTML=H[i].replace(/\. (?=\S)/,'.<br>');h1.classList.toggle('long',H[i].length>20);hb.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));put(hk,String(i))};
+    let hi=parseInt(get(hk),10);if(!(hi>=0&&hi<H.length))hi=0;setH(hi);hb.forEach((b,j)=>b.addEventListener('click',()=>setH(j)));
   }
 
   /* ---------- prototype font slider: try the display face in a dozen Gen Z faces (remembered per viewer) ---------- */
@@ -1224,8 +1263,10 @@ window.DRIPPY=(()=>{
 
   /* ===================== hero: the live pool fills once, so the idea lands in the first seconds ===================== */
   {
-    const n=document.getElementById('hp-n'),arc=document.getElementById('hp-arc'),box=document.getElementById('hpool'),set=k=>{n.textContent=k+' of 6 in';arc.style.strokeDashoffset=(94.25*(1-k/6)).toFixed(2);box.classList.toggle('full',k===6)};
-    if(!reduce){let k=3;set(k);setTimeout(function step(){k++;set(k);if(k<6)setTimeout(step,650)},1100)}else set(6);
+    /* 3 of 6 in, 4, 5, 6, then "Booked": the ring is Pool's version of Uber's map */
+    const n=document.getElementById('hp-n'),arc=document.getElementById('hp-arc'),box=document.getElementById('hpool'),
+      set=k=>{const f=Math.min(k,6);n.textContent=k>6?'Booked':f+' of 6 in';arc.style.strokeDashoffset=(94.25*(1-f/6)).toFixed(2);box.classList.toggle('full',k>6)};
+    if(!reduce){let k=3;set(k);setTimeout(function step(){k++;set(k);if(k<7)setTimeout(step,k===6?900:650)},1100)}else set(7);
   }
 
   /* ===================== money is social now: the whirlpool ===================== */
@@ -1277,10 +1318,11 @@ window.DRIPPY=(()=>{
   /* ===================== never wonder who's paid: the usual chat, or a pool you can watch fill ===================== */
   {
     const so=document.getElementById('seg-old'),sn=document.getElementById('seg-new'),co=document.getElementById('chat-old'),cn=document.getElementById('chat-new'),seg=so.parentElement;
-    const rows=[...cn.querySelectorAll('.ch-rows li')],fill=document.getElementById('mt-fill'),amt=document.getElementById('mt-amt'),of=document.getElementById('mt-of'),done=document.getElementById('mt-done');
+    const rows=[...cn.querySelectorAll('.ch-rows li')],fill=document.getElementById('mt-fill'),amt=document.getElementById('mt-amt'),of=document.getElementById('mt-of'),done=document.getElementById('mt-done'),st=document.getElementById('mt-st');
     const msgs=[...co.querySelectorAll('.ch-log li')];let run=0;
     const sleep=(ms,id)=>new Promise(r=>setTimeout(()=>r(id===run),reduce?0:ms));
-    const fillTo=n=>{fill.style.setProperty('--w',(n/rows.length*100).toFixed(1)+'%');amt.textContent='$'+(n*160).toLocaleString('en-US');of.textContent=n+' of '+rows.length+' in'};
+    const fillTo=n=>{const N=rows.length;fill.style.setProperty('--w',(n/N*100).toFixed(1)+'%');amt.textContent='$'+(n*160).toLocaleString('en-US');of.textContent=n+' of '+N+' in';
+      st.textContent=n>=N?'Booked':n===N-1?'One more and Drippy books it':'Drippy books it when all '+N+' are in';st.classList.toggle('ok',n>=N)};
     async function show(which){
       const id=++run,isNew=which==='new';so.setAttribute('aria-pressed',String(!isNew));sn.setAttribute('aria-pressed',String(isNew));co.classList.toggle('on',!isNew);cn.classList.toggle('on',isNew);seg.classList.remove('nudge');
       if(isNew){rows.forEach(r=>r.classList.add('wait'));done.classList.add('wait');fillTo(0);
@@ -1309,25 +1351,25 @@ window.DRIPPY=(()=>{
   {
     const ok='<em class="ok">Chipped in</em>';
     const S=[
-      {pool:'Ski club',ask:'Cabin in Tahoe for 6, Jan 15 to 17, under $900 total',intro:'Three cabins fit your $900. The Ski club pool has $2,400 in it.',
+      {pool:'Ski club',ask:'Cabin in Tahoe for 6, Jan 15 to 17, under $900 total',look:['Searched 14 cabins near Tahoe for Jan 15 to 17','Kept the 3 that sleep 6 for under $900'],intro:'Three cabins fit your $900. The Ski club pool has $2,400 in it.',
        opts:[['Pine Hollow cabin','Sleeps 6, hot tub',840],['Lakeview A-frame','Sleeps 6, on the lake',890],['Ridge loft','Sleeps 6, near the lifts',760]],
-       pick:o=>({me:`${o[0]} looks good`,ask:`${o[0]}, Jan 15 to 17, is ${usd(o[2])} all in. I can book it and pay from the Ski club pool, which leaves ${usd(2400-o[2])} for the season.`,yes:'Go ahead, book it',ok1:['dev','Dev'],conf:'PH-4821',
+       pick:o=>({me:`${o[0]} looks good`,ask:`${o[0]}, Jan 15 to 17, is ${usd(o[2])} all in. I can book it and pay from the Ski club pool, which leaves ${usd(2400-o[2])} for the season.`,yes:'Go ahead, book it',ok1:['dev','Dev'],conf:'PH-4821',work:[`Held ${o[0]} for Jan 15 to 17`,`Paid ${usd(o[2])} from the Ski club pool`],
          title:`Booked and paid: ${o[0]}`,sub:`${usd(o[2])} from the Ski club pool. Confirmation sent to everyone`,card:['Ski club','navy'],rows:[['dev','Dev',ok],['theo','Theo',ok],['kai','Kai',ok],['mia','Mia',ok]],after:`Done. ${usd(2400-o[2])} left in the pool for lift tickets and gas.`})},
-      {pool:'Dinner club',ask:'Table for 8 on Friday, around $40 each',intro:'Two places have a table for 8 at 7:30. The Dinner club pool has $640, so this one’s covered.',
+      {pool:'Dinner club',ask:'Table for 8 on Friday, around $40 each',look:['Checked 9 places near campus for Friday at 7:30','Kept the 2 with a table for 8 around $40 each'],intro:'Two places have a table for 8 at 7:30. The Dinner club pool has $640, so this one’s covered.',
        opts:[['Nori House','Sushi, about $38 each',304],['Casa Verde','Tacos, about $39 each',312]],
-       pick:o=>({me:`${o[0]}, please`,ask:`I can reserve ${o[0]} for 8 at 7:30 and pay the bill from the pool on the night, about ${usd(o[2])} with tip.`,yes:'Go ahead, book it',ok1:['maya','Maya'],conf:'NH-7730',
+       pick:o=>({me:`${o[0]}, please`,ask:`I can reserve ${o[0]} for 8 at 7:30 and pay the bill from the pool on the night, about ${usd(o[2])} with tip.`,yes:'Go ahead, book it',ok1:['maya','Maya'],conf:'NH-7730',work:[`Reserved ${o[0]} for 8 at 7:30`,'Set the bill to come out of the pool on the night'],
          title:`Table for 8 at ${o[0]}`,sub:`Friday 7:30. The bill comes out of the Dinner club pool on the night`,card:['Dinner club',''],rows:[['maya','Maya',ok],['liv','Liv',ok],['nia','Nia',ok],['rin','Rin',ok]],after:`Booked. After Friday you’ll still have about ${usd(640-o[2])} for next week.`})},
-      {pool:'Pickleball club',ask:'A court for 8 on Sunday morning, under $60',intro:'Three courts are open. The Pickleball club pool has $360 in it.',
+      {pool:'Pickleball club',ask:'A court for 8 on Sunday morning, under $60',look:['Checked 5 courts for Sunday morning','Kept the 3 open for under $60'],intro:'Three courts are open. The Pickleball club pool has $360 in it.',
        opts:[['Campus rec center','10:00 to 12:00',24],['Riverside courts','9:00 to 11:00',40],['The Dink Club','9:30 to 11:30, indoor',56]],
-       pick:o=>({me:`Let’s do ${o[0]}`,ask:`${o[0]}, Sunday ${o[1].split(' ')[0]}, is ${usd(o[2])}. Want me to book it and pay from the pool?`,yes:'Yes, book it',ok1:['rin','Rin'],conf:'CT-1058',
+       pick:o=>({me:`Let’s do ${o[0]}`,ask:`${o[0]}, Sunday ${o[1].split(' ')[0]}, is ${usd(o[2])}. Want me to book it and pay from the pool?`,yes:'Yes, book it',ok1:['rin','Rin'],conf:'CT-1058',work:[`Booked ${o[0]} for Sunday ${o[1].split(' ')[0]}`,`Paid ${usd(o[2])} from the Pickleball club pool`],
          title:`Court booked at ${o[0]}`,sub:`Sunday ${o[1].split(' ')[0]}. Paid ${usd(o[2])} from the Pickleball club pool`,card:['Pickleball club','lime'],rows:[['rin','Rin',ok],['dev','Dev',ok],['leo','Leo',ok],['jaylen','Jaylen',ok]],after:`All set. ${usd(360-o[2])} left in the pool for the rest of the month.`})},
-      {pool:'Apt 4B',ask:'How are we doing for rent?',intro:'Apt 4B has $1,800 of $2,400. Lena and Ari each have $300 left to chip in, and rent is due in 4 days.',
+      {pool:'Apt 4B',ask:'How are we doing for rent?',look:['Checked the Apt 4B pool','Checked who’s chipped in for November'],intro:'Apt 4B has $1,800 of $2,400. Lena and Ari each have $300 left to chip in, and rent is due in 4 days.',
        opts:[['Remind Lena and Ari','Send a nudge now',0],['Remind them tomorrow','Wait one more day',0]],
-       pick:o=>({me:o[0],ask:`${o[0].includes('tomorrow')?'I’ll remind them tomorrow.':'Reminders sent to Lena and Ari.'} Want me to pay the $2,400 rent from the pool on the 1st, once it’s all in?`,yes:'Yes, pay it on the 1st',ok1:['jordan','Jordan'],conf:'',
+       pick:o=>({me:o[0],ask:`${o[0].includes('tomorrow')?'I’ll remind them tomorrow.':'Reminders sent to Lena and Ari.'} Want me to pay the $2,400 rent from the pool on the 1st, once it’s all in?`,yes:'Yes, pay it on the 1st',ok1:['jordan','Jordan'],conf:'',work:['Scheduled $2,400 for Nov 1','Set it to go once everyone’s in'],
          title:'Rent scheduled for Nov 1',sub:'$2,400 from the Apt 4B pool, paid once everyone’s in',card:['Apt 4B',''],rows:[['jordan','Jordan',ok],['lena','Lena','<em>$300 to go</em>'],['ari','Ari','<em>$300 to go</em>'],['you','You',ok]],after:'I’ll pay it the moment the last $600 lands, and tell you when it’s done.'})},
-      {pool:'Friday hangouts',ask:'What’s the plan this weekend? 6 of us, around $30 each',intro:'Three ideas that fit. The Friday hangouts pool has $640, and all 6 of you are free Saturday after 11.',
+      {pool:'Friday hangouts',ask:'What’s the plan this weekend? 6 of us, around $30 each',look:['Checked when all 6 of you are free','Found 11 ideas near campus','Kept the 3 that fit about $30 each'],intro:'Three ideas that fit. The Friday hangouts pool has $640, and all 6 of you are free Saturday after 11.',
        opts:[['Pickleball and brunch','Court at 11, brunch at 1',168],['Taco night','Casa Verde, 7:30',228],['Movie night in','Dorm 3C, pizza and snacks',54]],
-       pick:o=>({me:`Let’s do ${o[0].toLowerCase()}`,ask:`${o[0]} comes to ${usd(o[2])} for 6, about ${usd(o[2]/6)} each. I’ll book it and pay from the pool.`,yes:'Yes, book it',ok1:['liv','Liv'],conf:'WK-2210',
+       pick:o=>({me:`Let’s do ${o[0].toLowerCase()}`,ask:`${o[0]} comes to ${usd(o[2])} for 6, about ${usd(o[2]/6)} each. I’ll book it and pay from the pool.`,yes:'Yes, book it',ok1:['liv','Liv'],conf:'WK-2210',work:[`Locked in ${o[0].toLowerCase()} for Saturday`,`Paid ${usd(o[2])} from the pool`,'Sent everyone the plan'],
          title:`Saturday sorted: ${o[0].toLowerCase()}`,sub:`${usd(o[2])} from the Friday hangouts pool. Everyone has the plan`,card:['Friday hangouts',''],rows:[['liv','Liv',ok],['maya','Maya',ok],['dev','Dev',ok],['rin','Rin',ok]],after:`Booked. ${usd(640-o[2])} left in the pool for next weekend.`})},
     ];
     const card=(n,c)=>`<div class="pc ${c}" aria-hidden="true"><span class="wm">Pool</span></div>`;
@@ -1337,10 +1379,14 @@ window.DRIPPY=(()=>{
     let touched=false;log.closest('.agent').addEventListener('pointerdown',()=>{touched=true});log.closest('.agent').addEventListener('keydown',()=>{touched=true});
     const add=html=>{log.insertAdjacentHTML('beforeend',html);const el=log.lastElementChild;if(touched)requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.bottom>innerHeight-16)el.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})});return el};
     const typing=async(id,ms=900)=>{if(reduce||fast)return id===run;const t=add('<div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>');const ok=await wait(ms,id);t.remove();return ok};
+    /* Drippy narrates each step, so the group sees the work, not just the answer */
+    const work=async(id,steps)=>{const ul=add(`<ul class="work" aria-label="What Drippy did">${steps.map(t=>`<li>${t}</li>`).join('')}</ul>`),li=[...ul.children];
+      if(reduce||fast){li.forEach(l=>l.classList.add('on'));return id===run}
+      for(const l of li){l.classList.add('run');if(!await wait(560,id))return false;l.classList.remove('run');l.classList.add('on')}return id===run};
     async function play(k){
       const id=++run,s=S[k];bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));poolName.textContent='for '+s.pool;log.innerHTML='';
       add(`<div class="msg me">${s.ask}</div>`);
-      if(!await typing(id))return;
+      if(!await wait(300,id)||!await work(id,s.look))return;
       add(`<div class="msg dr">${s.intro}</div>`);
       if(!await wait(350,id))return;
       fast=false;
@@ -1352,7 +1398,7 @@ window.DRIPPY=(()=>{
         const cf=add(`<div class="cfm"><p>${r.ask}</p><p class="apr">${face(r.ok1[0])}${r.ok1[1]} said yes. Your yes books it.</p><div class="cbtns" role="group" aria-label="Book it?"><button type="button" class="yes">${r.yes}</button><button type="button" class="no">Not yet</button></div></div>`);
         cf.addEventListener('click',async ev=>{const btn=ev.target.closest('button');if(!btn||cf.classList.contains('done'))return;cf.classList.add('done');cf.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x===btn)x.classList.add('picked')});
           if(btn.classList.contains('no')){add('<div class="msg me">Not yet</div>');if(!await typing(id,700))return;add('<div class="msg dr">No problem. I’ll hold it for 24 hours and check back with everyone.</div>');return}
-          add(`<div class="msg me">${r.yes.replace(/^Yes, |^Go ahead, /,'Go ahead and ')}</div>`);if(!await typing(id,1100))return;
+          add(`<div class="msg me">${r.yes.replace(/^Yes, |^Go ahead, /,'Go ahead and ')}</div>`);if(!await wait(300,id)||!await work(id,r.work))return;
           add(`<div class="rcpt"><div class="top">${card(...r.card)}<div><b>${r.title}</b><span>${r.sub}</span>${r.conf?`<span class="conf">Confirmation ${r.conf}</span>`:''}</div></div><ul>${r.rows.map(([f,n,st])=>`<li>${f==='you'?'<span class="av you" aria-hidden="true">You</span>':face(f)}${n}${st}</li>`).join('')}</ul></div>`);
           if(!await wait(500,id))return;add(`<div class="msg dr">${r.after}</div>`)});
       });

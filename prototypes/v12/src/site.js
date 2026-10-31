@@ -41,6 +41,10 @@
     dp.innerHTML=R.list.map(c=>`<button type="button" data-dk="${c.k}" aria-label="${c.name}" title="${c.name}">${R.svg(c.k)}</button>`).join('');
     const setD=k=>{document.querySelectorAll('.dchar').forEach(el=>{el.innerHTML=R.svg(k,el.dataset.label||'')});dp.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dk===k)));put(dk,k)};
     let d=get(dk);if(!R.list.some(c=>c.k===d))d='A';setD(d);dp.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setD(b.dataset.dk)});
+    /* hero headline: the approved line, plus three from the research to compare in place */
+    const hb=[...document.querySelectorAll('#rbar [data-head]')],h1=document.getElementById('hero-h'),hk='pool-v12-head',H=hb.map(b=>b.textContent);
+    const setH=i=>{h1.innerHTML=H[i].replace(/\. (?=\S)/,'.<br>');h1.classList.toggle('long',H[i].length>20);hb.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));put(hk,String(i))};
+    let hi=parseInt(get(hk),10);if(!(hi>=0&&hi<H.length))hi=0;setH(hi);hb.forEach((b,j)=>b.addEventListener('click',()=>setH(j)));
   }
 
   /* ---------- prototype font slider: try the display face in a dozen Gen Z faces (remembered per viewer) ---------- */
@@ -89,8 +93,10 @@
 
   /* ===================== hero: the live pool fills once, so the idea lands in the first seconds ===================== */
   {
-    const n=document.getElementById('hp-n'),arc=document.getElementById('hp-arc'),box=document.getElementById('hpool'),set=k=>{n.textContent=k+' of 6 in';arc.style.strokeDashoffset=(94.25*(1-k/6)).toFixed(2);box.classList.toggle('full',k===6)};
-    if(!reduce){let k=3;set(k);setTimeout(function step(){k++;set(k);if(k<6)setTimeout(step,650)},1100)}else set(6);
+    /* 3 of 6 in, 4, 5, 6, then "Booked": the ring is Pool's version of Uber's map */
+    const n=document.getElementById('hp-n'),arc=document.getElementById('hp-arc'),box=document.getElementById('hpool'),
+      set=k=>{const f=Math.min(k,6);n.textContent=k>6?'Booked':f+' of 6 in';arc.style.strokeDashoffset=(94.25*(1-f/6)).toFixed(2);box.classList.toggle('full',k>6)};
+    if(!reduce){let k=3;set(k);setTimeout(function step(){k++;set(k);if(k<7)setTimeout(step,k===6?900:650)},1100)}else set(7);
   }
 
   /* ===================== money is social now: the whirlpool ===================== */
@@ -142,10 +148,11 @@
   /* ===================== never wonder who's paid: the usual chat, or a pool you can watch fill ===================== */
   {
     const so=document.getElementById('seg-old'),sn=document.getElementById('seg-new'),co=document.getElementById('chat-old'),cn=document.getElementById('chat-new'),seg=so.parentElement;
-    const rows=[...cn.querySelectorAll('.ch-rows li')],fill=document.getElementById('mt-fill'),amt=document.getElementById('mt-amt'),of=document.getElementById('mt-of'),done=document.getElementById('mt-done');
+    const rows=[...cn.querySelectorAll('.ch-rows li')],fill=document.getElementById('mt-fill'),amt=document.getElementById('mt-amt'),of=document.getElementById('mt-of'),done=document.getElementById('mt-done'),st=document.getElementById('mt-st');
     const msgs=[...co.querySelectorAll('.ch-log li')];let run=0;
     const sleep=(ms,id)=>new Promise(r=>setTimeout(()=>r(id===run),reduce?0:ms));
-    const fillTo=n=>{fill.style.setProperty('--w',(n/rows.length*100).toFixed(1)+'%');amt.textContent='$'+(n*160).toLocaleString('en-US');of.textContent=n+' of '+rows.length+' in'};
+    const fillTo=n=>{const N=rows.length;fill.style.setProperty('--w',(n/N*100).toFixed(1)+'%');amt.textContent='$'+(n*160).toLocaleString('en-US');of.textContent=n+' of '+N+' in';
+      st.textContent=n>=N?'Booked':n===N-1?'One more and Drippy books it':'Drippy books it when all '+N+' are in';st.classList.toggle('ok',n>=N)};
     async function show(which){
       const id=++run,isNew=which==='new';so.setAttribute('aria-pressed',String(!isNew));sn.setAttribute('aria-pressed',String(isNew));co.classList.toggle('on',!isNew);cn.classList.toggle('on',isNew);seg.classList.remove('nudge');
       if(isNew){rows.forEach(r=>r.classList.add('wait'));done.classList.add('wait');fillTo(0);
@@ -174,25 +181,25 @@
   {
     const ok='<em class="ok">Chipped in</em>';
     const S=[
-      {pool:'Ski club',ask:'Cabin in Tahoe for 6, Jan 15 to 17, under $900 total',intro:'Three cabins fit your $900. The Ski club pool has $2,400 in it.',
+      {pool:'Ski club',ask:'Cabin in Tahoe for 6, Jan 15 to 17, under $900 total',look:['Searched 14 cabins near Tahoe for Jan 15 to 17','Kept the 3 that sleep 6 for under $900'],intro:'Three cabins fit your $900. The Ski club pool has $2,400 in it.',
        opts:[['Pine Hollow cabin','Sleeps 6, hot tub',840],['Lakeview A-frame','Sleeps 6, on the lake',890],['Ridge loft','Sleeps 6, near the lifts',760]],
-       pick:o=>({me:`${o[0]} looks good`,ask:`${o[0]}, Jan 15 to 17, is ${usd(o[2])} all in. I can book it and pay from the Ski club pool, which leaves ${usd(2400-o[2])} for the season.`,yes:'Go ahead, book it',ok1:['dev','Dev'],conf:'PH-4821',
+       pick:o=>({me:`${o[0]} looks good`,ask:`${o[0]}, Jan 15 to 17, is ${usd(o[2])} all in. I can book it and pay from the Ski club pool, which leaves ${usd(2400-o[2])} for the season.`,yes:'Go ahead, book it',ok1:['dev','Dev'],conf:'PH-4821',work:[`Held ${o[0]} for Jan 15 to 17`,`Paid ${usd(o[2])} from the Ski club pool`],
          title:`Booked and paid: ${o[0]}`,sub:`${usd(o[2])} from the Ski club pool. Confirmation sent to everyone`,card:['Ski club','navy'],rows:[['dev','Dev',ok],['theo','Theo',ok],['kai','Kai',ok],['mia','Mia',ok]],after:`Done. ${usd(2400-o[2])} left in the pool for lift tickets and gas.`})},
-      {pool:'Dinner club',ask:'Table for 8 on Friday, around $40 each',intro:'Two places have a table for 8 at 7:30. The Dinner club pool has $640, so this one’s covered.',
+      {pool:'Dinner club',ask:'Table for 8 on Friday, around $40 each',look:['Checked 9 places near campus for Friday at 7:30','Kept the 2 with a table for 8 around $40 each'],intro:'Two places have a table for 8 at 7:30. The Dinner club pool has $640, so this one’s covered.',
        opts:[['Nori House','Sushi, about $38 each',304],['Casa Verde','Tacos, about $39 each',312]],
-       pick:o=>({me:`${o[0]}, please`,ask:`I can reserve ${o[0]} for 8 at 7:30 and pay the bill from the pool on the night, about ${usd(o[2])} with tip.`,yes:'Go ahead, book it',ok1:['maya','Maya'],conf:'NH-7730',
+       pick:o=>({me:`${o[0]}, please`,ask:`I can reserve ${o[0]} for 8 at 7:30 and pay the bill from the pool on the night, about ${usd(o[2])} with tip.`,yes:'Go ahead, book it',ok1:['maya','Maya'],conf:'NH-7730',work:[`Reserved ${o[0]} for 8 at 7:30`,'Set the bill to come out of the pool on the night'],
          title:`Table for 8 at ${o[0]}`,sub:`Friday 7:30. The bill comes out of the Dinner club pool on the night`,card:['Dinner club',''],rows:[['maya','Maya',ok],['liv','Liv',ok],['nia','Nia',ok],['rin','Rin',ok]],after:`Booked. After Friday you’ll still have about ${usd(640-o[2])} for next week.`})},
-      {pool:'Pickleball club',ask:'A court for 8 on Sunday morning, under $60',intro:'Three courts are open. The Pickleball club pool has $360 in it.',
+      {pool:'Pickleball club',ask:'A court for 8 on Sunday morning, under $60',look:['Checked 5 courts for Sunday morning','Kept the 3 open for under $60'],intro:'Three courts are open. The Pickleball club pool has $360 in it.',
        opts:[['Campus rec center','10:00 to 12:00',24],['Riverside courts','9:00 to 11:00',40],['The Dink Club','9:30 to 11:30, indoor',56]],
-       pick:o=>({me:`Let’s do ${o[0]}`,ask:`${o[0]}, Sunday ${o[1].split(' ')[0]}, is ${usd(o[2])}. Want me to book it and pay from the pool?`,yes:'Yes, book it',ok1:['rin','Rin'],conf:'CT-1058',
+       pick:o=>({me:`Let’s do ${o[0]}`,ask:`${o[0]}, Sunday ${o[1].split(' ')[0]}, is ${usd(o[2])}. Want me to book it and pay from the pool?`,yes:'Yes, book it',ok1:['rin','Rin'],conf:'CT-1058',work:[`Booked ${o[0]} for Sunday ${o[1].split(' ')[0]}`,`Paid ${usd(o[2])} from the Pickleball club pool`],
          title:`Court booked at ${o[0]}`,sub:`Sunday ${o[1].split(' ')[0]}. Paid ${usd(o[2])} from the Pickleball club pool`,card:['Pickleball club','lime'],rows:[['rin','Rin',ok],['dev','Dev',ok],['leo','Leo',ok],['jaylen','Jaylen',ok]],after:`All set. ${usd(360-o[2])} left in the pool for the rest of the month.`})},
-      {pool:'Apt 4B',ask:'How are we doing for rent?',intro:'Apt 4B has $1,800 of $2,400. Lena and Ari each have $300 left to chip in, and rent is due in 4 days.',
+      {pool:'Apt 4B',ask:'How are we doing for rent?',look:['Checked the Apt 4B pool','Checked who’s chipped in for November'],intro:'Apt 4B has $1,800 of $2,400. Lena and Ari each have $300 left to chip in, and rent is due in 4 days.',
        opts:[['Remind Lena and Ari','Send a nudge now',0],['Remind them tomorrow','Wait one more day',0]],
-       pick:o=>({me:o[0],ask:`${o[0].includes('tomorrow')?'I’ll remind them tomorrow.':'Reminders sent to Lena and Ari.'} Want me to pay the $2,400 rent from the pool on the 1st, once it’s all in?`,yes:'Yes, pay it on the 1st',ok1:['jordan','Jordan'],conf:'',
+       pick:o=>({me:o[0],ask:`${o[0].includes('tomorrow')?'I’ll remind them tomorrow.':'Reminders sent to Lena and Ari.'} Want me to pay the $2,400 rent from the pool on the 1st, once it’s all in?`,yes:'Yes, pay it on the 1st',ok1:['jordan','Jordan'],conf:'',work:['Scheduled $2,400 for Nov 1','Set it to go once everyone’s in'],
          title:'Rent scheduled for Nov 1',sub:'$2,400 from the Apt 4B pool, paid once everyone’s in',card:['Apt 4B',''],rows:[['jordan','Jordan',ok],['lena','Lena','<em>$300 to go</em>'],['ari','Ari','<em>$300 to go</em>'],['you','You',ok]],after:'I’ll pay it the moment the last $600 lands, and tell you when it’s done.'})},
-      {pool:'Friday hangouts',ask:'What’s the plan this weekend? 6 of us, around $30 each',intro:'Three ideas that fit. The Friday hangouts pool has $640, and all 6 of you are free Saturday after 11.',
+      {pool:'Friday hangouts',ask:'What’s the plan this weekend? 6 of us, around $30 each',look:['Checked when all 6 of you are free','Found 11 ideas near campus','Kept the 3 that fit about $30 each'],intro:'Three ideas that fit. The Friday hangouts pool has $640, and all 6 of you are free Saturday after 11.',
        opts:[['Pickleball and brunch','Court at 11, brunch at 1',168],['Taco night','Casa Verde, 7:30',228],['Movie night in','Dorm 3C, pizza and snacks',54]],
-       pick:o=>({me:`Let’s do ${o[0].toLowerCase()}`,ask:`${o[0]} comes to ${usd(o[2])} for 6, about ${usd(o[2]/6)} each. I’ll book it and pay from the pool.`,yes:'Yes, book it',ok1:['liv','Liv'],conf:'WK-2210',
+       pick:o=>({me:`Let’s do ${o[0].toLowerCase()}`,ask:`${o[0]} comes to ${usd(o[2])} for 6, about ${usd(o[2]/6)} each. I’ll book it and pay from the pool.`,yes:'Yes, book it',ok1:['liv','Liv'],conf:'WK-2210',work:[`Locked in ${o[0].toLowerCase()} for Saturday`,`Paid ${usd(o[2])} from the pool`,'Sent everyone the plan'],
          title:`Saturday sorted: ${o[0].toLowerCase()}`,sub:`${usd(o[2])} from the Friday hangouts pool. Everyone has the plan`,card:['Friday hangouts',''],rows:[['liv','Liv',ok],['maya','Maya',ok],['dev','Dev',ok],['rin','Rin',ok]],after:`Booked. ${usd(640-o[2])} left in the pool for next weekend.`})},
     ];
     const card=(n,c)=>`<div class="pc ${c}" aria-hidden="true"><span class="wm">Pool</span></div>`;
@@ -202,10 +209,14 @@
     let touched=false;log.closest('.agent').addEventListener('pointerdown',()=>{touched=true});log.closest('.agent').addEventListener('keydown',()=>{touched=true});
     const add=html=>{log.insertAdjacentHTML('beforeend',html);const el=log.lastElementChild;if(touched)requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.bottom>innerHeight-16)el.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})});return el};
     const typing=async(id,ms=900)=>{if(reduce||fast)return id===run;const t=add('<div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>');const ok=await wait(ms,id);t.remove();return ok};
+    /* Drippy narrates each step, so the group sees the work, not just the answer */
+    const work=async(id,steps)=>{const ul=add(`<ul class="work" aria-label="What Drippy did">${steps.map(t=>`<li>${t}</li>`).join('')}</ul>`),li=[...ul.children];
+      if(reduce||fast){li.forEach(l=>l.classList.add('on'));return id===run}
+      for(const l of li){l.classList.add('run');if(!await wait(560,id))return false;l.classList.remove('run');l.classList.add('on')}return id===run};
     async function play(k){
       const id=++run,s=S[k];bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));poolName.textContent='for '+s.pool;log.innerHTML='';
       add(`<div class="msg me">${s.ask}</div>`);
-      if(!await typing(id))return;
+      if(!await wait(300,id)||!await work(id,s.look))return;
       add(`<div class="msg dr">${s.intro}</div>`);
       if(!await wait(350,id))return;
       fast=false;
@@ -217,7 +228,7 @@
         const cf=add(`<div class="cfm"><p>${r.ask}</p><p class="apr">${face(r.ok1[0])}${r.ok1[1]} said yes. Your yes books it.</p><div class="cbtns" role="group" aria-label="Book it?"><button type="button" class="yes">${r.yes}</button><button type="button" class="no">Not yet</button></div></div>`);
         cf.addEventListener('click',async ev=>{const btn=ev.target.closest('button');if(!btn||cf.classList.contains('done'))return;cf.classList.add('done');cf.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x===btn)x.classList.add('picked')});
           if(btn.classList.contains('no')){add('<div class="msg me">Not yet</div>');if(!await typing(id,700))return;add('<div class="msg dr">No problem. I’ll hold it for 24 hours and check back with everyone.</div>');return}
-          add(`<div class="msg me">${r.yes.replace(/^Yes, |^Go ahead, /,'Go ahead and ')}</div>`);if(!await typing(id,1100))return;
+          add(`<div class="msg me">${r.yes.replace(/^Yes, |^Go ahead, /,'Go ahead and ')}</div>`);if(!await wait(300,id)||!await work(id,r.work))return;
           add(`<div class="rcpt"><div class="top">${card(...r.card)}<div><b>${r.title}</b><span>${r.sub}</span>${r.conf?`<span class="conf">Confirmation ${r.conf}</span>`:''}</div></div><ul>${r.rows.map(([f,n,st])=>`<li>${f==='you'?'<span class="av you" aria-hidden="true">You</span>':face(f)}${n}${st}</li>`).join('')}</ul></div>`);
           if(!await wait(500,id))return;add(`<div class="msg dr">${r.after}</div>`)});
       });

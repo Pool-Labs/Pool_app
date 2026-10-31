@@ -32,6 +32,7 @@ html:not(.js) .core{position:relative}
   .js .ring{top:37%}
   .js .core{place-content:end center;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));gap:12px}
   .js .core .h1{font-size:calc(clamp(2.6rem,12vw,3.4rem) * var(--fdz))}
+  .js .core .h1.long{font-size:calc(min(2.6rem,10.4vw) * var(--fdz))} /* the two-sentence headline option keeps each sentence on one line */
   .js .core .lede{font-size:17px}
 }
 @media(max-width:760px){.focus figure{width:min(88vw,calc((100svh - var(--clear) - 24px) * 1.05))}.focus figcaption{font-size:22px;max-width:none}}
