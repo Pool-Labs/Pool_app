@@ -271,7 +271,7 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .rcpt .top{display:flex;align-items:center;gap:12px}
 .rcpt .top .pc{width:84px;flex:none}
 .rcpt .top b{display:block;font-weight:800}
-.rcpt .top>div>span{font-size:15px;color:var(--tint);font-weight:600}
+.rcpt .top>div>span{display:block;font-size:15px;color:var(--tint);font-weight:600}
 .rcpt .top .pc{width:72px}
 .rcpt ul{display:grid;gap:6px}
 .rcpt li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 10px;font-weight:600;font-size:15px}
@@ -291,7 +291,7 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes blink{50%{opacity:1}}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
-.can{max-width:1040px;margin:28px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.can{max-width:1040px;margin:32px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 28px}
 .can li{font-size:16px;line-height:1.4}
 .can b{display:block;font-weight:800;font-size:17px;margin-bottom:2px}
 .agent .fine{font-size:14px;color:var(--mute)}
@@ -617,6 +617,56 @@ html:not(.js) .story{aspect-ratio:auto}
 .builder .fine{font-size:14px;color:var(--mute)}
 @media(max-width:480px){.bd-row{grid-template-columns:minmax(0,1fr)}}
 
+/* Drippy's confirm step shows who has already said yes: one more yes books it */
+.apr{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--tint)}
+.apr .av{width:26px;height:26px}
+.rcpt .top .conf{display:block;margin-top:3px;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--tint);font-variant-numeric:tabular-nums}
+
+/* cited figures: a small source chip right after the claim */
+.src{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.7);font:700 13px var(--fb);color:var(--tint);text-decoration:none;vertical-align:2px}
+.src:hover{background:#fff;text-decoration:underline}
+.fld .hint{font-size:14px;color:var(--tint);font-weight:500}
+/* how Pool is different: a real table; Pool's column is the one in colour */
+.cmpw{margin-top:clamp(56px,6vw,88px);display:grid;gap:22px}
+.cmp-scroll{overflow-x:auto;border-radius:24px;background:rgba(255,255,255,.7)}
+.cmp{width:100%;min-width:640px;border-collapse:collapse;font-size:16px}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:1px solid rgba(23,43,71,.1)}
+.cmp tbody tr:last-child th,.cmp tbody tr:last-child td{border-bottom:0}
+.cmp thead th{font-weight:800;font-size:15px;color:var(--mute)}
+.cmp tbody th{font-weight:800;width:20%}
+.cmp td.us,.cmp th.us{background:var(--field);color:var(--ink);font-weight:700}
+.cmp thead th.us{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);font-size:22px;color:var(--ink)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* pick how Drippy nudges you: one private reminder, three tones */
+.nudge{max-width:1040px;margin:40px auto 0;background:rgba(255,255,255,.72);border-radius:28px;padding:clamp(18px,2.4vw,28px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.ng-l{display:grid;gap:10px;justify-items:start}
+.ng-h{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);font-size:clamp(1.5rem,2.2vw,2rem);line-height:1.05;letter-spacing:-.01em}
+.ng-l p{font-size:16px}
+.ng-seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--step)}
+.ng-seg button{border:0;border-radius:999px;min-height:44px;padding:0 18px;background:transparent;font:700 15px var(--fb);color:var(--ink);cursor:pointer}
+.ng-seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.ng-card{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:22px;padding:14px 16px}
+.ng-card .dav{width:36px;flex:none}
+.ng-b{display:grid;grid-template-columns:1fr auto;gap:2px 8px;min-width:0}
+.ng-b b{font-weight:800}
+.ng-b small{font-size:13px;color:var(--mute);font-weight:600}
+.ng-b p{grid-column:1/-1;font-size:16px;line-height:1.4}
+@media(max-width:760px){.nudge{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+  /* phones: one card per question, Pool's answer last and in colour, nothing scrolls sideways */
+  .cmp-scroll{overflow:visible;background:none;border-radius:0}
+  .cmp{min-width:0;display:block}
+  .cmp thead{display:none}
+  .cmp tbody{display:grid;gap:10px}
+  .cmp tr{display:grid;background:rgba(255,255,255,.75);border-radius:20px;overflow:hidden}
+  .cmp th,.cmp td{display:block;border:0;padding:8px 16px}
+  .cmp tbody th{width:auto;padding-top:14px;font-size:17px}
+  .cmp td::before{content:attr(data-l);display:block;font-size:13px;font-weight:800;color:var(--mute)}
+  .cmp td.us{padding-bottom:14px}
+  .cmp td.us::before{color:var(--tint)}
+}
+
 /* ===== Hero: you stand inside a tunnel of hangouts that turns as you scroll,
    then one hangout at a time comes forward with how its pool paid ===== */
 .hero{height:auto}
@@ -730,7 +780,7 @@ html:not(.js) .core{position:relative}
   <div class="wrap two">
     <div class="txt">
       <h2 id="fix-h" class="disp h2 rv">Never wonder who’s paid</h2>
-      <p class="lede rv">The hard part of money with friends was never the money. It’s fronting it, chasing it, and not knowing who’s actually paid.</p>
+      <p class="lede rv">76% of Gen Z who fronted money for a group say they were never fully paid back.<a class="src" href="https://www.zelle.com/press-releases/new-zelle-research-group-chat-lit-settling-another-story" aria-label="Source: Zelle research, 2026">Zelle, 2026</a> The money isn’t the hard part. Fronting it, chasing it and not knowing who’s paid is.</p>
       <p class="rv">In a pool, everyone chips in before the plan, and everyone watches it fill up. Nobody plays bank, nobody sends the awkward reminder, and nobody has to keep track.</p>
       <div class="seg rv" role="group" aria-label="Show the same plan">
         <button type="button" id="seg-old" aria-pressed="true" aria-controls="chat-old">The usual way</button>
@@ -816,7 +866,7 @@ html:not(.js) .core{position:relative}
     <div class="center">
       <span class="mascot dchar rv" data-label="Drippy"><img src="assets/logo/drippy.webp" alt="" width="82" height="119"></span>
       <h2 id="dr-h" class="disp h2 rv">Meet Drippy</h2>
-      <p class="lede rv">The AI agent that plans for your group. Tell it what you want and what you want to spend. It finds the options, books the one you pick and pays from the pool.</p>
+      <p class="lede rv">Pool’s AI agent. Tell Drippy the vibe and the budget, and it does the scrolling. It books what your group picks and pays from the pool, and nothing gets booked without a yes.</p>
     </div>
     <div class="agent rv" data-ui>
       <div class="hd"><span class="dchar dav"><img src="assets/logo/drippy.webp" alt="" width="28" height="41"></span><b>Ask Drippy</b><span id="dr-pool">for Ski club</span></div>
@@ -824,14 +874,24 @@ html:not(.js) .core{position:relative}
         <button type="button" data-k="0" aria-pressed="true">Plan a ski weekend</button><button type="button" data-k="1" aria-pressed="false">Book Friday dinner</button><button type="button" data-k="2" aria-pressed="false">Get a court for Sunday</button><button type="button" data-k="3" aria-pressed="false">Check on rent</button>
       </div>
       <div class="log" id="log" aria-live="polite"><div class="msg me">Cabin in Tahoe for 6, Jan 15 to 17, under $900 total</div><div class="msg dr">Three cabins fit your $900. The pool has $960 in it.</div><div class="opts" role="group" aria-label="Pick an option"><button type="button" class="opt" aria-pressed="false"><b>Pine Hollow cabin</b><span>Sleeps 6, hot tub</span><strong class="tab">$840</strong></button><button type="button" class="opt" aria-pressed="false"><b>Lakeview A-frame</b><span>Sleeps 6, on the lake</span><strong class="tab">$890</strong></button><button type="button" class="opt" aria-pressed="false"><b>Ridge loft</b><span>Sleeps 6, near the lifts</span><strong class="tab">$760</strong></button></div></div>
-      <p class="fine">Example conversation. Places and prices are examples.</p>
+      <p class="fine">A preview of Drippy. Places and prices are examples.</p>
     </div>
     <ul class="can">
-      <li class="rv"><b>Finds options</b>Places and plans that fit what the pool can spend.</li>
-      <li class="rv"><b>Books and pays</b>You pick, Drippy books it and pays from the pool.</li>
-      <li class="rv"><b>Reminds everyone</b>Nudges whoever hasn’t chipped in yet.</li>
-      <li class="rv"><b>Watches the balance</b>Tells you before the pool runs low.</li>
+      <li class="rv"><b>Does the scrolling</b>Finds places that fit the vibe, the date and what the pool can spend.</li>
+      <li class="rv"><b>Books on a yes</b>Nothing gets booked until your group says yes. Then it pays from the pool.</li>
+      <li class="rv"><b>Receipts for everyone</b>Every booking and every charge shows up for the whole pool.</li>
+      <li class="rv"><b>Handles the nudges</b>Reminds whoever hasn’t chipped in, privately, so nobody has to be that friend.</li>
+      <li class="rv"><b>Finds a time that works</b>Checks who’s free before it books, so the plan actually happens.</li>
+      <li class="rv"><b>Watches the balance</b>Tells you before the pool runs low, and keeps rent on schedule.</li>
     </ul>
+    <div class="nudge rv" data-ui>
+      <div class="ng-l">
+        <h3 class="ng-h">Pick how Drippy nudges you</h3>
+        <p>Only you see your nudges. Drippy never calls anyone out in front of the group.</p>
+        <div class="ng-seg" id="ng-seg" role="group" aria-label="Nudge style"><button type="button" data-n="chill" aria-pressed="true">Chill</button><button type="button" data-n="hype" aria-pressed="false">Hype</button><button type="button" data-n="spicy" aria-pressed="false">Spicy</button></div>
+      </div>
+      <div class="ng-card"><span class="dchar dav" data-label=""></span><div class="ng-b"><b>Drippy</b><small>now</small><p id="ng-text" aria-live="polite">Hey Kai, your $160 for Tahoe is the last one in. No rush, the cabin’s held till Friday.</p></div></div>
+    </div>
   </div>
 </section>
 
@@ -904,13 +964,27 @@ html:not(.js) .core{position:relative}
       </ul>
     </div>
   </div>
+  <div class="wrap cmpw">
+    <h3 class="h3 rv" id="cmp-h">Not another way to pay someone back</h3>
+    <div class="cmp-scroll rv" role="region" aria-labelledby="cmp-h" tabindex="0">
+      <table class="cmp">
+        <thead><tr><th scope="col"><span class="vh">Question</span></th><th scope="col">Splitting apps</th><th scope="col">Collect-by-link pools</th><th scope="col" class="us">Pool</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Who fronts it?</th><td data-l="Splitting apps">One friend pays, then chases everyone</td><td data-l="Collect-by-link pools">Nobody. Everyone pays in first</td><td class="us" data-l="Pool">Nobody. Everyone chips in first</td></tr>
+          <tr><th scope="row">Where the money sits</th><td data-l="Splitting apps">With whoever paid</td><td data-l="Collect-by-link pools">In the organizer’s own balance</td><td class="us" data-l="Pool">In the pool, never in one person’s account</td></tr>
+          <tr><th scope="row">How it’s spent</th><td data-l="Splitting apps">Whoever paid already spent it</td><td data-l="Collect-by-link pools">The organizer cashes out and pays</td><td class="us" data-l="Pool">From the group’s own card, by whoever the host lets tap</td></tr>
+          <tr><th scope="row">How long it lasts</th><td data-l="Splitting apps">One bill at a time</td><td data-l="Collect-by-link pools">One goal, then it closes</td><td class="us" data-l="Pool">As long as your group is together</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </section>
 
 <section class="sec build" id="build" style="--bg:#FFC9E3;--prev:#FFE4F0" aria-labelledby="bd-h">
   <div class="wrap two">
     <div class="txt">
       <h2 id="bd-h" class="disp h2 rv">Build your pool</h2>
-      <p class="lede rv">Pick what it’s for, who’s in and how much. See what your group spends together in a year, and what nobody has to front anymore.</p>
+      <p class="lede rv">Young adults spend about $250 a month on plans with friends, and only 18% budget for it.<a class="src" href="https://media.ally.com/2025-07-30-New-Ally-Bank-Survey-Reveals-the-Hidden-Financial-Cost-of-Friendships" aria-label="Source: Ally Bank survey, 2025">Ally, 2025</a> Pick what your pool is for, who’s in and how much, and see your year together.</p>
       <p class="rv">Save it, and it’s waiting for your group the day Pool opens.</p>
     </div>
     <div class="builder rv" data-ui id="builder">
@@ -955,11 +1029,11 @@ html:not(.js) .core{position:relative}
             <label class="fld"><span>Email</span><input id="wl-email" type="email" autocomplete="email" required></label>
           </div>
           <div class="row2">
-            <label class="fld"><span>School <span class="opt-l">(optional)</span></span><input id="wl-school" autocomplete="organization"></label>
-            <label class="fld"><span>Group name <span class="opt-l">(optional)</span></span><input id="wl-group" autocomplete="off"></label>
+            <label class="fld"><span>School <span class="opt-l">(optional)</span></span><input id="wl-school" autocomplete="organization" aria-describedby="wl-school-h"><small class="hint" id="wl-school-h">So we can open Pool at your school first.</small></label>
+            <label class="fld"><span>Group name <span class="opt-l">(optional)</span></span><input id="wl-group" autocomplete="off" aria-describedby="wl-group-h"><small class="hint" id="wl-group-h">Your friends join this group with your link.</small></label>
           </div>
           <div class="fld"><span id="h-lab">Social handle <span class="opt-l">(optional)</span></span>
-            <div class="hand"><select id="wl-plat" aria-label="Platform"><option>Instagram</option><option>TikTok</option><option>Snapchat</option><option>X</option></select><input id="wl-handle" placeholder="@yourname" aria-labelledby="h-lab" autocomplete="off"></div>
+            <div class="hand"><select id="wl-plat" aria-label="Platform"><option>Instagram</option><option>TikTok</option><option>Snapchat</option><option>X</option></select><input id="wl-handle" placeholder="@yourname" aria-labelledby="h-lab" aria-describedby="wl-handle-h" autocomplete="off"></div><small class="hint" id="wl-handle-h">So friends on the list can find you. We never post anything.</small>
           </div>
           <button class="btn" type="submit">Join the waitlist</button>
           <p class="note" id="wl-note" role="status"></p>
@@ -984,7 +1058,10 @@ html:not(.js) .core{position:relative}
     <h2 id="faq-h" class="disp h2 rv">Questions, answered</h2>
     <details class="rv" open><summary>Is Pool a bill-splitting app?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>No. Splitting apps tidy up after someone has already paid. With Pool your group chips in first and pays together from one pool, so nobody fronts anything and nobody owes anyone.</p></details>
     <details class="rv"><summary>Who can be in a pool?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Anyone you invite: roommates, a team, a club, a chapter, coworkers, the group chat. You can be in as many groups as you like, and each one has its own pool for as long as you need it.</p></details>
-    <details class="rv"><summary>What does Drippy do?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it suggests options, books the one you pick, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
+    <details class="rv"><summary>Who controls the money in a pool?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>The host decides who can spend from the pool, and can change it anytime. Every chip-in and every spend shows up for everyone in the pool the second it happens, so nothing moves without the group seeing it.</p></details>
+    <details class="rv"><summary>What does Drippy do?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it finds options, books the one your group picks, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
+    <details class="rv"><summary>Can Drippy spend without asking?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>No. Drippy finds the options and asks first. Nothing gets booked or paid until your group says yes, and every booking and receipt shows up for the whole pool.</p></details>
+    <details class="rv"><summary>Where will our money be kept?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Pool isn’t a bank. Pools will be held at a partner bank, which we’ll name before anyone puts money in. Your pool’s money is never in one person’s account, every member’s share is tracked, and every chip-in and spend is visible to the whole pool.</p></details>
     <details class="rv"><summary>Does Pool charge interest?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>No. Pool doesn’t lend money, so there’s no interest and no debt. The group spends what it has put in.</p></details>
     <details class="rv"><summary>What are droplets?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Droplets are what your pool collects for doing things together and chipping in on time. Trade them for new looks for your pool’s card. They have no cash value.</p></details>
     <details class="rv"><summary>Is there a physical card?<i><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></i></summary><p>Not at launch. Every pool gets a virtual card as soon as it’s made.</p></details>
@@ -1214,19 +1291,19 @@ window.DRIPPY=(()=>{
     const S=[
       {pool:'Ski club',ask:'Cabin in Tahoe for 6, Jan 15 to 17, under $900 total',intro:'Three cabins fit your $900. The Ski club pool has $2,400 in it.',
        opts:[['Pine Hollow cabin','Sleeps 6, hot tub',840],['Lakeview A-frame','Sleeps 6, on the lake',890],['Ridge loft','Sleeps 6, near the lifts',760]],
-       pick:o=>({me:`${o[0]} looks good`,ask:`${o[0]}, Jan 15 to 17, is ${usd(o[2])}. I can book it now and pay from the Ski club pool. That leaves ${usd(2400-o[2])} for the season.`,yes:'Go ahead, book it',
+       pick:o=>({me:`${o[0]} looks good`,ask:`${o[0]}, Jan 15 to 17, is ${usd(o[2])} all in. I can book it and pay from the Ski club pool, which leaves ${usd(2400-o[2])} for the season.`,yes:'Go ahead, book it',ok1:['dev','Dev'],conf:'PH-4821',
          title:`Booked and paid: ${o[0]}`,sub:`${usd(o[2])} from the Ski club pool. Confirmation sent to everyone`,card:['Ski club','navy'],rows:[['dev','Dev',ok],['theo','Theo',ok],['kai','Kai',ok],['mia','Mia',ok]],after:`Done. ${usd(2400-o[2])} left in the pool for lift tickets and gas.`})},
       {pool:'Dinner club',ask:'Table for 8 on Friday, around $40 each',intro:'Two places have a table for 8 at 7:30. The Dinner club pool has $640, so this one’s covered.',
        opts:[['Nori House','Sushi, about $38 each',304],['Casa Verde','Tacos, about $39 each',312]],
-       pick:o=>({me:`${o[0]}, please`,ask:`I can reserve ${o[0]} for 8 at 7:30 and pay the bill from the pool on the night, about ${usd(o[2])}.`,yes:'Go ahead, book it',
+       pick:o=>({me:`${o[0]}, please`,ask:`I can reserve ${o[0]} for 8 at 7:30 and pay the bill from the pool on the night, about ${usd(o[2])} with tip.`,yes:'Go ahead, book it',ok1:['maya','Maya'],conf:'NH-7730',
          title:`Table for 8 at ${o[0]}`,sub:`Friday 7:30. The bill comes out of the Dinner club pool on the night`,card:['Dinner club',''],rows:[['maya','Maya',ok],['liv','Liv',ok],['nia','Nia',ok],['rin','Rin',ok]],after:`Booked. After Friday you’ll still have about ${usd(640-o[2])} for next week.`})},
       {pool:'Pickleball club',ask:'A court for 8 on Sunday morning, under $60',intro:'Three courts are open. The Pickleball club pool has $360 in it.',
        opts:[['Campus rec center','10:00 to 12:00',24],['Riverside courts','9:00 to 11:00',40],['The Dink Club','9:30 to 11:30, indoor',56]],
-       pick:o=>({me:`Let’s do ${o[0]}`,ask:`${o[0]}, Sunday ${o[1].split(' ')[0]}, is ${usd(o[2])}. Want me to book it and pay from the pool?`,yes:'Yes, book it',
+       pick:o=>({me:`Let’s do ${o[0]}`,ask:`${o[0]}, Sunday ${o[1].split(' ')[0]}, is ${usd(o[2])}. Want me to book it and pay from the pool?`,yes:'Yes, book it',ok1:['rin','Rin'],conf:'CT-1058',
          title:`Court booked at ${o[0]}`,sub:`Sunday ${o[1].split(' ')[0]}. Paid ${usd(o[2])} from the Pickleball club pool`,card:['Pickleball club','lime'],rows:[['rin','Rin',ok],['dev','Dev',ok],['leo','Leo',ok],['jaylen','Jaylen',ok]],after:`All set. ${usd(360-o[2])} left in the pool for the rest of the month.`})},
       {pool:'Apt 4B',ask:'How are we doing for rent?',intro:'Apt 4B has $1,800 of $2,400. Lena and Ari each have $300 left to chip in, and rent is due in 4 days.',
        opts:[['Remind Lena and Ari','Send a nudge now',0],['Remind them tomorrow','Wait one more day',0]],
-       pick:o=>({me:o[0],ask:`${o[0].includes('tomorrow')?'I’ll remind them tomorrow.':'Reminders sent to Lena and Ari.'} Want me to pay the $2,400 rent from the pool on the 1st, once it’s all in?`,yes:'Yes, pay it on the 1st',
+       pick:o=>({me:o[0],ask:`${o[0].includes('tomorrow')?'I’ll remind them tomorrow.':'Reminders sent to Lena and Ari.'} Want me to pay the $2,400 rent from the pool on the 1st, once it’s all in?`,yes:'Yes, pay it on the 1st',ok1:['jordan','Jordan'],conf:'',
          title:'Rent scheduled for Nov 1',sub:'$2,400 from the Apt 4B pool, paid once everyone’s in',card:['Apt 4B',''],rows:[['jordan','Jordan',ok],['lena','Lena','<em>$300 to go</em>'],['ari','Ari','<em>$300 to go</em>'],['you','You',ok]],after:'I’ll pay it the moment the last $600 lands, and tell you when it’s done.'})},
     ];
     const card=(n,c)=>`<div class="pc ${c}" aria-hidden="true"><span class="wm">Pool</span></div>`;
@@ -1248,16 +1325,23 @@ window.DRIPPY=(()=>{
         const o=s.opts[+b.dataset.i],r=s.pick(o);b.classList.add('picked');b.setAttribute('aria-pressed','true');box.classList.add('done');box.querySelectorAll('.opt').forEach(x=>{if(x!==b)x.disabled=true});
         add(`<div class="msg me">${r.me}</div>`);if(!await typing(id,900))return;
         /* Drippy offers to book and pay; the person tells it to go ahead */
-        const cf=add(`<div class="cfm"><p>${r.ask}</p><div class="cbtns" role="group" aria-label="Book it?"><button type="button" class="yes">${r.yes}</button><button type="button" class="no">Not yet</button></div></div>`);
+        const cf=add(`<div class="cfm"><p>${r.ask}</p><p class="apr">${face(r.ok1[0])}${r.ok1[1]} said yes. Your yes books it.</p><div class="cbtns" role="group" aria-label="Book it?"><button type="button" class="yes">${r.yes}</button><button type="button" class="no">Not yet</button></div></div>`);
         cf.addEventListener('click',async ev=>{const btn=ev.target.closest('button');if(!btn||cf.classList.contains('done'))return;cf.classList.add('done');cf.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x===btn)x.classList.add('picked')});
           if(btn.classList.contains('no')){add('<div class="msg me">Not yet</div>');if(!await typing(id,700))return;add('<div class="msg dr">No problem. I’ll hold it for 24 hours and check back with everyone.</div>');return}
           add(`<div class="msg me">${r.yes.replace(/^Yes, |^Go ahead, /,'Go ahead and ')}</div>`);if(!await typing(id,1100))return;
-          add(`<div class="rcpt"><div class="top">${card(...r.card)}<div><b>${r.title}</b><span>${r.sub}</span></div></div><ul>${r.rows.map(([f,n,st])=>`<li>${f==='you'?'<span class="av you" aria-hidden="true">You</span>':face(f)}${n}${st}</li>`).join('')}</ul></div>`);
+          add(`<div class="rcpt"><div class="top">${card(...r.card)}<div><b>${r.title}</b><span>${r.sub}</span>${r.conf?`<span class="conf">Confirmation ${r.conf}</span>`:''}</div></div><ul>${r.rows.map(([f,n,st])=>`<li>${f==='you'?'<span class="av you" aria-hidden="true">You</span>':face(f)}${n}${st}</li>`).join('')}</ul></div>`);
           if(!await wait(500,id))return;add(`<div class="msg dr">${r.after}</div>`)});
       });
     }
     bs.forEach((b,k)=>b.addEventListener('click',()=>play(k)));
     fast=true;play(0);
+  }
+
+  /* ===================== pick how Drippy nudges you ===================== */
+  {
+    const T={chill:'Hey Kai, your $160 for Tahoe is the last one in. No rush, the cabin’s held till Friday.',hype:'KAI. Tahoe is 5 of 6 and you’re the final boss. $160 and we’re booked.',spicy:'Kai, the cabin has a hot tub. You have a $160 gap. Only one of those is a vibe.'};
+    const bs=[...document.querySelectorAll('#ng-seg button')],out=document.getElementById('ng-text');
+    bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));out.textContent=T[b.dataset.n]}));
   }
 
   /* ===================== group rails ===================== */

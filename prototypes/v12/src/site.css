@@ -262,7 +262,7 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .rcpt .top{display:flex;align-items:center;gap:12px}
 .rcpt .top .pc{width:84px;flex:none}
 .rcpt .top b{display:block;font-weight:800}
-.rcpt .top>div>span{font-size:15px;color:var(--tint);font-weight:600}
+.rcpt .top>div>span{display:block;font-size:15px;color:var(--tint);font-weight:600}
 .rcpt .top .pc{width:72px}
 .rcpt ul{display:grid;gap:6px}
 .rcpt li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 10px;font-weight:600;font-size:15px}
@@ -282,7 +282,7 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes blink{50%{opacity:1}}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
-.can{max-width:1040px;margin:28px auto 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.can{max-width:1040px;margin:32px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 28px}
 .can li{font-size:16px;line-height:1.4}
 .can b{display:block;font-weight:800;font-size:17px;margin-bottom:2px}
 .agent .fine{font-size:14px;color:var(--mute)}
@@ -607,3 +607,53 @@ html:not(.js) .story{aspect-ratio:auto}
 .bd-save{justify-self:start}
 .builder .fine{font-size:14px;color:var(--mute)}
 @media(max-width:480px){.bd-row{grid-template-columns:minmax(0,1fr)}}
+
+/* Drippy's confirm step shows who has already said yes: one more yes books it */
+.apr{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--tint)}
+.apr .av{width:26px;height:26px}
+.rcpt .top .conf{display:block;margin-top:3px;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--tint);font-variant-numeric:tabular-nums}
+
+/* cited figures: a small source chip right after the claim */
+.src{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.7);font:700 13px var(--fb);color:var(--tint);text-decoration:none;vertical-align:2px}
+.src:hover{background:#fff;text-decoration:underline}
+.fld .hint{font-size:14px;color:var(--tint);font-weight:500}
+/* how Pool is different: a real table; Pool's column is the one in colour */
+.cmpw{margin-top:clamp(56px,6vw,88px);display:grid;gap:22px}
+.cmp-scroll{overflow-x:auto;border-radius:24px;background:rgba(255,255,255,.7)}
+.cmp{width:100%;min-width:640px;border-collapse:collapse;font-size:16px}
+.cmp th,.cmp td{text-align:left;vertical-align:top;padding:14px 16px;border-bottom:1px solid rgba(23,43,71,.1)}
+.cmp tbody tr:last-child th,.cmp tbody tr:last-child td{border-bottom:0}
+.cmp thead th{font-weight:800;font-size:15px;color:var(--mute)}
+.cmp tbody th{font-weight:800;width:20%}
+.cmp td.us,.cmp th.us{background:var(--field);color:var(--ink);font-weight:700}
+.cmp thead th.us{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);font-size:22px;color:var(--ink)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* pick how Drippy nudges you: one private reminder, three tones */
+.nudge{max-width:1040px;margin:40px auto 0;background:rgba(255,255,255,.72);border-radius:28px;padding:clamp(18px,2.4vw,28px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.ng-l{display:grid;gap:10px;justify-items:start}
+.ng-h{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);font-size:clamp(1.5rem,2.2vw,2rem);line-height:1.05;letter-spacing:-.01em}
+.ng-l p{font-size:16px}
+.ng-seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--step)}
+.ng-seg button{border:0;border-radius:999px;min-height:44px;padding:0 18px;background:transparent;font:700 15px var(--fb);color:var(--ink);cursor:pointer}
+.ng-seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.ng-card{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:22px;padding:14px 16px}
+.ng-card .dav{width:36px;flex:none}
+.ng-b{display:grid;grid-template-columns:1fr auto;gap:2px 8px;min-width:0}
+.ng-b b{font-weight:800}
+.ng-b small{font-size:13px;color:var(--mute);font-weight:600}
+.ng-b p{grid-column:1/-1;font-size:16px;line-height:1.4}
+@media(max-width:760px){.nudge{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+  /* phones: one card per question, Pool's answer last and in colour, nothing scrolls sideways */
+  .cmp-scroll{overflow:visible;background:none;border-radius:0}
+  .cmp{min-width:0;display:block}
+  .cmp thead{display:none}
+  .cmp tbody{display:grid;gap:10px}
+  .cmp tr{display:grid;background:rgba(255,255,255,.75);border-radius:20px;overflow:hidden}
+  .cmp th,.cmp td{display:block;border:0;padding:8px 16px}
+  .cmp tbody th{width:auto;padding-top:14px;font-size:17px}
+  .cmp td::before{content:attr(data-l);display:block;font-size:13px;font-weight:800;color:var(--mute)}
+  .cmp td.us{padding-bottom:14px}
+  .cmp td.us::before{color:var(--tint)}
+}

@@ -50,7 +50,7 @@
   <div class="wrap two">
     <div class="txt">
       <h2 id="fix-h" class="disp h2 rv">Never wonder who’s paid</h2>
-      <p class="lede rv">The hard part of money with friends was never the money. It’s fronting it, chasing it, and not knowing who’s actually paid.</p>
+      <p class="lede rv">76% of Gen Z who fronted money for a group say they were never fully paid back.<a class="src" href="https://www.zelle.com/press-releases/new-zelle-research-group-chat-lit-settling-another-story" aria-label="Source: Zelle research, 2026">Zelle, 2026</a> The money isn’t the hard part. Fronting it, chasing it and not knowing who’s paid is.</p>
       <p class="rv">In a pool, everyone chips in before the plan, and everyone watches it fill up. Nobody plays bank, nobody sends the awkward reminder, and nobody has to keep track.</p>
       <div class="seg rv" role="group" aria-label="Show the same plan">
         <button type="button" id="seg-old" aria-pressed="true" aria-controls="chat-old">The usual way</button>
@@ -136,7 +136,7 @@
     <div class="center">
       <span class="mascot dchar rv" data-label="Drippy"><img src="assets/logo/drippy.webp" alt="" width="82" height="119"></span>
       <h2 id="dr-h" class="disp h2 rv">Meet Drippy</h2>
-      <p class="lede rv">The AI agent that plans for your group. Tell it what you want and what you want to spend. It finds the options, books the one you pick and pays from the pool.</p>
+      <p class="lede rv">Pool’s AI agent. Tell Drippy the vibe and the budget, and it does the scrolling. It books what your group picks and pays from the pool, and nothing gets booked without a yes.</p>
     </div>
     <div class="agent rv" data-ui>
       <div class="hd"><span class="dchar dav"><img src="assets/logo/drippy.webp" alt="" width="28" height="41"></span><b>Ask Drippy</b><span id="dr-pool">for Ski club</span></div>
@@ -144,14 +144,24 @@
         <button type="button" data-k="0" aria-pressed="true">Plan a ski weekend</button><button type="button" data-k="1" aria-pressed="false">Book Friday dinner</button><button type="button" data-k="2" aria-pressed="false">Get a court for Sunday</button><button type="button" data-k="3" aria-pressed="false">Check on rent</button>
       </div>
       <div class="log" id="log" aria-live="polite">{{DRIP0}}</div>
-      <p class="fine">Example conversation. Places and prices are examples.</p>
+      <p class="fine">A preview of Drippy. Places and prices are examples.</p>
     </div>
     <ul class="can">
-      <li class="rv"><b>Finds options</b>Places and plans that fit what the pool can spend.</li>
-      <li class="rv"><b>Books and pays</b>You pick, Drippy books it and pays from the pool.</li>
-      <li class="rv"><b>Reminds everyone</b>Nudges whoever hasn’t chipped in yet.</li>
-      <li class="rv"><b>Watches the balance</b>Tells you before the pool runs low.</li>
+      <li class="rv"><b>Does the scrolling</b>Finds places that fit the vibe, the date and what the pool can spend.</li>
+      <li class="rv"><b>Books on a yes</b>Nothing gets booked until your group says yes. Then it pays from the pool.</li>
+      <li class="rv"><b>Receipts for everyone</b>Every booking and every charge shows up for the whole pool.</li>
+      <li class="rv"><b>Handles the nudges</b>Reminds whoever hasn’t chipped in, privately, so nobody has to be that friend.</li>
+      <li class="rv"><b>Finds a time that works</b>Checks who’s free before it books, so the plan actually happens.</li>
+      <li class="rv"><b>Watches the balance</b>Tells you before the pool runs low, and keeps rent on schedule.</li>
     </ul>
+    <div class="nudge rv" data-ui>
+      <div class="ng-l">
+        <h3 class="ng-h">Pick how Drippy nudges you</h3>
+        <p>Only you see your nudges. Drippy never calls anyone out in front of the group.</p>
+        <div class="ng-seg" id="ng-seg" role="group" aria-label="Nudge style"><button type="button" data-n="chill" aria-pressed="true">Chill</button><button type="button" data-n="hype" aria-pressed="false">Hype</button><button type="button" data-n="spicy" aria-pressed="false">Spicy</button></div>
+      </div>
+      <div class="ng-card"><span class="dchar dav" data-label=""></span><div class="ng-b"><b>Drippy</b><small>now</small><p id="ng-text" aria-live="polite">Hey Kai, your $160 for Tahoe is the last one in. No rush, the cabin’s held till Friday.</p></div></div>
+    </div>
   </div>
 </section>
 
@@ -214,13 +224,27 @@
       </ul>
     </div>
   </div>
+  <div class="wrap cmpw">
+    <h3 class="h3 rv" id="cmp-h">Not another way to pay someone back</h3>
+    <div class="cmp-scroll rv" role="region" aria-labelledby="cmp-h" tabindex="0">
+      <table class="cmp">
+        <thead><tr><th scope="col"><span class="vh">Question</span></th><th scope="col">Splitting apps</th><th scope="col">Collect-by-link pools</th><th scope="col" class="us">Pool</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Who fronts it?</th><td data-l="Splitting apps">One friend pays, then chases everyone</td><td data-l="Collect-by-link pools">Nobody. Everyone pays in first</td><td class="us" data-l="Pool">Nobody. Everyone chips in first</td></tr>
+          <tr><th scope="row">Where the money sits</th><td data-l="Splitting apps">With whoever paid</td><td data-l="Collect-by-link pools">In the organizer’s own balance</td><td class="us" data-l="Pool">In the pool, never in one person’s account</td></tr>
+          <tr><th scope="row">How it’s spent</th><td data-l="Splitting apps">Whoever paid already spent it</td><td data-l="Collect-by-link pools">The organizer cashes out and pays</td><td class="us" data-l="Pool">From the group’s own card, by whoever the host lets tap</td></tr>
+          <tr><th scope="row">How long it lasts</th><td data-l="Splitting apps">One bill at a time</td><td data-l="Collect-by-link pools">One goal, then it closes</td><td class="us" data-l="Pool">As long as your group is together</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
 </section>
 
 <section class="sec build" id="build" aria-labelledby="bd-h">
   <div class="wrap two">
     <div class="txt">
       <h2 id="bd-h" class="disp h2 rv">Build your pool</h2>
-      <p class="lede rv">Pick what it’s for, who’s in and how much. See what your group spends together in a year, and what nobody has to front anymore.</p>
+      <p class="lede rv">Young adults spend about $250 a month on plans with friends, and only 18% budget for it.<a class="src" href="https://media.ally.com/2025-07-30-New-Ally-Bank-Survey-Reveals-the-Hidden-Financial-Cost-of-Friendships" aria-label="Source: Ally Bank survey, 2025">Ally, 2025</a> Pick what your pool is for, who’s in and how much, and see your year together.</p>
       <p class="rv">Save it, and it’s waiting for your group the day Pool opens.</p>
     </div>
     <div class="builder rv" data-ui id="builder">
@@ -265,11 +289,11 @@
             <label class="fld"><span>Email</span><input id="wl-email" type="email" autocomplete="email" required></label>
           </div>
           <div class="row2">
-            <label class="fld"><span>School <span class="opt-l">(optional)</span></span><input id="wl-school" autocomplete="organization"></label>
-            <label class="fld"><span>Group name <span class="opt-l">(optional)</span></span><input id="wl-group" autocomplete="off"></label>
+            <label class="fld"><span>School <span class="opt-l">(optional)</span></span><input id="wl-school" autocomplete="organization" aria-describedby="wl-school-h"><small class="hint" id="wl-school-h">So we can open Pool at your school first.</small></label>
+            <label class="fld"><span>Group name <span class="opt-l">(optional)</span></span><input id="wl-group" autocomplete="off" aria-describedby="wl-group-h"><small class="hint" id="wl-group-h">Your friends join this group with your link.</small></label>
           </div>
           <div class="fld"><span id="h-lab">Social handle <span class="opt-l">(optional)</span></span>
-            <div class="hand"><select id="wl-plat" aria-label="Platform"><option>Instagram</option><option>TikTok</option><option>Snapchat</option><option>X</option></select><input id="wl-handle" placeholder="@yourname" aria-labelledby="h-lab" autocomplete="off"></div>
+            <div class="hand"><select id="wl-plat" aria-label="Platform"><option>Instagram</option><option>TikTok</option><option>Snapchat</option><option>X</option></select><input id="wl-handle" placeholder="@yourname" aria-labelledby="h-lab" aria-describedby="wl-handle-h" autocomplete="off"></div><small class="hint" id="wl-handle-h">So friends on the list can find you. We never post anything.</small>
           </div>
           <button class="btn" type="submit">Join the waitlist</button>
           <p class="note" id="wl-note" role="status"></p>
@@ -294,7 +318,10 @@
     <h2 id="faq-h" class="disp h2 rv">Questions, answered</h2>
     <details class="rv" open><summary>Is Pool a bill-splitting app?<i>{{PLUS}}</i></summary><p>No. Splitting apps tidy up after someone has already paid. With Pool your group chips in first and pays together from one pool, so nobody fronts anything and nobody owes anyone.</p></details>
     <details class="rv"><summary>Who can be in a pool?<i>{{PLUS}}</i></summary><p>Anyone you invite: roommates, a team, a club, a chapter, coworkers, the group chat. You can be in as many groups as you like, and each one has its own pool for as long as you need it.</p></details>
-    <details class="rv"><summary>What does Drippy do?<i>{{PLUS}}</i></summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it suggests options, books the one you pick, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
+    <details class="rv"><summary>Who controls the money in a pool?<i>{{PLUS}}</i></summary><p>The host decides who can spend from the pool, and can change it anytime. Every chip-in and every spend shows up for everyone in the pool the second it happens, so nothing moves without the group seeing it.</p></details>
+    <details class="rv"><summary>What does Drippy do?<i>{{PLUS}}</i></summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it finds options, books the one your group picks, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
+    <details class="rv"><summary>Can Drippy spend without asking?<i>{{PLUS}}</i></summary><p>No. Drippy finds the options and asks first. Nothing gets booked or paid until your group says yes, and every booking and receipt shows up for the whole pool.</p></details>
+    <details class="rv"><summary>Where will our money be kept?<i>{{PLUS}}</i></summary><p>Pool isn’t a bank. Pools will be held at a partner bank, which we’ll name before anyone puts money in. Your pool’s money is never in one person’s account, every member’s share is tracked, and every chip-in and spend is visible to the whole pool.</p></details>
     <details class="rv"><summary>Does Pool charge interest?<i>{{PLUS}}</i></summary><p>No. Pool doesn’t lend money, so there’s no interest and no debt. The group spends what it has put in.</p></details>
     <details class="rv"><summary>What are droplets?<i>{{PLUS}}</i></summary><p>Droplets are what your pool collects for doing things together and chipping in on time. Trade them for new looks for your pool’s card. They have no cash value.</p></details>
     <details class="rv"><summary>Is there a physical card?<i>{{PLUS}}</i></summary><p>Not at launch. Every pool gets a virtual card as soon as it’s made.</p></details>
