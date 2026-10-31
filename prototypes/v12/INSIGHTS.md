@@ -25,15 +25,15 @@ Evidence:
 | Finding | What v12 does |
 |---|---|
 | Friendship runs on not keeping score (Clark 1984) | "Friends start keeping score" names the problem; status words are "in" and "Booked", never "owes" |
-| Being owed is an open loop (PayPal 2024, Zelle 2026) | The "Never wonder who's paid" section; Drippy sends the reminders |
-| Paying first makes the fun feel free (Prelec and Loewenstein 1998) | "Dinner's already paid for. Nobody reaches for their own card." |
+| Being owed is an open loop (PayPal 2024, Zelle 2026) | The "Always know who's in" section; Drippy sends the reminders |
+| Paying first makes the fun feel free (Prelec and Loewenstein 1998) | "The money's already in. Nobody reaches for their own card." |
 | A chip-in is an RSVP that means it (Givi and Kirk 2023) | "Money in means you're in"; no claim that Pool ends flaking |
 | People chip in when they see friends chip in (Kast, Meier and Pomeranz 2018) | The filling ring and the pool filling in the chat; private nudges |
 | Showing the work builds trust (Buell and Norton 2011) | Drippy's steps tick over; "Shows its work" is one of its six jobs |
 | The planner ends up being the bank (Klook 2026, Zelle) | "The planner stops being the bank"; "Stop being the bank" headline option |
 | Close friends take 200+ hours (Hall 2018) | The groups section opens with it, cited |
 | Gen Z wants openness without exposure (Bankrate 2025) | Agree the amount once in the builder; FAQ on plans that cost too much; "so nobody gets priced out" |
-| Trust the rules, not the treasurer (Ostrom) | "Nobody holds the money" fact and FAQ line |
+| Trust the rules, not the treasurer (Ostrom) | "No one person holds the money" fact and FAQ line |
 
 Droplet rules from the same brief:
 - Count streaks in weeks, let any chip-in count, give the group a freeze, and never name who broke a streak.

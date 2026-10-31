@@ -39,15 +39,15 @@
     <div class="txt">
       <h2 id="what-h" class="disp h2 rv">Money is social now</h2>
       <p class="lede rv">Almost everything good happens with other people: dinners, trips, game nights, the apartment you share.</p>
-      <p class="rv">But every account, card and app is built for one person. So somebody fronts it, everyone else owes them, and friends start keeping score. Pool is the money app for the life you share.</p>
+      <p class="rv">But most accounts, cards and apps are built for one person. So somebody fronts it, everyone else owes them, and friends start keeping score. Pool is the money app for the life you share.</p>
       <a class="lnk rv" href="#how">See how a pool works {{ARROW}}</a>
     </div>
     <figure class="whirl rv" id="whirl">
-      <div class="spin" id="spin" role="img" aria-label="A whirlpool of photos of friends’ plans flowing into one pool: game day, a beach day, skating, a picnic, karaoke, a road trip, a 21st birthday, a movie marathon and more">
+      <div class="spin" id="spin" role="img" aria-label="A whirlpool of photos of friends’ plans flowing into one pool: game day, a beach day, skating, a picnic, karaoke, a road trip, a birthday, a movie marathon and more">
 {{SPIN}}
       </div>
       <figcaption class="spincap"><span id="spincap" aria-hidden="true">{{SPINCAP}}</span><span class="fine">Example plans and amounts.</span></figcaption>
-      <button type="button" class="rp" id="spause" hidden>Pause</button>
+      <button type="button" class="rp" id="spause" aria-label="Pause the whirlpool" hidden>Pause</button>
     </figure>
   </div>
 </section>
@@ -55,8 +55,8 @@
 <section class="sec fix" id="fix" aria-labelledby="fix-h">
   <div class="wrap two">
     <div class="txt">
-      <h2 id="fix-h" class="disp h2 rv">Never wonder who’s paid</h2>
-      <p class="lede rv">76% of Gen Z who fronted money for a group say they were never fully paid back.<a class="src" href="https://www.zelle.com/press-releases/new-zelle-research-group-chat-lit-settling-another-story" aria-label="Source: Zelle research, 2026">Zelle, 2026</a> The money isn’t the hard part. Fronting it, chasing it and not knowing who’s paid is.</p>
+      <h2 id="fix-h" class="disp h2 rv">Always know who’s in</h2>
+      <p class="lede rv">76% of Gen Z who fronted money for a group expense say they weren’t fully repaid.<a class="src" href="https://www.zelle.com/press-releases/new-zelle-research-group-chat-lit-settling-another-story" aria-label="Zelle, 2026 (source)">Zelle, 2026</a> The hard part is fronting it, chasing it and not knowing who’s paid.</p>
       <p class="rv">In a pool, everyone chips in before the plan and watches it fill up. The planner stops being the bank, nobody sends the awkward reminder, and nobody keeps score.</p>
       <div class="seg rv" role="group" aria-label="Show the same plan">
         <button type="button" id="seg-old" aria-pressed="true" aria-controls="chat-old">The usual way</button>
@@ -80,7 +80,7 @@
         <p class="ch-foot">Maya is still out <b class="tab">$320</b>. Nobody’s sure who paid.</p>
       </div>
       <div class="chat new" id="chat-new">
-        <div class="ch-hd"><span class="stack" style="--ring:#fff">{{FACES:maya,dev,theo}}</span><b>Tahoe trip</b><small>Ski club pool</small></div>
+        <div class="ch-hd"><span class="stack" style="--ring:#fff">{{FACES:maya,dev,theo}}</span><b>Tahoe trip</b><small>Trip pool</small></div>
         <div class="meter"><div class="mt-top"><b class="tab" id="mt-amt">$960</b><span id="mt-of">6 of 6 in</span></div><div class="mt-bar"><i id="mt-fill"></i></div><p class="mt-st ok" id="mt-st">Booked</p></div>
         <ul class="ch-rows" id="mt-rows" aria-label="Who has chipped in">
           <li>{{FACES:maya}}<b>Maya</b><em>Chipped in $160</em></li>
@@ -105,22 +105,22 @@
     </div>
     <ol class="zig">
       <li class="zrow two">
-        <figure class="ph rv"><img src="assets/photos/lecture-selfie.webp" alt="Five classmates taking a selfie in a lecture hall" loading="lazy" style="object-position:50% 70%">
+        <figure class="ph rv"><img src="assets/photos/lecture-selfie.webp" alt="Six classmates taking a selfie in a lecture hall" loading="lazy" style="object-position:50% 70%">
           <div class="ui" data-ui aria-hidden="true"><span class="lab">Pool name</span><span class="fake">Econ 101 study group</span><div class="row"><span class="stack" style="--ring:var(--step)">{{FACES:leo,mia,kai}}</span>Leo, Mia, Kai, Ari and you</div><span class="pill">Create pool</span></div>
         </figure>
         <div class="txt"><h3 class="h3 rv">Start a pool for your group</h3><p class="lede rv">Name it, add your people and say what it’s for: rent, the season, Friday dinners, the whole semester.</p><p class="rv">One group, one pool, for everything you do together. Make another for every other group you’re in.</p></div>
       </li>
       <li class="zrow two">
-        <figure class="ph rv"><img src="assets/photos/game-night.webp" alt="Three friends on a couch with pizza, watching the game" loading="lazy">
+        <figure class="ph rv"><img src="assets/photos/game-night.webp" alt="Three friends sharing snacks on a couch" loading="lazy">
           <div class="ui" data-ui aria-hidden="true"><div class="tot"><span class="tab">$480</span><small>of $480 in for October</small></div><div class="bar"><i style="--w:100%"></i></div><div class="row"><span class="ok">{{CHECK}}</span>Rin chipped in<b class="tab">+$160</b></div><div class="row"><span class="ok">{{CHECK}}</span>Dev chipped in<b class="tab">+$160</b></div><div class="row hi"><span class="ok">{{CHECK}}</span>You chipped in<b class="tab">+$160</b></div></div>
         </figure>
-        <div class="txt"><h3 class="h3 rv">Everyone chips in</h3><p class="lede rv">Each person adds their share from their own bank, once or every month. The pool fills up before anyone spends a dollar.</p><p class="rv">Money in means you’re in. No fronting, no chasing, no “u owe me” texts after.</p></div>
+        <div class="txt"><h3 class="h3 rv">Everyone chips in</h3><p class="lede rv">Each person adds their share from their own bank, once, every week or every month. The pool fills up before anyone spends a dollar.</p><p class="rv">Money in means you’re in. No fronting, no chasing, no “u owe me” texts after.</p></div>
       </li>
       <li class="zrow two">
         <figure class="ph rv"><img src="assets/photos/pizza-table.webp" alt="Four friends reaching for slices of pizza at a cafe table" loading="lazy">
-          <div class="ui" data-ui aria-hidden="true">{{CARD:Friday dinners:navy:rin,dev}}<div class="row hi">Dinner for 6, Rin tapped<b class="tab">−$154.20</b></div><div class="row">Left in the pool<b class="tab">$325.80</b></div></div>
+          <div class="ui" data-ui aria-hidden="true">{{CARD:Friday dinners:navy:rin,dev}}<div class="row hi">Dinner out, Rin tapped<b class="tab">−$154.20</b></div><div class="row">Left in the pool<b class="tab">$325.80</b></div></div>
         </figure>
-        <div class="txt"><h3 class="h3 rv">Tap the pool card</h3><p class="lede rv">Dinner’s already paid for. Tap your group’s virtual card, the bill comes out of the pool, and everyone sees it the second it happens.</p><p class="rv">Nobody reaches for their own card. The host picks who can tap, and can change it anytime.</p></div>
+        <div class="txt"><h3 class="h3 rv">Tap the pool card</h3><p class="lede rv">The money’s already in. Tap your group’s virtual card, the bill comes out of the pool, and everyone in the pool sees it.</p><p class="rv">Nobody reaches for their own card. The host picks who can tap, and can change it anytime.</p></div>
       </li>
     </ol>
   </div>
@@ -155,7 +155,7 @@
     <ul class="can">
       <li class="rv"><b>Does the scrolling</b>Finds places that fit the vibe, the date and what the pool holds, so nobody gets priced out.</li>
       <li class="rv"><b>Books on a yes</b>Nothing gets booked until your group says yes. Then it pays from the pool.</li>
-      <li class="rv"><b>Shows its work</b>Every search, hold and payment shows up for the whole pool as it happens, with a receipt.</li>
+      <li class="rv"><b>Shows its work</b>Every search, hold and payment shows up for the whole pool, with a receipt.</li>
       <li class="rv"><b>Handles the nudges</b>Reminds whoever hasn’t chipped in, privately, so nobody has to be that friend.</li>
       <li class="rv"><b>Finds a time that works</b>Checks who’s free before it books, so the plan actually happens.</li>
       <li class="rv"><b>Watches the balance</b>Tells you before the pool runs low, and keeps rent on schedule.</li>
@@ -166,7 +166,7 @@
         <p>Only you see your nudges. Drippy never calls anyone out in front of the group.</p>
         <div class="ng-seg" id="ng-seg" role="group" aria-label="Nudge style"><button type="button" data-n="chill" aria-pressed="true">Chill</button><button type="button" data-n="hype" aria-pressed="false">Hype</button><button type="button" data-n="spicy" aria-pressed="false">Spicy</button></div>
       </div>
-      <div class="ng-card"><span class="dchar dav" data-label=""></span><div class="ng-b"><b>Drippy</b><small>now</small><p id="ng-text" aria-live="polite">Hey Kai, your $160 for Tahoe is the last one in. No rush, the cabin’s held till Friday.</p></div></div>
+      <div class="ng-card"><span class="dchar dav" data-label=""></span><div class="ng-b"><b>Drippy</b><small>now</small><p id="ng-text" aria-live="polite">Hey Kai, Tahoe’s just waiting on your $160. No rush, the cabin’s held till Friday.</p></div></div>
     </div>
   </div>
 </section>
@@ -174,11 +174,11 @@
 <section class="sec groups" id="groups" aria-labelledby="c-h">
   <div class="wrap center">
     <h2 id="c-h" class="disp h2 rv">A pool for every group you’re in</h2>
-    <p class="lede rv">It takes more than 200 hours together to become close friends.<a class="src" href="https://news.ku.edu/2018/03/06/study-reveals-number-hours-it-takes-make-friend" aria-label="Source: Jeffrey Hall, University of Kansas, 2018">Hall, 2018</a> Roommates, your team, your chapter, the coworkers you eat with every day: give each group its own pool, and the plans keep happening.</p>
+    <p class="lede rv">It takes more than 200 hours together before you can call someone a close friend.<a class="src" href="https://news.ku.edu/2018/03/06/study-reveals-number-hours-it-takes-make-friend" aria-label="Hall, 2018 (source)">Hall, 2018</a> Give your roommates, your team, your chapter and the coworkers you eat with every day a pool each, for as long as you’re together.</p>
     <a class="btn rv" href="#join">Join with your friends</a>
   </div>
   <div class="rails"><div class="track" id="r1">{{RAIL1}}</div><div class="track rev" id="r2" style="--dur:80s">{{RAIL2}}</div></div>
-  <p class="fine">Example groups and amounts. <button type="button" class="rp" id="rpause" aria-pressed="false" hidden>Pause</button></p>
+  <p class="fine">Example groups and amounts. <button type="button" class="rp" id="rpause" aria-pressed="false" aria-label="Pause the group photos" hidden>Pause</button></p>
 </section>
 
 <section class="sec drops" id="card" aria-labelledby="mk-h">
@@ -205,9 +205,9 @@
       <div class="st-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="st-slides">
         <div class="st s1" role="group" aria-roledescription="slide" aria-label="1 of 5"><img src="assets/photos/groceries.webp" alt="" loading="lazy"><p class="k">Apt 4B</p><p class="big disp">Your 2026, pooled</p></div>
-        <div class="st s2" role="group" aria-roledescription="slide" aria-label="2 of 5"><p class="k">Together you put in</p><p class="big disp tab">$9,620</p><p class="sm">and nobody fronted a single dollar of it.</p></div>
+        <div class="st s2" role="group" aria-roledescription="slide" aria-label="2 of 5"><p class="k">Together you put in</p><p class="big disp tab">$31,200</p><p class="sm">for rent, groceries and taco nights, and nobody fronted a dollar of it.</p></div>
         <div class="st s3" role="group" aria-roledescription="slide" aria-label="3 of 5"><img src="assets/photos/burger-night.webp" alt="" loading="lazy"><p class="k">Your spot</p><p class="big disp">Casa Verde</p><p class="sm">11 Fridays of tacos. Drippy booked every one.</p></div>
-        <div class="st s4" role="group" aria-roledescription="slide" aria-label="4 of 5"><p class="k">Longest streak</p><p class="big disp">14 weeks</p><p class="sm">of everyone chipping in on time. +1,240 droplets.</p></div>
+        <div class="st s4" role="group" aria-roledescription="slide" aria-label="4 of 5"><p class="k">Longest streak</p><p class="big disp">11 months</p><p class="sm">of everyone chipping in on time, and 1,240 droplets this year.</p></div>
         <div class="st s5" role="group" aria-roledescription="slide" aria-label="5 of 5"><img src="assets/photos/pickleball-crew.webp" alt="" loading="lazy"><p class="k">48 plans together</p><p class="big disp">Same time next year?</p></div>
       </div>
       <button type="button" class="st-tap prev" aria-label="Previous slide"></button><button type="button" class="st-tap next" aria-label="Next slide"></button>
@@ -224,7 +224,7 @@
       <ul class="facts">
         <li class="rv"><b>No interest, ever.</b> Pool doesn’t lend money. You spend what your group has put in.</li>
         <li class="rv"><b>Nobody fronts it.</b> Shares go in before the plan, so there’s nothing to chase after.</li>
-        <li class="rv"><b>Nobody holds the money.</b> It sits in the pool, never in one person’s account, and nobody can move it to themselves. The host can’t either.</li>
+        <li class="rv"><b>No one person holds the money.</b> It sits in the pool, never in one person’s account, and nobody can move it to themselves. The host can’t either.</li>
         <li class="rv"><b>The host sets who can tap.</b> Pick who can spend from the pool, and change it anytime.</li>
         <li class="rv"><b>Every dollar in the open.</b> Each chip-in and each spend shows up for everyone in the pool.</li>
         <li class="rv"><b>Droplets, not cash.</b> Droplets get your pool new card looks and move it up the campus leaderboard. They have no cash value.</li>
@@ -251,7 +251,7 @@
   <div class="wrap two">
     <div class="txt">
       <h2 id="bd-h" class="disp h2 rv">Build your pool</h2>
-      <p class="lede rv">Young adults spend about $250 a month on plans with friends, and only 18% budget for it.<a class="src" href="https://media.ally.com/2025-07-30-New-Ally-Bank-Survey-Reveals-the-Hidden-Financial-Cost-of-Friendships" aria-label="Source: Ally Bank survey, 2025">Ally, 2025</a> Pick what your pool is for, who’s in and how much, and see your year together.</p>
+      <p class="lede rv">On average, Gen Z and millennials spend $250 a month on activities with friends, and only 18% budget for them.<a class="src" href="https://media.ally.com/2025-07-30-New-Ally-Bank-Survey-Reveals-the-Hidden-Financial-Cost-of-Friendships" aria-label="Ally, 2025 (source)">Ally, 2025</a> Pick what your pool is for, who’s in and how much, and see your year together.</p>
       <p class="rv">You agree the amount once, at the start, so nobody has to talk budgets plan by plan. Save it, and it’s waiting for your group the day Pool opens.</p>
     </div>
     <div class="builder rv" data-ui id="builder">
@@ -270,7 +270,7 @@
         </div>
       </div>
       <div class="bd-f"><label class="bd-l" for="bd-amt">Each person chips in <output id="bd-amt-o" for="bd-amt">$40</output></label><input type="range" id="bd-amt" min="5" max="800" step="5" value="40"></div>
-      <div class="bd-f"><span class="bd-l" id="bd-s-l">Card look</span>
+      <div class="bd-f"><span class="bd-l" id="bd-s-l">Starting card look</span>
         <div class="bd-styles" id="bd-style" role="group" aria-labelledby="bd-s-l"><button type="button" data-s="pink" aria-label="Pink" aria-pressed="true"></button><button type="button" data-s="lime" aria-label="Lime" aria-pressed="false"></button><button type="button" data-s="navy" aria-label="Navy" aria-pressed="false"></button><button type="button" data-s="pearl" aria-label="Pearl" aria-pressed="false"></button><button type="button" data-s="rings" aria-label="The pool’s rings" aria-pressed="false"></button><button type="button" data-s="water" aria-label="Pool water" aria-pressed="false"></button></div>
       </div>
       <div class="bd-out" id="bd-out" aria-live="polite">
@@ -325,7 +325,7 @@
     <h2 id="faq-h" class="disp h2 rv">Questions, answered</h2>
     <details class="rv" open><summary>Is Pool a bill-splitting app?</summary><p>No. Splitting apps tidy up after someone has already paid. With Pool your group chips in first and pays together from one pool, so nobody fronts anything and nobody owes anyone.</p></details>
     <details class="rv"><summary>Who can be in a pool?</summary><p>Anyone you invite: roommates, a team, a club, a chapter, coworkers, the group chat. You can be in as many groups as you like, and each one has its own pool for as long as you need it.</p></details>
-    <details class="rv"><summary>Who controls the money in a pool?</summary><p>The host decides who can spend from the pool, and can change it anytime. Every chip-in and every spend shows up for everyone in the pool the second it happens, so nothing moves without the group seeing it. Nobody can move the pool’s money into their own account, the host included.</p></details>
+    <details class="rv"><summary>Who controls the money in a pool?</summary><p>The host decides who can spend from the pool, and can change it anytime. Every chip-in and every spend shows up for everyone in the pool, so nothing moves without the group seeing it. Nobody can move the pool’s money into their own account, the host included.</p></details>
     <details class="rv"><summary>What does Drippy do?</summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it finds options, books the one your group picks, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
     <details class="rv"><summary>Can Drippy spend without asking?</summary><p>No. Drippy finds the options and asks first. Nothing gets booked or paid until your group says yes, and every booking and receipt shows up for the whole pool.</p></details>
     <details class="rv"><summary>Where will our money be kept?</summary><p>Pool isn’t a bank. Pools will be held at a partner bank, which we’ll name before anyone puts money in. Your pool’s money is never in one person’s account, every member’s share is tracked, and every chip-in and spend is visible to the whole pool.</p></details>
@@ -333,7 +333,7 @@
     <details class="rv"><summary>What if someone leaves the group?</summary><p>Their share of what’s left goes back to them, and the pool carries on for everyone else.</p></details>
     <details class="rv"><summary>Does Pool charge interest?</summary><p>No. Pool doesn’t lend money, so there’s no interest and no debt. The group spends what it has put in.</p></details>
     <details class="rv"><summary>What are droplets?</summary><p>Droplets are what your pool collects for doing things together and chipping in on time. Trade them for new looks for your pool’s card. They have no cash value.</p></details>
-    <details class="rv"><summary>Is there a physical card?</summary><p>Not at launch. Every pool gets a virtual card as soon as it’s made.</p></details>
+    <details class="rv"><summary>Is there a physical card?</summary><p>Not at launch. Every pool gets its own virtual card.</p></details>
     <details class="rv"><summary>When can we start?</summary><p>Pool isn’t live yet. Join the waitlist with your friends and you’ll get in together.</p></details>
   </div>
 </section>

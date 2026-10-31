@@ -10,7 +10,7 @@ html:not(.js) .core{position:relative}
 .ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 .tc{transition:opacity .35s,visibility .35s;position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;cursor:pointer}
 .tc img{width:100%;height:100%;object-fit:cover}
-.tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;transition:opacity .25s,translate .35s var(--ease)}
+.tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;transition:opacity .25s,translate .35s var(--ease)}
 .tc:hover span,.tc.lit span{opacity:1;translate:-50% 0}
 /* Safari sorts 3D layers by depth and ignores z-index against flat ones: lifting the copy onto its own 3D layer keeps it in front of the ring */
 .core{transform:translateZ(1px);position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;text-align:center;gap:16px;padding:0 var(--gr) 0 var(--gl);pointer-events:none;transition:opacity .4s}

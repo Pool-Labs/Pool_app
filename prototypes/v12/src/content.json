@@ -2,13 +2,13 @@
  "features": [
   [
    "One card per pool",
-   "Every pool gets its own virtual card, ready the moment you make it.",
+   "Every pool gets its own virtual card.",
    "four-friends",
    ""
   ],
   [
    "Everyone chips in",
-   "Shares go in before the plan, once or every month, so nobody fronts it and nobody chases anyone after.",
+   "Shares go in before the plan, once, every week or every month, so nobody fronts it and nobody chases anyone after.",
    "park-hoops",
    "<div class=\"ov\" data-ui><p class=\"gr\"><span>Leo chipped in</span><b class=\"tab\">+$22</b></p><p class=\"gr\"><span>Kai chipped in</span><b class=\"tab\">+$22</b></p><p class=\"gr sel\"><span>10 of 10 in for the season</span><b class=\"tab\">$220</b></p></div>"
   ],
@@ -70,7 +70,7 @@
   ],
   [
    "birthday-hats",
-   "Theo’s 21st",
+   "Theo’s birthday",
    "Birthday fund",
    440
   ],
@@ -144,7 +144,7 @@
    "soccer-match",
    "IM soccer",
    "Season fund, 11 teammates",
-   "$1,450 pooled",
+   "$1,430 pooled",
    [
     "mia",
     "liv",

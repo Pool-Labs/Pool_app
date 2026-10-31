@@ -82,7 +82,7 @@ def rc(c, hide=False):
     return (f'<div class="rc"{" aria-hidden=\"true\"" if hide else ""}><img src="{P(c[0])}" alt="" loading="lazy"><span class="badge tab">{c[3]}</span>'
             f'<div class="info"><span><b>{c[1]}</b><small>{c[2]}</small></span><span class="stack">{"".join(face(f) for f in c[4])}</span></div></div>')
 rail = lambda cs: ''.join(rc(c) for c in cs) + ''.join(rc(c, True) for c in cs)  # the second copy only makes the loop seamless
-DRIP0 = ('<div class="msg me">Cabin in Tahoe for 6, Jan 15 to 17, under $900 total</div><div class="msg dr">Three cabins fit your $900. The pool has $960 in it.</div>'
+DRIP0 = ('<div class="msg me">Cabin in Tahoe for 6, Jan 15 to 17, under $900 total</div><div class="msg dr">Three cabins fit your $900. The Ski club pool has $2,400 in it.</div>'
          '<div class="opts" role="group" aria-label="Pick an option">' + ''.join(f'<button type="button" class="opt" aria-pressed="false"><b>{n}</b><span>{d}</span><strong class="tab">${p}</strong></button>'
          for n, d, p in [('Pine Hollow cabin', 'Sleeps 6, hot tub', 840), ('Lakeview A-frame', 'Sleeps 6, on the lake', 890), ('Ridge loft', 'Sleeps 6, near the lifts', 760)]) + '</div>')
 page = read('page.html')

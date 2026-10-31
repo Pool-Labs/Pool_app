@@ -19,7 +19,7 @@
     cb.addEventListener('click',()=>setC(!nav.classList.contains('copen')));
     menu.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
     addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(nav.classList.contains('open')){set(false);mb.focus()}if(nav.classList.contains('copen')){setC(false);cb.focus()}});
-    document.addEventListener('pointerdown',e=>{if(!nav.contains(e.target)){set(false);setC(false)}});
+    document.addEventListener('click',e=>{if(nav.contains(e.target))return;if(nav.classList.contains('open')){e.preventDefault();e.stopPropagation()}set(false);setC(false)},true);
     nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget)){set(false);setC(false)}});
     /* the colour switch lives in the menu on phones and in its own popover on wider screens */
     /* on phones the menu follows its button, so Tab goes from the button into the menu */
@@ -65,11 +65,11 @@
 
   /* ===================== hero: the tunnel, then the hangout cards ===================== */
   {
-    const ph=[['groceries','Apt 4B'],['campus-walk','Coffee run'],['jeep-snow','Tahoe trip'],['park-hoops','Pickup hoops'],['lawn-laugh','Study break'],['pickleball-crew','Pickleball club'],['lecture-selfie','Econ 101 group'],['birthday-hats','Theo’s 21st'],['couch-pizza','Movie night'],['soccer-match','IM soccer'],['park-walk','Floor 2'],['group-hike','Hike club'],['burger-night','Burger night'],['study-crew','Study group'],['pizza-duo','Pizza run'],['four-friends','The group chat'],['dorm-hall','Dorm 3C'],['hill-crew','Road trip'],['campus-jump','Snow day'],['pizza-table','Pizza Friday'],['trail-selfie','Weekend hike'],['campus-crowd','Orientation week'],['arches-pose','Dance team'],['hike-selfie','Spring break']];
+    const ph=[['groceries','Apt 4B'],['campus-walk','Coffee run'],['jeep-snow','Tahoe trip'],['park-hoops','Pickup hoops'],['lawn-laugh','Study break'],['pickleball-crew','Pickleball club'],['lecture-selfie','Econ 101 group'],['birthday-hats','Theo’s birthday'],['couch-pizza','Movie night'],['soccer-match','IM soccer'],['park-walk','Floor 2'],['group-hike','Hike club'],['burger-night','Burger night'],['study-crew','Study group'],['pizza-duo','Pizza run'],['four-friends','The group chat'],['dorm-hall','Dorm 3C'],['hill-crew','Road trip'],['campus-jump','Snow day'],['pizza-table','Pizza Friday'],['trail-selfie','Weekend hike'],['campus-crowd','Orientation week'],['arches-pose','Dance team'],['hike-selfie','Spring break']];
     const rows=5,per=13,ring=document.getElementById('ring'),stg=document.getElementById('tstage'),sec=document.getElementById('hero'),tc=[];
     for(let r=0;r<rows;r++)for(let k=0;k<per;k++){const [p,l]=ph[(r*7+k*5)%ph.length],el=document.createElement('div');el.className='tc';el.innerHTML=`<img src="${P(p)}" alt="" decoding="async"><span>${l}</span>`;ring.appendChild(el);tc.push({el,r,a:k*360/per+(r%2?360/per/2:0)})}
     let lit=0;setInterval(()=>{if(reduce||!vis(sec))return;tc[lit].el.classList.remove('lit');const ok=tc.map((c,i)=>i).filter(i=>tc[i].da<(innerWidth<760?20:55)&&tc[i].o===1);if(!ok.length)return;lit=ok[Math.floor(Math.random()*ok.length)];tc[lit].el.classList.add('lit')},1800);
-    const FOC=[['groceries','Apt 4B’s Sunday grocery run, paid from the pool'],['jeep-snow','Tahoe weekend. Everyone chipped in before the drive'],['birthday-hats','Theo’s 21st. The cake came out of the pool'],['pickleball-crew','Sunday pickleball, courts paid by the club pool']];
+    const FOC=[['groceries','Apt 4B’s Sunday grocery run, paid from the pool'],['jeep-snow','Tahoe weekend. Everyone chipped in before the drive'],['birthday-hats','Theo’s birthday. The cake came out of the pool'],['pickleball-crew','Sunday pickleball, courts paid by the club pool']];
     const fo=document.getElementById('focus');
     fo.innerHTML=FOC.map(([p,c])=>`<figure><figcaption>${c}</figcaption><img src="${P(p)}" alt="" loading="lazy"></figure>`).join('')+'<p class="fdots" aria-hidden="true">'+FOC.map(()=>'<i></i>').join('')+'</p>';
     let upd=()=>{};
@@ -80,13 +80,13 @@
     tick.push(now=>{
       if(!vis(sec))return;
       /* phones: the ring fills the top of the screen like a tunnel you look into, and the copy sits below it */
-      const W=innerWidth,mob=W<760,cw=mob?Math.min(124,W*.31):Math.min(280,W*.19),ch=cw*.66,R=mob?Math.max(250,W*.68):Math.max(880,W*.7),gap=ch*(mob?1.3:1.22),s=progress(sec);upd(s);
+      const W=innerWidth,H=innerHeight,mob=W<760,tab=!mob&&W<1100,cw=mob?Math.min(124,W*.31):tab?W*.22:Math.min(280,W*.19),ch=cw*.66,R=mob?Math.max(250,W*.68):tab?W*.8:Math.max(880,W*.7),gap=mob?ch*1.3:tab?Math.max(ch*1.3,H*.19):ch*1.22,s=progress(sec);upd(s);
       /* the headline, line and form stay clear: any tile whose last drawn box touches them is hidden */
       let cb=null;core.forEach(e=>{const r=e.getBoundingClientRect();if(!r.width)return;cb=cb?{l:Math.min(cb.l,r.left),r:Math.max(cb.r,r.right),t:Math.min(cb.t,r.top),b:Math.max(cb.b,r.bottom)}:{l:r.left,r:r.right,t:r.top,b:r.bottom}});
       const hit=tc.map(c=>{if(!cb)return false;const r=c.el.getBoundingClientRect();return r.right>cb.l-14&&r.left<cb.r+14&&r.bottom>cb.t-14&&r.top<cb.b+14});
       stg.style.setProperty('--persp',(mob?440:720)+'px');ring.style.setProperty('--cw',cw+'px');ring.style.setProperty('--ch',ch+'px');
       const th=s*160+(reduce?0:now/1000*2);
-      tc.forEach((c,i)=>{const a=(c.a+th)%360,y=(c.r-2)*gap,da=Math.abs(((a+540)%360)-180),o=(!mob&&Math.abs(c.r-2)<=1&&da<(c.r===2?60:34))||hit[i]?.04:1;
+      tc.forEach((c,i)=>{const a=(c.a+th)%360,y=(c.r-2)*gap,da=Math.abs(((a+540)%360)-180),o=(!mob&&!tab&&Math.abs(c.r-2)<=1&&da<(c.r===2?60:34))||(tab&&c.r===2&&da<60)||hit[i]?.04:1;  /* tablets spread the rows taller, so only real overlaps hide */
         c.da=da;c.o=o;if(da>(mob?28:70)&&c.el.classList.contains('lit'))c.el.classList.remove('lit');c.el.style.transform=`translateY(${y}px) rotateY(${a}deg) translateZ(${-R}px)`;c.el.style.opacity=o;c.el.style.pointerEvents=o<.5?'none':'auto';c.el.style.visibility=o<.5?'hidden':'visible'});
     });
   }
@@ -126,7 +126,7 @@
       if(html!==shown){shown=html;cap.innerHTML=html}
     }
     draw();
-    if(!reduce){pb.hidden=false;pb.addEventListener('click',()=>{paused=!paused;vel=0;pb.textContent=paused?'Play':'Pause'})}
+    if(!reduce){pb.hidden=false;pb.addEventListener('click',()=>{paused=!paused;vel=0;pb.textContent=paused?'Play':'Pause';pb.setAttribute('aria-label',(paused?'Play':'Pause')+' the whirlpool')})}
     const ang=e=>{const r=box.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
     const pick=e=>{const c=e.target.closest('.sc'),i=c?cards.indexOf(c):-1;return i>=0&&O[i]>.6?i:-1};  /* fading photos can't be picked */
     box.addEventListener('pointerdown',e=>{drag={a:ang(e),t:performance.now(),moved:0,i:pick(e),type:e.pointerType};vel=0;box.setPointerCapture(e.pointerId);box.classList.add('grab')});
@@ -152,7 +152,7 @@
     const msgs=[...co.querySelectorAll('.ch-log li')];let run=0;
     const sleep=(ms,id)=>new Promise(r=>setTimeout(()=>r(id===run),reduce?0:ms));
     const fillTo=n=>{const N=rows.length;fill.style.setProperty('--w',(n/N*100).toFixed(1)+'%');amt.textContent='$'+(n*160).toLocaleString('en-US');of.textContent=n+' of '+N+' in';
-      st.textContent=n>=N?'Booked':n===N-1?'One more and Drippy books it':'Drippy books it when all '+N+' are in';st.classList.toggle('ok',n>=N)};
+      st.textContent=n>=N?'Booked':n===N-1?'One more and Drippy books it':'Maya said yes. Drippy books it when all '+N+' are in';st.classList.toggle('ok',n>=N)};
     async function show(which){
       const id=++run,isNew=which==='new';so.setAttribute('aria-pressed',String(!isNew));sn.setAttribute('aria-pressed',String(isNew));co.classList.toggle('on',!isNew);cn.classList.toggle('on',isNew);seg.classList.remove('nudge');
       if(isNew){rows.forEach(r=>r.classList.add('wait'));done.classList.add('wait');fillTo(0);
@@ -185,20 +185,20 @@
        opts:[['Pine Hollow cabin','Sleeps 6, hot tub',840],['Lakeview A-frame','Sleeps 6, on the lake',890],['Ridge loft','Sleeps 6, near the lifts',760]],
        pick:o=>({me:`${o[0]} looks good`,ask:`${o[0]}, Jan 15 to 17, is ${usd(o[2])} all in. I can book it and pay from the Ski club pool, which leaves ${usd(2400-o[2])} for the season.`,yes:'Go ahead, book it',ok1:['dev','Dev'],conf:'PH-4821',work:[`Held ${o[0]} for Jan 15 to 17`,`Paid ${usd(o[2])} from the Ski club pool`],
          title:`Booked and paid: ${o[0]}`,sub:`${usd(o[2])} from the Ski club pool. Confirmation sent to everyone`,card:['Ski club','navy'],rows:[['dev','Dev',ok],['theo','Theo',ok],['kai','Kai',ok],['mia','Mia',ok]],after:`Done. ${usd(2400-o[2])} left in the pool for lift tickets and gas.`})},
-      {pool:'Dinner club',ask:'Table for 8 on Friday, around $40 each',look:['Checked 9 places near campus for Friday at 7:30','Kept the 2 with a table for 8 around $40 each'],intro:'Two places have a table for 8 at 7:30. The Dinner club pool has $640, so this one’s covered.',
-       opts:[['Nori House','Sushi, about $38 each',304],['Casa Verde','Tacos, about $39 each',312]],
-       pick:o=>({me:`${o[0]}, please`,ask:`I can reserve ${o[0]} for 8 at 7:30 and pay the bill from the pool on the night, about ${usd(o[2])} with tip.`,yes:'Go ahead, book it',ok1:['maya','Maya'],conf:'NH-7730',work:[`Reserved ${o[0]} for 8 at 7:30`,'Set the bill to come out of the pool on the night'],
-         title:`Table for 8 at ${o[0]}`,sub:`Friday 7:30. The bill comes out of the Dinner club pool on the night`,card:['Dinner club',''],rows:[['maya','Maya',ok],['liv','Liv',ok],['nia','Nia',ok],['rin','Rin',ok]],after:`Booked. After Friday you’ll still have about ${usd(640-o[2])} for next week.`})},
+      {pool:'Friday dinners',ask:'Table for 6 on Friday, around $40 each',look:['Checked 9 places near campus for Friday at 7:30','Kept the 2 with a table for 6 around $40 each'],intro:'Two places have a table for 6 at 7:30. The Friday dinners pool has $640, so this one’s covered.',
+       opts:[['Nori House','Sushi, about $38 each',228],['Casa Verde','Tacos, about $39 each',234]],
+       pick:o=>({me:`${o[0]}, please`,ask:`I can reserve ${o[0]} for 6 at 7:30 and pay the bill from the pool on the night, about ${usd(o[2])} with tip.`,yes:'Go ahead, book it',ok1:['maya','Maya'],conf:'NH-7730',work:[`Reserved ${o[0]} for 6 at 7:30`,'Set the bill to come out of the pool on the night'],
+         title:`Table for 6 at ${o[0]}`,sub:`Friday 7:30. The bill comes out of the Friday dinners pool on the night`,card:['Friday dinners',''],rows:[['maya','Maya',ok],['liv','Liv',ok],['nia','Nia',ok],['rin','Rin',ok]],after:`Booked. After Friday you’ll still have about ${usd(640-o[2])} for next week.`})},
       {pool:'Pickleball club',ask:'A court for 8 on Sunday morning, under $60',look:['Checked 5 courts for Sunday morning','Kept the 3 open for under $60'],intro:'Three courts are open. The Pickleball club pool has $360 in it.',
        opts:[['Campus rec center','10:00 to 12:00',24],['Riverside courts','9:00 to 11:00',40],['The Dink Club','9:30 to 11:30, indoor',56]],
        pick:o=>({me:`Let’s do ${o[0]}`,ask:`${o[0]}, Sunday ${o[1].split(' ')[0]}, is ${usd(o[2])}. Want me to book it and pay from the pool?`,yes:'Yes, book it',ok1:['rin','Rin'],conf:'CT-1058',work:[`Booked ${o[0]} for Sunday ${o[1].split(' ')[0]}`,`Paid ${usd(o[2])} from the Pickleball club pool`],
          title:`Court booked at ${o[0]}`,sub:`Sunday ${o[1].split(' ')[0]}. Paid ${usd(o[2])} from the Pickleball club pool`,card:['Pickleball club','lime'],rows:[['rin','Rin',ok],['dev','Dev',ok],['leo','Leo',ok],['jaylen','Jaylen',ok]],after:`All set. ${usd(360-o[2])} left in the pool for the rest of the month.`})},
-      {pool:'Apt 4B',ask:'How are we doing for rent?',look:['Checked the Apt 4B pool','Checked who’s chipped in for November'],intro:'Apt 4B has $1,800 of $2,400. Lena and Ari each have $300 left to chip in, and rent is due in 4 days.',
-       opts:[['Remind Lena and Ari','Send a nudge now',0],['Remind them tomorrow','Wait one more day',0]],
-       pick:o=>({me:o[0],ask:`${o[0].includes('tomorrow')?'I’ll remind them tomorrow.':'Reminders sent to Lena and Ari.'} Want me to pay the $2,400 rent from the pool on the 1st, once it’s all in?`,yes:'Yes, pay it on the 1st',ok1:['jordan','Jordan'],conf:'',work:['Scheduled $2,400 for Nov 1','Set it to go once everyone’s in'],
-         title:'Rent scheduled for Nov 1',sub:'$2,400 from the Apt 4B pool, paid once everyone’s in',card:['Apt 4B',''],rows:[['jordan','Jordan',ok],['lena','Lena','<em>$300 to go</em>'],['ari','Ari','<em>$300 to go</em>'],['you','You',ok]],after:'I’ll pay it the moment the last $600 lands, and tell you when it’s done.'})},
-      {pool:'Friday hangouts',ask:'What’s the plan this weekend? 6 of us, around $30 each',look:['Checked when all 6 of you are free','Found 11 ideas near campus','Kept the 3 that fit about $30 each'],intro:'Three ideas that fit. The Friday hangouts pool has $640, and all 6 of you are free Saturday after 11.',
-       opts:[['Pickleball and brunch','Court at 11, brunch at 1',168],['Taco night','Casa Verde, 7:30',228],['Movie night in','Dorm 3C, pizza and snacks',54]],
+      {pool:'Apt 4B',ask:'How are we doing for rent?',look:['Checked the Apt 4B pool','Checked who’s chipped in for November'],intro:'Apt 4B has $1,800 of $2,400, and rent is due in 4 days. Two of you still have to chip in.',
+       opts:[['Nudge them now','Privately, from Drippy',0],['Nudge them tomorrow','Wait one more day',0]],
+       pick:o=>({me:o[0],ask:`${o[0].includes('tomorrow')?'I’ll nudge them tomorrow, privately.':'Done. I nudged them privately.'} Want me to pay the $2,400 rent from the pool on the 1st, once it’s all in?`,yes:'Yes, pay it on the 1st',apr:'Your yes schedules it.',hold:'No problem. I’ll check back tomorrow.',label:'Approve this?',ok1:['jordan','Jordan'],conf:'',work:['Scheduled $2,400 for Nov 1','Set it to go once everyone’s in'],
+         title:'Rent scheduled for Nov 1',sub:'$2,400 from the Apt 4B pool, paid once everyone’s in',card:['Apt 4B',''],rows:[['jordan','Jordan',ok],['you','You',ok],['+2','2 more','<em>Nudged privately</em>']],after:'I’ll pay it once the last $600 is in, and tell you when it’s done.'})},
+      {pool:'Friday hangouts',ask:'What’s the plan this weekend? 6 of us, around $30 each',look:['Checked when all 6 of you are free','Found 11 ideas near campus','Kept the 3 that fit $30 each or less'],intro:'Three ideas that fit. The Friday hangouts pool has $640, and all 6 of you are free Saturday after 11.',
+       opts:[['Pickleball and brunch','Court at 11, brunch at 1',168],['Taco night','Casa Verde, 7:30',180],['Movie night in','Dorm 3C, pizza and snacks',54]],
        pick:o=>({me:`Let’s do ${o[0].toLowerCase()}`,ask:`${o[0]} comes to ${usd(o[2])} for 6, about ${usd(o[2]/6)} each. I’ll book it and pay from the pool.`,yes:'Yes, book it',ok1:['liv','Liv'],conf:'WK-2210',work:[`Locked in ${o[0].toLowerCase()} for Saturday`,`Paid ${usd(o[2])} from the pool`,'Sent everyone the plan'],
          title:`Saturday sorted: ${o[0].toLowerCase()}`,sub:`${usd(o[2])} from the Friday hangouts pool. Everyone has the plan`,card:['Friday hangouts',''],rows:[['liv','Liv',ok],['maya','Maya',ok],['dev','Dev',ok],['rin','Rin',ok]],after:`Booked. ${usd(640-o[2])} left in the pool for next weekend.`})},
     ];
@@ -225,11 +225,11 @@
         const o=s.opts[+b.dataset.i],r=s.pick(o);b.classList.add('picked');b.setAttribute('aria-pressed','true');box.classList.add('done');box.querySelectorAll('.opt').forEach(x=>{if(x!==b)x.disabled=true});
         add(`<div class="msg me">${r.me}</div>`);if(!await typing(id,900))return;
         /* Drippy offers to book and pay; the person tells it to go ahead */
-        const cf=add(`<div class="cfm"><p>${r.ask}</p><p class="apr">${face(r.ok1[0])}${r.ok1[1]} said yes. Your yes books it.</p><div class="cbtns" role="group" aria-label="Book it?"><button type="button" class="yes">${r.yes}</button><button type="button" class="no">Not yet</button></div></div>`);
+        const cf=add(`<div class="cfm"><p>${r.ask}</p><p class="apr">${face(r.ok1[0])}${r.ok1[1]} said yes. ${r.apr||'Your yes books it.'}</p><div class="cbtns" role="group" aria-label="${r.label||'Book it?'}"><button type="button" class="yes">${r.yes}</button><button type="button" class="no">Not yet</button></div></div>`);
         cf.addEventListener('click',async ev=>{const btn=ev.target.closest('button');if(!btn||cf.classList.contains('done'))return;cf.classList.add('done');cf.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x===btn)x.classList.add('picked')});
-          if(btn.classList.contains('no')){add('<div class="msg me">Not yet</div>');if(!await typing(id,700))return;add('<div class="msg dr">No problem. I’ll hold it for 24 hours and check back with everyone.</div>');return}
+          if(btn.classList.contains('no')){add('<div class="msg me">Not yet</div>');if(!await typing(id,700))return;add(`<div class="msg dr">${r.hold||'No problem. I’ll hold it for 24 hours and check back with everyone.'}</div>`);return}
           add(`<div class="msg me">${r.yes.replace(/^Yes, |^Go ahead, /,'Go ahead and ')}</div>`);if(!await wait(300,id)||!await work(id,r.work))return;
-          add(`<div class="rcpt"><div class="top">${card(...r.card)}<div><b>${r.title}</b><span>${r.sub}</span>${r.conf?`<span class="conf">Confirmation ${r.conf}</span>`:''}</div></div><ul>${r.rows.map(([f,n,st])=>`<li>${f==='you'?'<span class="av you" aria-hidden="true">You</span>':face(f)}${n}${st}</li>`).join('')}</ul></div>`);
+          add(`<div class="rcpt"><div class="top">${card(...r.card)}<div><b>${r.title}</b><span>${r.sub}</span>${r.conf?`<span class="conf">Confirmation ${r.conf}</span>`:''}</div></div><ul>${r.rows.map(([f,n,st])=>`<li>${f==='you'?'<span class="av you" aria-hidden="true">You</span>':f.startsWith('+')?`<span class="av you" aria-hidden="true">${f}</span>`:face(f)}${n}${st}</li>`).join('')}</ul></div>`);
           if(!await wait(500,id))return;add(`<div class="msg dr">${r.after}</div>`)});
       });
     }
@@ -239,7 +239,7 @@
 
   /* ===================== pick how Drippy nudges you ===================== */
   {
-    const T={chill:'Hey Kai, your $160 for Tahoe is the last one in. No rush, the cabin’s held till Friday.',hype:'KAI. Tahoe is 5 of 6 and you’re the final boss. $160 and we’re booked.',spicy:'Kai, the cabin has a hot tub. You have a $160 gap. Only one of those is a vibe.'};
+    const T={chill:'Hey Kai, Tahoe’s just waiting on your $160. No rush, the cabin’s held till Friday.',hype:'KAI. Tahoe is 5 of 6 and you’re the final boss. $160 and we’re booked.',spicy:'Kai, the hot tub has your name on it. $160 and you’re in.'};
     const bs=[...document.querySelectorAll('#ng-seg button')],out=document.getElementById('ng-text');
     bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));out.textContent=T[b.dataset.n]}));
   }
@@ -247,7 +247,7 @@
   /* ===================== group rails ===================== */
   {
     const sec=document.getElementById('groups'),b=document.getElementById('rpause');
-    b.hidden=false;b.addEventListener('click',()=>{const p=sec.classList.toggle('paused');b.setAttribute('aria-pressed',String(p));b.textContent=p?'Play':'Pause'});
+    if(!reduce){b.hidden=false;b.addEventListener('click',()=>{const p=sec.classList.toggle('paused');b.setAttribute('aria-pressed',String(p));b.textContent=p?'Play':'Pause';b.setAttribute('aria-label',(p?'Play':'Pause')+' the group photos')})}
   }
 
   /* ===================== droplets: the card rack sways when the page moves ===================== */
@@ -267,14 +267,14 @@
     pb.hidden=false;const setP=v=>{paused=v;st.classList.toggle('paused',v);pb.setAttribute('aria-label',v?'Play the recap':'Pause the recap');t0=performance.now()-(parseFloat(bars[i].style.getPropertyValue('--p'))||0)*DUR};
     setP(paused);pb.addEventListener('click',()=>setP(!paused));
     st.addEventListener('pointerdown',()=>{held=true});addEventListener('pointerup',()=>{if(held){held=false;t0=performance.now()-(parseFloat(bars[i].style.getPropertyValue('--p'))||0)*DUR}});
-    st.addEventListener('focusin',()=>{held=true});st.addEventListener('focusout',()=>{held=false});
+    st.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))held=true});st.addEventListener('focusout',()=>{held=false});
     tick.push(now=>{if(!vis(st)||paused||held){if(!paused&&!held)t0=now-(parseFloat(bars[i].style.getPropertyValue('--p'))||0)*DUR;return}
       const f=Math.min(1,(now-t0)/DUR);bars[i].style.setProperty('--p',f.toFixed(3));if(f>=1)go(i+1)});
   }
 
   /* ===================== build your pool: pick it, see the year, save it into the waitlist ===================== */
   {
-    const P={dinners:['Friday dinners',6,40,'week'],rent:['Apt 4B',4,600,'month'],team:['IM soccer',11,130,'once'],trip:['Summer trip',6,160,'once'],chapter:['Chapter house',24,100,'month'],lunch:['Lunch club',5,75,'week']};
+    const P={dinners:['Friday dinners',6,40,'week'],rent:['Apt 4B',4,600,'month'],team:['IM soccer',11,130,'once'],trip:['Summer trip',5,150,'once'],chapter:['Chapter house',24,100,'month'],lunch:['Lunch club',5,75,'week']};
     const $=id=>document.getElementById(id),card=$('bd-card'),amt=$('bd-amt'),amtO=$('bd-amt-o'),nO=$('bd-n');
     const fors=[...$('bd-for').querySelectorAll('button')],cads=[...$('bd-cad').querySelectorAll('button')],styles=[...$('bd-style').querySelectorAll('button')];
     const S={p:'dinners',name:'Friday dinners',n:6,a:40,c:'week',s:'pink'};

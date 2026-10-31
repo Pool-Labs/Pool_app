@@ -53,7 +53,7 @@ Each section's ground drips into the next. A seamless SVG drip tile (`assets/fx/
 
 One visual answer, repeated: faces, a progress ring or bar, a plain-language status, then "Booked".
 - **Hero chip:** "Friday dinners" goes from 3 of 6 in to 6 of 6, then "Booked" with a pink check. The host's chip-in is the head start, so the ring never starts empty.
-- **The Tahoe chat, with Pool:** the meter fills, each friend's row lights up, and the status line reads "Drippy books it when all 6 are in", then "One more and Drippy books it", then a navy "Booked" pill.
+- **The Tahoe chat, with Pool:** the meter fills, each friend's row lights up, and the status line reads "Maya said yes. Drippy books it when all 6 are in", then "One more and Drippy books it", then a navy "Booked" pill. The host's yes comes first, so the page never shows a booking nobody approved.
 - **Drippy:** each step ticks over (a spinner, then a green check) before every answer and every booking: what it searched, what it kept, what it held, what it paid.
 - **Receipts:** every booking shows the card, a confirmation number and who chipped in.
 

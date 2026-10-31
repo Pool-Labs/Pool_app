@@ -294,8 +294,8 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .rails{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)} /* taste-skill-ignore: an alpha mask that fades the moving rail into its panel, not a colour fill */
 .track{display:flex;gap:16px;width:max-content;animation:slide var(--dur,70s) linear infinite}
 .track.rev{animation-direction:reverse;margin-top:16px}
-.groups:focus-within .track,.groups.paused .track{animation-play-state:paused}
-@media(hover:hover){.groups:hover .track{animation-play-state:paused}}
+.rails:focus-within .track,.groups.paused .track{animation-play-state:paused}
+@media(hover:hover){.rails:hover .track{animation-play-state:paused}} /* hovering the photos pauses them; the Play button is outside the rails */
 .rp{margin-left:10px;border:0;border-radius:999px;min-height:44px;padding:0 16px;background:rgba(23,43,71,.09);font:700 14px var(--fb);cursor:pointer;transition:background .2s}
 .rp:hover{background:rgba(23,43,71,.15)}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
@@ -395,12 +395,12 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .foot .tag{font-size:clamp(28px,3vw,40px);margin-top:18px;color:var(--field)}
 .foot .base .btn{grid-column:2;grid-row:1}
 .foot .credits{grid-column:1/-1;font-size:14px;color:#B9C3D3}
-.foot .credits summary{cursor:pointer;font-weight:700;color:#fff;width:max-content}
+.foot .credits summary{cursor:pointer;font-weight:700;color:#fff;width:max-content;padding:12px 0}
 .foot .credits p{margin-top:10px;max-width:90ch;line-height:1.6}
 .foot .cols p{max-width:38ch;margin-top:14px;color:#D5DCE7}
 .foot h3{font-weight:800;font-size:16px;margin-bottom:10px}
 .foot li{margin:8px 0}
-.foot li a{display:inline-block;padding:10px 0;text-decoration:none;font-weight:600;color:#D5DCE7}
+.foot li a{display:inline-block;padding:12px 0;min-width:44px;text-decoration:none;font-weight:600;color:#D5DCE7}
 .foot li{margin:0}
 .foot li a:hover{color:#fff;text-decoration:underline}
 .foot .cols>div:last-child{justify-self:end}
@@ -432,7 +432,7 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
   .imgs{aspect-ratio:1}
   .life{aspect-ratio:auto;max-width:none;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .life figure,.life figure:nth-child(n){position:relative;inset:auto;width:auto;rotate:none;border-radius:16px}
-  .life figcaption{font-size:14px;padding:4px 9px;left:6px;top:6px;white-space:nowrap;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis}
+  .life figcaption{font-size:13px;line-height:1.15;padding:4px 8px;left:6px;top:6px;max-width:calc(100% - 12px);border-radius:10px}
   .msg{max-width:88%}
   .deck{width:min(74vw,460px);translate:-7% 0}
   .asks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
@@ -497,7 +497,7 @@ html[data-bg="drips"] main>.sec::after,html[data-bg="drips"] .hero .stage::after
 .seg button{border:0;border-radius:999px;min-height:44px;padding:0 20px;background:transparent;font:700 16px var(--fb);color:var(--ink);cursor:pointer;transition:background .25s,color .25s}
 .seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .seg.nudge #seg-new{animation:nudge 1.4s var(--ease) 2}
-@keyframes nudge{40%{background:var(--ink);color:#fff;transform:scale(1.06)}}
+@keyframes nudge{40%{background:var(--field);transform:scale(1.06)}} /* text stays navy through every frame */
 .chatwrap{display:grid;gap:10px;justify-items:center}
 .chat{width:min(100%,440px);background:#fff;border-radius:28px;padding:16px;display:grid;gap:12px}
 .ch-hd{display:flex;align-items:center;gap:10px;padding:2px 4px 4px}
@@ -547,7 +547,7 @@ html[data-bg="drips"] main>.sec::after,html[data-bg="drips"] .hero .stage::after
 .recap .txt{display:grid;gap:18px;justify-items:start}
 .story{position:relative;justify-self:center;width:min(100%,360px);aspect-ratio:9/16;border-radius:30px;overflow:hidden;background:#172B47;color:#fff;user-select:none;-webkit-user-select:none}
 .st-bars{position:absolute;left:14px;right:14px;top:14px;display:flex;gap:5px;z-index:4}
-.st-bars i{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.35);overflow:hidden;position:relative}
+.st-bars i{flex:1;height:4px;border-radius:4px;background:rgba(23,43,71,.28);overflow:hidden;position:relative}
 .st-bars i::after{content:"";position:absolute;inset:0;background:#fff;transform:scaleX(var(--p,0));transform-origin:0 50%}
 .st-slides,.st{position:absolute;inset:0}
 .st{isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:28px 24px 34px;opacity:0;transition:opacity .45s var(--ease)}
@@ -565,7 +565,7 @@ html:not(.js) .story{aspect-ratio:auto}
 .st-tap{position:absolute;top:0;bottom:0;width:38%;border:0;background:transparent;cursor:pointer;z-index:3}
 .st-tap.prev{left:0}.st-tap.next{right:0;width:62%}
 .st-tap:focus-visible{outline:3px solid #fff;outline-offset:-6px;border-radius:24px}
-.st-play{position:absolute;right:12px;top:28px;z-index:5;width:44px;height:44px;border:0;border-radius:50%;background:rgba(23,43,71,.35);display:grid;place-items:center;cursor:pointer}
+.st-play{position:absolute;right:12px;top:28px;z-index:5;width:44px;height:44px;border:0;border-radius:50%;background:rgba(23,43,71,.6);display:grid;place-items:center;cursor:pointer}
 .st-play svg{width:16px;height:16px;fill:#fff}
 .st-play .py{display:none}
 .story.paused .st-play .pz{display:none}.story.paused .st-play .py{display:block}
@@ -666,7 +666,8 @@ html:not(.js) .story{aspect-ratio:auto}
 .hp-ring svg{width:100%;height:100%;display:block}
 #hp-arc{transition:stroke-dashoffset .6s var(--ease)}
 @media(max-width:760px){.hpool{font-size:14px}}
-@media(max-width:760px) and (max-height:700px){.hpool{display:none}} /* short phones: the tunnel needs the room */
+@media(max-width:760px) and (max-height:760px){.hpool{font-size:13px;gap:8px;padding:4px 6px}.hpool .av{width:22px;height:22px}.hp-ring{width:24px;height:24px}}
+@media(max-width:760px) and (max-height:600px){.hpool{display:none}} /* only the shortest screens drop the chip; Safari on an iPhone 13 shows 664px */
 
 /* ===== v12 research pass ===== */
 /* hero: longer headline options from the prototype menu set a size down so the tunnel keeps its room */
@@ -695,6 +696,15 @@ html:not(.js) .story{aspect-ratio:auto}
 @media(max-width:600px){.h1.long{font-size:calc(min(2.6rem,10.4vw) * var(--fdz))}}
 
 .sec.wl{padding-top:clamp(64px,7vw,104px);padding-bottom:clamp(64px,7vw,104px)} /* the pink panel brings its own room */
-.faq summary::after{content:"";width:30px;height:30px;flex:none;border-radius:50%;background:linear-gradient(var(--ink),var(--ink)) center/12px 2px no-repeat,linear-gradient(var(--ink),var(--ink)) center/2px 12px no-repeat,var(--step);transition:transform .3s var(--ease),background-color .2s}
+.faq summary::after{content:"";width:30px;height:30px;flex:none;border-radius:50%;background:var(--step) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23172B47' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .3s var(--ease),background-color .2s}
 .faq details[open] summary::after{transform:rotate(45deg);background-color:var(--field)}
 .bd-card[data-s="lime"],.bd-card[data-s="pearl"],.bd-card[data-s="rings"]{color:#172B47} /* same ink as the rack prints on light card looks */
+.feat button{padding:6px 0} /* each feature is a 44px target */
+.brand{min-height:44px}
+/* the app slices sit below their photo up to a two-column width where they would overflow it */
+@media(min-width:861px) and (max-width:1080px){
+  .ui,.zrow:nth-child(even) .ui{position:relative;left:auto;right:auto;bottom:auto;width:auto;margin:-48px 14px 0;z-index:2}
+  .zrow .ph{overflow:visible;background:none}
+  .zrow .ph>img{border-radius:var(--r)}
+}
+@media(max-width:360px){.life figcaption{font-size:12px;padding:4px 6px}}

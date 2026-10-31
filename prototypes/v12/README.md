@@ -8,12 +8,17 @@ v12 sits beside v11. It keeps everything the founder approved in v11 and rebuild
 python3 prototypes/v12/build.py
 ```
 
+Published, private to the owner until shared:
+- Homepage v12: https://claude.ai/artifact/GFqLeZYVMrpJ9VRxcZo8ra
+- The Pool Playbook, the research page: https://claude.ai/artifact/2r7K83UQWmAioVhJhB9GxR
+- v11, unchanged: https://claude.ai/artifact/PidqZb19M26atpU1UVKCXp
+
 ## The page, top to bottom
 
 1. **Hero:** the tunnel of hangouts from v11. Under the headline, a "Friday dinners" chip fills from 3 of 6 in to 6 of 6, then reads "Booked". That's Pool's map in the first three seconds. On phones the tunnel fills the top of the screen like a tunnel you look into.
 2. **Money is social now:** the whirlpool of friends' plans flowing into the pool.
-3. **Never wonder who's paid:** the same Tahoe plan, two ways. "The usual way" plays a group chat where Maya fronts $960 and is still chasing $320 weeks later. "With Pool" shows the pool filling as each friend chips in, with a line saying what happens next ("One more and Drippy books it"), then "Booked". This is Pool's version of Uber's map: you always know who's in. Opens with a cited figure: 76% of Gen Z who fronted money for a group were never fully paid back (Zelle, 2026).
-4. **How a pool works:** three steps, with app slices. "Money in means you're in" and "Dinner's already paid for" come from the psychology research.
+3. **Always know who's in:** the same Tahoe plan, two ways. "The usual way" plays a group chat where Maya fronts $960 and is still chasing $320 weeks later. "With Pool" shows the pool filling as each friend chips in, with a line saying what happens next ("One more and Drippy books it"), then "Booked". This is Pool's version of Uber's map: you always know who's in. Opens with a cited figure: 76% of Gen Z who fronted money for a group expense weren't fully repaid (Zelle, 2026).
+4. **How a pool works:** three steps, with app slices. "Money in means you're in" and "The money's already in" come from the psychology research.
 5. **Your group's money app:** the Klarna-style feature list.
 6. **Meet Drippy:**
    - The chat demo, where Drippy now asks before it books. One friend has already said yes, and your yes books it. Receipts carry a confirmation number.
@@ -23,7 +28,7 @@ python3 prototypes/v12/build.py
 7. **A pool for every group you're in:** long-term groups with real-sized amounts. It opens with a cited figure: it takes more than 200 hours together to become close friends (Hall, 2018).
 8. **Get your own custom Pool card:** Cash App's card rack.
 9. **Your year, pooled:** a tap-through story recap of a group's year, in the logo's loud colours. Example numbers. Proposed feature, not yet confirmed.
-10. **Built for friends, not debt:** the trust list, now including "Nobody holds the money", plus "Not another way to pay someone back". This table compares splitting apps, collect-by-link pools and Pool, and turns into cards on phones.
+10. **Built for friends, not debt:** the trust list, now including "No one person holds the money", plus "Not another way to pay someone back". This table compares splitting apps, collect-by-link pools and Pool, and turns into cards on phones.
 11. **Build your pool:**
     - Pick what the pool is for, how many of you, how often and how much, plus a card look.
     - See the group's year together, and what one person would otherwise front.
