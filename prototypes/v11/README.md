@@ -27,20 +27,27 @@ python3 prototypes/v11/build.py
    - A Pause button stops the motion. This section and "How a pool works" share one background, so they read as one.
 3. **How a pool works:** the same layout three times, with the photo switching sides. Each photo carries a small slice of the app: the crew's name, chip-ins, the card and a spend.
 4. **Your crew's money app:** Klarna's feature list. The photo slides up as each feature turns on.
-5. **Meet Drippy:** one full-width interactive panel.
+5. **Meet Drippy:** one full-width interactive panel. After you pick an option, Drippy offers to book and pay ("Go ahead, book it" or "Not yet").
    - Pick an ask: ski cabin, Friday dinner, Sunday court, or rent.
    - Drippy answers with options that fit the pool. Pick one, and a booking receipt appears, showing who has chipped in or who was reminded.
    - Every number adds up against the pool's balance.
-6. **Pool with every crew you're in:** two drifting rails of crew cards.
+6. **A pool for every group you're in:** two drifting rails of long-term groups (weekly dinners, coworker lunches, chapter house, soccer season) with real-sized amounts.
 7. **Collect droplets:** laid out like Cash App's card page. A big pink panel holds a rack of card styles hanging from hooks on a rail, fanned in perspective, with the statement beside it. There is no logo on the cards, a few designs are shown as examples, and the copy makes no promise about how much a crew can customize. The rack sways a little when the page moves.
 8. **Built for crews, not debt**, then the **FAQ** and the **waitlist**: name, email, optional school and crew, a handle with a platform picker, and a crew link.
 9. **Footer:** the logo, links, the fine print and the photo credits.
 
-## Colour options (prototype only)
+## Prototype options (colour and font)
 
-The pink accent is the default. The three dots in the nav (inside the menu on phones) switch to **Lime**, or to **Soft rainbow**, which gives each coloured field its own light hue. Every option keeps the same ink and buttons, and the choice is remembered in the browser.
+The pink accent is the default. The three dots in the nav (inside the menu on phones) switch to **Lime**, or to **Soft rainbow**, which gives each coloured field its own light hue. Every option keeps the same ink and buttons. Below the colours, a **font slider** tries the headings in 12 display faces (Fraunces, Titan One, Unbounded, Bricolage Grotesque, Syne, Dela Gothic One, Shrikhand, Bagel Fat One, Lilita One, Righteous, Rubik Wet Paint, Climate Crisis). Both choices are remembered in the browser.
 
-## Background mockups
+`FEEDBACK.md` keeps the founder's likes and dislikes. Read it before each round.
+
+## Boards (not part of the site)
+
+- `mockups/liquid.html`: seven subtle drip and liquid backgrounds on pastel pink (round 2).
+- `mockups/drippy.html`: eight Drippy character options, at full size and at avatar and icon size.
+
+## Background mockups (round 1)
 
 `mockups/board.html` is a separate board, not part of the site. It shows eight no-white background options as screenshots of this page with only the backgrounds changed:
 
