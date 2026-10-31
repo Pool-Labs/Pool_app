@@ -103,7 +103,7 @@
      dragging spins it, pointing at (or tapping) a photo stops the flow and lifts it with its plan.
      Reduced motion keeps it still but draggable. The same spiral is in build.py for the no-script layout. */
   {
-    const box=document.getElementById('spin'),cards=[...box.querySelectorAll('.sc')],cap=document.getElementById('spincap'),pb=document.getElementById('spause');
+    const box=document.getElementById('spin'),cards=[...box.querySelectorAll('.sc')],cap=document.getElementById('spincap');
     const N=cards.length,T=1.8,SQ=.86,TAU=Math.PI*2,wrap=x=>((x%1)+1)%1;
     const rip=document.createElement('i');rip.className='rip';rip.setAttribute('aria-hidden','true');box.prepend(rip);
     const at=u=>{const a=base+u*TAU*T,r=.38*Math.pow(1-u,.8),g=Math.min(1,u/.035);
@@ -125,7 +125,6 @@
       if(html!==shown){shown=html;cap.innerHTML=html}
     }
     draw();
-    if(!reduce){pb.hidden=false;pb.addEventListener('click',()=>{paused=!paused;vel=0;pb.textContent=paused?'Play':'Pause';pb.setAttribute('aria-label',(paused?'Play':'Pause')+' the whirlpool')})}
     const ang=e=>{const r=box.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
     const pick=e=>{const c=e.target.closest('.sc'),i=c?cards.indexOf(c):-1;return i>=0&&O[i]>.6?i:-1};  /* fading photos can't be picked */
     box.addEventListener('pointerdown',e=>{drag={a:ang(e),t:performance.now(),moved:0,i:pick(e),type:e.pointerType};vel=0;box.setPointerCapture(e.pointerId);box.classList.add('grab')});

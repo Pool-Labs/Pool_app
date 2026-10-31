@@ -182,7 +182,6 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 @media(max-width:640px){#spincap{min-height:3.1em}} /* room for two lines, so the page doesn't jump as plans change */
 #spincap b{font-weight:800}
 .spincap .fine{font-size:14px;color:var(--mute)}
-.whirl .rp{margin:10px 0 0}
 @media(max-width:640px){.sc.lab span,.sc.feat span{opacity:0}.sc.hot span{opacity:1}.sc.feat img{outline:3px solid #fff}} /* phones: the line under the swirl names the plan, and its photo is ringed */
 
 /* how a pool works: the same layout three times, photo switching sides */
@@ -244,8 +243,6 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .track.rev{animation-direction:reverse;margin-top:16px}
 .rails:focus-within .track,.rails.held .track{animation-play-state:paused}
 @media(hover:hover){.rails:hover .track{animation-play-state:paused}} /* hovering the photos pauses them; the Play button is outside the rails */
-.rp{margin-left:10px;border:0;border-radius:999px;min-height:44px;padding:0 16px;background:rgba(23,43,71,.09);font:700 14px var(--fb);cursor:pointer;transition:background .2s}
-.rp:hover{background:rgba(23,43,71,.15)}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .rc{position:relative;width:clamp(250px,23vw,330px);aspect-ratio:1.4;border-radius:var(--r);overflow:hidden;flex:none;background:var(--step)}
 .rc img{width:100%;height:100%;object-fit:cover}
@@ -443,8 +440,6 @@ html[data-bg="drips"] .fx::before,html[data-bg="drips"] .fx::after,html[data-bg=
 /* on pink grounds, the light-grey surfaces become frosted white */
 .faq details{background:var(--veil)!important}
 .why .facts li+li{border-top-color:rgba(23,43,71,.12)}
-.rp{background:var(--veil)}
-.rp:hover{background:var(--surface)}
 
 /* Drippy, drawn: the mascot over the Drippy heading, the avatar in the chat, and the picker in the options */
 .dchar{display:inline-grid;place-items:center}
@@ -881,7 +876,6 @@ html:not(.js) .core{position:relative}
 <div class="sc" style="left:47.5%;top:55.7%;transform:translate(-50%,-50%) rotate(77.3deg) scale(0.217);opacity:0.84;z-index:10" data-plan="Tahoe trip" data-pool="Ski club" data-amt="2400"><img src="assets/photos/jeep-snow.webp" alt="" loading="lazy" draggable="false"><span>Tahoe trip</span></div>
       </div>
       <figcaption class="spincap"><span id="spincap" aria-hidden="true"><b>Game day</b> with the Apt 4B pool, $1,800 pooled so far</span><span class="fine">Example plans and amounts.</span></figcaption>
-      <button type="button" class="rp" id="spause" aria-label="Pause the whirlpool" hidden>Pause</button>
     </figure>
   </div>
 </section>
@@ -1310,7 +1304,7 @@ window.DRIPPY=(()=>{
      dragging spins it, pointing at (or tapping) a photo stops the flow and lifts it with its plan.
      Reduced motion keeps it still but draggable. The same spiral is in build.py for the no-script layout. */
   {
-    const box=document.getElementById('spin'),cards=[...box.querySelectorAll('.sc')],cap=document.getElementById('spincap'),pb=document.getElementById('spause');
+    const box=document.getElementById('spin'),cards=[...box.querySelectorAll('.sc')],cap=document.getElementById('spincap');
     const N=cards.length,T=1.8,SQ=.86,TAU=Math.PI*2,wrap=x=>((x%1)+1)%1;
     const rip=document.createElement('i');rip.className='rip';rip.setAttribute('aria-hidden','true');box.prepend(rip);
     const at=u=>{const a=base+u*TAU*T,r=.38*Math.pow(1-u,.8),g=Math.min(1,u/.035);
@@ -1332,7 +1326,6 @@ window.DRIPPY=(()=>{
       if(html!==shown){shown=html;cap.innerHTML=html}
     }
     draw();
-    if(!reduce){pb.hidden=false;pb.addEventListener('click',()=>{paused=!paused;vel=0;pb.textContent=paused?'Play':'Pause';pb.setAttribute('aria-label',(paused?'Play':'Pause')+' the whirlpool')})}
     const ang=e=>{const r=box.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
     const pick=e=>{const c=e.target.closest('.sc'),i=c?cards.indexOf(c):-1;return i>=0&&O[i]>.6?i:-1};  /* fading photos can't be picked */
     box.addEventListener('pointerdown',e=>{drag={a:ang(e),t:performance.now(),moved:0,i:pick(e),type:e.pointerType};vel=0;box.setPointerCapture(e.pointerId);box.classList.add('grab')});

@@ -173,7 +173,6 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 @media(max-width:640px){#spincap{min-height:3.1em}} /* room for two lines, so the page doesn't jump as plans change */
 #spincap b{font-weight:800}
 .spincap .fine{font-size:14px;color:var(--mute)}
-.whirl .rp{margin:10px 0 0}
 @media(max-width:640px){.sc.lab span,.sc.feat span{opacity:0}.sc.hot span{opacity:1}.sc.feat img{outline:3px solid #fff}} /* phones: the line under the swirl names the plan, and its photo is ringed */
 
 /* how a pool works: the same layout three times, photo switching sides */
@@ -235,8 +234,6 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .track.rev{animation-direction:reverse;margin-top:16px}
 .rails:focus-within .track,.rails.held .track{animation-play-state:paused}
 @media(hover:hover){.rails:hover .track{animation-play-state:paused}} /* hovering the photos pauses them; the Play button is outside the rails */
-.rp{margin-left:10px;border:0;border-radius:999px;min-height:44px;padding:0 16px;background:rgba(23,43,71,.09);font:700 14px var(--fb);cursor:pointer;transition:background .2s}
-.rp:hover{background:rgba(23,43,71,.15)}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .rc{position:relative;width:clamp(250px,23vw,330px);aspect-ratio:1.4;border-radius:var(--r);overflow:hidden;flex:none;background:var(--step)}
 .rc img{width:100%;height:100%;object-fit:cover}
@@ -434,8 +431,6 @@ html[data-bg="drips"] .fx::before,html[data-bg="drips"] .fx::after,html[data-bg=
 /* on pink grounds, the light-grey surfaces become frosted white */
 .faq details{background:var(--veil)!important}
 .why .facts li+li{border-top-color:rgba(23,43,71,.12)}
-.rp{background:var(--veil)}
-.rp:hover{background:var(--surface)}
 
 /* Drippy, drawn: the mascot over the Drippy heading, the avatar in the chat, and the picker in the options */
 .dchar{display:inline-grid;place-items:center}
