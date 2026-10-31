@@ -5,13 +5,12 @@
   <div class="rbar" id="rbar" role="group" aria-label="Prototype options">
     <div class="rrow wrow"><b>Colour</b>
     <button type="button" data-pal="pink"><i style="--c:#FFC9E3"></i>Pink</button>
-    <button type="button" data-pal="lilac"><i style="--c:#DCCBFF"></i>Lilac</button>
-    <button type="button" data-pal="butter"><i style="--c:#FFE38A"></i>Butter</button>
-    <button type="button" data-pal="mint"><i style="--c:#BDEFD3"></i>Mint</button>
-    <button type="button" data-pal="sky"><i style="--c:#C3E5FF"></i>Sky</button>
-    <button type="button" data-pal="peach"><i style="--c:#FFD1BB"></i>Peach</button>
     <button type="button" data-pal="navy"><i style="--c:#172B47"></i>Navy</button>
-    <button type="button" data-pal="blocks"><i style="--c:#FFC9E3"></i><i style="--c:#172B47"></i>Blocks</button></div>
+    <button type="button" data-pal="blocks"><i style="--c:#FFC9E3"></i><i style="--c:#172B47"></i>Blocks</button>
+    <button type="button" data-pal="hot"><i style="--c:#FF4FA7"></i>Hot pink</button>
+    <button type="button" data-pal="hotblocks"><i style="--c:#FF4FA7"></i><i style="--c:#172B47"></i>Hot blocks</button>
+    <button type="button" data-pal="pop"><i style="--c:#FFC9E3"></i><i style="--c:#FFD83A"></i>Pink pop</button>
+    <button type="button" data-pal="party"><i style="--c:#FF4FA7"></i><i style="--c:#FFD83A"></i><i style="--c:#27BDF8"></i><i style="--c:#C6F04D"></i>Pool party</button></div>
     <div class="rrow hrow"><b>Headline</b>
     <button type="button" data-head="0">Spend it together</button>
     <button type="button" data-head="1">Everyone’s in</button>
@@ -26,7 +25,7 @@
     <button type="button" data-bgopt="plain">Plain</button></div>
     <div class="rrow"><b>Font</b>
     <button type="button" data-font="0">Fraunces</button>
-    <button type="button" data-font="1">Shrikhand</button></div>
+    <button type="button" data-font="1">Titan One</button></div>
     <div class="rrow drow"><b>Drippy</b><span id="dpick" class="dpick" role="group" aria-label="Drippy character"></span></div>
   </div>
   <a class="btn cta" href="#join">Join the waitlist</a>
@@ -117,7 +116,7 @@
     </div>
     <ol class="zig">
       <li class="zrow two">
-        <figure class="ph rv"><img src="assets/photos/lecture-selfie.webp" alt="Six classmates taking a selfie in a lecture hall" loading="lazy" style="object-position:50% 70%">
+        <figure class="ph rv"><img src="assets/photos/campus-balcony.webp" alt="Classmates leaning on a campus balcony, laughing over a phone" loading="lazy">
           <div class="ui" data-ui aria-hidden="true"><span class="lab">Pool name</span><span class="fake">Econ 101 study group</span><div class="row"><span class="stack" style="--ring:var(--step)">{{FACES:leo,mia,kai}}</span>Leo, Mia, Kai, Ari and you</div><span class="pill">Create pool</span></div>
         </figure>
         <div class="txt"><h3 class="h3 rv">Start a pool for your group</h3><p class="lede rv">Name it, add your people and say what it’s for: rent, the season, Friday dinners, the whole semester.</p><p class="rv">One group, one pool, for everything you do together. Make another for every other group you’re in.</p></div>
@@ -129,7 +128,7 @@
         <div class="txt"><h3 class="h3 rv">Everyone chips in</h3><p class="lede rv">Each person adds their share from their own bank, once, every week or every month. The pool fills up before anyone spends a dollar.</p><p class="rv">Money in means you’re in. No fronting, no chasing, no “u owe me” texts after.</p></div>
       </li>
       <li class="zrow two">
-        <figure class="ph rv"><img src="assets/photos/pizza-table.webp" alt="Four friends reaching for slices of pizza at a cafe table" loading="lazy">
+        <figure class="ph rv"><img src="assets/photos/hotpot-table.webp" alt="Friends crowded around a phone after a hot pot dinner" loading="lazy">
           <div class="ui" data-ui aria-hidden="true">{{CARD:Friday dinners:navy:rin,dev}}<div class="row hi">Dinner out, Rin tapped<b class="tab">−$154.20</b></div><div class="row">Left in the pool<b class="tab">$325.80</b></div></div>
         </figure>
         <div class="txt"><h3 class="h3 rv">Tap the pool card</h3><p class="lede rv">The money’s already in. Tap your group’s virtual card, the bill comes out of the pool, and everyone in the pool sees it.</p><p class="rv">Nobody reaches for their own card. The host picks who can tap, and can change it anytime.</p></div>
@@ -233,39 +232,32 @@
 </section>
 
 <section class="sec build" id="build" aria-labelledby="bd-h">
-  <div class="wrap two">
-    <div class="txt">
-      <h2 id="bd-h" class="disp h2 rv">Build your pool</h2>
-      <p class="lede rv">On average, Gen Z and millennials spend $250 a month on activities with friends, and only 18% budget for them.<a class="src" href="https://media.ally.com/2025-07-30-New-Ally-Bank-Survey-Reveals-the-Hidden-Financial-Cost-of-Friendships" aria-label="Ally, 2025 (source)">Ally, 2025</a> Pick what your pool is for, who’s in and how much, and see your year together.</p>
-      <p class="rv">You agree the amount once, at the start, so nobody has to talk budgets plan by plan. Save it, and it’s waiting for your group the day Pool opens.</p>
+  <div class="wrap">
+    <div class="bd2">
+      <div class="bd-l">
+        <h2 id="bd-h" class="disp h2 rv">Build your pool</h2>
+        <p class="lede rv">Tap the words to make it yours. You agree the amount once, so nobody has to talk budgets plan by plan.</p>
+        <p class="bd-sent rv">
+          <select id="bd-for" aria-label="What the pool is for"><option value="dinners" selected>Friday dinners</option><option value="rent">Rent and groceries</option><option value="team">A team season</option><option value="trip">A summer trip</option><option value="chapter">The chapter house</option><option value="lunch">Coworker lunches</option></select>
+          <span>with</span>
+          <select id="bd-n" aria-label="How many of you"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6" selected>6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option></select>
+          <span>friends,</span>
+          <select id="bd-amt" aria-label="What each person chips in"><option value="10">$10</option><option value="15">$15</option><option value="20">$20</option><option value="25">$25</option><option value="30">$30</option><option value="40" selected>$40</option><option value="50">$50</option><option value="60">$60</option><option value="75">$75</option><option value="100">$100</option><option value="130">$130</option><option value="150">$150</option><option value="200">$200</option><option value="250">$250</option><option value="300">$300</option><option value="400">$400</option><option value="500">$500</option><option value="600">$600</option><option value="800">$800</option></select>
+          <span>each,</span>
+          <select id="bd-cad" aria-label="How often"><option value="week" selected>every week</option><option value="month">every month</option><option value="once">just once</option></select>
+        </p>
+      </div>
+      <div class="bd-r rv" data-ui>
+        <div class="bd-card" id="bd-card" aria-hidden="true"><span class="bw">Pool</span><span class="bn" id="bd-name">Friday dinners</span><span class="bnum">•••• 2026</span><span class="bexp">10/30</span></div>
+        <div class="bd-out" aria-live="polite">
+          <p class="bd-big tab" id="bd-year">$12,480</p>
+          <p class="bd-yl" id="bd-yl">together this year, $240 every week</p>
+          <p class="bd-front" id="bd-front">Without a pool, one of you would front $200 every week and wait to be paid back.</p>
+        </div>
+        <button type="button" class="btn bd-save" id="bd-save">Save this pool and join the waitlist</button>
+      </div>
     </div>
-    <div class="builder rv" data-ui id="builder">
-      <div class="bd-card" id="bd-card" aria-hidden="true"><span class="bw">Pool</span><span class="bn" id="bd-name">Friday dinners</span><span class="bnum">•••• 2026</span><span class="bexp">10/30</span></div>
-      <fieldset class="bd-f"><legend>What’s it for?</legend>
-        <div class="bd-chips" id="bd-for">
-          <button type="button" data-p="dinners" aria-pressed="true">Weekly dinners</button><button type="button" data-p="rent" aria-pressed="false">Rent and groceries</button><button type="button" data-p="team" aria-pressed="false">Team season</button><button type="button" data-p="trip" aria-pressed="false">A trip</button><button type="button" data-p="chapter" aria-pressed="false">Chapter house</button><button type="button" data-p="lunch" aria-pressed="false">Coworker lunches</button>
-        </div>
-      </fieldset>
-      <div class="bd-row">
-        <div class="bd-f"><span class="bd-l" id="bd-n-l">How many of you?</span>
-          <div class="bd-step" role="group" aria-labelledby="bd-n-l"><button type="button" id="bd-minus" aria-label="One fewer person"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 7h10"/></svg></button><output id="bd-n" aria-live="polite">6</output><button type="button" id="bd-plus" aria-label="One more person">{{PLUS}}</button></div>
-        </div>
-        <div class="bd-f"><span class="bd-l" id="bd-c-l">How often?</span>
-          <div class="bd-seg" id="bd-cad" role="group" aria-labelledby="bd-c-l"><button type="button" data-c="week" aria-pressed="true">Weekly</button><button type="button" data-c="month" aria-pressed="false">Monthly</button><button type="button" data-c="once" aria-pressed="false">Once</button></div>
-        </div>
-      </div>
-      <div class="bd-f"><label class="bd-l" for="bd-amt">Each person chips in <output id="bd-amt-o" for="bd-amt">$40</output></label><input type="range" id="bd-amt" min="5" max="800" step="5" value="40"></div>
-      <div class="bd-f"><span class="bd-l" id="bd-s-l">Starting card look</span>
-        <div class="bd-styles" id="bd-style" role="group" aria-labelledby="bd-s-l"><button type="button" data-s="pink" aria-label="Pink" aria-pressed="true"></button><button type="button" data-s="lime" aria-label="Lime" aria-pressed="false"></button><button type="button" data-s="navy" aria-label="Navy" aria-pressed="false"></button><button type="button" data-s="pearl" aria-label="Pearl" aria-pressed="false"></button><button type="button" data-s="rings" aria-label="The pool’s rings" aria-pressed="false"></button><button type="button" data-s="water" aria-label="Pool water" aria-pressed="false"></button></div>
-      </div>
-      <div class="bd-out" id="bd-out" aria-live="polite">
-        <p class="bd-big"><b class="tab" id="bd-total">$240</b> <span id="bd-per">every week, from 6 of you</span></p>
-        <p class="bd-year" id="bd-year">That’s <b class="tab">$12,480</b> your group spends together in a year.</p>
-        <p class="bd-front" id="bd-front">Without a pool, one of you fronts <b class="tab">$200</b> every week and waits to be paid back.</p>
-      </div>
-      <button type="button" class="btn bd-save" id="bd-save">Save this pool and join the waitlist</button>
-      <p class="fine">Amounts are yours to play with. Pool isn’t live yet.</p>
-    </div>
+    <p class="fine bd-src">On average, Gen Z and millennials spend $250 a month on activities with friends, and only 18% budget for them.<a class="src" href="https://media.ally.com/2025-07-30-New-Ally-Bank-Survey-Reveals-the-Hidden-Financial-Cost-of-Friendships" aria-label="Ally, 2025 (source)">Ally, 2025</a> Amounts are yours to play with; Pool isn’t live yet.</p>
   </div>
 </section>
 

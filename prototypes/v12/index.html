@@ -5,7 +5,7 @@
 <meta name="description" content="Pool homepage prototype v12: the social layer of money. Friend groups pool money first, spend together from one virtual card, and nobody fronts.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1&family=Shrikhand&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1&family=Titan+One&display=swap" rel="stylesheet">
 <style>
 /* Pool v12. One page, one display face (Fraunces, the 70s soft serif; the prototype font slider tries others),
    one ink, pastel pink grounds that drip into each other, after Klarna and Cash App. See DESIGN.md. */
@@ -400,8 +400,8 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 main>.sec{position:relative;isolation:isolate;background:var(--bg)}
 .hero .stage{isolation:isolate}
 .foot{position:relative;isolation:isolate}
-main>.sec[data-p]::before,html[data-pal="blocks"] main>.sec:not(:first-child)::before,.foot::before{content:"";position:absolute;left:0;right:0;top:-2px;height:120px;z-index:-1;pointer-events:none;background:var(--prev);
-  -webkit-mask:url(assets/fx/drips.svg) repeat-x 0 0/960px 120px;mask:url(assets/fx/drips.svg) repeat-x 0 0/960px 120px}
+main>.sec[data-p]::before,html[data-every] main>.sec:not(:first-child)::before,.foot::before{content:"";position:absolute;left:0;right:0;top:-2px;height:96px;z-index:-1;pointer-events:none;background:var(--prev);
+  -webkit-mask:url(assets/fx/drips.svg) repeat-x 0 0/960px 96px;mask:url(assets/fx/drips.svg) repeat-x 0 0/960px 96px}
 /* moving grounds: an fx layer in each section holds the pool light, the falling drops and the ripples */
 .fx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .fx::before,.fx::after{content:"";position:absolute;mix-blend-mode:soft-light;will-change:transform}
@@ -411,27 +411,27 @@ main>.sec[data-p]::before,html[data-pal="blocks"] main>.sec:not(:first-child)::b
 @keyframes caus2{to{transform:translate3d(-660px,660px,0)}}
 .fx:not(.run)::before,.fx:not(.run)::after{animation-play-state:paused}
 /* drips: the edge swells a little, and drops form at the tips and fall */
-main>.sec[data-p]::before,html[data-pal="blocks"] main>.sec:not(:first-child)::before,.foot::before{transform-origin:50% 0;animation:swell 6s ease-in-out infinite alternate}
-@keyframes swell{to{transform:scaleY(1.12)}}
+main>.sec[data-p]::before,html[data-every] main>.sec:not(:first-child)::before,.foot::before{transform-origin:50% 0;animation:swell 6s ease-in-out infinite alternate}
+@keyframes swell{to{transform:scaleY(1.06)}}
 .drop{position:absolute;width:9px;height:12px;margin-left:-4.5px;background:var(--prev);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:fall var(--d,3s) cubic-bezier(.5,0,.9,.4) forwards}
 @keyframes fall{0%{transform:translateY(-6px) scale(.3,.5);opacity:0}18%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(var(--fy,70px)) scale(.85,1.05);opacity:0}}
 /* ripples: rings spread across the ground like drops landing in a pool */
 :root{--ripc:rgba(255,79,167,.42);--ripc:color-mix(in srgb,var(--strong) 48%,transparent)}  /* the palette accent at half strength reads on every pastel */
-html[data-pal="navy"],html[data-pal="blocks"] main>section[data-alt]{--ripc:rgba(255,201,227,.35)}
+html[data-pal="navy"],html[data-navyalt] main>section[data-alt]{--ripc:rgba(255,201,227,.35)}
 .wrip{position:absolute;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;border:2px solid var(--ripc);animation:wrip 3.6s cubic-bezier(.2,.6,.35,1) forwards}
 .wrip::after{content:"";position:absolute;inset:22%;border-radius:50%;border:1.5px solid var(--ripc);opacity:.7}
 @keyframes wrip{from{transform:scale(.08,.04);opacity:1}to{transform:scale(1,.42);opacity:0}}
 /* waves: the seam between sections becomes a wave that keeps flowing */
-html[data-bg="waves"] main>.sec[data-p]::before,html[data-bg="waves"][data-pal="blocks"] main>.sec:not(:first-child)::before,html[data-bg="waves"] .foot::before{height:60px;-webkit-mask:url(assets/fx/wave.svg) repeat-x 0 0/480px 60px;mask:url(assets/fx/wave.svg) repeat-x 0 0/480px 60px;animation:wave 9s linear infinite}
+html[data-bg="waves"] main>.sec[data-p]::before,html[data-bg="waves"][data-every] main>.sec:not(:first-child)::before,html[data-bg="waves"] .foot::before{height:60px;-webkit-mask:url(assets/fx/wave.svg) repeat-x 0 0/480px 60px;mask:url(assets/fx/wave.svg) repeat-x 0 0/480px 60px;animation:wave 9s linear infinite}
 @keyframes wave{to{-webkit-mask-position:480px 0;mask-position:480px 0}}
 /* which layers each background option shows */
 html[data-bg="light"] main>.sec::before,html[data-bg="light"] .foot::before,html[data-bg="ripples"] main>.sec::before,html[data-bg="ripples"] .foot::before,html[data-bg="plain"] main>.sec::before,html[data-bg="plain"] .foot::before{display:none}
 html[data-bg="drips"] .fx::before,html[data-bg="drips"] .fx::after,html[data-bg="ripples"] .fx::before,html[data-bg="ripples"] .fx::after,html[data-bg="waves"] .fx::before,html[data-bg="waves"] .fx::after,html[data-bg="plain"] .fx::before,html[data-bg="plain"] .fx::after{display:none}
 @media(max-width:760px){
-  main>.sec[data-p]::before,html[data-pal="blocks"] main>.sec:not(:first-child)::before,.foot::before{height:84px;-webkit-mask-size:640px 80px;mask-size:640px 80px}
+  main>.sec[data-p]::before,html[data-every] main>.sec:not(:first-child)::before,.foot::before{height:72px;-webkit-mask-size:640px 68px;mask-size:640px 68px}
   .fx::after{top:-320px;left:-320px;background-size:320px 320px;animation-name:caus-m}
   .fx::before{top:-480px;right:-480px;background-size:480px 480px;animation-name:caus2-m}
-  html[data-bg="waves"] main>.sec[data-p]::before,html[data-bg="waves"][data-pal="blocks"] main>.sec:not(:first-child)::before,html[data-bg="waves"] .foot::before{height:44px;-webkit-mask-size:320px 44px;mask-size:320px 44px;animation-name:wave-m}
+  html[data-bg="waves"] main>.sec[data-p]::before,html[data-bg="waves"][data-every] main>.sec:not(:first-child)::before,html[data-bg="waves"] .foot::before{height:44px;-webkit-mask-size:320px 44px;mask-size:320px 44px;animation-name:wave-m}
 }
 @keyframes caus-m{to{transform:translate3d(320px,320px,0)}}
 @keyframes caus2-m{to{transform:translate3d(-480px,480px,0)}}
@@ -543,39 +543,12 @@ html:not(.js) .story{aspect-ratio:auto}
 .story.paused .st-play .pz{display:none}.story.paused .st-play .py{display:block}
 
 /* ---------- build your pool: pick it, see your year together, save it into the waitlist ---------- */
-.build .txt{display:grid;gap:18px;justify-items:start}
-.builder{background:var(--surface);border-radius:30px;padding:clamp(16px,2vw,24px);display:grid;gap:16px}
 .bd-card{position:relative;aspect-ratio:1.586;border-radius:6.5%/10.3%;overflow:hidden;background:#FF4FA7 center/cover no-repeat;color:#fff;container-type:inline-size;width:min(100%,340px);justify-self:center;transition:background-image .3s}
 .bd-card .bw{position:absolute;left:7%;top:8%;font-family:"Fraunces",Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:11cqw;line-height:1}
 .bd-card .bn{position:absolute;left:7%;right:30%;bottom:22%;font-weight:800;font-size:7.4cqw;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bd-card .bnum,.bd-card .bexp{position:absolute;bottom:9%;font-weight:700;font-size:5cqw;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .bd-card .bnum{left:7%}.bd-card .bexp{right:7%}
 .bd-card[data-s="lime"],.bd-card[data-s="pearl"],.bd-card[data-s="rings"]{color:var(--ink)}
-.bd-f{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
-.bd-f legend,.bd-l{font-weight:800;font-size:15px;padding:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.bd-l output{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
-.bd-chips{display:flex;flex-wrap:wrap;gap:6px}
-.bd-chips button,.bd-seg button{border:0;border-radius:999px;min-height:44px;padding:0 14px;background:var(--step);font:700 15px var(--fb);color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
-.bd-chips button[aria-pressed="true"],.bd-seg button[aria-pressed="true"]{background:var(--ink);color:var(--on-ink)}
-.bd-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:end}
-.bd-step{justify-self:start;display:inline-flex;align-items:center;gap:4px;background:var(--step);border-radius:999px;padding:3px}
-.bd-step button{width:44px;height:44px;border:0;border-radius:50%;background:var(--surface);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
-.bd-step button svg{width:14px;height:14px}
-.bd-step output{min-width:3ch;text-align:center;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
-.bd-seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--step);border-radius:999px;padding:3px;justify-self:start}
-.bd-seg button{background:transparent}
-.bd-f input[type=range]{width:100%;height:44px;accent-color:var(--strong);cursor:pointer}
-.bd-styles{display:flex;flex-wrap:wrap;gap:8px}
-.bd-styles button{width:44px;height:44px;border-radius:12px;border:0;cursor:pointer;background:#FF4FA7 center/cover no-repeat;outline:3px solid transparent;outline-offset:2px;transition:outline-color .2s}
-.bd-styles button[aria-pressed="true"]{outline-color:var(--ink)}
-.bd-out{background:var(--soft);border-radius:20px;padding:14px 16px;display:grid;gap:6px}
-.bd-big{font-size:17px;font-weight:600}
-.bd-big b{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-right:4px}
-.bd-year,.bd-front{font-size:16px}
-.bd-front{color:var(--tint)}
-.bd-save{justify-self:start}
-.builder .fine{font-size:14px;color:var(--mute)}
-@media(max-width:480px){.bd-row{grid-template-columns:minmax(0,1fr)}}
 
 /* Drippy's confirm step shows who has already said yes: one more yes books it */
 
@@ -729,28 +702,70 @@ html:not(.js) .story{aspect-ratio:auto}
 main>section[data-g="1"]{--bg:var(--g1)}main>section[data-g="2"]{--bg:var(--g2)}main>section[data-g="3"]{--bg:var(--g3)}
 [data-p="1"]{--prev:var(--g1)}[data-p="2"]{--prev:var(--g2)}[data-p="3"]{--prev:var(--g3)}
 main>section{color:var(--ink)}
-html[data-pal="lilac"]{--g1:#DCCBFF;--g2:#EFE7FF;--g3:#E5D9FF;--field:#DCCBFF;--strong:#7C4DFF;--soft:#F2ECFF;--tint:#3D2A6E}
-html[data-pal="butter"]{--g1:#FFE38A;--g2:#FFF3C9;--g3:#FFEBA6;--field:#FFE38A;--strong:#D99000;--soft:#FFF6D8;--tint:#594200}
-html[data-pal="mint"]{--g1:#BDEFD3;--g2:#E2F9EC;--g3:#CCF4DE;--field:#BDEFD3;--strong:#0E9F69;--soft:#E7FAF0;--tint:#0D4A33}
-html[data-pal="sky"]{--g1:#C3E5FF;--g2:#E4F3FF;--g3:#D2ECFF;--field:#C3E5FF;--strong:#1A8FE0;--soft:#E9F5FF;--tint:#123E66}
-html[data-pal="peach"]{--g1:#FFD1BB;--g2:#FFE9DE;--g3:#FFDBCA;--field:#FFD1BB;--strong:#F2602E;--soft:#FFEEE6;--tint:#5C2913}
 /* navy: the founder's two colours swapped, navy page and pastel pink type */
 html[data-pal="navy"]{--g1:#172B47;--g2:#1B3150;--g3:#203858;--ink:#FFC9E3;--on-ink:#172B47;--mute:#E8BED2;--surface:#223B60;--step:#2B486F;--soft:#29446B;--field:#3A5986;--tint:#FFDDEC;
   --veil:rgba(255,255,255,.1);--glass:rgba(23,43,71,.74);--menu:rgba(23,43,71,.97);--foot:#0F1E33;color-scheme:dark}
 /* blocks: pink and navy take turns, section by section; the navy ones get pink type */
-html[data-pal="blocks"] main>section:not([data-alt]){--bg:var(--g1)}
-html[data-pal="blocks"] main>.sec:not([data-alt]):not(:first-child){--prev:#172B47}
-html[data-pal="blocks"] main>section[data-alt]{--bg:#172B47;--prev:var(--g1);--ink:#FFC9E3;--on-ink:#172B47;--mute:#E8BED2;--surface:#223B60;--step:#2B486F;--soft:#29446B;--field:#3A5986;--tint:#FFDDEC;--veil:rgba(255,255,255,.1)}
-html[data-pal="blocks"] .foot{--prev:var(--g1)}
+html[data-navyalt] main>section:not([data-alt]){--bg:var(--g1)}
+html[data-navyalt] main>.sec:not([data-alt]):not(:first-child){--prev:#172B47}
+html[data-navyalt] main>section[data-alt]{--bg:#172B47;--prev:var(--g1);--ink:#FFC9E3;--on-ink:#172B47;--mute:#E8BED2;--surface:#223B60;--step:#2B486F;--soft:#29446B;--field:#3A5986;--tint:#FFDDEC;--veil:rgba(255,255,255,.1)}
+html[data-navyalt] .foot{--prev:var(--g1)}
 .rbar .wrow{flex-wrap:wrap;white-space:normal;max-width:min(560px,calc(100vw - 48px));row-gap:2px}
 .rbar button i{box-shadow:inset 0 0 0 1.5px rgba(23,43,71,.22)} /* taste-skill-ignore: a swatch edge so pale colours show on the glass */
 
 /* icons drawn as images take their colour from the theme too */
 :root{--arrow:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5l5 5 5-5%27 fill=%27none%27 stroke=%27%23172B47%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");--plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23172B47' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");--dim:#6B7486}
-html[data-pal="navy"],html[data-pal="blocks"] main>section[data-alt]{--arrow:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5l5 5 5-5%27 fill=%27none%27 stroke=%27%23FFC9E3%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");--plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23FFC9E3' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");--dim:#B79CBF}
+html[data-pal="navy"],html[data-navyalt] main>section[data-alt]{--arrow:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5l5 5 5-5%27 fill=%27none%27 stroke=%27%23FFC9E3%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");--plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23FFC9E3' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");--dim:#B79CBF}
 /* the pool light reads stronger on navy, so it steps back there */
-html[data-pal="navy"] .fx::after,html[data-pal="blocks"] main>section[data-alt] .fx::after{opacity:.13}
-html[data-pal="navy"] .fx::before,html[data-pal="blocks"] main>section[data-alt] .fx::before{opacity:.08}
+html[data-pal="navy"] .fx::after,html[data-navyalt] main>section[data-alt] .fx::after{opacity:.13}
+html[data-pal="navy"] .fx::before,html[data-navyalt] main>section[data-alt] .fx::before{opacity:.08}
+
+/* more energy: the logo's own colours as grounds, navy type throughout */
+html[data-pal="hot"]{--g1:#FF4FA7;--g2:#FF70B8;--g3:#FF5FB0;--mute:#24344F;--field:#FFC9E3;--soft:#FFE6F2}
+html[data-pal="hotblocks"]{--g1:#FF4FA7;--mute:#24344F}
+html[data-navyalt] main>section[data-alt]{--mute:#E8BED2}
+html[data-pal="pop"] main>section:not([data-alt]){--bg:var(--g1)}
+html[data-pal="pop"] main>.sec:not([data-alt]):not(:first-child){--prev:#FFD83A}
+html[data-pal="pop"] main>section[data-alt]{--bg:#FFD83A;--prev:var(--g1);--field:#FFF0A8;--soft:#FFF7D1;--tint:#5A4300}
+html[data-pal="pop"] .foot{--prev:var(--g1)}
+html[data-pal="party"]{--mute:#24344F}
+html[data-pal="party"] main>section[data-c="0"]{--bg:#FF4FA7;--prev:#C6F04D;--field:#FFC9E3;--soft:#FFE6F2;--tint:#5A2440}
+html[data-pal="party"] main>section[data-c="1"]{--bg:#FFD83A;--prev:#FF4FA7;--field:#FFF0A8;--soft:#FFF7D1;--tint:#5A4300}
+html[data-pal="party"] main>section[data-c="2"]{--bg:#27BDF8;--prev:#FFD83A;--field:#C2ECFF;--soft:#E3F6FF;--tint:#0F3D57}
+html[data-pal="party"] main>section[data-c="3"]{--bg:#C6F04D;--prev:#27BDF8;--field:#E5FAA8;--soft:#F2FCD6;--tint:#33450A}
+html[data-pal="party"] .foot{--prev:#FF4FA7}
+
+/* the drips and their drops stay above the words: sections that drip start their content lower */
+main>.sec[data-p],html[data-every] main>.sec:not(:first-child){padding-top:clamp(112px,11vw,156px)}
+/* how a pool works: each step is its own soft bubble, numbered, the middle one tinted */
+.how .head{margin-bottom:clamp(28px,3.5vw,48px)}
+.zig{gap:clamp(16px,2vw,26px);counter-reset:step}
+.zrow{counter-increment:step;background:var(--surface);border-radius:clamp(26px,3vw,40px);padding:clamp(14px,2.2vw,30px);gap:clamp(18px,3.4vw,56px)}
+.zrow:nth-child(2){background:var(--field)}
+.zrow .txt::before{content:counter(step);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--on-ink);font:800 19px var(--fb)}
+.zrow:nth-child(2) .txt::before{background:var(--strong);color:#fff}
+@media(max-width:860px){.zrow{padding:12px 12px 20px}.zrow .txt{padding:0 8px}}
+
+/* ===== build your pool: one sentence you tap, then one number and the card ===== */
+.bd2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,5vw,80px);align-items:center}
+.bd-l{display:grid;gap:18px;justify-items:start}
+.bd-sent{font:800 clamp(26px,2.9vw,40px)/1.55 var(--fb);letter-spacing:-.015em;margin-top:6px}
+.bd-sent span{margin:0 .12em}
+.bd-sent select{-webkit-appearance:none;appearance:none;font:inherit;letter-spacing:inherit;color:var(--ink);background:var(--surface) var(--arrow) no-repeat right .45em center/.42em .28em;border:0;border-radius:999px;padding:.02em 1.2em .06em .55em;margin:.1em 0;cursor:pointer;max-width:100%;transition:background-color .2s}
+.bd-sent select:hover{background-color:var(--soft)}
+.bd-sent select:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.bd-r{display:grid;gap:18px;background:var(--surface);border-radius:32px;padding:clamp(18px,2.4vw,30px)}
+.bd-card{width:100%;max-width:none}
+.bd-out{display:grid;gap:4px}
+.bd-big{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);font-size:clamp(3rem,5.4vw,4.6rem);line-height:.95;letter-spacing:-.02em}
+.bd-yl{font-weight:700;font-size:17px}
+.bd-front{font-size:15px;color:var(--mute);margin-top:6px;max-width:36ch}
+.bd-save{justify-self:stretch}
+.bd-src{margin-top:clamp(20px,2.4vw,32px);max-width:80ch;font-size:14px;color:var(--mute)}
+@media(max-width:860px){.bd2{grid-template-columns:minmax(0,1fr)}.bd-sent{font-size:clamp(24px,6.4vw,32px)}}
+/* on the saturated palettes the pool light steps back, as it does on navy */
+html:is([data-pal="hot"],[data-pal="hotblocks"],[data-pal="pop"],[data-pal="party"]) .fx::after{opacity:.15}
+html:is([data-pal="hot"],[data-pal="hotblocks"],[data-pal="pop"],[data-pal="party"]) .fx::before{opacity:.09}
 
 /* ===== Hero: you stand inside a tunnel of hangouts that turns as you scroll,
    then one hangout at a time comes forward with how its pool paid ===== */
@@ -808,13 +823,12 @@ html:not(.js) .core{position:relative}
   <div class="rbar" id="rbar" role="group" aria-label="Prototype options">
     <div class="rrow wrow"><b>Colour</b>
     <button type="button" data-pal="pink"><i style="--c:#FFC9E3"></i>Pink</button>
-    <button type="button" data-pal="lilac"><i style="--c:#DCCBFF"></i>Lilac</button>
-    <button type="button" data-pal="butter"><i style="--c:#FFE38A"></i>Butter</button>
-    <button type="button" data-pal="mint"><i style="--c:#BDEFD3"></i>Mint</button>
-    <button type="button" data-pal="sky"><i style="--c:#C3E5FF"></i>Sky</button>
-    <button type="button" data-pal="peach"><i style="--c:#FFD1BB"></i>Peach</button>
     <button type="button" data-pal="navy"><i style="--c:#172B47"></i>Navy</button>
-    <button type="button" data-pal="blocks"><i style="--c:#FFC9E3"></i><i style="--c:#172B47"></i>Blocks</button></div>
+    <button type="button" data-pal="blocks"><i style="--c:#FFC9E3"></i><i style="--c:#172B47"></i>Blocks</button>
+    <button type="button" data-pal="hot"><i style="--c:#FF4FA7"></i>Hot pink</button>
+    <button type="button" data-pal="hotblocks"><i style="--c:#FF4FA7"></i><i style="--c:#172B47"></i>Hot blocks</button>
+    <button type="button" data-pal="pop"><i style="--c:#FFC9E3"></i><i style="--c:#FFD83A"></i>Pink pop</button>
+    <button type="button" data-pal="party"><i style="--c:#FF4FA7"></i><i style="--c:#FFD83A"></i><i style="--c:#27BDF8"></i><i style="--c:#C6F04D"></i>Pool party</button></div>
     <div class="rrow hrow"><b>Headline</b>
     <button type="button" data-head="0">Spend it together</button>
     <button type="button" data-head="1">Everyone’s in</button>
@@ -829,7 +843,7 @@ html:not(.js) .core{position:relative}
     <button type="button" data-bgopt="plain">Plain</button></div>
     <div class="rrow"><b>Font</b>
     <button type="button" data-font="0">Fraunces</button>
-    <button type="button" data-font="1">Shrikhand</button></div>
+    <button type="button" data-font="1">Titan One</button></div>
     <div class="rrow drow"><b>Drippy</b><span id="dpick" class="dpick" role="group" aria-label="Drippy character"></span></div>
   </div>
   <a class="btn cta" href="#join">Join the waitlist</a>
@@ -837,7 +851,7 @@ html:not(.js) .core{position:relative}
 </header>
 
 <main>
-<section class="pin hero" id="hero" data-g="1" aria-labelledby="hero-h">
+<section class="pin hero" id="hero" data-g="1" data-c="0" aria-labelledby="hero-h">
   <div class="stage" id="tstage"><i class="fx" aria-hidden="true"></i>
     <div class="twrap" aria-hidden="true"><div class="ring" id="ring"></div></div>
     <div class="core" id="ccore">
@@ -850,7 +864,7 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec what" id="what" data-g="2" data-p="1" data-alt aria-labelledby="what-h"><i class="fx" aria-hidden="true"></i>
+<section class="sec what" id="what" data-g="2" data-p="1" data-alt data-c="1" aria-labelledby="what-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap two">
     <div class="txt">
       <h2 id="what-h" class="disp h2 rv">Money is social now</h2>
@@ -880,7 +894,7 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec fix" id="fix" data-g="2" aria-labelledby="fix-h"><i class="fx" aria-hidden="true"></i>
+<section class="sec fix" id="fix" data-g="2" data-c="2" aria-labelledby="fix-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap two">
     <div class="txt">
       <h2 id="fix-h" class="disp h2 rv">Always know who’s in</h2>
@@ -925,7 +939,7 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec how" id="how" data-g="2" data-alt aria-labelledby="how-h"><i class="fx" aria-hidden="true"></i>
+<section class="sec how" id="how" data-g="2" data-alt data-c="3" aria-labelledby="how-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap">
     <div class="head">
       <h2 id="how-h" class="disp h2 rv">How a pool works</h2>
@@ -933,7 +947,7 @@ html:not(.js) .core{position:relative}
     </div>
     <ol class="zig">
       <li class="zrow two">
-        <figure class="ph rv"><img src="assets/photos/lecture-selfie.webp" alt="Six classmates taking a selfie in a lecture hall" loading="lazy" style="object-position:50% 70%">
+        <figure class="ph rv"><img src="assets/photos/campus-balcony.webp" alt="Classmates leaning on a campus balcony, laughing over a phone" loading="lazy">
           <div class="ui" data-ui aria-hidden="true"><span class="lab">Pool name</span><span class="fake">Econ 101 study group</span><div class="row"><span class="stack" style="--ring:var(--step)"><img class="av" src="assets/faces/leo.jpg" alt=""><img class="av" src="assets/faces/mia.jpg" alt=""><img class="av" src="assets/faces/kai.jpg" alt=""></span>Leo, Mia, Kai, Ari and you</div><span class="pill">Create pool</span></div>
         </figure>
         <div class="txt"><h3 class="h3 rv">Start a pool for your group</h3><p class="lede rv">Name it, add your people and say what it’s for: rent, the season, Friday dinners, the whole semester.</p><p class="rv">One group, one pool, for everything you do together. Make another for every other group you’re in.</p></div>
@@ -945,7 +959,7 @@ html:not(.js) .core{position:relative}
         <div class="txt"><h3 class="h3 rv">Everyone chips in</h3><p class="lede rv">Each person adds their share from their own bank, once, every week or every month. The pool fills up before anyone spends a dollar.</p><p class="rv">Money in means you’re in. No fronting, no chasing, no “u owe me” texts after.</p></div>
       </li>
       <li class="zrow two">
-        <figure class="ph rv"><img src="assets/photos/pizza-table.webp" alt="Four friends reaching for slices of pizza at a cafe table" loading="lazy">
+        <figure class="ph rv"><img src="assets/photos/hotpot-table.webp" alt="Friends crowded around a phone after a hot pot dinner" loading="lazy">
           <div class="ui" data-ui aria-hidden="true"><div class="pc navy"><span class="wm">Pool</span><span class="who"><b>Friday dinners</b><small>Virtual •••• 4417</small></span><span class="stack"><img class="av" src="assets/faces/rin.jpg" alt=""><img class="av" src="assets/faces/dev.jpg" alt=""></span></div><div class="row hi">Dinner out, Rin tapped<b class="tab">−$154.20</b></div><div class="row">Left in the pool<b class="tab">$325.80</b></div></div>
         </figure>
         <div class="txt"><h3 class="h3 rv">Tap the pool card</h3><p class="lede rv">The money’s already in. Tap your group’s virtual card, the bill comes out of the pool, and everyone in the pool sees it.</p><p class="rv">Nobody reaches for their own card. The host picks who can tap, and can change it anytime.</p></div>
@@ -954,7 +968,7 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec feats" id="features" data-g="3" data-p="2" aria-labelledby="f-h"><i class="fx" aria-hidden="true"></i>
+<section class="sec feats" id="features" data-g="3" data-p="2" data-c="0" aria-labelledby="f-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap">
     <h2 id="f-h" class="disp h2 rv">Your group’s money app</h2>
     <p class="lede rv">One pool and one card for every group you’re in. Example groups and amounts.</p>
@@ -965,7 +979,7 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec drip" id="drippy" data-g="1" data-p="3" data-alt aria-labelledby="dr-h"><i class="fx" aria-hidden="true"></i>
+<section class="sec drip" id="drippy" data-g="1" data-p="3" data-alt data-c="1" aria-labelledby="dr-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap">
     <div class="center">
       <span class="mascot dchar rv" data-label="Drippy"><img src="assets/logo/drippy.webp" alt="" width="82" height="119"></span>
@@ -986,7 +1000,7 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec groups" id="groups" data-g="2" data-p="1" aria-labelledby="c-h"><i class="fx" aria-hidden="true"></i>
+<section class="sec groups" id="groups" data-g="2" data-p="1" data-c="2" aria-labelledby="c-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap center">
     <h2 id="c-h" class="disp h2 rv">A pool for every group you’re in</h2>
     <p class="lede rv">It takes more than 200 hours together before you can call someone a close friend.<a class="src" href="https://news.ku.edu/2018/03/06/study-reveals-number-hours-it-takes-make-friend" aria-label="Hall, 2018 (source)">Hall, 2018</a> Give your roommates, your team, your chapter and the coworkers you eat with every day a pool each, for as long as you’re together.</p>
@@ -996,7 +1010,7 @@ html:not(.js) .core{position:relative}
   <p class="fine">Example groups and amounts.</p>
 </section>
 
-<section class="sec drops" id="card" data-g="3" data-p="2" data-alt aria-labelledby="mk-h"><i class="fx" aria-hidden="true"></i>
+<section class="sec drops" id="card" data-g="3" data-p="2" data-alt data-c="3" aria-labelledby="mk-h"><i class="fx" aria-hidden="true"></i>
   <div class="rackp">
     <div class="rack" id="rack" role="img" aria-label="Example Pool card styles hanging from hooks on a rail: pink, lime, navy, pearl, the pool’s rings, and pool water with sparkles">
       <div class="hc pink" style="--i:10"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/pink.webp" alt=""><svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="#fff"><text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text><text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">IM soccer</text><text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• 2291</text><text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">05/30</text></svg></div></div>
@@ -1018,7 +1032,7 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec recap" id="recap" data-g="1" data-p="3" aria-labelledby="rc-h"><i class="fx" aria-hidden="true"></i>
+<section class="sec recap" id="recap" data-g="1" data-p="3" data-c="0" aria-labelledby="rc-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap two">
     <div class="txt">
       <h2 id="rc-h" class="disp h2 rv">Your year, pooled</h2>
@@ -1041,7 +1055,7 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec why" id="why" data-g="2" data-p="1" data-alt aria-labelledby="why-h"><i class="fx" aria-hidden="true"></i>
+<section class="sec why" id="why" data-g="2" data-p="1" data-alt data-c="1" aria-labelledby="why-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap two">
     <figure class="ph rv"><img src="assets/photos/study-laugh.webp" alt="Four friends laughing over laptops at a study table" loading="lazy"></figure>
     <div class="txt">
@@ -1058,44 +1072,37 @@ html:not(.js) .core{position:relative}
   </div>
 </section>
 
-<section class="sec build" id="build" data-g="1" data-p="2" aria-labelledby="bd-h"><i class="fx" aria-hidden="true"></i>
-  <div class="wrap two">
-    <div class="txt">
-      <h2 id="bd-h" class="disp h2 rv">Build your pool</h2>
-      <p class="lede rv">On average, Gen Z and millennials spend $250 a month on activities with friends, and only 18% budget for them.<a class="src" href="https://media.ally.com/2025-07-30-New-Ally-Bank-Survey-Reveals-the-Hidden-Financial-Cost-of-Friendships" aria-label="Ally, 2025 (source)">Ally, 2025</a> Pick what your pool is for, who’s in and how much, and see your year together.</p>
-      <p class="rv">You agree the amount once, at the start, so nobody has to talk budgets plan by plan. Save it, and it’s waiting for your group the day Pool opens.</p>
+<section class="sec build" id="build" data-g="1" data-p="2" data-c="2" aria-labelledby="bd-h"><i class="fx" aria-hidden="true"></i>
+  <div class="wrap">
+    <div class="bd2">
+      <div class="bd-l">
+        <h2 id="bd-h" class="disp h2 rv">Build your pool</h2>
+        <p class="lede rv">Tap the words to make it yours. You agree the amount once, so nobody has to talk budgets plan by plan.</p>
+        <p class="bd-sent rv">
+          <select id="bd-for" aria-label="What the pool is for"><option value="dinners" selected>Friday dinners</option><option value="rent">Rent and groceries</option><option value="team">A team season</option><option value="trip">A summer trip</option><option value="chapter">The chapter house</option><option value="lunch">Coworker lunches</option></select>
+          <span>with</span>
+          <select id="bd-n" aria-label="How many of you"><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6" selected>6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option><option value="32">32</option><option value="33">33</option><option value="34">34</option><option value="35">35</option><option value="36">36</option><option value="37">37</option><option value="38">38</option><option value="39">39</option><option value="40">40</option></select>
+          <span>friends,</span>
+          <select id="bd-amt" aria-label="What each person chips in"><option value="10">$10</option><option value="15">$15</option><option value="20">$20</option><option value="25">$25</option><option value="30">$30</option><option value="40" selected>$40</option><option value="50">$50</option><option value="60">$60</option><option value="75">$75</option><option value="100">$100</option><option value="130">$130</option><option value="150">$150</option><option value="200">$200</option><option value="250">$250</option><option value="300">$300</option><option value="400">$400</option><option value="500">$500</option><option value="600">$600</option><option value="800">$800</option></select>
+          <span>each,</span>
+          <select id="bd-cad" aria-label="How often"><option value="week" selected>every week</option><option value="month">every month</option><option value="once">just once</option></select>
+        </p>
+      </div>
+      <div class="bd-r rv" data-ui>
+        <div class="bd-card" id="bd-card" aria-hidden="true"><span class="bw">Pool</span><span class="bn" id="bd-name">Friday dinners</span><span class="bnum">•••• 2026</span><span class="bexp">10/30</span></div>
+        <div class="bd-out" aria-live="polite">
+          <p class="bd-big tab" id="bd-year">$12,480</p>
+          <p class="bd-yl" id="bd-yl">together this year, $240 every week</p>
+          <p class="bd-front" id="bd-front">Without a pool, one of you would front $200 every week and wait to be paid back.</p>
+        </div>
+        <button type="button" class="btn bd-save" id="bd-save">Save this pool and join the waitlist</button>
+      </div>
     </div>
-    <div class="builder rv" data-ui id="builder">
-      <div class="bd-card" id="bd-card" aria-hidden="true"><span class="bw">Pool</span><span class="bn" id="bd-name">Friday dinners</span><span class="bnum">•••• 2026</span><span class="bexp">10/30</span></div>
-      <fieldset class="bd-f"><legend>What’s it for?</legend>
-        <div class="bd-chips" id="bd-for">
-          <button type="button" data-p="dinners" aria-pressed="true">Weekly dinners</button><button type="button" data-p="rent" aria-pressed="false">Rent and groceries</button><button type="button" data-p="team" aria-pressed="false">Team season</button><button type="button" data-p="trip" aria-pressed="false">A trip</button><button type="button" data-p="chapter" aria-pressed="false">Chapter house</button><button type="button" data-p="lunch" aria-pressed="false">Coworker lunches</button>
-        </div>
-      </fieldset>
-      <div class="bd-row">
-        <div class="bd-f"><span class="bd-l" id="bd-n-l">How many of you?</span>
-          <div class="bd-step" role="group" aria-labelledby="bd-n-l"><button type="button" id="bd-minus" aria-label="One fewer person"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 7h10"/></svg></button><output id="bd-n" aria-live="polite">6</output><button type="button" id="bd-plus" aria-label="One more person"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg></button></div>
-        </div>
-        <div class="bd-f"><span class="bd-l" id="bd-c-l">How often?</span>
-          <div class="bd-seg" id="bd-cad" role="group" aria-labelledby="bd-c-l"><button type="button" data-c="week" aria-pressed="true">Weekly</button><button type="button" data-c="month" aria-pressed="false">Monthly</button><button type="button" data-c="once" aria-pressed="false">Once</button></div>
-        </div>
-      </div>
-      <div class="bd-f"><label class="bd-l" for="bd-amt">Each person chips in <output id="bd-amt-o" for="bd-amt">$40</output></label><input type="range" id="bd-amt" min="5" max="800" step="5" value="40"></div>
-      <div class="bd-f"><span class="bd-l" id="bd-s-l">Starting card look</span>
-        <div class="bd-styles" id="bd-style" role="group" aria-labelledby="bd-s-l"><button type="button" data-s="pink" aria-label="Pink" aria-pressed="true"></button><button type="button" data-s="lime" aria-label="Lime" aria-pressed="false"></button><button type="button" data-s="navy" aria-label="Navy" aria-pressed="false"></button><button type="button" data-s="pearl" aria-label="Pearl" aria-pressed="false"></button><button type="button" data-s="rings" aria-label="The pool’s rings" aria-pressed="false"></button><button type="button" data-s="water" aria-label="Pool water" aria-pressed="false"></button></div>
-      </div>
-      <div class="bd-out" id="bd-out" aria-live="polite">
-        <p class="bd-big"><b class="tab" id="bd-total">$240</b> <span id="bd-per">every week, from 6 of you</span></p>
-        <p class="bd-year" id="bd-year">That’s <b class="tab">$12,480</b> your group spends together in a year.</p>
-        <p class="bd-front" id="bd-front">Without a pool, one of you fronts <b class="tab">$200</b> every week and waits to be paid back.</p>
-      </div>
-      <button type="button" class="btn bd-save" id="bd-save">Save this pool and join the waitlist</button>
-      <p class="fine">Amounts are yours to play with. Pool isn’t live yet.</p>
-    </div>
+    <p class="fine bd-src">On average, Gen Z and millennials spend $250 a month on activities with friends, and only 18% budget for them.<a class="src" href="https://media.ally.com/2025-07-30-New-Ally-Bank-Survey-Reveals-the-Hidden-Financial-Cost-of-Friendships" aria-label="Ally, 2025 (source)">Ally, 2025</a> Amounts are yours to play with; Pool isn’t live yet.</p>
   </div>
 </section>
 
-<section class="sec wl" id="join" data-g="2" data-p="1" data-alt aria-labelledby="wl-h"><i class="fx" aria-hidden="true"></i>
+<section class="sec wl" id="join" data-g="2" data-p="1" data-alt data-c="3" aria-labelledby="wl-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap">
     <div class="panel two">
       <div class="txt">
@@ -1131,7 +1138,7 @@ html:not(.js) .core{position:relative}
     </div>
   </div>
 </section>
-<section class="sec faq" id="faq" data-g="3" data-p="2" aria-labelledby="faq-h"><i class="fx" aria-hidden="true"></i>
+<section class="sec faq" id="faq" data-g="3" data-p="2" data-c="0" aria-labelledby="faq-h"><i class="fx" aria-hidden="true"></i>
   <div class="wrap">
     <h2 id="faq-h" class="disp h2 rv">Questions, answered</h2>
     <details class="rv" open><summary>What is Pool?</summary><p>Pool is the social layer of money. Your group chips into one shared pool, spends together from one virtual card, and everyone sees every dollar. Nobody fronts, and nobody has to chase anyone.</p></details>
@@ -1237,7 +1244,7 @@ window.DRIPPY=(()=>{
     const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
     /* colour: pastel grounds with the navy ink, the navy page with pink type, or pink and navy blocks */
     const pls=[...document.querySelectorAll('#rbar [data-pal]')],pk='pool-v12-pal';
-    const setP=v=>{if(v==='pink')delete D.dataset.pal;else D.dataset.pal=v;pls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===v)));put(pk,v)};
+    const setP=v=>{if(v==='pink')delete D.dataset.pal;else D.dataset.pal=v;D.toggleAttribute('data-every',['blocks','hotblocks','pop','party'].includes(v));D.toggleAttribute('data-navyalt',['blocks','hotblocks'].includes(v));pls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===v)));put(pk,v)};
     let pv=get(pk);if(!pls.some(b=>b.dataset.pal===pv))pv='pink';setP(pv);pls.forEach(b=>b.addEventListener('click',()=>setP(b.dataset.pal)));
     const bs=[...document.querySelectorAll('#rbar [data-bgopt]')],bk='pool-v12-bg';
     const setBg=v=>{if(v==='drips-light')delete D.dataset.bg;else D.dataset.bg=v;bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bgopt===v)));put(bk,v)};
@@ -1252,14 +1259,14 @@ window.DRIPPY=(()=>{
     let hi=parseInt(get(hk),10);if(!(hi>=0&&hi<H.length))hi=0;setH(hi);hb.forEach((b,j)=>b.addEventListener('click',()=>setH(j)));
   }
 
-  /* ---------- prototype font: the two finalists, Fraunces and Shrikhand (remembered per viewer) ---------- */
+  /* ---------- prototype font: the two finalists, Fraunces and Titan One (remembered per viewer) ---------- */
   {
     /* family stack, weight, variation axes, size factor, leading */
-    const F=[['"Fraunces",Georgia,serif',900,'"SOFT" 100,"WONK" 1',1,.96],['"Shrikhand",Georgia,serif',400,'normal',.9,1.04]];
+    const F=[['"Fraunces",Georgia,serif',900,'"SOFT" 100,"WONK" 1',1,.96],['"Titan One",system-ui,sans-serif',400,'normal',.92,1]];
     const bs=[...document.querySelectorAll('#rbar [data-font]')],key='pool-v12-font';
     const set=i=>{const f=F[i];[['--fd',f[0]],['--fdw',f[1]],['--fdv',f[2]],['--fdz',f[3]],['--fdl',f[4]]].forEach(([k,v])=>D.style.setProperty(k,v));
       bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));try{localStorage.setItem(key,String(i))}catch(e){}};
-    let i=0;try{const v=+localStorage.getItem(key);i=v===1||v===6?1:0}catch(e){}  /* 6 was Shrikhand on the old 12-font slider */
+    let i=0;try{i=+localStorage.getItem(key)===1?1:0}catch(e){}
     set(i);bs.forEach((b,j)=>b.addEventListener('click',()=>set(j)));
   }
 
@@ -1473,9 +1480,9 @@ window.DRIPPY=(()=>{
     const fxs=[...document.querySelectorAll('.fx')],on=new Set(),first=document.querySelector('main>section');
     const TIPS=[[874,80.6],[744.6,47.5],[452.5,96.5],[452.5,96.5],[217.8,94.8],[217.8,94.8],[66.6,40.7]];  /* drip tips in the 960px tile; the long ones twice */
     if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)on.add(e.target);else on.delete(e.target);e.target.classList.toggle('run',e.isIntersecting)}),{rootMargin:'80px 0px'});fxs.forEach(f=>io.observe(f))}
-    const drips=sec=>sec!==first&&(sec.hasAttribute('data-p')||D.dataset.pal==='blocks');
+    const drips=sec=>sec!==first&&(sec.hasAttribute('data-p')||D.hasAttribute('data-every'));
     function drop(fx){const tile=innerWidth<760?640:960,k=tile/960,t=TIPS[Math.floor(Math.random()*TIPS.length)],x=Math.floor(Math.random()*Math.ceil(fx.clientWidth/tile))*tile+t[0]*k;if(x>fx.clientWidth-8)return;
-      const d=document.createElement('i');d.className='drop';d.style.left=x+'px';d.style.top=(t[1]*k*1.06-4)+'px';d.style.setProperty('--fy',(46+Math.random()*64)+'px');d.style.setProperty('--d',(2.4+Math.random()*1.4).toFixed(2)+'s');
+      const d=document.createElement('i');d.className='drop';d.style.left=x+'px';d.style.top=(t[1]*(innerWidth<760?68/120:.8)*1.03-4)+'px';d.style.setProperty('--fy',((14+Math.random()*26)*k).toFixed(1)+'px');d.style.setProperty('--d',(2.4+Math.random()*1.4).toFixed(2)+'s');
       fx.appendChild(d);d.addEventListener('animationend',()=>d.remove())}
     function ripple(fx){const r=document.createElement('i');r.className='wrip';r.style.left=(6+Math.random()*88)+'%';r.style.top=(12+Math.random()*76)+'%';fx.appendChild(r);r.addEventListener('animationend',()=>r.remove())}
     let last=0;
@@ -1515,29 +1522,27 @@ window.DRIPPY=(()=>{
       const f=Math.min(1,(now-t0)/DUR);bars[i].style.setProperty('--p',f.toFixed(3));if(f>=1)go(i+1)});
   }
 
-  /* ===================== build your pool: pick it, see the year, save it into the waitlist ===================== */
+  /* ===================== build your pool: one sentence you tap, one number, one card ===================== */
   {
-    const P={dinners:['Friday dinners',6,40,'week'],rent:['Apt 4B',4,600,'month'],team:['IM soccer',11,130,'once'],trip:['Summer trip',5,150,'once'],chapter:['Chapter house',24,100,'month'],lunch:['Lunch club',5,75,'week']};
-    const $=id=>document.getElementById(id),card=$('bd-card'),amt=$('bd-amt'),amtO=$('bd-amt-o'),nO=$('bd-n');
-    const fors=[...$('bd-for').querySelectorAll('button')],cads=[...$('bd-cad').querySelectorAll('button')],styles=[...$('bd-style').querySelectorAll('button')];
+    /* what each purpose starts from: name on the card, people, amount, how often, card look */
+    const P={dinners:['Friday dinners',6,40,'week','pink'],rent:['Apt 4B',4,600,'month','navy'],team:['IM soccer',11,130,'once','lime'],trip:['Summer trip',5,150,'once','water'],chapter:['Chapter house',24,100,'month','rings'],lunch:['Lunch club',5,75,'week','pearl']};
+    const $=id=>document.getElementById(id),fr=$('bd-for'),nS=$('bd-n'),aS=$('bd-amt'),cS=$('bd-cad'),card=$('bd-card');
     const S={p:'dinners',name:'Friday dinners',n:6,a:40,c:'week',s:'pink'};
-    const money=v=>'$'+Math.round(v).toLocaleString('en-US');
-    styles.forEach(b=>{b.style.backgroundImage=`url(assets/cards/${b.dataset.s}.webp)`});
-    const per={week:'every week',month:'every month',once:'all at once'},yearly={week:52,month:12,once:1};
+    const money=v=>'$'+Math.round(v).toLocaleString('en-US'),per={week:'every week',month:'every month',once:''},yearly={week:52,month:12,once:1};
+    /* each picker is as wide as the words it shows, so the sentence reads like a sentence */
+    const sels=[fr,nS,aS,cS],meas=document.createElement('span');meas.setAttribute('aria-hidden','true');meas.style.cssText='position:absolute;visibility:hidden;white-space:pre;pointer-events:none;left:-9999px';fr.parentElement.appendChild(meas);
+    const fit=()=>sels.forEach(sel=>{const cs=getComputedStyle(sel);meas.textContent=sel.options[sel.selectedIndex].text;sel.style.width=Math.ceil(meas.getBoundingClientRect().width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+2)+'px'});
+    addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);
     function draw(){
-      fors.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===S.p)));cads.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===S.c)));styles.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===S.s)));
-      nO.textContent=S.n;amt.value=S.a;amtO.textContent=money(S.a);$('bd-name').textContent=S.name;
-      card.dataset.s=S.s;card.style.backgroundImage=`url(assets/cards/${S.s}.webp)`;
-      const total=S.n*S.a,year=total*yearly[S.c],front=total-S.a;
-      $('bd-total').textContent=money(total);$('bd-per').textContent=`${per[S.c]}, from ${S.n} of you`;
-      $('bd-year').innerHTML=S.c==='once'?`One pool, one card, and <b class="tab">${money(total)}</b> ready before anyone books a thing.`:`That’s <b class="tab">${money(year)}</b> your group spends together in a year.`;
-      $('bd-front').innerHTML=`Without a pool, one of you fronts <b class="tab">${money(front)}</b>${S.c==='once'?'':' '+per[S.c]} and waits to be paid back.`;
+      fr.value=S.p;nS.value=String(S.n);aS.value=String(S.a);cS.value=S.c;fit();
+      $('bd-name').textContent=S.name;card.dataset.s=S.s;card.style.backgroundImage=`url(assets/cards/${S.s}.webp)`;
+      const total=S.n*S.a,front=total-S.a,once=S.c==='once';
+      $('bd-year').textContent=money(once?total:total*yearly[S.c]);
+      $('bd-yl').textContent=once?'in the pool before anyone books a thing':`together this year, ${money(total)} ${per[S.c]}`;
+      $('bd-front').textContent=`Without a pool, one of you would front ${money(front)}${once?'':' '+per[S.c]} and wait to be paid back.`;
     }
-    fors.forEach(b=>b.addEventListener('click',()=>{const d=P[b.dataset.p];Object.assign(S,{p:b.dataset.p,name:d[0],n:d[1],a:d[2],c:d[3]});draw()}));
-    cads.forEach(b=>b.addEventListener('click',()=>{S.c=b.dataset.c;draw()}));
-    styles.forEach(b=>b.addEventListener('click',()=>{S.s=b.dataset.s;draw()}));
-    $('bd-minus').addEventListener('click',()=>{S.n=Math.max(2,S.n-1);draw()});$('bd-plus').addEventListener('click',()=>{S.n=Math.min(40,S.n+1);draw()});
-    amt.addEventListener('input',()=>{S.a=+amt.value;draw()});
+    fr.addEventListener('change',()=>{const d=P[fr.value];Object.assign(S,{p:fr.value,name:d[0],n:d[1],a:d[2],c:d[3],s:d[4]});draw()});
+    nS.addEventListener('change',()=>{S.n=+nS.value;draw()});aS.addEventListener('change',()=>{S.a=+aS.value;draw()});cS.addEventListener('change',()=>{S.c=cS.value;draw()});
     /* saving carries the pool into the waitlist: its name fills the group field */
     $('bd-save').addEventListener('click',()=>{const g=$('wl-group');g.value=S.name;window.poolDraft={...S};$('join').scrollIntoView({behavior:reduce?'auto':'smooth'});$('wl-name').focus({preventScroll:true})});
     draw();

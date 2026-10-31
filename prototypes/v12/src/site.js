@@ -36,7 +36,7 @@
     const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
     /* colour: pastel grounds with the navy ink, the navy page with pink type, or pink and navy blocks */
     const pls=[...document.querySelectorAll('#rbar [data-pal]')],pk='pool-v12-pal';
-    const setP=v=>{if(v==='pink')delete D.dataset.pal;else D.dataset.pal=v;pls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===v)));put(pk,v)};
+    const setP=v=>{if(v==='pink')delete D.dataset.pal;else D.dataset.pal=v;D.toggleAttribute('data-every',['blocks','hotblocks','pop','party'].includes(v));D.toggleAttribute('data-navyalt',['blocks','hotblocks'].includes(v));pls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===v)));put(pk,v)};
     let pv=get(pk);if(!pls.some(b=>b.dataset.pal===pv))pv='pink';setP(pv);pls.forEach(b=>b.addEventListener('click',()=>setP(b.dataset.pal)));
     const bs=[...document.querySelectorAll('#rbar [data-bgopt]')],bk='pool-v12-bg';
     const setBg=v=>{if(v==='drips-light')delete D.dataset.bg;else D.dataset.bg=v;bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bgopt===v)));put(bk,v)};
@@ -51,14 +51,14 @@
     let hi=parseInt(get(hk),10);if(!(hi>=0&&hi<H.length))hi=0;setH(hi);hb.forEach((b,j)=>b.addEventListener('click',()=>setH(j)));
   }
 
-  /* ---------- prototype font: the two finalists, Fraunces and Shrikhand (remembered per viewer) ---------- */
+  /* ---------- prototype font: the two finalists, Fraunces and Titan One (remembered per viewer) ---------- */
   {
     /* family stack, weight, variation axes, size factor, leading */
-    const F=[['"Fraunces",Georgia,serif',900,'"SOFT" 100,"WONK" 1',1,.96],['"Shrikhand",Georgia,serif',400,'normal',.9,1.04]];
+    const F=[['"Fraunces",Georgia,serif',900,'"SOFT" 100,"WONK" 1',1,.96],['"Titan One",system-ui,sans-serif',400,'normal',.92,1]];
     const bs=[...document.querySelectorAll('#rbar [data-font]')],key='pool-v12-font';
     const set=i=>{const f=F[i];[['--fd',f[0]],['--fdw',f[1]],['--fdv',f[2]],['--fdz',f[3]],['--fdl',f[4]]].forEach(([k,v])=>D.style.setProperty(k,v));
       bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));try{localStorage.setItem(key,String(i))}catch(e){}};
-    let i=0;try{const v=+localStorage.getItem(key);i=v===1||v===6?1:0}catch(e){}  /* 6 was Shrikhand on the old 12-font slider */
+    let i=0;try{i=+localStorage.getItem(key)===1?1:0}catch(e){}
     set(i);bs.forEach((b,j)=>b.addEventListener('click',()=>set(j)));
   }
 
@@ -272,9 +272,9 @@
     const fxs=[...document.querySelectorAll('.fx')],on=new Set(),first=document.querySelector('main>section');
     const TIPS=[[874,80.6],[744.6,47.5],[452.5,96.5],[452.5,96.5],[217.8,94.8],[217.8,94.8],[66.6,40.7]];  /* drip tips in the 960px tile; the long ones twice */
     if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)on.add(e.target);else on.delete(e.target);e.target.classList.toggle('run',e.isIntersecting)}),{rootMargin:'80px 0px'});fxs.forEach(f=>io.observe(f))}
-    const drips=sec=>sec!==first&&(sec.hasAttribute('data-p')||D.dataset.pal==='blocks');
+    const drips=sec=>sec!==first&&(sec.hasAttribute('data-p')||D.hasAttribute('data-every'));
     function drop(fx){const tile=innerWidth<760?640:960,k=tile/960,t=TIPS[Math.floor(Math.random()*TIPS.length)],x=Math.floor(Math.random()*Math.ceil(fx.clientWidth/tile))*tile+t[0]*k;if(x>fx.clientWidth-8)return;
-      const d=document.createElement('i');d.className='drop';d.style.left=x+'px';d.style.top=(t[1]*k*1.06-4)+'px';d.style.setProperty('--fy',(46+Math.random()*64)+'px');d.style.setProperty('--d',(2.4+Math.random()*1.4).toFixed(2)+'s');
+      const d=document.createElement('i');d.className='drop';d.style.left=x+'px';d.style.top=(t[1]*(innerWidth<760?68/120:.8)*1.03-4)+'px';d.style.setProperty('--fy',((14+Math.random()*26)*k).toFixed(1)+'px');d.style.setProperty('--d',(2.4+Math.random()*1.4).toFixed(2)+'s');
       fx.appendChild(d);d.addEventListener('animationend',()=>d.remove())}
     function ripple(fx){const r=document.createElement('i');r.className='wrip';r.style.left=(6+Math.random()*88)+'%';r.style.top=(12+Math.random()*76)+'%';fx.appendChild(r);r.addEventListener('animationend',()=>r.remove())}
     let last=0;
@@ -314,29 +314,27 @@
       const f=Math.min(1,(now-t0)/DUR);bars[i].style.setProperty('--p',f.toFixed(3));if(f>=1)go(i+1)});
   }
 
-  /* ===================== build your pool: pick it, see the year, save it into the waitlist ===================== */
+  /* ===================== build your pool: one sentence you tap, one number, one card ===================== */
   {
-    const P={dinners:['Friday dinners',6,40,'week'],rent:['Apt 4B',4,600,'month'],team:['IM soccer',11,130,'once'],trip:['Summer trip',5,150,'once'],chapter:['Chapter house',24,100,'month'],lunch:['Lunch club',5,75,'week']};
-    const $=id=>document.getElementById(id),card=$('bd-card'),amt=$('bd-amt'),amtO=$('bd-amt-o'),nO=$('bd-n');
-    const fors=[...$('bd-for').querySelectorAll('button')],cads=[...$('bd-cad').querySelectorAll('button')],styles=[...$('bd-style').querySelectorAll('button')];
+    /* what each purpose starts from: name on the card, people, amount, how often, card look */
+    const P={dinners:['Friday dinners',6,40,'week','pink'],rent:['Apt 4B',4,600,'month','navy'],team:['IM soccer',11,130,'once','lime'],trip:['Summer trip',5,150,'once','water'],chapter:['Chapter house',24,100,'month','rings'],lunch:['Lunch club',5,75,'week','pearl']};
+    const $=id=>document.getElementById(id),fr=$('bd-for'),nS=$('bd-n'),aS=$('bd-amt'),cS=$('bd-cad'),card=$('bd-card');
     const S={p:'dinners',name:'Friday dinners',n:6,a:40,c:'week',s:'pink'};
-    const money=v=>'$'+Math.round(v).toLocaleString('en-US');
-    styles.forEach(b=>{b.style.backgroundImage=`url(assets/cards/${b.dataset.s}.webp)`});
-    const per={week:'every week',month:'every month',once:'all at once'},yearly={week:52,month:12,once:1};
+    const money=v=>'$'+Math.round(v).toLocaleString('en-US'),per={week:'every week',month:'every month',once:''},yearly={week:52,month:12,once:1};
+    /* each picker is as wide as the words it shows, so the sentence reads like a sentence */
+    const sels=[fr,nS,aS,cS],meas=document.createElement('span');meas.setAttribute('aria-hidden','true');meas.style.cssText='position:absolute;visibility:hidden;white-space:pre;pointer-events:none;left:-9999px';fr.parentElement.appendChild(meas);
+    const fit=()=>sels.forEach(sel=>{const cs=getComputedStyle(sel);meas.textContent=sel.options[sel.selectedIndex].text;sel.style.width=Math.ceil(meas.getBoundingClientRect().width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+2)+'px'});
+    addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);
     function draw(){
-      fors.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===S.p)));cads.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===S.c)));styles.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===S.s)));
-      nO.textContent=S.n;amt.value=S.a;amtO.textContent=money(S.a);$('bd-name').textContent=S.name;
-      card.dataset.s=S.s;card.style.backgroundImage=`url(assets/cards/${S.s}.webp)`;
-      const total=S.n*S.a,year=total*yearly[S.c],front=total-S.a;
-      $('bd-total').textContent=money(total);$('bd-per').textContent=`${per[S.c]}, from ${S.n} of you`;
-      $('bd-year').innerHTML=S.c==='once'?`One pool, one card, and <b class="tab">${money(total)}</b> ready before anyone books a thing.`:`That’s <b class="tab">${money(year)}</b> your group spends together in a year.`;
-      $('bd-front').innerHTML=`Without a pool, one of you fronts <b class="tab">${money(front)}</b>${S.c==='once'?'':' '+per[S.c]} and waits to be paid back.`;
+      fr.value=S.p;nS.value=String(S.n);aS.value=String(S.a);cS.value=S.c;fit();
+      $('bd-name').textContent=S.name;card.dataset.s=S.s;card.style.backgroundImage=`url(assets/cards/${S.s}.webp)`;
+      const total=S.n*S.a,front=total-S.a,once=S.c==='once';
+      $('bd-year').textContent=money(once?total:total*yearly[S.c]);
+      $('bd-yl').textContent=once?'in the pool before anyone books a thing':`together this year, ${money(total)} ${per[S.c]}`;
+      $('bd-front').textContent=`Without a pool, one of you would front ${money(front)}${once?'':' '+per[S.c]} and wait to be paid back.`;
     }
-    fors.forEach(b=>b.addEventListener('click',()=>{const d=P[b.dataset.p];Object.assign(S,{p:b.dataset.p,name:d[0],n:d[1],a:d[2],c:d[3]});draw()}));
-    cads.forEach(b=>b.addEventListener('click',()=>{S.c=b.dataset.c;draw()}));
-    styles.forEach(b=>b.addEventListener('click',()=>{S.s=b.dataset.s;draw()}));
-    $('bd-minus').addEventListener('click',()=>{S.n=Math.max(2,S.n-1);draw()});$('bd-plus').addEventListener('click',()=>{S.n=Math.min(40,S.n+1);draw()});
-    amt.addEventListener('input',()=>{S.a=+amt.value;draw()});
+    fr.addEventListener('change',()=>{const d=P[fr.value];Object.assign(S,{p:fr.value,name:d[0],n:d[1],a:d[2],c:d[3],s:d[4]});draw()});
+    nS.addEventListener('change',()=>{S.n=+nS.value;draw()});aS.addEventListener('change',()=>{S.a=+aS.value;draw()});cS.addEventListener('change',()=>{S.c=cS.value;draw()});
     /* saving carries the pool into the waitlist: its name fills the group field */
     $('bd-save').addEventListener('click',()=>{const g=$('wl-group');g.value=S.name;window.poolDraft={...S};$('join').scrollIntoView({behavior:reduce?'auto':'smooth'});$('wl-name').focus({preventScroll:true})});
     draw();

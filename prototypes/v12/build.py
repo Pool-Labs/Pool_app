@@ -9,7 +9,7 @@ read = lambda n: (SRC / n).read_text()
 # Figtree for text, Fraunces for display, and the display faces the prototype font slider can try. Browsers only
 # download the faces a page actually uses, so the extra families cost nothing until one is picked.
 FONTS = ('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1'
-         '&family=Shrikhand&display=swap')  # the founder's two finalists: Fraunces and Shrikhand
+         '&family=Titan+One&display=swap')  # the founder's two finalists: Fraunces and Titan One
 CHECK = '<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg>'
 PLUS = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg>'
 ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
@@ -105,7 +105,7 @@ def grounds(html):
     def tag(m):
         nonlocal prev, idx
         g = role[GROUNDS.get(m.group(2), BLUSH)]
-        attrs = f' data-g="{g}"' + (f' data-p="{prev}"' if prev and prev != g else '') + (' data-alt' if idx % 2 else '')
+        attrs = f' data-g="{g}"' + (f' data-p="{prev}"' if prev and prev != g else '') + (' data-alt' if idx % 2 else '') + f' data-c="{idx % 4}"'
         prev, idx = g, idx + 1
         return m.group(1) + attrs
     html = re.sub(r'(<section class="[^"]*" id="([\w-]+)")', tag, html)

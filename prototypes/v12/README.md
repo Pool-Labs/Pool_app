@@ -18,7 +18,7 @@ Published, private to the owner until shared:
 1. **Hero:** the tunnel of hangouts from v11. Under the headline, a "Friday dinners" chip fills from 3 of 6 in to 6 of 6, then reads "Booked". That's Pool's map in the first three seconds. On phones the tunnel fills the top of the screen like a tunnel you look into.
 2. **Money is social now:** the whirlpool of friends' plans flowing into the pool.
 3. **Always know who's in:** the same Tahoe plan, two ways. "The usual way" plays a group chat where Maya fronts $960 and is still chasing $320 weeks later. "With Pool" shows the pool filling as each friend chips in, with a line saying what happens next ("One more and Drippy books it"), then "Booked". This is Pool's version of Uber's map: you always know who's in. Opens with a cited figure: 76% of Gen Z who fronted money for a group expense weren't fully repaid (Zelle, 2026).
-4. **How a pool works:** three steps, with app slices. "Money in means you're in" and "The money's already in" come from the psychology research.
+4. **How a pool works:** three steps, each in its own soft-cornered bubble with a numbered badge (the middle one tinted), with app slices. "Money in means you're in" and "The money's already in" come from the psychology research.
 5. **Your group's money app:** the Klarna-style feature list.
 6. **Meet Drippy:** one chat window. Small idea bubbles under the conversation, and a box you can type in. Drippy shows its work, offers options as small cards, asks for the group's yes, books and posts a receipt. It also answers money questions ("What did we spend on food?" returns Apt 4B's year by category) and sends nudges you pick the tone of (chill, hype, spicy), privately.
 7. **A pool for every group you're in:** long-term groups with real-sized amounts, opening with a cited figure: it takes more than 200 hours together before you can call someone a close friend (Hall, 2018). The rails keep moving and stop while the pointer or a finger is on them.
@@ -41,10 +41,10 @@ Every section is a shade of pastel pink, never white. The section above drips in
 ## Prototype options
 
 The three dots in the nav (inside the menu on phones) open:
-- **Colour:** eight palettes. Pink (default), lilac, butter, mint, sky and peach keep the navy type. Navy swaps the two colours: a navy page with pastel pink type. Blocks alternates pink and navy sections, each dripping into the next.
+- **Colour:** seven palettes. Pink (default), Navy (the two colours swapped: a navy page with pastel pink type) and Blocks (pink and navy sections take turns), plus four with more energy from the logo's own colours: Hot pink, Hot blocks (hot pink and navy), Pink pop (pink and sunny yellow) and Pool party (sections cycle through pink, yellow, aqua and lime). In the turn-taking palettes every section drips into the next.
 - **Headline:** the approved "Spend it together", plus three lines from the research: "Everyone's in", "Nobody fronts. Nobody chases." and "Stop being the bank".
 - **Background:** six moving options. Drips and light: the drips swell, drops fall from their tips, and pool light drifts. Drips. Pool light. Ripples: rings spread like drops landing in water. Waves: the seams flow. Plain. Each runs only while on screen and stops with reduced motion.
-- **Font:** the two finalists, Fraunces and Shrikhand. The logo keeps Fraunces.
+- **Font:** the two finalists, Fraunces and Titan One. The logo keeps Fraunces.
 - **Drippy:** the eight characters from the character board. Every Drippy on the page redraws.
 
 Choices are remembered in the browser.

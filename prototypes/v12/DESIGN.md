@@ -21,7 +21,7 @@ White appears only as surfaces: the chat and app panels, the form fields, the gl
 Every colour is a token, so the prototype's Colour switch can recolour the page:
 - **Grounds:** `--g1`, `--g2` and `--g3` (strong, light, mid). The build tags each section with its role (`data-g`) and the role above it (`data-p`, which draws the drips).
 - **Surfaces and text:** `--surface` for panels, `--ink` for text, `--on-ink` for text on ink-filled buttons, `--veil` for see-through chips, and `--field`, `--soft`, `--tint` and `--strong` for accents.
-- **Pastel palettes** (pink, lilac, butter, mint, sky, peach) change the grounds and accents and keep the navy ink.
+- **Energetic palettes** use the logo's own colours as grounds with the navy ink: hot pink, hot pink and navy blocks, pink and yellow blocks, and a party cycle of pink, yellow, aqua and lime (`data-c`). On these saturated grounds the pool light steps back.
 - **Navy** swaps the founder's two colours: navy grounds, pastel pink type, pink buttons with navy text, and lighter navy panels.
 - **Blocks** turns every other section navy, with pink type (`data-alt`). The rest go pink, and each drips into the next.
 - **Fixed whatever the palette:** the story slides, the card art and the footer keep their own colours.
@@ -36,7 +36,7 @@ Each section's ground drips into the next. A seamless SVG drip tile (`assets/fx/
 
 ## Type
 
-- **Display:** Fraunces Black with SOFT 100 and WONK 1, at -0.02em tracking, for every heading and the wordmark. The prototype's Font switch compares it with Shrikhand, the founder's other finalist; the logo keeps Fraunces.
+- **Display:** Fraunces Black with SOFT 100 and WONK 1, at -0.02em tracking, for every heading and the wordmark. The prototype's Font switch compares it with Titan One, the founder's other finalist; the logo keeps Fraunces.
 - **Text:** Figtree 400 to 800.
 - **Sizes:** display, h3, lede 18 to 20px, body 16 to 18px, small 14px. Numbers use tabular figures.
 - **Hero headline options** (prototype menu): "Spend it together", "Everyone's in", "Nobody fronts. Nobody chases." and "Stop being the bank". Any option over 20 characters steps down a size, and the two-sentence one breaks between its sentences.
@@ -48,14 +48,14 @@ Each section's ground drips into the next. A seamless SVG drip tile (`assets/fx/
 [HERO pink: the tunnel of hangouts, headline, lede, the "Friday dinners" ring chip, email field]
 [What: text | the whirlpool of friends' plans]
 [Fix: text + cited figure + "The usual way / With Pool" switch | the Tahoe chat, two ways]
-[How: three photo rows with app slices]
+[How: three numbered bubbles (soft-cornered cards, the middle one tinted), each a photo with an app slice and its text]
 [Features: photo stack | the Klarna-style list]
 [Drippy pink: mascot, then one chat window: the conversation scrolls inside it, idea bubbles and a type box sit at the bottom]
 [Groups: two rails of group cards, always moving, stopping under the pointer or a finger]
 [Card rack: Cash App's hanging cards | "Get your own custom Pool card"]
 [Recap pink: text | the tap-through story]
 [Why: photo | six facts. No comparisons with bill-splitting apps: Pool is the social layer of money]
-[Build pink: text + cited figure | the pool builder]
+[Build pink: heading and a tap-the-words sentence of four native pickers | a card with the pool card, one big number, one line and Save; the cited figure sits below as fine print]
 [Join: the waitlist, with why-we-ask hints and the group card after joining | three photos]
 [FAQ: frosted questions]
 [Footer]
