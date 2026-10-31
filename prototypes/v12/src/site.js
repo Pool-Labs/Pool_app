@@ -244,6 +244,34 @@
       const f=Math.min(1,(now-t0)/DUR);bars[i].style.setProperty('--p',f.toFixed(3));if(f>=1)go(i+1)});
   }
 
+  /* ===================== build your pool: pick it, see the year, save it into the waitlist ===================== */
+  {
+    const P={dinners:['Friday dinners',6,40,'week'],rent:['Apt 4B',4,600,'month'],team:['IM soccer',11,130,'once'],trip:['Summer trip',6,160,'once'],chapter:['Chapter house',24,100,'month'],lunch:['Lunch club',5,75,'week']};
+    const $=id=>document.getElementById(id),card=$('bd-card'),amt=$('bd-amt'),amtO=$('bd-amt-o'),nO=$('bd-n');
+    const fors=[...$('bd-for').querySelectorAll('button')],cads=[...$('bd-cad').querySelectorAll('button')],styles=[...$('bd-style').querySelectorAll('button')];
+    const S={p:'dinners',name:'Friday dinners',n:6,a:40,c:'week',s:'pink'};
+    const money=v=>'$'+Math.round(v).toLocaleString('en-US');
+    styles.forEach(b=>{b.style.backgroundImage=`url(assets/cards/${b.dataset.s}.webp)`});
+    const per={week:'every week',month:'every month',once:'all at once'},yearly={week:52,month:12,once:1};
+    function draw(){
+      fors.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.p===S.p)));cads.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===S.c)));styles.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.s===S.s)));
+      nO.textContent=S.n;amt.value=S.a;amtO.textContent=money(S.a);$('bd-name').textContent=S.name;
+      card.dataset.s=S.s;card.style.backgroundImage=`url(assets/cards/${S.s}.webp)`;
+      const total=S.n*S.a,year=total*yearly[S.c],front=total-S.a;
+      $('bd-total').textContent=money(total);$('bd-per').textContent=`${per[S.c]}, from ${S.n} of you`;
+      $('bd-year').innerHTML=S.c==='once'?`One pool, one card, and <b class="tab">${money(total)}</b> ready before anyone books a thing.`:`That’s <b class="tab">${money(year)}</b> your group spends together in a year.`;
+      $('bd-front').innerHTML=`Without a pool, one of you fronts <b class="tab">${money(front)}</b>${S.c==='once'?'':' '+per[S.c]} and waits to be paid back.`;
+    }
+    fors.forEach(b=>b.addEventListener('click',()=>{const d=P[b.dataset.p];Object.assign(S,{p:b.dataset.p,name:d[0],n:d[1],a:d[2],c:d[3]});draw()}));
+    cads.forEach(b=>b.addEventListener('click',()=>{S.c=b.dataset.c;draw()}));
+    styles.forEach(b=>b.addEventListener('click',()=>{S.s=b.dataset.s;draw()}));
+    $('bd-minus').addEventListener('click',()=>{S.n=Math.max(2,S.n-1);draw()});$('bd-plus').addEventListener('click',()=>{S.n=Math.min(40,S.n+1);draw()});
+    amt.addEventListener('input',()=>{S.a=+amt.value;draw()});
+    /* saving carries the pool into the waitlist: its name fills the group field */
+    $('bd-save').addEventListener('click',()=>{const g=$('wl-group');g.value=S.name;window.poolDraft={...S};$('join').scrollIntoView({behavior:reduce?'auto':'smooth'});$('wl-name').focus({preventScroll:true})});
+    draw();
+  }
+
   /* ===================== waitlist ===================== */
   {
     const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
@@ -258,6 +286,10 @@
       const groupN=document.getElementById('wl-group').value.trim()||nm.value.trim().split(' ')[0]+' group';
       const slug=groupN.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+/,'').replace(/-+$/,'');const cut=slug.length>28?slug.slice(0,28).replace(/-[^-]*$/,''):slug,link=(cut||slug.slice(0,28))||'my-group';
       out.textContent='poolapp.co/g/'+link;document.getElementById('wl-gname').textContent=groupN;box.hidden=false;
+      /* a pool built above sets how many seats the group card shows */
+      const d=window.poolDraft,size=d?d.n:5,shown=Math.min(size,8),sl=box.querySelector('.gj-slots');
+      sl.innerHTML='<li class="me"><span class="av you" aria-hidden="true">You</span></li>'+'<li></li>'.repeat(shown-1)+(size>shown?`<li class="more">+${size-shown}</li>`:'');
+      document.getElementById('wl-count').textContent=`1 of ${size} here`;
       note.textContent='You’re on the list. Send your friends this link so you get in together. (Prototype: nothing was sent.)'});
     document.getElementById('wl-copy').addEventListener('click',e=>{const t='https://'+out.textContent,b=e.currentTarget;
       const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy link',1600)};

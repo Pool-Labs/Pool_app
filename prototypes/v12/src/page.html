@@ -216,16 +216,40 @@
   </div>
 </section>
 
-<section class="sec faq" id="faq" aria-labelledby="faq-h">
-  <div class="wrap">
-    <h2 id="faq-h" class="disp h2 rv">Questions, answered</h2>
-    <details class="rv" open><summary>Is Pool a bill-splitting app?<i>{{PLUS}}</i></summary><p>No. Splitting apps tidy up after someone has already paid. With Pool your group chips in first and pays together from one pool, so nobody fronts anything and nobody owes anyone.</p></details>
-    <details class="rv"><summary>Who can be in a pool?<i>{{PLUS}}</i></summary><p>Anyone you invite: roommates, a team, a club, a chapter, coworkers, the group chat. You can be in as many groups as you like, and each one has its own pool for as long as you need it.</p></details>
-    <details class="rv"><summary>What does Drippy do?<i>{{PLUS}}</i></summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it suggests options, books the one you pick, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
-    <details class="rv"><summary>Does Pool charge interest?<i>{{PLUS}}</i></summary><p>No. Pool doesn’t lend money, so there’s no interest and no debt. The group spends what it has put in.</p></details>
-    <details class="rv"><summary>What are droplets?<i>{{PLUS}}</i></summary><p>Droplets are what your pool collects for doing things together and chipping in on time. Trade them for new looks for your pool’s card. They have no cash value.</p></details>
-    <details class="rv"><summary>Is there a physical card?<i>{{PLUS}}</i></summary><p>Not at launch. Every pool gets a virtual card as soon as it’s made.</p></details>
-    <details class="rv"><summary>When can we start?<i>{{PLUS}}</i></summary><p>Pool isn’t live yet. Join the waitlist with your friends and you’ll get in together.</p></details>
+<section class="sec build" id="build" aria-labelledby="bd-h">
+  <div class="wrap two">
+    <div class="txt">
+      <h2 id="bd-h" class="disp h2 rv">Build your pool</h2>
+      <p class="lede rv">Pick what it’s for, who’s in and how much. See what your group spends together in a year, and what nobody has to front anymore.</p>
+      <p class="rv">Save it, and it’s waiting for your group the day Pool opens.</p>
+    </div>
+    <div class="builder rv" data-ui id="builder">
+      <div class="bd-card" id="bd-card" aria-hidden="true"><span class="bw">Pool</span><span class="bn" id="bd-name">Friday dinners</span><span class="bnum">•••• 2026</span><span class="bexp">10/30</span></div>
+      <fieldset class="bd-f"><legend>What’s it for?</legend>
+        <div class="bd-chips" id="bd-for">
+          <button type="button" data-p="dinners" aria-pressed="true">Weekly dinners</button><button type="button" data-p="rent" aria-pressed="false">Rent and groceries</button><button type="button" data-p="team" aria-pressed="false">Team season</button><button type="button" data-p="trip" aria-pressed="false">A trip</button><button type="button" data-p="chapter" aria-pressed="false">Chapter house</button><button type="button" data-p="lunch" aria-pressed="false">Coworker lunches</button>
+        </div>
+      </fieldset>
+      <div class="bd-row">
+        <div class="bd-f"><span class="bd-l" id="bd-n-l">How many of you?</span>
+          <div class="bd-step" role="group" aria-labelledby="bd-n-l"><button type="button" id="bd-minus" aria-label="One fewer person"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 7h10"/></svg></button><output id="bd-n" aria-live="polite">6</output><button type="button" id="bd-plus" aria-label="One more person">{{PLUS}}</button></div>
+        </div>
+        <div class="bd-f"><span class="bd-l" id="bd-c-l">How often?</span>
+          <div class="bd-seg" id="bd-cad" role="group" aria-labelledby="bd-c-l"><button type="button" data-c="week" aria-pressed="true">Weekly</button><button type="button" data-c="month" aria-pressed="false">Monthly</button><button type="button" data-c="once" aria-pressed="false">Once</button></div>
+        </div>
+      </div>
+      <div class="bd-f"><label class="bd-l" for="bd-amt">Each person chips in <output id="bd-amt-o" for="bd-amt">$40</output></label><input type="range" id="bd-amt" min="5" max="800" step="5" value="40"></div>
+      <div class="bd-f"><span class="bd-l" id="bd-s-l">Card look</span>
+        <div class="bd-styles" id="bd-style" role="group" aria-labelledby="bd-s-l"><button type="button" data-s="pink" aria-label="Pink" aria-pressed="true"></button><button type="button" data-s="lime" aria-label="Lime" aria-pressed="false"></button><button type="button" data-s="navy" aria-label="Navy" aria-pressed="false"></button><button type="button" data-s="pearl" aria-label="Pearl" aria-pressed="false"></button><button type="button" data-s="rings" aria-label="The pool’s rings" aria-pressed="false"></button><button type="button" data-s="water" aria-label="Pool water" aria-pressed="false"></button></div>
+      </div>
+      <div class="bd-out" id="bd-out" aria-live="polite">
+        <p class="bd-big"><b class="tab" id="bd-total">$240</b> <span id="bd-per">every week, from 6 of you</span></p>
+        <p class="bd-year" id="bd-year">That’s <b class="tab">$12,480</b> your group spends together in a year.</p>
+        <p class="bd-front" id="bd-front">Without a pool, one of you fronts <b class="tab">$200</b> every week and waits to be paid back.</p>
+      </div>
+      <button type="button" class="btn bd-save" id="bd-save">Save this pool and join the waitlist</button>
+      <p class="fine">Amounts are yours to play with. Pool isn’t live yet.</p>
+    </div>
   </div>
 </section>
 
@@ -265,6 +289,19 @@
     </div>
   </div>
 </section>
+<section class="sec faq" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <h2 id="faq-h" class="disp h2 rv">Questions, answered</h2>
+    <details class="rv" open><summary>Is Pool a bill-splitting app?<i>{{PLUS}}</i></summary><p>No. Splitting apps tidy up after someone has already paid. With Pool your group chips in first and pays together from one pool, so nobody fronts anything and nobody owes anyone.</p></details>
+    <details class="rv"><summary>Who can be in a pool?<i>{{PLUS}}</i></summary><p>Anyone you invite: roommates, a team, a club, a chapter, coworkers, the group chat. You can be in as many groups as you like, and each one has its own pool for as long as you need it.</p></details>
+    <details class="rv"><summary>What does Drippy do?<i>{{PLUS}}</i></summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it suggests options, books the one you pick, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
+    <details class="rv"><summary>Does Pool charge interest?<i>{{PLUS}}</i></summary><p>No. Pool doesn’t lend money, so there’s no interest and no debt. The group spends what it has put in.</p></details>
+    <details class="rv"><summary>What are droplets?<i>{{PLUS}}</i></summary><p>Droplets are what your pool collects for doing things together and chipping in on time. Trade them for new looks for your pool’s card. They have no cash value.</p></details>
+    <details class="rv"><summary>Is there a physical card?<i>{{PLUS}}</i></summary><p>Not at launch. Every pool gets a virtual card as soon as it’s made.</p></details>
+    <details class="rv"><summary>When can we start?<i>{{PLUS}}</i></summary><p>Pool isn’t live yet. Join the waitlist with your friends and you’ll get in together.</p></details>
+  </div>
+</section>
+
 </main>
 
 <footer class="foot">

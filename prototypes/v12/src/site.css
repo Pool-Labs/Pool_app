@@ -538,7 +538,8 @@ html[data-bg="drips"] main>.sec::after,html[data-bg="drips"] .hero .stage::after
 .gj-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:700}
 .gj-top b{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);font-size:24px;letter-spacing:-.01em}
 .gj-top span{font-size:15px;color:var(--tint)}
-.gj-slots{display:flex;gap:8px}
+.gj-slots{display:flex;flex-wrap:wrap;gap:8px}
+.gj-slots li.more{border:0;font-weight:800;font-size:14px;color:var(--tint)}
 .gj-slots li{width:44px;height:44px;border-radius:50%;border:2px dashed rgba(23,43,71,.3);display:grid;place-items:center}
 .gj-slots li.me{border:0}
 .gj-slots .av.you{width:44px;height:44px;font-size:13px}
@@ -571,3 +572,38 @@ html:not(.js) .story{aspect-ratio:auto}
 .st-play svg{width:16px;height:16px;fill:#fff}
 .st-play .py{display:none}
 .story.paused .st-play .pz{display:none}.story.paused .st-play .py{display:block}
+
+/* ---------- build your pool: pick it, see your year together, save it into the waitlist ---------- */
+.build .txt{display:grid;gap:18px;justify-items:start}
+.builder{background:#fff;border-radius:30px;padding:clamp(16px,2vw,24px);display:grid;gap:16px}
+.bd-card{position:relative;aspect-ratio:1.586;border-radius:6.5%/10.3%;overflow:hidden;background:#FF4FA7 center/cover no-repeat;color:#fff;container-type:inline-size;width:min(100%,340px);justify-self:center;transition:background-image .3s}
+.bd-card .bw{position:absolute;left:7%;top:8%;font-family:"Fraunces",Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:11cqw;line-height:1}
+.bd-card .bn{position:absolute;left:7%;right:30%;bottom:22%;font-weight:800;font-size:7.4cqw;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd-card .bnum,.bd-card .bexp{position:absolute;bottom:9%;font-weight:700;font-size:5cqw;letter-spacing:.08em;font-variant-numeric:tabular-nums;opacity:.92}
+.bd-card .bnum{left:7%}.bd-card .bexp{right:7%}
+.bd-card[data-s="lime"],.bd-card[data-s="pearl"],.bd-card[data-s="rings"]{color:var(--ink)}
+.bd-f{border:0;margin:0;padding:0;display:grid;gap:8px;min-width:0}
+.bd-f legend,.bd-l{font-weight:800;font-size:15px;padding:0;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.bd-l output{font-weight:800;font-size:17px;font-variant-numeric:tabular-nums}
+.bd-chips{display:flex;flex-wrap:wrap;gap:6px}
+.bd-chips button,.bd-seg button{border:0;border-radius:999px;min-height:44px;padding:0 14px;background:var(--step);font:700 15px var(--fb);color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+.bd-chips button[aria-pressed="true"],.bd-seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.bd-row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:end}
+.bd-step{justify-self:start;display:inline-flex;align-items:center;gap:4px;background:var(--step);border-radius:999px;padding:3px}
+.bd-step button{width:44px;height:44px;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.bd-step button svg{width:14px;height:14px}
+.bd-step output{min-width:3ch;text-align:center;font-weight:800;font-size:18px;font-variant-numeric:tabular-nums}
+.bd-seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--step);border-radius:999px;padding:3px;justify-self:start}
+.bd-seg button{background:transparent}
+.bd-f input[type=range]{width:100%;height:44px;accent-color:var(--strong);cursor:pointer}
+.bd-styles{display:flex;flex-wrap:wrap;gap:8px}
+.bd-styles button{width:44px;height:44px;border-radius:12px;border:0;cursor:pointer;background:#FF4FA7 center/cover no-repeat;outline:3px solid transparent;outline-offset:2px;transition:outline-color .2s}
+.bd-styles button[aria-pressed="true"]{outline-color:var(--ink)}
+.bd-out{background:var(--soft);border-radius:20px;padding:14px 16px;display:grid;gap:6px}
+.bd-big{font-size:17px;font-weight:600}
+.bd-big b{font-size:34px;font-weight:800;letter-spacing:-.02em;margin-right:4px}
+.bd-year,.bd-front{font-size:16px}
+.bd-front{color:var(--tint)}
+.bd-save{justify-self:start}
+.builder .fine{font-size:14px;color:var(--mute)}
+@media(max-width:480px){.bd-row{grid-template-columns:minmax(0,1fr)}}
