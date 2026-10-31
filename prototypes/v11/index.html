@@ -1,5 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pool Homepage</title>
-<meta name="description" content="Pool homepage prototype v11: a tunnel of real hangouts, Klarna-style sections, Drippy the AI agent and droplet card styles.">
+<meta name="description" content="Pool homepage prototype v11: a tunnel of real hangouts, Klarna-style sections, Drippy the AI agent and custom Pool card styles.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1&family=Titan+One&family=Unbounded:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Syne:wght@800&family=Dela+Gothic+One&family=Shrikhand&family=Bagel+Fat+One&family=Lilita+One&family=Righteous&family=Rubik+Wet+Paint&family=Climate+Crisis&display=swap" rel="stylesheet">
@@ -59,10 +62,10 @@ input{caret-color:var(--strong)}
 .center{text-align:center;display:grid;justify-items:center}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:700 16px var(--fb);text-decoration:none;cursor:pointer;transition:transform .2s var(--ease),background .2s}
-.btn:hover{transform:translateY(-2px)}
+@media(hover:hover){.btn:hover{transform:translateY(-2px)}}
 .btn:active{transform:translateY(1px) scale(.98)}
 .btn.ghost{background:#fff;color:var(--ink)}
-.lnk{display:inline-flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;border-bottom:2px solid var(--ink);padding-bottom:2px}
+.lnk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:700;text-decoration:none;border-bottom:2px solid var(--ink);padding-bottom:2px}
 .lnk svg{width:18px;height:18px;transition:transform .2s var(--ease)}
 .lnk:hover svg{transform:translateX(4px)}
 
@@ -74,26 +77,26 @@ input{caret-color:var(--strong)}
 .cbtn{display:grid;grid-auto-flow:column;gap:3px;place-content:center;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.75);cursor:pointer;flex:none;margin-left:8px}
 .cbtn i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .cbtn[aria-expanded="true"]{background:#fff}
-.rbar{display:none;position:absolute;right:0;top:calc(100% + 8px);flex-direction:column;align-items:stretch;gap:6px;padding:8px 8px 10px 16px;border-radius:24px;background:var(--glass);box-shadow:var(--glass-edge);font:600 13px var(--fb);white-space:nowrap} /* taste-skill-ignore: a floating popover, the shadow is its lift off the page */
+.rbar{display:none;position:absolute;right:0;top:calc(100% + 8px);flex-direction:column;align-items:stretch;gap:6px;padding:8px 8px 10px 16px;border-radius:24px;background:var(--glass);box-shadow:var(--glass-edge);font:600 14px var(--fb);white-space:nowrap} /* taste-skill-ignore: a floating popover, the shadow is its lift off the page */
 .nav.copen .rbar{display:flex;animation:drop .3s var(--ease) both}
 .rbar b{font-weight:700;margin-right:8px}
 .rrow{display:flex;align-items:center;gap:2px}
 .frow{gap:10px;padding-right:8px}
 .frow b{min-width:44px}
-.frow input{flex:1;min-width:120px;accent-color:var(--ink);height:28px;cursor:pointer}
-.frow output{min-width:14ch;font-weight:700;font-size:13px}
-.rbar button{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border-radius:999px;border:0;background:transparent;color:var(--ink);cursor:pointer;font:600 13px var(--fb);transition:background .2s}
+.frow input{flex:1;min-width:120px;accent-color:var(--ink);height:44px;cursor:pointer}
+.frow output{min-width:14ch;font-weight:700;font-size:14px}
+.rbar button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px;border-radius:999px;border:0;background:transparent;color:var(--ink);cursor:pointer;font:600 14px var(--fb);transition:background .2s}
 .rbar button:hover{background:rgba(255,255,255,.7)}
 .rbar button i{width:12px;height:12px;border-radius:50%;background:var(--c)}
 .rbar button[aria-pressed="true"]{background:var(--ink);color:#fff}
-#menu .rbar{display:flex;position:static;margin-top:6px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--step);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none} /* taste-skill-ignore: turns the popover glass off inside the menu */
+#menu .rbar{display:flex;position:static;white-space:normal;margin-top:6px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--step);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none} /* taste-skill-ignore: turns the popover glass off inside the menu */
 
 /* site nav: a floating glass bar, not attached to the top */
 .nav{position:fixed;z-index:90;top:var(--navt);left:50%;translate:-50% 0;width:min(calc(100% - 24px),1000px);height:var(--navh);display:flex;align-items:center;gap:8px;padding:0 8px 0 18px;border-radius:999px}
 .nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--glass);box-shadow:var(--glass-edge)} /* taste-skill-ignore: the floating nav, lifted off the page */
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;margin-right:auto}
 .brand img{width:34px;height:auto}
-.brand span{font-size:30px;line-height:1;translate:0 -2px}
+.brand span{font-size:30px;line-height:1;translate:0 -2px;font-family:"Fraunces",Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1}
 .nav nav{display:flex;align-items:center;gap:2px;font-weight:600;font-size:16px}
 .nav nav a:not(.btn){text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;transition:background .2s}
 .nav nav a:not(.btn):hover{background:rgba(255,255,255,.7)}
@@ -112,11 +115,13 @@ input{caret-color:var(--strong)}
   .nav nav,.cbtn{display:none}
   .mbtn{display:grid}
   /* the phone menu: a second glass panel that drops below the bar */
-  .nav.open nav{display:grid;position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:calc(100dvh - var(--navt) - var(--navh) - 20px);overflow-y:auto;overscroll-behavior:contain;gap:2px;padding:10px;border-radius:28px;background:rgba(255,255,255,.94);box-shadow:var(--glass-edge);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);animation:drop .35s var(--ease) both} /* taste-skill-ignore: the phone menu is the same glass as the bar */
+  .nav.open nav{grid-template-columns:minmax(0,1fr);display:grid;position:absolute;left:0;right:0;top:calc(100% + 8px);max-height:calc(100dvh - var(--navt) - var(--navh) - 20px);overflow-y:auto;overscroll-behavior:contain;gap:2px;padding:10px;border-radius:28px;background:rgba(255,255,255,.94);box-shadow:var(--glass-edge);-webkit-backdrop-filter:blur(28px) saturate(1.8);backdrop-filter:blur(28px) saturate(1.8);animation:drop .35s var(--ease) both} /* taste-skill-ignore: the phone menu is the same glass as the bar */
   .nav.open nav>a:not(.btn){min-height:54px;padding:0 16px;border-radius:18px;font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);font-size:26px;letter-spacing:-.01em}
   .nav.open nav .btn{display:inline-flex;margin-top:6px;min-height:52px}
 }
 @keyframes drop{from{opacity:0;transform:translateY(-8px) scale(.98)}}
+#menu .rrow{flex-wrap:wrap;row-gap:4px}
+#menu .frow output{min-width:0}
 /* iOS's scroll edge: the strip behind the floating bar softens what scrolls under it */
 body::before{content:"";position:fixed;z-index:89;left:0;right:0;top:0;height:calc(var(--navt) + var(--navh) + 28px);pointer-events:none;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)} /* taste-skill-ignore: an alpha mask on the blur, not a colour fill */
 /* the open phone menu dims and blurs the page behind it, and the page stops scrolling */
@@ -168,7 +173,7 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .what .txt{display:grid;gap:22px;justify-items:start}
 /* the whirlpool: friends' plans flow inward into the pool; drag or scroll to stir it, point at one to stop it */
 .whirl{display:grid;gap:0;justify-items:center}
-.spin{position:relative;width:min(100%,600px);aspect-ratio:1/.84;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.spin{isolation:isolate;position:relative;width:min(100%,600px);aspect-ratio:1/.84;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .js .spin{cursor:grab}
 .js .spin.grab{cursor:grabbing}
 /* the pool the plans drain into, and the ripple each one leaves */
@@ -200,7 +205,7 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .ui{position:absolute;left:5%;bottom:6%;width:min(52%,300px);background:#fff;border-radius:20px;padding:14px;display:grid;gap:8px}
 .zrow:nth-child(even) .ui{left:auto;right:5%}
 .ui .row{display:flex;align-items:center;gap:10px;background:var(--step);border-radius:13px;padding:10px 12px;font-size:16px;font-weight:600}
-.ui .row b{margin-left:auto;font-weight:800}
+.ui .row b{margin-left:auto;font-weight:800;white-space:nowrap}
 .ui .row.hi{background:var(--field)}
 .ui .lab{font-size:14px;font-weight:700;color:var(--mute)}
 .ui .fake{background:var(--step);border-radius:12px;padding:10px 12px;font-weight:700}
@@ -299,8 +304,9 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .rails{-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)} /* taste-skill-ignore: an alpha mask that fades the moving rail into its panel, not a colour fill */
 .track{display:flex;gap:16px;width:max-content;animation:slide var(--dur,70s) linear infinite}
 .track.rev{animation-direction:reverse;margin-top:16px}
-.groups:hover .track,.groups:focus-within .track,.groups.paused .track{animation-play-state:paused}
-.rp{margin-left:10px;border:0;border-radius:999px;min-height:36px;padding:0 16px;background:rgba(23,43,71,.09);font:700 14px var(--fb);cursor:pointer;transition:background .2s}
+.groups:focus-within .track,.groups.paused .track{animation-play-state:paused}
+@media(hover:hover){.groups:hover .track{animation-play-state:paused}}
+.rp{margin-left:10px;border:0;border-radius:999px;min-height:44px;padding:0 16px;background:rgba(23,43,71,.09);font:700 14px var(--fb);cursor:pointer;transition:background .2s}
 .rp:hover{background:rgba(23,43,71,.15)}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .rc{position:relative;width:clamp(250px,23vw,330px);aspect-ratio:1.4;border-radius:var(--r);overflow:hidden;flex:none;background:var(--step)}
@@ -336,18 +342,13 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .hc .face{position:absolute;inset:0;border-radius:7%/4.5%;overflow:hidden;background:#FF4FA7;filter:drop-shadow(-12px 0 16px rgba(23,43,71,.32))} /* taste-skill-ignore: each card shades the one behind it, part of the picture */
 .hc::after{content:"";position:absolute;left:50%;top:-1.5%;width:16%;height:4.5%;margin-left:-8%;border-radius:3px;background:#B8C0C9;box-shadow:inset 0 -2px 0 #8E98A4;z-index:3} /* taste-skill-ignore: the metal clamp that pinches the card */
 .hc .face .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hc .face{container-type:inline-size;color:var(--ink)}
-.hc.navy .face,.hc.water .face,.hc.pink .face{color:#fff}
-.cw{position:absolute;left:9%;top:6%;font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);font-size:10cqw;line-height:1;letter-spacing:-.02em;z-index:2}
-.cinfo{position:absolute;left:9%;right:9%;bottom:6%;display:grid;grid-template-columns:1fr auto;align-items:end;gap:1cqw 4cqw;z-index:2;font-family:var(--fb);font-weight:700;line-height:1.15}
-.cinfo b{grid-column:1/-1;font-size:8.5cqw;font-weight:800}
-.cinfo span{font-size:6.5cqw;letter-spacing:.06em;font-variant-numeric:tabular-nums;opacity:.9}
-.hc:hover{--lift:-12deg}
+.hc .print{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+@media(hover:hover){.hc:hover{--lift:-12deg}}
 @media(max-width:860px){
   .rackp{display:flex;flex-direction:column-reverse;background:none;border-radius:0;overflow:visible;min-height:0}
   .rackp .txt{padding:0 4px 22px;gap:12px}
   .rackp .lede{max-width:30ch}
-  .rack{width:100%;height:auto;aspect-ratio:1.25;min-height:0;background:var(--field);border-radius:24px;overflow:hidden;--w:clamp(112px,31vw,180px);--fr:.62;perspective-origin:60% 30%;filter:none}
+  .rack{width:100%;height:auto;aspect-ratio:1/1.02;min-height:0;background:var(--field);border-radius:24px;overflow:hidden;--w:clamp(140px,42vw,230px);--fr:.4;perspective-origin:60% 30%;filter:none}
 }
 .av.you{display:grid;place-items:center;background:var(--ink);color:#fff;font:800 12px var(--fb)}
 
@@ -386,11 +387,12 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .fld input:focus,.fld select:focus{outline:3px solid var(--ink);outline-offset:1px}
 .fld input[aria-invalid="true"]{outline:3px solid #C21D5C}
 .hand{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.fld select{-webkit-appearance:none;appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5l5 5 5-5%27 fill=%27none%27 stroke=%27%23172B47%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") no-repeat right 14px center/12px 8px}
 .hand select{width:auto}
 .panel .btn{justify-self:start;margin-top:6px}
 .glink{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:12px 14px;font-weight:700}
 .glink output{font-weight:800}
-.glink button{margin-left:auto;border:0;border-radius:999px;background:var(--step);min-height:38px;padding:0 14px;font-weight:700;cursor:pointer}
+.glink button{margin-left:auto;border:0;border-radius:999px;background:var(--step);min-height:44px;padding:0 14px;font-weight:700;cursor:pointer}
 .life{position:relative;aspect-ratio:1;max-width:520px;width:100%;justify-self:center}
 .life figure{position:absolute;width:58%;border-radius:22px;overflow:hidden;background:var(--step)}
 .life figure img{width:100%;aspect-ratio:4/5;object-fit:cover}
@@ -411,7 +413,8 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .foot .cols p{max-width:38ch;margin-top:14px;color:#D5DCE7}
 .foot h3{font-weight:800;font-size:16px;margin-bottom:10px}
 .foot li{margin:8px 0}
-.foot li a{text-decoration:none;font-weight:600;color:#D5DCE7}
+.foot li a{display:inline-block;padding:10px 0;text-decoration:none;font-weight:600;color:#D5DCE7}
+.foot li{margin:0}
 .foot li a:hover{color:#fff;text-decoration:underline}
 .foot .cols>div:last-child{justify-self:end}
 .foot .base{margin-top:clamp(48px,6vw,80px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:32px;align-items:end}
@@ -438,31 +441,41 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
   .zrow .ph{overflow:visible;background:none}
   .zrow .ph>img{border-radius:var(--r)}
   .feat{order:-1}
+  .feat .desc{min-height:4.7em}
   .imgs{aspect-ratio:1}
   .life{aspect-ratio:auto;max-width:none;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .life figure,.life figure:nth-child(n){position:relative;inset:auto;width:auto;rotate:none;border-radius:16px}
-  .life figcaption{font-size:13px;padding:4px 9px;left:6px;top:6px}
+  .life figcaption{font-size:14px;padding:4px 9px;left:6px;top:6px;white-space:nowrap;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis}
   .msg{max-width:88%}
   .deck{width:min(74vw,460px);translate:-7% 0}
   .asks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .asks button{min-height:48px;padding:6px 12px;font-size:14px;line-height:1.2;border-radius:16px}
   .can{grid-template-columns:minmax(0,1fr)}
 }
+@media(max-width:374px){
+  .join{flex-direction:column;border-radius:28px}
+  .join input{width:auto;min-height:44px}
+  .join .btn{width:100%}
+  .hand{grid-template-columns:minmax(0,1fr)}
+}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .js .rv{opacity:1;transform:none}
 }
+/* phones turned sideways: one column, so pictures keep a sensible width */
+@media(max-height:520px) and (max-width:1000px){.zrow .ph,.imgs,.what .whirl{max-width:520px;margin-inline:auto;width:100%}}
 
 /* ===== Hero: you stand inside a tunnel of hangouts that turns as you scroll,
    then one hangout at a time comes forward with how its pool paid ===== */
 .hero{height:auto}
 .js .hero{height:300svh}
+@media(max-width:760px){.js .hero{height:420svh}} /* phones: each hangout photo gets more scroll before the next */
 html:not(.js) .hero .stage{position:relative;top:auto;height:auto;min-height:70svh;padding:160px 0 80px} /* clears the nav and, on phones, its no-script link row */
 html:not(.js) .core{position:relative}
 .hero .stage{background:var(--f-hero)}
 .twrap{position:absolute;inset:0;z-index:1;perspective:var(--persp,720px);transition:filter .5s var(--ease),opacity .5s var(--ease)}
 .ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
-.tc{position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;cursor:pointer}
+.tc{transition:opacity .35s,visibility .35s;position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;cursor:pointer}
 .tc img{width:100%;height:100%;object-fit:cover}
 .tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;transition:opacity .25s,translate .35s var(--ease)}
 .tc:hover span,.tc.lit span{opacity:1;translate:-50% 0}
@@ -489,7 +502,7 @@ html:not(.js) .core{position:relative}
   .js .core .lede{font-size:17px}
 }
 @media(max-width:760px){.focus figure{width:min(88vw,calc((100svh - var(--clear) - 24px) * 1.05))}.focus figcaption{font-size:22px;max-width:none}}
-@media(max-height:520px){.focus figure{width:min(50vw,calc((100svh - var(--clear)) * .9))}.focus figcaption{font-size:18px;margin-bottom:8px;max-width:none}.fdots{bottom:8px}}
+@media(max-height:520px){.core{padding-top:var(--clear)}.focus figure{top:calc(50% + var(--clear)/2);width:min(50vw,calc((100svh - var(--clear)) * .9))}.focus figcaption{font-size:18px;margin-bottom:8px;max-width:none}.fdots{bottom:8px}}
 @media(prefers-reduced-motion:reduce){
   .hero,.js .hero{height:auto}
   .hero .stage{position:relative;top:auto}
@@ -499,6 +512,7 @@ html:not(.js) .core{position:relative}
 }
 @media(prefers-reduced-motion:reduce) and (max-width:860px){.focus.static{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
+</head><body>
 <header class="nav" id="nav">
   <a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="36" height="38"><span class="disp">Pool</span></a>
   <nav aria-label="Main" id="menu"><a href="#how">How it works</a><a href="#drippy">Drippy</a><a href="#groups">Groups</a><a href="#faq">FAQ</a><a class="btn" href="#join">Join the waitlist</a></nav>
@@ -635,17 +649,17 @@ html:not(.js) .core{position:relative}
 <section class="sec drops" id="card" aria-labelledby="mk-h">
   <div class="rackp">
     <div class="rack" id="rack" role="img" aria-label="Example Pool card styles hanging from hooks on a rail: pink, lime, navy, pearl, the pool’s rings, and pool water with sparkles">
-      <div class="hc pink" style="--i:10"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/pink.webp" alt=""><span class="cw">Pool</span><span class="cinfo"><b>IM soccer</b><span>•••• 2291</span><span>05/30</span></span></div></div>
-      <div class="hc lime" style="--i:9"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/lime.webp" alt=""><span class="cw">Pool</span><span class="cinfo"><b>Hike club</b><span>•••• 7710</span><span>09/29</span></span></div></div>
-      <div class="hc navy" style="--i:8"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/navy.webp" alt=""><span class="cw">Pool</span><span class="cinfo"><b>Chapter house</b><span>•••• 3348</span><span>01/30</span></span></div></div>
-      <div class="hc lime" style="--i:7"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/lime.webp" alt=""><span class="cw">Pool</span><span class="cinfo"><b>Lunch club</b><span>•••• 8802</span><span>03/29</span></span></div></div>
-      <div class="hc pink" style="--i:6"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/pink.webp" alt=""><span class="cw">Pool</span><span class="cinfo"><b>Dance team</b><span>•••• 5127</span><span>11/29</span></span></div></div>
-      <div class="hc pearl" style="--i:5"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/pearl.webp" alt=""><span class="cw">Pool</span><span class="cinfo"><b>Floor 2</b><span>•••• 6043</span><span>02/30</span></span></div></div>
-      <div class="hc navy" style="--i:4"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/navy.webp" alt=""><span class="cw">Pool</span><span class="cinfo"><b>Ski club</b><span>•••• 1975</span><span>12/29</span></span></div></div>
-      <div class="hc rings" style="--i:3"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/rings.webp" alt=""><span class="cw">Pool</span><span class="cinfo"><b>Pickleball club</b><span>•••• 4486</span><span>07/29</span></span></div></div>
-      <div class="hc lime" style="--i:2"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/lime.webp" alt=""><span class="cw">Pool</span><span class="cinfo"><b>Apt 4B</b><span>•••• 3920</span><span>10/29</span></span></div></div>
-      <div class="hc pink" style="--i:1"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/pink.webp" alt=""><span class="cw">Pool</span><span class="cinfo"><b>Movie nights</b><span>•••• 5561</span><span>04/30</span></span></div></div>
-      <div class="hc water" style="--i:0"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/water.webp" alt=""><span class="cw">Pool</span><span class="cinfo"><b>Friday dinners</b><span>•••• 4417</span><span>08/29</span></span></div></div>
+      <div class="hc pink" style="--i:10"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/pink.webp" alt=""><svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="#fff"><text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text><text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">IM soccer</text><text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• 2291</text><text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">05/30</text></svg></div></div>
+      <div class="hc lime" style="--i:9"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/lime.webp" alt=""><svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="#172B47"><text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text><text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">Hike club</text><text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• 7710</text><text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">09/29</text></svg></div></div>
+      <div class="hc navy" style="--i:8"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/navy.webp" alt=""><svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="#fff"><text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text><text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">Chapter house</text><text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• 3348</text><text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">01/30</text></svg></div></div>
+      <div class="hc lime" style="--i:7"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/lime.webp" alt=""><svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="#172B47"><text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text><text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">Lunch club</text><text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• 8802</text><text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">03/29</text></svg></div></div>
+      <div class="hc pink" style="--i:6"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/pink.webp" alt=""><svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="#fff"><text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text><text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">Dance team</text><text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• 5127</text><text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">11/29</text></svg></div></div>
+      <div class="hc pearl" style="--i:5"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/pearl.webp" alt=""><svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="#172B47"><text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text><text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">Floor 2</text><text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• 6043</text><text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">02/30</text></svg></div></div>
+      <div class="hc navy" style="--i:4"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/navy.webp" alt=""><svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="#fff"><text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text><text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">Ski club</text><text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• 1975</text><text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">12/29</text></svg></div></div>
+      <div class="hc rings" style="--i:3"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/rings.webp" alt=""><svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="#172B47"><text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text><text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">Pickleball club</text><text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• 4486</text><text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">07/29</text></svg></div></div>
+      <div class="hc lime" style="--i:2"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/lime.webp" alt=""><svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="#172B47"><text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text><text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">Apt 4B</text><text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• 3920</text><text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">10/29</text></svg></div></div>
+      <div class="hc pink" style="--i:1"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/pink.webp" alt=""><svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="#fff"><text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text><text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">Movie nights</text><text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• 5561</text><text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">04/30</text></svg></div></div>
+      <div class="hc water" style="--i:0"><svg class="wire" viewBox="0 0 8 100" preserveAspectRatio="none" aria-hidden="true"><path d="M4 0V100" stroke="#A9B1BB" stroke-width="2.2" vector-effect="non-scaling-stroke"/></svg><svg class="clip" viewBox="0 0 24 50" aria-hidden="true"><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10s8-4 8-10V10c0-5-3-8-8-8z" fill="none" stroke="#9AA3AE" stroke-width="3.2"/><path d="M12 2c-5 0-8 3-8 8v26c0 6 3.6 10 8 10" fill="none" stroke="#E9EDF1" stroke-width="1.2"/><path d="M20 15v16" stroke="#7C8692" stroke-width="3.2" stroke-linecap="round"/></svg><div class="face"><img class="art" src="assets/cards/water.webp" alt=""><svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="#fff"><text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text><text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">Friday dinners</text><text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• 4417</text><text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">08/29</text></svg></div></div>
     </div>
     <div class="txt">
       <h2 id="mk-h" class="disp h2 rv">Get your own custom Pool card</h2>
@@ -898,7 +912,8 @@ html:not(.js) .core{position:relative}
     const log=document.getElementById('log'),bs=[...document.querySelectorAll('.asks button')],poolName=document.getElementById('dr-pool');let run=0;
     let fast=false;
     const wait=(ms,id)=>fast?Promise.resolve(id===run):new Promise(r=>setTimeout(()=>r(id===run),reduce?0:ms));
-    const add=html=>{log.insertAdjacentHTML('beforeend',html);return log.lastElementChild};
+    let touched=false;log.closest('.agent').addEventListener('pointerdown',()=>{touched=true});log.closest('.agent').addEventListener('keydown',()=>{touched=true});
+    const add=html=>{log.insertAdjacentHTML('beforeend',html);const el=log.lastElementChild;if(touched)requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.bottom>innerHeight-16)el.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})});return el};
     const typing=async(id,ms=900)=>{if(reduce||fast)return id===run;const t=add('<div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>');const ok=await wait(ms,id);t.remove();return ok};
     async function play(k){
       const id=++run,s=S[k];bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));poolName.textContent='for '+s.pool;log.innerHTML='';
@@ -942,15 +957,15 @@ html:not(.js) .core{position:relative}
     const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
     document.querySelectorAll('form[data-hero]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const v=f.querySelector('input').value.trim(),n=f.nextElementSibling;
       if(!okEmail(v)){n.textContent='That email looks off. Check it and try again.';f.querySelector('input').focus();return}
-      n.textContent='';document.getElementById('wl-email').value=v;document.getElementById('join').scrollIntoView({behavior:reduce?'auto':'smooth'});setTimeout(()=>document.getElementById('wl-name').focus({preventScroll:true}),reduce?0:700)}));
+      n.textContent='';document.getElementById('wl-email').value=v;document.getElementById('join').scrollIntoView({behavior:reduce?'auto':'smooth'})}));
     const wl=document.getElementById('wl'),note=document.getElementById('wl-note'),box=document.getElementById('wl-link'),out=document.getElementById('wl-out');
     wl.addEventListener('submit',e=>{e.preventDefault();box.hidden=true;const nm=document.getElementById('wl-name'),em=document.getElementById('wl-email');
       [nm,em].forEach(x=>x.removeAttribute('aria-invalid'));
       if(!nm.value.trim()){nm.setAttribute('aria-invalid','true');note.textContent='Add your name so your friends know it’s you.';nm.focus();return}
       if(!okEmail(em.value.trim())){em.setAttribute('aria-invalid','true');note.textContent='That email looks off. Check it and try again.';em.focus();return}
-      const groupN=document.getElementById('wl-group').value.trim()||nm.value.trim().split(' ')[0]+"'s group";
-      const slug=groupN.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+/,'').slice(0,28).replace(/-+$/,'')||'my-crew';
-      out.textContent='poolapp.co/g/'+slug;box.hidden=false;
+      const groupN=document.getElementById('wl-group').value.trim()||nm.value.trim().split(' ')[0]+' group';
+      const slug=groupN.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+/,'').replace(/-+$/,'');const cut=slug.length>28?slug.slice(0,28).replace(/-[^-]*$/,''):slug,link=(cut||slug.slice(0,28))||'my-group';
+      out.textContent='poolapp.co/g/'+link;box.hidden=false;
       note.textContent='You’re on the list. Send your friends this link so you get in together. (Prototype: nothing was sent.)'});
     document.getElementById('wl-copy').addEventListener('click',e=>{const t='https://'+out.textContent,b=e.currentTarget;
       const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy link',1600)};
@@ -970,3 +985,4 @@ html:not(.js) .core{position:relative}
   requestAnimationFrame(frame);
 })();
 </script>
+</body></html>

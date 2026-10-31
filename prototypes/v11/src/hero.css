@@ -2,12 +2,13 @@
    then one hangout at a time comes forward with how its pool paid ===== */
 .hero{height:auto}
 .js .hero{height:300svh}
+@media(max-width:760px){.js .hero{height:420svh}} /* phones: each hangout photo gets more scroll before the next */
 html:not(.js) .hero .stage{position:relative;top:auto;height:auto;min-height:70svh;padding:160px 0 80px} /* clears the nav and, on phones, its no-script link row */
 html:not(.js) .core{position:relative}
 .hero .stage{background:var(--f-hero)}
 .twrap{position:absolute;inset:0;z-index:1;perspective:var(--persp,720px);transition:filter .5s var(--ease),opacity .5s var(--ease)}
 .ring{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
-.tc{position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;cursor:pointer}
+.tc{transition:opacity .35s,visibility .35s;position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;cursor:pointer}
 .tc img{width:100%;height:100%;object-fit:cover}
 .tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;transition:opacity .25s,translate .35s var(--ease)}
 .tc:hover span,.tc.lit span{opacity:1;translate:-50% 0}
@@ -34,7 +35,7 @@ html:not(.js) .core{position:relative}
   .js .core .lede{font-size:17px}
 }
 @media(max-width:760px){.focus figure{width:min(88vw,calc((100svh - var(--clear) - 24px) * 1.05))}.focus figcaption{font-size:22px;max-width:none}}
-@media(max-height:520px){.focus figure{width:min(50vw,calc((100svh - var(--clear)) * .9))}.focus figcaption{font-size:18px;margin-bottom:8px;max-width:none}.fdots{bottom:8px}}
+@media(max-height:520px){.core{padding-top:var(--clear)}.focus figure{top:calc(50% + var(--clear)/2);width:min(50vw,calc((100svh - var(--clear)) * .9))}.focus figcaption{font-size:18px;margin-bottom:8px;max-width:none}.fdots{bottom:8px}}
 @media(prefers-reduced-motion:reduce){
   .hero,.js .hero{height:auto}
   .hero .stage{position:relative;top:auto}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Drippy Characters</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1&display=swap" rel="stylesheet">
+<style>
+/* Seven takes on Drippy, each drawn as one consistent flat vector mascot. Big on a coloured tile first,
+   then every one at chat-avatar size and in a real Drippy message, so they can be judged where they live. */
+:root{
+  --bg:#FFF4F9; --surface:#FFFFFF; --ink:#172B47; --mute:#4A5870; --accent:#FF4FA7; --line:#F2DCE7;
+  --fd:"Fraunces",Georgia,serif; --fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111A27;--surface:#192536;--ink:#EEF2F8;--mute:#AEB9CB;--accent:#FF6DB6;--line:#26344A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111A27;--surface:#192536;--ink:#EEF2F8;--mute:#AEB9CB;--accent:#FF6DB6;--line:#26344A;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--fb);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;font-weight:inherit;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.disp{font-family:var(--fd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;letter-spacing:-.02em;line-height:.98}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+header{padding-block:56px 32px}
+header h1{font-size:clamp(2.6rem,6vw,4.6rem)}
+header p{margin-top:14px;font-size:clamp(18px,1.6vw,21px);max-width:60ch}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;padding-block:8px 48px}
+.ch{background:var(--surface);border-radius:28px;overflow:hidden;display:grid}
+.ch .tile{aspect-ratio:1/1;display:grid;place-items:center;background:var(--t)}
+.ch .tile svg{width:66%;height:auto;overflow:visible}
+.ch .txt{padding:16px 20px 20px;display:grid;gap:4px}
+.ch h2{font-size:28px}
+.ch h2 span{font-family:var(--fb);font-weight:800;font-size:15px;color:var(--mute);margin-right:8px;letter-spacing:0}
+.ch p{color:var(--mute);font-size:16px}
+
+.ctx{padding-block:40px 64px;border-top:2px solid var(--line)}
+.ctx h2{font-size:clamp(1.9rem,3vw,2.6rem)}
+.ctx>p{margin-top:8px;color:var(--mute);max-width:62ch}
+.rows{display:grid;gap:12px;margin-top:24px}
+.row{display:grid;grid-template-columns:150px 64px minmax(0,1fr) 64px;align-items:center;gap:16px;background:var(--surface);border-radius:22px;padding:12px 16px}
+.row b{font-weight:800}
+.av{width:44px;height:44px;border-radius:50%;background:#FFE6F2;display:grid;place-items:center}
+.av svg{width:30px;height:auto;overflow:visible}
+.bub{background:#FFE6F2;color:#172B47;border-radius:20px;border-bottom-left-radius:6px;padding:10px 14px;font-size:16px;line-height:1.35;justify-self:start;max-width:60ch}
+.icon{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;background:var(--t)}
+.icon svg{width:36px;height:auto;overflow:visible}
+
+/* small life: a blink and a bob, nothing more */
+.blink{animation:blink 5s infinite;transform-box:fill-box;transform-origin:center}
+.bob{animation:bob 3.2s ease-in-out infinite}
+.wave{animation:wave 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:10% 90%}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes bob{50%{transform:translateY(-4%)}}
+@keyframes wave{0%,60%,100%{rotate:0deg}70%{rotate:-18deg}80%{rotate:8deg}90%{rotate:-12deg}}
+@media(prefers-reduced-motion:reduce){.blink,.bob,.wave{animation:none}}
+.note{font-size:14px;color:var(--mute);margin-top:22px;max-width:80ch}
+@media(max-width:640px){.row{grid-template-columns:44px minmax(0,1fr)}.row b,.row .icon{display:none}}
+</style>
+<style>body{margin:0}</style>
+</head><body>
+
+
+<header class="wrap">
+  <h1 class="disp">Meet the Drippys</h1>
+  <p>Eight takes on Pool’s AI agent, all built from the drop in the logo. Each one is a vector drawing, so it scales from app icon to billboard. They blink and bob a little. Pick one or mix two, and I’ll put it on the site.</p>
+</header>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+  <section class="ctx" aria-labelledby="ctx-h">
+    <h2 id="ctx-h" class="disp">Where Drippy lives</h2>
+    <p>The same eight at the sizes the app uses: the 44px avatar next to a message, and a 56px app-style icon. A character that still reads here is the one to pick.</p>
+    <div class="rows" id="rows"></div>
+    <p class="note">References: Speak’s peeking blob, Kit’s round buddy, Grok Bot’s colour blobs, Noom and Ahead (all on Mobbin). Drippy keeps the drop silhouette from the Pool logo so it reads as Pool’s own.</p>
+  </section>
+</main>
+
+<script>
+(()=>{
+  const INK='#172B47',BLUE='#27BDF8',DEEP='#1491D6',PINK='#FF4FA7',SOFT='#FF9BCB',YEL='#FFD83A',GRN='#4FBF63',LIME='#C6F04D',W='#FFFFFF';
+  const DROP='M50 6C62 27 86 50 86 75C86 96 70 111 50 111C30 111 14 96 14 75C14 50 38 27 50 6Z';
+  const shine=(c='#fff',o=.55)=>`<path d="M30 58C31 46 38 36 44 30" stroke="${c}" stroke-width="6" stroke-linecap="round" fill="none" opacity="${o}"/><circle cx="27" cy="70" r="3.4" fill="${c}" opacity="${o}"/>`;
+  const eyes=(y=72,dx=13,r=8.5)=>`<g class="blink"><circle cx="${50-dx}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${50+dx}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${50-dx+3}" cy="${y-3}" r="${r*.36}" fill="#fff"/><circle cx="${50+dx+3}" cy="${y-3}" r="${r*.36}" fill="#fff"/></g>`;
+  const cheeks=(y=84,c=SOFT)=>`<ellipse cx="29" cy="${y}" rx="6" ry="3.6" fill="${c}" opacity=".9"/><ellipse cx="71" cy="${y}" rx="6" ry="3.6" fill="${c}" opacity=".9"/>`;
+  const smile=(y=86)=>`<path d="M43 ${y}Q50 ${y+7} 57 ${y}" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" fill="none"/>`;
+  const C=[
+    {k:'A',name:'Classic',tile:'#D7EEFF',line:'The logo’s drop with big eyes and a wave. Friendly, clear at every size.',
+     svg:()=>`<g class="bob"><path class="wave" d="M84 70C94 62 98 54 97 46" stroke="${DEEP}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M16 80C8 84 5 90 6 96" stroke="${DEEP}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="${DROP}" fill="${BLUE}"/>${shine()}${eyes()}${cheeks()}${smile()}</g>`},
+    {k:'B',name:'Sunnies',tile:'#FFE0EF',line:'Pool pink, shades on, a little smirk. The cool friend who already booked it.',
+     svg:()=>`<g class="bob"><path d="${DROP}" fill="${PINK}"/>${shine('#fff',.45)}<g><rect x="25" y="63" width="22" height="15" rx="7" fill="${INK}"/><rect x="53" y="63" width="22" height="15" rx="7" fill="${INK}"/><path d="M47 68H53" stroke="${INK}" stroke-width="3.4"/><path d="M29 67L35 67" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/><path d="M57 67L63 67" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/></g><path d="M44 89Q52 94 59 86" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" fill="none"/></g>`},
+    {k:'C',name:'Floatie',tile:'#FFF1C2',line:'Chilling in the pool ring from the logo, eyes closed, totally relaxed.',
+     svg:()=>`<g class="bob"><path d="M50 6C62 27 84 48 84 70C84 84 76 92 50 92C24 92 16 84 16 70C16 48 38 27 50 6Z" fill="${BLUE}"/>${shine()}<path d="M34 66Q38 61 42 66M58 66Q62 61 66 66" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" fill="none"/>${cheeks(75)}<path d="M44 76Q50 82 56 76" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+       <g><ellipse cx="50" cy="96" rx="44" ry="16" fill="${PINK}"/><path d="M8 92A44 16 0 0 0 30 110L36 100A30 9 0 0 1 20 94Z" fill="${YEL}"/><path d="M92 92A44 16 0 0 1 70 110L64 100A30 9 0 0 0 80 94Z" fill="${GRN}"/><path d="M38 111A44 16 0 0 0 62 111L60 104A30 9 0 0 1 40 104Z" fill="#fff"/><ellipse cx="50" cy="93" rx="27" ry="7" fill="#1A7FB8"/><path d="M28 86C24 90 24 94 30 96M72 86C76 90 76 94 70 96" stroke="${DEEP}" stroke-width="6.4" stroke-linecap="round" fill="none"/></g></g>`},
+    {k:'D',name:'Squish',tile:'#EEFAD2',line:'A round, squishy lime buddy with tall eyes. Gen Z sticker energy.',
+     svg:()=>`<g class="bob"><path d="M50 14C60 26 90 44 90 74C90 98 72 110 50 110C28 110 10 98 10 74C10 44 40 26 50 14Z" fill="${LIME}"/><path d="M26 56C29 47 35 40 41 36" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".6"/><g class="blink"><ellipse cx="39" cy="72" rx="6" ry="10" fill="${INK}"/><ellipse cx="61" cy="72" rx="6" ry="10" fill="${INK}"/><ellipse cx="41" cy="68" rx="2.2" ry="3" fill="#fff"/><ellipse cx="63" cy="68" rx="2.2" ry="3" fill="#fff"/></g><path d="M46 88Q50 92 54 88" stroke="${INK}" stroke-width="3.4" stroke-linecap="round" fill="none"/>${cheeks(86,'#FFB3D6')}<ellipse cx="36" cy="111" rx="9" ry="4.6" fill="#8DB82A"/><ellipse cx="64" cy="111" rx="9" ry="4.6" fill="#8DB82A"/></g>`},
+    {k:'E',name:'Swoosh',tile:'#D7EEFF',line:'The tip curls like a hair flick. A wink and a tongue out: playful, a bit cheeky.',
+     svg:()=>`<g class="bob"><path d="M52 10C46 2 34 4 34 12C40 8 47 12 48 18C56 34 86 52 86 76C86 97 70 111 50 111C30 111 14 97 14 76C14 52 40 32 52 10Z" fill="${BLUE}"/>${shine()}<g class="blink"><circle cx="37" cy="72" r="8.5" fill="${INK}"/><circle cx="40" cy="69" r="3" fill="#fff"/></g><path d="M56 72Q63 66 70 72" stroke="${INK}" stroke-width="3.8" stroke-linecap="round" fill="none"/><path d="M42 86Q50 94 58 86" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" fill="none"/><path d="M48 90Q51 99 55 90Z" fill="${PINK}"/>${cheeks(84)}</g>`},
+    {k:'F',name:'Coin buddy',tile:'#FFF1C2',line:'Hugs a Pool coin and keeps an eye on the balance. The money side of Drippy.',
+     svg:()=>`<g class="bob"><path d="${DROP}" fill="${BLUE}"/>${shine()}<g class="blink"><circle cx="38" cy="66" r="7.5" fill="${INK}"/><circle cx="62" cy="66" r="7.5" fill="${INK}"/><circle cx="39" cy="69" r="2.6" fill="#fff"/><circle cx="63" cy="69" r="2.6" fill="#fff"/></g><path d="M45 77Q50 81 55 77" stroke="${INK}" stroke-width="3.2" stroke-linecap="round" fill="none"/>${cheeks(76)}<g><circle cx="50" cy="96" r="17" fill="${YEL}"/><circle cx="50" cy="96" r="12.5" fill="none" stroke="#E5B414" stroke-width="2.4"/><path d="M54 90.5C52.5 89 47 88.5 46.5 92C46 95.5 54 95 53.8 99C53.6 102.5 47.5 102.5 45.8 100.6M50 86.5V105.5" stroke="#B5880A" stroke-width="2.8" stroke-linecap="round" fill="none"/></g><path d="M22 84C26 92 30 96 36 96M78 84C74 92 70 96 64 96" stroke="${DEEP}" stroke-width="7" stroke-linecap="round" fill="none"/></g>`},
+    {k:'G',name:'Icon',tile:'#FFC9E3',line:'Pared back to a drop and two eyes, like Speak or Grok Bot. Built to be the app icon.',
+     svg:()=>`<g class="bob"><path d="${DROP}" fill="#fff"/><g class="blink"><rect x="35" y="64" width="9" height="17" rx="4.5" fill="${INK}"/><rect x="56" y="64" width="9" height="17" rx="4.5" fill="${INK}"/></g></g>`},
+    {k:'H',name:'Card holder',tile:'#E6E3FF',line:'Holds up the pool’s card, ready to tap. Drippy as the one who pays.',
+     svg:()=>`<g class="bob"><path d="${DROP}" fill="${BLUE}"/>${shine()}${eyes(64,12,7.5)}${cheeks(73)}<path d="M44 76Q50 81 56 76" stroke="${INK}" stroke-width="3.4" stroke-linecap="round" fill="none"/><g transform="rotate(-8 50 96)"><rect x="24" y="82" width="52" height="33" rx="5" fill="${PINK}"/><text x="30" y="95" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" fill="#fff">Pool</text><rect x="30" y="104" width="22" height="3" rx="1.5" fill="#fff" opacity=".8"/><rect x="60" y="103" width="10" height="5" rx="1.5" fill="${YEL}"/></g><path d="M18 82C20 90 22 94 28 96M82 82C80 90 78 94 72 96" stroke="${DEEP}" stroke-width="7" stroke-linecap="round" fill="none"/></g>`},
+  ];
+  const svg=(c,label)=>`<svg viewBox="0 0 100 118" role="img" aria-label="${label}">${c.svg()}</svg>`;
+  document.getElementById('grid').innerHTML=C.map(c=>`<article class="ch" style="--t:${c.tile}"><div class="tile">${svg(c,'Drippy, '+c.name)}</div><div class="txt"><h2 class="disp"><span>${c.k}</span>${c.name}</h2><p>${c.line}</p></div></article>`).join('');
+  const lines=['Three cabins fit your $900. Want me to book the Ridge loft?','Booked and paid. $1,560 left in the pool for the season.','Lena and Ari still have $300 each to chip in. Nudge them?','Friday dinner is covered. Table for 8 at 7:30.','The pool is running low for next week. Top up?','Court booked for Sunday at 10. See you there.','Rent goes out on the 1st, once everyone’s in.','Tapped the pool card for dinner: $154.20. Everyone can see it.'];
+  document.getElementById('rows').innerHTML=C.map((c,i)=>`<div class="row" style="--t:${c.tile}"><b>${c.k}. ${c.name}</b><span class="av">${svg(c,'')}</span><p class="bub">${lines[i]}</p><span class="icon">${svg(c,'')}</span></div>`).join('');
+})();
+</script>
+
+</body></html>

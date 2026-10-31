@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds Pool v11 (index.html, the artifact page, and standalone.html for local testing) from src/.
+"""Builds Pool v11 (index.html, the published page, and standalone.html, the same document for local testing) from src/.
 Run from anywhere: python3 prototypes/v11/build.py"""
 import json, re, pathlib
 
@@ -34,7 +34,12 @@ ON_CARD = [('IM soccer', '2291', '05/30'), ('Hike club', '7710', '09/29'), ('Cha
            ('Apt 4B', '3920', '10/29'), ('Movie nights', '5561', '04/30'), ('Friday dinners', '4417', '08/29')]
 def card_face(c, i):
     name, last4, exp = ON_CARD[i]
-    return f'{face_img(c)}<span class="cw">Pool</span><span class="cinfo"><b>{name}</b><span>•••• {last4}</span><span>{exp}</span></span>'
+    ink = '#fff' if c in ('navy', 'water', 'pink') else '#172B47'  # printed in the card's own ink, as part of its picture
+    return (f'{face_img(c)}<svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="{ink}">'
+            f'<text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text>'
+            f'<text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">{name}</text>'
+            f'<text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• {last4}</text>'
+            f'<text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">{exp}</text></svg>')
 rack = '\n'.join(f'      <div class="hc {c}" style="--i:{len(RACK) - 1 - i}">{WIRE}{CLIP}<div class="face">{card_face(c, i)}</div></div>' for i, c in enumerate(RACK))
 
 # money is social now: a whirlpool of friends' plans that flows into the pool. These are the resting positions
@@ -91,12 +96,16 @@ used, cred = credits_for(page + js)
 left = [x for x in re.findall(r'\{\{[^}]+\}\}', page) if x != '{{CREDITS}}']; assert not left, left
 page = page.replace('{{CREDITS}}', 'Photos from <a href="https://unsplash.com/?utm_source=pool_website&amp;utm_medium=referral">Unsplash</a> by ' + ', '.join(f'<a href="{u}">{n}</a>' for n, u in cred) + '.')
 css = read('site.css') + '\n' + read('hero.css')
-frag = (f'<title>Pool Homepage</title>\n<meta name="description" content="Pool homepage prototype v11: a tunnel of real hangouts, Klarna-style sections, Drippy the AI agent and droplet card styles.">\n'
+head = (f'<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+        f'<title>Pool Homepage</title>\n<meta name="description" content="Pool homepage prototype v11: a tunnel of real hangouts, Klarna-style sections, Drippy the AI agent and custom Pool card styles.">\n'
         f'<meta name="claude:viewport-fit-sides" content="cover">\n'
         f'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-        f'<link href="{FONTS}" rel="stylesheet">\n<style>\n{css}</style>\n{page}\n'
-        f'<script>\n{js}</script>\n')
-(ROOT / 'index.html').write_text(frag)
-(ROOT / 'standalone.html').write_text('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>\n' + frag + '</body></html>\n')
+        f'<link href="{FONTS}" rel="stylesheet">\n<style>\n{css}</style>\n')
+body = f'{page}\n<script>\n{js}</script>\n'
+# index.html is the published page: one full document. standalone.html is the same file, kept for local links.
+doc = f'<!DOCTYPE html>\n<html lang="en"><head>\n{head}</head><body>\n{body}</body></html>\n'
+(ROOT / 'index.html').write_text(doc)
+(ROOT / 'standalone.html').write_text(doc)
+frag = head + body
 json.dump(sorted(used), open(ROOT / 'src/used-photos.json', 'w'))
 print('index', len(frag) // 1024, 'KB,', len(used), 'photos,', len(cred), 'photographers')

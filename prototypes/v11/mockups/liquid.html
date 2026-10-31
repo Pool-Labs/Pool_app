@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pool Liquid Backgrounds</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1&display=swap" rel="stylesheet">
+<style>
+/* A review board: the whole page for every option side by side first, then each option as a row of real
+   screenshots of the v11 page with only its backgrounds changed. Any picture opens full size. */
+:root{
+  --bg:#F7F1F4; --surface:#FFFFFF; --ink:#172B47; --mute:#4A5870; --accent:#FF4FA7; --line:#E8DDE3;
+  --fd:"Fraunces",Georgia,serif; --fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111A27;--surface:#192536;--ink:#EEF2F8;--mute:#AEB9CB;--accent:#FF6DB6;--line:#26344A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111A27;--surface:#192536;--ink:#EEF2F8;--mute:#AEB9CB;--accent:#FF6DB6;--line:#26344A;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--fb);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;font-weight:inherit;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px}
+img{display:block;max-width:100%;height:auto}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.disp{font-family:var(--fd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;letter-spacing:-.02em;line-height:.98}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+button.zoom{all:unset;cursor:zoom-in;display:block;border-radius:inherit}
+button.zoom:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+header{padding-block:56px 28px}
+header h1{font-size:clamp(2.6rem,6vw,4.6rem)}
+header .lede{margin-top:16px;font-size:clamp(18px,1.6vw,21px);max-width:62ch}
+
+/* the whole page for every option, side by side */
+.strip{padding-block:8px 40px}
+.strip h2{font-size:clamp(1.6rem,2.6vw,2.2rem);margin-bottom:6px}
+.strip p{color:var(--mute);margin-bottom:18px}
+.pages{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;max-height:880px;overflow:hidden;border-radius:16px}
+.pages a{display:grid;gap:8px;text-decoration:none;font-weight:700;font-size:14px;align-content:start}
+.pages a b{display:flex;align-items:center;gap:8px;min-height:44px;line-height:1.2}
+.pages a b i{font-style:normal;flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--sw);color:#172B47;font-family:var(--fd);font-weight:900}
+.pages img{border-radius:10px;width:100%}
+.pages a:hover img{outline:3px solid var(--accent);outline-offset:-3px}
+
+.opt{padding-block:48px;scroll-margin-top:12px;border-top:2px solid var(--line)}
+.ohead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start;margin-bottom:22px}
+.letter{width:76px;height:76px;border-radius:24px;display:grid;place-items:center;font-size:46px;color:#172B47;background:var(--sw)}
+.ohead h2{font-size:clamp(1.9rem,3.2vw,2.8rem)}
+.ohead .idea{margin-top:10px;max-width:68ch}
+.ohead .from{margin-top:8px;font-size:15px;color:var(--mute)}
+.pick{display:inline-block;margin-left:10px;vertical-align:middle;font:800 14px var(--fb);background:var(--accent);color:#fff;border-radius:999px;padding:4px 12px;translate:0 -6px}
+.sw{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding:0;list-style:none}
+.sw li{display:flex;align-items:center;gap:7px;background:var(--surface);border-radius:999px;padding:4px 11px 4px 5px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.sw i{width:20px;height:20px;border-radius:50%;background:var(--c)}
+.sw li.wash i{width:120px;border-radius:10px;background:linear-gradient(90deg,#FFB8DA,#FFC9B8,#FFDF9A,#F1EE94,#CDF0A6,#B4EBD2,#B8DEFA,#CCD3FA,#F5C6E8,#FFB8DA)}
+.sw img{width:20px;height:20px;object-fit:contain}
+
+.view{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:start}
+.big{border-radius:18px;overflow:hidden;background:var(--surface);aspect-ratio:16/10}
+.big img{width:100%;height:100%;object-fit:cover}
+.thumbs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:10px}
+.thumbs button{all:unset;cursor:pointer;display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute);text-align:center}
+.thumbs button img{width:100%;border-radius:8px;aspect-ratio:16/10;object-fit:cover;outline:3px solid transparent;outline-offset:-3px;transition:outline-color .2s}
+.thumbs button[aria-pressed="true"]{color:var(--ink)}
+.thumbs button[aria-pressed="true"] img{outline-color:var(--accent)}
+.thumbs button:hover img{outline-color:var(--line)}
+.thumbs button:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:8px}
+.phones{display:grid;grid-template-columns:repeat(2,150px);gap:10px}
+.phones figure{margin:0;display:grid;gap:6px;border-radius:14px}
+.phones img{width:100%;border-radius:14px;aspect-ratio:390/844;object-fit:cover;background:var(--surface)}
+.phones figcaption{font-size:13px;font-weight:600;color:var(--mute);text-align:center}
+
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1400px);max-height:94vh}
+dialog::backdrop{background:rgba(17,26,39,.82)}
+dialog img{max-height:86vh;width:auto;border-radius:14px;margin:0 auto}
+dialog form{display:flex;justify-content:flex-end;margin-bottom:8px}
+dialog button{border:0;border-radius:999px;min-height:44px;padding:0 18px;background:#fff;color:#172B47;font:700 15px var(--fb);cursor:pointer}
+
+.close{padding-block:56px 72px;border-top:2px solid var(--line)}
+.close h2{font-size:clamp(1.9rem,3.2vw,2.8rem)}
+.close .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:22px}
+.close h3{font-weight:800;font-size:18px;margin-bottom:8px}
+.close ul{margin:0;padding-left:20px}
+.close li{margin:6px 0}
+.small{font-size:14px;color:var(--mute);margin-top:28px;max-width:80ch}
+
+@media(max-width:1100px){.view{grid-template-columns:minmax(0,1fr)}.phones{grid-template-columns:repeat(4,minmax(0,1fr));max-width:640px}}
+@media(max-width:900px){.pages{grid-template-columns:repeat(4,minmax(0,1fr));max-height:none}}
+@media(max-width:640px){
+  .ohead{grid-template-columns:minmax(0,1fr)}
+  .letter{width:56px;height:56px;border-radius:18px;font-size:34px}
+  .thumbs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .phones{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .close .cols{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<style>body{margin:0}</style>
+</head><body>
+
+
+<header class="wrap">
+  <h1 class="disp">Pool, but liquid</h1>
+  <p class="lede">Round two. You leaned towards pastel pink and asked for something more ours: drips and liquid, kept subtle. All seven are on pastel pink and are the real page with only the background changed. Nothing here is on the site yet. Reply with a letter, or mix two.</p>
+</header>
+
+<section class="strip wrap" aria-labelledby="s-h">
+  <h2 id="s-h" class="disp">All seven, top to bottom</h2>
+  <p>Each column is the whole page under the hero. Pick one to jump to its screens.</p>
+  <div class="pages" id="pages"></div>
+</section>
+
+<main id="opts"></main>
+
+<section class="close wrap" aria-labelledby="c-h">
+  <h2 id="c-h" class="disp">How these work</h2>
+  <div class="cols">
+    <div>
+      <h3>What’s drawn</h3>
+      <ul>
+        <li>The drip edges and the water line are drawn shapes in the colour of the section above, so each section runs into the next one.</li>
+        <li>Pool light is the pattern sunlight makes on the floor of a pool, generated as a tile, very faint. On the site it can drift slowly.</li>
+        <li>Slow liquid is three soft blobs per section in pink, peach and butter. On the site they would move very slowly.</li>
+        <li>Ripples and drops come from the Pool logo’s drop. They stay clear of words, photos and buttons, and on phones they sit small at the edges.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Notes</h3>
+      <ul>
+        <li>Text and buttons keep the navy ink, which passes contrast on every ground.</li>
+        <li>Any of these can sit under the whirlpool’s pink pool and ripple, which already sets the liquid idea in motion.</li>
+        <li>Motion, where there is any, stops for people who turn motion off on their device.</li>
+        <li>My pick: G, drip edges with pool light. The drips give the page a shape of its own, and the light makes the pink feel like water.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<dialog id="zoom" aria-label="Screenshot, full size"><form method="dialog"><button type="submit">Close</button></form><img alt=""></dialog>
+
+<script>
+(()=>{
+  const SHOTS=[['features-seam','How to Features'],['hero','Hero'],['drippy-seam','Into Drippy'],['groups-seam','Into Groups'],['card','Card rack'],['faq-seam','Into FAQ'],['join-seam','Into waitlist']];
+  const PH=[['hero','Hero'],['features-seam','How to Features'],['drippy-seam','Into Drippy'],['card','Card rack']];
+    const O=[
+    {k:'A',sw:'#FFC9E3',name:'Drip edges',short:'Drip edges',idea:'Each section drips into the next, like paint or melted ice cream, in the colour of the section above. The shapes are short and soft, with one longer drip now and then.',from:'The drop in the Pool logo, melting.',cols:[['#FFC9E3', 'Pink'], ['#FFE6F1', 'Blush'], ['#FFD6EA', 'Rose']]},
+    {k:'B',sw:'#FFE6F1',name:'Water line',short:'Water line',idea:'Sections meet at a soft wavy line instead of a straight edge, like the surface of a pool seen from the side.',from:'A pool’s water line.',cols:[['#FFC9E3', 'Pink'], ['#FFE6F1', 'Blush'], ['#FFD6EA', 'Rose']]},
+    {k:'C',sw:'#FFD3E8',name:'Pool light',short:'Pool light',idea:'The light pattern on the floor of a pool, very faint, across the whole page. Up close it reads as texture, from a distance as pink water.',from:'Sunlight on a pool floor.',cols:[['#FFD3E8', 'Pool pink'], ['#FFFFFF', 'Light']]},
+    {k:'D',sw:'#FFC4A8',name:'Slow liquid',short:'Slow liquid',idea:'Big soft blobs of pink, peach and butter float behind each section, like colour dropped into water. On the site they’d drift slowly.',from:'Lava lamps and dye in water.',cols:[['#FFDDEE', 'Ground'], ['#FFB3D6', 'Pink'], ['#FFC4A8', 'Peach'], ['#FFE29A', 'Butter']]},
+    {k:'E',sw:'#FFFFFF',name:'Ripples',short:'Ripples',idea:'A ripple or two per section, in white, as if a drop just landed. On the site a new ripple could start when you scroll into a section.',from:'The ripple under the whirlpool.',cols:[['#FFD9EB', 'Ground'], ['#FFFFFF', 'Ripple']]},
+    {k:'F',sw:'#27BDF8',name:'Falling drops',short:'Falling drops',idea:'The blue drops from the logo, scattered at the edges of each section, some blurred as if they’re closer to you.',from:'The drops in the Pool logo.',cols:[['#FFDCEC', 'Ground'], ['#27BDF8', 'Drops']]},
+    {k:'G',sw:'#FF4FA7',name:'Drip edges with pool light',short:'Drips and light',idea:'A’s drip edges with C’s pool light underneath. The drips give the page its shape, the light makes the pink read as water.',from:'A and C together.',cols:[['#FFC9E3', 'Pink'], ['#FFE6F1', 'Blush'], ['#FFFFFF', 'Light']],pick:true}
+  ];
+  const sw=c=>c.map(([v,n])=>v==='wash'?`<li class="wash"><i></i>${n}</li>`:v.startsWith('<')?`<li>${v}${n}</li>`:`<li><i style="--c:${v}"></i>${n} <span>${v}</span></li>`).join('');
+  document.getElementById('pages').innerHTML=O.map(o=>`<a href="#opt-${o.k}" style="--sw:${o.sw}"><b><i>${o.k}</i>${o.short}</b><img src="liquid/img/${o.k}-full.webp" alt="Option ${o.k}, the whole page" width="300" height="2284" loading="lazy"></a>`).join('');
+  document.getElementById('opts').innerHTML=O.map(o=>`
+  <section class="opt wrap" id="opt-${o.k}" aria-labelledby="h-${o.k}" style="--sw:${o.sw}">
+    <div class="ohead"><span class="letter disp" aria-hidden="true">${o.k}</span>
+      <div><h2 id="h-${o.k}" class="disp"><span class="vh">${o.k}. </span>${o.name}${o.pick?'<span class="pick">My pick</span>':''}</h2><p class="idea">${o.idea}</p><p class="from">Inspired by: ${o.from}</p><ul class="sw" aria-label="Colours">${sw(o.cols)}</ul></div>
+    </div>
+    <div class="view">
+      <div>
+        <div class="big"><button type="button" class="zoom" aria-label="Open full size"><img src="liquid/img/${o.k}-d-${SHOTS[0][0]}.webp" alt="Option ${o.k}, desktop: ${SHOTS[0][1]}" width="1200" height="750"></button></div>
+        <div class="thumbs" role="group" aria-label="Option ${o.k} desktop screens">${SHOTS.map(([s,l],i)=>`<button type="button" data-s="${s}" data-l="${l}" aria-pressed="${i===0}"><img src="liquid/img/${o.k}-d-${s}.webp" alt="" loading="lazy" width="1200" height="750">${l}</button>`).join('')}</div>
+      </div>
+      <div class="phones">${PH.map(([s,l])=>`<figure><button type="button" class="zoom" aria-label="Open ${l} on a phone, full size"><img src="liquid/img/${o.k}-m-${s}.webp" alt="Option ${o.k}, phone: ${l}" loading="lazy" width="390" height="844"></button><figcaption>${l}</figcaption></figure>`).join('')}</div>
+    </div>
+  </section>`).join('');
+  document.querySelectorAll('.opt').forEach(sec=>{const big=sec.querySelector('.big img'),k=sec.id.slice(4),bs=[...sec.querySelectorAll('.thumbs button')];
+    bs.forEach(b=>b.addEventListener('click',()=>{big.src=`liquid/img/${k}-d-${b.dataset.s}.webp`;big.alt=`Option ${k}, desktop: ${b.dataset.l}`;bs.forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}))});
+  const dlg=document.getElementById('zoom'),zi=dlg.querySelector('img');
+  document.addEventListener('click',e=>{const z=e.target.closest('button.zoom');if(!z)return;const im=z.querySelector('img');zi.src=im.src;zi.alt=im.alt;dlg.showModal()});
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+})();
+</script>
+</body></html>
