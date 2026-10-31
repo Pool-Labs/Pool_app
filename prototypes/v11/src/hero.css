@@ -11,21 +11,28 @@ html:not(.js) .core{position:relative}
 .tc img{width:100%;height:100%;object-fit:cover}
 .tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:#fff;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;transition:opacity .25s,translate .35s var(--ease)}
 .tc:hover span,.tc.lit span{opacity:1;translate:-50% 0}
-.core{position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;text-align:center;gap:16px;padding:0 var(--gr) 0 var(--gl);pointer-events:none;transition:opacity .4s}
+/* Safari sorts 3D layers by depth and ignores z-index against flat ones: lifting the copy onto its own 3D layer keeps it in front of the ring */
+.core{transform:translateZ(1px);position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;text-align:center;gap:16px;padding:0 var(--gr) 0 var(--gl);pointer-events:none;transition:opacity .4s}
 .core>*{pointer-events:auto}
 .core .lede{margin:0 auto;font-weight:500;max-width:36ch}
 .core .join{margin:8px auto 0}
 .focusing .twrap{filter:blur(16px);opacity:.12}
 .focusing .core{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
-.focus{position:absolute;inset:0;z-index:8;pointer-events:none}
+.focus{position:absolute;inset:0;z-index:8;pointer-events:none;transform:translateZ(2px)}
 .focus figure{position:absolute;left:50%;top:50%;width:min(50vw,64vh,720px);translate:-50% -50%;opacity:0;visibility:hidden;transform:scale(.92);transition:opacity .45s var(--ease),transform .6s var(--ease),visibility 0s .45s}
 .focus figure.on{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}
-.focus figcaption{font-family:var(--fd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;letter-spacing:-.015em;font-size:clamp(26px,2.8vw,40px);line-height:1.08;margin-bottom:18px;max-width:22ch;text-wrap:balance}
+.focus figcaption{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);letter-spacing:-.015em;font-size:clamp(26px,2.8vw,40px);line-height:1.08;margin-bottom:18px;max-width:22ch;text-wrap:balance}
 .fdots{position:absolute;left:50%;bottom:clamp(20px,4vh,40px);translate:-50% 0;display:flex;gap:8px;opacity:0;transition:opacity .3s}
 .focusing .fdots{opacity:1}
 .fdots i{width:8px;height:8px;border-radius:8px;background:rgba(23,43,71,.25);transition:width .3s var(--ease),background .3s}
 .fdots i.on{width:22px;background:var(--ink)}
 .focus img{border-radius:var(--r);width:100%;aspect-ratio:4/3;object-fit:cover}
+@media(max-width:760px){
+  .js .ring{top:37%}
+  .js .core{place-content:end center;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));gap:12px}
+  .js .core .h1{font-size:calc(clamp(2.6rem,12vw,3.4rem) * var(--fdz))}
+  .js .core .lede{font-size:17px}
+}
 @media(max-width:760px){.focus figure{width:min(88vw,calc((100svh - var(--clear) - 24px) * 1.05))}.focus figcaption{font-size:22px;max-width:none}}
 @media(max-height:520px){.focus figure{width:min(50vw,calc((100svh - var(--clear)) * .9))}.focus figcaption{font-size:18px;margin-bottom:8px;max-width:none}.fdots{bottom:8px}}
 @media(prefers-reduced-motion:reduce){
