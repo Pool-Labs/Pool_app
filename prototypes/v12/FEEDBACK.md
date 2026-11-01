@@ -4,11 +4,13 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Keep doing
 
+- **Variety beyond pink.** He wants to see completely different colour families and background designs, to get out of the pink vibe. Round 4.
+- **Section order:** the card section sits above "A pool for every group you're in".
 - **Fluid drips that move.** Between sections the colour above pours into the next as liquid: the drips ooze, the edge swells, and droplets break off and fall. Round 3, November 2026.
 - **Titan One for everything except the hero headline,** which stays in Fraunces.
 - **Lines that sell the social side of money:** "the social layer of money", "your life is social, now your money is too", "social spending for everyone", "experience money together". Copy should feel like doing life with friends, not like settling debts.
 - **Positioning: "the social layer of money".** Pool is a major fintech's social spending layer. The message is that nobody fronts, and friends share and spend together.
-- **Energy.** He asked for colour variations "with more energy". The logo's own colours (hot pink, yellow, aqua, lime) are on the table.
+- **Energy,** but not hot pink. The hot pink grounds read as "wild" to him.
 - **Pastel pink with the navy text.** This is his favourite combination. He also wants to see the swap: a navy page with pink text.
 - **Sections that feel distinct.** "How a pool works" puts each step in its own soft-cornered bubble, not one full block.
 - **Simple, uncluttered interactive pieces.** The Build your pool redesign is one sentence you tap.
@@ -24,6 +26,9 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Don't
 
+- **Hot pink grounds.**
+- **Anything that pretends to be the app.** The app isn't built, so no app screens or app-like panels, and no "the app screens below are examples". Generic chips are fine.
+- **The removed sections:** Your year pooled, Built for friends not debt, and Build your pool.
 - **Straight lines or seams between sections,** and rigid, stamped-looking drips.
 - **The pool-light background** (the caustic lines). Don't bring it back.
 - **Comparisons with bill-splitting apps.** No comparison tables and no "is it a splitting app" framing. Pool is in a higher bracket.
@@ -45,8 +50,8 @@ A running list, so every round builds on the last one instead of guessing. The n
 ## Open decisions (all switchable in the three-dot menu on the page)
 
 - **Display font:** decided. Titan One, with the hero headline alone in Fraunces.
-- **Colour:** Pink, Navy, Blocks, Hot pink, Hot blocks, Pink pop or Pool party.
-- **Background:** Drips (default), Waves, Ripples or Plain.
+- **Colour:** Pink, Navy, Blocks, Mint, Sky, Lilac, Sand, Butter, Midnight or Ocean.
+- **Background:** Drips (default), Waves, Ripples, Plain, Aurora, Fade, Dots, Grid or Shapes.
 - **Hero headline:** "Spend it together", "The social layer of money", "Your life is social. Now your money is too.", "Money, made social", "Social spending for everyone", "Do life together. Money included.", "Experience money together" or "Nobody fronts. Nobody chases.". Recommended: "Your life is social. Now your money is too."
 - **Drippy character:** one of the eight.
 - **Product promises now on the page that need his yes** (see the Playbook's "Your calls"):

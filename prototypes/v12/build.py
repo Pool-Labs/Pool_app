@@ -96,8 +96,8 @@ for k, v in {'RACK': rack, 'CHECK': CHECK, 'PLUS': PLUS, 'ARROW': ARROW}.items()
 # v12 grounds: every section is a shade of pastel pink, never white, and the section above drips into it.
 # The colours sit here, in page order, so sections can move without the drips going wrong.
 PINK, BLUSH, ROSE = '#FFC9E3', '#FFE4F0', '#FFD3E7'
-GROUNDS = {'hero': PINK, 'what': BLUSH, 'fix': BLUSH, 'how': BLUSH, 'features': ROSE, 'drippy': PINK, 'groups': BLUSH, 'card': ROSE, 'recap': PINK,
-           'why': BLUSH, 'build': PINK, 'join': BLUSH, 'faq': ROSE}
+GROUNDS = {'hero': PINK, 'what': BLUSH, 'fix': BLUSH, 'how': BLUSH, 'features': ROSE, 'drippy': PINK, 'card': ROSE, 'groups': PINK,
+           'join': BLUSH, 'faq': ROSE}
 def grounds(html):
     """Tag each section with its ground role (data-g), the role above it when that differs (data-p, which draws the drips),
     and data-alt on every other section, which the pink-and-navy blocks palette turns navy."""

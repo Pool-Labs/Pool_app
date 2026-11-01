@@ -8,7 +8,7 @@ Pastel pink everywhere, never white (the founder's rule). Three pinks alternate 
 
 | Role | Hex | Use |
 |---|---|---|
-| Pink | `#FFC9E3` | Hero, Drippy, the year recap, Build your pool. Also the accent field inside panels. |
+| Pink | `#FFC9E3` | Hero, Drippy, Groups. Also the accent field inside panels. |
 | Blush | `#FFE4F0` | What, the fix chat, How, Groups, Why, the waitlist. |
 | Rose | `#FFD3E7` | Features, the card rack, the FAQ. |
 | Ink | `#172B47` | All text, buttons and icons: the navy of the logo's dollar signs. |
@@ -21,7 +21,7 @@ White appears only as surfaces: the chat and app panels, the form fields, the gl
 Every colour is a token, so the prototype's Colour switch can recolour the page:
 - **Grounds:** `--g1`, `--g2` and `--g3` (strong, light, mid). The build tags each section with its role (`data-g`) and the role above it (`data-p`, which draws the drips).
 - **Surfaces and text:** `--surface` for panels, `--ink` for text, `--on-ink` for text on ink-filled buttons, `--veil` for see-through chips, and `--field`, `--soft`, `--tint` and `--strong` for accents.
-- **Energetic palettes** use the logo's own colours as grounds with the navy ink: hot pink, hot pink and navy blocks, pink and yellow blocks, and a party cycle of pink, yellow, aqua and lime (`data-c`). On these saturated grounds the pool light steps back.
+- **Palettes away from pink** (round 4): Mint, Sky, Lilac, Sand and Butter (light grounds, each with its own deep ink and one strong accent), and two dark ones, Midnight (near-black with lime) and Ocean (deep teal with aqua). The hot pink palettes were removed.
 - **Navy** swaps the founder's two colours: navy grounds, pastel pink type, pink buttons with navy text, and lighter navy panels.
 - **Blocks** turns every other section navy, with pink type (`data-alt`). The rest go pink, and each drips into the next.
 - **Fixed whatever the palette:** the story slides, the card art and the footer keep their own colours.
@@ -34,7 +34,7 @@ Each section's ground pours into the next as liquid. `drips.py` writes an inline
 - **Drops** (`.dp`) gather in the bulb of the long drips, stretch out, break off and fall, then fade.
 - **A goo filter** (`#goo`: blur, then an alpha threshold) melts the band, drips and drops into one liquid. That gives the soft joins and the neck that snaps when a drop breaks off.
 - **Sizing:** the SVG uses `preserveAspectRatio="xMidYMin slice"` at a fixed height (`--dh`, 104 to 150px), so drips keep their shape at any width. There are no tile seams and no gaps. Sections that drip start their content below `--dh`.
-- **Background options** in the prototype menu: drips (the default), waves (the seams flow, `assets/fx/wave.svg`), ripples and plain. The pool-light layer and its caustics tile were removed: the founder didn't want them.
+- **Background options** in the prototype menu: drips (the default), waves (the seams flow, `assets/fx/wave.svg`), ripples and plain. Five more set `data-flow`: sections go see-through and a `.pagebg` layer behind the page carries aurora blooms, a page-long fade, halftone dots, graph-paper grid or bobbing sticker shapes, all drawn in the palette's accents (`--strong`, `--c3`, `--c4`). The pool-light layer and its caustics tile were removed: the founder didn't want them.
 - **Cost:** edges animate only while on screen (`.dedge.run`), ripples are made only for visible sections, and reduced motion stops all of it.
 
 ## Type
@@ -52,14 +52,11 @@ Each section's ground pours into the next as liquid. `drips.py` writes an inline
 [HERO pink: the tunnel of hangouts, headline, lede, the "Friday dinners" ring chip, email field]
 [What: text | the whirlpool of friends' plans]
 [Fix: text + cited figure + "The usual way / With Pool" switch | the Tahoe chat, two ways]
-[How: three numbered bubbles (soft-cornered cards, the middle one tinted), each a photo with an app slice and its text]
+[How: three numbered bubbles (soft-cornered cards, the middle one tinted), each a photo with a few loose chips (not app screens) and its text]
 [Features: photo stack | the Klarna-style list]
 [Drippy pink: mascot, then one chat window: the conversation scrolls inside it, idea bubbles and a type box sit at the bottom]
-[Groups: two rails of group cards, always moving, stopping under the pointer or a finger]
 [Card rack: Cash App's hanging cards | "Get your own custom Pool card"]
-[Recap pink: text | the tap-through story]
-[Why: photo | six facts. No comparisons with bill-splitting apps: Pool is the social layer of money]
-[Build pink: heading and a tap-the-words sentence of four native pickers | a card with the pool card, one big number, one line and Save; the cited figure sits below as fine print]
+[Groups: two rails of group cards, always moving, stopping under the pointer or a finger]
 [Join: the waitlist, with why-we-ask hints and the group card after joining | three photos]
 [FAQ: frosted questions]
 [Footer]

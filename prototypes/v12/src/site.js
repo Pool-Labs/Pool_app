@@ -34,13 +34,25 @@
   /* ---------- prototype options: the background layers and the Drippy character (remembered per viewer) ---------- */
   {
     const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-    /* colour: pastel grounds with the navy ink, the navy page with pink type, or pink and navy blocks */
+    /* colour: pink, navy, pink and navy blocks, and colour families away from pink */
     const pls=[...document.querySelectorAll('#rbar [data-pal]')],pk='pool-v12-pal';
-    const setP=v=>{if(v==='pink')delete D.dataset.pal;else D.dataset.pal=v;D.toggleAttribute('data-every',['blocks','hotblocks','pop','party'].includes(v));D.toggleAttribute('data-navyalt',['blocks','hotblocks'].includes(v));pls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===v)));put(pk,v)};
-    let pv=get(pk);if(!pls.some(b=>b.dataset.pal===pv))pv='pink';setP(pv);pls.forEach(b=>b.addEventListener('click',()=>setP(b.dataset.pal)));
+    const FLOW=['aurora','fade','dots','grid','shapes'];  /* background designs where the page is one continuous ground */
+    let pv='pink',bg='drips';
+    const mode=()=>{const flow=FLOW.includes(bg);D.toggleAttribute('data-flow',flow);D.toggleAttribute('data-every',pv==='blocks'&&!flow);D.toggleAttribute('data-navyalt',pv==='blocks'&&!flow);if(bg==='shapes')shapes()};
+    const setP=v=>{pv=v;if(v==='pink')delete D.dataset.pal;else D.dataset.pal=v;mode();pls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===v)));put(pk,v)};
     const bs=[...document.querySelectorAll('#rbar [data-bgopt]')],bk='pool-v12-bg';
-    const setBg=v=>{if(v==='drips')delete D.dataset.bg;else D.dataset.bg=v;bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bgopt===v)));put(bk,v)};
-    let bg=get(bk);if(!bs.some(b=>b.dataset.bgopt===bg))bg='drips';setBg(bg);bs.forEach(b=>b.addEventListener('click',()=>setBg(b.dataset.bgopt)));
+    const setBg=v=>{bg=v;if(v==='drips')delete D.dataset.bg;else D.dataset.bg=v;mode();bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bgopt===v)));put(bk,v)};
+    /* shapes: soft stickers down both margins of the whole page, drawn once in the palette's accents */
+    let shaped=false;function shapes(){if(shaped)return;shaped=true;const pb=document.getElementById('pagebg'),H=document.body.scrollHeight,mob=innerWidth<760,
+      SH=['<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg>','<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+        '<svg viewBox="0 0 20 10"><rect width="20" height="10" rx="5" fill="currentColor"/></svg>','<svg viewBox="0 0 10 10"><path d="M5 0l1.5 3.3L10 3.8 7.4 6.1 8.1 9.6 5 7.8 1.9 9.6l.7-3.5L0 3.8l3.5-.5z" fill="currentColor"/></svg>',
+        '<svg viewBox="0 0 24 10"><path d="M1 5c2.5-4 5-4 7.3 0s4.8 4 7.4 0 4.8-4 7.3 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>','<svg viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" rx="2.6" fill="currentColor"/></svg>'],
+      C=['var(--strong)','var(--c3)','var(--c4)','var(--field)'];let h='';
+      for(let y=180,i=0;y<H-120;y+=mob?170:150,i++){const left=i%2===0,x=left?(mob?-2+Math.random()*10:1+Math.random()*9):(mob?84+Math.random()*12:88+Math.random()*9),s=(mob?26:40)+Math.random()*(mob?26:52);
+        h+=`<i class="shp" style="left:${x.toFixed(1)}%;top:${Math.round(y+Math.random()*90)}px;--s:${Math.round(s)}px;--c:${C[i%4]};--r:${Math.round(Math.random()*90-45)}deg;--t:${(4+Math.random()*4).toFixed(1)}s;--l:-${(Math.random()*6).toFixed(1)}s">${SH[(i*7+Math.floor(Math.random()*3))%SH.length]}</i>`}
+      pb.insertAdjacentHTML('beforeend',h)}
+    let p0=get(pk);if(!pls.some(b=>b.dataset.pal===p0))p0='pink';let b0=get(bk);if(!bs.some(b=>b.dataset.bgopt===b0))b0='drips';
+    bg=b0;setP(p0);setBg(b0);pls.forEach(b=>b.addEventListener('click',()=>setP(b.dataset.pal)));bs.forEach(b=>b.addEventListener('click',()=>setBg(b.dataset.bgopt)));
     const dp=document.getElementById('dpick'),dk='pool-v12-drippy',R=window.DRIPPY;
     dp.innerHTML=R.list.map(c=>`<button type="button" data-dk="${c.k}" aria-label="${c.name}" title="${c.name}">${R.svg(c.k)}</button>`).join('');
     const setD=k=>{D.dataset.drippy=k;document.querySelectorAll('.dchar').forEach(el=>{el.innerHTML=R.svg(k,el.dataset.label||'')});dp.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dk===k)));put(dk,k)};
@@ -72,10 +84,13 @@
       /* the headline, line and form stay clear: any tile whose last drawn box touches them is hidden */
       let cb=null;core.forEach(e=>{const r=e.getBoundingClientRect();if(!r.width)return;cb=cb?{l:Math.min(cb.l,r.left),r:Math.max(cb.r,r.right),t:Math.min(cb.t,r.top),b:Math.max(cb.b,r.bottom)}:{l:r.left,r:r.right,t:r.top,b:r.bottom}});
       const hit=tc.map(c=>{if(!cb)return false;const r=c.el.getBoundingClientRect();return r.right>cb.l-14&&r.left<cb.r+14&&r.bottom>cb.t-14&&r.top<cb.b+14});
-      stg.style.setProperty('--persp',(mob?440:720)+'px');ring.style.setProperty('--cw',cw+'px');ring.style.setProperty('--ch',ch+'px');
+      ring.style.setProperty('--cw',cw+'px');ring.style.setProperty('--ch',ch+'px');
+      /* each photo carries its own perspective, so iPhone Safari can't flatten the tunnel. The vanishing point stays at the
+         middle of the stage: oy moves it there from the ring's centre (the ring sits higher on phones). */
+      const P=mob?440:720,oy=ring.parentNode.clientHeight/2-ring.offsetTop,pv=`translateY(${oy}px) perspective(${P}px) translateY(${-oy}px)`;
       const th=s*160+(reduce?0:now/1000*2);
       tc.forEach((c,i)=>{const a=(c.a+th)%360,y=(c.r-2)*gap,da=Math.abs(((a+540)%360)-180),o=(!mob&&!tab&&Math.abs(c.r-2)<=1&&da<(c.r===2?60:34))||(tab&&c.r===2&&da<60)||hit[i]?.04:1;  /* tablets spread the rows taller, so only real overlaps hide */
-        c.da=da;c.o=o;if(da>(mob?28:70)&&c.el.classList.contains('lit'))c.el.classList.remove('lit');c.el.style.transform=`translateY(${y}px) rotateY(${a}deg) translateZ(${-R}px)`;c.el.style.opacity=o;c.el.style.pointerEvents=o<.5?'none':'auto';c.el.style.visibility=o<.5?'hidden':'visible'});
+        c.da=da;c.o=o;if(da>(mob?28:70)&&c.el.classList.contains('lit'))c.el.classList.remove('lit');c.el.style.transform=`${pv} translateY(${y}px) rotateY(${a}deg) translateZ(${-R}px)`;c.el.style.opacity=o;c.el.style.pointerEvents=o<.5?'none':'auto';c.el.style.visibility=o<.5?'hidden':'visible'});
     });
   }
 
@@ -280,47 +295,6 @@
     const rack=document.getElementById('rack');let last=scrollY,ang=0,vel=0;
     if(!reduce)tick.push(()=>{const y=scrollY,d=y-last;last=y;if(!vis(rack)&&Math.abs(ang)<.01)return;
       vel+=clamp(d*.006,-.3,.3)-ang*.045;vel*=.9;ang=clamp(ang+vel,-2.5,2.5);if(Math.abs(ang)<.005&&Math.abs(vel)<.005)ang=vel=0;rack.style.setProperty('--sw',ang.toFixed(3))});
-  }
-
-  /* ===================== your year, pooled: tap through the story, it plays itself while in view ===================== */
-  {
-    const st=document.getElementById('story'),sl=[...st.querySelectorAll('.st')],bars=[...st.querySelectorAll('.st-bars i')],pb=document.getElementById('st-play'),N=sl.length,DUR=3600;
-    let i=0,t0=performance.now(),paused=reduce,held=false;
-    const go=k=>{i=(k+N)%N;t0=performance.now();sl.forEach((s,j)=>{s.classList.toggle('on',j===i);s.setAttribute('aria-hidden',String(j!==i))});bars.forEach((b,j)=>b.style.setProperty('--p',j<i?1:0))};
-    go(0);
-    st.querySelector('.prev').addEventListener('click',()=>go(i-1));st.querySelector('.next').addEventListener('click',()=>go(i+1));
-    pb.hidden=false;const setP=v=>{paused=v;st.classList.toggle('paused',v);pb.setAttribute('aria-label',v?'Play the recap':'Pause the recap');t0=performance.now()-(parseFloat(bars[i].style.getPropertyValue('--p'))||0)*DUR};
-    setP(paused);pb.addEventListener('click',()=>setP(!paused));
-    st.addEventListener('pointerdown',()=>{held=true});addEventListener('pointerup',()=>{if(held){held=false;t0=performance.now()-(parseFloat(bars[i].style.getPropertyValue('--p'))||0)*DUR}});
-    st.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))held=true});st.addEventListener('focusout',()=>{held=false});
-    tick.push(now=>{if(!vis(st)||paused||held){if(!paused&&!held)t0=now-(parseFloat(bars[i].style.getPropertyValue('--p'))||0)*DUR;return}
-      const f=Math.min(1,(now-t0)/DUR);bars[i].style.setProperty('--p',f.toFixed(3));if(f>=1)go(i+1)});
-  }
-
-  /* ===================== build your pool: one sentence you tap, one number, one card ===================== */
-  {
-    /* what each purpose starts from: name on the card, people, amount, how often, card look */
-    const P={dinners:['Friday dinners',6,40,'week','pink'],rent:['Apt 4B',4,600,'month','navy'],team:['IM soccer',11,130,'once','lime'],trip:['Summer trip',5,150,'once','water'],chapter:['Chapter house',24,100,'month','rings'],lunch:['Lunch club',5,75,'week','pearl']};
-    const $=id=>document.getElementById(id),fr=$('bd-for'),nS=$('bd-n'),aS=$('bd-amt'),cS=$('bd-cad'),card=$('bd-card');
-    const S={p:'dinners',name:'Friday dinners',n:6,a:40,c:'week',s:'pink'};
-    const money=v=>'$'+Math.round(v).toLocaleString('en-US'),per={week:'every week',month:'every month',once:''},yearly={week:52,month:12,once:1};
-    /* each picker is as wide as the words it shows, so the sentence reads like a sentence */
-    const sels=[fr,nS,aS,cS],meas=document.createElement('span');meas.setAttribute('aria-hidden','true');meas.style.cssText='position:absolute;visibility:hidden;white-space:pre;pointer-events:none;left:-9999px';fr.parentElement.appendChild(meas);
-    const fit=()=>sels.forEach(sel=>{const cs=getComputedStyle(sel);meas.textContent=sel.options[sel.selectedIndex].text;sel.style.width=Math.ceil(meas.getBoundingClientRect().width+parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight)+2)+'px'});
-    addEventListener('resize',fit);if(document.fonts)document.fonts.ready.then(fit);
-    function draw(){
-      fr.value=S.p;nS.value=String(S.n);aS.value=String(S.a);cS.value=S.c;fit();
-      $('bd-name').textContent=S.name;card.dataset.s=S.s;card.style.backgroundImage=`url(assets/cards/${S.s}.webp)`;
-      const total=S.n*S.a,front=total-S.a,once=S.c==='once';
-      $('bd-year').textContent=money(once?total:total*yearly[S.c]);
-      $('bd-yl').textContent=once?'in the pool before anyone books a thing':`together this year, ${money(total)} ${per[S.c]}`;
-      $('bd-front').textContent=`Without a pool, one of you would front ${money(front)}${once?'':' '+per[S.c]} and wait to be paid back.`;
-    }
-    fr.addEventListener('change',()=>{const d=P[fr.value];Object.assign(S,{p:fr.value,name:d[0],n:d[1],a:d[2],c:d[3],s:d[4]});draw()});
-    nS.addEventListener('change',()=>{S.n=+nS.value;draw()});aS.addEventListener('change',()=>{S.a=+aS.value;draw()});cS.addEventListener('change',()=>{S.c=cS.value;draw()});
-    /* saving carries the pool into the waitlist: its name fills the group field */
-    $('bd-save').addEventListener('click',()=>{const g=$('wl-group');g.value=S.name;window.poolDraft={...S};$('join').scrollIntoView({behavior:reduce?'auto':'smooth'});$('wl-name').focus({preventScroll:true})});
-    draw();
   }
 
   /* ===================== waitlist ===================== */

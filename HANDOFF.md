@@ -131,9 +131,9 @@ More checks, publishing and the phone link are in `tools/site-qa/README.md`:
 
   Only the story slides, the card art and the footer use fixed colours.
 - **Palettes.** `html[data-pal]` is set by script and stored in localStorage.
-  - The values are `pink` (default, no attribute), `navy`, `blocks`, `hot`, `hotblocks`, `pop` and `party`.
+  - The values are `pink` (default, no attribute), `navy`, `blocks`, `mint`, `sky`, `lilac`, `sand`, `butter`, `midnight` and `ocean`. Each sets the grounds, ink and accents, plus `--c3` and `--c4` for the new background designs. The hot pink palettes (`hot`, `hotblocks`, `party`) and `pop` were removed in round 4.
   - The turn-taking palettes also set `data-every`, which makes every section drip.
-  - `blocks` and `hotblocks` also set `data-navyalt`, which turns `data-alt` sections navy with pink type.
+  - `blocks` also sets `data-navyalt`, which turns `data-alt` sections navy with pink type.
   - `party` colours sections by `data-c`.
 - **Backgrounds.** `html[data-bg]` is unset for the default Drips, or `waves`, `ripples` or `plain`.
   - Drips are the `.dedge` SVGs: the band's edge swells, the drips stretch and pull back, and drops break off the long tips and fall, all melted together by the `#goo` filter. They're filled with `--prev` and paused off screen (`.dedge.run`).
@@ -152,22 +152,18 @@ More checks, publishing and the phone link are in `tools/site-qa/README.md`:
   | Drippy character | `pool-v12-drippy` |
 
   On phones the popover sits inside the menu.
-- **Hero photos.** The tunnel photos are the `ph` array in `site.js`, and the four big focus photos are `FOC`.
+- **Hero photos.** The tunnel photos are the `ph` array in `site.js`, and the four big focus photos are `FOC`. Each tunnel photo carries its own `perspective()` in its transform (no shared `preserve-3d`), because iPhone Safari flattened the shared 3D space and drew the tunnel flat.
 - **Drippy chat.**
   - The `S` array in the Drippy block of `site.js` holds the conversations: ski cabin, food spend, Friday dinner, nudge Kai, rent, weekend.
   - Each conversation runs: work steps, intro, options (`opts`), then `pick()` returns the ask, the yes button, the work steps, the receipt (`rc`) and the after-message.
   - Only the chat box scrolls, never the page, and the box also accepts typed questions.
-- **Build your pool.**
-  - It's a sentence of four native `<select>`s, each sized to its words by script.
-  - `P` maps each purpose to its name on the card, people, amount, cadence and card look.
-  - Save fills the waitlist's group field and sets `window.poolDraft`.
-- **Section order:** hero, what (Money is social now), fix (Always know who's in), how (bubbles), features, drippy, groups, card (the rack), recap (Your year, pooled), why (Built for friends, not debt), build, join (the waitlist), faq, then the footer.
+- **Section order:** hero, what (Money is social now), fix (Always know who's in), how (bubbles with loose chips, not app screens), features, drippy, card (the rack), groups, join (the waitlist), faq, then the footer. Round 4 removed Your year pooled, Built for friends not debt, and Build your pool; their code is in git history (commit 6186478).
 
 ## Open decisions for the founder
 
 1. **Font:** decided. Titan One everywhere, and Fraunces for the hero headline only (`#hero-h` sets its own `--fd`).
-2. **Colour:** one of the seven palettes.
-3. **Background:** Drips (default), Waves, Ripples or Plain.
+2. **Colour:** one of the ten palettes (Pink, Navy, Blocks, Mint, Sky, Lilac, Sand, Butter, Midnight, Ocean).
+3. **Background:** Drips (default), Waves, Ripples, Plain, Aurora, Fade, Dots, Grid or Shapes.
 4. **Headline:** eight options in the menu, built around his lines. Recommended: "Your life is social. Now your money is too.". "Spend it together" is close to Splitcard's line.
 5. **Drippy character:** one of the eight.
 6. **The Playbook's "Your calls":**
@@ -182,8 +178,9 @@ More checks, publishing and the phone link are in `tools/site-qa/README.md`:
 ## Known caveats
 
 - **Photos to watch:**
-  - `burger-night` (the Burger night tile, the recap's Casa Verde slide and the rails) has blurred bar shelves at its right edge.
-  - `groceries` looks studio-shot, but carries the Apt 4B caption.
+  - `burger-night` (the Burger night tile and the rails) has blurred bar shelves at its right edge.
+  - `groceries` looks studio-shot (hero tunnel, Apt 4B).
+  - The "Birthday fund" rail card uses a party-hat photo, which the founder has called stock-looking.
   - `four-friends`, `campus-jump` and `arches-pose` are a bit posed.
 - **The Playbook** needs a refresh for the latest round.
 - **The phone link** is temporary. Make a fresh one per test session with `deploy-phone.sh`, or have the founder claim one. A permanent setup would need the founder's own Vercel login or a token (`vercel login` prints a device link he approves).
@@ -199,3 +196,10 @@ v1 to v5 were early directions the founder rejected. v6 to v9 were reference-led
   - Titan One everywhere, with Fraunces for the hero headline only;
   - eight headline options;
   - copy moved toward "the social layer of money" and "your life is social, now your money is too".
+- **Round 4:**
+  - the phone tunnel fixed (it rendered flat on iPhone);
+  - How chips instead of app screens;
+  - the card section above Groups;
+  - Recap, Why and Build removed;
+  - seven palettes away from pink;
+  - five continuous background designs.
