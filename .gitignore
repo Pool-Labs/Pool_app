@@ -2,3 +2,6 @@
 .impeccable/
 prototypes/*/_prev*.html
 __pycache__/
+
+# local working files: the Vercel deploy token, QR codes, inspector output. Never commit.
+.scratch/
