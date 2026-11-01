@@ -36,15 +36,15 @@ Published, private to the owner until shared:
 
 ## Grounds
 
-Every section is a shade of pastel pink, never white. The section above drips into the next one, and the light from a pool floor plays faintly over everything. The drip edge is a seamless SVG tile (`assets/fx/drips.svg`) and the light is a generated tile (`assets/fx/caustics.webp`). Both are drawn with CSS, so they cost no script.
+Every section is a shade of pastel pink, never white. The section above pours into the next one as liquid: an inline SVG edge per seam, made by `drips.py` at build time. Its drips ooze out and pull back, its edge swells, and drops gather at the long tips, break off and fall. A goo filter melts the pieces into one liquid. It's SVG and CSS only, so it needs no script. The pool-light layer was removed at the founder's request.
 
 ## Prototype options
 
 The three dots in the nav (inside the menu on phones) open:
 - **Colour:** seven palettes. Pink (default), Navy (the two colours swapped: a navy page with pastel pink type) and Blocks (pink and navy sections take turns), plus four with more energy from the logo's own colours: Hot pink, Hot blocks (hot pink and navy), Pink pop (pink and sunny yellow) and Pool party (sections cycle through pink, yellow, aqua and lime). In the turn-taking palettes every section drips into the next.
-- **Headline:** the approved "Spend it together", plus three lines from the research: "Everyone's in", "Nobody fronts. Nobody chases." and "Stop being the bank".
-- **Background:** six moving options. Drips and light: the drips swell, drops fall from their tips, and pool light drifts. Drips. Pool light. Ripples: rings spread like drops landing in water. Waves: the seams flow. Plain. Each runs only while on screen and stops with reduced motion.
-- **Font:** the two finalists, Fraunces and Titan One. The logo keeps Fraunces.
+- **Headline:** eight lines, set in Fraunces: "Spend it together", "The social layer of money", "Your life is social. Now your money is too.", "Money, made social", "Social spending for everyone", "Do life together. Money included.", "Experience money together" and "Nobody fronts. Nobody chases."
+- **Background:** Drips (the default liquid edge), Waves (the seams flow), Ripples (rings spread like drops landing in water) and Plain. Each runs only while on screen and stops with reduced motion.
+- **Font:** decided. Titan One everywhere, with the hero headline alone in Fraunces.
 - **Drippy:** the eight characters from the character board. Every Drippy on the page redraws.
 
 Choices are remembered in the browser.

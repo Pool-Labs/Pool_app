@@ -1,6 +1,6 @@
 # Pool homepage v12: design plan
 
-v12 keeps everything the founder approved in v11: the tunnel hero, Fraunces, the Cash App card rack, the floating glass nav, the whirlpool, and Drippy's booking step. It adds one idea from the research, Pool as the map. Every demo on the page shows who's in, what happens next, what Drippy is doing and where the money went, the way Uber's map shows where the car is.
+v12 keeps everything the founder approved in v11: the tunnel hero, Fraunces (now for the hero headline only), the Cash App card rack, the floating glass nav, the whirlpool, and Drippy's booking step. It adds one idea from the research, Pool as the map. Every demo on the page shows who's in, what happens next, what Drippy is doing and where the money went, the way Uber's map shows where the car is.
 
 ## Colour
 
@@ -28,18 +28,22 @@ Every colour is a token, so the prototype's Colour switch can recolour the page:
 
 ## Grounds
 
-Each section's ground drips into the next. A seamless SVG drip tile (`assets/fx/drips.svg`) is drawn as a CSS mask on the top edge of every section, filled with the colour of the section above. Everything moves, gently:
-- **The drips** swell a little, and drops form at the five long drip tips and fall.
-- **Pool light** comes from an `.fx` layer in each section (`assets/fx/caustics.webp`). Two layers of it drift in different directions in soft-light blend, at 26% and 16%, like light on a pool floor. On navy grounds it steps back to 13% and 8%.
-- **Background options** in the prototype menu: drips and light (the default), drips, pool light, ripples (rings spread like drops landing in water), waves (the seams flow, `assets/fx/wave.svg`) and plain.
-- **Cost:** layers animate only while on screen (`.fx.run`), drops and ripples are made only for visible sections, and reduced motion stops all of it.
+Each section's ground pours into the next as liquid. `drips.py` writes an inline SVG edge into every section at build time, seeded so each seam differs. It's filled with the colour of the section above (`fill:var(--prev)`), so every palette works. Everything moves, gently:
+- **The band's edge** swells in slow, low waves (`.sw` ellipses).
+- **The drips** (`.fg`) flare out of the band, narrow to a neck and end in a round bulb. Each one stretches and pulls back on its own 6 to 11 second rhythm.
+- **Drops** (`.dp`) gather in the bulb of the long drips, stretch out, break off and fall, then fade.
+- **A goo filter** (`#goo`: blur, then an alpha threshold) melts the band, drips and drops into one liquid. That gives the soft joins and the neck that snaps when a drop breaks off.
+- **Sizing:** the SVG uses `preserveAspectRatio="xMidYMin slice"` at a fixed height (`--dh`, 104 to 150px), so drips keep their shape at any width. There are no tile seams and no gaps. Sections that drip start their content below `--dh`.
+- **Background options** in the prototype menu: drips (the default), waves (the seams flow, `assets/fx/wave.svg`), ripples and plain. The pool-light layer and its caustics tile were removed: the founder didn't want them.
+- **Cost:** edges animate only while on screen (`.dedge.run`), ripples are made only for visible sections, and reduced motion stops all of it.
 
 ## Type
 
-- **Display:** Fraunces Black with SOFT 100 and WONK 1, at -0.02em tracking, for every heading and the wordmark. The prototype's Font switch compares it with Titan One, the founder's other finalist; the logo keeps Fraunces.
+- **Display:** Titan One for every heading, the wordmark and the card prints (the founder's pick, November 2026), at a 0.92 size factor.
+- **Hero headline:** only the line people land on keeps Fraunces Black, with SOFT 100 and WONK 1 (`#hero-h` sets its own `--fd`).
 - **Text:** Figtree 400 to 800.
 - **Sizes:** display, h3, lede 18 to 20px, body 16 to 18px, small 14px. Numbers use tabular figures.
-- **Hero headline options** (prototype menu): "Spend it together", "Everyone's in", "Nobody fronts. Nobody chases." and "Stop being the bank". Any option over 20 characters steps down a size, and the two-sentence one breaks between its sentences.
+- **Hero headline options** (prototype menu): "Spend it together", "The social layer of money", "Your life is social. Now your money is too.", "Money, made social", "Social spending for everyone", "Do life together. Money included.", "Experience money together" and "Nobody fronts. Nobody chases.". Any option over 20 characters steps down a size, and the two-sentence one breaks between its sentences.
 
 ## The page
 

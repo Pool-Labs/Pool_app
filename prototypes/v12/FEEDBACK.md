@@ -4,6 +4,9 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Keep doing
 
+- **Fluid drips that move.** Between sections the colour above pours into the next as liquid: the drips ooze, the edge swells, and droplets break off and fall. Round 3, November 2026.
+- **Titan One for everything except the hero headline,** which stays in Fraunces.
+- **Lines that sell the social side of money:** "the social layer of money", "your life is social, now your money is too", "social spending for everyone", "experience money together". Copy should feel like doing life with friends, not like settling debts.
 - **Positioning: "the social layer of money".** Pool is a major fintech's social spending layer. The message is that nobody fronts, and friends share and spend together.
 - **Energy.** He asked for colour variations "with more energy". The logo's own colours (hot pink, yellow, aqua, lime) are on the table.
 - **Pastel pink with the navy text.** This is his favourite combination. He also wants to see the swap: a navy page with pink text.
@@ -11,7 +14,7 @@ A running list, so every round builds on the last one instead of guessing. The n
 - **Simple, uncluttered interactive pieces.** The Build your pool redesign is one sentence you tap.
 - **Drippy as one chat window,** with small idea bubbles. It shows booking, finding options, and answering money questions ("What did we spend on food this year?").
 - **Homey, candid photos** that look personal, like a friend took them. Not stock.
-- **Moving backgrounds he can actually see:** drips, liquid and pool light. They stay subtle, never overflowing or weird.
+- **Moving backgrounds he can actually see:** drips and liquid. They stay subtle, never overflowing or weird.
 - **The whirlpool in "Money is social now".** Interactive photos of friends' plans, not one static photo.
 - **Cash App's card rack** for the card section. Cards look real: a small Pool wordmark, the pool's name, last four digits, expiry. Subtle.
 - **The floating glass nav,** detached from the top with round edges, iOS and Instagram style. The same goes for menus.
@@ -21,6 +24,8 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Don't
 
+- **Straight lines or seams between sections,** and rigid, stamped-looking drips.
+- **The pool-light background** (the caustic lines). Don't bring it back.
 - **Comparisons with bill-splitting apps.** No comparison tables and no "is it a splitting app" framing. Pool is in a higher bracket.
 - **Pause buttons** on moving rows (the group rails, the whirlpool). They keep moving, and stop while the pointer or a finger is on them.
 - **Drips or drops over headings or text.**
@@ -39,10 +44,10 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Open decisions (all switchable in the three-dot menu on the page)
 
-- **Display font:** Fraunces or Titan One. Pick after testing.
+- **Display font:** decided. Titan One, with the hero headline alone in Fraunces.
 - **Colour:** Pink, Navy, Blocks, Hot pink, Hot blocks, Pink pop or Pool party.
-- **Background:** Drips and light, Drips, Pool light, Ripples, Waves or Plain.
-- **Hero headline:** "Spend it together", "Everyone's in", "Nobody fronts. Nobody chases." or "Stop being the bank". Recommended: "Nobody fronts. Nobody chases."
+- **Background:** Drips (default), Waves, Ripples or Plain.
+- **Hero headline:** "Spend it together", "The social layer of money", "Your life is social. Now your money is too.", "Money, made social", "Social spending for everyone", "Do life together. Money included.", "Experience money together" or "Nobody fronts. Nobody chases.". Recommended: "Your life is social. Now your money is too."
 - **Drippy character:** one of the eight.
 - **Product promises now on the page that need his yes** (see the Playbook's "Your calls"):
   - private nudges;

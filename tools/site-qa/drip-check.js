@@ -1,4 +1,4 @@
-// Every section's first content must sit below the drips and their falling drops, in every palette.
+// Every section's first content must sit below the liquid edge (its drips and falling drops stay inside it), in every palette.
 // Run with the local server up:  node tools/site-qa/drip-check.js
 const { chromium } = require('playwright');
 const U = process.env.URL || 'http://localhost:8765/v12/index.html';
@@ -9,11 +9,12 @@ const U = process.env.URL || 'http://localhost:8765/v12/index.html';
     for (const v of ['pink', 'navy', 'blocks', 'hot', 'hotblocks', 'pop', 'party']) {
       await p.evaluate(v => localStorage.setItem('pool-v12-pal', v), v); await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(300);
       const r = await p.evaluate(() => {
-        const mob = innerWidth < 760, maxDrip = (mob ? 68 : 96) * (97 / 120) * 1.06, maxFall = mob ? 40 * .667 : 40, out = [];
+        const out = [];
         document.querySelectorAll('main>.sec').forEach(s => {
-          const cs = getComputedStyle(s, '::before'); if (cs.display === 'none' || cs.content === 'none' || cs.content === 'normal') return;
+          const e = s.querySelector(':scope>.dedge'); if (!e || getComputedStyle(e).display === 'none') return;
           const f = s.querySelector('h2,h3,.lede,.head,.txt,.center,.panel,.rackp,.wrap>*:not(.fx)'); if (!f) return;
-          const top = f.getBoundingClientRect().top - s.getBoundingClientRect().top; if (top < maxDrip + maxFall + 6) out.push(s.id + ':' + Math.round(top));
+          const top = f.getBoundingClientRect().top - s.getBoundingClientRect().top, edge = e.getBoundingClientRect().bottom - s.getBoundingClientRect().top;
+          if (top < edge + 4) out.push(s.id + ':' + Math.round(top) + '<' + Math.round(edge));
         }); return out;
       });
       if (r.length) bad++; console.log(t, v.padEnd(9), r.length ? 'TOO CLOSE: ' + r.join(' ') : 'clear');

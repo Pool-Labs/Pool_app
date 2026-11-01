@@ -11,7 +11,7 @@ python3 prototypes/v12/build.py                                    # rebuild ind
 
 | Command | What it checks |
 |---|---|
-| `node tools/site-qa/v12test.js` | Interactions at 1440px and 390px: every prototype option (background, colour, font, Drippy character), the hero form, the "With Pool" meter, all six Drippy ideas, the whirlpool, the card rack, the menu, the waitlist, the FAQ, broken images, sideways scroll. It also covers reduced motion and no-script. It ends with `errors []`. |
+| `node tools/site-qa/v12test.js` | Interactions at 1440px and 390px: every prototype option (background, colour, Drippy character), the display fonts, the liquid edges, the hero form, the "With Pool" meter, all six Drippy ideas, the whirlpool, the card rack, the menu, the waitlist, the FAQ, broken images, sideways scroll. It also covers reduced motion and no-script. It ends with `errors []`. |
 | `node tools/site-qa/drip-check.js` | In all seven palettes, at desktop and phone, every section's first content sits below the drips and their falling drops. |
 | `node /root/.claude/skills/design-taste-frontend/scripts/lint.mjs prototypes/v12/index.html` | Taste lint. Target: 0 FAIL, 0 WARN. |
 | `CHROME_PATH=$PWD/tools/site-qa/chrome-ns node /root/.claude/skills/design-taste-frontend/scripts/inspect.mjs http://localhost:8765/v12/index.html --out .scratch/inspect --allow glass,pill-nav` | Rendered-page inspector. Target: 0 FAIL. The 7 known warnings are listed in HANDOFF.md. |

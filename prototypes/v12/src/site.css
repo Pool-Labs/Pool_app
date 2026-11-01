@@ -1,4 +1,4 @@
-/* Pool v12. One page, one display face (Fraunces, the 70s soft serif; the prototype font slider tries others),
+/* Pool v12. One page, one display face (Titan One; the hero headline alone is set in Fraunces, the 70s soft serif),
    one ink, pastel pink grounds that drip into each other, after Klarna and Cash App. See DESIGN.md. */
 :root{
   --ground:#FFFFFF; --step:#F3F3F1; --ink:#172B47; --mute:#3F4D63; --white:#FFFFFF;
@@ -6,7 +6,7 @@
   --surface:#fff; --on-ink:#fff; --veil:rgba(255,255,255,.7); --menu:rgba(255,255,255,.94); --foot:#172B47; /* panels, text on ink, see-through chips, the phone menu, the footer */
   --field:#FFC9E3; --strong:#FF4FA7; --tint:#5A2440; --soft:#FFE6F2;
   --f-hero:var(--field); --f-drip:var(--field); --f-join:var(--field); --f-how:var(--step); --f-feat:var(--ground); --f-groups:var(--step); --f-drop:var(--ground);
-  --fd:"Fraunces",Georgia,serif; --fdw:900; --fdv:"SOFT" 100,"WONK" 1; --fdz:1; --fdl:.96; /* display face: family, weight, axes, size and leading (the font slider changes them) */ --fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --fd:"Titan One",system-ui,sans-serif; --fdw:400; --fdv:normal; --fdz:.92; --fdl:1; /* display face: Titan One everywhere (family, weight, axes, size factor, leading); only the hero headline keeps Fraunces */ --fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
   --gl:max(20px,env(safe-area-inset-left,0px)); --gr:max(20px,env(safe-area-inset-right,0px));
   --side:max(var(--gl),calc((100vw - 1280px)/2 + 20px));
   --r:24px; --ease:cubic-bezier(.16,1,.3,1);
@@ -37,6 +37,7 @@ input{caret-color:var(--strong)}
 
 .disp{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);letter-spacing:-.02em;line-height:var(--fdl)}
 .h1{font-size:calc(clamp(3.2rem,8.2vw,6rem) * var(--fdz))}
+#hero-h{--fd:"Fraunces",Georgia,serif;--fdw:900;--fdv:"SOFT" 100,"WONK" 1;--fdz:1;--fdl:.96} /* the line people land on keeps Fraunces */
 .h2{font-size:calc(clamp(2.5rem,4.6vw,4.4rem) * var(--fdz))}
 .h3{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);letter-spacing:-.015em;font-size:calc(clamp(1.9rem,3vw,2.8rem) * var(--fdz));line-height:1}
 .lede{font-size:clamp(18px,1.45vw,20px);line-height:1.45;max-width:46ch}
@@ -77,7 +78,7 @@ input{caret-color:var(--strong)}
 .nav::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--glass);box-shadow:var(--glass-edge)} /* taste-skill-ignore: the floating nav, lifted off the page */
 .brand{display:flex;align-items:center;gap:8px;text-decoration:none;margin-right:auto}
 .brand img{width:34px;height:auto}
-.brand span{font-size:30px;line-height:1;translate:0 -2px;font-family:"Fraunces",Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1}
+.brand span{font-size:28px;line-height:1;translate:0 -1px;font-family:var(--fd);font-weight:var(--fdw)}
 .nav nav{display:flex;align-items:center;gap:2px;font-weight:600;font-size:16px}
 .nav nav a:not(.btn){text-decoration:none;min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;transition:background .2s}
 .nav nav a:not(.btn):hover{background:var(--veil)}
@@ -386,26 +387,27 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 /* phones turned sideways: one column, so pictures keep a sensible width */
 @media(max-height:520px) and (max-width:1000px){.zrow .ph,.imgs,.what .whirl{max-width:520px;margin-inline:auto;width:100%}}
 
-/* ---------- v12 grounds: pastel pink everywhere, never white. The section above drips into the next,
-   and the light from a pool floor plays faintly over everything. The prototype switch tries each layer alone. ---------- */
+/* ---------- v12 grounds: pastel pink everywhere, never white. The section above pours into the next as liquid:
+   an inline SVG edge (drips.py) whose drips ooze, whose edge swells and whose drops break off and fall. ---------- */
 main>.sec{position:relative;isolation:isolate;background:var(--bg)}
 .hero .stage{isolation:isolate}
 .foot{position:relative;isolation:isolate}
-main>.sec[data-p]::before,html[data-every] main>.sec:not(:first-child)::before,.foot::before{content:"";position:absolute;left:0;right:0;top:-2px;height:96px;z-index:-1;pointer-events:none;background:var(--prev);
-  -webkit-mask:url(assets/fx/drips.svg) repeat-x 0 0/960px 96px;mask:url(assets/fx/drips.svg) repeat-x 0 0/960px 96px}
-/* moving grounds: an fx layer in each section holds the pool light, the falling drops and the ripples */
+:root{--dh:clamp(104px,10.4vw,150px)} /* how tall the liquid edge is: drips and falling drops stay inside it */
+.dedge{display:none;position:absolute;left:0;top:-2px;width:100%;height:var(--dh);z-index:-1;pointer-events:none;overflow:hidden;fill:var(--prev)}
+main>.sec[data-p]>.dedge,html[data-every] main>.sec:not(:first-child)>.dedge,.foot>.dedge{display:block}
+.dedge .fg{transform-box:view-box;transform-origin:0 0;animation:ooze var(--t) ease-in-out var(--l) infinite alternate}
+.dedge .sw{animation:swell var(--t) ease-in-out var(--l) infinite alternate}
+.dedge .dp{transform-box:fill-box;transform-origin:50% 50%;animation:dfall calc(var(--t) * 2) linear var(--l) infinite}
+.js .dedge:not(.run) *{animation-play-state:paused}
+@keyframes ooze{from{transform:scaleY(var(--k))}to{transform:none}}
+@keyframes swell{from{transform:translateY(-6px)}to{transform:translateY(3px)}}
+@keyframes dfall{0%{transform:translateY(var(--o)) scale(.5)}
+  46%{transform:translateY(-1px) scale(.85);animation-timing-function:ease-in}
+  54%{transform:translateY(9px) scale(1);animation-timing-function:cubic-bezier(.45,0,.9,.5)}
+  79%{transform:translateY(var(--f)) scale(.8)}
+  80%,100%{transform:translateY(var(--o)) scale(0)}}
+/* the fx layer in each section holds the ripples */
 .fx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.fx::before,.fx::after{content:"";position:absolute;mix-blend-mode:soft-light;will-change:transform}
-.fx::after{top:-440px;left:-440px;right:0;bottom:0;background:url(assets/fx/caustics.webp) 0 0/440px 440px;opacity:.26;animation:caus 36s linear infinite}
-.fx::before{top:-660px;left:0;right:-660px;bottom:0;background:url(assets/fx/caustics.webp) 0 0/660px 660px;opacity:.16;animation:caus2 58s linear infinite}
-@keyframes caus{to{transform:translate3d(440px,440px,0)}}
-@keyframes caus2{to{transform:translate3d(-660px,660px,0)}}
-.fx:not(.run)::before,.fx:not(.run)::after{animation-play-state:paused}
-/* drips: the edge swells a little, and drops form at the tips and fall */
-main>.sec[data-p]::before,html[data-every] main>.sec:not(:first-child)::before,.foot::before{transform-origin:50% 0;animation:swell 6s ease-in-out infinite alternate}
-@keyframes swell{to{transform:scaleY(1.06)}}
-.drop{position:absolute;width:9px;height:12px;margin-left:-4.5px;background:var(--prev);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:fall var(--d,3s) cubic-bezier(.5,0,.9,.4) forwards}
-@keyframes fall{0%{transform:translateY(-6px) scale(.3,.5);opacity:0}18%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(var(--fy,70px)) scale(.85,1.05);opacity:0}}
 /* ripples: rings spread across the ground like drops landing in a pool */
 :root{--ripc:rgba(255,79,167,.42);--ripc:color-mix(in srgb,var(--strong) 48%,transparent)}  /* the palette accent at half strength reads on every pastel */
 html[data-pal="navy"],html[data-navyalt] main>section[data-alt]{--ripc:rgba(255,201,227,.35)}
@@ -413,21 +415,15 @@ html[data-pal="navy"],html[data-navyalt] main>section[data-alt]{--ripc:rgba(255,
 .wrip::after{content:"";position:absolute;inset:22%;border-radius:50%;border:1.5px solid var(--ripc);opacity:.7}
 @keyframes wrip{from{transform:scale(.08,.04);opacity:1}to{transform:scale(1,.42);opacity:0}}
 /* waves: the seam between sections becomes a wave that keeps flowing */
-html[data-bg="waves"] main>.sec[data-p]::before,html[data-bg="waves"][data-every] main>.sec:not(:first-child)::before,html[data-bg="waves"] .foot::before{height:60px;-webkit-mask:url(assets/fx/wave.svg) repeat-x 0 0/480px 60px;mask:url(assets/fx/wave.svg) repeat-x 0 0/480px 60px;animation:wave 9s linear infinite}
+html[data-bg="waves"] main>.sec[data-p]::before,html[data-bg="waves"][data-every] main>.sec:not(:first-child)::before,html[data-bg="waves"] .foot::before{content:"";position:absolute;left:0;right:0;top:-2px;z-index:-1;pointer-events:none;background:var(--prev);height:60px;-webkit-mask:url(assets/fx/wave.svg) repeat-x 0 0/480px 60px;mask:url(assets/fx/wave.svg) repeat-x 0 0/480px 60px;animation:wave 9s linear infinite}
 @keyframes wave{to{-webkit-mask-position:480px 0;mask-position:480px 0}}
-/* which layers each background option shows */
-html[data-bg="light"] main>.sec::before,html[data-bg="light"] .foot::before,html[data-bg="ripples"] main>.sec::before,html[data-bg="ripples"] .foot::before,html[data-bg="plain"] main>.sec::before,html[data-bg="plain"] .foot::before{display:none}
-html[data-bg="drips"] .fx::before,html[data-bg="drips"] .fx::after,html[data-bg="ripples"] .fx::before,html[data-bg="ripples"] .fx::after,html[data-bg="waves"] .fx::before,html[data-bg="waves"] .fx::after,html[data-bg="plain"] .fx::before,html[data-bg="plain"] .fx::after{display:none}
+/* which layers each background option shows: the liquid edge is the default */
+html[data-bg] .dedge{display:none!important}
 @media(max-width:760px){
-  main>.sec[data-p]::before,html[data-every] main>.sec:not(:first-child)::before,.foot::before{height:72px;-webkit-mask-size:640px 68px;mask-size:640px 68px}
-  .fx::after{top:-320px;left:-320px;background-size:320px 320px;animation-name:caus-m}
-  .fx::before{top:-480px;right:-480px;background-size:480px 480px;animation-name:caus2-m}
   html[data-bg="waves"] main>.sec[data-p]::before,html[data-bg="waves"][data-every] main>.sec:not(:first-child)::before,html[data-bg="waves"] .foot::before{height:44px;-webkit-mask-size:320px 44px;mask-size:320px 44px;animation-name:wave-m}
 }
-@keyframes caus-m{to{transform:translate3d(320px,320px,0)}}
-@keyframes caus2-m{to{transform:translate3d(-480px,480px,0)}}
 @keyframes wave-m{to{-webkit-mask-position:320px 0;mask-position:320px 0}}
-@media(prefers-reduced-motion:reduce){.fx::before,.fx::after,main>.sec::before,.foot::before{animation:none!important}.drop,.wrip{display:none}}
+@media(prefers-reduced-motion:reduce){main>.sec::before,.foot::before,.dedge *{animation:none!important}.wrip{display:none}}
 /* on pink grounds, the light-grey surfaces become frosted white */
 .faq details{background:var(--veil)!important}
 .why .facts li+li{border-top-color:rgba(23,43,71,.12)}
@@ -535,7 +531,7 @@ html:not(.js) .story{aspect-ratio:auto}
 
 /* ---------- build your pool: pick it, see your year together, save it into the waitlist ---------- */
 .bd-card{position:relative;aspect-ratio:1.586;border-radius:6.5%/10.3%;overflow:hidden;background:#FF4FA7 center/cover no-repeat;color:#fff;container-type:inline-size;width:min(100%,340px);justify-self:center;transition:background-image .3s}
-.bd-card .bw{position:absolute;left:7%;top:8%;font-family:"Fraunces",Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:11cqw;line-height:1}
+.bd-card .bw{position:absolute;left:7%;top:8%;font-family:var(--fd);font-weight:var(--fdw);font-size:10cqw;line-height:1}
 .bd-card .bn{position:absolute;left:7%;right:30%;bottom:22%;font-weight:800;font-size:7.4cqw;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bd-card .bnum,.bd-card .bexp{position:absolute;bottom:9%;font-weight:700;font-size:5cqw;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .bd-card .bnum{left:7%}.bd-card .bexp{right:7%}
@@ -707,9 +703,6 @@ html[data-navyalt] .foot{--prev:var(--g1)}
 /* icons drawn as images take their colour from the theme too */
 :root{--arrow:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5l5 5 5-5%27 fill=%27none%27 stroke=%27%23172B47%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");--plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23172B47' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");--dim:#6B7486}
 html[data-pal="navy"],html[data-navyalt] main>section[data-alt]{--arrow:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5l5 5 5-5%27 fill=%27none%27 stroke=%27%23FFC9E3%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");--plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23FFC9E3' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");--dim:#B79CBF}
-/* the pool light reads stronger on navy, so it steps back there */
-html[data-pal="navy"] .fx::after,html[data-navyalt] main>section[data-alt] .fx::after{opacity:.13}
-html[data-pal="navy"] .fx::before,html[data-navyalt] main>section[data-alt] .fx::before{opacity:.08}
 
 /* more energy: the logo's own colours as grounds, navy type throughout */
 html[data-pal="hot"]{--g1:#FF4FA7;--g2:#FF70B8;--g3:#FF5FB0;--mute:#24344F;--field:#FFC9E3;--soft:#FFE6F2}
@@ -727,7 +720,8 @@ html[data-pal="party"] main>section[data-c="3"]{--bg:#C6F04D;--prev:#27BDF8;--fi
 html[data-pal="party"] .foot{--prev:#FF4FA7}
 
 /* the drips and their drops stay above the words: sections that drip start their content lower */
-main>.sec[data-p],html[data-every] main>.sec:not(:first-child){padding-top:clamp(112px,11vw,156px)}
+main>.sec[data-p],html[data-every] main>.sec:not(:first-child){padding-top:calc(var(--dh) + 10px)}
+html[data-bg] main>.sec[data-p],html[data-bg][data-every] main>.sec:not(:first-child){padding-top:clamp(96px,9vw,128px)}
 /* how a pool works: each step is its own soft bubble, numbered, the middle one tinted */
 .how .head{margin-bottom:clamp(28px,3.5vw,48px)}
 .zig{gap:clamp(16px,2vw,26px);counter-reset:step}
@@ -754,6 +748,4 @@ main>.sec[data-p],html[data-every] main>.sec:not(:first-child){padding-top:clamp
 .bd-save{justify-self:stretch}
 .bd-src{margin-top:clamp(20px,2.4vw,32px);max-width:80ch;font-size:14px;color:var(--mute)}
 @media(max-width:860px){.bd2{grid-template-columns:minmax(0,1fr)}.bd-sent{font-size:clamp(24px,6.4vw,32px)}}
-/* on the saturated palettes the pool light steps back, as it does on navy */
-html:is([data-pal="hot"],[data-pal="hotblocks"],[data-pal="pop"],[data-pal="party"]) .fx::after{opacity:.15}
-html:is([data-pal="hot"],[data-pal="hotblocks"],[data-pal="pop"],[data-pal="party"]) .fx::before{opacity:.09}
+

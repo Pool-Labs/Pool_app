@@ -6,9 +6,9 @@ for(const vp of [{width:1440,height:900},{width:390,height:844,isMobile:true,has
  await p.goto('http://localhost:8765/v12/standalone.html',{waitUntil:'networkidle'});await p.waitForTimeout(600);
  const o=[vp.width];
  await p.click(vp.width<860?'#mbtn':'#cbtn');await p.waitForTimeout(300);
- for(const a of ['drips','light','ripples','waves','plain','drips-light']){await p.click(`#rbar [data-bgopt="${a}"]`);o.push(a+':'+await p.evaluate(()=>document.documentElement.dataset.bg||'default'))}
+ for(const a of ['waves','ripples','plain','drips']){await p.click(`#rbar [data-bgopt="${a}"]`);o.push(a+':'+await p.evaluate(()=>document.documentElement.dataset.bg||'default'))}
  for(const v of ['navy','blocks','hot','hotblocks','pop','party','pink']){await p.click(`#rbar [data-pal="${v}"]`);o.push('pal-'+v+':'+await p.evaluate(()=>document.documentElement.dataset.pal||'pink'))}
- await p.click('#rbar [data-font="1"]');o.push('font1='+(await p.evaluate(()=>getComputedStyle(document.getElementById('hero-h')).fontFamily)).slice(1,10));await p.click('#rbar [data-font="0"]');
+ o.push('fonts='+await p.evaluate(()=>[getComputedStyle(document.getElementById('hero-h')).fontFamily.slice(1,9),getComputedStyle(document.querySelector('#what-h')).fontFamily.slice(1,10),getComputedStyle(document.querySelector('.brand span')).fontFamily.slice(1,10)].join('/')));o.push('edges='+await p.evaluate(()=>[...document.querySelectorAll('.dedge')].filter(e=>getComputedStyle(e).display!=='none').length));
  await p.click('#dpick button[data-dk="C"]');o.push('drippy='+await p.evaluate(()=>document.querySelectorAll('.dchar svg').length));await p.click('#dpick button[data-dk="A"]');
  o.push('rbarIn='+await p.evaluate(()=>document.getElementById('rbar').parentElement.id||document.getElementById('rbar').parentElement.className));
  await p.keyboard.press('Escape');await p.waitForTimeout(200);o.push('closedAfterColour='+await p.evaluate(()=>!document.getElementById('nav').classList.contains('open')&&!document.getElementById('nav').classList.contains('copen')));

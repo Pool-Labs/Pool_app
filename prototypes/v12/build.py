@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Builds Pool v12 (index.html, the published page, and standalone.html, the same document for local testing) from src/.
 Run from anywhere: python3 prototypes/v12/build.py"""
-import json, re, pathlib
+import json, re, pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from drips import drip_svg, GOO
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / 'src'
 read = lambda n: (SRC / n).read_text()
-# Figtree for text, Fraunces for display, and the display faces the prototype font slider can try. Browsers only
-# download the faces a page actually uses, so the extra families cost nothing until one is picked.
+# Figtree for text, Titan One for display, and Fraunces only for the hero headline (the founder's call, November 2026).
 FONTS = ('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1'
-         '&family=Titan+One&display=swap')  # the founder's two finalists: Fraunces and Titan One
+         '&family=Titan+One&display=swap')
 CHECK = '<svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg>'
 PLUS = '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M7 2v10M2 7h10"/></svg>'
 ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
@@ -34,7 +35,7 @@ def card_face(c, i):
     name, last4, exp = ON_CARD[i]
     ink = '#fff' if c in ('navy', 'water', 'pink') else '#172B47'  # printed in the card's own ink, as part of its picture
     return (f'{face_img(c)}<svg class="print" viewBox="0 0 100 158.6" aria-hidden="true" fill="{ink}">'
-            f'<text x="9" y="17" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="10" letter-spacing="-.2">Pool</text>'
+            f'<text x="9" y="17" font-family="Titan One,system-ui,sans-serif" font-size="9.5">Pool</text>'
             f'<text x="9" y="138" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="8.5">{name}</text>'
             f'<text x="9" y="149" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">•••• {last4}</text>'
             f'<text x="91" y="149" text-anchor="end" font-family="Figtree,system-ui,sans-serif" font-weight="700" font-size="6.5" letter-spacing=".4" opacity=".9">{exp}</text></svg>')
@@ -111,7 +112,11 @@ def grounds(html):
     html = re.sub(r'(<section class="[^"]*" id="([\w-]+)")', tag, html)
     return html.replace('<footer class="foot">', f'<footer class="foot" data-p="{prev}">')
 page = grounds(page)
-page = re.sub(r'(<section class="sec [^"]*"[^>]*>)', r'\1<i class="fx" aria-hidden="true"></i>', page)  # each section's layer for light, drops and ripples
+# each section gets a layer for the ripples, and a liquid edge where the section above pours into it (shown when it drips)
+seam = iter(range(100))
+page = re.sub(r'(<section class="sec [^"]*"[^>]*>)', lambda m: m.group(1) + '<i class="fx" aria-hidden="true"></i>' + drip_svg(next(seam)), page)
+page = re.sub(r'(<footer class="foot"[^>]*>)', lambda m: m.group(1) + drip_svg(next(seam)), page)
+page = GOO + '\n' + page
 js = read('drippy.js') + '\n' + read('site.js')
 used, cred = credits_for(page + js)
 left = [x for x in re.findall(r'\{\{[^}]+\}\}', page) if x != '{{CREDITS}}']; assert not left, left

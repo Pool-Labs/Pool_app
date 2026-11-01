@@ -1,12 +1,12 @@
 # Pool website: handoff for the next thread
 
-Last updated 1 November 2026. This is everything a new session needs to pick up the work. Read it fully, then `prototypes/v12/FEEDBACK.md`, the founder's running list of likes and dislikes.
+Last updated 1 November 2026, after round 3. This is everything a new session needs to pick up the work. Read it fully, then `prototypes/v12/FEEDBACK.md`, the founder's running list of likes and dislikes.
 
 ## Where things stand
 
 - **The active prototype is `prototypes/v12/`.** v11 and older versions stay untouched for reference.
 - **All requested work is done and pushed.** The founder has asked for nothing that is still unfinished.
-- **What the founder does next:** test on his iPhone, then choose fonts, colours and backgrounds from the page's three-dot menu.
+- **What the founder does next:** test round 3 on his iPhone, then pick a headline, colour and background from the page's three-dot menu. The font is decided.
 - **Branch:** all work so far is on `claude/pensive-turing-172k6n`. Don't open a pull request unless asked.
 
 | What | Link |
@@ -23,7 +23,8 @@ Last updated 1 November 2026. This is everything a new session needs to pick up 
   - Titan One;
   - the energetic palettes;
   - the How bubbles;
-  - the new Build your pool.
+  - the new Build your pool;
+  - round 3 (the liquid drips, Titan One with a Fraunces hero headline, the new headlines and copy).
 
 ## The product and the founder
 
@@ -99,6 +100,7 @@ More checks, publishing and the phone link are in `tools/site-qa/README.md`:
 
 | File | Role |
 |---|---|
+| `prototypes/v12/drips.py` | Writes the liquid edge between sections: an inline SVG per seam (seeded), plus the `#goo` filter. `build.py` puts one in every section and the footer. |
 | `prototypes/v12/build.py` | Assembles the page. It fills placeholders such as `{{SPIN}}`, `{{RACK}}`, `{{FACES:a,b}}`, `{{CARD:…}}`, `{{DRIP0}}`, `{{CREDITS}}` and `{{FEAT_LIST}}`. `grounds()` tags each section with `data-g` (ground role 1, 2 or 3), `data-p` (the role above, which draws the drips), `data-alt` on every other section, and `data-c` (an index cycling 0 to 3). Each `.sec` gets an `<i class="fx">` layer. Photo credits are built from the photos actually used. |
 | `prototypes/v12/src/page.html` | All markup, including the nav's prototype options popover `#rbar`. |
 | `prototypes/v12/src/site.css` | Main styles. Later blocks override earlier ones, and the file is commented by feature. |
@@ -106,7 +108,7 @@ More checks, publishing and the phone link are in `tools/site-qa/README.md`:
 | `prototypes/v12/src/site.js` | Every behaviour, one commented block per feature. |
 | `prototypes/v12/src/drippy.js` | The eight Drippy character SVGs, exposed as `window.DRIPPY`. |
 | `prototypes/v12/src/content.json` | The feature list, the whirlpool's moments and the group rails. |
-| `prototypes/v12/assets/` | `photos/` (webp at 1400px, plus credits.json), `cards/`, `faces/`, `logo/`, and `fx/` (`drips.svg` 960x120, `wave.svg` 480x60, `caustics.webp`). |
+| `prototypes/v12/assets/` | `photos/` (webp at 1400px, plus credits.json), `cards/`, `faces/`, `logo/`, and `fx/` (`wave.svg` 480x60). |
 | `prototypes/v12/README.md`, `DESIGN.md`, `INSIGHTS.md`, `FEEDBACK.md` | What's on the page, the design system, the research summary, the founder's likes and dislikes. |
 | `prototypes/v12/insights/` | The Playbook. `fill.py` fills `body.html` into `shell.html` to make `index.html`. The three research briefs are in `research/`. |
 
@@ -133,12 +135,13 @@ More checks, publishing and the phone link are in `tools/site-qa/README.md`:
   - The turn-taking palettes also set `data-every`, which makes every section drip.
   - `blocks` and `hotblocks` also set `data-navyalt`, which turns `data-alt` sections navy with pink type.
   - `party` colours sections by `data-c`.
-- **Backgrounds.** `html[data-bg]` is `drips-light` (default), `drips`, `light`, `ripples`, `waves` or `plain`.
-  - Pool light is two caustic layers in `.fx::before` and `.fx::after`, drifting in soft-light blend.
-  - Drops (`.drop`) and ripples (`.wrip`) are made by script, only in sections on screen.
-  - Waves swap the drip mask for `wave.svg`.
+- **Backgrounds.** `html[data-bg]` is unset for the default Drips, or `waves`, `ripples` or `plain`.
+  - Drips are the `.dedge` SVGs: the band's edge swells, the drips stretch and pull back, and drops break off the long tips and fall, all melted together by the `#goo` filter. They're filled with `--prev` and paused off screen (`.dedge.run`).
+  - The pool light (caustics) was removed at the founder's request. Don't bring it back.
+  - Ripples (`.wrip`) are made by script, only in sections on screen.
+  - Waves hide the liquid edge and draw a `wave.svg` mask instead.
   - All of it stops with reduced motion.
-  - Sections that drip have extra top padding, so the drips and drops stay clear of headings.
+  - Sections that drip start their content below the edge's height (`--dh`), so the drips and drops stay clear of headings.
 - **Prototype options popover** (`#rbar`), with its rows and localStorage keys:
 
   | Row | localStorage key |
@@ -146,7 +149,6 @@ More checks, publishing and the phone link are in `tools/site-qa/README.md`:
   | Colour | `pool-v12-pal` |
   | Headline (`#hero-h`; long options step down a size) | `pool-v12-head` |
   | Background | `pool-v12-bg` |
-  | Font: Fraunces or Titan One, via `--fd`, `--fdw`, `--fdv`, `--fdz` and `--fdl` | `pool-v12-font` |
   | Drippy character | `pool-v12-drippy` |
 
   On phones the popover sits inside the menu.
@@ -163,10 +165,10 @@ More checks, publishing and the phone link are in `tools/site-qa/README.md`:
 
 ## Open decisions for the founder
 
-1. **Font:** Fraunces or Titan One.
+1. **Font:** decided. Titan One everywhere, and Fraunces for the hero headline only (`#hero-h` sets its own `--fd`).
 2. **Colour:** one of the seven palettes.
-3. **Background:** one of the six options.
-4. **Headline:** recommended "Nobody fronts. Nobody chases.". "Spend it together" is close to Splitcard's line.
+3. **Background:** Drips (default), Waves, Ripples or Plain.
+4. **Headline:** eight options in the menu, built around his lines. Recommended: "Your life is social. Now your money is too.". "Spend it together" is close to Splitcard's line.
 5. **Drippy character:** one of the eight.
 6. **The Playbook's "Your calls":**
    - who can say yes for the group (recommended: approvers the host picks, with two yeses above an amount the host sets);
@@ -191,3 +193,9 @@ More checks, publishing and the phone link are in `tools/site-qa/README.md`:
 v1 to v5 were early directions the founder rejected. v6 to v9 were reference-led boards and builds. v10 brought the tunnel and spiral heroes. v11 became the single homepage, with the whirlpool, card rack, glass nav, font slider and Drippy booking. v12 is the researched version: the map motif, research-led copy and the Playbook, then the founder's rounds:
 - **Round 1:** palettes, moving backgrounds, the Drippy chat, homey photos, no bill-splitting comparisons, no pause buttons.
 - **Round 2:** Titan One, energetic palettes, How bubbles, drip clearance, the Build your pool sentence.
+- **Round 3:**
+  - liquid SVG drips that move and drop, which fixed the straight seam and the gaps between sections;
+  - the pool light removed;
+  - Titan One everywhere, with Fraunces for the hero headline only;
+  - eight headline options;
+  - copy moved toward "the social layer of money" and "your life is social, now your money is too".

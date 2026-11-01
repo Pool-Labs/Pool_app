@@ -1,7 +1,7 @@
 <header class="nav" id="nav">
   <a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="36" height="38"><span class="disp">Pool</span></a>
   <nav aria-label="Main" id="menu"><a href="#how">How it works</a><a href="#drippy">Drippy</a><a href="#groups">Groups</a><a href="#faq">FAQ</a><a class="btn" href="#join">Join the waitlist</a></nav>
-  <button class="cbtn" type="button" id="cbtn" aria-expanded="false" aria-controls="rbar" aria-label="Prototype options: colour, headline, background, font and Drippy" hidden><i style="--c:#FF4FA7"></i><i style="--c:#FFD83A"></i><i style="--c:#27BDF8"></i></button>
+  <button class="cbtn" type="button" id="cbtn" aria-expanded="false" aria-controls="rbar" aria-label="Prototype options: colour, headline, background and Drippy" hidden><i style="--c:#FF4FA7"></i><i style="--c:#FFD83A"></i><i style="--c:#27BDF8"></i></button>
   <div class="rbar" id="rbar" role="group" aria-label="Prototype options">
     <div class="rrow wrow"><b>Colour</b>
     <button type="button" data-pal="pink"><i style="--c:#FFC9E3"></i>Pink</button>
@@ -13,19 +13,18 @@
     <button type="button" data-pal="party"><i style="--c:#FF4FA7"></i><i style="--c:#FFD83A"></i><i style="--c:#27BDF8"></i><i style="--c:#C6F04D"></i>Pool party</button></div>
     <div class="rrow hrow"><b>Headline</b>
     <button type="button" data-head="0">Spend it together</button>
-    <button type="button" data-head="1">Everyone’s in</button>
-    <button type="button" data-head="2">Nobody fronts. Nobody chases.</button>
-    <button type="button" data-head="3">Stop being the bank</button></div>
+    <button type="button" data-head="1">The social layer of money</button>
+    <button type="button" data-head="2">Your life is social. Now your money is too.</button>
+    <button type="button" data-head="3">Money, made social</button>
+    <button type="button" data-head="4">Social spending for everyone</button>
+    <button type="button" data-head="5">Do life together. Money included.</button>
+    <button type="button" data-head="6">Experience money together</button>
+    <button type="button" data-head="7">Nobody fronts. Nobody chases.</button></div>
     <div class="rrow wrow"><b>Background</b>
-    <button type="button" data-bgopt="drips-light">Drips and light</button>
     <button type="button" data-bgopt="drips">Drips</button>
-    <button type="button" data-bgopt="light">Pool light</button>
-    <button type="button" data-bgopt="ripples">Ripples</button>
     <button type="button" data-bgopt="waves">Waves</button>
+    <button type="button" data-bgopt="ripples">Ripples</button>
     <button type="button" data-bgopt="plain">Plain</button></div>
-    <div class="rrow"><b>Font</b>
-    <button type="button" data-font="0">Fraunces</button>
-    <button type="button" data-font="1">Titan One</button></div>
     <div class="rrow drow"><b>Drippy</b><span id="dpick" class="dpick" role="group" aria-label="Drippy character"></span></div>
   </div>
   <a class="btn cta" href="#join">Join the waitlist</a>
@@ -38,7 +37,7 @@
     <div class="twrap" aria-hidden="true"><div class="ring" id="ring"></div></div>
     <div class="core" id="ccore">
       <h1 id="hero-h" class="disp h1">Spend it together</h1>
-      <p class="lede">One shared pool and one card for your friends. Everyone chips in, everyone sees every dollar.</p>
+      <p class="lede">Dinners, trips, rent, the season. Your group chips into one pool and spends it together from one card, and everyone sees every dollar.</p>
       <p class="hpool" id="hpool" aria-hidden="true"><span class="stack" style="--ring:var(--surface)">{{FACES:maya,dev,liv}}</span><span class="hp-t"><b>Friday dinners</b> <span id="hp-n">6 of 6 in</span></span><span class="hp-ring" id="hp-ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#F3E3EB" stroke-width="4"/><circle id="hp-arc" cx="18" cy="18" r="15" fill="none" stroke="#FF4FA7" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/><circle class="hp-done" cx="18" cy="18" r="17" fill="#FF4FA7"/><path class="hp-done" d="M11.5 18.5l4.2 4.2 8.8-9" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></p>
       <form class="join" data-hero novalidate><input type="email" autocomplete="email" placeholder="you@school.edu" aria-label="Email"><button class="btn" type="submit">Join the waitlist</button></form><p class="note" role="status"></p>
     </div>
@@ -50,8 +49,8 @@
   <div class="wrap two">
     <div class="txt">
       <h2 id="what-h" class="disp h2 rv">Money is social now</h2>
-      <p class="lede rv">Almost everything good happens with other people: dinners, trips, game nights, the apartment you share.</p>
-      <p class="rv">But most accounts, cards and apps are built for one person. So somebody fronts it, everyone else owes them, and friends start keeping score. Pool is the social layer of money. Your group pools it, spends it and sees it together, so nobody has to front.</p>
+      <p class="lede rv">The best parts of life happen with your people: dinners, trips, game nights, the apartment you share.</p>
+      <p class="rv">But money still works like it’s just you: one account, one card, one person paying while everyone else pays them back. Pool is the social layer of money. Your group pools it, spends it and sees it together, so your money finally moves the way your friends do.</p>
       <a class="lnk rv" href="#how">See how a pool works {{ARROW}}</a>
     </div>
     <figure class="whirl rv" id="whirl">
@@ -68,7 +67,7 @@
     <div class="txt">
       <h2 id="fix-h" class="disp h2 rv">Always know who’s in</h2>
       <p class="lede rv">76% of Gen Z who fronted money for a group expense say they weren’t fully repaid.<a class="src" href="https://www.zelle.com/press-releases/new-zelle-research-group-chat-lit-settling-another-story" aria-label="Zelle, 2026 (source)">Zelle, 2026</a> The hard part is fronting it, chasing it and not knowing who’s paid.</p>
-      <p class="rv">In a pool, everyone chips in before the plan and watches it fill up. The planner stops being the bank, nobody sends the awkward reminder, and nobody keeps score.</p>
+      <p class="rv">In a pool, everyone chips in before the plan and watches it fill up together. Nobody plays the bank, nobody sends the awkward reminder, and the plan just happens.</p>
       <div class="seg rv" role="group" aria-label="Show the same plan">
         <button type="button" id="seg-old" aria-pressed="true" aria-controls="chat-old">The usual way</button>
         <button type="button" id="seg-new" aria-pressed="false" aria-controls="chat-new">With Pool</button>
@@ -112,7 +111,7 @@
   <div class="wrap">
     <div class="head">
       <h2 id="how-h" class="disp h2 rv">How a pool works</h2>
-      <p class="lede rv">Set it up once and use it all year. Nobody has to front anything. The app screens below are examples.</p>
+      <p class="lede rv">Set it up once and use it all year, for everything your group does together. The app screens below are examples.</p>
     </div>
     <ol class="zig">
       <li class="zrow two">
@@ -131,7 +130,7 @@
         <figure class="ph rv"><img src="assets/photos/hotpot-table.webp" alt="Friends crowded around a phone after a hot pot dinner" loading="lazy">
           <div class="ui" data-ui aria-hidden="true">{{CARD:Friday dinners:navy:rin,dev}}<div class="row hi">Dinner out, Rin tapped<b class="tab">−$154.20</b></div><div class="row">Left in the pool<b class="tab">$325.80</b></div></div>
         </figure>
-        <div class="txt"><h3 class="h3 rv">Tap the pool card</h3><p class="lede rv">The money’s already in. Tap your group’s virtual card, the bill comes out of the pool, and everyone in the pool sees it.</p><p class="rv">Nobody reaches for their own card. The host picks who can tap, and can change it anytime.</p></div>
+        <div class="txt"><h3 class="h3 rv">Spend it together</h3><p class="lede rv">The money’s already in. Tap your group’s virtual card, the bill comes out of the pool, and everyone in the pool sees it.</p><p class="rv">Nobody reaches for their own card. The host picks who can tap, and can change it anytime.</p></div>
       </li>
     </ol>
   </div>
@@ -139,7 +138,7 @@
 
 <section class="sec feats" id="features" aria-labelledby="f-h">
   <div class="wrap">
-    <h2 id="f-h" class="disp h2 rv">Your group’s money app</h2>
+    <h2 id="f-h" class="disp h2 rv">Money that moves like your group</h2>
     <p class="lede rv">One pool and one card for every group you’re in. Example groups and amounts.</p>
     <div class="fgrid">
       <div class="imgs rv" id="imgs" aria-hidden="true">{{FEAT_IMGS}}</div>
@@ -300,7 +299,7 @@
 <section class="sec faq" id="faq" aria-labelledby="faq-h">
   <div class="wrap">
     <h2 id="faq-h" class="disp h2 rv">Questions, answered</h2>
-    <details class="rv" open><summary>What is Pool?</summary><p>Pool is the social layer of money. Your group chips into one shared pool, spends together from one virtual card, and everyone sees every dollar. Nobody fronts, and nobody has to chase anyone.</p></details>
+    <details class="rv" open><summary>What is Pool?</summary><p>Pool is the social layer of money. Your life is already shared with your friends, and now your money can be too: your group chips into one shared pool, spends together from one virtual card, and everyone sees every dollar. Nobody fronts, and nobody has to chase anyone.</p></details>
     <details class="rv"><summary>Who can be in a pool?</summary><p>Anyone you invite: roommates, a team, a club, a chapter, coworkers, the group chat. You can be in as many groups as you like, and each one has its own pool for as long as you need it.</p></details>
     <details class="rv"><summary>Who controls the money in a pool?</summary><p>The host decides who can spend from the pool, and can change it anytime. Every chip-in and every spend shows up for everyone in the pool, so nothing moves without the group seeing it. Nobody can move the pool’s money into their own account, the host included.</p></details>
     <details class="rv"><summary>What does Drippy do?</summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it finds options, books the one your group picks, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
@@ -320,7 +319,7 @@
 <footer class="foot">
   <div class="wrap">
     <div class="cols">
-      <div><a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="36" height="38"><span class="disp">Pool</span></a><p class="tag disp">Pool. Tap. Done.</p><p>The social layer of money. One pool and one virtual card for every group you’re in.</p></div>
+      <div><a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="36" height="38"><span class="disp">Pool</span></a><p class="tag disp">Life’s better pooled.</p><p>The social layer of money. One pool and one virtual card for every group you’re in.</p></div>
       <div><h3>Pool</h3><ul><li><a href="#how">How it works</a></li><li><a href="#drippy">Drippy</a></li><li><a href="#groups">Groups</a></li><li><a href="#faq">FAQ</a></li></ul></div>
       <div><h3>Get in</h3><ul><li><a href="#join">Join the waitlist</a></li><li><a href="#card">Card styles</a></li><li><a href="https://poolapp.co">poolapp.co</a></li></ul></div>
     </div>

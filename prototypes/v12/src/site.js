@@ -39,8 +39,8 @@
     const setP=v=>{if(v==='pink')delete D.dataset.pal;else D.dataset.pal=v;D.toggleAttribute('data-every',['blocks','hotblocks','pop','party'].includes(v));D.toggleAttribute('data-navyalt',['blocks','hotblocks'].includes(v));pls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===v)));put(pk,v)};
     let pv=get(pk);if(!pls.some(b=>b.dataset.pal===pv))pv='pink';setP(pv);pls.forEach(b=>b.addEventListener('click',()=>setP(b.dataset.pal)));
     const bs=[...document.querySelectorAll('#rbar [data-bgopt]')],bk='pool-v12-bg';
-    const setBg=v=>{if(v==='drips-light')delete D.dataset.bg;else D.dataset.bg=v;bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bgopt===v)));put(bk,v)};
-    let bg=get(bk);if(!bs.some(b=>b.dataset.bgopt===bg))bg='drips-light';setBg(bg);bs.forEach(b=>b.addEventListener('click',()=>setBg(b.dataset.bgopt)));
+    const setBg=v=>{if(v==='drips')delete D.dataset.bg;else D.dataset.bg=v;bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bgopt===v)));put(bk,v)};
+    let bg=get(bk);if(!bs.some(b=>b.dataset.bgopt===bg))bg='drips';setBg(bg);bs.forEach(b=>b.addEventListener('click',()=>setBg(b.dataset.bgopt)));
     const dp=document.getElementById('dpick'),dk='pool-v12-drippy',R=window.DRIPPY;
     dp.innerHTML=R.list.map(c=>`<button type="button" data-dk="${c.k}" aria-label="${c.name}" title="${c.name}">${R.svg(c.k)}</button>`).join('');
     const setD=k=>{D.dataset.drippy=k;document.querySelectorAll('.dchar').forEach(el=>{el.innerHTML=R.svg(k,el.dataset.label||'')});dp.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dk===k)));put(dk,k)};
@@ -49,17 +49,6 @@
     const hb=[...document.querySelectorAll('#rbar [data-head]')],h1=document.getElementById('hero-h'),hk='pool-v12-head',H=hb.map(b=>b.textContent);
     const setH=i=>{h1.innerHTML=H[i].replace(/\. (?=\S)/,'.<br>');h1.classList.toggle('long',H[i].length>20);hb.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));put(hk,String(i))};
     let hi=parseInt(get(hk),10);if(!(hi>=0&&hi<H.length))hi=0;setH(hi);hb.forEach((b,j)=>b.addEventListener('click',()=>setH(j)));
-  }
-
-  /* ---------- prototype font: the two finalists, Fraunces and Titan One (remembered per viewer) ---------- */
-  {
-    /* family stack, weight, variation axes, size factor, leading */
-    const F=[['"Fraunces",Georgia,serif',900,'"SOFT" 100,"WONK" 1',1,.96],['"Titan One",system-ui,sans-serif',400,'normal',.92,1]];
-    const bs=[...document.querySelectorAll('#rbar [data-font]')],key='pool-v12-font';
-    const set=i=>{const f=F[i];[['--fd',f[0]],['--fdw',f[1]],['--fdv',f[2]],['--fdz',f[3]],['--fdl',f[4]]].forEach(([k,v])=>D.style.setProperty(k,v));
-      bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));try{localStorage.setItem(key,String(i))}catch(e){}};
-    let i=0;try{i=+localStorage.getItem(key)===1?1:0}catch(e){}
-    set(i);bs.forEach((b,j)=>b.addEventListener('click',()=>set(j)));
   }
 
   /* ===================== hero: the tunnel, then the hangout cards ===================== */
@@ -267,21 +256,15 @@
     fast=true;play(0);
   }
 
-  /* ===================== moving grounds: drops fall from the drips and ripples spread, only where you're looking ===================== */
+  /* ===================== moving grounds: the liquid edges and the ripples only move where you're looking ===================== */
   {
-    const fxs=[...document.querySelectorAll('.fx')],on=new Set(),first=document.querySelector('main>section');
-    const TIPS=[[874,80.6],[744.6,47.5],[452.5,96.5],[452.5,96.5],[217.8,94.8],[217.8,94.8],[66.6,40.7]];  /* drip tips in the 960px tile; the long ones twice */
+    const fxs=[...document.querySelectorAll('.fx,.dedge')],on=new Set();
     if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)on.add(e.target);else on.delete(e.target);e.target.classList.toggle('run',e.isIntersecting)}),{rootMargin:'80px 0px'});fxs.forEach(f=>io.observe(f))}
-    const drips=sec=>sec!==first&&(sec.hasAttribute('data-p')||D.hasAttribute('data-every'));
-    function drop(fx){const tile=innerWidth<760?640:960,k=tile/960,t=TIPS[Math.floor(Math.random()*TIPS.length)],x=Math.floor(Math.random()*Math.ceil(fx.clientWidth/tile))*tile+t[0]*k;if(x>fx.clientWidth-8)return;
-      const d=document.createElement('i');d.className='drop';d.style.left=x+'px';d.style.top=(t[1]*(innerWidth<760?68/120:.8)*1.03-4)+'px';d.style.setProperty('--fy',((14+Math.random()*26)*k).toFixed(1)+'px');d.style.setProperty('--d',(2.4+Math.random()*1.4).toFixed(2)+'s');
-      fx.appendChild(d);d.addEventListener('animationend',()=>d.remove())}
+    else fxs.forEach(f=>f.classList.add('run'));
     function ripple(fx){const r=document.createElement('i');r.className='wrip';r.style.left=(6+Math.random()*88)+'%';r.style.top=(12+Math.random()*76)+'%';fx.appendChild(r);r.addEventListener('animationend',()=>r.remove())}
     let last=0;
-    tick.push(now=>{if(reduce||now-last<650)return;last=now;const m=D.dataset.bg||'drips-light';
-      on.forEach(fx=>{const sec=fx.closest('section');
-        if((m==='drips-light'||m==='drips')&&sec&&drips(sec)&&Math.random()<.6)drop(fx);
-        if(m==='ripples'&&Math.random()<.75)ripple(fx)})});
+    tick.push(now=>{if(reduce||now-last<650)return;last=now;if(D.dataset.bg!=='ripples')return;
+      on.forEach(fx=>{if(fx.classList.contains('fx')&&Math.random()<.75)ripple(fx)})});
   }
 
   /* ===================== group rails: always moving; they stop under the pointer, or while a finger rests on them ===================== */
