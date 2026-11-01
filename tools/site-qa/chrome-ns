@@ -1,0 +1,3 @@
+#!/bin/sh
+# Chromium without the sandbox, for the taste inspector (CHROME_PATH) and impeccable (IMPECCABLE_BROWSER).
+exec "$(ls -d /opt/pw-browsers/chromium-*/chrome-linux64/chrome 2>/dev/null | tail -1)" --no-sandbox "$@"

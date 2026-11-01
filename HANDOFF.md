@@ -1,0 +1,193 @@
+# Pool website: handoff for the next thread
+
+Last updated 1 November 2026. This is everything a new session needs to pick up the work. Read it fully, then `prototypes/v12/FEEDBACK.md`, the founder's running list of likes and dislikes.
+
+## Where things stand
+
+- **The active prototype is `prototypes/v12/`.** v11 and older versions stay untouched for reference.
+- **All requested work is done and pushed.** The founder has asked for nothing that is still unfinished.
+- **What the founder does next:** test on his iPhone, then choose fonts, colours and backgrounds from the page's three-dot menu.
+- **Branch:** all work so far is on `claude/pensive-turing-172k6n`. Don't open a pull request unless asked.
+
+| What | Link |
+|---|---|
+| Homepage v12 (claude.ai artifact, private to the founder) | https://claude.ai/artifact/GFqLeZYVMrpJ9VRxcZo8ra · slug `7b8b4851-885c-41e5-acde-97152b3e3d07` · live version `1793550512-24ea` |
+| The Pool Playbook (research page) | https://claude.ai/artifact/2r7K83UQWmAioVhJhB9GxR · slug `0ef4793b-c64a-4f26-bc03-f1eb855148ca` · live version `1793470705-ee26` |
+| v11, unchanged | https://claude.ai/artifact/PidqZb19M26atpU1UVKCXp |
+| Boards: liquid backgrounds, Drippy characters, round-1 backgrounds | https://claude.ai/artifact/DssRsS64M44FAN37tAfdE6 · https://claude.ai/artifact/T1ARqA32MB4wyyqmtYXrvK · https://claude.ai/artifact/QzQwJaupmFcRKs629TJGix |
+| Phone test link (temporary Vercel preview, expired 17:29 UTC on 1 Nov) | Make a new one with `bash tools/site-qa/deploy-phone.sh` |
+
+**Notes on these links:**
+- A live version id goes stale as soon as anyone publishes. If a publish is refused as a conflict, re-read the artifact for its current version.
+- **The Playbook is one round behind.** It doesn't yet mention:
+  - Titan One;
+  - the energetic palettes;
+  - the How bubbles;
+  - the new Build your pool.
+
+## The product and the founder
+
+- **The company:** Pool is a pre-launch Gen Z "social spending" app for US college students. A friend group pools money first, then spends together from one shared virtual card.
+- **Drippy** is Pool's AI agent. It finds options, books on the group's yes and pays from the pool.
+- **Droplets** are non-cash rewards that unlock card looks.
+- **Positioning:** the founder's words are "the social layer of money". Nobody fronts, and friends share and spend together. Never read as bill splitting, and never compare Pool with bill-splitting apps.
+- **Audience:** college students first. That means roommates, teams, chapters, weekly dinners and long-term pools with real-sized amounts. Product context is in `PRODUCT.md`, which predates the "no crew" rule and still uses that word; the website must not.
+- **The founder:** Hussam, the cofounder. He dictates by voice, so expect mis-transcriptions:
+
+  | He typed | He meant |
+  |---|---|
+  | "pill splitting" | bill splitting |
+  | "Trippy" | Drippy |
+  | "Francis" | Fraunces |
+  | "Titan 1" or "the Italian one" | Titan One |
+  | "stuck images" | stock images |
+  | "ping" | pink |
+
+  When a reading is ambiguous and a wrong guess is costly, ask. Otherwise take the likely reading and say which one you took. "The Italian one" was misread as Shrikhand once, and he corrected it to Titan One.
+- **How he works:** he likes to compare options in place on the page, through the three-dot menu, rather than in separate files. He reviews on his iPhone and his Mac.
+
+## Hard rules
+
+- **Secrets:**
+  - Unsplash keys are in the env vars `UNSPLASH_ACCESS_KEY` and `UNSPLASH_SECRET_KEY`. Never print, log or commit them; read them at run time.
+  - Before every commit, scan the repo for their values.
+  - The anonymous Vercel deploy token lives in `.scratch/vercel-v12/.vercel/`. Never commit it.
+- **Git:**
+  - Use clear commit messages, with the attribution lines the session's system reminder gives.
+  - Never put model ids in commits, artifacts or code comments.
+- **Content:**
+  - No interest, lending, gambling or chance mechanics. Droplets have no cash value.
+  - No invented stats, testimonials, partners or user counts. Cited figures only, worded exactly as their sources:
+    - **Zelle 2026:** "76% of Gen Z who fronted money for a group expense say they weren't fully repaid".
+    - **Ally 2025:** "On average, Gen Z and millennials spend $250 a month on activities with friends, and only 18% budget for them".
+    - **Hall 2018:** "It takes more than 200 hours together before you can call someone a close friend".
+  - Label examples as examples.
+  - The card is virtual. Name no issuer or bank, and never imply FDIC insurance.
+  - No mention of Muslim or halal.
+  - Never say "instant", and make no speed claims ("the second it happens" was removed).
+  - Never call anyone out for not paying. Nudges are private, and status words are "in", "not in yet" and "Booked", never "owes".
+- **Photos:**
+  - College-aged and candid. No drinks or bar shelves, no revealing outfits, no brand logos, nobody older-looking. Keep the mix of people diverse.
+  - Unsplash is the source; Pinterest and social-media photos belong to the people in them.
+  - For each photo you use, call its API `download_location` once. The demo key is limited to 50 requests an hour.
+  - Credits go in `prototypes/v12/assets/photos/credits.json`, in the same format as the existing entries.
+- **Publishing:**
+  - Artifacts start private. The founder is shown a permission prompt for each publish. If he declines, don't retry the same call: tell him, and ask once later.
+
+## How to work on the site
+
+```bash
+python3 prototypes/v12/build.py                                    # src/ -> index.html and standalone.html (the same full document)
+(cd prototypes && python3 -m http.server 8765 >/dev/null 2>&1 &)   # http://localhost:8765/v12/index.html
+node tools/site-qa/v12test.js                                      # interaction tests, desktop and phone; ends with errors []
+node tools/site-qa/drip-check.js                                   # headings clear of the drips in every palette
+```
+
+More checks, publishing and the phone link are in `tools/site-qa/README.md`:
+- the taste lint;
+- the inspector, which has 7 known warnings: card-rows, size-count, no-footage, empty-middle (groups), pinned-over-picture (hero), hairline (.tc at 390px), name-only-title;
+- impeccable detect, with a baseline of 25 known findings;
+- the artifact file list;
+- the Vercel phone link and its QR code.
+
+**Before writing any page, use the guidance:**
+- read the artifacts server's `guide` topic `pages`;
+- load the design-taste-frontend skill;
+- if the session lacks the Artifact tool, publish with `mcp__claude-artifacts__publish_files`, using the slug, `base_version` and the files from `publish-list.py`.
+
+### Files
+
+| File | Role |
+|---|---|
+| `prototypes/v12/build.py` | Assembles the page. It fills placeholders such as `{{SPIN}}`, `{{RACK}}`, `{{FACES:a,b}}`, `{{CARD:…}}`, `{{DRIP0}}`, `{{CREDITS}}` and `{{FEAT_LIST}}`. `grounds()` tags each section with `data-g` (ground role 1, 2 or 3), `data-p` (the role above, which draws the drips), `data-alt` on every other section, and `data-c` (an index cycling 0 to 3). Each `.sec` gets an `<i class="fx">` layer. Photo credits are built from the photos actually used. |
+| `prototypes/v12/src/page.html` | All markup, including the nav's prototype options popover `#rbar`. |
+| `prototypes/v12/src/site.css` | Main styles. Later blocks override earlier ones, and the file is commented by feature. |
+| `prototypes/v12/src/hero.css` | Hero rules. It loads after `site.css`, so it wins: hero phone sizing lives here. |
+| `prototypes/v12/src/site.js` | Every behaviour, one commented block per feature. |
+| `prototypes/v12/src/drippy.js` | The eight Drippy character SVGs, exposed as `window.DRIPPY`. |
+| `prototypes/v12/src/content.json` | The feature list, the whirlpool's moments and the group rails. |
+| `prototypes/v12/assets/` | `photos/` (webp at 1400px, plus credits.json), `cards/`, `faces/`, `logo/`, and `fx/` (`drips.svg` 960x120, `wave.svg` 480x60, `caustics.webp`). |
+| `prototypes/v12/README.md`, `DESIGN.md`, `INSIGHTS.md`, `FEEDBACK.md` | What's on the page, the design system, the research summary, the founder's likes and dislikes. |
+| `prototypes/v12/insights/` | The Playbook. `fill.py` fills `body.html` into `shell.html` to make `index.html`. The three research briefs are in `research/`. |
+
+### How the page works
+
+- **Colours are tokens.**
+
+  | Token | Use |
+  |---|---|
+  | `--g1`, `--g2`, `--g3` | Grounds |
+  | `--ink` | Text |
+  | `--on-ink` | Text on ink-filled buttons |
+  | `--surface` | Panels |
+  | `--veil` | See-through chips |
+  | `--field`, `--soft`, `--tint`, `--strong` | Accents |
+  | `--mute`, `--dim` | Secondary text |
+  | `--arrow`, `--plus` | Themed SVG icons |
+  | `--ripc` | Ripple colour |
+  | `--foot` | Footer |
+
+  Only the story slides, the card art and the footer use fixed colours.
+- **Palettes.** `html[data-pal]` is set by script and stored in localStorage.
+  - The values are `pink` (default, no attribute), `navy`, `blocks`, `hot`, `hotblocks`, `pop` and `party`.
+  - The turn-taking palettes also set `data-every`, which makes every section drip.
+  - `blocks` and `hotblocks` also set `data-navyalt`, which turns `data-alt` sections navy with pink type.
+  - `party` colours sections by `data-c`.
+- **Backgrounds.** `html[data-bg]` is `drips-light` (default), `drips`, `light`, `ripples`, `waves` or `plain`.
+  - Pool light is two caustic layers in `.fx::before` and `.fx::after`, drifting in soft-light blend.
+  - Drops (`.drop`) and ripples (`.wrip`) are made by script, only in sections on screen.
+  - Waves swap the drip mask for `wave.svg`.
+  - All of it stops with reduced motion.
+  - Sections that drip have extra top padding, so the drips and drops stay clear of headings.
+- **Prototype options popover** (`#rbar`), with its rows and localStorage keys:
+
+  | Row | localStorage key |
+  |---|---|
+  | Colour | `pool-v12-pal` |
+  | Headline (`#hero-h`; long options step down a size) | `pool-v12-head` |
+  | Background | `pool-v12-bg` |
+  | Font: Fraunces or Titan One, via `--fd`, `--fdw`, `--fdv`, `--fdz` and `--fdl` | `pool-v12-font` |
+  | Drippy character | `pool-v12-drippy` |
+
+  On phones the popover sits inside the menu.
+- **Hero photos.** The tunnel photos are the `ph` array in `site.js`, and the four big focus photos are `FOC`.
+- **Drippy chat.**
+  - The `S` array in the Drippy block of `site.js` holds the conversations: ski cabin, food spend, Friday dinner, nudge Kai, rent, weekend.
+  - Each conversation runs: work steps, intro, options (`opts`), then `pick()` returns the ask, the yes button, the work steps, the receipt (`rc`) and the after-message.
+  - Only the chat box scrolls, never the page, and the box also accepts typed questions.
+- **Build your pool.**
+  - It's a sentence of four native `<select>`s, each sized to its words by script.
+  - `P` maps each purpose to its name on the card, people, amount, cadence and card look.
+  - Save fills the waitlist's group field and sets `window.poolDraft`.
+- **Section order:** hero, what (Money is social now), fix (Always know who's in), how (bubbles), features, drippy, groups, card (the rack), recap (Your year, pooled), why (Built for friends, not debt), build, join (the waitlist), faq, then the footer.
+
+## Open decisions for the founder
+
+1. **Font:** Fraunces or Titan One.
+2. **Colour:** one of the seven palettes.
+3. **Background:** one of the six options.
+4. **Headline:** recommended "Nobody fronts. Nobody chases.". "Spend it together" is close to Splitcard's line.
+5. **Drippy character:** one of the eight.
+6. **The Playbook's "Your calls":**
+   - who can say yes for the group (recommended: approvers the host picks, with two yeses above an amount the host sets);
+   - confirm the promises now on the page: private nudges, nobody can move pool money to themselves, sit a round out privately, a leaver gets their share of what's left, "booked" only with a confirmation number, the year recap;
+   - chip in from a link with no app (recommended: build it);
+   - no paid placement for Drippy (recommended: commit to it);
+   - choose the bank partly on revenue: exempt banks earn about 2.5 times the card fees;
+   - launch campus by campus, with real counts only and no invite gates;
+   - droplet rules.
+
+## Known caveats
+
+- **Photos to watch:**
+  - `burger-night` (the Burger night tile, the recap's Casa Verde slide and the rails) has blurred bar shelves at its right edge.
+  - `groceries` looks studio-shot, but carries the Apt 4B caption.
+  - `four-friends`, `campus-jump` and `arches-pose` are a bit posed.
+- **The Playbook** needs a refresh for the latest round.
+- **The phone link** is temporary. Make a fresh one per test session with `deploy-phone.sh`, or have the founder claim one. A permanent setup would need the founder's own Vercel login or a token (`vercel login` prints a device link he approves).
+
+## Version history in one line each
+
+v1 to v5 were early directions the founder rejected. v6 to v9 were reference-led boards and builds. v10 brought the tunnel and spiral heroes. v11 became the single homepage, with the whirlpool, card rack, glass nav, font slider and Drippy booking. v12 is the researched version: the map motif, research-led copy and the Playbook, then the founder's rounds:
+- **Round 1:** palettes, moving backgrounds, the Drippy chat, homey photos, no bill-splitting comparisons, no pause buttons.
+- **Round 2:** Titan One, energetic palettes, How bubbles, drip clearance, the Build your pool sentence.
