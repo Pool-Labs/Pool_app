@@ -14,8 +14,6 @@ for(const vp of [{width:1440,height:900},{width:390,height:844,isMobile:true,has
  await p.keyboard.press('Escape');await p.waitForTimeout(200);o.push('closedAfterColour='+await p.evaluate(()=>!document.getElementById('nav').classList.contains('open')&&!document.getElementById('nav').classList.contains('copen')));
  const hf=p.locator('form[data-hero]');await hf.locator('input').fill('x');await hf.locator('button').click();o.push('bad='+(await p.evaluate(()=>document.querySelector('form[data-hero]').nextElementSibling.textContent)).slice(0,10));
  await hf.locator('input').fill('sam@school.edu');await hf.locator('button').click();await p.waitForTimeout(900);o.push('prefill='+await p.inputValue('#wl-email'));
- // never wonder who's paid: switch to With Pool, the meter fills to 6 of 6
- await p.evaluate(()=>document.getElementById('fix').scrollIntoView({behavior:'instant'}));await p.waitForTimeout(300);await p.click('#seg-new');await p.waitForTimeout(4200);o.push('meter='+await p.textContent('#mt-of'));
  // drippy: every idea through to its answer (food has no options; it goes straight to a yes)
  await p.evaluate(()=>document.getElementById('drippy').scrollIntoView());await p.waitForTimeout(400);
  for(const k of [0,1,2,3,4,5]){await p.click(`.asks button[data-k="${k}"]`);await p.waitForTimeout(1900);if(k!==1){await p.click('#log .opt[data-i="0"]');await p.waitForTimeout(1400)}await p.click('#log .cfm .yes');await p.waitForTimeout(2200);

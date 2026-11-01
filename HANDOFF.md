@@ -152,19 +152,19 @@ More checks, publishing and the phone link are in `tools/site-qa/README.md`:
   | Drippy character | `pool-v12-drippy` |
 
   On phones the popover sits inside the menu.
-- **Hero photos.** The tunnel photos are the `ph` array in `site.js`, and the four big focus photos are `FOC`. Each tunnel photo carries its own `perspective()` in its transform (no shared `preserve-3d`), because iPhone Safari flattened the shared 3D space and drew the tunnel flat.
+- **Hero photos.** The tunnel photos are the `ph` array in `site.js`, and the four big focus photos are `FOC`. Between the headline and the first focus photo, `upd()` crossfades with the scroll (`A0` to `A1` of the hero's progress): the headline lifts and fades, the tunnel blurs back, then Apt 4B fades up. Each tunnel photo carries its own `perspective()` in its transform (no shared `preserve-3d`), because iPhone Safari flattened the shared 3D space and drew the tunnel flat.
 - **Drippy chat.**
   - The `S` array in the Drippy block of `site.js` holds the conversations: ski cabin, food spend, Friday dinner, nudge Kai, rent, weekend.
   - Each conversation runs: work steps, intro, options (`opts`), then `pick()` returns the ask, the yes button, the work steps, the receipt (`rc`) and the after-message.
   - Only the chat box scrolls, never the page, and the box also accepts typed questions.
-- **Section order:** hero, what (Money is social now), fix (Always know who's in), how (bubbles with loose chips, not app screens), features, drippy, card (the rack), groups, join (the waitlist), faq, then the footer. Round 4 removed Your year pooled, Built for friends not debt, and Build your pool; their code is in git history (commit 6186478).
+- **Section order:** hero, what (Money is social now), how (bubbles with loose chips, not app screens), features, drippy, card (the rack), groups, join (the waitlist), faq, then the footer. Round 4 removed Your year pooled, Built for friends not debt, and Build your pool; their code is in git history (commit 6186478). Round 5 removed Always know who's in ("The usual way / With Pool"), and with it the Zelle figure.
 
 ## Open decisions for the founder
 
 1. **Font:** decided. Titan One everywhere, and Fraunces for the hero headline only (`#hero-h` sets its own `--fd`).
 2. **Colour:** one of the ten palettes (Pink, Navy, Blocks, Mint, Sky, Lilac, Sand, Butter, Midnight, Ocean).
 3. **Background:** Drips (default), Waves, Ripples, Plain, Aurora, Fade, Dots, Grid or Shapes.
-4. **Headline:** eight options in the menu, built around his lines. Recommended: "Your life is social. Now your money is too.". "Spend it together" is close to Splitcard's line.
+4. **Headline:** eight options in the menu, built around his lines, including "Spending with others, reimagined". Recommended: "Your life is social. Now your money is too." or "Spending with others, reimagined". "Spend it together" is close to Splitcard's line.
 5. **Drippy character:** one of the eight.
 6. **The Playbook's "Your calls":**
    - who can say yes for the group (recommended: approvers the host picks, with two yeses above an amount the host sets);
@@ -203,3 +203,9 @@ v1 to v5 were early directions the founder rejected. v6 to v9 were reference-led
   - Recap, Why and Build removed;
   - seven palettes away from pink;
   - five continuous background designs.
+- **Round 5:**
+  - the scroll-led fade from the hero headline into the first hangout;
+  - a clear glass nav;
+  - the usual-way section removed;
+  - copy reframed as social spending for any group;
+  - the headline option "Spending with others, reimagined" added, and "Nobody fronts. Nobody chases." dropped.

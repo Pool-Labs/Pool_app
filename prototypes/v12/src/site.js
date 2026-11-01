@@ -74,7 +74,16 @@
     fo.innerHTML=FOC.map(([p,c])=>`<figure><figcaption>${c}</figcaption><img src="${P(p)}" alt="" loading="lazy"></figure>`).join('')+'<p class="fdots" aria-hidden="true">'+FOC.map(()=>'<i></i>').join('')+'</p>';
     let upd=()=>{};
     if(reduce){fo.classList.add('static');fo.setAttribute('role','region');fo.setAttribute('aria-label','Hangouts paid from a pool');sec.after(fo)}
-    else{const figs=[...fo.querySelectorAll('figure')],dots=[...fo.querySelectorAll('.fdots i')];let fk=-1;upd=s=>{const on=s>.3,k=on?Math.min(3,Math.floor((s-.3)/.7*4)):-1;sec.classList.toggle('focusing',on);if(k!==fk){figs.forEach((f,j)=>f.classList.toggle('on',j===k));dots.forEach((d,j)=>d.classList.toggle('on',j===k));fk=k}}}
+    else{const figs=[...fo.querySelectorAll('figure')],dots=[...fo.querySelectorAll('.fdots i')],tw=stg.querySelector('.twrap'),cc=document.getElementById('ccore');let fk=-2;
+      /* scrolling moves smoothly from the headline to the first hangout: the headline lifts and fades, the tunnel blurs back,
+         and Apt 4B's grocery run fades up, all following the scroll (a: 0 to 1), before the hangouts take turns */
+      const A0=.1,A1=.34,ease=t=>t*t*(3-2*t);
+      upd=s=>{const a=ease(clamp((s-A0)/(A1-A0))),f0=ease(clamp((a-.45)/.55));
+        cc.style.opacity=(1-ease(clamp(a*2.1))).toFixed(3);cc.style.transform=`translateZ(1px) translateY(${(-a*28).toFixed(1)}px)`;cc.style.visibility=a>.98?'hidden':'';
+        tw.style.filter=a>0?`blur(${(a*16).toFixed(1)}px)`:'';tw.style.opacity=(1-.88*a).toFixed(3);
+        const k=s<A1?(a>.45?0:-1):Math.min(3,Math.floor((s-A1)/(1-A1)*4));sec.classList.toggle("focusing",a>.45);
+        figs[0].style.opacity=s<A1?f0.toFixed(3):'';figs[0].style.transform=s<A1?`scale(${(.94+.06*f0).toFixed(3)})`:'';figs[0].classList.toggle('glide',s<A1);
+        if(k!==fk){figs.forEach((f,j)=>f.classList.toggle('on',j===k));dots.forEach((d,j)=>d.classList.toggle('on',j===k));fk=k}}}
     const core=[...document.querySelectorAll('#ccore>*')];
     document.getElementById('ccore').addEventListener('focusin',()=>{if(sec.classList.contains('focusing'))scrollTo({top:sec.getBoundingClientRect().top+scrollY-TOP,behavior:'auto'})});
     tick.push(now=>{
@@ -145,28 +154,6 @@
       if(!reduce&&!paused){if(hot<0&&!drag){phase+=dt*.012;base+=dt*.052}phase+=dy*.00006}
       if(!drag&&vel){phase+=vel*dt;vel*=Math.pow(.05,dt);if(Math.abs(vel)<.002)vel=0}
       draw()});
-  }
-
-  /* ===================== never wonder who's paid: the usual chat, or a pool you can watch fill ===================== */
-  {
-    const so=document.getElementById('seg-old'),sn=document.getElementById('seg-new'),co=document.getElementById('chat-old'),cn=document.getElementById('chat-new'),seg=so.parentElement;
-    const rows=[...cn.querySelectorAll('.ch-rows li')],fill=document.getElementById('mt-fill'),amt=document.getElementById('mt-amt'),of=document.getElementById('mt-of'),done=document.getElementById('mt-done'),st=document.getElementById('mt-st');
-    const msgs=[...co.querySelectorAll('.ch-log li')];let run=0;
-    const sleep=(ms,id)=>new Promise(r=>setTimeout(()=>r(id===run),reduce?0:ms));
-    const fillTo=n=>{const N=rows.length;fill.style.setProperty('--w',(n/N*100).toFixed(1)+'%');amt.textContent='$'+(n*160).toLocaleString('en-US');of.textContent=n+' of '+N+' in';
-      st.textContent=n>=N?'Booked':n===N-1?'One more and Drippy books it':'Maya said yes. Drippy books it when all '+N+' are in';st.classList.toggle('ok',n>=N)};
-    async function show(which){
-      const id=++run,isNew=which==='new';so.setAttribute('aria-pressed',String(!isNew));sn.setAttribute('aria-pressed',String(isNew));co.classList.toggle('on',!isNew);cn.classList.toggle('on',isNew);seg.classList.remove('nudge');
-      if(isNew){rows.forEach(r=>r.classList.add('wait'));done.classList.add('wait');fillTo(0);
-        for(let i=0;i<rows.length;i++){if(!await sleep(i?520:300,id))return;rows[i].classList.remove('wait');fillTo(i+1)}
-        if(!await sleep(500,id))return;done.classList.remove('wait')}
-      else{msgs.forEach(m=>m.style.opacity=reduce?1:0);for(let i=0;i<msgs.length;i++){if(!await sleep(i?(msgs[i].classList.contains('t')?700:420):200,id))return;msgs[i].style.opacity=1}
-        if(!await sleep(900,id))return;seg.classList.add('nudge')}
-    }
-    so.addEventListener('click',()=>show('old'));sn.addEventListener('click',()=>show('new'));
-    co.classList.add('on');
-    /* the chat plays once, the first time it comes into view */
-    if('IntersectionObserver' in window)new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){o.disconnect();show('old')}}),{threshold:.35}).observe(co);
   }
 
   /* ===================== your group's money app (Klarna) ===================== */

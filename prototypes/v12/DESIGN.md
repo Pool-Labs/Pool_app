@@ -43,7 +43,7 @@ Each section's ground pours into the next as liquid. `drips.py` writes an inline
 - **Hero headline:** only the line people land on keeps Fraunces Black, with SOFT 100 and WONK 1 (`#hero-h` sets its own `--fd`).
 - **Text:** Figtree 400 to 800.
 - **Sizes:** display, h3, lede 18 to 20px, body 16 to 18px, small 14px. Numbers use tabular figures.
-- **Hero headline options** (prototype menu): "Spend it together", "The social layer of money", "Your life is social. Now your money is too.", "Money, made social", "Social spending for everyone", "Do life together. Money included.", "Experience money together" and "Nobody fronts. Nobody chases.". Any option over 20 characters steps down a size, and the two-sentence one breaks between its sentences.
+- **Hero headline options** (prototype menu): "Spend it together", "The social layer of money", "Your life is social. Now your money is too.", "Money, made social", "Social spending for everyone", "Do life together. Money included.", "Experience money together" and "Spending with others, reimagined". Any option over 20 characters steps down a size, and the two-sentence one breaks between its sentences.
 
 ## The page
 
@@ -51,7 +51,6 @@ Each section's ground pours into the next as liquid. `drips.py` writes an inline
 [floating glass nav: logo | links | three dots (prototype options) | Join the waitlist]
 [HERO pink: the tunnel of hangouts, headline, lede, the "Friday dinners" ring chip, email field]
 [What: text | the whirlpool of friends' plans]
-[Fix: text + cited figure + "The usual way / With Pool" switch | the Tahoe chat, two ways]
 [How: three numbered bubbles (soft-cornered cards, the middle one tinted), each a photo with a few loose chips (not app screens) and its text]
 [Features: photo stack | the Klarna-style list]
 [Drippy pink: mascot, then one chat window: the conversation scrolls inside it, idea bubbles and a type box sit at the bottom]

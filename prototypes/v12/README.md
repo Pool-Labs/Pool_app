@@ -17,16 +17,15 @@ Published, private to the owner until shared:
 
 1. **Hero:** the tunnel of hangouts from v11. Under the headline, a "Friday dinners" chip fills from 3 of 6 in to 6 of 6, then reads "Booked". That's Pool's map in the first three seconds. On phones the tunnel fills the top of the screen like a tunnel you look into.
 2. **Money is social now:** the whirlpool of friends' plans flowing into the pool.
-3. **Always know who's in:** the same Tahoe plan, two ways. "The usual way" plays a group chat where Maya fronts $960 and is still chasing $320 weeks later. "With Pool" shows the pool filling as each friend chips in, with a line saying what happens next ("One more and Drippy books it"), then "Booked". This is Pool's version of Uber's map: you always know who's in. Opens with a cited figure: 76% of Gen Z who fronted money for a group expense weren't fully repaid (Zelle, 2026).
-4. **How a pool works:** three steps, each in its own soft-cornered bubble with a numbered badge (the middle one tinted). A few loose chips sit over each photo, not app screens: there's no app to show yet.
-5. **Money that moves like your group:** the Klarna-style feature list.
-6. **Meet Drippy:** one chat window. Small idea bubbles under the conversation, and a box you can type in. Drippy shows its work, offers options as small cards, asks for the group's yes, books and posts a receipt. It also answers money questions ("What did we spend on food?" returns Apt 4B's year by category) and sends nudges you pick the tone of (chill, hype, spicy), privately.
-7. **Get your own custom Pool card:** Cash App's card rack.
-8. **A pool for every group you're in:** long-term groups with real-sized amounts, opening with a cited figure: it takes more than 200 hours together before you can call someone a close friend (Hall, 2018). The rails keep moving and stop while the pointer or a finger is on them.
-9. **Get your group in first:**
+3. **How a pool works:** three steps, each in its own soft-cornered bubble with a numbered badge (the middle one tinted). A few loose chips sit over each photo, not app screens: there's no app to show yet.
+4. **Money that moves like your group:** the Klarna-style feature list.
+5. **Meet Drippy:** one chat window. Small idea bubbles under the conversation, and a box you can type in. Drippy shows its work, offers options as small cards, asks for the group's yes, books and posts a receipt. It also answers money questions ("What did we spend on food?" returns Apt 4B's year by category) and sends nudges you pick the tone of (chill, hype, spicy), privately.
+6. **Get your own custom Pool card:** Cash App's card rack.
+7. **A pool for every group you're in:** long-term groups with real-sized amounts, opening with a cited figure: it takes more than 200 hours together before you can call someone a close friend (Hall, 2018). The rails keep moving and stop while the pointer or a finger is on them.
+8. **Get your group in first:**
     - The waitlist, with a line under each optional field saying why it's asked.
     - After you join, a card shows your group's spot on the list, with a seat for each friend you planned for.
-10. **Questions, answered:** opens with "What is Pool?" (the social layer of money), then who controls the money, whether Drippy can spend without asking, where the money will be kept, what if a plan costs more than you can spend, and what happens if someone leaves. It claims no bank or insurance before a partner is signed.
+9. **Questions, answered:** opens with "What is Pool?" (the social layer of money), then who controls the money, whether Drippy can spend without asking, where the money will be kept, what if a plan costs more than you can spend, and what happens if someone leaves. It claims no bank or insurance before a partner is signed.
 
 ## Grounds
 
@@ -36,7 +35,7 @@ Every section is a shade of pastel pink, never white. The section above pours in
 
 The three dots in the nav (inside the menu on phones) open:
 - **Colour:** ten palettes. Pink (default), Navy (a navy page with pastel pink type) and Blocks (pink and navy sections take turns), plus seven away from pink: Mint, Sky, Lilac, Sand, Butter, and two dark ones, Midnight (near-black with lime) and Ocean (deep teal with aqua). The hot pink palettes were removed at the founder's request.
-- **Headline:** eight lines, set in Fraunces: "Spend it together", "The social layer of money", "Your life is social. Now your money is too.", "Money, made social", "Social spending for everyone", "Do life together. Money included.", "Experience money together" and "Nobody fronts. Nobody chases."
+- **Headline:** eight lines, set in Fraunces: "Spend it together", "The social layer of money", "Your life is social. Now your money is too.", "Money, made social", "Social spending for everyone", "Do life together. Money included.", "Experience money together" and "Spending with others, reimagined"
 - **Background:** Drips (the default liquid edge), Waves (the seams flow), Ripples (rings spread like drops landing in water) and Plain. Five more make the page one continuous ground with a design behind it: Aurora (soft blooms of colour drifting), Fade (one long gradient down the page), Dots (halftone), Grid (graph paper) and Shapes (stickers bobbing down the margins). Each runs only while on screen and stops with reduced motion.
 - **Font:** decided. Titan One everywhere, with the hero headline alone in Fraunces.
 - **Drippy:** the eight characters from the character board. Every Drippy on the page redraws.

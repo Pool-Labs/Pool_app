@@ -96,7 +96,7 @@ for k, v in {'RACK': rack, 'CHECK': CHECK, 'PLUS': PLUS, 'ARROW': ARROW}.items()
 # v12 grounds: every section is a shade of pastel pink, never white, and the section above drips into it.
 # The colours sit here, in page order, so sections can move without the drips going wrong.
 PINK, BLUSH, ROSE = '#FFC9E3', '#FFE4F0', '#FFD3E7'
-GROUNDS = {'hero': PINK, 'what': BLUSH, 'fix': BLUSH, 'how': BLUSH, 'features': ROSE, 'drippy': PINK, 'card': ROSE, 'groups': PINK,
+GROUNDS = {'hero': PINK, 'what': BLUSH, 'how': BLUSH, 'features': ROSE, 'drippy': PINK, 'card': ROSE, 'groups': PINK,
            'join': BLUSH, 'faq': ROSE}
 def grounds(html):
     """Tag each section with its ground role (data-g), the role above it when that differs (data-p, which draws the drips),
@@ -123,7 +123,7 @@ left = [x for x in re.findall(r'\{\{[^}]+\}\}', page) if x != '{{CREDITS}}']; as
 page = page.replace('{{CREDITS}}', 'Photos from <a href="https://unsplash.com/?utm_source=pool_website&amp;utm_medium=referral">Unsplash</a> by ' + ', '.join(f'<a href="{u}">{n}</a>' for n, u in cred) + '.')
 css = read('site.css') + '\n' + read('hero.css')
 head = (f'<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
-        f'<title>Pool Homepage v12</title>\n<meta name="description" content="Pool homepage prototype v12: the social layer of money. Friend groups pool money first, spend together from one virtual card, and nobody fronts.">\n'
+        f'<title>Pool Homepage v12</title>\n<meta name="description" content="Pool homepage prototype v12: the social layer of money. Spending with others, reimagined: any group pools money and spends together from one virtual card.">\n'
         f'<meta name="claude:viewport-fit-sides" content="cover">\n'
         f'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
         f'<link href="{FONTS}" rel="stylesheet">\n<style>\n{css}</style>\n')

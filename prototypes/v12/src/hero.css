@@ -6,22 +6,22 @@
 html:not(.js) .hero .stage{position:relative;top:auto;height:auto;min-height:70svh;padding:160px 0 80px} /* clears the nav and, on phones, its no-script link row */
 html:not(.js) .core{position:relative}
 .hero .stage{background:var(--bg)}
-.twrap{position:absolute;inset:0;z-index:1;transition:filter .5s var(--ease),opacity .5s var(--ease)}
+.twrap{position:absolute;inset:0;z-index:1} /* its blur and fade follow the scroll (site.js) */
 .ring{position:absolute;left:50%;top:50%;width:0;height:0} /* no shared 3D space: each photo projects itself (site.js), which Safari can't flatten */
 .tc{transition:opacity .35s,visibility .35s;position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);cursor:pointer}
 .tc img{width:100%;height:100%;object-fit:cover}
 .tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:var(--surface);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;transition:opacity .25s,translate .35s var(--ease)}
 .tc:hover span,.tc.lit span{opacity:1;translate:-50% 0}
 /* Safari sorts 3D layers by depth and ignores z-index against flat ones: lifting the copy onto its own 3D layer keeps it in front of the ring */
-.core{transform:translateZ(1px);position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;text-align:center;gap:16px;padding:0 var(--gr) 0 var(--gl);pointer-events:none;transition:opacity .4s}
+.core{transform:translateZ(1px);position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;text-align:center;gap:16px;padding:0 var(--gr) 0 var(--gl);pointer-events:none}
 .core>*{pointer-events:auto}
 .core .lede{margin:0 auto;font-weight:500;max-width:36ch}
 .core .join{margin:8px auto 0}
-.focusing .twrap{filter:blur(16px);opacity:.12}
-.focusing .core{opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+html:not(.js) .focusing .twrap{filter:blur(16px);opacity:.12}
 .focus{position:absolute;inset:0;z-index:8;pointer-events:none;transform:translateZ(2px)}
-.focus figure{position:absolute;left:50%;top:50%;width:min(50vw,64vh,720px);translate:-50% -50%;opacity:0;visibility:hidden;transform:scale(.92);transition:opacity .45s var(--ease),transform .6s var(--ease),visibility 0s .45s}
+.focus figure{position:absolute;left:50%;top:50%;width:min(50vw,64vh,720px);translate:-50% -50%;opacity:0;visibility:hidden;transform:scale(.94);transition:opacity .7s var(--ease),transform .8s var(--ease),visibility 0s .7s}
 .focus figure.on{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}
+.focus figure.glide{transition:none} /* the first hangout fades up with the scroll, not on a timer */
 .focus figcaption{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);letter-spacing:-.015em;font-size:clamp(26px,2.8vw,40px);line-height:1.08;margin-bottom:18px;max-width:22ch;text-wrap:balance}
 .fdots{position:absolute;left:50%;bottom:clamp(20px,4vh,40px);translate:-50% 0;display:flex;gap:8px;opacity:0;transition:opacity .3s}
 .focusing .fdots{opacity:1}

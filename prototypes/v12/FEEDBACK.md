@@ -4,12 +4,15 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Keep doing
 
+- **Social spending, not bill splitting.** "Spending with others, reimagined." Every line frames Pool as how any group spends together (friends, roommates, teams, family, partners, coworkers), to widen the market. Avoid fronting and chasing language. Round 5.
+- **A clear glass navigation bar:** a light tint over a strong blur, so the page shows through, like iOS and Instagram. Not white.
+- **Smooth, scroll-led transitions.** The hero fades from the headline into the first hangout as you scroll, never a pop.
 - **Variety beyond pink.** He wants to see completely different colour families and background designs, to get out of the pink vibe. Round 4.
 - **Section order:** the card section sits above "A pool for every group you're in".
 - **Fluid drips that move.** Between sections the colour above pours into the next as liquid: the drips ooze, the edge swells, and droplets break off and fall. Round 3, November 2026.
 - **Titan One for everything except the hero headline,** which stays in Fraunces.
 - **Lines that sell the social side of money:** "the social layer of money", "your life is social, now your money is too", "social spending for everyone", "experience money together". Copy should feel like doing life with friends, not like settling debts.
-- **Positioning: "the social layer of money".** Pool is a major fintech's social spending layer. The message is that nobody fronts, and friends share and spend together.
+- **Positioning: "the social layer of money".** Pool is a major fintech's social spending layer: groups share and spend together.
 - **Energy,** but not hot pink. The hot pink grounds read as "wild" to him.
 - **Pastel pink with the navy text.** This is his favourite combination. He also wants to see the swap: a navy page with pink text.
 - **Sections that feel distinct.** "How a pool works" puts each step in its own soft-cornered bubble, not one full block.
@@ -26,6 +29,8 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Don't
 
+- **"The usual way / With Pool" comparisons,** or anything framed against splitting the bill.
+- **A white or frosted-opaque nav bar.**
 - **Hot pink grounds.**
 - **Anything that pretends to be the app.** The app isn't built, so no app screens or app-like panels, and no "the app screens below are examples". Generic chips are fine.
 - **The removed sections:** Your year pooled, Built for friends not debt, and Build your pool.
