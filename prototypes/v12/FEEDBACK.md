@@ -4,6 +4,7 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Keep doing
 
+- **Droplets as perks:** discounts, waived fees, a custom Pool card and Pool drip.
 - **Social spending, not bill splitting.** "Spending with others, reimagined." Every line frames Pool as how any group spends together (friends, roommates, teams, family, partners, coworkers), to widen the market. Avoid fronting and chasing language. Round 5.
 - **A clear glass navigation bar:** a light tint over a strong blur, so the page shows through, like iOS and Instagram. Not white.
 - **Smooth, scroll-led transitions.** The hero fades from the headline into the first hangout as you scroll, never a pop.
@@ -29,6 +30,8 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Don't
 
+- **Visible source chips** (like "Hall, 2018") on the page. They look unnatural. Keep the wording exact, and keep the source in HANDOFF.md.
+- **"Droplets have no cash value" in the features list.** Keep it in the footer and the FAQ only.
 - **"The usual way / With Pool" comparisons,** or anything framed against splitting the bill.
 - **A white or frosted-opaque nav bar.**
 - **Hot pink grounds.**

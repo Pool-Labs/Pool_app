@@ -61,7 +61,7 @@ Last updated 1 November 2026, after round 3. This is everything a new session ne
   - No invented stats, testimonials, partners or user counts. Cited figures only, worded exactly as their sources:
     - **Zelle 2026:** "76% of Gen Z who fronted money for a group expense say they weren't fully repaid".
     - **Ally 2025:** "On average, Gen Z and millennials spend $250 a month on activities with friends, and only 18% budget for them".
-    - **Hall 2018:** "It takes more than 200 hours together before you can call someone a close friend".
+    - **Hall 2018:** "It takes more than 200 hours together before you can call someone a close friend". This is the only figure still on the page (Groups). Since round 6 its source chip is hidden at the founder's request; the source is https://news.ku.edu/2018/03/06/study-reveals-number-hours-it-takes-make-friend
   - Label examples as examples.
   - The card is virtual. Name no issuer or bank, and never imply FDIC insurance.
   - No mention of Muslim or halal.
@@ -173,7 +173,7 @@ More checks, publishing and the phone link are in `tools/site-qa/README.md`:
    - no paid placement for Drippy (recommended: commit to it);
    - choose the bank partly on revenue: exempt banks earn about 2.5 times the card fees;
    - launch campus by campus, with real counts only and no invite gates;
-   - droplet rules.
+   - droplet rules, including the perks now on the page: discounts, waived fees, a custom Pool card and Pool drip. Waived fees and discounts are new promises that need his yes.
 
 ## Known caveats
 
@@ -203,6 +203,10 @@ v1 to v5 were early directions the founder rejected. v6 to v9 were reference-led
   - Recap, Why and Build removed;
   - seven palettes away from pink;
   - five continuous background designs.
+- **Round 6:**
+  - source chips removed from the page;
+  - droplets are now described as perks: discounts, waived fees, a custom Pool card and Pool drip;
+  - "no cash value" stays only in the FAQ and the footer.
 - **Round 5:**
   - the scroll-led fade from the hero headline into the first hangout;
   - a clear glass nav;
