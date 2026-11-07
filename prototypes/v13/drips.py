@@ -4,7 +4,7 @@ break off and fall. A goo filter (#goo in page.html) melts them into one liquid.
 but each build is the same. Pure SVG and CSS: it works without script and stops with reduced motion."""
 import random
 
-W, H, BAND = 1920, 170, 20  # viewBox width and height; the band's resting edge
+W, H, BAND = 1920, 220, 22  # viewBox width and height; the band's resting edge
 
 def drip_svg(seed):
     r = random.Random(seed)
@@ -20,7 +20,7 @@ def drip_svg(seed):
     while x < W - 20:
         n = r.uniform(8, 15)                    # neck half width
         b = n * r.uniform(1.15, 1.35)           # bulb radius
-        L = r.choice([r.uniform(44, 60), r.uniform(56, 90), r.uniform(84, 118), r.uniform(84, 118)])  # how far the tip hangs
+        L = r.choice([r.uniform(48, 70), r.uniform(70, 110), r.uniform(110, 160), r.uniform(110, 160)])  # how far the tip hangs
         e = BAND + 6                            # just under the band's edge
         f = n + min(r.uniform(14, 24), max(5, (L - b - e) * .8))  # half width where the drip leaves the band
         y0 = e + (f - n) * .75                  # where the flare has narrowed into the neck
@@ -33,7 +33,7 @@ def drip_svg(seed):
             els.append(f'<circle class="dp" cx="{x:.0f}" cy="{L - b:.0f}" r="{b * .86:.1f}" style="--t:{t:.1f}s;--l:-{l:.1f}s;--o:-{o:.0f}px;--f:{r.uniform(H - L - 26, H - L - 8):.0f}px"/>')
         x += r.uniform(110, 250)
     return (f'<svg class="dedge" viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">'
-            f'<g filter="url(#goo)">{"".join(els)}</g></svg>')
+            f'<g filter="url(#goo)"><g class="pour">{"".join(els)}</g></g></svg>')
 
 GOO = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="goo" x="-5%" y="-60%" width="110%" height="220%" color-interpolation-filters="sRGB">'
        '<feGaussianBlur stdDeviation="5.5"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 20 -8"/></filter></svg>')

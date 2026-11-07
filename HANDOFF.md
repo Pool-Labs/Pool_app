@@ -4,7 +4,12 @@ Last updated 1 November 2026, after round 3. This is everything a new session ne
 
 ## Where things stand
 
-- **The active prototype is `prototypes/v12/`.** v11 and older versions stay untouched for reference.
+- **Two live prototypes.**
+  - `prototypes/v12/` is the founder's line through round 6.
+  - `prototypes/v13/` is the redesign from the outside review (November 2026); see its README.md for what changed and why.
+  - The founder compares them on his phone. v11 and older versions stay untouched.
+- **Phone links:** `bash tools/site-qa/deploy-phone.sh v12` or `bash tools/site-qa/deploy-phone.sh v13`. v13 has its own tests: `node tools/site-qa/v13test.js` and `VER=v13 node tools/site-qa/drip-check.js`.
+- **Drippy brief:** a designer brief for the AI companion is at https://claude.ai/artifact/9dDeoj7ZrA5RAv9qvkmpyf. It is private to the founder.
 - **All requested work is done and pushed.** The founder has asked for nothing that is still unfinished.
 - **What the founder does next:** test round 3 on his iPhone, then pick a headline, colour and background from the page's three-dot menu. The font is decided.
 - **Branch:** all work so far is on `claude/pensive-turing-172k6n`. Don't open a pull request unless asked.

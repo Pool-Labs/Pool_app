@@ -93,21 +93,17 @@ page = re.sub(r'\{\{FACES:([\w,]+)\}\}', lambda m: ''.join(face(f) for f in m.gr
 page = re.sub(r'\{\{CARD:([^:}]+):(\w*):([\w,]*)\}\}', lambda m: card(m.group(1), m.group(2), m.group(3).split(',') if m.group(3) else ()), page)
 for k, v in {'RACK': rack, 'CHECK': CHECK, 'PLUS': PLUS, 'ARROW': ARROW}.items():
     page = page.replace('{{%s}}' % k, v)
-# v12 grounds: every section is a shade of pastel pink, never white, and the section above drips into it.
-# The colours sit here, in page order, so sections can move without the drips going wrong.
-PINK, BLUSH, ROSE = '#FFC9E3', '#FFE4F0', '#FFD3E7'
-GROUNDS = {'hero': PINK, 'what': BLUSH, 'how': BLUSH, 'features': ROSE, 'drippy': PINK, 'card': ROSE, 'groups': PINK,
-           'join': BLUSH, 'faq': ROSE}
+# v13 grounds: three chapters instead of nine shades of pink. Light (L) and deep (D) take turns, and the section above
+# pours into the next only where the chapter changes: what into Drippy, How into the card, the FAQ into the footer.
+GROUNDS = {'hero': 'L', 'what': 'L', 'drippy': 'D', 'how': 'D', 'card': 'L', 'groups': 'L', 'join': 'L', 'faq': 'L'}
 def grounds(html):
-    """Tag each section with its ground role (data-g), the role above it when that differs (data-p, which draws the drips),
-    and data-alt on every other section, which the pink-and-navy blocks palette turns navy."""
-    role = {PINK: '1', BLUSH: '2', ROSE: '3'}
-    prev, idx = None, 0
+    """Tag each section with its chapter (data-g, plus data-dark for deep ones) and, where it changes, the chapter above (data-p, which draws the pour)."""
+    prev = None
     def tag(m):
-        nonlocal prev, idx
-        g = role[GROUNDS.get(m.group(2), BLUSH)]
-        attrs = f' data-g="{g}"' + (f' data-p="{prev}"' if prev and prev != g else '') + (' data-alt' if idx % 2 else '') + f' data-c="{idx % 4}"'
-        prev, idx = g, idx + 1
+        nonlocal prev
+        g = GROUNDS.get(m.group(2), 'L')
+        attrs = f' data-g="{g}"' + (' data-dark' if g == 'D' else '') + (f' data-p="{prev}"' if prev and prev != g else '')
+        prev = g
         return m.group(1) + attrs
     html = re.sub(r'(<section class="[^"]*" id="([\w-]+)")', tag, html)
     return html.replace('<footer class="foot">', f'<footer class="foot" data-p="{prev}">')
@@ -123,7 +119,7 @@ left = [x for x in re.findall(r'\{\{[^}]+\}\}', page) if x != '{{CREDITS}}']; as
 page = page.replace('{{CREDITS}}', 'Photos from <a href="https://unsplash.com/?utm_source=pool_website&amp;utm_medium=referral">Unsplash</a> by ' + ', '.join(f'<a href="{u}">{n}</a>' for n, u in cred) + '.')
 css = read('site.css') + '\n' + read('hero.css')
 head = (f'<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
-        f'<title>Pool Homepage v12</title>\n<meta name="description" content="Pool homepage prototype v12: the social layer of money. Spending with others, reimagined: any group pools money and spends together from one virtual card.">\n'
+        f'<title>Pool Homepage v13</title>\n<meta name="description" content="Pool homepage prototype v13: the social layer of money. Spending with others, reimagined: any group pools money and spends together from one virtual card.">\n'
         f'<meta name="claude:viewport-fit-sides" content="cover">\n'
         f'<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
         f'<link href="{FONTS}" rel="stylesheet">\n<style>\n{css}</style>\n')

@@ -69,7 +69,7 @@
    750
   ],
   [
-   "birthday-hats",
+   "dorm-candles",
    "Theo’s birthday",
    "Birthday fund",
    440
@@ -103,18 +103,6 @@
    "Finals week",
    "Econ 101 study group",
    260
-  ],
-  [
-   "pickleball-crew",
-   "Sunday pickleball",
-   "Pickleball club",
-   360
-  ],
-  [
-   "jeep-snow",
-   "Tahoe trip",
-   "Ski club",
-   2400
   ]
  ],
  "pools": [
@@ -174,7 +162,7 @@
    ]
   ],
   [
-   "jeep-snow",
+   "cocoa-night",
    "Ski club",
    "All season, 6 friends",
    "$2,400 pooled",
@@ -196,18 +184,7 @@
    ]
   ],
   [
-   "pickleball-crew",
-   "Pickleball club",
-   "Sundays, 8 players",
-   "$360 pooled",
-   [
-    "rin",
-    "dev",
-    "leo"
-   ]
-  ],
-  [
-   "birthday-hats",
+   "dorm-candles",
    "Birthday fund",
    "The group chat, 7",
    "$440 pooled",

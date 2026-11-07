@@ -43,7 +43,7 @@ input{caret-color:var(--strong)}
 .lede{font-size:clamp(18px,1.45vw,20px);line-height:1.45;max-width:46ch}
 
 .wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 var(--gr) 0 var(--gl)}
-.sec{padding:clamp(88px,9vw,128px) 0}
+.sec{padding:clamp(64px,6.5vw,100px) 0}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,88px);align-items:center}
 .center{text-align:center;display:grid;justify-items:center}
 
@@ -354,7 +354,7 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 .foot :focus-visible{outline-color:#fff}
 
 /* entrance: every part is readable at rest; with script it rises the last 24px and firms up as it enters */
-.js .rv{opacity:.5;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1)}
 .js .rv.in{opacity:1;transform:none}
 
 @media(max-width:860px){
@@ -401,7 +401,7 @@ html:not(.js) .nav nav{display:flex;position:absolute;left:0;right:0;top:calc(10
 main>.sec{position:relative;isolation:isolate;background:var(--bg)}
 .hero .stage{isolation:isolate}
 .foot{position:relative;isolation:isolate}
-:root{--dh:clamp(104px,10.4vw,150px)} /* how tall the liquid edge is: drips and falling drops stay inside it */
+:root{--dh:clamp(128px,12.5vw,200px)} /* how tall the liquid edge is: drips and falling drops stay inside it */
 .dedge{display:none;position:absolute;left:0;top:-2px;width:100%;height:var(--dh);z-index:-1;pointer-events:none;overflow:hidden;fill:var(--prev)}
 main>.sec[data-p]>.dedge,html[data-every] main>.sec:not(:first-child)>.dedge,.foot>.dedge{display:block}
 .dedge .fg{transform-box:view-box;transform-origin:0 0;animation:ooze var(--t) ease-in-out var(--l) infinite alternate}
@@ -697,8 +697,8 @@ html:not(.js) .story{aspect-ratio:auto}
 @media(max-width:600px){.dchat{border-radius:26px;height:min(620px,80svh)}.dchat .log{padding:14px 12px 18px}.msg{max-width:88%}.opt{flex-basis:140px}}
 
 /* ===== palettes: every section's ground comes from its role, so one switch recolours the page ===== */
-main>section[data-g="1"]{--bg:var(--g1)}main>section[data-g="2"]{--bg:var(--g2)}main>section[data-g="3"]{--bg:var(--g3)}
-[data-p="1"]{--prev:var(--g1)}[data-p="2"]{--prev:var(--g2)}[data-p="3"]{--prev:var(--g3)}
+main>section[data-g="L"]{--bg:var(--g1)}main>section[data-g="D"]{--bg:var(--dbg)}
+[data-p="L"]{--prev:var(--g1)}[data-p="D"]{--prev:var(--dbg)}
 main>section{color:var(--ink)}
 /* navy: the founder's two colours swapped, navy page and pastel pink type */
 html[data-pal="navy"]{--g1:#172B47;--g2:#1B3150;--g3:#203858;--ink:#FFC9E3;--on-ink:#172B47;--mute:#E8BED2;--surface:#223B60;--step:#2B486F;--soft:#29446B;--field:#3A5986;--tint:#FFDDEC;
@@ -718,7 +718,7 @@ html[data-pal="navy"],html[data-navyalt] main>section[data-alt]{--arrow:url("dat
 html[data-navyalt] main>section[data-alt]{--mute:#E8BED2}
 
 /* the drips and their drops stay above the words: sections that drip start their content lower */
-main>.sec[data-p],html[data-every] main>.sec:not(:first-child){padding-top:calc(var(--dh) + 10px)}
+main>.sec[data-p],html[data-every] main>.sec:not(:first-child){padding-top:calc(var(--dh) + 16px)}
 html[data-bg] main>.sec[data-p],html[data-bg][data-every] main>.sec:not(:first-child){padding-top:clamp(96px,9vw,128px)}
 /* how a pool works: each step is its own soft bubble, numbered, the middle one tinted */
 .how .head{margin-bottom:clamp(28px,3.5vw,48px)}
@@ -769,7 +769,9 @@ html:is([data-pal="midnight"],[data-pal="ocean"]) .rbar button i{box-shadow:inse
 body{position:relative}
 .pagebg{display:none;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 html[data-flow] .pagebg{display:block}
-html[data-flow] main>section,html[data-flow] .hero .stage{background:transparent!important}
+html[data-flow] main>section:not([data-dark]),html[data-flow] .hero .stage{background:transparent!important}
+/* with a background design, the deep chapter floats as one big rounded panel over it */
+html[data-flow] main>section[data-dark]{margin-inline:clamp(8px,1.5vw,20px);border-radius:clamp(28px,4vw,48px);overflow:clip}
 html[data-flow] main>.sec::before{display:none}
 /* aurora: big soft blooms of colour drift behind the whole page, and stay with you as you scroll */
 html[data-bg="aurora"] .pagebg{position:fixed}
@@ -793,3 +795,42 @@ html[data-bg="grid"] .pagebg{background:linear-gradient(color-mix(in srgb,var(--
 @keyframes bob{from{transform:translateY(-10px) rotate(var(--r))}to{transform:translateY(10px) rotate(calc(var(--r) + 14deg))}}
 @media(max-width:760px){.pagebg .shp{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.pagebg *{animation:none!important}}
+
+
+/* ===== v13: two chapters, light and deep. The deep one (Drippy and How) takes the palette's dark colour with
+   light type, all derived from two tokens, so every palette gets a strong turn without a hand-made set. ===== */
+:root{--dbg:#172B47;--dink:#FFC9E3}
+html[data-pal="navy"]{--dbg:#FFC9E3;--dink:#172B47}
+html[data-pal="mint"]{--dbg:#0F3328;--dink:#BDEBD5}
+html[data-pal="sky"]{--dbg:#0E2A4D;--dink:#C4DFFF}
+html[data-pal="lilac"]{--dbg:#2A1B5C;--dink:#DCCFFF}
+html[data-pal="sand"]{--dbg:#3B2414;--dink:#F3DDBD}
+html[data-pal="butter"]{--dbg:#172B47;--dink:#FFE479}
+html[data-pal="midnight"]{--dbg:#F4F1EA;--dink:#0F1115}
+html[data-pal="ocean"]{--dbg:#E8FFF8;--dink:#0D3A40}
+main>section[data-dark]{--ink:var(--dink);--on-ink:var(--dbg);--mute:color-mix(in srgb,var(--dink) 76%,var(--dbg));--surface:color-mix(in srgb,var(--dink) 11%,var(--dbg));
+  --step:color-mix(in srgb,var(--dink) 17%,var(--dbg));--soft:color-mix(in srgb,var(--dink) 14%,var(--dbg));--field:color-mix(in srgb,var(--dink) 26%,var(--dbg));--tint:var(--dink);
+  --veil:color-mix(in srgb,var(--dink) 12%,transparent);--dim:color-mix(in srgb,var(--dink) 58%,var(--dbg));--ripc:color-mix(in srgb,var(--dink) 35%,transparent);color:var(--ink)}
+/* the nav reads its own ink over a deep chapter */
+.nav.ondark:not(.open){--ink:var(--dink);--on-ink:var(--dbg);--glass:color-mix(in srgb,var(--dbg) 28%,transparent);--glass-btn:color-mix(in srgb,var(--dink) 16%,transparent);--veil:color-mix(in srgb,var(--dink) 14%,transparent);color:var(--ink)}
+.nav.ondark:not(.open) .mbtn i{background:var(--dink)}
+.nav{transition:color .3s}
+.nav::before{transition:background-color .3s}
+/* the waitlist panel sits a shade lighter than the one pink ground */
+.sec.wl .panel{background:var(--g2)}
+/* How: three promises, in plain words, under the steps */
+.trust{list-style:none;padding:0;margin:clamp(22px,3vw,40px) 0 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.trust li{display:inline-flex;align-items:center;gap:9px;background:var(--surface);color:var(--ink);border-radius:999px;padding:11px 18px 11px 12px;font-weight:700;font-size:15px}
+.trust li::before{content:"";width:20px;height:20px;flex:none;border-radius:50%;background:#2FA84F var(--tick) center/12px no-repeat}
+/* waitlist: name, email and group name; the rest folds away */
+.more summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--mute);list-style:none;padding:6px 0;display:inline-flex;gap:8px;align-items:center}
+.more summary::-webkit-details-marker{display:none}
+.more summary::before{content:"+";display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface);color:var(--ink);font-weight:800}
+.more[open] summary::before{content:"\2212"}
+.more[open]{display:grid;gap:12px}
+/* type option: the founder's pick (Fraunces hero, Titan One elsewhere), or one face throughout */
+html[data-font="titan"] #hero-h{--fd:"Titan One",system-ui,sans-serif;--fdw:400;--fdv:normal;--fdz:.92;--fdl:1}
+html[data-font="fraunces"]{--fd:"Fraunces",Georgia,serif;--fdw:900;--fdv:"SOFT" 100,"WONK" 1;--fdz:1;--fdl:.96}
+/* the pour: its drips lengthen as the chapter comes up the screen (site.js sets the scale) */
+.dedge .pour{transform-box:view-box;transform-origin:50% 0}
+@media(prefers-reduced-motion:reduce){.js .rv{opacity:1;transform:none}}

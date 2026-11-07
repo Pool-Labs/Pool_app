@@ -1,13 +1,12 @@
 <header class="nav" id="nav">
   <a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="36" height="38"><span class="disp">Pool</span></a>
   <nav aria-label="Main" id="menu"><a href="#how">How it works</a><a href="#drippy">Drippy</a><a href="#groups">Groups</a><a href="#faq">FAQ</a><a class="btn" href="#join">Join the waitlist</a></nav>
-  <button class="cbtn" type="button" id="cbtn" aria-expanded="false" aria-controls="rbar" aria-label="Prototype options: colour, headline, background and Drippy" hidden><i style="--c:#FF4FA7"></i><i style="--c:#FFD83A"></i><i style="--c:#27BDF8"></i></button>
+  <button class="cbtn" type="button" id="cbtn" aria-expanded="false" aria-controls="rbar" aria-label="Prototype options: colour, headline, background, type and Drippy" hidden><i style="--c:#FF4FA7"></i><i style="--c:#FFD83A"></i><i style="--c:#27BDF8"></i></button>
   <div class="rbar" id="rbar" role="group" aria-label="Prototype options">
     <div class="rrow wrow"><b>Colour</b>
     <button type="button" data-pal="pink"><i style="--c:#FFC9E3"></i>Pink</button>
     <button type="button" data-pal="navy"><i style="--c:#172B47"></i>Navy</button>
-    <button type="button" data-pal="blocks"><i style="--c:#FFC9E3"></i><i style="--c:#172B47"></i>Blocks</button>
-    <button type="button" data-pal="mint"><i style="--c:#BDEBD5"></i><i style="--c:#14A06B"></i>Mint</button>
+        <button type="button" data-pal="mint"><i style="--c:#BDEBD5"></i><i style="--c:#14A06B"></i>Mint</button>
     <button type="button" data-pal="sky"><i style="--c:#C4DFFF"></i><i style="--c:#2F7CF6"></i>Sky</button>
     <button type="button" data-pal="lilac"><i style="--c:#DCCFFF"></i><i style="--c:#7B5CFF"></i>Lilac</button>
     <button type="button" data-pal="sand"><i style="--c:#F3DDBD"></i><i style="--c:#E2683C"></i>Sand</button>
@@ -34,6 +33,10 @@
     <button type="button" data-bgopt="dots">Dots</button>
     <button type="button" data-bgopt="grid">Grid</button>
     <button type="button" data-bgopt="shapes">Shapes</button></div>
+    <div class="rrow"><b>Type</b>
+    <button type="button" data-font="mix">Your pick</button>
+    <button type="button" data-font="titan">Titan One only</button>
+    <button type="button" data-font="fraunces">Fraunces only</button></div>
     <div class="rrow drow"><b>Drippy</b><span id="dpick" class="dpick" role="group" aria-label="Drippy character"></span></div>
   </div>
   <a class="btn cta" href="#join">Join the waitlist</a>
@@ -72,6 +75,27 @@
   </div>
 </section>
 
+<section class="sec drip" id="drippy" aria-labelledby="dr-h">
+  <div class="wrap">
+    <div class="center">
+      <span class="mascot dchar rv" data-label="Drippy"><img src="assets/logo/drippy.webp" alt="" width="82" height="119"></span>
+      <h2 id="dr-h" class="disp h2 rv">Meet Drippy</h2>
+      <p class="lede rv">Pool’s AI agent. Tell Drippy the vibe and the budget. It books what your group says yes to and pays from the pool.</p>
+    </div>
+    <div class="dchat rv" data-ui>
+      <div class="dc-hd"><span class="dchar dav" data-label=""><img src="assets/logo/drippy.webp" alt="" width="28" height="41"></span><div><b>Drippy</b><span id="dr-pool">for Ski club</span></div></div>
+      <div class="log" id="log" role="log" aria-live="polite" aria-label="Chat with Drippy" tabindex="0">{{DRIP0}}</div>
+      <div class="dc-ft">
+        <div class="asks" role="group" aria-label="Try asking Drippy">
+          <button type="button" data-k="3" aria-pressed="false">Nudge Kai for Tahoe</button><button type="button" data-k="0" aria-pressed="true">Plan a ski weekend</button><button type="button" data-k="1" aria-pressed="false">What did we spend on food?</button><button type="button" data-k="2" aria-pressed="false">Book Friday dinner</button><button type="button" data-k="4" aria-pressed="false">Are we good for rent?</button><button type="button" data-k="5" aria-pressed="false">Plan this weekend</button>
+        </div>
+        <form class="dc-in" id="dc-in" novalidate><input id="dc-q" type="text" placeholder="Ask Drippy anything" aria-label="Ask Drippy anything" autocomplete="off" maxlength="140"><button type="submit" aria-label="Send"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></button></form>
+      </div>
+    </div>
+    <p class="fine dc-fine">A preview of Drippy. Places, prices and amounts are examples.</p>
+  </div>
+</section>
+
 <section class="sec how" id="how" aria-labelledby="how-h">
   <div class="wrap">
     <div class="head">
@@ -89,47 +113,16 @@
         <figure class="ph rv"><img src="assets/photos/game-night.webp" alt="Three friends sharing snacks on a couch" loading="lazy">
           <div class="htags" aria-hidden="true"><span class="htag big tab">$480 in for October</span><span class="htag"><span class="ok">{{CHECK}}</span>Rin’s in</span><span class="htag"><span class="ok">{{CHECK}}</span>Dev’s in</span><span class="htag"><span class="ok">{{CHECK}}</span>You’re in</span></div>
         </figure>
-        <div class="txt"><h3 class="h3 rv">Everyone chips in</h3><p class="lede rv">Each person adds their share from their own bank, once, every week or every month. The pool fills up before anyone spends a dollar.</p><p class="rv">Money in means you’re in, and everyone watches the pool grow together.</p></div>
+        <div class="txt"><h3 class="h3 rv">Everyone chips in</h3><p class="lede rv">Everyone adds their part once, weekly or monthly, and watches the pool fill up together before the plan.</p><p class="rv">Money in means you’re in, and everyone watches the pool grow together.</p></div>
       </li>
       <li class="zrow two">
         <figure class="ph rv"><img src="assets/photos/hotpot-table.webp" alt="Friends crowded around a phone after a hot pot dinner" loading="lazy">
           <div class="htags" aria-hidden="true">{{CARD:Friday dinners:navy:rin,dev}}<span class="htag">Dinner out, from the pool <b class="tab">$154.20</b></span></div>
         </figure>
-        <div class="txt"><h3 class="h3 rv">Spend it together</h3><p class="lede rv">The money’s already in. Tap your group’s virtual card, the bill comes out of the pool, and everyone in the pool sees it.</p><p class="rv">Nobody reaches for their own card. The host picks who can tap, and can change it anytime.</p></div>
+        <div class="txt"><h3 class="h3 rv">Spend it together</h3><p class="lede rv">The money’s already in. Tap your group’s virtual card, it’s paid from the pool, and everyone sees it.</p><p class="rv">Nobody reaches for their own card. The host picks who can tap, and can change it anytime.</p></div>
       </li>
     </ol>
-  </div>
-</section>
-
-<section class="sec feats" id="features" aria-labelledby="f-h">
-  <div class="wrap">
-    <h2 id="f-h" class="disp h2 rv">Money that moves like your group</h2>
-    <p class="lede rv">One pool and one card for every group you’re in. Example groups and amounts.</p>
-    <div class="fgrid">
-      <div class="imgs rv" id="imgs" aria-hidden="true">{{FEAT_IMGS}}</div>
-      <div class="feat rv" id="feat">{{FEAT_LIST}}</div>
-    </div>
-  </div>
-</section>
-
-<section class="sec drip" id="drippy" aria-labelledby="dr-h">
-  <div class="wrap">
-    <div class="center">
-      <span class="mascot dchar rv" data-label="Drippy"><img src="assets/logo/drippy.webp" alt="" width="82" height="119"></span>
-      <h2 id="dr-h" class="disp h2 rv">Meet Drippy</h2>
-      <p class="lede rv">Pool’s AI agent. Tell Drippy the vibe and the budget, and it does the scrolling. It books what your group picks, pays from the pool and tells you where the money went. Nothing gets booked without a yes.</p>
-    </div>
-    <div class="dchat rv" data-ui>
-      <div class="dc-hd"><span class="dchar dav" data-label=""><img src="assets/logo/drippy.webp" alt="" width="28" height="41"></span><div><b>Drippy</b><span id="dr-pool">for Ski club</span></div></div>
-      <div class="log" id="log" role="log" aria-live="polite" aria-label="Chat with Drippy" tabindex="0">{{DRIP0}}</div>
-      <div class="dc-ft">
-        <div class="asks" role="group" aria-label="Try asking Drippy">
-          <button type="button" data-k="0" aria-pressed="true">Plan a ski weekend</button><button type="button" data-k="1" aria-pressed="false">What did we spend on food?</button><button type="button" data-k="2" aria-pressed="false">Book Friday dinner</button><button type="button" data-k="3" aria-pressed="false">Nudge Kai for Tahoe</button><button type="button" data-k="4" aria-pressed="false">Are we good for rent?</button><button type="button" data-k="5" aria-pressed="false">Plan this weekend</button>
-        </div>
-        <form class="dc-in" id="dc-in" novalidate><input id="dc-q" type="text" placeholder="Ask Drippy anything" aria-label="Ask Drippy anything" autocomplete="off" maxlength="140"><button type="submit" aria-label="Send"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3M3.5 7.5L8 3l4.5 4.5"/></svg></button></form>
-      </div>
-    </div>
-    <p class="fine dc-fine">A preview of Drippy. Places, prices and amounts are examples.</p>
+    <ul class="trust rv" aria-label="Built in"><li>Nobody can move pool money to themselves</li><li>Sit a round out, privately</li><li>Leave anytime, your share comes back</li></ul>
   </div>
 </section>
 
@@ -167,12 +160,16 @@
             <label class="fld"><span>Email</span><input id="wl-email" type="email" autocomplete="email" required></label>
           </div>
           <div class="row2">
-            <label class="fld"><span>School or city <span class="opt-l">(optional)</span></span><input id="wl-school" autocomplete="organization" aria-describedby="wl-school-h"><small class="hint" id="wl-school-h">So we can open Pool near you first.</small></label>
             <label class="fld"><span>Group name <span class="opt-l">(optional)</span></span><input id="wl-group" autocomplete="off" aria-describedby="wl-group-h"><small class="hint" id="wl-group-h">Your friends join this group with your link.</small></label>
+          </div>
+          <details class="more"><summary>Add school and socials</summary>
+          <div class="row2">
+            <label class="fld"><span>School or city <span class="opt-l">(optional)</span></span><input id="wl-school" autocomplete="organization" aria-describedby="wl-school-h"><small class="hint" id="wl-school-h">So we can open Pool near you first.</small></label>
           </div>
           <div class="fld"><span id="h-lab">Social handle <span class="opt-l">(optional)</span></span>
             <div class="hand"><select id="wl-plat" aria-label="Platform"><option>Instagram</option><option>TikTok</option><option>Snapchat</option><option>X</option></select><input id="wl-handle" placeholder="@yourname" aria-labelledby="h-lab" aria-describedby="wl-handle-h" autocomplete="off"></div><small class="hint" id="wl-handle-h">So friends on the list can find you. We never post anything.</small>
           </div>
+          </details>
           <button class="btn" type="submit">Join the waitlist</button>
           <p class="note" id="wl-note" role="status"></p>
           <div class="gjoin" id="wl-link" hidden>
@@ -195,16 +192,12 @@
   <div class="wrap">
     <h2 id="faq-h" class="disp h2 rv">Questions, answered</h2>
     <details class="rv" open><summary>What is Pool?</summary><p>Pool is the social layer of money: spending with others, reimagined. Your group chips into one shared pool, spends together from one virtual card, and everyone sees every dollar. It works for any group you spend with: friends, roommates, teams, family, coworkers.</p></details>
-    <details class="rv"><summary>Who can be in a pool?</summary><p>Anyone you invite: roommates, a team, a club, family, a partner, coworkers, the group chat. You can be in as many groups as you like, and each one has its own pool for as long as you need it.</p></details>
     <details class="rv"><summary>Who controls the money in a pool?</summary><p>The host decides who can spend from the pool, and can change it anytime. Every chip-in and every spend shows up for everyone in the pool, so nothing moves without the group seeing it. Nobody can move the pool’s money into their own account, the host included.</p></details>
-    <details class="rv"><summary>What does Drippy do?</summary><p>Drippy is Pool’s AI agent. Tell it the plan and your budget, and it finds options, books the one your group picks, pays from the pool, reminds everyone to chip in and lets you know when the pool is running low.</p></details>
     <details class="rv"><summary>Can Drippy spend without asking?</summary><p>No. Drippy finds the options and asks first. Nothing gets booked or paid until your group says yes, and every booking and receipt shows up for the whole pool.</p></details>
     <details class="rv"><summary>Where will our money be kept?</summary><p>Pool isn’t a bank. Pools will be held at a partner bank, which we’ll name before anyone puts money in. Your pool’s money is never in one person’s account, every member’s share is tracked, and every chip-in and spend is visible to the whole pool.</p></details>
     <details class="rv"><summary>What if a plan costs more than I can spend?</summary><p>Your group agrees what each person chips in when you set up the pool, so nobody has to explain their budget plan by plan. Drippy plans to what the pool holds, and you can sit a round out privately.</p></details>
     <details class="rv"><summary>What if someone leaves the group?</summary><p>Their share of what’s left goes back to them, and the pool carries on for everyone else.</p></details>
-    <details class="rv"><summary>Does Pool charge interest?</summary><p>No. Pool doesn’t lend money, so there’s no interest and no debt. The group spends what it has put in.</p></details>
     <details class="rv"><summary>What are droplets?</summary><p>Droplets are what your pool collects for doing things together and chipping in on time. Trade them for perks like discounts, waived fees, custom Pool card looks and Pool drip. They have no cash value.</p></details>
-    <details class="rv"><summary>Is there a physical card?</summary><p>Not at launch. Every pool gets its own virtual card.</p></details>
     <details class="rv"><summary>When can we start?</summary><p>Pool isn’t live yet. Join the waitlist with your friends and you’ll get in together.</p></details>
   </div>
 </section>

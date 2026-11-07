@@ -1,13 +1,13 @@
 // Every section's first content must sit below the liquid edge (its drips and falling drops stay inside it), in every palette.
 // Run with the local server up:  node tools/site-qa/drip-check.js
 const { chromium } = require('playwright');
-const U = process.env.URL || 'http://localhost:8765/v12/index.html';
+const VER = process.env.VER || 'v12', U = process.env.URL || `http://localhost:8765/${VER}/index.html`;
 (async () => {
   const b = await chromium.launch(); let bad = 0;
   for (const [t, o] of [['desktop', { viewport: { width: 1440, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {
     const c = await b.newContext(o), p = await c.newPage(); await p.goto(U, { waitUntil: 'networkidle' });
     for (const v of ['pink', 'navy', 'blocks', 'mint', 'sky', 'lilac', 'sand', 'butter', 'midnight', 'ocean']) {
-      await p.evaluate(v => localStorage.setItem('pool-v12-pal', v), v); await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(300);
+      await p.evaluate(([k, v]) => localStorage.setItem(k, v), [`pool-${VER}-pal`, v]); await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(300);
       const r = await p.evaluate(() => {
         const out = [];
         document.querySelectorAll('main>.sec').forEach(s => {
@@ -19,7 +19,7 @@ const U = process.env.URL || 'http://localhost:8765/v12/index.html';
       });
       if (r.length) bad++; console.log(t, v.padEnd(9), r.length ? 'TOO CLOSE: ' + r.join(' ') : 'clear');
     }
-    await p.evaluate(() => localStorage.removeItem('pool-v12-pal')); await c.close();
+    await p.evaluate(k => localStorage.removeItem(k), `pool-${VER}-pal`); await c.close();
   }
   await b.close(); process.exit(bad ? 1 : 0);
 })();

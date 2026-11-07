@@ -35,12 +35,12 @@
   {
     const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
     /* colour: pink, navy, pink and navy blocks, and colour families away from pink */
-    const pls=[...document.querySelectorAll('#rbar [data-pal]')],pk='pool-v12-pal';
+    const pls=[...document.querySelectorAll('#rbar [data-pal]')],pk='pool-v13-pal';
     const FLOW=['aurora','fade','dots','grid','shapes'];  /* background designs where the page is one continuous ground */
     let pv='pink',bg='drips';
     const mode=()=>{const flow=FLOW.includes(bg);D.toggleAttribute('data-flow',flow);D.toggleAttribute('data-every',pv==='blocks'&&!flow);D.toggleAttribute('data-navyalt',pv==='blocks'&&!flow);if(bg==='shapes')shapes()};
     const setP=v=>{pv=v;if(v==='pink')delete D.dataset.pal;else D.dataset.pal=v;mode();pls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===v)));put(pk,v)};
-    const bs=[...document.querySelectorAll('#rbar [data-bgopt]')],bk='pool-v12-bg';
+    const bs=[...document.querySelectorAll('#rbar [data-bgopt]')],bk='pool-v13-bg';
     const setBg=v=>{bg=v;if(v==='drips')delete D.dataset.bg;else D.dataset.bg=v;mode();bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bgopt===v)));put(bk,v)};
     /* shapes: soft stickers down both margins of the whole page, drawn once in the palette's accents */
     let shaped=false;function shapes(){if(shaped)return;shaped=true;const pb=document.getElementById('pagebg'),H=document.body.scrollHeight,mob=innerWidth<760,
@@ -53,23 +53,30 @@
       pb.insertAdjacentHTML('beforeend',h)}
     let p0=get(pk);if(!pls.some(b=>b.dataset.pal===p0))p0='pink';let b0=get(bk);if(!bs.some(b=>b.dataset.bgopt===b0))b0='drips';
     bg=b0;setP(p0);setBg(b0);pls.forEach(b=>b.addEventListener('click',()=>setP(b.dataset.pal)));bs.forEach(b=>b.addEventListener('click',()=>setBg(b.dataset.bgopt)));
-    const dp=document.getElementById('dpick'),dk='pool-v12-drippy',R=window.DRIPPY;
+    const dp=document.getElementById('dpick'),dk='pool-v13-drippy',R=window.DRIPPY;
     dp.innerHTML=R.list.map(c=>`<button type="button" data-dk="${c.k}" aria-label="${c.name}" title="${c.name}">${R.svg(c.k)}</button>`).join('');
     const setD=k=>{D.dataset.drippy=k;document.querySelectorAll('.dchar').forEach(el=>{el.innerHTML=R.svg(k,el.dataset.label||'')});dp.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dk===k)));put(dk,k)};
     let d=get(dk);if(!R.list.some(c=>c.k===d))d='A';setD(d);dp.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setD(b.dataset.dk)});
     /* hero headline: the approved line, plus three from the research to compare in place */
-    const hb=[...document.querySelectorAll('#rbar [data-head]')],h1=document.getElementById('hero-h'),hk='pool-v12-head',H=hb.map(b=>b.textContent);
+    const hb=[...document.querySelectorAll('#rbar [data-head]')],h1=document.getElementById('hero-h'),hk='pool-v13-head',H=hb.map(b=>b.textContent);
     const setH=i=>{h1.innerHTML=H[i].replace(/\. (?=\S)/,'.<br>');h1.classList.toggle('long',H[i].length>20);hb.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));put(hk,String(i))};
     let hi=parseInt(get(hk),10);if(!(hi>=0&&hi<H.length))hi=0;setH(hi);hb.forEach((b,j)=>b.addEventListener('click',()=>setH(j)));
   }
 
+  /* ---------- prototype type: the founder's pick (Fraunces hero, Titan One elsewhere), or one face throughout ---------- */
+  {
+    const fb=[...document.querySelectorAll('#rbar [data-font]')],fk='pool-v13-font';let f0='mix';try{f0=localStorage.getItem(fk)||'mix'}catch(e){}
+    const setF=v=>{if(v==='mix')delete D.dataset.font;else D.dataset.font=v;fb.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.font===v)));try{localStorage.setItem(fk,v)}catch(e){}};
+    if(!fb.some(b=>b.dataset.font===f0))f0='mix';setF(f0);fb.forEach(b=>b.addEventListener('click',()=>setF(b.dataset.font)));
+  }
+
   /* ===================== hero: the tunnel, then the hangout cards ===================== */
   {
-    const ph=[['groceries','Apt 4B'],['campus-walk','Coffee run'],['jeep-snow','Tahoe trip'],['park-hoops','Pickup hoops'],['hill-lawn','Study break'],['pickleball-crew','Pickleball club'],['campus-balcony','Econ 101 group'],['dorm-candles','Liv’s birthday'],['boardgame-laugh','Game night'],['soccer-match','IM soccer'],['dorm-floor','Floor 2'],['group-hike','Hike club'],['burger-night','Burger night'],['study-crew','Study group'],['icecream-table','Ice cream run'],['four-friends','The group chat'],['dorm-hall','Dorm 3C'],['hill-crew','Road trip'],['campus-jump','Snow day'],['hotpot-table','Hot pot night'],['sunset-hill','Weekend hike'],['campus-crowd','Orientation week'],['arches-pose','Dance team'],['hike-selfie','Spring break']];
+    const ph=[['groceries','Apt 4B'],['campus-walk','Coffee run'],['park-hoops','Pickup hoops'],['hill-lawn','Study break'],['campus-balcony','Econ 101 group'],['dorm-candles','Liv’s birthday'],['boardgame-laugh','Game night'],['soccer-match','IM soccer'],['dorm-floor','Floor 2'],['group-hike','Hike club'],['burger-night','Burger night'],['study-crew','Study group'],['icecream-table','Ice cream run'],['dorm-hall','Dorm 3C'],['hill-crew','Road trip'],['hotpot-table','Hot pot night'],['sunset-hill','Weekend hike'],['campus-crowd','Orientation week'],['hike-selfie','Spring break']];
     const rows=5,per=13,ring=document.getElementById('ring'),stg=document.getElementById('tstage'),sec=document.getElementById('hero'),tc=[];
     for(let r=0;r<rows;r++)for(let k=0;k<per;k++){const [p,l]=ph[(r*7+k*5)%ph.length],el=document.createElement('div');el.className='tc';el.innerHTML=`<img src="${P(p)}" alt="" decoding="async"><span>${l}</span>`;ring.appendChild(el);tc.push({el,r,a:k*360/per+(r%2?360/per/2:0)})}
     let lit=0;setInterval(()=>{if(reduce||!vis(sec))return;tc[lit].el.classList.remove('lit');const ok=tc.map((c,i)=>i).filter(i=>tc[i].da<(innerWidth<760?20:55)&&tc[i].o===1);if(!ok.length)return;lit=ok[Math.floor(Math.random()*ok.length)];tc[lit].el.classList.add('lit')},1800);
-    const FOC=[['groceries','Apt 4B’s Sunday grocery run, paid from the pool'],['jeep-snow','Tahoe weekend. Everyone chipped in before the drive'],['dorm-candles','Liv’s birthday. The cake came out of the pool'],['pickleball-crew','Sunday pickleball, courts paid by the club pool']];
+    const FOC=[['groceries','Apt 4B’s Sunday grocery run, paid from the pool'],['dorm-candles','Liv’s birthday. The cake came out of the pool'],['boardgame-laugh','Game night. Snacks on the pool, again']];
     const fo=document.getElementById('focus');
     fo.innerHTML=FOC.map(([p,c])=>`<figure><figcaption>${c}</figcaption><img src="${P(p)}" alt="" loading="lazy"></figure>`).join('')+'<p class="fdots" aria-hidden="true">'+FOC.map(()=>'<i></i>').join('')+'</p>';
     let upd=()=>{};
@@ -77,13 +84,16 @@
     else{const figs=[...fo.querySelectorAll('figure')],dots=[...fo.querySelectorAll('.fdots i')],tw=stg.querySelector('.twrap'),cc=document.getElementById('ccore');let fk=-2;
       /* scrolling moves smoothly from the headline to the first hangout: the headline lifts and fades, the tunnel blurs back,
          and Apt 4B's grocery run fades up, all following the scroll (a: 0 to 1), before the hangouts take turns */
-      const A0=.1,A1=.34,ease=t=>t*t*(3-2*t);
-      upd=s=>{const a=ease(clamp((s-A0)/(A1-A0))),f0=ease(clamp((a-.45)/.55));
+      const A0=.08,A1=.3,ease=t=>t*t*(3-2*t),N=figs.length,X=.35;  /* X: how much scroll two hangouts share while they cross */
+      figs.forEach(f=>f.classList.add('glide'));
+      upd=s=>{const a=ease(clamp((s-A0)/(A1-A0))),f0=ease(clamp((a-.45)/.55)),t=s<A1?0:(s-A1)/(1-A1)*N;
         cc.style.opacity=(1-ease(clamp(a*2.1))).toFixed(3);cc.style.transform=`translateZ(1px) translateY(${(-a*28).toFixed(1)}px)`;cc.style.visibility=a>.98?'hidden':'';
-        tw.style.filter=a>0?`blur(${(a*16).toFixed(1)}px)`:'';tw.style.opacity=(1-.88*a).toFixed(3);
-        const k=s<A1?(a>.45?0:-1):Math.min(3,Math.floor((s-A1)/(1-A1)*4));sec.classList.toggle("focusing",a>.45);
-        figs[0].style.opacity=s<A1?f0.toFixed(3):'';figs[0].style.transform=s<A1?`scale(${(.94+.06*f0).toFixed(3)})`:'';figs[0].classList.toggle('glide',s<A1);
-        if(k!==fk){figs.forEach((f,j)=>f.classList.toggle('on',j===k));dots.forEach((d,j)=>d.classList.toggle('on',j===k));fk=k}}}
+        /* the tunnel rushes past and fades, no blur: you move through it toward the first hangout */
+        tw.style.transform=`scale(${(1+.22*a).toFixed(3)})`;tw.style.opacity=(1-.92*a).toFixed(3);
+        sec.classList.toggle('focusing',a>.45);let k=-1,best=0;
+        figs.forEach((f,j)=>{let w=Math.min(j===0?(s<A1?f0:1):ease(clamp((t-(j-X/2))/X)),j===N-1?1:ease(clamp(((j+1+X/2)-t)/X)));if(s<A1&&j>0)w=0;
+          f.style.opacity=w.toFixed(3);f.style.transform=`scale(${(.95+.05*w).toFixed(3)})`;f.style.visibility=w>.01?'visible':'hidden';f.style.pointerEvents=w>.5?'auto':'none';if(w>best){best=w;k=j}});
+        if(k!==fk){dots.forEach((d,j)=>d.classList.toggle('on',j===k));fk=k}}}
     const core=[...document.querySelectorAll('#ccore>*')];
     document.getElementById('ccore').addEventListener('focusin',()=>{if(sec.classList.contains('focusing'))scrollTo({top:sec.getBoundingClientRect().top+scrollY-TOP,behavior:'auto'})});
     tick.push(now=>{
@@ -151,19 +161,9 @@
     document.addEventListener('pointerdown',e=>{if(!box.contains(e.target))hot=-1});
     tick.push(now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const y=scrollY,dy=y-lastY;lastY=y;
       if(!vis(box)){hot=-1;return}
-      if(!reduce&&!paused){if(hot<0&&!drag){phase+=dt*.012;base+=dt*.052}phase+=dy*.00006}
+      if(!reduce&&!paused){if(hot<0&&!drag){phase+=dt*.012;base+=dt*.052}phase+=dy*.00022}
       if(!drag&&vel){phase+=vel*dt;vel*=Math.pow(.05,dt);if(Math.abs(vel)<.002)vel=0}
       draw()});
-  }
-
-  /* ===================== your group's money app (Klarna) ===================== */
-  {
-    const imgs=document.getElementById('imgs'),feat=document.getElementById('feat'),fg=feat.closest('.fgrid');
-    const ims=[...imgs.children],bs=[...feat.querySelectorAll('button')],ds=[...feat.querySelectorAll('.desc')];let fi=0,ft=null;
-    const setF=i=>{if(i===fi)return;ims.forEach((m,j)=>{m.classList.toggle('on',j===i);m.classList.toggle('was',j===fi)});fi=i;bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));ds.forEach((d,j)=>d.hidden=j!==i);setTimeout(()=>ims.forEach((m,j)=>{if(j!==fi)m.classList.remove('was')}),820)};
-    let hold=false;['mouseenter','focusin'].forEach(t=>fg.addEventListener(t,()=>hold=true));fg.addEventListener('mouseleave',()=>{hold=fg.contains(document.activeElement)});fg.addEventListener('focusout',e=>{if(!fg.contains(e.relatedTarget))hold=false});
-    bs.forEach((b,i)=>b.addEventListener('click',()=>{setF(i);clearInterval(ft);ft=null}));
-    if(!reduce&&'IntersectionObserver' in window)new IntersectionObserver(es=>es.forEach(e=>{clearInterval(ft);ft=null;if(e.isIntersecting)ft=setInterval(()=>{if(!hold)setF((fi+1)%ims.length)},3600)}),{threshold:.4}).observe(document.getElementById('features'));
   }
 
   /* ===================== Drippy: one chat window. Tap an idea: Drippy shows its work, asks, books and keeps receipts ===================== */
@@ -234,7 +234,7 @@
         if(!await wait(450,id))return;add(`<div class="msg dr">${r.after}</div>`)});
     }
     async function play(k){
-      const id=++run,s=S[k];bs.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===k)));poolName.textContent='for '+s.pool;log.innerHTML='';
+      const id=++run,s=S[k];bs.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===k)));poolName.textContent='for '+s.pool;log.innerHTML='';
       if(first)add('<div class="msg dr">Hey, I’m Drippy. I plan, book and pay from your pool, and I can tell you where the money went. Try an idea below.</div>');
       add(`<div class="msg me">${s.ask}</div>`);
       if(!await wait(300,id)||!await work(id,s.look))return;
@@ -249,18 +249,24 @@
         add(`<div class="msg me">${r.me}</div>`);if(!await typing(id,800))return;
         ask(id,r)});
     }
-    bs.forEach((b,k)=>b.addEventListener('click',()=>{first=false;play(k)}));
+    let touched=false;
+    bs.forEach(b=>b.addEventListener('click',()=>{first=false;touched=true;play(+b.dataset.k)}));
+    /* the chat opens on the most shareable moment: once a third of it is in view, Drippy offers to nudge Kai (the tone is yours to pick) */
+    if(!reduce&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&!touched){io.disconnect();play(3)}},{threshold:.3});io.observe(log.closest('.dchat'))}
     /* typing works too; the preview is honest about what it can answer today */
     const fm=document.getElementById('dc-in'),q=document.getElementById('dc-q');
-    fm.addEventListener('submit',async e=>{e.preventDefault();const t=q.value.trim();if(!t)return;q.value='';const id=++run;
+    fm.addEventListener('submit',async e=>{e.preventDefault();const t=q.value.trim();if(!t)return;q.value='';touched=true;const id=++run;
       add(`<div class="msg me">${t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</div>`);
-      if(!await typing(id,800))return;add('<div class="msg dr">I’ll answer anything about your pool once Pool is live. For now, tap one of the ideas below.</div>')});
+      if(!await typing(id,800))return;add('<div class="msg dr">Love that question. Once your pool is live I’ll answer it with your real numbers. Want to see me nudge Kai for Tahoe in the meantime?</div>')});
     fast=true;play(0);
   }
 
   /* ===================== moving grounds: the liquid edges and the ripples only move where you're looking ===================== */
   {
-    const fxs=[...document.querySelectorAll('.fx,.dedge')],on=new Set();
+    const fxs=[...document.querySelectorAll('.fx,.dedge')],on=new Set(),pours=[...document.querySelectorAll('.dedge .pour')],navEl=document.getElementById('nav'),deep=[...document.querySelectorAll('main>section[data-dark]')];
+    /* a pour lengthens as its seam rises from the bottom of the screen to its upper third */
+    tick.push(()=>{const H=innerHeight;pours.forEach(g=>{const e=g.closest('.dedge');if(!on.has(e)&&e.classList.contains('run')===false)return;const top=e.getBoundingClientRect().top,q=reduce?1:clamp((H-top)/(H*.62));g.style.transform=`scaleY(${(.3+.7*(q*q*(3-2*q))).toFixed(3)})`});
+      const y=40,od=deep.some(d=>{const r=d.getBoundingClientRect();return r.top<y&&r.bottom>y});if(od!==navEl.classList.contains('ondark'))navEl.classList.toggle('ondark',od)});
     if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)on.add(e.target);else on.delete(e.target);e.target.classList.toggle('run',e.isIntersecting)}),{rootMargin:'80px 0px'});fxs.forEach(f=>io.observe(f))}
     else fxs.forEach(f=>f.classList.add('run'));
     function ripple(fx){const r=document.createElement('i');r.className='wrip';r.style.left=(6+Math.random()*88)+'%';r.style.top=(12+Math.random()*76)+'%';fx.appendChild(r);r.addEventListener('animationend',()=>r.remove())}
@@ -271,7 +277,8 @@
 
   /* ===================== group rails: always moving; they stop under the pointer, or while a finger rests on them ===================== */
   {
-    const rails=document.querySelector('.rails');let t=0;
+    const rails=document.querySelector('.rails');let t=0,ly=scrollY,boost=0;
+    if(!reduce&&rails.getAnimations)tick.push(()=>{const d=Math.abs(scrollY-ly);ly=scrollY;boost=Math.max(boost*.94,Math.min(3,d*.06));if(!vis(rails))return;rails.getAnimations({subtree:true}).forEach(an=>{an.playbackRate=1+boost})});
     rails.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){clearTimeout(t);rails.classList.add('held')}});
     const up=e=>{if(e.pointerType!=='mouse'){clearTimeout(t);t=setTimeout(()=>rails.classList.remove('held'),1200)}};
     rails.addEventListener('pointerup',up);rails.addEventListener('pointercancel',up);
@@ -281,7 +288,7 @@
   {
     const rack=document.getElementById('rack');let last=scrollY,ang=0,vel=0;
     if(!reduce)tick.push(()=>{const y=scrollY,d=y-last;last=y;if(!vis(rack)&&Math.abs(ang)<.01)return;
-      vel+=clamp(d*.006,-.3,.3)-ang*.045;vel*=.9;ang=clamp(ang+vel,-2.5,2.5);if(Math.abs(ang)<.005&&Math.abs(vel)<.005)ang=vel=0;rack.style.setProperty('--sw',ang.toFixed(3))});
+      vel+=clamp(d*.012,-.6,.6)-ang*.05;vel*=.9;ang=clamp(ang+vel,-7,7);if(Math.abs(ang)<.005&&Math.abs(vel)<.005)ang=vel=0;rack.style.setProperty('--sw',ang.toFixed(3))});
   }
 
   /* ===================== waitlist ===================== */
