@@ -6,7 +6,7 @@ const VER = process.env.VER || 'v12', U = process.env.URL || `http://localhost:8
   const b = await chromium.launch(); let bad = 0;
   for (const [t, o] of [['desktop', { viewport: { width: 1440, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }]]) {
     const c = await b.newContext(o), p = await c.newPage(); await p.goto(U, { waitUntil: 'networkidle' });
-    for (const v of ['pink', 'navy', 'blocks', 'mint', 'sky', 'lilac', 'sand', 'butter', 'midnight', 'ocean']) {
+    for (const v of (process.env.PALS || 'pink,navy,blocks,mint,sky,lilac,sand,butter,midnight,ocean').split(',')) {
       await p.evaluate(([k, v]) => localStorage.setItem(k, v), [`pool-${VER}-pal`, v]); await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(300);
       const r = await p.evaluate(() => {
         const out = [];

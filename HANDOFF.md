@@ -7,6 +7,7 @@ Last updated 1 November 2026, after round 3. This is everything a new session ne
 - **Two live prototypes.**
   - `prototypes/v12/` is the founder's line through round 6.
   - `prototypes/v13/` is the redesign from the outside review (November 2026); see its README.md for what changed and why.
+  - `prototypes/v14/` is the "bigger ideas" build on v13. It has the pool-fills hero that floods into the next chapter, one pinned pool in How a pool works, a flat logo, one photo grade, and eleven three-colour colourways. See its README.md.
   - The founder compares them on his phone. v11 and older versions stay untouched.
 - **Phone links:** `bash tools/site-qa/deploy-phone.sh v12` or `bash tools/site-qa/deploy-phone.sh v13`. v13 has its own tests: `node tools/site-qa/v13test.js` and `VER=v13 node tools/site-qa/drip-check.js`.
 - **Drippy brief:** a designer brief for the AI companion is at https://claude.ai/artifact/9dDeoj7ZrA5RAv9qvkmpyf. It is private to the founder.

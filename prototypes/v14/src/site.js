@@ -1,0 +1,330 @@
+(()=>{
+  const D=document.documentElement;D.classList.add('js');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const P=n=>`assets/photos/${n}.webp`;
+  const face=n=>`<img class="av" src="assets/faces/${n}.jpg" alt="">`;
+  const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
+  const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+  const TOP=0; /* the nav floats over the page, so pinned stages start at the very top */
+  const progress=el=>{const r=el.getBoundingClientRect(),span=el.offsetHeight-(innerHeight-TOP);return span>0?clamp((TOP-r.top)/span):0};
+  const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
+  const tick=[];
+
+  /* ---------- nav: floating glass bar; on phones the links open as a glass menu ---------- */
+  {
+    const nav=document.getElementById('nav'),mb=document.getElementById('mbtn'),menu=document.getElementById('menu'),cb=document.getElementById('cbtn'),rb=document.getElementById('rbar');mb.hidden=false;cb.hidden=false;
+    const set=o=>{nav.classList.toggle('open',o);mb.setAttribute('aria-expanded',String(o));mb.setAttribute('aria-label',o?'Close menu':'Menu')};
+    const setC=o=>{nav.classList.toggle('copen',o);cb.setAttribute('aria-expanded',String(o))};
+    mb.addEventListener('click',()=>set(!nav.classList.contains('open')));
+    cb.addEventListener('click',()=>setC(!nav.classList.contains('copen')));
+    menu.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+    addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(nav.classList.contains('open')){set(false);mb.focus()}if(nav.classList.contains('copen')){setC(false);cb.focus()}});
+    document.addEventListener('click',e=>{if(nav.contains(e.target))return;if(nav.classList.contains('open')){e.preventDefault();e.stopPropagation()}set(false);setC(false)},true);
+    nav.addEventListener('focusout',e=>{if(e.relatedTarget&&!nav.contains(e.relatedTarget)){set(false);setC(false)}});
+    /* the colour switch lives in the menu on phones and in its own popover on wider screens */
+    /* on phones the menu follows its button, so Tab goes from the button into the menu */
+    const mq=matchMedia('(max-width:860px)'),brand=nav.querySelector('.brand'),place=()=>{const had=rb.contains(document.activeElement);set(false);setC(false);
+      if(mq.matches){mb.after(menu);menu.appendChild(rb)}else{brand.after(menu);cb.after(rb)}if(had)(mq.matches?mb:cb).focus()};place();mq.addEventListener('change',place);
+    /* the link for the section on screen is lit */
+    const ls=[...menu.querySelectorAll(':scope>a[href^="#"]:not(.btn)')],secs=ls.map(a=>document.querySelector(a.getAttribute('href')));
+    let lit=-2;tick.push(()=>{const mid=innerHeight*.4;let k=-1;secs.forEach((s,i)=>{const r=s.getBoundingClientRect();if(r.top<mid&&r.bottom>mid)k=i});
+      if(k!==lit){lit=k;ls.forEach((a,i)=>{if(i===k)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}});
+  }
+
+  /* ---------- prototype options: the background layers and the Drippy character (remembered per viewer) ---------- */
+  {
+    const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+    /* colour: pink, navy, pink and navy blocks, and colour families away from pink */
+    const pls=[...document.querySelectorAll('#rbar [data-pal]')],pk='pool-v14-pal';
+    const FLOW=['aurora','fade','dots','grid','shapes'];  /* background designs where the page is one continuous ground */
+    let pv='pink',bg='drips';
+    const mode=()=>{const flow=FLOW.includes(bg);D.toggleAttribute('data-flow',flow);D.toggleAttribute('data-every',pv==='blocks'&&!flow);D.toggleAttribute('data-navyalt',pv==='blocks'&&!flow);if(bg==='shapes')shapes()};
+    const setP=v=>{pv=v;if(v==='pink')delete D.dataset.pal;else D.dataset.pal=v;mode();pls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===v)));put(pk,v)};
+    const bs=[...document.querySelectorAll('#rbar [data-bgopt]')],bk='pool-v14-bg';
+    const setBg=v=>{bg=v;if(v==='drips')delete D.dataset.bg;else D.dataset.bg=v;mode();bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.bgopt===v)));put(bk,v)};
+    /* shapes: soft stickers down both margins of the whole page, drawn once in the palette's accents */
+    let shaped=false;function shapes(){if(shaped)return;shaped=true;const pb=document.getElementById('pagebg'),H=document.body.scrollHeight,mob=innerWidth<760,
+      SH=['<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="currentColor"/></svg>','<svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="3.6" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>',
+        '<svg viewBox="0 0 20 10"><rect width="20" height="10" rx="5" fill="currentColor"/></svg>','<svg viewBox="0 0 10 10"><path d="M5 0l1.5 3.3L10 3.8 7.4 6.1 8.1 9.6 5 7.8 1.9 9.6l.7-3.5L0 3.8l3.5-.5z" fill="currentColor"/></svg>',
+        '<svg viewBox="0 0 24 10"><path d="M1 5c2.5-4 5-4 7.3 0s4.8 4 7.4 0 4.8-4 7.3 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>','<svg viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" rx="2.6" fill="currentColor"/></svg>'],
+      C=['var(--strong)','var(--c3)','var(--c4)','var(--field)'];let h='';
+      for(let y=180,i=0;y<H-120;y+=mob?170:150,i++){const left=i%2===0,x=left?(mob?-2+Math.random()*10:1+Math.random()*9):(mob?84+Math.random()*12:88+Math.random()*9),s=(mob?26:40)+Math.random()*(mob?26:52);
+        h+=`<i class="shp" style="left:${x.toFixed(1)}%;top:${Math.round(y+Math.random()*90)}px;--s:${Math.round(s)}px;--c:${C[i%4]};--r:${Math.round(Math.random()*90-45)}deg;--t:${(4+Math.random()*4).toFixed(1)}s;--l:-${(Math.random()*6).toFixed(1)}s">${SH[(i*7+Math.floor(Math.random()*3))%SH.length]}</i>`}
+      pb.insertAdjacentHTML('beforeend',h)}
+    let p0=get(pk);if(!pls.some(b=>b.dataset.pal===p0))p0='pink';let b0=get(bk);if(!bs.some(b=>b.dataset.bgopt===b0))b0='drips';
+    bg=b0;setP(p0);setBg(b0);pls.forEach(b=>b.addEventListener('click',()=>setP(b.dataset.pal)));bs.forEach(b=>b.addEventListener('click',()=>setBg(b.dataset.bgopt)));
+    const dp=document.getElementById('dpick'),dk='pool-v14-drippy',R=window.DRIPPY;
+    dp.innerHTML=R.list.map(c=>`<button type="button" data-dk="${c.k}" aria-label="${c.name}" title="${c.name}">${R.svg(c.k)}</button>`).join('');
+    const setD=k=>{D.dataset.drippy=k;document.querySelectorAll('.dchar').forEach(el=>{el.innerHTML=R.svg(k,el.dataset.label||'')});dp.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dk===k)));put(dk,k)};
+    let d=get(dk);if(!R.list.some(c=>c.k===d))d='A';setD(d);dp.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setD(b.dataset.dk)});
+    /* hero headline: the approved line, plus three from the research to compare in place */
+    const hb=[...document.querySelectorAll('#rbar [data-head]')],h1=document.getElementById('hero-h'),hk='pool-v14-head',H=hb.map(b=>b.textContent);
+    const setH=i=>{h1.innerHTML=H[i].replace(/\. (?=\S)/,'.<br>');h1.classList.toggle('long',H[i].length>20);hb.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));put(hk,String(i))};
+    let hi=parseInt(get(hk),10);if(!(hi>=0&&hi<H.length))hi=0;setH(hi);hb.forEach((b,j)=>b.addEventListener('click',()=>setH(j)));
+  }
+
+  /* ---------- prototype type: the founder's pick (Fraunces hero, Titan One elsewhere), or one face throughout ---------- */
+  {
+    const fb=[...document.querySelectorAll('#rbar [data-font]')],fk='pool-v14-font';let f0='mix';try{f0=localStorage.getItem(fk)||'mix'}catch(e){}
+    const setF=v=>{if(v==='mix')delete D.dataset.font;else D.dataset.font=v;fb.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.font===v)));try{localStorage.setItem(fk,v)}catch(e){}};
+    if(!fb.some(b=>b.dataset.font===f0))f0='mix';setF(f0);fb.forEach(b=>b.addEventListener('click',()=>setF(b.dataset.font)));
+  }
+
+  /* ===================== water: one wave drawer for every pool on the page (viewBox 0..1000, level 0..1 from the bottom) ===================== */
+  const wave=(lv,t,A,ph)=>{let d='M0 1000L';for(let i=0;i<=48;i++){const x=i*1000/48,y=1000*(1-lv)+A*(Math.sin(x*.011+t*1.5+ph)*.62+Math.sin(x*.026-t*1.05+ph*1.7)*.38);d+=(i?'L':'')+x.toFixed(0)+' '+y.toFixed(1)}return d+'L1000 1000Z'};
+  const ease=x=>x*x*(3-2*x);
+
+  /* ===================== hero: the pool fills. Six friends drop in, each adds $40 and the water rises.
+     Then scrolling floods the screen, and the water becomes the next chapter's ground. ===================== */
+  {
+    const sec=document.getElementById('hero'),stg=document.getElementById('tstage'),sw=document.getElementById('swim'),w1=document.getElementById('w1'),w2=document.getElementById('w2'),cc=document.getElementById('ccore');
+    const n=document.getElementById('hp-n'),arc=document.getElementById('hp-arc'),box=document.getElementById('hpool'),flood=document.getElementById('flood');
+    const setN=k=>{const f=Math.min(k,6);n.textContent=k>6?'Booked':f+' of 6 in';arc.style.strokeDashoffset=(94.25*(1-f/6)).toFixed(2);box.classList.toggle('full',k>6)};
+    const F=[['maya','Maya',.12],['dev','Dev',.28],['liv','Liv',.44],['kai','Kai',.6],['rin','Rin',.76],['theo','Theo',.91]];
+    const fr=F.map(([f,nm,x],i)=>{const el=document.createElement('div');el.className='sw';el.innerHTML=`<span class="amt">+$40</span><img src="assets/faces/${f}.jpg" alt=""><span class="nm">${nm}</span>`;sw.appendChild(el);return{el,x,st:0,y:-140,vy:0,t0:800+i*480,hit:0}});
+    const splash=(x,y)=>{const e=document.createElement('i');e.className='spl';e.style.left=x+'px';e.style.top=y+'px';sw.appendChild(e);e.addEventListener('animationend',()=>e.remove())};
+    let count=0,lv=.12,last=performance.now();const start=last;setN(reduce?7:0);
+    tick.push(now=>{if(!vis(sec))return;const dt=Math.min(.05,(now-last)/1000);last=now;
+      const W=stg.clientWidth,H=stg.clientHeight,t=reduce?0:now/1000,s=reduce?0:progress(sec),mob=W<760,f=ease(clamp((s-.05)/.62));
+      lv+=(.12+.022*count-lv)*(reduce?1:.05);const L=lv+(1.12-lv)*f,Apx=(mob?7:11)*(1-f*.5),Av=Apx/H*1000;
+      w1.setAttribute('d',wave(L,t,Av,0));w2.setAttribute('d',wave(Math.min(1.12,L+.02),t*.85,Av*.85,2.2));
+      cc.style.opacity=(1-ease(clamp((s-.03)/.2))).toFixed(3);cc.style.transform=`translateZ(1px) translateY(${(-70*ease(clamp(s/.3))).toFixed(1)}px)`;cc.style.visibility=s>.24?'hidden':'';
+      /* the flood's payoff line rises with the water, and the nav takes the water's colours */
+      const fl=clamp((f-.55)/.35);flood.style.opacity=(ease(fl)*(1-ease(clamp((s-.88)/.1)))).toFixed(3);flood.style.transform=`translateY(${(40*(1-ease(fl))).toFixed(1)}px)`;sec.toggleAttribute('data-flooded',f>.55);
+      const sy=x=>H*(1-L)+Apx*(Math.sin(x*11+t*1.5)*.62+Math.sin(x*26-t*1.05)*.38),r=mob?22:30;
+      fr.forEach(a=>{const X=a.x*W;
+        if(a.st===0){if(!reduce&&now-start<a.t0)return;a.el.style.visibility='visible';if(reduce){a.st=2;a.el.classList.add('in','still');count++}else a.st=1}
+        const ys=sy(a.x)-r*1.55;
+        if(a.st===1){a.vy+=2600*dt;a.y+=a.vy*dt;if(a.y>=ys){a.st=2;a.y=ys;a.hit=now;count++;a.el.classList.add('in');splash(X,sy(a.x));setN(count);if(count===6)setTimeout(()=>setN(7),900)}}
+        else{const k=(now-a.hit)/1000;a.y=ys+(reduce?0:Math.exp(-k*3.2)*16*Math.sin(k*9))}
+        a.el.style.transform=`translate(${X.toFixed(1)}px,${a.y.toFixed(1)}px)`;a.el.style.opacity=(1-ease(clamp((f-.45)/.3))).toFixed(3)});
+    });
+  }
+
+  /* ===================== money is social now: the whirlpool ===================== */
+  /* Friends' plans flow slowly inward into the pool while the whole swirl turns. Scrolling stirs it,
+     dragging spins it, pointing at (or tapping) a photo stops the flow and lifts it with its plan.
+     Reduced motion keeps it still but draggable. The same spiral is in build.py for the no-script layout. */
+  {
+    const box=document.getElementById('spin'),cards=[...box.querySelectorAll('.sc')],cap=document.getElementById('spincap');
+    const N=cards.length,T=1.8,SQ=.86,TAU=Math.PI*2,wrap=x=>((x%1)+1)%1;
+    const rip=document.createElement('i');rip.className='rip';rip.setAttribute('aria-hidden','true');box.prepend(rip);
+    const at=u=>{const a=base+u*TAU*T,r=.38*Math.pow(1-u,.8),g=Math.min(1,u/.035);
+      return [r*Math.cos(a),r*Math.sin(a)*SQ,(.18+.82*Math.pow(1-u,1.35))*(.3+.7*g),(a-base)*180/Math.PI*.18-27.6,Math.min(1,u/.02,(1-u)/.12)]};
+    let phase=0,base=-1.9,vel=0,paused=false,drag=null,hot=-1,B=box.offsetWidth,shown='',lastY=scrollY,last=performance.now(),prevU=null;
+    const L=cards.map(()=>0),O=cards.map(()=>1);
+    addEventListener('resize',()=>{B=box.offsetWidth});
+    function draw(){
+      let best=-1,bs=0;const us=[];
+      cards.forEach((c,i)=>{const u=wrap((i+.5)/N+phase);us.push(u);const [x,y,s,rot,o]=at(u);O[i]=o;L[i]+=((i===hot?1:0)-L[i])*.2;
+        const k=L[i],sc=s+(Math.max(s*1.16,.72)-s)*k;   /* a lifted photo comes up to a readable size */
+        c.style.transform=`translate(-50%,-50%) translate(${(x*B).toFixed(1)}px,${(y*B).toFixed(1)}px) rotate(${(rot*(1-k)).toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+        c.style.opacity=Math.max(o,k).toFixed(3);c.style.zIndex=i===hot?200:Math.round((1-u)*100);c.style.setProperty('--k',Math.min(1.7,1/sc).toFixed(3));
+        c.classList.toggle('hot',i===hot);c.classList.toggle('lab',s>.72&&o>.9);if(o>.9&&s>bs){bs=s;best=i}});
+      const fi=hot>=0?hot:best;cards.forEach((c,i)=>c.classList.toggle('feat',i===fi&&hot<0));
+      /* a ripple each time a plan drains into the pool */
+      if(prevU&&!reduce)us.forEach((u,i)=>{if(prevU[i]<.96&&u>=.96){rip.classList.remove('go');void rip.offsetWidth;rip.classList.add('go')}});prevU=us;
+      const f=cards[fi];if(!f)return;const html=`<b>${f.dataset.plan}</b> with the ${f.dataset.pool} pool, $${Number(f.dataset.amt).toLocaleString('en-US')} pooled so far`;
+      if(html!==shown){shown=html;cap.innerHTML=html}
+    }
+    draw();
+    const ang=e=>{const r=box.getBoundingClientRect();return Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)};
+    const pick=e=>{const c=e.target.closest('.sc'),i=c?cards.indexOf(c):-1;return i>=0&&O[i]>.6?i:-1};  /* fading photos can't be picked */
+    box.addEventListener('pointerdown',e=>{drag={a:ang(e),t:performance.now(),moved:0,i:pick(e),type:e.pointerType};vel=0;box.setPointerCapture(e.pointerId);box.classList.add('grab')});
+    box.addEventListener('pointermove',e=>{
+      if(drag){const a=ang(e),now=performance.now();let d=a-drag.a;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;
+        const dp=d/(TAU*T);phase+=dp;vel=dp/Math.max(.008,(now-drag.t)/1000);drag.a=a;drag.t=now;drag.moved+=Math.abs(d);if(drag.moved>.05)hot=-1;return}
+      if(e.pointerType==='mouse')hot=pick(e)});
+    const up=()=>{if(!drag)return;if(drag.moved<.05&&drag.type!=='mouse'){const i=drag.i;hot=i<0||hot===i?-1:i}if(drag.moved<.05)vel=0;drag=null;box.classList.remove('grab')};
+    box.addEventListener('pointerup',up);box.addEventListener('pointercancel',()=>{drag=null;vel=0;box.classList.remove('grab')});
+    box.addEventListener('pointerleave',e=>{if(!drag&&e.pointerType==='mouse')hot=-1});
+    document.addEventListener('pointerdown',e=>{if(!box.contains(e.target))hot=-1});
+    tick.push(now=>{const dt=Math.min(.05,(now-last)/1000);last=now;const y=scrollY,dy=y-lastY;lastY=y;
+      if(!vis(box)){hot=-1;return}
+      if(!reduce&&!paused){if(hot<0&&!drag){phase+=dt*.012;base+=dt*.052}phase+=dy*.00022}
+      if(!drag&&vel){phase+=vel*dt;vel*=Math.pow(.05,dt);if(Math.abs(vel)<.002)vel=0}
+      draw()});
+  }
+
+  /* ===================== Drippy: one chat window. Tap an idea: Drippy shows its work, asks, books and keeps receipts ===================== */
+  {
+    const R=window.DRIPPY,av=()=>R.svg(D.dataset.drippy||'A','');
+    const card=(n,c)=>`<div class="pc ${c}" aria-hidden="true"><span class="wm">Pool</span></div>`;
+    const S=[
+      {pool:'Ski club',ask:'Cabin in Tahoe for 6, Jan 15 to 17, under $900 total',look:['Searched 14 cabins near Tahoe for Jan 15 to 17','Kept the 3 that sleep 6 for under $900'],
+       intro:'Three cabins fit your $900. The Ski club pool has $2,400 in it.',
+       opts:[['Pine Hollow','Sleeps 6, hot tub',840],['Lakeview A-frame','On the lake',890],['Ridge loft','Near the lifts',760]],
+       pick:o=>({me:`${o[0]} looks good`,ask:`${o[0]}, Jan 15 to 17, is ${usd(o[2])} all in. I can book it from the Ski club pool, which leaves ${usd(2400-o[2])} for the season.`,yes:'Go ahead, book it',ok1:['dev','Dev'],
+         work:[`Held ${o[0]} for Jan 15 to 17`,`Paid ${usd(o[2])} from the Ski club pool`],
+         rc:{card:['Ski club','navy'],title:`Booked: ${o[0]}`,sub:`${usd(o[2])} from the Ski club pool`,conf:'PH-4821',who:['dev','theo','kai','mia'],note:'Receipt sent to all 6'},
+         after:`Done. ${usd(2400-o[2])} left in the pool for lift tickets and gas.`})},
+      {pool:'Apt 4B',ask:'How much did we spend on food this year?',look:['Went through 214 payments from the Apt 4B pool','Sorted out groceries, takeout and dinners'],
+       intro:'Here’s Apt 4B’s food so far this year.',
+       ins:{title:'Food in 2026, Apt 4B',total:4800,rows:[['Groceries',3120],['Casa Verde, 11 Fridays',840],['Takeout',840]],foot:'About $100 each a month. Groceries are the big one.'},
+       pick:()=>({ask:'Want a heads-up if groceries go over $70 in a week?',yes:'Yes, watch it',label:'Watch groceries?',hold:'No problem. Ask me anytime.',
+         work:['Set a $70 weekly watch on groceries'],after:'Done. If a week goes over $70, the whole pool gets a heads-up.'})},
+      {pool:'Friday dinners',ask:'Table for 6 on Friday, around $40 each',look:['Checked 9 places near campus for Friday at 7:30','Kept the 2 with a table for 6 around $40 each'],
+       intro:'Two places have a table for 6 at 7:30. The Friday dinners pool has $640, so this one’s covered.',
+       opts:[['Nori House','Sushi, about $38 each',228],['Casa Verde','Tacos, about $39 each',234]],
+       pick:o=>({me:`${o[0]}, please`,ask:`I can reserve ${o[0]} for 6 at 7:30 and pay the bill from the pool on the night, about ${usd(o[2])} with tip.`,yes:'Go ahead, book it',ok1:['maya','Maya'],
+         work:[`Reserved ${o[0]} for 6 at 7:30`,'Set the bill to come out of the pool on the night'],
+         rc:{card:['Friday dinners',''],title:`Table for 6 at ${o[0]}`,sub:'Friday 7:30, paid from the pool on the night',conf:'NH-7730',who:['maya','liv','nia','rin'],note:'Receipt sent to all 6'},
+         after:`Booked. After Friday you’ll still have about ${usd(640-o[2])} for next week.`})},
+      {pool:'Ski club',ask:'Can you nudge Kai about Tahoe?',look:['Checked the Tahoe pool: 5 of 6 in'],
+       intro:'Kai’s the last one in. How should I say it?',
+       opts:[['Chill','No pressure',0],['Hype','All caps energy',0],['Spicy','A little roast',0]],
+       pick:o=>({me:o[0],preview:{Chill:'Hey Kai, Tahoe’s just waiting on your $160. No rush, the cabin’s held till Friday.',Hype:'KAI. Tahoe is 5 of 6 and you’re the final boss. $160 and we’re booked.',Spicy:'Kai, the hot tub has your name on it. $160 and you’re in.'}[o[0]],
+         ask:'Only Kai sees this. Send it?',yes:'Send it',label:'Send the nudge?',hold:'No problem. I’ll keep it for later.',
+         work:['Sent to Kai, privately'],after:'Sent. I’ll tell you when Kai’s in. Nobody else sees a thing.'})},
+      {pool:'Apt 4B',ask:'Are we good for rent?',look:['Checked the Apt 4B pool','Checked who’s chipped in for November'],
+       intro:'Apt 4B has $1,800 of $2,400, and rent is due in 4 days. Two of you still have to chip in.',
+       opts:[['Nudge them now','Privately, from me',0],['Nudge them tomorrow','Wait one more day',0]],
+       pick:o=>({me:o[0],ask:`${o[0].includes('tomorrow')?'I’ll nudge them tomorrow, privately.':'Done. I nudged them privately.'} Want me to pay the $2,400 rent from the pool on the 1st, once it’s all in?`,yes:'Yes, pay it on the 1st',ok1:['jordan','Jordan'],apr:'Your yes schedules it.',label:'Approve this?',hold:'No problem. I’ll check back tomorrow.',
+         work:['Scheduled $2,400 for Nov 1','Set it to go once everyone’s in'],
+         rc:{card:['Apt 4B',''],title:'Rent scheduled for Nov 1',sub:'$2,400 from the Apt 4B pool, once everyone’s in',conf:'',who:['jordan','you'],note:'2 more nudged privately'},
+         after:'I’ll pay it once the last $600 is in, and tell you when it’s done.'})},
+      {pool:'Friday hangouts',ask:'What’s the plan this weekend? 6 of us, around $30 each',look:['Checked when all 6 of you are free','Found 11 ideas near campus','Kept the 3 that fit $30 each or less'],
+       intro:'Three ideas that fit. The Friday hangouts pool has $640, and all 6 of you are free Saturday after 11.',
+       opts:[['Pickleball and brunch','Court at 11, brunch at 1',168],['Taco night','Casa Verde, 7:30',180],['Movie night in','Dorm 3C, pizza and snacks',54]],
+       pick:o=>({me:`Let’s do ${o[0].toLowerCase()}`,ask:`${o[0]} comes to ${usd(o[2])} for 6, about ${usd(o[2]/6)} each. I’ll book it and pay from the pool.`,yes:'Yes, book it',ok1:['liv','Liv'],
+         work:[`Locked in ${o[0].toLowerCase()} for Saturday`,`Paid ${usd(o[2])} from the pool`,'Sent everyone the plan'],
+         rc:{card:['Friday hangouts',''],title:`Saturday sorted: ${o[0].toLowerCase()}`,sub:`${usd(o[2])} from the Friday hangouts pool`,conf:'WK-2210',who:['liv','maya','dev','rin'],note:'Everyone has the plan'},
+         after:`Booked. ${usd(640-o[2])} left in the pool for next weekend.`})},
+    ];
+    const log=document.getElementById('log'),bs=[...document.querySelectorAll('.asks button')],poolName=document.getElementById('dr-pool');
+    let run=0,fast=false,first=true;
+    const wait=(ms,id)=>fast?Promise.resolve(id===run):new Promise(r=>setTimeout(()=>r(id===run),reduce?0:ms));
+    const add=html=>{log.insertAdjacentHTML('beforeend',html);const el=log.lastElementChild;log.scrollTop=log.scrollHeight;return el};  /* only the chat scrolls, never the page */
+    const typing=async(id,ms=900)=>{if(reduce||fast)return id===run;const t=add('<div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>');const ok=await wait(ms,id);t.remove();return ok};
+    /* Drippy narrates each step, so the group sees the work, not just the answer */
+    const work=async(id,steps)=>{const ul=add(`<ul class="work" aria-label="What Drippy did">${steps.map(t=>`<li>${t}</li>`).join('')}</ul>`),li=[...ul.children];
+      if(reduce||fast){li.forEach(l=>l.classList.add('on'));return id===run}
+      for(const l of li){l.classList.add('run');log.scrollTop=log.scrollHeight;if(!await wait(560,id))return false;l.classList.remove('run');l.classList.add('on')}return id===run};
+    const who=list=>list.map(f=>f==='you'?'<span class="av you" aria-hidden="true">You</span>':face(f)).join('');
+    const rcpt=c=>`<div class="rcpt"><div class="top">${card(...c.card)}<div><b>${c.title}</b><span>${c.sub}</span>${c.conf?`<span class="conf">Confirmation ${c.conf}</span>`:''}</div></div><p class="rc-who"><span class="stack">${who(c.who)}</span>${c.note}</p></div>`;
+    const ins=c=>{const max=Math.max(...c.rows.map(r=>r[1]));return `<div class="ins"><p class="ins-k">${c.title}</p><p class="ins-big disp tab">${usd(c.total)}</p><ul>${c.rows.map(([l,v])=>`<li><span>${l}</span><b class="tab">${usd(v)}</b><i style="--w:${Math.round(v/max*100)}%"></i></li>`).join('')}</ul><p class="ins-sm">${c.foot}</p></div>`};
+    function ask(id,r){
+      if(r.preview)add(`<div class="nprev"><span class="dchar dav" data-label="">${av()}</span><div><b>Drippy to Kai</b><p>${r.preview}</p></div></div>`);
+      const cf=add(`<div class="cfm"><p>${r.ask}</p>${r.ok1?`<p class="apr">${face(r.ok1[0])}${r.ok1[1]} said yes. ${r.apr||'Your yes books it.'}</p>`:''}<div class="cbtns" role="group" aria-label="${r.label||'Book it?'}"><button type="button" class="yes">${r.yes}</button><button type="button" class="no">Not yet</button></div></div>`);
+      cf.addEventListener('click',async ev=>{const btn=ev.target.closest('button');if(!btn||cf.classList.contains('done'))return;cf.classList.add('done');cf.querySelectorAll('button').forEach(x=>{x.disabled=true;if(x===btn)x.classList.add('picked')});
+        if(btn.classList.contains('no')){add('<div class="msg me">Not yet</div>');if(!await typing(id,700))return;add(`<div class="msg dr">${r.hold||'No problem. I’ll hold it for 24 hours and check back with everyone.'}</div>`);return}
+        add(`<div class="msg me">${r.yes.replace(/^Yes, |^Go ahead, /,'Go ahead and ')}</div>`);
+        if(!await wait(300,id)||!await work(id,r.work))return;
+        if(r.rc)add(rcpt(r.rc));
+        if(!await wait(450,id))return;add(`<div class="msg dr">${r.after}</div>`)});
+    }
+    async function play(k){
+      const id=++run,s=S[k];bs.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.k===k)));poolName.textContent='for '+s.pool;log.innerHTML='';
+      if(first)add('<div class="msg dr">Hey, I’m Drippy. I plan, book and pay from your pool, and I can tell you where the money went. Try an idea below.</div>');
+      add(`<div class="msg me">${s.ask}</div>`);
+      if(!await wait(300,id)||!await work(id,s.look))return;
+      add(`<div class="msg dr">${s.intro}</div>`);
+      if(s.ins)add(ins(s.ins));
+      if(!await wait(350,id))return;
+      fast=false;
+      if(!s.opts){if(!await wait(500,id))return;ask(id,s.pick());return}
+      const box=add(`<div class="opts" role="group" aria-label="Pick an option">${s.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}" aria-pressed="false"><b>${o[0]}</b><span>${o[1]}</span>${o[2]?`<strong class="tab">${usd(o[2])}</strong>`:''}</button>`).join('')}</div>`);
+      box.addEventListener('click',async e=>{const b=e.target.closest('.opt');if(!b||box.classList.contains('done'))return;
+        const o=s.opts[+b.dataset.i],r=s.pick(o);b.classList.add('picked');b.setAttribute('aria-pressed','true');box.classList.add('done');box.querySelectorAll('.opt').forEach(x=>{if(x!==b)x.disabled=true});
+        add(`<div class="msg me">${r.me}</div>`);if(!await typing(id,800))return;
+        ask(id,r)});
+    }
+    let touched=false;
+    bs.forEach(b=>b.addEventListener('click',()=>{first=false;touched=true;play(+b.dataset.k)}));
+    /* the chat opens on the most shareable moment: once a third of it is in view, Drippy offers to nudge Kai (the tone is yours to pick) */
+    if(!reduce&&'IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&!touched){io.disconnect();play(3)}},{threshold:.3});io.observe(log.closest('.dchat'))}
+    /* typing works too; the preview is honest about what it can answer today */
+    const fm=document.getElementById('dc-in'),q=document.getElementById('dc-q');
+    fm.addEventListener('submit',async e=>{e.preventDefault();const t=q.value.trim();if(!t)return;q.value='';touched=true;const id=++run;
+      add(`<div class="msg me">${t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</div>`);
+      if(!await typing(id,800))return;add('<div class="msg dr">Love that question. Once your pool is live I’ll answer it with your real numbers. Want to see me nudge Kai for Tahoe in the meantime?</div>')});
+    fast=true;play(0);
+  }
+
+  /* ===================== moving grounds: the liquid edges and the ripples only move where you're looking ===================== */
+  {
+    const fxs=[...document.querySelectorAll('.fx,.dedge')],on=new Set(),pours=[...document.querySelectorAll('.dedge .pour')],navEl=document.getElementById('nav'),deep=[...document.querySelectorAll('main>section[data-dark]')];
+    /* a pour lengthens as its seam rises from the bottom of the screen to its upper third */
+    tick.push(()=>{const H=innerHeight;pours.forEach(g=>{const e=g.closest('.dedge');if(!on.has(e)&&e.classList.contains('run')===false)return;const top=e.getBoundingClientRect().top,q=reduce?1:clamp((H-top)/(H*.62));g.style.transform=`scaleY(${(.3+.7*(q*q*(3-2*q))).toFixed(3)})`});
+      const y=40,hero=document.getElementById('hero'),od=deep.some(d=>{const r=d.getBoundingClientRect();return r.top<y&&r.bottom>y})||(hero.hasAttribute('data-flooded')&&hero.getBoundingClientRect().bottom>y);if(od!==navEl.classList.contains('ondark'))navEl.classList.toggle('ondark',od)});
+    if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)on.add(e.target);else on.delete(e.target);e.target.classList.toggle('run',e.isIntersecting)}),{rootMargin:'80px 0px'});fxs.forEach(f=>io.observe(f))}
+    else fxs.forEach(f=>f.classList.add('run'));
+    function ripple(fx){const r=document.createElement('i');r.className='wrip';r.style.left=(6+Math.random()*88)+'%';r.style.top=(12+Math.random()*76)+'%';fx.appendChild(r);r.addEventListener('animationend',()=>r.remove())}
+    let last=0;
+    tick.push(now=>{if(reduce||now-last<650)return;last=now;if(D.dataset.bg!=='ripples')return;
+      on.forEach(fx=>{if(fx.classList.contains('fx')&&Math.random()<.75)ripple(fx)})});
+  }
+
+  /* ===================== group rails: always moving; they stop under the pointer, or while a finger rests on them ===================== */
+  {
+    const rails=document.querySelector('.rails');let t=0,ly=scrollY,boost=0;
+    if(!reduce&&rails.getAnimations)tick.push(()=>{const d=Math.abs(scrollY-ly);ly=scrollY;boost=Math.max(boost*.94,Math.min(3,d*.06));if(!vis(rails))return;rails.getAnimations({subtree:true}).forEach(an=>{an.playbackRate=1+boost})});
+    rails.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'){clearTimeout(t);rails.classList.add('held')}});
+    const up=e=>{if(e.pointerType!=='mouse'){clearTimeout(t);t=setTimeout(()=>rails.classList.remove('held'),1200)}};
+    rails.addEventListener('pointerup',up);rails.addEventListener('pointercancel',up);
+  }
+
+  /* ===================== how a pool works: one pool beside the steps. Step 1 the group gathers, step 2 the chip-ins fill it,
+     step 3 the card dips in and pays. It follows the scroll; reduced motion shows the full pool. ===================== */
+  {
+    const bs=document.getElementById('basin');
+    if(bs){const steps=[...document.querySelectorAll('.hstep')],w1=bs.querySelector('.w1'),w2=bs.querySelector('.w2'),tag=document.getElementById('btag'),note=document.getElementById('bnote'),card=bs.querySelector('.bcard'),
+      faces=[...bs.querySelectorAll('.bdeck .av')],chipBox=bs.querySelector('.bchips'),
+      TAGS=['Friday dinners · 6 friends','$240 of $240 in · 6 of 6','Nori House · $154.20 from the pool'];
+      const chips=faces.map((f,i)=>{const c=document.createElement('span');c.className='bchip';c.textContent='+$40';c.style.left=((i+.5)/faces.length*100)+'%';chipBox.appendChild(c);return c});
+      let lv=.1,shown=-1;
+      tick.push(now=>{if(!vis(bs))return;const H=innerHeight;let t=0;
+        steps.forEach(st=>{const r=st.getBoundingClientRect();t+=clamp((H*.6-r.top)/r.height)});
+        if(reduce)t=2.6;
+        const target=t<1?.1:t<2?.1+.66*ease(clamp(t-1)):.76-.24*ease(clamp((t-2.2)/.5));lv+=(target-lv)*(reduce?1:.12);
+        const tt=reduce?0:now/1000;w1.setAttribute('d',wave(lv,tt,12,0));w2.setAttribute('d',wave(lv+.02,tt*.85,10,2.2));
+        chips.forEach((c,i)=>{const q=clamp((t-1.05-i*.12)/.28);c.style.opacity=(q>0&&q<1?1:0).toString();c.style.transform=`translate(-50%,${(q*260).toFixed(0)}%) scale(${(1-q*.3).toFixed(2)})`;faces[i].classList.toggle('ok',t>1.05+i*.12+.28)});
+        const cq=ease(clamp((t-2.05)/.45));card.style.opacity=cq>0?'1':'0';card.style.transform=`translate(-50%,${(-130+150*cq).toFixed(0)}%) rotate(${(-10+10*cq).toFixed(1)}deg)`;
+        note.classList.toggle('on',t>2.55);
+        const k=Math.min(2,Math.floor(t));if(k!==shown){shown=k;tag.textContent=TAGS[k];steps.forEach((st,j)=>st.classList.toggle('on',j===k))}});
+    }
+  }
+
+  /* ===================== droplets: the card rack sways when the page moves ===================== */
+  {
+    const rack=document.getElementById('rack');let last=scrollY,ang=0,vel=0;
+    if(!reduce)tick.push(()=>{const y=scrollY,d=y-last;last=y;if(!vis(rack)&&Math.abs(ang)<.01)return;
+      vel+=clamp(d*.012,-.6,.6)-ang*.05;vel*=.9;ang=clamp(ang+vel,-7,7);if(Math.abs(ang)<.005&&Math.abs(vel)<.005)ang=vel=0;rack.style.setProperty('--sw',ang.toFixed(3))});
+  }
+
+  /* ===================== waitlist ===================== */
+  {
+    const okEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+    document.querySelectorAll('form[data-hero]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const v=f.querySelector('input').value.trim(),n=f.nextElementSibling;
+      if(!okEmail(v)){n.textContent='That email looks off. Check it and try again.';f.querySelector('input').focus();return}
+      n.textContent='';document.getElementById('wl-email').value=v;document.getElementById('join').scrollIntoView({behavior:reduce?'auto':'smooth'})}));
+    const wl=document.getElementById('wl'),note=document.getElementById('wl-note'),box=document.getElementById('wl-link'),out=document.getElementById('wl-out');
+    wl.addEventListener('submit',e=>{e.preventDefault();box.hidden=true;const nm=document.getElementById('wl-name'),em=document.getElementById('wl-email');
+      [nm,em].forEach(x=>x.removeAttribute('aria-invalid'));
+      if(!nm.value.trim()){nm.setAttribute('aria-invalid','true');note.textContent='Add your name so your friends know it’s you.';nm.focus();return}
+      if(!okEmail(em.value.trim())){em.setAttribute('aria-invalid','true');note.textContent='That email looks off. Check it and try again.';em.focus();return}
+      const groupN=document.getElementById('wl-group').value.trim()||nm.value.trim().split(' ')[0]+' group';
+      const slug=groupN.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+/,'').replace(/-+$/,'');const cut=slug.length>28?slug.slice(0,28).replace(/-[^-]*$/,''):slug,link=(cut||slug.slice(0,28))||'my-group';
+      out.textContent='poolapp.co/g/'+link;document.getElementById('wl-gname').textContent=groupN;box.hidden=false;
+      /* a pool built above sets how many seats the group card shows */
+      const d=window.poolDraft,size=d?d.n:5,shown=Math.min(size,8),sl=box.querySelector('.gj-slots');
+      sl.innerHTML='<li class="me"><span class="av you" aria-hidden="true">You</span></li>'+'<li></li>'.repeat(shown-1)+(size>shown?`<li class="more">+${size-shown}</li>`:'');
+      document.getElementById('wl-count').textContent=`1 of ${size} here`;
+      note.textContent='You’re on the list. Send your friends this link so you get in together. (Prototype: nothing was sent.)'});
+    document.getElementById('wl-copy').addEventListener('click',e=>{const t='https://'+out.textContent,b=e.currentTarget;
+      const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy link',1600)};
+      if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>getSelection().selectAllChildren(out));else getSelection().selectAllChildren(out)});
+  }
+
+  /* ===================== entrances (one per section part, once) ===================== */
+  {
+    const rv=[...document.querySelectorAll('.rv')];
+    if(reduce||!('IntersectionObserver' in window))rv.forEach(el=>el.classList.add('in'));
+    else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,sib=[...el.parentElement.children].filter(x=>x.classList.contains('rv'));el.style.transitionDelay=Math.min(4,sib.indexOf(el))*80+'ms';el.classList.add('in');io.unobserve(el)}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});rv.forEach(el=>io.observe(el))}
+    document.querySelectorAll('.how .bar i').forEach(bar=>{if(reduce)return;bar.style.setProperty('--w','0%');new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){bar.style.setProperty('--w','100%');o.disconnect()}}),{threshold:.5}).observe(bar)});
+  }
+
+
+  function frame(now){tick.forEach(f=>f(now));requestAnimationFrame(frame)}
+  requestAnimationFrame(frame);
+})();

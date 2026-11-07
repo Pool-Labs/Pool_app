@@ -1,0 +1,75 @@
+/* ===== Hero: you stand inside a tunnel of hangouts that turns as you scroll,
+   then one hangout at a time comes forward with how its pool paid ===== */
+.hero{height:auto}
+.js .hero{height:230svh}
+@media(max-width:760px){.js .hero{height:290svh}} /* phones: a little more scroll per hangout */
+html:not(.js) .hero .stage{position:relative;top:auto;height:auto;min-height:70svh;padding:160px 0 80px} /* clears the nav and, on phones, its no-script link row */
+html:not(.js) .core{position:relative}
+.hero .stage{background:var(--bg)}
+.twrap{position:absolute;inset:0;z-index:1} /* its blur and fade follow the scroll (site.js) */
+.ring{position:absolute;left:50%;top:50%;width:0;height:0} /* no shared 3D space: each photo projects itself (site.js), which Safari can't flatten */
+.tc{transition:opacity .35s,visibility .35s;position:absolute;left:calc(var(--cw)/-2);top:calc(var(--ch)/-2);width:var(--cw);height:var(--ch);border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);cursor:pointer}
+.tc img{width:100%;height:100%;object-fit:cover}
+.tc span{position:absolute;left:50%;bottom:12px;translate:-50% 8px;opacity:0;background:var(--surface);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;white-space:nowrap;max-width:calc(100% - 16px);overflow:hidden;text-overflow:ellipsis;transition:opacity .25s,translate .35s var(--ease)}
+.tc:hover span,.tc.lit span{opacity:1;translate:-50% 0}
+/* Safari sorts 3D layers by depth and ignores z-index against flat ones: lifting the copy onto its own 3D layer keeps it in front of the ring */
+.core{transform:translateZ(1px);position:absolute;inset:0;z-index:4;display:grid;grid-template-columns:minmax(0,1fr);place-content:center;justify-items:center;text-align:center;gap:16px;padding:0 var(--gr) 0 var(--gl);pointer-events:none}
+.core>*{pointer-events:auto}
+.core .lede{margin:0 auto;font-weight:500;max-width:36ch}
+.core .join{margin:8px auto 0}
+html:not(.js) .focusing .twrap{filter:blur(16px);opacity:.12}
+.focus{position:absolute;inset:0;z-index:8;pointer-events:none;transform:translateZ(2px)}
+.focus figure{position:absolute;left:50%;top:50%;width:min(50vw,64vh,720px);translate:-50% -50%;opacity:0;visibility:hidden;transform:scale(.94);transition:opacity .7s var(--ease),transform .8s var(--ease),visibility 0s .7s}
+.focus figure.on{opacity:1;visibility:visible;transform:none;transition-delay:0s;pointer-events:auto}
+.focus figure.glide{transition:none} /* the first hangout fades up with the scroll, not on a timer */
+.focus figcaption{font-family:var(--fd);font-weight:var(--fdw);font-variation-settings:var(--fdv);letter-spacing:-.015em;font-size:clamp(26px,2.8vw,40px);line-height:1.08;margin-bottom:18px;max-width:22ch;text-wrap:balance}
+.fdots{position:absolute;left:50%;bottom:clamp(20px,4vh,40px);translate:-50% 0;display:flex;gap:8px;opacity:0;transition:opacity .3s}
+.focusing .fdots{opacity:1}
+.fdots i{width:8px;height:8px;border-radius:8px;background:rgba(23,43,71,.25);transition:width .3s var(--ease),background .3s}
+.fdots i.on{width:22px;background:var(--ink)}
+.focus img{border-radius:var(--r);width:100%;aspect-ratio:4/3;object-fit:cover}
+@media(max-width:760px){
+  .js .ring{top:37%}
+  .js .core{place-content:end center;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px));gap:12px}
+  .js .core .h1{font-size:calc(clamp(2.6rem,12vw,3.4rem) * var(--fdz))}
+  .js .core .h1.long{font-size:calc(min(2.6rem,10.4vw) * var(--fdz))} /* the two-sentence headline option keeps each sentence on one line */
+  .js .core .lede{font-size:17px}
+}
+@media(max-width:760px){.focus figure{width:min(88vw,calc((100svh - var(--clear) - 24px) * 1.05))}.focus figcaption{font-size:22px;max-width:none}}
+@media(max-height:520px){.core{padding-top:var(--clear)}.focus figure{top:calc(50% + var(--clear)/2);width:min(50vw,calc((100svh - var(--clear)) * .9))}.focus figcaption{font-size:18px;margin-bottom:8px;max-width:none}.fdots{bottom:8px}}
+@media(prefers-reduced-motion:reduce){
+  .hero,.js .hero{height:auto}
+  .hero .stage{position:relative;top:auto}
+  .focus.static{position:static;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);padding:clamp(64px,7vw,110px) var(--gr) clamp(64px,7vw,110px) var(--gl);background:var(--f-hero)}
+  .focus.static figure{position:static;opacity:1;visibility:visible;transform:none;translate:none;width:auto}
+  .focus.static .fdots{display:none}
+}
+@media(prefers-reduced-motion:reduce) and (max-width:860px){.focus.static{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* ===== v14 hero: the pool fills, then floods into the next chapter ===== */
+.js .hero{height:190svh}
+@media(max-width:760px){.js .hero{height:215svh}}
+.hero .stage{background:var(--g1)}
+.water{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block}
+.water .w1,.bwater .w1{fill:var(--dbg)}
+.water .w2,.bwater .w2{fill:color-mix(in srgb,var(--dbg) 45%,var(--g1))}
+.swim{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.js .core{place-content:start center;padding-top:clamp(116px,17vh,190px);padding-bottom:0}
+@media(max-width:760px){.js .core{place-content:start center;padding-top:calc(var(--clear) + 14px);padding-bottom:0}}
+html:not(.js) .hero .stage{background:linear-gradient(to top,var(--dbg) 0 24%,var(--g1) 24%)}
+.sw{--av:60px;position:absolute;left:0;top:0;width:var(--av);margin-left:calc(var(--av)/-2);display:grid;justify-items:center;visibility:hidden;will-change:transform}
+.sw img{width:var(--av);height:var(--av);border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--g1),0 12px 26px -10px rgba(0,0,0,.5)}
+.sw .nm{margin-top:7px;font:800 13px/1 var(--fb);color:var(--dink);opacity:0;transition:opacity .5s .2s}
+.sw.in .nm{opacity:1}
+.sw .amt{position:absolute;bottom:100%;margin-bottom:8px;white-space:nowrap;background:var(--btn,var(--ink));color:var(--on-btn,var(--on-ink));font:800 14px/1 var(--fb);border-radius:999px;padding:7px 11px;opacity:0}
+.sw.in .amt{animation:amt 2s cubic-bezier(.22,1,.36,1) forwards}
+.sw.still .amt{animation:none}
+@keyframes amt{0%{opacity:0;transform:translateY(10px) scale(.7)}16%{opacity:1;transform:none}72%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-16px)}}
+.spl{position:absolute;width:130px;height:30px;margin:-15px 0 0 -65px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--dink) 75%,transparent);pointer-events:none;animation:spl 1.1s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes spl{from{transform:scale(.15);opacity:1}to{transform:scale(1.7);opacity:0}}
+@media(max-width:760px){.sw{--av:44px}.sw .nm{font-size:12px}.sw .amt{font-size:12px;padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){.sw .amt,.spl{display:none}}
+.flood{position:absolute;left:0;right:0;top:50%;translate:0 -50%;z-index:3;margin:0;text-align:center;color:var(--dink);font-size:calc(clamp(2.8rem,7vw,6rem) * var(--fdz));line-height:var(--fdl);opacity:0;pointer-events:none;display:grid;gap:12px;justify-items:center;padding:0 var(--gr) 0 var(--gl)}
+.flood span{font:700 clamp(17px,1.6vw,22px) var(--fb);letter-spacing:0;opacity:.85}
+html:not(.js) .flood{display:none}
+@media(prefers-reduced-motion:reduce){.flood{display:none}}

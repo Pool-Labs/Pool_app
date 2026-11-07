@@ -2,7 +2,7 @@
 
 Marketing-site prototypes for Pool, a pre-launch Gen Z "social spending" app: friends pool money first and spend together from one virtual card. Its positioning is "the social layer of money".
 
-**Start here:** read `HANDOFF.md`, which has the current state, links, how to build, test and publish, and the open decisions. Then read `prototypes/v12/FEEDBACK.md`, the founder's likes and dislikes. The live prototypes are `prototypes/v12/` (the founder's line) and `prototypes/v13/` (the redesign from the outside review). Older versions stay untouched.
+**Start here:** read `HANDOFF.md`, which has the current state, links, how to build, test and publish, and the open decisions. Then read `prototypes/v12/FEEDBACK.md`, the founder's likes and dislikes. The live prototypes are `prototypes/v12/` (the founder's line), `prototypes/v13/` (the redesign from the outside review) and `prototypes/v14/` (the bigger ideas: pool-fills hero, colourways). Older versions stay untouched.
 
 ## Always
 

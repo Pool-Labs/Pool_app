@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Pool Playbook</title>
+<meta name="description" content="What the research says about money between friends, where fintech and social apps are heading, how Drippy can earn and be trusted, and what changed in Pool v12.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght,SOFT,WONK@9..144,900,100,1&display=swap" rel="stylesheet">
+<style>
+/* A reading page for the founder: one column at a comfortable measure, Pool's pink and navy, Fraunces for
+   headings and Figtree for text. Insights are cards because each is a separate idea the founder will refer to. */
+:root{
+  --bg:#FFF2F8; --surface:#FFFFFF; --ink:#172B47; --mute:#4A5870; --accent:#FF4FA7; --field:#FFC9E3; --line:#F0D9E4; --tint:#5A2440;
+  --fd:"Fraunces",Georgia,serif; --fb:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#111A27;--surface:#192536;--ink:#EEF2F8;--mute:#AEB9CB;--accent:#FF6DB6;--field:#4A2A3D;--line:#26344A;--tint:#FFC9E3;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111A27;--surface:#192536;--ink:#EEF2F8;--mute:#AEB9CB;--accent:#FF6DB6;--field:#4A2A3D;--line:#26344A;--tint:#FFC9E3;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.6 var(--fb);-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+.wide{max-width:1120px}
+h1,h2,h3{margin:0;font-weight:inherit;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--accent)}
+.disp{font-family:var(--fd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;letter-spacing:-.02em;line-height:1}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+header{padding-block:64px 24px}
+header h1{font-size:clamp(2.8rem,7vw,5rem)}
+header .lede{margin-top:18px;font-size:clamp(19px,1.8vw,22px);max-width:56ch}
+header .meta{margin-top:14px;font-size:15px;color:var(--mute)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+nav.toc a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--surface);text-decoration:none;font-weight:700;font-size:15px}
+section{padding-block:48px;border-top:2px solid var(--line)}
+section>h2{font-size:clamp(2rem,4vw,3rem);margin-bottom:16px}
+section>p,section>ul,section>ol{max-width:68ch}
+section>p+p{margin-top:14px}
+.big{background:var(--field);border-radius:28px;padding:clamp(22px,3vw,36px);display:grid;gap:14px}
+.big .q{font-family:var(--fd);font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:clamp(1.7rem,3.4vw,2.5rem);line-height:1.08;letter-spacing:-.01em}
+.cards{display:grid;gap:14px;margin-top:20px}
+.card{background:var(--surface);border-radius:24px;padding:20px 22px;display:grid;gap:10px}
+.card h3{font-size:21px;font-weight:800;line-height:1.3}
+.card h3 span{color:var(--accent);margin-right:8px;font-family:var(--fd);font-weight:900}
+.card .ev{font-size:16px;color:var(--mute)}
+.card .do{font-size:16px;background:var(--bg);border-radius:14px;padding:10px 14px}
+.card .do b{font-weight:800}
+ul,ol{padding-left:22px;margin:12px 0 0}
+li{margin:6px 0}
+.tbl{overflow-x:auto;margin-top:18px;border-radius:20px;background:var(--surface)}
+table{width:100%;min-width:640px;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
+thead th{font-weight:800;color:var(--mute);font-size:14px}
+tbody tr:last-child td{border-bottom:0}
+.changes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:18px}
+.changes div{background:var(--surface);border-radius:20px;padding:16px 18px}
+.changes b{display:block;font-weight:800;margin-bottom:4px}
+.changes p{font-size:16px;color:var(--mute)}
+.decide li{margin:10px 0}
+.decide b{font-weight:800}
+.src{font-size:14px;color:var(--mute)}
+.src li{margin:4px 0;word-break:break-word}
+footer{padding-block:40px 64px;font-size:14px;color:var(--mute)}
+h3.sub{font-size:22px;font-weight:800;line-height:1.3;margin:40px 0 6px}
+.cards+h3.sub,.tbl+h3.sub,.calc+h3.sub,.rules+h3.sub{margin-top:44px}
+.n{font-variant-numeric:tabular-nums}
+tbody th{font-weight:700;text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
+tbody tr:last-child th{border-bottom:0}
+.calc{margin-top:18px;background:var(--surface);border-radius:20px;padding:18px 22px;display:grid;gap:10px;max-width:68ch}
+.calc ul{margin:0}
+.rules li{margin:10px 0}
+.four{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:18px}
+.four div{background:var(--surface);border-radius:20px;padding:16px 18px;display:grid;gap:4px;align-content:start}
+.four span{font-family:var(--fd);font-weight:900;font-size:28px;line-height:1;color:var(--accent)}
+.four b{font-weight:800;font-size:18px}
+.four p{font-size:16px;color:var(--mute)}
+p.why{margin-top:24px;font-weight:800}
+.cav{margin-top:18px;font-size:15px;color:var(--mute)}
+code{font-size:.88em;background:var(--surface);padding:2px 7px;border-radius:7px;word-break:break-all}
+.decide ul{margin:6px 0 8px}
+.decide ul li{margin:4px 0}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head><body>
+<header class="wrap">
+  <h1 class="disp">The Pool Playbook</h1>
+  <p class="lede">What the research says about money between friends, where fintech and social apps are heading, how Drippy can earn money and keep people’s trust, and what changed in v12 because of it.</p>
+  <p class="meta">Prepared overnight for Hussam, 31 October 2026. It draws on three research briefs: the psychology of group money, the market, and AI agents that pay. Figures link to their sources at the end. “Unverified” means a single secondary source.</p>
+  <nav class="toc" aria-label="Sections"><a href="#idea">The big idea</a><a href="#people">People</a><a href="#market">Market</a><a href="#agent">Drippy</a><a href="#changed">What changed</a><a href="#calls">Your calls</a><a href="#sources">Sources</a></nav>
+</header>
+
+<main class="wrap">
+
+<section id="idea" aria-labelledby="idea-h">
+  <h2 id="idea-h" class="disp">The big idea: Pool is the map</h2>
+  <div class="big">
+    <p class="q">Uber’s map left the wait the same length and took the not-knowing away. Pool can do that for money between friends.</p>
+    <p>A plan with friends costs what it costs, so the amount isn’t what people dread. What they dread is not knowing: who’s in, who’s paid, who’s holding the money, whether they’ll get it back, and what it went on. Every group-money app so far answers one of those questions after the fact. Pool can answer all of them before anyone spends, on one screen everyone can see.</p>
+    <p>That screen is the pool filling up: <b>3 of 6 in</b>, a ring closing, a name lighting up as each friend chips in. It is Pool’s map, and v12 puts it everywhere: in the hero, in the side-by-side Tahoe chat, in Drippy’s approvals, and in the receipts.</p>
+  </div>
+  
+  <div class="four">
+    <div><span>1</span><b>Who’s in</b><p>Friends’ faces in a ring that fills as each one chips in.</p></div>
+    <div><span>2</span><b>Is it happening</b><p>Money against the goal, and what happens next: “One more and Drippy books it.”</p></div>
+    <div><span>3</span><b>What Drippy is doing</b><p>Each search, hold and payment, as it happens.</p></div>
+    <div><span>4</span><b>Where the money went</b><p>Every dollar in and out, with a receipt for everyone.</p></div>
+  </div>
+  <p class="why">Why it works:</p>
+  <ul>
+    <li><b>Not knowing is the real stress.</b> In a UCL study, a 50% chance of a shock was more stressful than a certain one: “it’s much worse not knowing.” David Maister’s rule of queues says the same: uncertain waits feel longer than known ones. Rory Sutherland on Uber: “What we really hate is the degree of uncertainty about its arrival.”</li>
+    <li><b>Seeing friends chip in makes people chip in.</b> About half of people give when they see others give. Savings groups with public goals and peer monitoring made 3.7 times as many deposits, while a much higher interest rate did nothing for most people.</li>
+    <li><b>Seeing the work builds trust.</b> When cooks and diners in a dining hall could see each other, diners rated the food 22.2% higher and service got 19.2% faster.</li>
+  </ul>
+</section>
+
+<section id="people" aria-labelledby="people-h">
+  <h2 id="people-h" class="disp">What the psychology says</h2>
+  <p>Ten findings about money between friends, from relationship science, behavioural economics and recent surveys. Each comes with what Pool should do about it and where it now shows on the site.</p>
+  <div class="cards">
+    <article class="card"><h3><span>1</span>Friendship runs on not keeping score, and shared bills force friends to keep score.</h3>
+      <p class="ev">In Margaret Clark’s experiments, strangers doing a task together picked different-coloured pens, so each person’s work could be counted, 90% of the time. Friends did it 30% of the time, and people hoping to become close only 12.5%. 69% of US adults have covered a group cost expecting to be paid back, and 26% of them say it damaged a relationship (Bankrate, 2025).</p>
+      <p class="do"><b>Do:</b> show “in” or “not in yet”, never “owes”, and record chip-ins, never who ate more. <b>In v12:</b> “friends start keeping score” names the problem, and “nobody keeps score” names the fix.</p></article>
+    <article class="card"><h3><span>2</span>Being owed hurts because the loop stays open.</h3>
+      <p class="ev">US adults say friends owe them $926 on average from dining, travel and events, and 32% of Gen Z held back from asking so friends wouldn’t feel pressured (PayPal, 2024, vendor survey). 76% of Gen Z who fronted money for a group trip or event weren’t fully paid back (Zelle, 2026, vendor survey).</p>
+      <p class="do"><b>Do:</b> settle before the plan, and let Drippy send every reminder so no friend has to ask. <b>In v12:</b> the new “Always know who’s in” section.</p></article>
+    <article class="card"><h3><span>3</span>Paying first makes the fun feel free.</h3>
+      <p class="ev">Almost two-thirds of people would rather pay for a $1,200 holiday in advance than afterwards (Prelec and Loewenstein, 1998). Watching a cost tick up spoils the fun, which researchers call the taxi-meter effect.</p>
+      <p class="do"><b>Do:</b> name each pool’s purpose when it’s made, so the fun is already justified, and show the plan rather than a per-person split. <b>In v12:</b> “The money’s already in. Nobody reaches for their own card.”</p></article>
+    <article class="card"><h3><span>4</span>A chip-in is an RSVP that means it, when it’s tied to a near plan.</h3>
+      <p class="ev">77% of people have accepted an invitation they didn’t want (Givi and Kirk, 2023). Prepaying alone doesn’t end no-shows: at a theatre festival, people who prepaid for all four plays had a 21.5% no-show rate, against under 1% for single-play tickets (Gourville and Soman).</p>
+      <p class="do"><b>Do:</b> tie each chip-in to one plan, collect it days ahead, and make “I’m out this time” one private tap. Don’t claim Pool ends flaking until Pool has its own data. <b>In v12:</b> “Money in means you’re in.”</p></article>
+    <article class="card"><h3><span>5</span>People chip in when they can see their friends chipping in.</h3>
+      <p class="ev">About half of people are conditional cooperators who give when others give (Fischbacher, Gächter and Fehr, 2001). In Chile, savings groups with public goals and peer monitoring made 3.7 times as many deposits, while a much higher interest rate had no effect for most people (Kast, Meier and Pomeranz, 2018).</p>
+      <p class="do"><b>Do:</b> a live ring of faces, with the host chipping in first so it never starts empty. Nudge latecomers privately, never in front of the group. <b>In v12:</b> the hero ring, and the pool filling in the Tahoe chat.</p></article>
+    <article class="card"><h3><span>6</span>Showing the work makes people trust and value a service.</h3>
+      <p class="ev">People can prefer a slower website that shows its effort over an instant one with the same results (Buell and Norton, 2011). Boston residents shown the city’s work trusted government 14% more (Buell, Porter and Norton, 2021). Transparency exposes sloppy work just as fast, so the work has to be good.</p>
+      <p class="do"><b>Do:</b> Drippy narrates every step and every dollar in a feed the whole group sees. <b>In v12:</b> Drippy’s steps tick over before every answer and every booking.</p></article>
+    <article class="card"><h3><span>7</span>Every group has a planner, and the planner ends up being the bank.</h3>
+      <p class="ev">63.3% of trip planners say the trip only leaves the group chat because of them, and budgets were their top stress (Klook, 2026, ten countries, vendor survey). 47% of Gen Z say they’ve gone into debt covering group costs (Zelle, vendor survey).</p>
+      <p class="do"><b>Do:</b> make the planner the hero, and the first person to sign up. <b>In v12:</b> “Stop being the bank” is one of the headline options, and the chat section says “the planner stops being the bank”.</p></article>
+    <article class="card"><h3><span>8</span>Close friends take time, and standing plans make the time.</h3>
+      <p class="ev">It takes more than 200 hours together before you can call someone a close friend (Hall, 2018). Americans spent about 20 minutes a day with friends in person in 2020, down from 60 nearly two decades earlier (US Surgeon General, 2023). 44% of Gen Z and millennials have skipped big social events because of cost (Ally, 2025, vendor survey).</p>
+      <p class="do"><b>Do:</b> make the weekly or monthly plan the default pool, so the hours add up. <b>In v12:</b> the groups section opens with Hall’s figure, cited.</p></article>
+    <article class="card"><h3><span>9</span>Gen Z wants to be open about money without being exposed by it.</h3>
+      <p class="ev">Gen Z is the most open generation about money: 52% are comfortable discussing their bank balance with friends or family, against 33% of boomers (Bankrate, 2025). 22% of young adults often feel anxious when they’re unsure they can afford a plan (Ally, vendor survey).</p>
+      <p class="do"><b>Do:</b> agree the amount once, at setup, keep personal finances private, allow a quiet “sit this one out”, and have Drippy plan to the pool, never to the richest friend. <b>In v12:</b> Build your pool, a new FAQ, and “so nobody gets priced out”.</p></article>
+    <article class="card"><h3><span>10</span>People trust a shared pot when they can trust the rules, not the treasurer.</h3>
+      <p class="ev">A sorority treasurer at Mississippi State took about $375,000 a year for roughly eight years by over-reimbursing herself (Insurance Journal, 2022). Elinor Ostrom found that shared resources last when membership is clear, members help make the rules and monitoring is cheap.</p>
+      <p class="do"><b>Do:</b> nobody, the host included, can move pool money to themselves; everyone sees every transaction; the group sets its rules at the start. <b>In v12:</b> “No one person holds the money” in Built for friends, and in the FAQ.</p></article>
+  </div>
+  <h3 class="sub">Droplets and streaks: five rules</h3>
+  <ul>
+    <li><b>Count streaks in weeks, and forgive.</b> People keep going while a streak is intact and drop off once it breaks (Silverman and Barasch, 2023). Count weeks or plans (“8 Fridays in a row”), let any chip-in count, give the group a freeze, and never name who broke it.</li>
+    <li><b>Never take droplets away.</b> Losses weigh more than equal gains (Kahneman and Tversky), so expiring points would feel like a fine.</li>
+    <li><b>Rank groups, not friends.</b> Ranking friends inside a pool is keeping score. Leaderboards compare pools, and each person’s droplets stay private.</li>
+    <li><b>Show progress toward the plan.</b> Coffee-card customers bought faster as they neared a free coffee (Kivetz, Urminsky and Zheng, 2006). Show “$340 of $480 for the cabin”, with the host’s real chip-in as the head start.</li>
+    <li><b>Let the group pick the card look together.</b> People value what they help make (Norton, Mochon and Ariely, 2012), so a look the group picked becomes a shared trophy.</li>
+  </ul>
+  <p class="cav">Read these as direction, not forecasts. Vendor surveys are commissioned and mostly non-random, and much of the academic work comes from lab studies or savings programmes outside the US.</p>
+</section>
+
+<section id="market" aria-labelledby="market-h">
+  <h2 id="market-h" class="disp">Where the market is heading</h2>
+  <p>Shared money went mainstream in the last two years. Cash App, PayPal, Partiful and a handful of startups now collect money from groups. Nobody yet combines a pool that no one person holds, a card for the group, roles, and a pool that lasts all year. Twelve lessons from what worked and what died:</p>
+  <div class="cards">
+    <article class="card"><h3><span>1</span>Paying in first is common now. Nobody holding the money is Pool’s edge.</h3>
+      <p class="ev">Cash App launched Pools in July 2025, and 1.7 million customers had used it by November (company figure). PayPal brought Pool Money back “due to high customer demand”. Both collect up front, then pay out to the organizer’s own balance. Plurel (“Pool the money first. Pay together once.”) and Splitcard (“Collect Together. Spend Together.”) already use lines close to Pool’s.</p>
+      <p class="do"><b>Do:</b> lead with what only Pool combines: the money never sits in one friend’s account, the group has its own card, the host sets who can tap, and the pool lasts all year.</p></article>
+    <article class="card"><h3><span>2</span>Groups that meet every week keep a product alive. Trips churn.</h3>
+      <p class="ev">Braid’s lasting users were households, teams, churches and bands. Group trips and bachelor parties brought “massive churn, relatively low volume”, its founder wrote after it closed. Instacart’s party-cart app, Fizz, lasted nine months. Over 25% of Locket’s active users post its weekly Rollcall (company figure).</p>
+      <p class="do"><b>Do:</b> make the apartment, the team, the chapter and the weekly dinner the hero examples, and give Drippy one weekly question: “What’s the plan?”</p></article>
+    <article class="card"><h3><span>3</span>The link is the growth loop.</h3>
+      <p class="ev">Cash App Pools takes Apple Pay and Google Pay from people who don’t have Cash App, and 19% of contributors are “first-time connections” (company figure). Partiful’s whole loop is “Invite with a link. No app needed.”</p>
+      <p class="do"><b>Do:</b> let a friend chip in from the invite link with Apple Pay, see the pool, then tap “Join to spend”, which is when ID checks start. This one is your call, below.</p></article>
+    <article class="card"><h3><span>4</span>Make bringing friends a group goal, never a gate.</h3>
+      <p class="ev">Lapse made new users invite friends before they could get in. It hit No. 1 in September 2023, was called a pyramid scheme, and lost about 70% of its downloads within two months. Robinhood showed your spot in line and moved you up when you shared. Monzo handed out golden tickets to skip the queue.</p>
+      <p class="do"><b>Do:</b> show the group’s progress (“3 of 6 here”), real counts for each campus, and passes that let a group skip the line together. Never block anyone, and no raffles.</p></article>
+    <article class="card"><h3><span>5</span>Launch campus by campus, and show the value in three seconds.</h3>
+      <p class="ev">Gas, BeReal and Yik Yak all spread school by school, then fell fast. Discord shut Gas about a year after it hit No. 1. BeReal’s daily users fell 61% in five months, and Yik Yak’s downloads fell 76% in 2016. Gas’s founder, Nikita Bier, says an app must show “your core value to users within the first three seconds.”</p>
+      <p class="do"><b>Do:</b> give each school its own launch page, and measure pools that spend every week rather than sign-ups.</p></article>
+    <article class="card"><h3><span>6</span>The card is the icon.</h3>
+      <p class="ev">Nubank says its purple card “encapsulates the company’s thesis”, and it won 80 to 90% of its customers organically. Monzo opens with “It all starts with a Hot Coral card.” Cash App sells card designs as a feature.</p>
+      <p class="do"><b>Do:</b> one card shape that reads at thumbnail size, with seasonal looks unlocked by droplets and released as limited drops. No promises of custom art.</p></article>
+    <article class="card"><h3><span>7</span>A year recap is the share moment, and every award is earned.</h3>
+      <p class="ev">Spotify’s Wrapped 2025 reached 200 million engaged users on its first day, and its Wrapped Party brings up to nine friends into one recap. Partiful’s year in review hands out “party icon” status. The FTC treats non-cash rewards for posts as a connection that must be disclosed.</p>
+      <p class="do"><b>Do:</b> a Pool recap each semester, with awards for chipping in on time, streaks and plans made, a card the group can share, and a disclosure line on any post that earns droplets.</p></article>
+    <article class="card"><h3><span>8</span>Drippy’s personality is opt-in, and every claim is true.</h3>
+      <p class="ev">Cleo built its Gen Z brand on Roast and Hype modes that users switch on. The FTC then made Cleo pay $17 million for promising cash advances “today” or “instantly”, and up to $250 to $500, when users routinely got under $100.</p>
+      <p class="do"><b>Do:</b> each person picks how Drippy nudges them, Drippy never shames anyone in front of the group, and the site never says “instant”.</p></article>
+    <article class="card"><h3><span>9</span>Say where the money will live, and never imply FDIC insurance before a bank signs.</h3>
+      <p class="ev">When Synapse collapsed in 2024, its trustee put the shortfall at $65 to $95 million. One customer got $128 back from a $94,468 balance. Under 12 CFR 328.102, a non-bank that mentions FDIC insurance must say it isn’t a bank and name the bank.</p>
+      <p class="do"><b>Do:</b> “Pool isn’t a bank”, a partner bank named before anyone puts money in, and no FDIC logo until then.</p></article>
+    <article class="card"><h3><span>10</span>Real numbers or none.</h3>
+      <p class="ev">IRL raised $170 million on 12 million claimed users. Its board later found 95% were bots, and the SEC charged the founder. Since October 2024, the FTC bans fake reviews and bought follower counts.</p>
+      <p class="do"><b>Do:</b> until launch, use cited problem data (Zelle, Ally), the founders, and a live waitlist count once it’s real.</p></article>
+    <article class="card"><h3><span>11</span>Collect less, and say why you ask.</h3>
+      <p class="ev">A legacy database at Tea leaked about 13,000 verification selfies and IDs in July 2025. Yik Yak users protested when accounts were tied to their schools.</p>
+      <p class="do"><b>Do:</b> say why the waitlist asks for a school and a handle, offer deletion, and ask for ID only when someone turns on spending.</p></article>
+    <article class="card"><h3><span>12</span>The big players are coming. Win where they can’t follow fast.</h3>
+      <p class="ev">Cash App calls money “an increasingly collaborative and social experience” and promises more group features. Partiful now sells tickets. Nubank has conditional approval for a US bank charter. Bier’s rule of thumb: big firms take 12 to 24 months to answer a rival.</p>
+      <p class="do"><b>Do:</b> own the group card with roles, win campus by campus, and make Drippy plan against the pool’s real balance. Pitch Partiful a “Pool it” button.</p></article>
+  </div>
+
+  <h3 class="sub">Who else is in the space</h3>
+  <div class="tbl" role="region" aria-label="Competitor table" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Product</th><th scope="col">What it does for groups</th><th scope="col">What Pool adds</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Venmo Groups</th><td>A shared ledger, settled up in the app</td><td>Nobody has to pay first</td></tr>
+        <tr><th scope="row">Cash App Pools</th><td>Collects by link, then moves the money to the organizer’s balance</td><td>No one person holds it; a group card with roles</td></tr>
+        <tr><th scope="row">PayPal Pool Money</th><td>Collects for up to a year; the organizer withdraws</td><td>Same as Cash App</td></tr>
+        <tr><th scope="row">Splitwise, Tricount</th><td>Track who owes whom; hold no money</td><td>The money itself, and a card to spend it</td></tr>
+        <tr><th scope="row">Switch</th><td>Shared accounts, money pools and cards, popular with Greek-life treasurers; the closest US campus rival</td><td>Drippy, droplets and the year recap. Watch it closely</td></tr>
+        <tr><th scope="row">Plurel</th><td>A pool for each purchase, then one virtual card (launching spring 2027)</td><td>A pool that lasts all year</td></tr>
+        <tr><th scope="row">Splitcard</th><td>A group virtual card funded by the pool</td><td>Roles, Drippy and droplets</td></tr>
+        <tr><th scope="row">Cino (EU, UK)</th><td>Splits each purchase across members’ own cards</td><td>A shared balance</td></tr>
+        <tr><th scope="row">Partiful</th><td>Link invites, text updates, ticketing</td><td>Pooled money (a partner, more than a rival)</td></tr>
+        <tr><th scope="row">Braid (closed 2023)</th><td>Shared pools with a card</td><td>Lessons: weekly groups over one-off events, few partners, fraud controls from day one</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="agent" aria-labelledby="agent-h">
+  <h2 id="agent-h" class="disp">Drippy: how it earns, and why people will trust it</h2>
+  <p>The short version: agents that own the payment are winning, and agents that need every shop to sign up are stalling. Pool already owns the payment, because the group’s card works anywhere cards do. That makes Drippy more than a chatbot. It is the reason a group’s spending moves onto the pool card and stays there all year.</p>
+  <div class="cards">
+    <article class="card"><h3><span>1</span>Owning the card beats owning the checkout.</h3>
+      <p class="ev">OpenAI wound down ChatGPT’s in-chat checkout in March 2026, after about 30 Shopify merchants went live, and Walmart’s sales inside ChatGPT converted at a third of its own site’s rate.</p>
+      <p class="do"><b>For Drippy:</b> no shop has to integrate anything. Drippy pays with the pool’s card wherever cards work.</p></article>
+    <article class="card"><h3><span>2</span>The payment rails are being built for exactly this.</h3>
+      <p class="ev">Visa lets people set spending limits and conditions on tokenised cards. Stripe, Ramp, Lithic and Crossmint now issue capped or single-use cards for agents.</p>
+      <p class="do"><b>For Drippy:</b> one locked card per plan, funded from the pool and capped at what the group approved.</p></article>
+    <article class="card"><h3><span>3</span>Group approval is open territory.</h3>
+      <p class="ev">Every agent payment scheme reviewed (Google’s AP2, Stripe Link, Ramp) assumes one person approves. None handles “the host plus two friends said yes.” This is based on those sources, not a full market scan.</p>
+      <p class="do"><b>For Drippy:</b> host rules and a group yes could be Pool’s moat.</p></article>
+    <article class="card"><h3><span>4</span>Trust stops at “you suggest, I approve.”</h3>
+      <p class="ev">Only 9% of people would let an AI agent shop on its own, but 32% would let it choose within limits if they approve before paying (Accenture, 25,590 people). Just 13% of Gen Z would give AI full control, and 70% of US adults want the power to review or override what it does (NMI).</p>
+      <p class="do"><b>For Drippy:</b> design for the 32%. Drippy suggests, the group says yes, then Drippy books. v12’s demo now shows exactly that.</p></article>
+    <article class="card"><h3><span>5</span>Pool will own Drippy’s mistakes.</h3>
+      <p class="ev">When a shopping agent buys the wrong thing, people most often blame the company offering it (YouGov). OpenAI’s Operator once bought $31.43 of eggs without the confirmation it was meant to ask for. A Canadian tribunal held Air Canada liable for its chatbot’s advice.</p>
+      <p class="do"><b>For Drippy:</b> enforce limits on the card, not in the prompt, and say “booked” only once the venue sends a confirmation number.</p></article>
+    <article class="card"><h3><span>6</span>Commissions are thin where students spend most.</h3>
+      <p class="ev">Restaurants and sports courts pay apps little or nothing for bookings, and Ticketmaster pays affiliates nothing on presales or in an on-sale’s first 24 hours. Stays and activities pay: Booking.com shares a slice of its commission with partners, and Viator pays 8%.</p>
+      <p class="do"><b>For Drippy:</b> commissions are a bonus. The real money is the group’s everyday spending running through the pool card.</p></article>
+    <article class="card"><h3><span>7</span>The choice of bank is a revenue choice.</h3>
+      <p class="ev">In 2024, debit card fees paid by shops averaged 1.21% at banks exempt from the federal cap (under $10 billion in assets) and 0.47% at capped banks (Federal Reserve). That gap is why fintechs such as Chime use small partner banks.</p>
+      <p class="do"><b>For Pool:</b> an exempt partner bank earns about two and a half times as much on every tap.</p></article>
+    <article class="card"><h3><span>8</span>Paid placement would break the promise.</h3>
+      <p class="ev">75% of Americans would trust AI shopping less if brands paid to sway its picks (Harris Poll). Even OpenAI labels its ads and pledges they don’t change answers.</p>
+      <p class="do"><b>For Drippy:</b> “Drippy works for your group, not for advertisers” is the strongest trust line available, but only if it stays true.</p></article>
+  </div>
+
+  <h3 class="sub">Where the money comes from</h3>
+  <div class="tbl" role="region" aria-label="Revenue streams" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Stream</th><th scope="col">Typical rate</th><th scope="col">Fits Pool’s rules?</th><th scope="col">Watch out</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Card fees on every tap</th><td class="n">1.21% at exempt banks, 0.47% at capped banks</td><td>Yes. Shops pay it, members don’t</td><td>Pool’s share is negotiated with the bank; the cap is being challenged in court</td></tr>
+        <tr><th scope="row">Stays</th><td class="n">Booking.com: 25 to 40% of its own commission (unverified), on stays where it keeps about 14.5%</td><td>Yes</td><td>Paid after the stay; cancellations void it</td></tr>
+        <tr><th scope="row">Activities</th><td class="n">Viator 8%, GetYourGuide about 8%</td><td>Yes</td><td>Students book these rarely</td></tr>
+        <tr><th scope="row">Event tickets</th><td class="n">About 1% (unverified); nothing on presales</td><td>Yes</td><td>The hottest drops pay nothing</td></tr>
+        <tr><th scope="row">Restaurants, courts</th><td class="n">Usually nothing without direct deals</td><td>Yes</td><td>Deals happen venue by venue</td></tr>
+        <tr><th scope="row">Drippy+ subscription</th><td class="n">ChatGPT Go is $8 a month; Klarna memberships $4.99 to $44.99</td><td>Yes, if no perk involves chance and droplets keep no cash value</td><td>Never charge for safety features</td></tr>
+        <tr><th scope="row">Group booking fee</th><td class="n">No benchmark found</td><td>Yes, if shown up front</td><td>The FTC requires all-in prices for tickets and stays</td></tr>
+        <tr><th scope="row">Paid placement</th><td class="n">Not gathered</td><td>Strains “honest by default”</td><td>75% would trust it less</td></tr>
+        <tr><th scope="row">Interest on balances</th><td class="n">Not modelled</td><td>No. Pool’s rule is no interest anywhere</td><td>Write it into the bank contract</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="calc">
+    <p><b>One group, one year (illustrative).</b> Six friends put $3,600 a year through the pool card, $50 each a month. That includes one trip Drippy books: $1,200 of lodging, $300 of activities and $400 of concert tickets.</p>
+    <ul>
+      <li>Card fees: <b class="n">$43.56</b> at an exempt bank, <b class="n">$16.92</b> at a capped one.</li>
+      <li>Lodging commission: <b class="n">$43.50 to $69.60</b>. Activities: <b class="n">$24</b>. Tickets: <b class="n">$4</b>.</li>
+      <li>Gross: <b class="n">$115 to $141</b> a year at an exempt bank, <b class="n">$88 to $115</b> at a capped one. That’s about $15 to $24 a member before costs and before the bank’s share.</li>
+    </ul>
+    <p>Revenue grows with two things: how many groups use Pool, and how much of each group’s life runs through the card. Drippy drives the second.</p>
+  </div>
+
+  <h3 class="sub">Seven trust rules for Drippy</h3>
+  <ol class="rules">
+    <li><b>Ask before paying.</b> Show the place, the all-in total, each person’s share and what’s left in the pool, then wait for “book it.” The card declines anything the group didn’t confirm.</li>
+    <li><b>Caps the card enforces.</b> Each plan gets its own card, limited to the approved amount, the kind of shop and a short expiry.</li>
+    <li><b>Host rules and a group yes.</b> The host picks who can say “book it.” Above an amount the host sets, Drippy waits for more than one yes, such as the host plus two.</li>
+    <li><b>Show the reasoning.</b> Price per head against the budget, distance, ratings, and what got ruled out.</li>
+    <li><b>Make it easy to undo.</b> Prefer refundable options, show the cancel-by time, and offer one-tap cancel while it’s free.</li>
+    <li><b>Receipts to everyone, right away.</b> Flag any gap between the approved and final amount, such as an added tip.</li>
+    <li><b>A freeze button</b> for the host and any admin.</li>
+  </ol>
+
+  <h3 class="sub">What Drippy should do first</h3>
+  <p>Ranked by how much it would wow a group times how buildable it is today. Both scores are judgment calls.</p>
+  <div class="tbl" role="region" aria-label="Drippy roadmap" tabindex="0">
+    <table>
+      <thead><tr><th scope="col">Rank</th><th scope="col">Feature</th><th scope="col">Why now</th></tr></thead>
+      <tbody>
+        <tr><td class="n">1</td><th scope="row">Book it: ask, single-use card, receipts for everyone</th><td>Agent card APIs exist today, and everything else depends on it</td></tr>
+        <tr><td class="n">2</td><th scope="row">The year recap, each semester and year</th><td>Wrapped proves the share moment; it needs months of data, so design it early</td></tr>
+        <tr><td class="n">3</td><th scope="row">Budget-fit finder (“$25 a head, 8 of us, Friday”)</th><td>Pool knows the balance; recheck live prices before asking</td></tr>
+        <tr><td class="n">4</td><th scope="row">Best-time finder</th><td>Google Calendar can check up to 50 calendars in one request; polls cover the rest</td></tr>
+        <tr><td class="n">5</td><th scope="row">Taste memory (diets, vibes, price comfort)</th><td>Opt-in and deletable</td></tr>
+        <tr><td class="n">6</td><th scope="row">Auto-book once everyone’s in</th><td>Needs holds or price locks, since slots can sell out while money comes in</td></tr>
+        <tr><td class="n">7</td><th scope="row">Chip-in nudges and low-balance warnings</th><td>Framed as “who’s in”, never as debt</td></tr>
+        <tr><td class="n">8</td><th scope="row">Cheapest dates for trips</th><td>Flight APIs such as Duffel already power other AI agents</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 class="sub">Risks to plan for</h3>
+  <ul>
+    <li><b>Money law matters more than AI law.</b> It’s unclear whether protection against unauthorised charges covers a card a person has handed to an agent. Ask counsel and the bank who counts as “the consumer” on a group card, and whether state money-transmission rules apply.</li>
+    <li><b>Disputes.</b> Agent mistakes can swamp chargeback systems built for people. Pool needs a group dispute policy: who can file, and how refunds return to the pool.</li>
+    <li><b>Bookings that don’t exist.</b> AI trip planners have reportedly sent hikers to a canyon that doesn’t exist. Drippy says “booked” only with a confirmation number, and always quotes all-in prices.</li>
+    <li><b>Platform rules.</b> Use official APIs and hand-offs, never bots in ticket queues. Amazon sued Perplexity over its shopping agent, and the BOTS Act bans getting around ticket limits.</li>
+  </ul>
+</section>
+
+<section id="changed" aria-labelledby="changed-h">
+  <h2 id="changed-h" class="disp">What changed in v12</h2>
+  <p>v11 stays exactly as you left it. v12 keeps everything you approved there and rebuilds the rest around this research. Each change and the finding behind it:</p>
+  <div class="changes">
+        <div><b>The social layer of money</b><p>Your positioning, now on the page: the what-is section, the first FAQ and the footer. Nobody fronts; groups share and spend together.</p></div>
+    <div><b>The hero ring ends on “Booked”</b><p>“Friday dinners” fills from 3 of 6 to 6 of 6, then books. The map shows up in the first three seconds, Bier’s rule.</p></div>
+    <div><b>Four headlines to compare</b><p>The approved “Spend it together”, plus “Everyone’s in”, “Nobody fronts. Nobody chases.” and “Stop being the bank”, in the three-dot menu.</p></div>
+    <div><b>Always know who’s in (new)</b><p>The same Tahoe trip two ways: a group chat where Maya is still out $320, and a pool that fills, says what happens next, then books. Zelle’s 76%, cited.</p></div>
+    <div><b>Set it up once, use it all year</b><p>Weekly groups keep apps alive and trips churn (Braid, Locket), so the steps lead with long-term pools.</p></div>
+    <div><b>“Money in means you’re in”</b><p>Chip-ins work as RSVPs that mean it, and “The money’s already in” uses the pay-first effect.</p></div>
+    <div><b>Drippy asks, then books</b><p>One friend has said yes, and your yes books it. Receipts carry a confirmation number. 32% would let an agent choose if they approve first; 9% would let it act alone.</p></div>
+    <div><b>Drippy shows its work</b><p>Each search, hold and payment ticks over before the answer, and one of its six jobs is now “Shows its work”.</p></div>
+    <div><b>A weekly ask</b><p>“What’s the plan this weekend?” gives Drippy a weekly habit, after Locket’s weekly Rollcall.</p></div>
+    <div><b>Drippy, in one chat window</b><p>Idea bubbles and a type box. Drippy books, answers money questions (“What did we spend on food?”), and sends nudges you pick the tone of, privately.</p></div>
+    <div><b>Your year, pooled (new, a proposal)</b><p>A tap-through recap of a group’s year with earned awards only, after Spotify Wrapped and Partiful’s year in review.</p></div>
+    <div><b>No one person holds the money</b><p>A new fact and an FAQ line. Paying in first is common now; this is the edge. Per your call, the page makes no comparisons with bill-splitting apps.</p></div>
+    <div><b>Build your pool (new)</b><p>Pick the purpose, the people, how often and how much. See your year together and what one person would otherwise front, then save it into the waitlist. Ally’s $250 a month, cited.</p></div>
+    <div><b>A waitlist that says why it asks</b><p>A line under each optional field, and after you join, a card with a seat for each friend in your group.</p></div>
+    <div><b>FAQ built for trust</b><p>Who controls the money, whether Drippy can spend without asking, where the money will be kept, what if a plan costs more than you can spend, and what happens if someone leaves.</p></div>
+    <div><b>Close friends take 200+ hours</b><p>The groups section opens with Hall’s figure, cited, so standing plans read as the point.</p></div>
+    <div><b>Liquid grounds</b><p>Each section drips into the next, with faint pool-floor light, in four strengths you can switch between. From your note: subtle drips and liquid, still pastel pink.</p></div>
+    <div><b>Drippy’s character switch</b><p>The eight characters from the character board, redrawn everywhere on the page from the three-dot menu.</p></div>
+  </div>
+</section>
+
+<section id="calls" aria-labelledby="calls-h">
+  <h2 id="calls-h" class="disp">Your calls</h2>
+  <p>Decisions only you can make, each with my recommendation.</p>
+  <ol class="decide">
+        <li><b>Pick the headline.</b> Compare the four in the three-dot menu. “Spend it together” is close to Splitcard’s “Collect Together. Spend Together.” My pick is “Nobody fronts. Nobody chases.” It says what only a pool can do, and it answers the strongest finding here, the open loop.</li>
+    <li><b>Decide who can say yes for the group.</b> The site promises nothing gets booked without a yes. The rule could be the host alone, approvers the host picks, or more than one yes above an amount. My pick: the host picks the approvers, and above an amount the host sets, Drippy waits for two yeses. The card should enforce it, not just the app.</li>
+    <li><b>Confirm the promises on the page.</b>
+      <ul>
+        <li>Nudges are private.</li>
+        <li>Nobody, the host included, can move pool money to themselves.</li>
+        <li>Anyone can sit a round out privately.</li>
+        <li>Someone who leaves gets their share of what’s left.</li>
+        <li>Drippy says “booked” only with a confirmation number.</li>
+        <li>The year recap, which the page labels as an example.</li>
+      </ul>
+      Each is backed by the research. Each is now on the page, so each needs a yes or an edit.</li>
+    <li><b>Chip in from a link, with no app.</b> This is the strongest growth idea in the research, and it isn’t on the page yet. My pick: build it, and add it to “How a pool works” once it’s confirmed.</li>
+    <li><b>Commit to no paid placement.</b> “Drippy works for your group, not for advertisers” is the strongest trust line available, and it gives up one revenue stream. My pick: commit to it.</li>
+    <li><b>Choose the bank with revenue in mind.</b> An exempt partner bank earns about two and a half times the card fees of a capped one. Write “no interest anywhere” into the contract either way.</li>
+    <li><b>Set the launch shape.</b> Go campus by campus, show real counts only, and give groups passes to skip the line together. No invite gates.</li>
+    <li><b>Set the droplet rules.</b> Count streaks in weeks, let any chip-in count, give groups a freeze, never name who broke a streak, never take droplets away, and rank groups, not friends.</li>
+  </ol>
+</section>
+
+<section id="sources" aria-labelledby="sources-h">
+  <h2 id="sources-h" class="disp">Sources</h2>
+  <p>The three full briefs, with every link, are in the repo at <code>prototypes/v12/insights/research/</code>. The main sources:</p>
+    <h3 class="sub">Psychology</h3><ul class="src"><li><a href="https://clarkrelationshiplab.yale.edu/sites/default/files/files/Record%20keeping%20in%20two%20types%20of%20relationships.pdf">Clark, record keeping in two types of relationships, 1984</a></li><li><a href="https://www.bankrate.com/press-releases/talking-about-money-is-more-taboo-than-politics-religion-and-weight/">Bankrate and YouGov, money taboos, 2025</a></li><li><a href="https://newsroom.paypal-corp.com/2024-07-24-Owed-Money-Youre-Not-Alone-Heres-How-to-Ask-For-It-Back-Politely">PayPal and YouGov, owed money, 2024</a></li><li><a href="https://www.zelle.com/press-releases/new-zelle-research-group-chat-lit-settling-another-story">Zelle, group chat research, 2026</a></li><li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4820542">de Berker and others, uncertainty and stress, 2016</a></li><li><a href="https://davidmaister.com/blog/201/The-Psychology-of-Waiting-Lines.html">Maister, the psychology of waiting lines</a></li><li><a href="https://www.unleash.ai/diversity-equity-inclusion/podcasts/the-magic-of-behavioral-science">Sutherland on Uber, Unleash podcast</a></li><li><a href="https://ideas.repec.org/a/inm/ormksc/v17y1998i1p4-28.html">Prelec and Loewenstein, the red and the black, 1998</a></li><li><a href="https://www.apa.org/news/press/releases/2023/12/say-no-invitation">Givi and Kirk, saying no to invitations, 2023</a></li><li><a href="https://hbr.org/2002/09/pricing-and-the-psychology-of-consumption">Gourville and Soman, pricing and the psychology of consumption, 2002</a></li><li><a href="https://econpapers.repec.org/RePEc:zur:iewwpx:016">Fischbacher, Gächter and Fehr, conditional cooperation, 2001</a></li><li><a href="https://econpapers.repec.org/RePEc:eee:deveco:v:133:y:2018:i:c:p:275-294">Kast, Meier and Pomeranz, peer savings groups, 2018</a></li><li><a href="https://ideas.repec.org/a/inm/ormnsc/v57y2011i9p1564-1579.html">Buell and Norton, the labor illusion, 2011</a></li><li><a href="https://econpapers.repec.org/RePEc:inm:ormnsc:v:63:y:2017:i:6:p:1673-1695">Buell, Kim and Tsay, cooks and diners, 2017</a></li><li><a href="https://phys.org/news/2021-11-transparency.html">Buell, Porter and Norton, government transparency, 2021</a></li><li><a href="https://www.klook.com/newsroom/travel-planner-survey-2026/">Klook, travel planner survey, 2026</a></li><li><a href="https://news.ku.edu/2018/03/06/study-reveals-number-hours-it-takes-make-friend">Hall, hours to make a friend, University of Kansas, 2018</a></li><li><a href="https://www.statnews.com/2023/05/02/loneliness-surgeon-general/">US Surgeon General advisory, via STAT, 2023</a></li><li><a href="https://media.ally.com/2025-07-30-New-Ally-Bank-Survey-Reveals-the-Hidden-Financial-Cost-of-Friendships">Ally Bank, the hidden cost of friendships, 2025</a></li><li><a href="https://insurancejournal.com/news/southeast/2022/09/20/685729.htm">Insurance Journal, sorority treasurer case, 2022</a></li><li><a href="https://www.lincolninst.edu/publications/conference-papers/design-principles-robust-property-rights-institutions/">Ostrom, design principles for shared resources</a></li><li><a href="https://www.colorado.edu/business/faculty-research/2023/04/19/or-track-how-broken-streaks-affect-consumer-decisions">Silverman and Barasch, broken streaks, 2023</a></li><li><a href="https://home.uchicago.edu/ourminsky/Goal-Gradient_Illusionary_Goal_Progress.pdf">Kivetz, Urminsky and Zheng, the goal gradient, 2006</a></li><li><a href="https://doi.org/10.1016/j.jcps.2011.08.002">Norton, Mochon and Ariely, the IKEA effect, 2012</a></li><li><a href="https://doi.org/10.2307/1914185">Kahneman and Tversky, prospect theory, 1979</a></li></ul>
+  <h3 class="sub">Market</h3><ul class="src"><li><a href="https://cash.app/press/cash-app-launches-pools-for-group-payments">Cash App, Pools launch, 2025</a></li><li><a href="https://cash.app/press/cash-releases-see-whats-new">Cash App, Pools usage and first-time connections</a></li><li><a href="https://techcrunch.com/?p=2915218">PayPal Pool Money returns, TechCrunch, 2024</a></li><li><a href="http://plurel.us/">Plurel</a></li><li><a href="https://splitcard.com/">Splitcard</a></li><li><a href="https://every.to/p/my-company-died-learn-from-my-mistakes">Braid, “My company died”, Every</a></li><li><a href="https://techcrunch.com/2025/11/03/lockets-social-app-is-picking-up-steam-with-gen-alpha">Locket, weekly Rollcall, TechCrunch, 2025</a></li><li><a href="https://partiful.com/">Partiful</a></li><li><a href="https://appfigures.com/resources/insights/20231117/5-lapse-loses-momentum-as-downloads-drop-70-percent">Lapse downloads drop, Appfigures, 2023</a></li><li><a href="https://thegrowthplaybook.substack.com/p/how-robinhood-turned-a-landing-page">Robinhood’s waitlist, Growth Playbook</a></li><li><a href="https://www.lennysnewsletter.com/p/how-to-consistently-go-viral-nikita-bier">Nikita Bier on going viral, Lenny’s Newsletter</a></li><li><a href="https://techcrunch.com/2021/11/01/nubanks-ipo-filing-gives-us-a-peek-into-neobank-economics/">Nubank’s IPO filing, TechCrunch, 2021</a></li><li><a href="https://newsroom.spotify.com/2025-12-03/wrapped-party-how-to/">Spotify Wrapped Party, 2025</a></li><li><a href="https://www.ftc.gov/news-events/news/press-releases/2025/03/cash-advance-company-cleo-ai-agrees-pay-17-million-result-ftc-lawsuit-charging-it-deceives-consumers">FTC and Cleo AI, 2025</a></li><li><a href="https://www.bankingdive.com/news/cfpb-hold-synapse-accountable-missing-customer-funds-90-million-mcwilliams/757330/">Synapse shortfall, Banking Dive</a></li><li><a href="https://www.law.cornell.edu/cfr/text/12/328.102">12 CFR 328.102, FDIC name and logo rules</a></li><li><a href="https://techcrunch.com/2024/07/31/founder-behind-social-media-app-irl-charged-with-fraud">IRL founder charged, TechCrunch, 2024</a></li><li><a href="https://www.ftc.gov/news-events/news/press-releases/2024/08/federal-trade-commission-announces-final-rule-banning-fake-reviews-testimonials">FTC rule on fake reviews, 2024</a></li><li><a href="https://www.wlox.com/2025/07/26/tea-an-app-women-anonymously-talk-about-men-they-date-has-been-breached-user-ids-exposed/">Tea app breach, AP via WLOX, 2025</a></li></ul>
+  <h3 class="sub">Drippy and agents</h3><ul class="src"><li><a href="https://www.cnbc.com/2026/03/20/open-ai-agentic-shopping-etsy-shopify-walmart-amazon.html">OpenAI winds down Instant Checkout, CNBC, 2026</a></li><li><a href="https://martech.org/walmart-says-chatgpt-checkout-converted-3x-worse-than-its-own-website/">Walmart on ChatGPT checkout, MarTech</a></li><li><a href="https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.21361.html">Visa Intelligent Commerce</a></li><li><a href="https://docs.stripe.com/issuing/agents.md">Stripe Issuing for agents</a></li><li><a href="https://www.artificialintelligence-news.com/news/ai-shopping-agents-consumer-trust-accenture-report/">Accenture on shopping agents, via AI News, 2026</a></li><li><a href="https://www.nmi.com/about-us/news/nmi-research-consumers-want-ai-to-help-them-shop-not-control-their-spending/">NMI consumer research, 2026</a></li><li><a href="https://yougov.com/en-us/articles/53060-reality-checks-talkshow-agentic-ai-shopping-agents-michael-nevski">YouGov on AI shopping agents, 2025</a></li><li><a href="https://www.prnewswire.com/news-releases/75-of-americans-say-they-would-lose-trust-in-ai-shopping-if-results-were-sponsored-302739901.html">Harris Poll for Quad, sponsored AI results, 2026</a></li><li><a href="https://www.federalreserve.gov/paymentsystems/regii-average-interchange-fee.htm">Federal Reserve, average debit interchange fees</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/1075531/000107553126000008/q4-25bkngearningsrelease.htm">Booking Holdings Q4 2025 results</a></li><li><a href="https://partnerresources.viator.com/">Viator partner resources</a></li><li><a href="https://developer.ticketmaster.com/support/faq/">Ticketmaster affiliate FAQ</a></li><li><a href="https://nzherald.co.nz/business/i-let-chatgpts-new-agent-manage-my-life-it-spent-55-on-a-dozen-eggs/YZB6UAFYIVCNBBFCN3ANROIV5U">Operator buys eggs, Washington Post via NZ Herald</a></li><li><a href="https://www.cbsnews.com/news/aircanada-chatbot-discount-customer">Air Canada chatbot ruling, CBS</a></li><li><a href="https://consumerbankers.com/wp-content/uploads/2026/01/CBA-Agentic-Symposium-White-Paper-2026-01v2.pdf">Consumer Bankers Association, agentic payments paper, 2026</a></li><li><a href="https://techcrunch.com/2025/12/04/spotify-says-wrapped-2025-is-its-biggest-yet-with-200m-users-in-its-first-day">Spotify Wrapped 2025 reach, TechCrunch</a></li></ul>
+</section>
+
+</main>
+
+<footer class="wrap"><p>Prepared for Pool’s founders. Figures marked “company figure” are what the company says about itself. Nothing here is legal or financial advice; the bank, money-transmission and card questions need counsel.</p></footer>
+
+</body></html>
