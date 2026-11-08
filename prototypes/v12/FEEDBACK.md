@@ -4,6 +4,9 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Keep doing
 
+- **v12 is the preferred line** (round 8). v13 and v14 had good ideas, but too much copy, and they didn't feel premium enough.
+- **Less reading, more feeling.** Visuals and the idea first; people should get it from the visuals and the feeling, not paragraphs.
+- **Live drips:** drips that gather, stretch, let go and drip down the screen, as a fluid motion (round 8, v12).
 - **Phone first.** Most visitors are on phones. Scrolling must be fluid there before anything else; test motion with a slowed CPU and keep scroll work to transforms. Round 7.
 - **The tunnel hero on landing** (the hangout photos around the headline). Scrolling can then fill and flood the pool, as in v14.
 - **The original Pool logo** (the inflatable pool full of money, `assets/logo/pool-160.webp`). Never swap or redraw it without asking.
@@ -33,6 +36,7 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Don't
 
+- **Heavy copy.** v13 and v14 read as too wordy.
 - **Changing brand assets silently.** A flat redraw of the logo was rejected; ask before touching the logo.
 - **Visible source chips** (like "Hall, 2018") on the page. They look unnatural. Keep the wording exact, and keep the source in HANDOFF.md.
 - **"Droplets have no cash value" in the features list.** Keep it in the footer and the FAQ only.

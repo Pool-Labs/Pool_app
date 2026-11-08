@@ -269,6 +269,59 @@
       on.forEach(fx=>{if(fx.classList.contains('fx')&&Math.random()<.75)ripple(fx)})});
   }
 
+  /* ===================== live drips: each section edge is drawn every frame on a small canvas. A drip gathers and stretches
+     under its own weight, its neck thins, a drop lets go and falls down the screen behind the content, and the drip springs
+     back to gather again. Scrolling makes them pour faster. The SVG edge stays as the no-script and reduced-motion picture. ===================== */
+  {
+    const edges=[...document.querySelectorAll('.dedge')];
+    if(!reduce&&edges.length&&'IntersectionObserver' in window){
+      D.classList.add('livedrips');
+      const DPR=Math.min(innerWidth<760?1.5:2,devicePixelRatio||1),R=(a,b)=>a+Math.random()*(b-a);let sv=0,ly=scrollY;
+      addEventListener('scroll',()=>{const y=scrollY;sv=Math.min(60,sv*.6+Math.abs(y-ly)*.4);ly=y},{passive:true});
+      const E=edges.map(dg=>{const host=dg.parentNode,cv=document.createElement('canvas');cv.className='dcan';cv.setAttribute('aria-hidden','true');dg.after(cv);
+        return{dg,host,cv,cx:cv.getContext('2d'),on:false,w:0,h:0,fill:'#FFC9E3',shown:false,f:0,drips:[],drops:[]}});
+      const fresh=(d,mob)=>{d.L0=R(10,20);d.Lmax=(mob?R(46,92):R(62,132))*(Math.random()<.28?1.3:1);d.g=R(.55,1.35)};
+      const seed=e=>{const mob=innerWidth<760,n=Math.max(4,Math.round(e.w/(mob?78:118)));e.drips=[];e.drops=[];
+        for(let i=0;i<n;i++){const d={x:(i+R(.2,.8))/n*e.w,w:mob?R(6.5,10.5):R(9,15),v:0,st:0};fresh(d,mob);d.L=R(d.L0,d.Lmax*.8);e.drips.push(d)}};
+      const size=e=>{const W=e.host.clientWidth,H=Math.round(Math.min(e.host.clientHeight+2,innerHeight*.66));if(W===e.w&&H===e.h)return;
+        e.w=W;e.h=H;e.cv.width=Math.round(W*DPR);e.cv.height=Math.round(H*DPR);e.cv.style.height=H+'px';seed(e)};
+      const io=new IntersectionObserver(es=>es.forEach(x=>{const e=E.find(q=>q.host===x.target);if(e)e.on=x.isIntersecting}),{rootMargin:'80px 0px'});E.forEach(e=>io.observe(e.host));
+      addEventListener('resize',()=>E.forEach(e=>{e.w=0}));
+      const BASE=18;
+      function drip(c,x,w,L,k){  /* a neck that flares out of the band and ends in a round bulb; the neck thins as the drip gets heavy */
+        const rb=w*(1.25+.42*k),n=w*(1-.34*k*k*k),f=w*2.3,top=BASE+f*.75;
+        c.beginPath();c.moveTo(x-n-f,BASE-3);c.quadraticCurveTo(x-n,BASE-1,x-n,top);
+        if(L-rb*2>top){c.lineTo(x-n,L-rb*1.9);c.quadraticCurveTo(x-n,L-rb*1.25,x-rb,L-rb)}else c.lineTo(x-rb,Math.max(top,L-rb));
+        c.arc(x,Math.max(top,L-rb),rb,Math.PI,0,true);
+        if(L-rb*2>top){c.quadraticCurveTo(x+n,L-rb*1.25,x+n,L-rb*1.9)}c.lineTo(x+n,top);c.quadraticCurveTo(x+n,BASE-1,x+n+f,BASE-3);c.closePath();c.fill()}
+      function drop(c,p){  /* a falling drop: round at the bottom, pulled to a point on top, longer the faster it falls */
+        const s=1+Math.min(.9,p.vy/850),r=p.r,y=p.y;
+        c.beginPath();c.moveTo(p.x,y-r*s*1.7);c.quadraticCurveTo(p.x+r*1.15,y-r*s*.25,p.x+r*.98,y+r*.1);c.arc(p.x,y+r*.1,r*.98,0,Math.PI);c.quadraticCurveTo(p.x-r*1.15,y-r*s*.25,p.x,y-r*s*1.7);c.fill()}
+      let lt=performance.now();
+      tick.push(now=>{const dt=Math.min(.05,(now-lt)/1000);lt=now;const boost=1+Math.min(2.2,sv/16),t=now/1000,mob=innerWidth<760;sv*=.9;
+        E.forEach(e=>{if(!e.on)return;
+          if(e.f++%30===0){const ds=getComputedStyle(e.dg);e.shown=ds.display!=='none';e.ft=parseFloat(ds.height)||140;
+            /* where the words start, and the column they sit in: drops over the column fade out before the words; drops in the side margins keep falling */
+            const hr=e.host.getBoundingClientRect(),c0=e.host.querySelector('h2,h3,.lede,.txt,.center,.panel,.rackp,.cols'),w0=e.host.querySelector(':scope>.wrap,:scope>.rackp')||c0;
+            e.ct=c0?c0.getBoundingClientRect().top-hr.top:1e4;if(w0){const r=w0.getBoundingClientRect(),cs=getComputedStyle(w0);e.cl=r.left-hr.left+parseFloat(cs.paddingLeft);e.cr=r.right-hr.left-parseFloat(cs.paddingRight)}else{e.cl=0;e.cr=e.w}e.fill=getComputedStyle(e.host).getPropertyValue('--prev').trim()||e.fill;e.cv.style.display=e.shown?'block':'none'}
+          if(!e.shown)return;size(e);
+          const c=e.cx,W=e.w,H=e.h,fadeTop=e.ft||140;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);c.fillStyle=e.fill;c.globalAlpha=1;
+          /* the band: a living edge that swells a little */
+          c.beginPath();c.moveTo(0,-4);for(let x=0;x<=W+24;x+=24)c.lineTo(x,BASE+Math.sin(x*.009+t*.8)*4+Math.sin(x*.023-t*.55)*2.4);c.lineTo(W+24,-4);c.closePath();c.fill();
+          e.drips.forEach(d=>{
+            if(d.st===0){const k=clamp((d.L-d.L0)/(d.Lmax-d.L0));d.v+=(5+k*k*95)*d.g*dt*boost;d.v*=.985;d.L+=d.v*dt;
+              if(d.L>=d.Lmax){const rb=d.w*1.55;e.drops.push({x:d.x,y:d.L-rb*.9,r:rb*.9,vy:d.v*.5+30,age:0,tip:d.L-rb*1.9});d.st=1;d.v=-d.v*.15}}
+            else{d.v+=(-(d.L-d.L0)*38-d.v*7.5)*dt;d.L+=d.v*dt;if(Math.abs(d.L-d.L0)<.8&&Math.abs(d.v)<6){d.st=0;d.v=0;fresh(d,mob)}}
+            drip(c,d.x,d.w,d.L,d.st===0?clamp((d.L-d.L0)/(d.Lmax-d.L0)):0)});
+          e.drops=e.drops.filter(p=>{p.age+=dt;p.vy+=1050*dt;p.y+=p.vy*dt;p.r*=1-dt*.06;
+            if(p.age<.14){const q=1-p.age/.14;c.globalAlpha=1;c.lineWidth=p.r*.55*q;c.strokeStyle=e.fill;c.beginPath();c.moveTo(p.x,p.tip);c.lineTo(p.x,p.y-p.r*1.4);c.stroke()}
+            const over=p.x+p.r>(e.cl||0)-8&&p.x-p.r<(e.cr||W)+8,al=over?clamp((e.ct-10-(p.y+p.r))/46):(p.y<fadeTop?1:clamp(1-(p.y-fadeTop)/(H-fadeTop))*.75);
+            if(al<=0&&over)return false;c.globalAlpha=al;drop(c,p);return p.y-p.r*3<H});
+          c.globalAlpha=1});
+      });
+    }
+  }
+
   /* ===================== group rails: always moving; they stop under the pointer, or while a finger rests on them ===================== */
   {
     const rails=document.querySelector('.rails');let t=0;

@@ -793,3 +793,9 @@ html[data-bg="grid"] .pagebg{background:linear-gradient(color-mix(in srgb,var(--
 @keyframes bob{from{transform:translateY(-10px) rotate(var(--r))}to{transform:translateY(10px) rotate(calc(var(--r) + 14deg))}}
 @media(max-width:760px){.pagebg .shp{opacity:.45}}
 @media(prefers-reduced-motion:reduce){.pagebg *{animation:none!important}}
+
+/* live drips: a canvas per edge draws the drips each frame (site.js). It runs from the seam down the section, behind the
+   content, so falling drops pass under the words, never over them. The SVG edge stays for no script and reduced motion. */
+.dcan{position:absolute;left:0;top:-2px;width:100%;z-index:-1;pointer-events:none;display:none}
+.livedrips .dedge{visibility:hidden}
+.livedrips .dedge *{animation:none!important}

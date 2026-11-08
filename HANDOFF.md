@@ -4,6 +4,8 @@ Last updated 1 November 2026, after round 3. This is everything a new session ne
 
 ## Where things stand
 
+- **The founder prefers v12** (round 8). Build on v12 unless he asks otherwise. v13 and v14 are kept for their ideas: the outside review, the pool-fills hero and the colourways.
+- **Live drips in v12:** each section edge is a canvas drawn every frame (`site.js`, "live drips"). Drips gather, stretch, let go and drop down the screen. Drops over the text column fade out before the words, and drops in the side margins keep falling. The SVG edge (`drips.py`) stays for no-script and reduced motion.
 - **Two live prototypes.**
   - `prototypes/v12/` is the founder's line through round 6.
   - `prototypes/v13/` is the redesign from the outside review (November 2026); see its README.md for what changed and why.
