@@ -4,6 +4,9 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Keep doing
 
+- **Phone first.** Most visitors are on phones. Scrolling must be fluid there before anything else; test motion with a slowed CPU and keep scroll work to transforms. Round 7.
+- **The tunnel hero on landing** (the hangout photos around the headline). Scrolling can then fill and flood the pool, as in v14.
+- **The original Pool logo** (the inflatable pool full of money, `assets/logo/pool-160.webp`). Never swap or redraw it without asking.
 - **Droplets as perks:** discounts, waived fees, a custom Pool card and Pool drip.
 - **Social spending, not bill splitting.** "Spending with others, reimagined." Every line frames Pool as how any group spends together (friends, roommates, teams, family, partners, coworkers), to widen the market. Avoid fronting and chasing language. Round 5.
 - **A clear glass navigation bar:** a light tint over a strong blur, so the page shows through, like iOS and Instagram. Not white.
@@ -30,6 +33,7 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Don't
 
+- **Changing brand assets silently.** A flat redraw of the logo was rejected; ask before touching the logo.
 - **Visible source chips** (like "Hall, 2018") on the page. They look unnatural. Keep the wording exact, and keep the source in HANDOFF.md.
 - **"Droplets have no cash value" in the features list.** Keep it in the footer and the FAQ only.
 - **"The usual way / With Pool" comparisons,** or anything framed against splitting the bill.

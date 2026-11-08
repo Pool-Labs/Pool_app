@@ -841,7 +841,8 @@ html[data-font="fraunces"]{--fd:"Fraunces",Georgia,serif;--fdw:900;--fdv:"SOFT" 
 .hstick{position:sticky;top:calc(var(--clear) + 24px);display:grid;gap:10px}
 .basin{position:relative;aspect-ratio:4/4.4;max-height:calc(100svh - var(--clear) - 80px);width:100%;border-radius:40px;overflow:hidden;
   background:color-mix(in srgb,var(--dbg) 9%,var(--g2));box-shadow:inset 0 0 0 10px var(--surface),0 30px 60px -30px color-mix(in srgb,var(--dbg) 45%,transparent)}
-.bwater{position:absolute;inset:0;width:100%;height:100%}
+.basin .pwater{z-index:1}.basin .pwater .wv{top:-22px;height:24px;mask-size:480px 24px;-webkit-mask-size:480px 24px}
+.bdeck,.bchips,.btag,.bnote{z-index:3}
 .bdeck{position:absolute;left:8%;right:8%;top:9%;display:flex;justify-content:space-between}
 .bdeck .av{width:clamp(38px,4.4vw,56px);height:clamp(38px,4.4vw,56px);border-radius:50%;box-shadow:0 0 0 3px var(--surface);transition:box-shadow .3s}
 .bdeck .av.ok{box-shadow:0 0 0 3px var(--surface),0 0 0 6px #2FA84F}
@@ -898,3 +899,9 @@ html[data-pal="afterdark"]{--g1:#111216;--g2:#17181D;--g3:#141519;--ink:#F2F2F0;
 main>section[data-dark] .btn{background:var(--strong);color:var(--dbg)}
 html:not([data-pal]) main>section[data-dark] .btn,html[data-pal="pink"] main>section[data-dark] .btn{background:var(--dink);color:var(--dbg)}
 .foot .mark .mk-b{fill:var(--g1)}.foot .mark .mk-w{stroke:var(--foot)}
+
+/* the rack: once script has measured it, each card carries its own perspective about the rack's vanishing point,
+   so iPhone Safari can't flatten the cards (it did in v14's first build) */
+.js .rack.aimed{perspective:none}
+.js .rack.aimed .hc{transform:translate(calc(var(--px) - 50%),calc(var(--py) + var(--cg) + var(--wh))) perspective(1500px) translate(calc(50% - var(--px)),calc(-1 * (var(--py) + var(--cg) + var(--wh)))) rotateZ(calc(var(--sw) * (1deg + var(--i) * .12deg))) rotateY(calc(16deg + var(--f) * 40deg + var(--i) * 1deg + var(--lift,0deg)))}
+html.scrolling .dedge *{animation-play-state:paused!important}

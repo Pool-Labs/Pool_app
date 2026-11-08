@@ -1,5 +1,5 @@
 <header class="nav" id="nav">
-  <a class="brand" href="#hero" aria-label="Pool home"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="19" class="mk-b"/><path class="mk-w" d="M7 23.5c2.2-2.4 4.3-2.4 6.5 0s4.3 2.4 6.5 0 4.3-2.4 6.5 0 4.3 2.4 6.5 0"/><path class="mk-w" d="M9 29.5c1.8-2 3.6-2 5.4 0s3.6 2 5.4 0 3.6-2 5.4 0 3.6 2 5.4 0"/><path class="mk-d" d="M20 6.5c3.3 4.4 5 7 5 9.3a5 5 0 0 1-10 0c0-2.3 1.7-4.9 5-9.3z"/></svg><span class="disp">Pool</span></a>
+  <a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="36" height="38"><span class="disp">Pool</span></a>
   <nav aria-label="Main" id="menu"><a href="#how">How it works</a><a href="#drippy">Drippy</a><a href="#groups">Groups</a><a href="#faq">FAQ</a><a class="btn" href="#join">Join the waitlist</a></nav>
   <button class="cbtn" type="button" id="cbtn" aria-expanded="false" aria-controls="rbar" aria-label="Prototype options: colour, headline, background, type and Drippy" hidden><i style="--c:#7EDDE8"></i><i style="--c:#FF5A36"></i><i style="--c:#D6FF3D"></i></button>
   <div class="rbar" id="rbar" role="group" aria-label="Prototype options">
@@ -49,8 +49,16 @@
 <main>
 <section class="pin hero" id="hero" aria-labelledby="hero-h">
   <div class="stage" id="tstage"><i class="fx" aria-hidden="true"></i>
-    <svg class="water" id="water" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="w2" id="w2" d="M0 1000L0 760L1000 760L1000 1000Z"/><path class="w1" id="w1" d="M0 1000L0 775L1000 775L1000 1000Z"/></svg>
-    <div class="swim" id="swim" aria-hidden="true"></div>
+    <div class="twrap" aria-hidden="true"><div class="ring" id="ring"></div></div>
+    <div class="pwater" id="water" aria-hidden="true"><i class="wv back"></i><i class="wv"></i><i class="wb"></i>
+      <p class="wtag" id="wtag"><b>Friday dinners</b> <span id="wt-n">0 of 6 in</span></p>
+      <div class="sw" style="--x:12%"><div class="sb"><span class="amt">+$40</span><img src="assets/faces/maya.jpg" alt=""><span class="nm">Maya</span></div><i class="spl"></i></div>
+      <div class="sw" style="--x:28%"><div class="sb"><span class="amt">+$40</span><img src="assets/faces/dev.jpg" alt=""><span class="nm">Dev</span></div><i class="spl"></i></div>
+      <div class="sw" style="--x:44%"><div class="sb"><span class="amt">+$40</span><img src="assets/faces/liv.jpg" alt=""><span class="nm">Liv</span></div><i class="spl"></i></div>
+      <div class="sw" style="--x:60%"><div class="sb"><span class="amt">+$40</span><img src="assets/faces/kai.jpg" alt=""><span class="nm">Kai</span></div><i class="spl"></i></div>
+      <div class="sw" style="--x:76%"><div class="sb"><span class="amt">+$40</span><img src="assets/faces/rin.jpg" alt=""><span class="nm">Rin</span></div><i class="spl"></i></div>
+      <div class="sw" style="--x:91%"><div class="sb"><span class="amt">+$40</span><img src="assets/faces/theo.jpg" alt=""><span class="nm">Theo</span></div><i class="spl"></i></div>
+    </div>
     <p class="flood disp" id="flood" aria-hidden="true">Everyone’s in.<span>Now spend it together.</span></p>
     <div class="core" id="ccore">
       <h1 id="hero-h" class="disp h1">Spend it together</h1>
@@ -108,7 +116,7 @@
     <div class="hgrid">
       <div class="hstick" aria-hidden="true">
         <div class="basin" id="basin">
-          <svg class="bwater" viewBox="0 0 1000 1000" preserveAspectRatio="none" focusable="false"><path class="w2" d="M0 1000L0 880L1000 880L1000 1000Z"/><path class="w1" d="M0 1000L0 890L1000 890L1000 1000Z"/></svg>
+          <div class="pwater bwater"><i class="wv back"></i><i class="wv"></i><i class="wb"></i></div>
           <div class="bdeck">{{FACES:maya,dev,liv,kai,rin,theo}}</div>
           <div class="bchips"></div>
           <div class="bcard">{{CARD:Friday dinners:navy:rin,dev}}</div>
@@ -208,7 +216,7 @@
 <footer class="foot">
   <div class="wrap">
     <div class="cols">
-      <div><a class="brand" href="#hero" aria-label="Pool home"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="19" class="mk-b"/><path class="mk-w" d="M7 23.5c2.2-2.4 4.3-2.4 6.5 0s4.3 2.4 6.5 0 4.3-2.4 6.5 0 4.3 2.4 6.5 0"/><path class="mk-w" d="M9 29.5c1.8-2 3.6-2 5.4 0s3.6 2 5.4 0 3.6-2 5.4 0 3.6 2 5.4 0"/><path class="mk-d" d="M20 6.5c3.3 4.4 5 7 5 9.3a5 5 0 0 1-10 0c0-2.3 1.7-4.9 5-9.3z"/></svg><span class="disp">Pool</span></a><p class="tag disp">Life’s better pooled.</p><p>The social layer of money. One pool and one virtual card for every group you spend with.</p></div>
+      <div><a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="36" height="38"><span class="disp">Pool</span></a><p class="tag disp">Life’s better pooled.</p><p>The social layer of money. One pool and one virtual card for every group you spend with.</p></div>
       <div><h3>Pool</h3><ul><li><a href="#how">How it works</a></li><li><a href="#drippy">Drippy</a></li><li><a href="#groups">Groups</a></li><li><a href="#faq">FAQ</a></li></ul></div>
       <div><h3>Get in</h3><ul><li><a href="#join">Join the waitlist</a></li><li><a href="#card">Card styles</a></li><li><a href="https://poolapp.co">poolapp.co</a></li></ul></div>
     </div>

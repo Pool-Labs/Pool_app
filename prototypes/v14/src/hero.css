@@ -46,30 +46,35 @@ html:not(.js) .focusing .twrap{filter:blur(16px);opacity:.12}
 }
 @media(prefers-reduced-motion:reduce) and (max-width:860px){.focus.static{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 
-/* ===== v14 hero: the pool fills, then floods into the next chapter ===== */
-.js .hero{height:190svh}
-@media(max-width:760px){.js .hero{height:215svh}}
-.hero .stage{background:var(--g1)}
-.water{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;display:block}
-.water .w1,.bwater .w1{fill:var(--dbg)}
-.water .w2,.bwater .w2{fill:color-mix(in srgb,var(--dbg) 45%,var(--g1))}
-.swim{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
-.js .core{place-content:start center;padding-top:clamp(116px,17vh,190px);padding-bottom:0}
-@media(max-width:760px){.js .core{place-content:start center;padding-top:calc(var(--clear) + 14px);padding-bottom:0}}
-html:not(.js) .hero .stage{background:linear-gradient(to top,var(--dbg) 0 24%,var(--g1) 24%)}
-.sw{--av:60px;position:absolute;left:0;top:0;width:var(--av);margin-left:calc(var(--av)/-2);display:grid;justify-items:center;visibility:hidden;will-change:transform}
+/* ===== v14 hero: the tunnel on landing; scrolling fills the pool, then floods into the next chapter ===== */
+.js .hero{height:270svh}
+@media(max-width:760px){.js .hero{height:300svh}}
+/* the water is one layer moved by transform (no redrawing): a CSS-animated wave strip on top, solid below */
+.pwater{position:absolute;left:0;right:0;top:0;height:100%;z-index:2;pointer-events:none;transform:translate3d(0,100%,0);will-change:transform}
+.pwater .wv{position:absolute;left:0;top:-24px;width:calc(100% + 960px);height:26px;background:var(--dbg);-webkit-mask:url(assets/fx/swell.svg) repeat-x 0 0/480px 26px;mask:url(assets/fx/swell.svg) repeat-x 0 0/480px 26px;animation:wv 5.5s linear infinite;will-change:transform}
+.pwater .wv.back{top:-34px;background:color-mix(in srgb,var(--dbg) 45%,var(--g1));animation-duration:8s;animation-direction:reverse}
+.pwater .wb{position:absolute;left:0;right:0;top:0;height:220%;background:var(--dbg)}
+@keyframes wv{to{transform:translate3d(-480px,0,0)}}
+.wtag{position:absolute;left:50%;top:clamp(70px,9vh,110px);translate:-50% 0;z-index:3;margin:0;white-space:nowrap;background:var(--surface);color:var(--ink);border-radius:999px;padding:9px 16px;font:600 15px var(--fb);box-shadow:0 10px 24px -14px rgba(0,0,0,.5)}
+.wtag b{font-weight:800}
+.wtag.full #wt-n{color:#1E7A39;font-weight:800}
+.sw{--av:60px;position:absolute;left:var(--x);top:0;width:var(--av);margin-left:calc(var(--av)/-2);z-index:4;opacity:0}
+.sw .sb{display:grid;justify-items:center;transform:translateY(-78%)}
 .sw img{width:var(--av);height:var(--av);border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px var(--g1),0 12px 26px -10px rgba(0,0,0,.5)}
-.sw .nm{margin-top:7px;font:800 13px/1 var(--fb);color:var(--dink);opacity:0;transition:opacity .5s .2s}
-.sw.in .nm{opacity:1}
+.sw .nm{margin-top:6px;font:800 13px/1 var(--fb);color:var(--dink)}
 .sw .amt{position:absolute;bottom:100%;margin-bottom:8px;white-space:nowrap;background:var(--btn,var(--ink));color:var(--on-btn,var(--on-ink));font:800 14px/1 var(--fb);border-radius:999px;padding:7px 11px;opacity:0}
-.sw.in .amt{animation:amt 2s cubic-bezier(.22,1,.36,1) forwards}
-.sw.still .amt{animation:none}
+.sw .spl{position:absolute;left:50%;top:0;width:130px;height:30px;margin:-15px 0 0 -65px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--dink) 75%,transparent);opacity:0}
+.sw.in{opacity:1;animation:dropin .55s cubic-bezier(.5,0,.85,.35) both}
+.sw.in .sb{animation:bob 2.8s ease-in-out .9s infinite alternate}
+.sw.in .amt{animation:amt 2s cubic-bezier(.22,1,.36,1) .45s both}
+.sw.in .spl{animation:spl 1.1s cubic-bezier(.22,1,.36,1) .5s both}
+@keyframes dropin{from{transform:translate3d(0,-70vh,0)}to{transform:none}}
+@keyframes bob{from{transform:translateY(-78%)}to{transform:translateY(-70%)}}
 @keyframes amt{0%{opacity:0;transform:translateY(10px) scale(.7)}16%{opacity:1;transform:none}72%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-16px)}}
-.spl{position:absolute;width:130px;height:30px;margin:-15px 0 0 -65px;border-radius:50%;border:2.5px solid color-mix(in srgb,var(--dink) 75%,transparent);pointer-events:none;animation:spl 1.1s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes spl{from{transform:scale(.15);opacity:1}to{transform:scale(1.7);opacity:0}}
-@media(max-width:760px){.sw{--av:44px}.sw .nm{font-size:12px}.sw .amt{font-size:12px;padding:6px 9px}}
-@media(prefers-reduced-motion:reduce){.sw .amt,.spl{display:none}}
-.flood{position:absolute;left:0;right:0;top:50%;translate:0 -50%;z-index:3;margin:0;text-align:center;color:var(--dink);font-size:calc(clamp(2.8rem,7vw,6rem) * var(--fdz));line-height:var(--fdl);opacity:0;pointer-events:none;display:grid;gap:12px;justify-items:center;padding:0 var(--gr) 0 var(--gl)}
+@media(max-width:760px){.sw{--av:44px}.sw .nm{font-size:12px}.sw .amt{font-size:12px;padding:6px 9px}.wtag{font-size:13px;padding:7px 13px}}
+@media(prefers-reduced-motion:reduce){.pwater{display:none}}
+.flood{position:absolute;left:0;right:0;top:50%;translate:0 -50%;z-index:5;margin:0;text-align:center;color:var(--dink);font-size:calc(clamp(2.8rem,7vw,6rem) * var(--fdz));line-height:var(--fdl);opacity:0;pointer-events:none;display:grid;gap:12px;justify-items:center;padding:0 var(--gr) 0 var(--gl)}
 .flood span{font:700 clamp(17px,1.6vw,22px) var(--fb);letter-spacing:0;opacity:.85}
-html:not(.js) .flood{display:none}
+html:not(.js) .flood,html:not(.js) .pwater{display:none}
 @media(prefers-reduced-motion:reduce){.flood{display:none}}

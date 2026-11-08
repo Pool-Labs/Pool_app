@@ -6,8 +6,14 @@
   const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
   const usd=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
   const TOP=0; /* the nav floats over the page, so pinned stages start at the very top */
-  const progress=el=>{const r=el.getBoundingClientRect(),span=el.offsetHeight-(innerHeight-TOP);return span>0?clamp((TOP-r.top)/span):0};
-  const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
+  /* layout cache: page positions are measured once, and again on resize or when the page changes size, so scrolling
+     only does arithmetic and never forces a layout read in the middle of a frame (the main cause of jank on phones) */
+  const box=new Map(),relayout=()=>box.clear();
+  const geo=el=>{let g=box.get(el);if(!g){const r=el.getBoundingClientRect();g=[r.top+scrollY,r.height];box.set(el,g)}return g};
+  addEventListener('resize',relayout);addEventListener('load',relayout);if(window.ResizeObserver)new ResizeObserver(relayout).observe(document.body);
+  const progress=el=>{const [t,h]=geo(el),span=h-(innerHeight-TOP);return span>0?clamp((TOP-(t-scrollY))/span):0};
+  const vis=el=>{const [t,h]=geo(el),y=scrollY;return t+h>y-80&&t<y+innerHeight+80};
+  const ease=x=>x*x*(3-2*x);
   const tick=[];
 
   /* ---------- nav: floating glass bar; on phones the links open as a glass menu ---------- */
@@ -70,35 +76,54 @@
     if(!fb.some(b=>b.dataset.font===f0))f0='mix';setF(f0);fb.forEach(b=>b.addEventListener('click',()=>setF(b.dataset.font)));
   }
 
-  /* ===================== water: one wave drawer for every pool on the page (viewBox 0..1000, level 0..1 from the bottom) ===================== */
-  const wave=(lv,t,A,ph)=>{let d='M0 1000L';for(let i=0;i<=48;i++){const x=i*1000/48,y=1000*(1-lv)+A*(Math.sin(x*.011+t*1.5+ph)*.62+Math.sin(x*.026-t*1.05+ph*1.7)*.38);d+=(i?'L':'')+x.toFixed(0)+' '+y.toFixed(1)}return d+'L1000 1000Z'};
-  const ease=x=>x*x*(3-2*x);
-
-  /* ===================== hero: the pool fills. Six friends drop in, each adds $40 and the water rises.
-     Then scrolling floods the screen, and the water becomes the next chapter's ground. ===================== */
+  /* ===================== hero: the tunnel of hangouts on landing. Scrolling sends the tunnel rushing past, the pool fills
+     (six friends drop in, $40 each), then the water floods the screen and becomes the next chapter. ===================== */
   {
-    const sec=document.getElementById('hero'),stg=document.getElementById('tstage'),sw=document.getElementById('swim'),w1=document.getElementById('w1'),w2=document.getElementById('w2'),cc=document.getElementById('ccore');
-    const n=document.getElementById('hp-n'),arc=document.getElementById('hp-arc'),box=document.getElementById('hpool'),flood=document.getElementById('flood');
-    const setN=k=>{const f=Math.min(k,6);n.textContent=k>6?'Booked':f+' of 6 in';arc.style.strokeDashoffset=(94.25*(1-f/6)).toFixed(2);box.classList.toggle('full',k>6)};
-    const F=[['maya','Maya',.12],['dev','Dev',.28],['liv','Liv',.44],['kai','Kai',.6],['rin','Rin',.76],['theo','Theo',.91]];
-    const fr=F.map(([f,nm,x],i)=>{const el=document.createElement('div');el.className='sw';el.innerHTML=`<span class="amt">+$40</span><img src="assets/faces/${f}.jpg" alt=""><span class="nm">${nm}</span>`;sw.appendChild(el);return{el,x,st:0,y:-140,vy:0,t0:800+i*480,hit:0}});
-    const splash=(x,y)=>{const e=document.createElement('i');e.className='spl';e.style.left=x+'px';e.style.top=y+'px';sw.appendChild(e);e.addEventListener('animationend',()=>e.remove())};
-    let count=0,lv=.12,last=performance.now();const start=last;setN(reduce?7:0);
-    tick.push(now=>{if(!vis(sec))return;const dt=Math.min(.05,(now-last)/1000);last=now;
-      const W=stg.clientWidth,H=stg.clientHeight,t=reduce?0:now/1000,s=reduce?0:progress(sec),mob=W<760,f=ease(clamp((s-.05)/.62));
-      lv+=(.12+.022*count-lv)*(reduce?1:.05);const L=lv+(1.12-lv)*f,Apx=(mob?7:11)*(1-f*.5),Av=Apx/H*1000;
-      w1.setAttribute('d',wave(L,t,Av,0));w2.setAttribute('d',wave(Math.min(1.12,L+.02),t*.85,Av*.85,2.2));
-      cc.style.opacity=(1-ease(clamp((s-.03)/.2))).toFixed(3);cc.style.transform=`translateZ(1px) translateY(${(-70*ease(clamp(s/.3))).toFixed(1)}px)`;cc.style.visibility=s>.24?'hidden':'';
-      /* the flood's payoff line rises with the water, and the nav takes the water's colours */
-      const fl=clamp((f-.55)/.35);flood.style.opacity=(ease(fl)*(1-ease(clamp((s-.88)/.1)))).toFixed(3);flood.style.transform=`translateY(${(40*(1-ease(fl))).toFixed(1)}px)`;sec.toggleAttribute('data-flooded',f>.55);
-      const sy=x=>H*(1-L)+Apx*(Math.sin(x*11+t*1.5)*.62+Math.sin(x*26-t*1.05)*.38),r=mob?22:30;
-      fr.forEach(a=>{const X=a.x*W;
-        if(a.st===0){if(!reduce&&now-start<a.t0)return;a.el.style.visibility='visible';if(reduce){a.st=2;a.el.classList.add('in','still');count++}else a.st=1}
-        const ys=sy(a.x)-r*1.55;
-        if(a.st===1){a.vy+=2600*dt;a.y+=a.vy*dt;if(a.y>=ys){a.st=2;a.y=ys;a.hit=now;count++;a.el.classList.add('in');splash(X,sy(a.x));setN(count);if(count===6)setTimeout(()=>setN(7),900)}}
-        else{const k=(now-a.hit)/1000;a.y=ys+(reduce?0:Math.exp(-k*3.2)*16*Math.sin(k*9))}
-        a.el.style.transform=`translate(${X.toFixed(1)}px,${a.y.toFixed(1)}px)`;a.el.style.opacity=(1-ease(clamp((f-.45)/.3))).toFixed(3)});
+    const ph=[['groceries','Apt 4B'],['campus-walk','Coffee run'],['park-hoops','Pickup hoops'],['hill-lawn','Study break'],['campus-balcony','Econ 101 group'],['dorm-candles','Liv’s birthday'],['boardgame-laugh','Game night'],['soccer-match','IM soccer'],['dorm-floor','Floor 2'],['group-hike','Hike club'],['burger-night','Burger night'],['study-crew','Study group'],['icecream-table','Ice cream run'],['dorm-hall','Dorm 3C'],['hill-crew','Road trip'],['hotpot-table','Hot pot night'],['sunset-hill','Weekend hike'],['campus-crowd','Orientation week'],['hike-selfie','Spring break']];
+    const rows=5,per=13,ring=document.getElementById('ring'),stg=document.getElementById('tstage'),sec=document.getElementById('hero'),tc=[];
+    for(let r=0;r<rows;r++)for(let k=0;k<per;k++){const [p,l]=ph[(r*7+k*5)%ph.length],el=document.createElement('div');el.className='tc';el.innerHTML=`<img src="${P(p)}" alt="" decoding="async"><span>${l}</span>`;ring.appendChild(el);tc.push({el,r,a:k*360/per+(r%2?360/per/2:0),o:1})}
+    let lit=0;setInterval(()=>{if(reduce||!vis(sec))return;tc[lit].el.classList.remove('lit');const ok=tc.map((c,i)=>i).filter(i=>tc[i].da<(innerWidth<760?20:55)&&tc[i].o===1);if(!ok.length)return;lit=ok[Math.floor(Math.random()*ok.length)];tc[lit].el.classList.add('lit')},1800);
+    const tw=stg.querySelector('.twrap'),cc=document.getElementById('ccore'),wat=document.getElementById('water'),flood=document.getElementById('flood'),wtag=document.getElementById('wtag'),wn=document.getElementById('wt-n');
+    const fr=[...wat.querySelectorAll('.sw')],TH=fr.map((_,i)=>.13+i*.034),core=[...document.querySelectorAll('#ccore>*')];
+    cc.addEventListener('focusin',()=>{if(progress(sec)>.03)scrollTo({top:geo(sec)[0]-TOP,behavior:'auto'})});
+    let lastS=-1,inN=-1,fno=0,cb=null,hit=[];tc.forEach(c=>c.da=0);
+    tick.push(now=>{
+      if(!vis(sec))return;
+      const s=reduce?0:progress(sec),a=ease(clamp((s-.04)/.2));
+      if(s!==lastS){lastS=s;
+        /* 1. the headline lifts away and the tunnel rushes past */
+        cc.style.opacity=(1-ease(clamp(a*1.8))).toFixed(3);cc.style.transform=`translateZ(1px) translateY(${(-a*40).toFixed(1)}px)`;cc.style.visibility=a>.97?'hidden':'';
+        tw.style.transform=`scale(${(1+.22*a).toFixed(3)})`;tw.style.opacity=(1-a).toFixed(3);
+        /* 2. the water comes up and the friends drop in, one by one; 3. then it floods */
+        let n=0;fr.forEach((f,i)=>{const on=!reduce&&s>=TH[i];if(on)n++;if(on!==f.classList.contains('in'))f.classList.toggle('in',on)});
+        if(n!==inN){inN=n;wn.textContent=n+' of 6 in';wtag.classList.toggle('full',n===6)}
+        const fl=ease(clamp((s-.42)/.4)),L=reduce?0:(.3*ease(clamp((s-.06)/.16))+.018*n)*(1-fl)+1.25*fl;
+        wat.style.transform=`translate3d(0,${((1-L)*100).toFixed(2)}%,0)`;
+        const fq=clamp((fl-.55)/.35);flood.style.opacity=(ease(fq)*(1-ease(clamp((s-.9)/.08)))).toFixed(3);flood.style.transform=`translateY(${(40*(1-ease(fq))).toFixed(1)}px)`;
+        wtag.style.opacity=(1-ease(clamp((fl-.15)/.25))).toFixed(3);sec.toggleAttribute('data-flooded',fl>.55)}
+      if(a>.99)return;  /* the tunnel is gone: stop moving its 65 photos */
+      /* phones: the ring fills the top of the screen like a tunnel you look into, and the copy sits below it */
+      const W=innerWidth,H=innerHeight,mob=W<760,tab=!mob&&W<1100,cw=mob?Math.min(124,W*.31):tab?W*.22:Math.min(280,W*.19),ch=cw*.66,R=mob?Math.max(250,W*.68):tab?W*.8:Math.max(880,W*.7),gap=mob?ch*1.3:tab?Math.max(ch*1.3,H*.19):ch*1.22;
+      /* the headline, line and form stay clear: tiles whose drawn box touches them are hidden (checked every few frames, not every frame) */
+      if(fno++%6===0){cb=null;core.forEach(e=>{const r=e.getBoundingClientRect();if(!r.width)return;cb=cb?{l:Math.min(cb.l,r.left),r:Math.max(cb.r,r.right),t:Math.min(cb.t,r.top),b:Math.max(cb.b,r.bottom)}:{l:r.left,r:r.right,t:r.top,b:r.bottom}});
+        hit=tc.map(c=>{if(!cb||c.da>105)return false;const r=c.el.getBoundingClientRect();return r.right>cb.l-14&&r.left<cb.r+14&&r.bottom>cb.t-14&&r.top<cb.b+14})}
+      ring.style.setProperty('--cw',cw+'px');ring.style.setProperty('--ch',ch+'px');
+      /* each photo carries its own perspective, so iPhone Safari can't flatten the tunnel */
+      const P=mob?440:720,oy=ring.parentNode.clientHeight/2-ring.offsetTop,pv=`translateY(${oy}px) perspective(${P}px) translateY(${-oy}px)`;
+      const th=s*160+(reduce?0:now/1000*2);
+      const all=fno%8===1;  /* photos facing away (behind you in the tunnel) only update every eighth frame */
+      tc.forEach((c,i)=>{const an=(c.a+th)%360,da=Math.abs(((an+540)%360)-180);if(da>105&&!all&&c.da>105){c.da=da;return}const y=(c.r-2)*gap,o=(!mob&&!tab&&Math.abs(c.r-2)<=1&&da<(c.r===2?60:34))||(tab&&c.r===2&&da<60)||hit[i]?.04:1;
+        c.da=da;if(da>(mob?28:70)&&c.el.classList.contains('lit'))c.el.classList.remove('lit');c.el.style.transform=`${pv} translateY(${y}px) rotateY(${an}deg) translateZ(${-R}px)`;
+        if(o!==c.o){c.o=o;c.el.style.opacity=o;c.el.style.pointerEvents=o<.5?'none':'auto';c.el.style.visibility=o<.5?'hidden':'visible'}});
     });
+  }
+
+  /* ===================== hero: the live pool fills once, so the idea lands in the first seconds ===================== */
+  {
+    /* 3 of 6 in, 4, 5, 6, then "Booked": the ring is Pool's version of Uber's map */
+    const n=document.getElementById('hp-n'),arc=document.getElementById('hp-arc'),box=document.getElementById('hpool'),
+      set=k=>{const f=Math.min(k,6);n.textContent=k>6?'Booked':f+' of 6 in';arc.style.strokeDashoffset=(94.25*(1-f/6)).toFixed(2);box.classList.toggle('full',k>6)};
+    if(!reduce){let k=3;set(k);setTimeout(function step(){k++;set(k);if(k<7)setTimeout(step,k===6?900:650)},1100)}else set(7);
   }
 
   /* ===================== money is social now: the whirlpool ===================== */
@@ -244,9 +269,14 @@
   /* ===================== moving grounds: the liquid edges and the ripples only move where you're looking ===================== */
   {
     const fxs=[...document.querySelectorAll('.fx,.dedge')],on=new Set(),pours=[...document.querySelectorAll('.dedge .pour')],navEl=document.getElementById('nav'),deep=[...document.querySelectorAll('main>section[data-dark]')];
-    /* a pour lengthens as its seam rises from the bottom of the screen to its upper third */
-    tick.push(()=>{const H=innerHeight;pours.forEach(g=>{const e=g.closest('.dedge');if(!on.has(e)&&e.classList.contains('run')===false)return;const top=e.getBoundingClientRect().top,q=reduce?1:clamp((H-top)/(H*.62));g.style.transform=`scaleY(${(.3+.7*(q*q*(3-2*q))).toFixed(3)})`});
-      const y=40,hero=document.getElementById('hero'),od=deep.some(d=>{const r=d.getBoundingClientRect();return r.top<y&&r.bottom>y})||(hero.hasAttribute('data-flooded')&&hero.getBoundingClientRect().bottom>y);if(od!==navEl.classList.contains('ondark'))navEl.classList.toggle('ondark',od)});
+    /* a pour lengthens as its seam rises up the screen. Only with a mouse: on phones re-rendering a liquid edge while
+       scrolling costs frames, so there the pours keep just their gentle timed motion */
+    const coarse=matchMedia('(pointer:coarse)').matches,hero=document.getElementById('hero');
+    /* phones: the liquid edges rest while a finger is scrolling and move again the moment it stops, so scrolling stays at full frame rate */
+    if(coarse){let st=0;addEventListener('scroll',()=>{if(!D.classList.contains('scrolling'))D.classList.add('scrolling');clearTimeout(st);st=setTimeout(()=>D.classList.remove('scrolling'),180)},{passive:true})}
+    tick.push(()=>{const y=scrollY,H=innerHeight;
+      if(!coarse&&!reduce)pours.forEach(g=>{const e=g.closest('.dedge');if(!on.has(e))return;const top=geo(e.parentNode)[0]-y,q=clamp((H-top)/(H*.62)),v=(.3+.7*ease(q)).toFixed(2);if(g._v!==v){g._v=v;g.style.transform=`scaleY(${v})`}});
+      const od=deep.some(d=>{const [t,h]=geo(d);return t-y<40&&t+h-y>40})||(hero.hasAttribute('data-flooded')&&geo(hero)[0]+geo(hero)[1]-y>40);if(od!==navEl.classList.contains('ondark'))navEl.classList.toggle('ondark',od)});
     if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)on.add(e.target);else on.delete(e.target);e.target.classList.toggle('run',e.isIntersecting)}),{rootMargin:'80px 0px'});fxs.forEach(f=>io.observe(f))}
     else fxs.forEach(f=>f.classList.add('run'));
     function ripple(fx){const r=document.createElement('i');r.className='wrip';r.style.left=(6+Math.random()*88)+'%';r.style.top=(12+Math.random()*76)+'%';fx.appendChild(r);r.addEventListener('animationend',()=>r.remove())}
@@ -265,22 +295,22 @@
   }
 
   /* ===================== how a pool works: one pool beside the steps. Step 1 the group gathers, step 2 the chip-ins fill it,
-     step 3 the card dips in and pays. It follows the scroll; reduced motion shows the full pool. ===================== */
+     step 3 the card dips in and pays. It follows the scroll with transforms only; reduced motion shows the full pool. ===================== */
   {
     const bs=document.getElementById('basin');
-    if(bs){const steps=[...document.querySelectorAll('.hstep')],w1=bs.querySelector('.w1'),w2=bs.querySelector('.w2'),tag=document.getElementById('btag'),note=document.getElementById('bnote'),card=bs.querySelector('.bcard'),
+    if(bs){const how=document.getElementById('how'),steps=[...document.querySelectorAll('.hstep')],wat=bs.querySelector('.pwater'),tag=document.getElementById('btag'),note=document.getElementById('bnote'),card=bs.querySelector('.bcard'),
       faces=[...bs.querySelectorAll('.bdeck .av')],chipBox=bs.querySelector('.bchips'),
       TAGS=['Friday dinners · 6 friends','$240 of $240 in · 6 of 6','Nori House · $154.20 from the pool'];
       const chips=faces.map((f,i)=>{const c=document.createElement('span');c.className='bchip';c.textContent='+$40';c.style.left=((i+.5)/faces.length*100)+'%';chipBox.appendChild(c);return c});
-      let lv=.1,shown=-1;
-      tick.push(now=>{if(!vis(bs))return;const H=innerHeight;let t=0;
-        steps.forEach(st=>{const r=st.getBoundingClientRect();t+=clamp((H*.6-r.top)/r.height)});
-        if(reduce)t=2.6;
-        const target=t<1?.1:t<2?.1+.66*ease(clamp(t-1)):.76-.24*ease(clamp((t-2.2)/.5));lv+=(target-lv)*(reduce?1:.12);
-        const tt=reduce?0:now/1000;w1.setAttribute('d',wave(lv,tt,12,0));w2.setAttribute('d',wave(lv+.02,tt*.85,10,2.2));
-        chips.forEach((c,i)=>{const q=clamp((t-1.05-i*.12)/.28);c.style.opacity=(q>0&&q<1?1:0).toString();c.style.transform=`translate(-50%,${(q*260).toFixed(0)}%) scale(${(1-q*.3).toFixed(2)})`;faces[i].classList.toggle('ok',t>1.05+i*.12+.28)});
-        const cq=ease(clamp((t-2.05)/.45));card.style.opacity=cq>0?'1':'0';card.style.transform=`translate(-50%,${(-130+150*cq).toFixed(0)}%) rotate(${(-10+10*cq).toFixed(1)}deg)`;
-        note.classList.toggle('on',t>2.55);
+      let shown=-1,lastT=-1;
+      tick.push(()=>{if(!vis(how))return;const H=innerHeight,y=scrollY;let t=0;
+        steps.forEach(st=>{const [top,h]=geo(st);t+=clamp((H*.6-(top-y))/h)});
+        if(reduce)t=2.6;t=Math.round(t*400)/400;if(t===lastT)return;lastT=t;
+        const lv=t<1?.1:t<2?.1+.66*ease(clamp(t-1)):.76-.24*ease(clamp((t-2.2)/.5));
+        wat.style.transform=`translate3d(0,${((1-lv)*100).toFixed(2)}%,0)`;
+        chips.forEach((c,i)=>{const q=clamp((t-1.05-i*.12)/.28);c.style.opacity=q>0&&q<1?'1':'0';c.style.transform=`translate3d(-50%,${(q*260).toFixed(0)}%,0) scale(${(1-q*.3).toFixed(2)})`;const ok=t>1.05+i*.12+.28;if(ok!==faces[i].classList.contains('ok'))faces[i].classList.toggle('ok',ok)});
+        const cq=ease(clamp((t-2.05)/.45));card.style.opacity=cq>0?'1':'0';card.style.transform=`translate3d(-50%,${(-130+150*cq).toFixed(0)}%,0) rotate(${(-10+10*cq).toFixed(1)}deg)`;
+        const nOn=t>2.55;if(nOn!==note.classList.contains('on'))note.classList.toggle('on',nOn);
         const k=Math.min(2,Math.floor(t));if(k!==shown){shown=k;tag.textContent=TAGS[k];steps.forEach((st,j)=>st.classList.toggle('on',j===k))}});
     }
   }
@@ -288,6 +318,9 @@
   /* ===================== droplets: the card rack sways when the page moves ===================== */
   {
     const rack=document.getElementById('rack');let last=scrollY,ang=0,vel=0;
+    /* each card carries its own perspective about the rack's vanishing point (iPhone Safari flattened the shared one) */
+    const cards=[...rack.querySelectorAll('.hc')],aim=()=>{const po=getComputedStyle(rack).perspectiveOrigin.split(' ').map(parseFloat);cards.forEach(c=>{c.style.setProperty('--px',(po[0]-c.offsetLeft).toFixed(1)+'px');c.style.setProperty('--py',(po[1]-c.offsetTop).toFixed(1)+'px')});rack.classList.add('aimed')};
+    aim();addEventListener('resize',aim);addEventListener('load',aim);if(document.fonts)document.fonts.ready.then(aim);
     if(!reduce)tick.push(()=>{const y=scrollY,d=y-last;last=y;if(!vis(rack)&&Math.abs(ang)<.01)return;
       vel+=clamp(d*.012,-.6,.6)-ang*.05;vel*=.9;ang=clamp(ang+vel,-7,7);if(Math.abs(ang)<.005&&Math.abs(vel)<.005)ang=vel=0;rack.style.setProperty('--sw',ang.toFixed(3))});
   }
