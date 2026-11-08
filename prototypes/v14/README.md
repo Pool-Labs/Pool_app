@@ -27,8 +27,8 @@ The localStorage keys are `pool-v14-*`.
 
 ## Reduced motion and no script
 
-- **Reduced motion:** the hero shows the full pool, with all six friends floating and "Booked", and nothing moves. The How pool shows step 3.
-- **No script:** the hero shows a static waterline.
+- **Reduced motion:** the hero shows the still tunnel and headline, with no water and no flood. The How pool shows step 3, and nothing moves.
+- **No script:** the hero shows the tunnel layout without water.
 
 ## Round 7 fixes
 
@@ -41,4 +41,4 @@ The localStorage keys are `pool-v14-*`.
   - The tunnel updates only the photos facing you, and checks overlaps every few frames instead of every frame.
   - Pours follow the scroll only with a mouse.
   - On touch devices the liquid edges pause while a finger is scrolling.
-- **Measuring smoothness:** run `node <scratchpad>/perf.js <url> hero how card`. It's the frame-time probe used this round: a 390px page with the CPU slowed 4x.
+- **Measuring smoothness:** `node tools/site-qa/perf.js http://localhost:8765/v14/index.html hero how card` scrolls each section on a 390px page with the CPU slowed 4x and reports frame times. Headless Chrome has no real phone GPU, so confirm on an iPhone.
