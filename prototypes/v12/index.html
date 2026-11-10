@@ -808,6 +808,9 @@ html[data-bg="grid"] .pagebg{background:linear-gradient(color-mix(in srgb,var(--
 .dcan{position:absolute;left:0;top:-2px;width:100%;z-index:-1;pointer-events:none;display:none}
 .livedrips .dedge{visibility:hidden}
 .livedrips .dedge *{animation:none!important}
+/* prototype font: one face throughout instead of the Fraunces headline with Titan One elsewhere */
+html[data-font="titan"] #hero-h{--fd:"Titan One",system-ui,sans-serif;--fdw:400;--fdv:normal;--fdz:.92;--fdl:1}
+html[data-font="fraunces"]{--fd:"Fraunces",Georgia,serif;--fdw:900;--fdv:"SOFT" 100,"WONK" 1;--fdz:1;--fdl:.96}
 
 /* ===== Hero: you stand inside a tunnel of hangouts that turns as you scroll,
    then one hangout at a time comes forward with how its pool paid ===== */
@@ -862,7 +865,7 @@ html:not(.js) .focusing .twrap{filter:blur(16px);opacity:.12}
 <header class="nav" id="nav">
   <a class="brand" href="#hero" aria-label="Pool home"><img src="assets/logo/pool-160.webp" alt="" width="36" height="38"><span class="disp">Pool</span></a>
   <nav aria-label="Main" id="menu"><a href="#how">How it works</a><a href="#drippy">Drippy</a><a href="#groups">Groups</a><a href="#faq">FAQ</a><a class="btn" href="#join">Join the waitlist</a></nav>
-  <button class="cbtn" type="button" id="cbtn" aria-expanded="false" aria-controls="rbar" aria-label="Prototype options: colour, headline, background and Drippy" hidden><i style="--c:#FF4FA7"></i><i style="--c:#FFD83A"></i><i style="--c:#27BDF8"></i></button>
+  <button class="cbtn" type="button" id="cbtn" aria-expanded="false" aria-controls="rbar" aria-label="Prototype options: colour, headline, background, font and Drippy" hidden><i style="--c:#FF4FA7"></i><i style="--c:#FFD83A"></i><i style="--c:#27BDF8"></i></button>
   <div class="rbar" id="rbar" role="group" aria-label="Prototype options">
     <div class="rrow wrow"><b>Colour</b>
     <button type="button" data-pal="pink"><i style="--c:#FFC9E3"></i>Pink</button>
@@ -895,6 +898,10 @@ html:not(.js) .focusing .twrap{filter:blur(16px);opacity:.12}
     <button type="button" data-bgopt="dots">Dots</button>
     <button type="button" data-bgopt="grid">Grid</button>
     <button type="button" data-bgopt="shapes">Shapes</button></div>
+    <div class="rrow"><b>Font</b>
+    <button type="button" data-font="mix">Fraunces + Titan One</button>
+    <button type="button" data-font="titan">Titan One</button>
+    <button type="button" data-font="fraunces">Fraunces</button></div>
     <div class="rrow drow"><b>Drippy</b><span id="dpick" class="dpick" role="group" aria-label="Drippy character"></span></div>
   </div>
   <a class="btn cta" href="#join">Join the waitlist</a>
@@ -1206,6 +1213,13 @@ window.DRIPPY=(()=>{
     const hb=[...document.querySelectorAll('#rbar [data-head]')],h1=document.getElementById('hero-h'),hk='pool-v12-head',H=hb.map(b=>b.textContent);
     const setH=i=>{h1.innerHTML=H[i].replace(/\. (?=\S)/,'.<br>');h1.classList.toggle('long',H[i].length>20);hb.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));put(hk,String(i))};
     let hi=parseInt(get(hk),10);if(!(hi>=0&&hi<H.length))hi=0;setH(hi);hb.forEach((b,j)=>b.addEventListener('click',()=>setH(j)));
+  }
+
+  /* ---------- prototype font: Fraunces for the headline with Titan One elsewhere (the founder's pick), or one face throughout ---------- */
+  {
+    const fb=[...document.querySelectorAll('#rbar [data-font]')],fk='pool-v12-font';let f0='mix';try{f0=localStorage.getItem(fk)||'mix'}catch(e){}
+    const setF=v=>{if(v==='mix')delete D.dataset.font;else D.dataset.font=v;fb.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.font===v)));try{localStorage.setItem(fk,v)}catch(e){}};
+    if(!fb.some(b=>b.dataset.font===f0))f0='mix';setF(f0);fb.forEach(b=>b.addEventListener('click',()=>setF(b.dataset.font)));
   }
 
   /* ===================== hero: the tunnel, then the hangout cards ===================== */

@@ -63,6 +63,13 @@
     let hi=parseInt(get(hk),10);if(!(hi>=0&&hi<H.length))hi=0;setH(hi);hb.forEach((b,j)=>b.addEventListener('click',()=>setH(j)));
   }
 
+  /* ---------- prototype font: Fraunces for the headline with Titan One elsewhere (the founder's pick), or one face throughout ---------- */
+  {
+    const fb=[...document.querySelectorAll('#rbar [data-font]')],fk='pool-v12-font';let f0='mix';try{f0=localStorage.getItem(fk)||'mix'}catch(e){}
+    const setF=v=>{if(v==='mix')delete D.dataset.font;else D.dataset.font=v;fb.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.font===v)));try{localStorage.setItem(fk,v)}catch(e){}};
+    if(!fb.some(b=>b.dataset.font===f0))f0='mix';setF(f0);fb.forEach(b=>b.addEventListener('click',()=>setF(b.dataset.font)));
+  }
+
   /* ===================== hero: the tunnel, then the hangout cards ===================== */
   {
     const ph=[['groceries','Apt 4B'],['campus-walk','Coffee run'],['jeep-snow','Tahoe trip'],['park-hoops','Pickup hoops'],['hill-lawn','Study break'],['pickleball-crew','Pickleball club'],['campus-balcony','Econ 101 group'],['dorm-candles','Liv’s birthday'],['boardgame-laugh','Game night'],['soccer-match','IM soccer'],['dorm-floor','Floor 2'],['group-hike','Hike club'],['burger-night','Burger night'],['study-crew','Study group'],['icecream-table','Ice cream run'],['four-friends','The group chat'],['dorm-hall','Dorm 3C'],['hill-crew','Road trip'],['campus-jump','Snow day'],['hotpot-table','Hot pot night'],['sunset-hill','Weekend hike'],['campus-crowd','Orientation week'],['arches-pose','Dance team'],['hike-selfie','Spring break']];

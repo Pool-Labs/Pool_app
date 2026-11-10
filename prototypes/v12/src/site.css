@@ -799,3 +799,6 @@ html[data-bg="grid"] .pagebg{background:linear-gradient(color-mix(in srgb,var(--
 .dcan{position:absolute;left:0;top:-2px;width:100%;z-index:-1;pointer-events:none;display:none}
 .livedrips .dedge{visibility:hidden}
 .livedrips .dedge *{animation:none!important}
+/* prototype font: one face throughout instead of the Fraunces headline with Titan One elsewhere */
+html[data-font="titan"] #hero-h{--fd:"Titan One",system-ui,sans-serif;--fdw:400;--fdv:normal;--fdz:.92;--fdl:1}
+html[data-font="fraunces"]{--fd:"Fraunces",Georgia,serif;--fdw:900;--fdv:"SOFT" 100,"WONK" 1;--fdz:1;--fdl:.96}
