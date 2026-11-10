@@ -19,7 +19,7 @@ Last updated 1 November 2026, after round 3. This is everything a new session ne
 
 | What | Link |
 |---|---|
-| Homepage v12 (claude.ai artifact, private to the founder) | https://claude.ai/artifact/GFqLeZYVMrpJ9VRxcZo8ra · slug `7b8b4851-885c-41e5-acde-97152b3e3d07` · live version `1793550512-24ea` |
+| Homepage v12 (claude.ai artifact, private to the founder) | https://claude.ai/artifact/GFqLeZYVMrpJ9VRxcZo8ra · slug `7b8b4851-885c-41e5-acde-97152b3e3d07` · live version `1794272029-aa58` |
 | The Pool Playbook (research page) | https://claude.ai/artifact/2r7K83UQWmAioVhJhB9GxR · slug `0ef4793b-c64a-4f26-bc03-f1eb855148ca` · live version `1793470705-ee26` |
 | v11, unchanged | https://claude.ai/artifact/PidqZb19M26atpU1UVKCXp |
 | Boards: liquid backgrounds, Drippy characters, round-1 backgrounds | https://claude.ai/artifact/DssRsS64M44FAN37tAfdE6 · https://claude.ai/artifact/T1ARqA32MB4wyyqmtYXrvK · https://claude.ai/artifact/QzQwJaupmFcRKs629TJGix |
