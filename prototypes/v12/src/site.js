@@ -284,14 +284,14 @@
     const edges=[...document.querySelectorAll('.dedge')];
     if(edges.length&&'IntersectionObserver' in window){
       D.classList.add('livedrips');
-      const R=(a,b)=>a+Math.random()*(b-a);let sv=0,ly=scrollY;
-      addEventListener('scroll',()=>{const y=scrollY;sv=Math.min(80,sv*.55+Math.abs(y-ly)*.45);ly=y},{passive:true});
+      const R=(a,b)=>a+Math.random()*(b-a);let sv=0,sp=0,ly=scrollY;
+      addEventListener('scroll',()=>{const y=scrollY;sv=Math.min(80,sv*.55+Math.abs(y-ly)*.45);sp+=y-ly;ly=y},{passive:true});
       const E=edges.map(dg=>{const host=dg.parentNode,cv=document.createElement('canvas');cv.className='dcan';cv.setAttribute('aria-hidden','true');dg.after(cv);
         return{dg,host,cv,cx:cv.getContext('2d'),on:false,w:0,h:0,dpr:1,fill:'#FFC9E3',shown:false,f:0,hold:reduce?1:0,drips:[]}});
       const BASE=16;
       const seed=e=>{const mob=innerWidth<760,n=Math.max(4,Math.round(e.w/(mob?74:112)));e.drips=[];
         for(let i=0;i<n;i++){const long=Math.random()<.3;e.drips.push({x:(i+R(.22,.78))/n*e.w,w:mob?R(6.5,10):R(9,14),L0:R(9,16),Lm:(mob?R(30,58):R(44,84))*(long?1.35:1),L:12,v:0,ph:R(0,6.3),k:R(.85,1.15)})}};
-      const size=e=>{const mob=innerWidth<760,W=e.host.clientWidth,H=mob?118:156,dpr=Math.min(mob?2:2,devicePixelRatio||1);if(W===e.w&&H===e.h)return;
+      const size=e=>{const mob=innerWidth<760,W=e.host.clientWidth,H=D.dataset.bg==='waves'?(mob?80:110):(mob?118:156),dpr=Math.min(2,devicePixelRatio||1);if(W===e.w&&H===e.h)return;
         e.w=W;e.h=H;e.dpr=dpr;e.cv.width=Math.round(W*dpr);e.cv.height=Math.round(H*dpr);e.cv.style.height=H+'px';seed(e)};
       const io=new IntersectionObserver(es=>es.forEach(x=>{const e=E.find(q=>q.host===x.target);if(e)e.on=x.isIntersecting}),{rootMargin:'80px 0px'});E.forEach(e=>io.observe(e.host));
       addEventListener('resize',()=>E.forEach(e=>{e.w=0}));
@@ -311,7 +311,16 @@
           /* how far this edge has come up the screen; the drips keep the furthest they have reached */
           const top=e.host.getBoundingClientRect().top;e.hold=Math.max(e.hold,clamp((H0-top)/(H0*.7)));
           const c=e.cx,W=e.w;c.setTransform(e.dpr,0,0,e.dpr,0,0);c.clearRect(0,0,W,e.h);c.fillStyle=e.fill;
-          c.beginPath();c.moveTo(0,-4);for(let x=0;x<=W+24;x+=24)c.lineTo(x,BASE+(reduce?0:Math.sin(x*.008+t*.6)*2+Math.sin(x*.021-t*.4)*1.2));c.lineTo(W+24,-4);c.closePath();c.fill();
+          if(D.dataset.bg!=='waves'){c.beginPath();c.moveTo(0,-4);for(let x=0;x<=W+24;x+=24)c.lineTo(x,BASE+(reduce?0:Math.sin(x*.008+t*.6)*2+Math.sin(x*.021-t*.4)*1.2));c.lineTo(W+24,-4);c.closePath();c.fill()}  /* the drips' base band; the waves draw their own edge */
+          else{  /* waves: long, even swells with rounded crests and flat troughs (a Stokes wave), drawn as smooth curves.
+               Three layers, fainter with distance, roll at different speeds; they roll on with the scroll and swell on a quick swipe */
+            const mob=W<760,A=(mob?8:12)*(1+swipe*.8),y0=mob?20:28,ph=(reduce?0:t*.7)+sp*.004;
+            const lay=(lam,amp,base,sp2,off,al)=>{const k=2*Math.PI/lam,pts=[];
+              for(let x=-24;x<=W+48;x+=24){const th=x*k+ph*sp2+off,g=1+.18*Math.sin(x*.0021+off);pts.push([x,base+amp*g*(Math.cos(th)+.07*Math.cos(2*th))])}
+              c.globalAlpha=al;c.beginPath();c.moveTo(-24,-4);c.lineTo(pts[0][0],pts[0][1]);
+              for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;c.quadraticCurveTo(pts[i][0],pts[i][1],mx,my)}
+              c.lineTo(W+48,-4);c.closePath();c.fill()};
+            lay(mob?300:440,A*.8,y0+A*1.5,.6,2.4,.18);lay(mob?250:360,A*.9,y0+A*.8,.85,1.1,.28);lay(mob?330:500,A,y0,1,0,1);c.globalAlpha=1;return}
           const hk=e.hold*e.hold*(3-2*e.hold);
           e.drips.forEach(d=>{
             /* target: the held length, a breath of movement, and a short extra stretch while a swipe is moving */
@@ -321,6 +330,14 @@
         });
       });
     }
+  }
+
+  /* ===================== the nav takes the ink of the section under it, so it reads on every hero and colourway ===================== */
+  {
+    const nav=document.getElementById('nav'),secs=[...document.querySelectorAll('main>section')];let f=0,tops=[],inks=[],cur='';
+    tick.push(()=>{if(f++%30===0){tops=secs.map(x=>x.getBoundingClientRect().top+scrollY);inks=secs.map(x=>{const cs=getComputedStyle(x);return[cs.getPropertyValue('--ink').trim(),cs.getPropertyValue('--on-ink').trim()]})}
+      const y=scrollY+40;let k=-1;for(let i=0;i<tops.length;i++)if(tops[i]<=y)k=i;const open=nav.classList.contains('open')||nav.classList.contains('copen'),v=k<0||open?'':inks[k].join('|');
+      if(v!==cur){cur=v;if(v){nav.style.setProperty('--ink',inks[k][0]);nav.style.setProperty('--on-ink',inks[k][1])}else{nav.style.removeProperty('--ink');nav.style.removeProperty('--on-ink')}}});
   }
 
   /* ===================== group rails: always moving; they stop under the pointer, or while a finger rests on them ===================== */

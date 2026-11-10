@@ -436,7 +436,7 @@ html[data-pal="navy"],html[data-navyalt] main>section[data-alt]{--ripc:rgba(255,
 html[data-bg="waves"] main>.sec[data-p]::before,html[data-bg="waves"][data-every] main>.sec:not(:first-child)::before,html[data-bg="waves"] .foot::before{content:"";position:absolute;left:0;right:0;top:-2px;z-index:-1;pointer-events:none;background:var(--prev);height:60px;-webkit-mask:url(assets/fx/wave.svg) repeat-x 0 0/480px 60px;mask:url(assets/fx/wave.svg) repeat-x 0 0/480px 60px;animation:wave 9s linear infinite}
 @keyframes wave{to{-webkit-mask-position:480px 0;mask-position:480px 0}}
 /* which layers each background option shows: the liquid edge is the default */
-html[data-bg] .dedge{display:none!important}
+html[data-bg]:not([data-bg="waves"]) .dedge{display:none!important}
 @media(max-width:760px){
   html[data-bg="waves"] main>.sec[data-p]::before,html[data-bg="waves"][data-every] main>.sec:not(:first-child)::before,html[data-bg="waves"] .foot::before{height:44px;-webkit-mask-size:320px 44px;mask-size:320px 44px;animation-name:wave-m}
 }
@@ -840,6 +840,21 @@ html[data-bg="glass"] :is(.zrow,.dchat,.faq details,.panel,.hpool,.join,.rc .inf
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.3),0 20px 44px -26px rgba(23,43,71,.4)} /* taste-skill-ignore: glass panels, the option's whole point */
 html[data-navyalt][data-pal="cashapp"] main>section[data-alt]{--dim:rgba(0,0,0,.45)}html[data-navyalt][data-pal="robinhood"] main>section[data-alt]{--dim:rgba(0,0,0,.45)}html[data-navyalt][data-pal="instagram"] main>section[data-alt]{--dim:rgba(255,255,255,.62)}
 html[data-pal="robinhood"]{--dim:#8A8A8A}
+
+/* the hero always wears the colourway's own colours, never plain white */
+html[data-pal="white"] main>section.hero{--bg:#FFC9E3}
+html[data-pal="white"] main>section.hero+section{--prev:#FFC9E3}
+html[data-pal="offwhite"] main>section.hero{--bg:#172B47;--ink:#F6F1E9;--on-ink:#172B47;--mute:#D9D2C6;--surface:#223B60;--step:#2B486F;--soft:#29446B;--field:#3A5986;--tint:#F6F1E9;--veil:rgba(255,255,255,.1)}
+html[data-pal="offwhite"] main>section.hero+section{--prev:#172B47}
+html[data-navyalt][data-pal="cashapp"] main>section.hero{--bg:#00D64F;--ink:#000000;--on-ink:#FFFFFF;--mute:#0A3D1D;--surface:#FFFFFF;--step:#E9FFF1;--soft:#DFFBEA;--field:#A7F3C4;--tint:#000000;--veil:rgba(255,255,255,.4)}
+html[data-navyalt][data-pal="cashapp"] main>section.hero+section{--prev:#00D64F}
+html[data-navyalt][data-pal="instagram"] main>section.hero{--bg:linear-gradient(160deg,#FEDA75 0%,#FA7E1E 26%,#D62976 52%,#962FBF 78%,#4F5BD5 100%);--ink:#FFFFFF;--on-ink:#D62976;--mute:rgba(255,255,255,.9);
+  --surface:rgba(255,255,255,.2);--step:rgba(255,255,255,.24);--soft:rgba(255,255,255,.16);--field:rgba(255,255,255,.3);--tint:#FFFFFF;--veil:rgba(255,255,255,.18)}
+html[data-navyalt][data-pal="instagram"] main>section.hero+section{--prev:#7A45CC}
+/* live waves replace the old sliding wave mask once script runs */
+html.livedrips[data-bg="waves"] main>.sec::before,html.livedrips[data-bg="waves"] .foot::before{display:none!important}
+/* the nav reads its ink from the section under it (site.js sets --ink on it) */
+.nav{color:var(--ink);transition:color .3s}
 
 /* ===== Hero: you stand inside a tunnel of hangouts that turns as you scroll,
    then one hangout at a time comes forward with how its pool paid ===== */
@@ -1464,14 +1479,14 @@ window.DRIPPY=(()=>{
     const edges=[...document.querySelectorAll('.dedge')];
     if(edges.length&&'IntersectionObserver' in window){
       D.classList.add('livedrips');
-      const R=(a,b)=>a+Math.random()*(b-a);let sv=0,ly=scrollY;
-      addEventListener('scroll',()=>{const y=scrollY;sv=Math.min(80,sv*.55+Math.abs(y-ly)*.45);ly=y},{passive:true});
+      const R=(a,b)=>a+Math.random()*(b-a);let sv=0,sp=0,ly=scrollY;
+      addEventListener('scroll',()=>{const y=scrollY;sv=Math.min(80,sv*.55+Math.abs(y-ly)*.45);sp+=y-ly;ly=y},{passive:true});
       const E=edges.map(dg=>{const host=dg.parentNode,cv=document.createElement('canvas');cv.className='dcan';cv.setAttribute('aria-hidden','true');dg.after(cv);
         return{dg,host,cv,cx:cv.getContext('2d'),on:false,w:0,h:0,dpr:1,fill:'#FFC9E3',shown:false,f:0,hold:reduce?1:0,drips:[]}});
       const BASE=16;
       const seed=e=>{const mob=innerWidth<760,n=Math.max(4,Math.round(e.w/(mob?74:112)));e.drips=[];
         for(let i=0;i<n;i++){const long=Math.random()<.3;e.drips.push({x:(i+R(.22,.78))/n*e.w,w:mob?R(6.5,10):R(9,14),L0:R(9,16),Lm:(mob?R(30,58):R(44,84))*(long?1.35:1),L:12,v:0,ph:R(0,6.3),k:R(.85,1.15)})}};
-      const size=e=>{const mob=innerWidth<760,W=e.host.clientWidth,H=mob?118:156,dpr=Math.min(mob?2:2,devicePixelRatio||1);if(W===e.w&&H===e.h)return;
+      const size=e=>{const mob=innerWidth<760,W=e.host.clientWidth,H=D.dataset.bg==='waves'?(mob?80:110):(mob?118:156),dpr=Math.min(2,devicePixelRatio||1);if(W===e.w&&H===e.h)return;
         e.w=W;e.h=H;e.dpr=dpr;e.cv.width=Math.round(W*dpr);e.cv.height=Math.round(H*dpr);e.cv.style.height=H+'px';seed(e)};
       const io=new IntersectionObserver(es=>es.forEach(x=>{const e=E.find(q=>q.host===x.target);if(e)e.on=x.isIntersecting}),{rootMargin:'80px 0px'});E.forEach(e=>io.observe(e.host));
       addEventListener('resize',()=>E.forEach(e=>{e.w=0}));
@@ -1491,7 +1506,16 @@ window.DRIPPY=(()=>{
           /* how far this edge has come up the screen; the drips keep the furthest they have reached */
           const top=e.host.getBoundingClientRect().top;e.hold=Math.max(e.hold,clamp((H0-top)/(H0*.7)));
           const c=e.cx,W=e.w;c.setTransform(e.dpr,0,0,e.dpr,0,0);c.clearRect(0,0,W,e.h);c.fillStyle=e.fill;
-          c.beginPath();c.moveTo(0,-4);for(let x=0;x<=W+24;x+=24)c.lineTo(x,BASE+(reduce?0:Math.sin(x*.008+t*.6)*2+Math.sin(x*.021-t*.4)*1.2));c.lineTo(W+24,-4);c.closePath();c.fill();
+          if(D.dataset.bg!=='waves'){c.beginPath();c.moveTo(0,-4);for(let x=0;x<=W+24;x+=24)c.lineTo(x,BASE+(reduce?0:Math.sin(x*.008+t*.6)*2+Math.sin(x*.021-t*.4)*1.2));c.lineTo(W+24,-4);c.closePath();c.fill()}  /* the drips' base band; the waves draw their own edge */
+          else{  /* waves: long, even swells with rounded crests and flat troughs (a Stokes wave), drawn as smooth curves.
+               Three layers, fainter with distance, roll at different speeds; they roll on with the scroll and swell on a quick swipe */
+            const mob=W<760,A=(mob?8:12)*(1+swipe*.8),y0=mob?20:28,ph=(reduce?0:t*.7)+sp*.004;
+            const lay=(lam,amp,base,sp2,off,al)=>{const k=2*Math.PI/lam,pts=[];
+              for(let x=-24;x<=W+48;x+=24){const th=x*k+ph*sp2+off,g=1+.18*Math.sin(x*.0021+off);pts.push([x,base+amp*g*(Math.cos(th)+.07*Math.cos(2*th))])}
+              c.globalAlpha=al;c.beginPath();c.moveTo(-24,-4);c.lineTo(pts[0][0],pts[0][1]);
+              for(let i=1;i<pts.length-1;i++){const mx=(pts[i][0]+pts[i+1][0])/2,my=(pts[i][1]+pts[i+1][1])/2;c.quadraticCurveTo(pts[i][0],pts[i][1],mx,my)}
+              c.lineTo(W+48,-4);c.closePath();c.fill()};
+            lay(mob?300:440,A*.8,y0+A*1.5,.6,2.4,.18);lay(mob?250:360,A*.9,y0+A*.8,.85,1.1,.28);lay(mob?330:500,A,y0,1,0,1);c.globalAlpha=1;return}
           const hk=e.hold*e.hold*(3-2*e.hold);
           e.drips.forEach(d=>{
             /* target: the held length, a breath of movement, and a short extra stretch while a swipe is moving */
@@ -1501,6 +1525,14 @@ window.DRIPPY=(()=>{
         });
       });
     }
+  }
+
+  /* ===================== the nav takes the ink of the section under it, so it reads on every hero and colourway ===================== */
+  {
+    const nav=document.getElementById('nav'),secs=[...document.querySelectorAll('main>section')];let f=0,tops=[],inks=[],cur='';
+    tick.push(()=>{if(f++%30===0){tops=secs.map(x=>x.getBoundingClientRect().top+scrollY);inks=secs.map(x=>{const cs=getComputedStyle(x);return[cs.getPropertyValue('--ink').trim(),cs.getPropertyValue('--on-ink').trim()]})}
+      const y=scrollY+40;let k=-1;for(let i=0;i<tops.length;i++)if(tops[i]<=y)k=i;const open=nav.classList.contains('open')||nav.classList.contains('copen'),v=k<0||open?'':inks[k].join('|');
+      if(v!==cur){cur=v;if(v){nav.style.setProperty('--ink',inks[k][0]);nav.style.setProperty('--on-ink',inks[k][1])}else{nav.style.removeProperty('--ink');nav.style.removeProperty('--on-ink')}}});
   }
 
   /* ===================== group rails: always moving; they stop under the pointer, or while a finger rests on them ===================== */

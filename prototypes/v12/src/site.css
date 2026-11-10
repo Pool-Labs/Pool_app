@@ -427,7 +427,7 @@ html[data-pal="navy"],html[data-navyalt] main>section[data-alt]{--ripc:rgba(255,
 html[data-bg="waves"] main>.sec[data-p]::before,html[data-bg="waves"][data-every] main>.sec:not(:first-child)::before,html[data-bg="waves"] .foot::before{content:"";position:absolute;left:0;right:0;top:-2px;z-index:-1;pointer-events:none;background:var(--prev);height:60px;-webkit-mask:url(assets/fx/wave.svg) repeat-x 0 0/480px 60px;mask:url(assets/fx/wave.svg) repeat-x 0 0/480px 60px;animation:wave 9s linear infinite}
 @keyframes wave{to{-webkit-mask-position:480px 0;mask-position:480px 0}}
 /* which layers each background option shows: the liquid edge is the default */
-html[data-bg] .dedge{display:none!important}
+html[data-bg]:not([data-bg="waves"]) .dedge{display:none!important}
 @media(max-width:760px){
   html[data-bg="waves"] main>.sec[data-p]::before,html[data-bg="waves"][data-every] main>.sec:not(:first-child)::before,html[data-bg="waves"] .foot::before{height:44px;-webkit-mask-size:320px 44px;mask-size:320px 44px;animation-name:wave-m}
 }
@@ -831,3 +831,18 @@ html[data-bg="glass"] :is(.zrow,.dchat,.faq details,.panel,.hpool,.join,.rc .inf
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.3),0 20px 44px -26px rgba(23,43,71,.4)} /* taste-skill-ignore: glass panels, the option's whole point */
 html[data-navyalt][data-pal="cashapp"] main>section[data-alt]{--dim:rgba(0,0,0,.45)}html[data-navyalt][data-pal="robinhood"] main>section[data-alt]{--dim:rgba(0,0,0,.45)}html[data-navyalt][data-pal="instagram"] main>section[data-alt]{--dim:rgba(255,255,255,.62)}
 html[data-pal="robinhood"]{--dim:#8A8A8A}
+
+/* the hero always wears the colourway's own colours, never plain white */
+html[data-pal="white"] main>section.hero{--bg:#FFC9E3}
+html[data-pal="white"] main>section.hero+section{--prev:#FFC9E3}
+html[data-pal="offwhite"] main>section.hero{--bg:#172B47;--ink:#F6F1E9;--on-ink:#172B47;--mute:#D9D2C6;--surface:#223B60;--step:#2B486F;--soft:#29446B;--field:#3A5986;--tint:#F6F1E9;--veil:rgba(255,255,255,.1)}
+html[data-pal="offwhite"] main>section.hero+section{--prev:#172B47}
+html[data-navyalt][data-pal="cashapp"] main>section.hero{--bg:#00D64F;--ink:#000000;--on-ink:#FFFFFF;--mute:#0A3D1D;--surface:#FFFFFF;--step:#E9FFF1;--soft:#DFFBEA;--field:#A7F3C4;--tint:#000000;--veil:rgba(255,255,255,.4)}
+html[data-navyalt][data-pal="cashapp"] main>section.hero+section{--prev:#00D64F}
+html[data-navyalt][data-pal="instagram"] main>section.hero{--bg:linear-gradient(160deg,#FEDA75 0%,#FA7E1E 26%,#D62976 52%,#962FBF 78%,#4F5BD5 100%);--ink:#FFFFFF;--on-ink:#D62976;--mute:rgba(255,255,255,.9);
+  --surface:rgba(255,255,255,.2);--step:rgba(255,255,255,.24);--soft:rgba(255,255,255,.16);--field:rgba(255,255,255,.3);--tint:#FFFFFF;--veil:rgba(255,255,255,.18)}
+html[data-navyalt][data-pal="instagram"] main>section.hero+section{--prev:#7A45CC}
+/* live waves replace the old sliding wave mask once script runs */
+html.livedrips[data-bg="waves"] main>.sec::before,html.livedrips[data-bg="waves"] .foot::before{display:none!important}
+/* the nav reads its ink from the section under it (site.js sets --ink on it) */
+.nav{color:var(--ink);transition:color .3s}
