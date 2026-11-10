@@ -6,8 +6,8 @@ for(const vp of [{width:1440,height:900},{width:390,height:844,isMobile:true,has
  await p.goto('http://localhost:8765/v12/standalone.html',{waitUntil:'networkidle'});await p.waitForTimeout(600);
  const o=[vp.width];
  await p.click(vp.width<860?'#mbtn':'#cbtn');await p.waitForTimeout(300);
- for(const a of ['waves','ripples','plain','aurora','fade','dots','grid','shapes','drips']){await p.click(`#rbar [data-bgopt="${a}"]`);o.push(a+':'+await p.evaluate(()=>document.documentElement.dataset.bg||'default'))}
- for(const v of ['navy','blocks','mint','sky','lilac','sand','butter','midnight','ocean','pink']){await p.click(`#rbar [data-pal="${v}"]`);o.push('pal-'+v+':'+await p.evaluate(()=>document.documentElement.dataset.pal||'pink'))}
+ for(const a of ['waves','ripples','plain','aurora','fade','dots','grid','shapes','glass','drips']){await p.click(`#rbar [data-bgopt="${a}"]`);o.push(a+':'+await p.evaluate(()=>document.documentElement.dataset.bg||'default'))}
+ for(const v of ['navy','blocks','white','offwhite','cashapp','robinhood','instagram','pink']){await p.click(`#rbar [data-pal="${v}"]`);o.push('pal-'+v+':'+await p.evaluate(()=>document.documentElement.dataset.pal||'pink'))}
  o.push('fonts='+await p.evaluate(()=>[getComputedStyle(document.getElementById('hero-h')).fontFamily.slice(1,9),getComputedStyle(document.querySelector('#what-h')).fontFamily.slice(1,10),getComputedStyle(document.querySelector('.brand span')).fontFamily.slice(1,10)].join('/')));o.push('edges='+await p.evaluate(()=>[...document.querySelectorAll('.dedge')].filter(e=>getComputedStyle(e).display!=='none').length));
  await p.click('#dpick button[data-dk="C"]');o.push('drippy='+await p.evaluate(()=>document.querySelectorAll('.dchar svg').length));await p.click('#dpick button[data-dk="A"]');
  o.push('rbarIn='+await p.evaluate(()=>document.getElementById('rbar').parentElement.id||document.getElementById('rbar').parentElement.className));

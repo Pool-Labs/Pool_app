@@ -802,3 +802,32 @@ html[data-bg="grid"] .pagebg{background:linear-gradient(color-mix(in srgb,var(--
 /* prototype font: one face throughout instead of the Fraunces headline with Titan One elsewhere */
 html[data-font="titan"] #hero-h{--fd:"Titan One",system-ui,sans-serif;--fdw:400;--fdv:normal;--fdz:.92;--fdl:1}
 html[data-font="fraunces"]{--fd:"Fraunces",Georgia,serif;--fdw:900;--fdv:"SOFT" 100,"WONK" 1;--fdz:1;--fdl:.96}
+
+html[data-pal="robinhood"]{--arrow:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5l5 5 5-5%27 fill=%27none%27 stroke=%27%23F4F1EA%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");--plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23F4F1EA' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");--dim:#9AA3B2}
+html[data-navyalt][data-pal="robinhood"] main>section[data-alt]{--arrow:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 12 8%27%3E%3Cpath d=%27M1 1.5l5 5 5-5%27 fill=%27none%27 stroke=%27%23172B47%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E");--plus:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 1.5v11M1.5 7h11' fill='none' stroke='%23172B47' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");--dim:#6B7486}
+
+/* ===== round 9 colourways: pink, navy and pink & navy stay; white, off-white, and three after apps people know.
+   Cash App, Robinhood and Instagram take turns section by section, like Pink & navy. ===== */
+html[data-pal="white"]{--g1:#FFFFFF;--g2:#FFF6FA;--g3:#FFEEF6;--field:#FFE0EF;--soft:#FFF3F9;--surface:#FFF6FA}
+html[data-pal="offwhite"]{--g1:#F6F1E9;--g2:#FBF8F3;--g3:#EFE8DC;--field:#EADFCF;--soft:#F8F3EC;--surface:#FFFFFF}
+html[data-pal="cashapp"]{--g1:#FFFFFF;--g2:#FFFFFF;--g3:#FFFFFF;--ink:#000000;--on-ink:#FFFFFF;--mute:#3D3D3D;--surface:#F3F3F3;--step:#ECECEC;--soft:#F5F5F5;--field:#E3FBEB;--strong:#00D64F;--tint:#00431A;--foot:#000000;--c3:#00D64F;--c4:#7CF5A9}
+html[data-navyalt][data-pal="cashapp"] main>.sec:not([data-alt]):not(:first-child){--prev:#00D64F}
+html[data-navyalt][data-pal="cashapp"] main>section[data-alt]{--bg:#00D64F;--prev:#FFFFFF;--ink:#000000;--on-ink:#FFFFFF;--mute:#0A3D1D;--surface:#FFFFFF;--step:#E9FFF1;--soft:#DFFBEA;--field:#A7F3C4;--tint:#000000;--veil:rgba(255,255,255,.4)}
+html[data-pal="robinhood"]{--g1:#0B0B0B;--g2:#0B0B0B;--g3:#0B0B0B;--ink:#FFFFFF;--on-ink:#0B0B0B;--mute:#B4B4B4;--surface:#1A1A1A;--step:#232323;--soft:#161616;--field:#2A2A2A;--strong:#CCFF00;--tint:#CCFF00;--veil:rgba(255,255,255,.08);
+  --glass:rgba(11,11,11,.3);--glass-panel:rgba(11,11,11,.75);--glass-btn:rgba(255,255,255,.12);--menu:rgba(11,11,11,.85);--foot:#000000;--c3:#CCFF00;--c4:#7A5CFF;color-scheme:dark}
+html[data-navyalt][data-pal="robinhood"] main>.sec:not([data-alt]):not(:first-child){--prev:#CCFF00}
+html[data-navyalt][data-pal="robinhood"] main>section[data-alt]{--bg:#CCFF00;--prev:#0B0B0B;--ink:#000000;--on-ink:#CCFF00;--mute:#2E3A00;--surface:#F7FFD6;--step:#EEFFAA;--soft:#F3FFC2;--field:#E0FF66;--tint:#000000;--veil:rgba(0,0,0,.08)}
+html[data-pal="robinhood"] .rbar button i{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)}
+html[data-pal="instagram"]{--g1:#FFFFFF;--g2:#FFFFFF;--g3:#FFFFFF;--ink:#262626;--on-ink:#FFFFFF;--mute:#4A4A4A;--surface:#F5F5F5;--step:#EFEFEF;--soft:#FAFAFA;--field:#FCE4EF;--strong:#D62976;--tint:#962FBF;--foot:#262626;--c3:#FA7E1E;--c4:#4F5BD5}
+html[data-navyalt][data-pal="instagram"] main>.sec:not([data-alt]):not(:first-child){--prev:#7A45CC}
+html[data-navyalt][data-pal="instagram"] main>section[data-alt]{--bg:linear-gradient(160deg,#FEDA75 0%,#FA7E1E 26%,#D62976 52%,#962FBF 78%,#4F5BD5 100%);--prev:#FFFFFF;--ink:#FFFFFF;--on-ink:#D62976;--mute:rgba(255,255,255,.9);
+  --surface:rgba(255,255,255,.2);--step:rgba(255,255,255,.24);--soft:rgba(255,255,255,.16);--field:rgba(255,255,255,.3);--tint:#FFFFFF;--veil:rgba(255,255,255,.18)}
+
+/* ===== glass: frosted, see-through panels over a soft field of moving colour ===== */
+html[data-bg="glass"] .pagebg{position:fixed;background:var(--g1)}
+html[data-bg="glass"] .pagebg .bl{display:block;opacity:.85}
+html[data-bg="glass"] :is(.zrow,.dchat,.faq details,.panel,.hpool,.join,.rc .info,.rackp,.ui){background:color-mix(in srgb,var(--surface) 30%,transparent)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.3),0 20px 44px -26px rgba(23,43,71,.4)} /* taste-skill-ignore: glass panels, the option's whole point */
+html[data-navyalt][data-pal="cashapp"] main>section[data-alt]{--dim:rgba(0,0,0,.45)}html[data-navyalt][data-pal="robinhood"] main>section[data-alt]{--dim:rgba(0,0,0,.45)}html[data-navyalt][data-pal="instagram"] main>section[data-alt]{--dim:rgba(255,255,255,.62)}
+html[data-pal="robinhood"]{--dim:#8A8A8A}
