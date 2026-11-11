@@ -15,6 +15,11 @@ Last updated 1 November 2026, after round 3. This is everything a new session ne
 - **Drippy brief:** a designer brief for the AI companion is at https://claude.ai/artifact/9dDeoj7ZrA5RAv9qvkmpyf. It is private to the founder.
 - **All requested work is done and pushed.** The founder has asked for nothing that is still unfinished.
 - **What the founder does next:** test round 3 on his iPhone, then pick a headline, colour and background from the page's three-dot menu. The font is decided.
+- **Claude Design (11 November):** the founder is taking the taste work to Claude Design, one section at a time, with ratings.
+  - The one file he sends is `design-brief/Pool-Claude-Design-Brief.pdf`. It holds every note he has given (up to round 11, plus v13 and v14), the moodboard, the rules, the rating process and the kickoff prompt, with pictures.
+  - `Pool-Claude-Design-Brief.md` beside it is the same text.
+  - If he comes back with a Claude Design handoff bundle, build it into v12 (or a new version for a big change) and keep the older versions.
+- **The v12 artifact shows round 9.** Rounds 10 and 11 are in the code and haven't been published to it yet.
 - **Branch:** all work so far is on `claude/pensive-turing-172k6n`. Don't open a pull request unless asked.
 
 | What | Link |
@@ -24,6 +29,7 @@ Last updated 1 November 2026, after round 3. This is everything a new session ne
 | v11, unchanged | https://claude.ai/artifact/PidqZb19M26atpU1UVKCXp |
 | Boards: liquid backgrounds, Drippy characters, round-1 backgrounds | https://claude.ai/artifact/DssRsS64M44FAN37tAfdE6 · https://claude.ai/artifact/T1ARqA32MB4wyyqmtYXrvK · https://claude.ai/artifact/QzQwJaupmFcRKs629TJGix |
 | Phone test link (temporary Vercel preview, expired 17:29 UTC on 1 Nov) | Make a new one with `bash tools/site-qa/deploy-phone.sh` |
+| Claude Design brief (the one file to send) | `design-brief/Pool-Claude-Design-Brief.pdf`. To rebuild it with fresh pictures, run `node tools/design-brief/shots.js` (server up), then `python3 tools/design-brief/make_pdf.py` |
 
 **Notes on these links:**
 - A live version id goes stale as soon as anyone publishes. If a publish is refused as a conflict, re-read the artifact for its current version.

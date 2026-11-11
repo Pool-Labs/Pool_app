@@ -4,6 +4,8 @@ Marketing-site prototypes for Pool, a pre-launch Gen Z "social spending" app: fr
 
 **Start here:** read `HANDOFF.md`, which has the current state, links, how to build, test and publish, and the open decisions. Then read `prototypes/v12/FEEDBACK.md`, the founder's likes and dislikes. The live prototypes are `prototypes/v12/` (the founder's line), `prototypes/v13/` (the redesign from the outside review) and `prototypes/v14/` (the bigger ideas: pool-fills hero, colourways). Older versions stay untouched.
 
+**Claude Design:** the founder's full brief and kickoff prompt for Claude Design are in `design-brief/`. The PDF is the file he sends, and the Markdown is its text. If he brings a Claude Design handoff bundle, build it into v12 (or a new version for a big change) and keep the older versions.
+
 ## Always
 
 - **Secrets:** never print, log or commit the Unsplash keys (env `UNSPLASH_ACCESS_KEY`, `UNSPLASH_SECRET_KEY`). Scan for them before committing. Never commit anything under `.scratch/`.
