@@ -846,3 +846,8 @@ html[data-navyalt][data-pal="instagram"] main>section.hero+section{--prev:#7A45C
 html.livedrips[data-bg="waves"] main>.sec::before,html.livedrips[data-bg="waves"] .foot::before{display:none!important}
 /* the nav reads its ink from the section under it (site.js sets --ink on it) */
 .nav{color:var(--ink);transition:color .3s}
+
+/* ===== round 11: the default edge. No drips: each section's colour melts into the next over a long, eased fade ===== */
+html[data-bg="blend"] main>.sec[data-p]::before,html[data-bg="blend"][data-every] main>.sec:not(:first-child)::before,html[data-bg="blend"] .foot::before{content:"";position:absolute;left:0;right:0;top:-1px;height:clamp(160px,22vw,320px);z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,var(--prev) 0%,color-mix(in srgb,var(--prev) 82%,transparent) 18%,color-mix(in srgb,var(--prev) 52%,transparent) 42%,color-mix(in srgb,var(--prev) 22%,transparent) 68%,color-mix(in srgb,var(--prev) 6%,transparent) 88%,transparent 100%)}
+html[data-bg="blend"] main>.sec[data-p],html[data-bg="blend"][data-every] main>.sec:not(:first-child){padding-top:clamp(110px,10vw,140px)}

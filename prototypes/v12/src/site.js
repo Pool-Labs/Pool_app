@@ -37,7 +37,7 @@
     /* colour: pink, navy, pink and navy blocks, white, off-white, and three after apps people know */
     const pls=[...document.querySelectorAll('#rbar [data-pal]')],pk='pool-v12-pal';
     const FLOW=['aurora','fade','dots','grid','shapes','glass'],ALT=['blocks','cashapp','robinhood','instagram'];  /* background designs where the page is one continuous ground */
-    let pv='pink',bg='drips';
+    let pv='pink',bg='blend';
     const mode=()=>{const flow=FLOW.includes(bg);D.toggleAttribute('data-flow',flow);D.toggleAttribute('data-every',ALT.includes(pv)&&!flow);D.toggleAttribute('data-navyalt',ALT.includes(pv)&&!flow);if(bg==='shapes')shapes()};
     const setP=v=>{pv=v;if(v==='pink')delete D.dataset.pal;else D.dataset.pal=v;mode();pls.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pal===v)));put(pk,v)};
     const bs=[...document.querySelectorAll('#rbar [data-bgopt]')],bk='pool-v12-bg';
@@ -51,7 +51,7 @@
       for(let y=180,i=0;y<H-120;y+=mob?170:150,i++){const left=i%2===0,x=left?(mob?-2+Math.random()*10:1+Math.random()*9):(mob?84+Math.random()*12:88+Math.random()*9),s=(mob?26:40)+Math.random()*(mob?26:52);
         h+=`<i class="shp" style="left:${x.toFixed(1)}%;top:${Math.round(y+Math.random()*90)}px;--s:${Math.round(s)}px;--c:${C[i%4]};--r:${Math.round(Math.random()*90-45)}deg;--t:${(4+Math.random()*4).toFixed(1)}s;--l:-${(Math.random()*6).toFixed(1)}s">${SH[(i*7+Math.floor(Math.random()*3))%SH.length]}</i>`}
       pb.insertAdjacentHTML('beforeend',h)}
-    let p0=get(pk);if(!pls.some(b=>b.dataset.pal===p0))p0='pink';let b0=get(bk);if(!bs.some(b=>b.dataset.bgopt===b0))b0='drips';
+    let p0=get(pk);if(!pls.some(b=>b.dataset.pal===p0))p0='pink';let b0=get(bk);if(!bs.some(b=>b.dataset.bgopt===b0))b0='blend';
     bg=b0;setP(p0);setBg(b0);pls.forEach(b=>b.addEventListener('click',()=>setP(b.dataset.pal)));bs.forEach(b=>b.addEventListener('click',()=>setBg(b.dataset.bgopt)));
     const dp=document.getElementById('dpick'),dk='pool-v12-drippy',R=window.DRIPPY;
     dp.innerHTML=R.list.map(c=>`<button type="button" data-dk="${c.k}" aria-label="${c.name}" title="${c.name}">${R.svg(c.k)}</button>`).join('');

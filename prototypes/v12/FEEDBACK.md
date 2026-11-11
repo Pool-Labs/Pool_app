@@ -67,7 +67,7 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 - **Display font:** decided. Titan One, with the hero headline alone in Fraunces.
 - **Colour:** Pink, Navy, Pink & navy, White & pink, Off-white & navy, Cash App, Robinhood or Instagram (round 9). The hero always wears the colourway's own colour, never plain white (round 10).
-- **Background:** Drips (default), Waves, Ripples, Plain, Aurora, Fade, Dots, Grid, Shapes or Glass. Waves are live since round 10: three layered swells that roll on their own, roll on with the scroll and swell on a quick swipe.
+- **Background:** Fade (default since round 11: each section's colour melts into the next, no drips or droplets), Drips, Waves, Ripples, Plain, Aurora, Fade, Dots, Grid, Shapes or Glass (the old Fade, one long gradient, is now called Colour wash). Waves are live since round 10: three layered swells that roll on their own, roll on with the scroll and swell on a quick swipe.
 - **Hero headline:** "Spend it together", "The social layer of money", "Your life is social. Now your money is too.", "Money, made social", "Social spending for everyone", "Do life together. Money included.", "Experience money together" or "Nobody fronts. Nobody chases.". Recommended: "Your life is social. Now your money is too."
 - **Drippy character:** one of the eight.
 - **Product promises now on the page that need his yes** (see the Playbook's "Your calls"):
