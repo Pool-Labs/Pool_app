@@ -120,23 +120,26 @@ def appendix():
     for view, label in (('hero', 'the hero'), ('how', 'How a pool works')):
         a.append(f'<section class="ap"><h2>D. The eight colourways, on {label}</h2><div class="g3">'
                  + ''.join(fig(SHOTS / f'pal-{k}-{view}.jpg', name) for k, name in pals) + '</div></section>')
-    a.append('<section class="ap"><h2>E. The eight Drippy characters</h2>'
+    a.append('<section class="ap tall"><h2>E. Type on the table</h2><p class="lead">The faces on the page now (Option 0) '
+             'and the candidates, grouped by his two type references: the 70s sign and the POOL wordmark (both in section H). '
+             'All are free Google Fonts.</p>' + img(SHOTS / 'type-specimen.jpg', 'Type specimen') + '</section>')
+    a.append('<section class="ap"><h2>F. The eight Drippy characters</h2>'
              + fig(SHOTS / 'drippy-characters.jpg', 'The eight characters on v12: A Classic, B Sunnies, C Floatie, D Squish, '
                    'E Swoosh, F Coin buddy, G Icon, H Card holder. He hasn\'t picked one yet.') + '</section>')
     vs = sorted(SHOTS.glob('v14-hero-*.jpg'), key=lambda f: int(f.stem.split('-')[-1]))
-    a.append('<section class="ap"><h2>F. v14\'s hero: the pool fills</h2><p class="lead">He liked this as what happens '
+    a.append('<section class="ap"><h2>G. v14\'s hero: the pool fills</h2><p class="lead">He liked this as what happens '
              'after the tunnel landing. In v14 it scrolls; the pictures are four moments of it.</p><div class="g2">'
              + ''.join(fig(p, c) for p, c in zip(vs, V14)) + '</div></section>')
-    a.append('<section class="ap"><h2>G. Hussam\'s own references</h2><div class="g2 refs">'
+    a.append('<section class="ap"><h2>H. Hussam\'s own references</h2><div class="g2 refs">'
              + ''.join(fig(REFS / f, c) for f, c in REF_IMGS) + '</div></section>')
     for n in range(0, len(MOBBIN), 4):
-        title = 'H. His Mobbin saves, with his notes' + (' (continued)' if n else '')
+        title = 'I. His Mobbin saves, with his notes' + (' (continued)' if n else '')
         intro = ('<p class="lead">From his public collection "Pool website inspo". The quotes are his notes on each save.</p>'
                  if not n else '')
         a.append(f'<section class="ap"><h2>{title}</h2>{intro}<div class="g2">'
                  + ''.join(f'<figure>{img(MOB / (k + ".img"), t)}<figcaption><b>{html.escape(t)}.</b> {html.escape(c)}'
                            f'</figcaption></figure>' for k, t, c in MOBBIN[n:n + 4]) + '</div></section>')
-    a.append('<section class="ap"><h2>H. Saves that captured as blank frames</h2><p class="lead">Mobbin captured these '
+    a.append('<section class="ap"><h2>I. Saves that captured as blank frames</h2><p class="lead">Mobbin captured these '
              'four as loading or blank frames, so open the live sites. His notes:</p><dl class="blank">'
              + ''.join(f'<dt>{html.escape(t)}</dt><dd>{html.escape(c)}</dd>' for t, c in BLANK_SAVES) + '</dl></section>')
     return '\n'.join(a)
@@ -174,6 +177,7 @@ li table{margin-top:4pt}
 figure{margin:0;break-inside:avoid}
 figure img{display:block;width:100%;height:auto;border-radius:6pt;border:1px solid #F2C2D8}
 .refs figure img{max-height:300pt;object-fit:contain;background:#fff}
+.tall>img{display:block;height:8.6in;width:auto;max-width:100%;margin:0 auto;border-radius:6pt;border:1px solid #F2C2D8}
 figcaption{font-size:7.8pt;line-height:1.35;color:#5A2440;margin-top:3pt}
 dl.blank dt{font-weight:700;margin-top:8pt}
 dl.blank dd{margin:2pt 0 0 0;color:#5A2440}

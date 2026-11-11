@@ -5,9 +5,9 @@ Prepared on 11 November 2026 for Hussam, cofounder of Pool. It gathers every not
 ## 0. How to use this file
 
 **For Hussam:**
-1. **Open a chat.** On your Mac, open Claude (the web or desktop app) and start a new chat. Claude Design works inside Claude chats now. You can also go to Artifacts, then Make something new, then Design. The old claude.ai/design site closes on 14 December 2026.
-2. **Check the connectors.** In the chat's connectors menu, make sure Mobbin and web search are on. Turn GitHub on too if it's there.
-3. **Attach and start.** Attach this PDF and send: **"Read the attached brief and start with Round 0."**
+1. **Open the design page.** On your computer (PC or Mac), open Claude in the browser or the desktop app. Click **Design** in the sidebar, or start a new chat and ask for a design. Claude Design opens with the chat on the left and an empty canvas on the right ("Describe an idea and turn it into a design"). The old claude.ai/design site closes on 14 December 2026.
+2. **Skip the design system for now.** Leave "Choose design system…" empty. The two entries called "Design System" in your account are blank, and the look isn't decided yet.
+3. **Attach and start.** Click **+** under the reply box. Attach this PDF, and check that Mobbin and web search are on. Then send: **"Read the attached brief and start with Round 0."**
 4. **Rate every board.** Give each option Yes, No or a 1 to 10, plus a few words when you feel strongly. If Claude can't see your clicks, press "Copy my ratings" and paste the line into the chat.
 5. **Start fresh every 4 or 5 rounds.** Ask for the carry-over note, then start a new chat with this PDF and that note, so the chat never fills up.
 
@@ -71,9 +71,9 @@ Show it at the end of each round in ten lines or fewer. Use it to filter future 
 - the round we're on and what comes next.
 
 **Rounds.** This is the default order; change it if you see a better one.
-- **Round 0, calibration:** 12 to 16 small mood tiles that mix the directions in section 6. Each tile is one colourway, one photo, one section edge and one motion idea, in our type. I rate them fast, so you learn my taste before we touch any section.
-- **Round 1:** the hero, from the landing to the first scroll.
-- **Round 2:** the look: the colourway and how sections meet (Fade, drips, waves or something new). The font is decided.
+- **Round 0, calibration:** 12 to 16 small mood tiles that mix the directions in section 6. Each tile is one colourway, one type pairing, one photo, one section edge and one motion idea. I rate them fast, so you learn the vibe I want before we touch any section.
+- **Round 1:** the look, in three quick boards: type (section 8), the colourway, and how sections meet (Fade, drips, waves or something new).
+- **Round 2:** the hero, from the landing to the first scroll.
 - **Round 3:** photos, both the style and the actual set.
 - **Round 4:** "Money is social now" and "How a pool works".
 - **Round 5:** "Money that moves like your group" and "Meet Drippy", including Drippy's character.
@@ -254,8 +254,8 @@ Then make it Pool's own with liquid: colour that pours and melts from one sectio
 | iOS and Instagram | Clear glass bars and menus: detached, rounded, with the page showing through | Approved and built. |
 | Cash App, Robinhood and Instagram colours | Brand-colour pairs to test as colourways | He asked for these in round 9. |
 | MetaMuse | The level of cute for Drippy's character | "A fun, cute character, like MetaMuse." |
-| The "pure hot yoga" sign (his photo) | Soft 70s swash type, and a drop under the y | Led to Fraunces, now the hero headline's font. |
-| The POOL wordmark (his logo) | Bubbly letters in blue, yellow, pink and green | Led to Titan One, now the font for everything else. |
+| The "pure hot yoga" sign (his photo) | Soft 70s swash type, and a drop under the y | One of his two type references. Led to Fraunces, on the hero headline now. |
+| The POOL wordmark (his logo) | Bubbly letters in blue, yellow, pink and green | His other type reference. Led to Titan One, on the other headings now. |
 | Uber's map (an idea, not a look) | Uber took away the unknown, not the wait. | Pool shows who's in, what's next, what Drippy is doing and where every dollar went. |
 
 **Dropped from the moodboard:** Slush and Büro ("you can forget Slush and Büro").
@@ -281,7 +281,7 @@ Then make it Pool's own with liquid: colour that pours and melts from one sectio
   - a rainbow wash down the whole page.
 - **The logo:** any change made without asking. A flat redraw and a 3D remake were both rejected.
 - **The footer:** a giant wordmark, or a different font or colours.
-- **Fonts:** doodle fonts. Modak and Bagel were tested too.
+- **Fonts:** doodle fonts, which he dropped in October.
 - **A white or frosted-opaque nav bar.**
 - **A card colour picker**, which promises too much.
 - **Comparison tables and pause buttons.**
@@ -343,11 +343,41 @@ Then make it Pool's own with liquid: colour that pours and melts from one sectio
 
 ## 8. Type
 
-- **Decided:** Titan One for every heading and the wordmark, and Fraunces (Black, soft and a little wonky) for the hero headline alone.
-- **The ⋯ menu** still offers Titan One throughout and Fraunces throughout, so friends can compare. Don't reopen the choice unless he asks.
-- **Body text:** Figtree.
-- **One system everywhere,** including the footer. In his words: "match all the font and logos".
-- **The wordmark is "Pool",** always with a capital P, next to the original logo.
+- **Open again (11 November).** Hussam wants to experiment with type and choose it with the rest of the look. Put type in Round 0's tiles, and give it its own board in Round 1.
+- **On the page now (Option 0):**
+  - Titan One for the headings and the wordmark;
+  - Fraunces (Black, soft and a little wonky) for the hero headline only;
+  - Figtree for body text.
+
+  He chose this pair on 31 October, from a slider of twelve faces.
+- **His two type references** (pictures in the appendix):
+  - the 70s "pure hot yoga" sign: soft, swashy letters, with a drop under the y;
+  - the bubbly POOL wordmark from his logo: chunky, rounded and colourful.
+- **What he has asked for along the way:**
+  - "something doodly, 3D doodle bubbly font, or something fun and cool and Gen Z";
+  - "the 70s one";
+  - "Gen Z, fun, hyper, cool fonts".
+- **What he said about faces he has seen:**
+  - Fraunces and Titan One were his final two;
+  - he liked Modak;
+  - he found Bagel Fat One iffy;
+  - he dropped the doodle fonts.
+- **Faces on the table.** The appendix has a specimen of each, set in pastel pink and navy:
+  - **like the 70s sign:** Shrikhand, Abril Fatface, Young Serif;
+  - **like the POOL wordmark:** Modak, Bagel Fat One, Lilita One, Chewy, Fredoka, Baloo 2, Rubik Bubbles;
+  - **liquid:** Rubik Puddles, Rubik Wet Paint;
+  - **loud, with Wrapped energy:** Unbounded, Bricolage Grotesque, Syne, Dela Gothic One, Climate Crisis, Righteous.
+
+  Start from these and his two references, and add your own finds.
+- **How to show type:**
+  - set real lines: a hero headline, "Pool" beside the logo, a section heading, a money chip and a paragraph;
+  - show each at iPhone and desktop size, in two colourways;
+  - keep the layout the same, so only the letters change;
+  - show pairs: one display face, one text face, and at most one accent face for the hero, as now.
+- **Rules:**
+  - Every face must be free for the web (Google Fonts) or licensed. Paid faces such as Cooper Black or Recoleta need a licence, so ask first.
+  - The wordmark is "Pool", always with a capital P. It's text beside the logo; never redraw the logo itself.
+  - One type system everywhere, including the footer. In his words: "match all the font and logos".
 
 ## 9. Photos and footage
 
@@ -407,7 +437,6 @@ Then make it Pool's own with liquid: colour that pours and melts from one sectio
 - **The card rack:** Cash App's hanging cards, above the Groups section.
 - **How steps:** soft-cornered bubbles, one per step, with loose chips over the photos and no app screens.
 - **Drippy:** one chat window with small idea bubbles and a type box. Only the chat scrolls.
-- **Type:** Titan One, with a Fraunces hero headline.
 - **Labels:** "example" labels on demos. No visible source chips.
 - **Cohesion:** one display font, one body font, one family of corner radii, one shadow, one glass recipe, and colours only from the colourway. Every new piece should look as if it came from the same hand.
 
@@ -443,13 +472,14 @@ Then make it Pool's own with liquid: colour that pours and melts from one sectio
 
 ## 13. Open decisions
 
-1. **The colourway:** one of the eight, or a new one.
-2. **How sections meet:** Fade (the default now), Drips, Waves, or something new.
-3. **The hero headline:** one of the eight.
-4. **Whether the hero takes v14's pool fill.**
-5. **Drippy's character:** one of the eight in the appendix.
-6. **The social handle:** whether the waitlist asks for one.
-7. **Product promises the page already makes,** which need his yes:
+1. **The type:** the display and text faces. Option 0 is Titan One, with a Fraunces hero headline and Figtree for text.
+2. **The colourway:** one of the eight, or a new one.
+3. **How sections meet:** Fade (the default now), Drips, Waves, or something new.
+4. **The hero headline:** one of the eight.
+5. **Whether the hero takes v14's pool fill.**
+6. **Drippy's character:** one of the eight in the appendix.
+7. **The social handle:** whether the waitlist asks for one.
+8. **Product promises the page already makes,** which need his yes:
    - reminders are private;
    - nobody can move pool money to themselves;
    - you can sit a round out privately;
@@ -505,21 +535,21 @@ If your plan lets you add skills, turn on frontend-design if it's listed and upl
 
 ## 16. Tonight's plan
 
-This takes about three and a half hours.
+This takes about four hours.
 
 | Time | Round | What you leave with |
 |---|---|---|
 | 0:00 | Set-up | The chat open, the PDF attached, Mobbin on |
-| 0:10 | 0, calibration | The first taste profile |
-| 0:25 | 1, the hero | The hero locked, landing to first scroll |
-| 0:55 | 2, colourway and edges | The look locked |
-| 1:20 | 3, photos | The photo style and set |
-| 1:35 | 4, "Money is social now" and "How a pool works" | Both locked |
-| 2:00 | 5, features and Drippy | Both locked, with the character |
-| 2:25 | 6, the card and the groups | Both locked |
-| 2:45 | 7, waitlist, FAQ, footer, nav | All locked |
-| 3:05 | 8, the stitched page | The whole page at desktop and iPhone size |
-| 3:30 | Handoff | The bundle to Claude Code, then a Vercel preview on your iPhone |
+| 0:10 | 0, calibration | The vibe, and the first taste profile |
+| 0:25 | 1, type, colourway and edges | The look locked |
+| 1:05 | 2, the hero | The hero locked, landing to first scroll |
+| 1:35 | 3, photos | The photo style and set |
+| 1:50 | 4, "Money is social now" and "How a pool works" | Both locked |
+| 2:15 | 5, features and Drippy | Both locked, with the character |
+| 2:40 | 6, the card and the groups | Both locked |
+| 3:00 | 7, waitlist, FAQ, footer, nav | All locked |
+| 3:20 | 8, the stitched page | The whole page at desktop and iPhone size |
+| 3:45 | Handoff | The bundle to Claude Code, then a Vercel preview on your iPhone |
 
 **If time runs short,** rounds 1, 2, 5 and 6 matter most. Any other section can keep v12's version.
 
@@ -537,9 +567,10 @@ The pictures are in the PDF version of this file.
 - **B.** The site today, on an iPhone.
 - **C.** Drippy at work.
 - **D.** The eight colourways, on the hero and on How a pool works.
-- **E.** The eight Drippy characters.
-- **F.** v14's hero: the pool fills.
-- **G.** Hussam's own references.
-- **H.** His Mobbin saves, with his notes.
+- **E.** Type on the table: the faces on the page now, and the candidates.
+- **F.** The eight Drippy characters.
+- **G.** v14's hero: the pool fills.
+- **H.** Hussam's own references, including his two type references.
+- **I.** His Mobbin saves, with his notes.
 
 The edges (Fade, Drips, Waves) aren't pictured, because they only make sense moving: open the v12 link in section 12.
