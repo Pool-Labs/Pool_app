@@ -19,7 +19,7 @@ first and its checksum added to `tools/canvas_blobs.json`.
 
 Publishing: copy `dist/` to the top level of `pool-labs/pool-website` (public; Vercel's Hobby plan can't deploy this
 private repo) on a branch, deploy a Vercel preview from that branch, check it on the iPhone Simulator, then send
-the link. Production (`pool-website-lovat.vercel.app`) only changes with Hussam's OK.
+the link. Production (poolapp.co and `pool-website-lovat.vercel.app`): since 17 Nov each section Hussam locks goes live right after it is built in and checked on an iPhone; anything else live still needs his OK.
 
 ## Files
 
@@ -39,4 +39,4 @@ the link. Production (`pool-website-lovat.vercel.app`) only changes with Hussam'
 
 - The waitlist goes to Loops (Hussam's pick and form, 17 Nov; the endpoint is set). To change it, set `data-endpoint` on the form in `src/page.html` to the form endpoint from Loops > Forms > Settings (`https://app.loops.so/api/newsletter-form/<id>`; it is public, not a secret). Until it is set, the form checks the address and says honestly that nothing is saved.
 - The nav shows only the sections that exist (How it works, Join the waitlist). Drippy, Groups and FAQ come back as their sections are built.
-- `noindex` and `robots.txt` keep search engines away until launch.
+- Live at https://poolapp.co (17 Nov). Search engines may index the home page (Hussam's call, 17 Nov); /m2, /before and the round pages stay out of search.

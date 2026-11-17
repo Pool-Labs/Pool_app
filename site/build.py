@@ -17,7 +17,12 @@ HEAD = '''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pool: the social layer of money</title>
 <meta name="description" content="One pool and one card for every group you’re in.">
-<meta name="robots" content="noindex">
+<link rel="canonical" href="https://poolapp.co/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://poolapp.co/">
+<meta property="og:title" content="Pool: the social layer of money">
+<meta property="og:description" content="One pool and one card for every group you’re in.">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#A9E4FF">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -41,7 +46,9 @@ def build():
     (DIST / 'index.html').write_text(html)
     for a in (ROOT / 'assets').iterdir():
         shutil.copy(a, DIST / 'assets' / a.name)
-    (DIST / 'robots.txt').write_text('User-agent: *\nDisallow: /\n')
+    (DIST / 'robots.txt').write_text('User-agent: *\nAllow: /\nDisallow: /m2\nDisallow: /before\nDisallow: /r3\n\nSitemap: https://poolapp.co/sitemap.xml\n')
+    (DIST / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                                      '<url><loc>https://poolapp.co/</loc></url>\n</urlset>\n')
     print('dist/index.html', len(html), 'bytes;', len(list((DIST / 'assets').iterdir())), 'assets')
 
 
