@@ -31,7 +31,7 @@
       lay(); void c.offsetWidth; c.style.transition = ''; busy = false;
     }, reduce ? 0 : 380);
   }
-  function bring(k) { if (busy || order[0] === k) return; while (order[0] !== k) order.push(order.shift()); lay(); }
+  function bring(k) { if (busy) { setTimeout(function () { bring(k); }, 120); return; } if (order[0] === k) { lay(); return; } while (order[0] !== k) order.push(order.shift()); lay(); }
 
   btns.forEach(function (b, j) { b.addEventListener('click', function () { stop(); bring(j); }); });
 
