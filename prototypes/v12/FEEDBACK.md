@@ -4,6 +4,9 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Keep doing
 
+- **Swiping, like dating apps.** A stack of photos you swipe reads as Gen Z energy he wants; Round 4 merged it into the Klarna-style list for "Money that moves like your group" (17 Nov). Use the swipe idea again where it fits.
+- **Droplet perks, all approved (17 Nov):** a custom Pool card first, plus discounts, waived fees and exclusive merch. Gen Z language around the custom card ("lowkey iconic").
+- **Natural, messy photos (17 Nov):** everyday moments at home or out together; never posed golden-hour or stock-looking shots. The hero wall is the Round 3 camera roll mix.
 - **v12 is the preferred line** (round 8). v13 and v14 had good ideas, but too much copy, and they didn't feel premium enough.
 - **Less reading, more feeling.** Visuals and the idea first; people should get it from the visuals and the feeling, not paragraphs.
 - **Live drips:** drips that gather, stretch, let go and drip down the screen, as a fluid motion (round 8, v12).

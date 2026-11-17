@@ -187,7 +187,7 @@ More checks, publishing and the phone link are in `tools/site-qa/README.md`:
    - no paid placement for Drippy (recommended: commit to it);
    - choose the bank partly on revenue: exempt banks earn about 2.5 times the card fees;
    - launch campus by campus, with real counts only and no invite gates;
-   - droplet rules, including the perks now on the page: discounts, waived fees, a custom Pool card and Pool drip. Waived fees and discounts are new promises that need his yes.
+   - droplet rules, including the perks now on the page: discounts, waived fees, a custom Pool card and Pool drip. Waived fees, discounts and exclusive merch were approved by him on 17 Nov.
 
 ## Known caveats
 
