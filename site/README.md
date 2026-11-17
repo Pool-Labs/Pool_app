@@ -37,6 +37,6 @@ the link. Production (`pool-website-lovat.vercel.app`) only changes with Hussam'
 
 ## Open
 
-- The waitlist isn't connected to a list yet: it checks the address and says so. Needs Hussam's pick of where sign-ups go.
+- The waitlist goes to Loops (Hussam's pick, 17 Nov). Set `data-endpoint` on the form in `src/page.html` to the form endpoint from Loops > Forms > Settings (`https://app.loops.so/api/newsletter-form/<id>`; it is public, not a secret). Until it is set, the form checks the address and says honestly that nothing is saved.
 - The nav shows only the sections that exist (How it works, Join the waitlist). Drippy, Groups and FAQ come back as their sections are built.
 - `noindex` and `robots.txt` keep search engines away until launch.

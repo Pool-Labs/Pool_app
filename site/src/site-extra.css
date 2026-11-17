@@ -25,3 +25,4 @@ html{scroll-behavior:smooth}
 /* iPhone Safari zooms into any field under 16 px when it is tapped */
 @media (max-width:759.98px){.join .jin{font-size:16px}}
 .jmsg{min-height:1.45em;margin:12px 0 0;font-size:16px;line-height:1.45;font-weight:600;color:var(--ink)}
+.join .go:disabled{opacity:.7;cursor:progress}

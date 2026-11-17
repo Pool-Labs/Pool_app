@@ -26,17 +26,41 @@
     document.addEventListener('pointerdown', function (e) { if (!menu.hidden && !e.target.closest('.nav')) closeMenu(false); });
   }
 
-  // the waitlist: checks the address; the list itself is not connected yet, and the message says so
+  // the waitlist: checks the address, then sends it to the Loops form endpoint named in the form's data-endpoint
+  // (Loops > Forms > Settings). With no endpoint set, nothing is saved, and the message says so honestly.
   var form = document.getElementById('waitlist'), msg = document.getElementById('wl-msg');
   if (form && msg) form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var v = (form.email.value || '').trim();
+    var v = (form.email.value || '').trim(), url = form.getAttribute('data-endpoint') || '', btn = form.querySelector('button');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) {
       msg.textContent = 'Enter an email address, like you@email.com.';
       form.email.focus();
       return;
     }
-    msg.textContent = 'Thanks! This preview doesn’t save sign-ups yet; the real list opens before launch.';
-    form.reset();
+    if (!url) {
+      msg.textContent = 'Thanks! This preview doesn’t save sign-ups yet; the real list opens before launch.';
+      form.reset();
+      return;
+    }
+    if (form.getAttribute('aria-busy') === 'true') return;
+    form.setAttribute('aria-busy', 'true'); if (btn) btn.disabled = true;
+    msg.textContent = 'Adding you…';
+    var done = function (text, ok) {
+      msg.textContent = text; form.removeAttribute('aria-busy'); if (btn) btn.disabled = false;
+      if (ok) form.reset();
+    };
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'email=' + encodeURIComponent(v) + '&source=' + encodeURIComponent('Website waitlist')
+    }).then(function (r) {
+      if (r.status === 429) { done('Too many sign-ups from here just now. Try again in a minute.', false); return null; }
+      return r.json().catch(function () { return { success: r.ok }; });
+    }).then(function (j) {
+      if (!j) return;
+      if (j.success) done('You’re on the list. We’ll email you when Pool opens.', true);
+      else if (/already/i.test(j.message || '')) done('You’re already on the list. We’ll email you when Pool opens.', true);
+      else done('That didn’t go through. Check the address and try again.', false);
+    }, function () { done('That didn’t go through. Check your connection and try again.', false); });
   });
 })();

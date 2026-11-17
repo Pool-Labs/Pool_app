@@ -64,7 +64,7 @@ def markup():
     page = page.replace('<header class="nav">', '<header class="nav" onKeyDown="{{navKey}}">', 1)
 
     # the waitlist: a div with a field and a button (no <form> in a canvas artboard)
-    m = re.search(r'<form class="join" id="waitlist" novalidate>.*?</form><p class="jmsg" id="wl-msg" role="status" aria-live="polite"></p>', page)
+    m = re.search(r'<form class="join" id="waitlist"[^>]*>.*?</form><p class="jmsg" id="wl-msg" role="status" aria-live="polite"></p>', page)
     assert m, 'waitlist markup changed'
     page = page.replace(m.group(0),
         '<div class="join" id="waitlist"><label class="vh" for="wl-email">Your email</label>'
