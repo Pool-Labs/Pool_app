@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Builds the Pool website: src/ -> dist/index.html (CSS and JS inlined) plus dist/assets/.
+
+python3 site/build.py            # build
+The dist folder is what gets published (copied to pool-labs/pool-website, which Vercel serves).
+"""
+import pathlib
+import shutil
+
+ROOT = pathlib.Path(__file__).resolve().parent
+SRC, DIST = ROOT / 'src', ROOT / 'dist'
+
+HEAD = '''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pool: the social layer of money</title>
+<meta name="description" content="One pool and one card for every group you’re in.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#A9E4FF">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="preload" href="assets/bea03247c7.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/0806f7323b.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+{css}
+</style>
+</head>
+<body>
+'''
+
+
+def build():
+    css = (SRC / 'site.css').read_text() + '\n' + (SRC / 'site-extra.css').read_text()
+    js = '\n'.join((SRC / f).read_text() for f in ('lfx.js', 'site.js', 'debug.js'))
+    html = HEAD.replace('{css}', css.strip()) + (SRC / 'page.html').read_text().strip() + '\n<script>\n' + js + '\n</script>\n</body>\n</html>\n'
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    (DIST / 'assets').mkdir(parents=True)
+    (DIST / 'index.html').write_text(html)
+    for a in (ROOT / 'assets').iterdir():
+        shutil.copy(a, DIST / 'assets' / a.name)
+    (DIST / 'robots.txt').write_text('User-agent: *\nDisallow: /\n')
+    print('dist/index.html', len(html), 'bytes;', len(list((DIST / 'assets').iterdir())), 'assets')
+
+
+if __name__ == '__main__':
+    build()

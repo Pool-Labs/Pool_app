@@ -1,0 +1,27 @@
+/* ---------- the real site: what the board frames never needed ---------- */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid #172B47;outline-offset:3px;border-radius:6px}
+.eps3 :focus-visible{outline-color:#172B47}
+
+/* nav: the logo and word link home, real links, a real menu button */
+.brand{display:flex;align-items:center;gap:inherit;margin-right:auto;color:inherit;text-decoration:none}
+.brand .wm{margin-right:0}
+.lk a{color:inherit;text-decoration:none}
+.lk a:hover{text-decoration:underline;text-underline-offset:.2em}
+.cta{text-decoration:none}
+.mb{border:0;padding:0;cursor:pointer;color:inherit;font:inherit}
+.menu{position:absolute;top:calc(100% + 10px);right:0;z-index:9;display:flex;flex-direction:column;min-width:220px;padding:8px;border-radius:22px;background:rgba(255,255,255,.94);box-shadow:inset 0 0 0 .5px rgba(23,43,71,.14),0 18px 40px -18px rgba(23,43,71,.45);-webkit-backdrop-filter:blur(12px) saturate(1.5);backdrop-filter:blur(12px) saturate(1.5)}
+.menu[hidden]{display:none}
+.menu a{display:block;padding:14px 16px;border-radius:14px;color:var(--ink);font-weight:600;font-size:17px;line-height:1.2;text-decoration:none}
+.menu a:hover{background:rgba(23,43,71,.06)}
+
+/* the waitlist: a real field and button in the same pill */
+.join .jin{flex:1;min-width:0;height:100%;margin:0;padding:0;border:0;background:transparent;font:inherit;color:var(--ink);outline:none}
+.join .jin::placeholder{color:#5E646F;opacity:1}
+.join:focus-within{box-shadow:0 0 0 3px #172B47}
+.join .go{border:0;cursor:pointer;font:inherit;font-weight:700}
+/* iPhone Safari zooms into any field under 16 px when it is tapped */
+@media (max-width:759.98px){.join .jin{font-size:16px}}
+.jmsg{min-height:1.45em;margin:12px 0 0;font-size:16px;line-height:1.45;font-weight:600;color:var(--ink)}
