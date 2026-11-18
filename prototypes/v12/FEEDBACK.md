@@ -27,7 +27,9 @@ A running list, so every round builds on the last one instead of guessing. The n
 - **Pastel pink with the navy text.** This is his favourite combination. He also wants to see the swap: a navy page with pink text.
 - **Sections that feel distinct.** "How a pool works" puts each step in its own soft-cornered bubble, not one full block.
 - **Simple, uncluttered interactive pieces.** The Build your pool redesign is one sentence you tap.
-- **Drippy as one chat window,** with small idea bubbles. It shows booking, finding options, and answering money questions ("What did we spend on food this year?").
+- **Drippy as one chat,** half box, half open (18 Nov: the top fades into the page, a soft box toward the bottom where you type). It shows booking, finding options, and answering money questions ("What did we spend on food this year?"). People type; no idea chips (removed 18 Nov).
+- **One Drippy per section** (18 Nov): one big 3D Drippy, no small Drippy avatar beside it.
+- **How Drippy is described** (18 Nov): Drippy is part of your pool and does whatever you need: researches, suggests, pays for things when you ask. Never call it an "AI agent".
 - **Homey, candid photos** that look personal, like a friend took them. Not stock.
 - **Moving backgrounds he can actually see:** drips and liquid. They stay subtle, never overflowing or weird.
 - **The whirlpool in "Money is social now".** Interactive photos of friends' plans, not one static photo.
@@ -38,6 +40,8 @@ A running list, so every round builds on the last one instead of guessing. The n
 - **College-aged, real-looking photos:** dorms, campus, sports, food, trips.
 
 ## Don't
+
+- **A cluttered Drippy section** (18 Nov): idea chips, a chat header, a small Drippy next to the big one, avatars and mini cards inside the chat all read as clutter.
 
 - **Heavy copy.** v13 and v14 read as too wordy.
 - **Changing brand assets silently.** A flat redraw of the logo was rejected; ask before touching the logo.
