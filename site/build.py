@@ -37,8 +37,8 @@ HEAD = '''<!doctype html>
 
 
 def build():
-    css = '\n'.join((SRC / f).read_text() for f in ('site.css', 'site-extra.css', 'moves.css', 'drippy.css'))
-    js = '\n'.join((SRC / f).read_text() for f in ('lfx.js', 'site.js', 'moves.js', 'drippy.js', 'debug.js'))
+    css = '\n'.join((SRC / f).read_text() for f in ('site.css', 'site-extra.css', 'moves.css', 'drippy.css', 'cards.css'))
+    js = '\n'.join((SRC / f).read_text() for f in ('lfx.js', 'site.js', 'moves.js', 'drippy.js', 'cards.js', 'debug.js'))
     html = HEAD.replace('{css}', css.strip()) + (SRC / 'page.html').read_text().strip() + '\n<script>\n' + js + '\n</script>\n</body>\n</html>\n'
     if DIST.exists():
         shutil.rmtree(DIST)
