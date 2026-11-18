@@ -47,11 +47,13 @@
       const cs = [...box.querySelectorAll('.fl-c')];
       cs.forEach(c => c.addEventListener('click', () => { const on = !c.classList.contains('on'); cs.forEach(x => x.classList.remove('on')); c.classList.toggle('on', on); box.querySelector('.fl').classList.toggle('pick', on); }));
     },
-    /* G4: G0's photos, floating like pool floats: a loose, non-overlapping scatter that bobs, each with its own shadow on the water */
+    /* G4: G0's photos floating like G3: overlapping at different depths, some popping past the panel's edges */
     4() {
-      const L = [G[0], G[1], G[4], G[5], G[2], G[7], G[8]], OY = [0, 2.4, -1.2, 1.8, -.8, 2.2, .4], RT = [-3, 2, -1.5, 3, 2.5, -2, 1.5];
-      box.innerHTML = `<div class="fp">${L.map((g, i) => `<button type="button" class="fp-i" style="--d:${i};--oy:${OY[i]};--r:${RT[i]}deg" aria-label="${label(g)}"><span class="fp-b"><span class="gp"><img src="assets/${g[5]}.webp" alt="" loading="lazy"><span class="gp-t"><b>${g[0]}</b><small>${g[1]}</small></span><span class="gp-a">${g[2]} pooled</span></span></span><i class="fp-sh" aria-hidden="true"></i></button>`).join('')}</div>`;
-      const wrap = box.querySelector('.fp'), cs = [...wrap.querySelectorAll('.fp-i')];
+      const L = [G[0], G[1], G[4], G[5], G[2], G[7], G[8], G[10]],
+        P = matchMedia('(max-width: 759.98px)').matches ? [[16, 20, 1.06], [66, 12, .76], [88, 40, 1], [36, 46, .9], [74, 72, 1.12], [20, 80, .86], [50, 90, .8], [80, 95, .8]]
+          : [[6, 34, 1.12], [29, 22, .72], [50, 40, .96], [73, 18, .78], [96, 42, 1.08], [22, 74, .86], [45, 84, 1.16], [72, 72, .82]];
+      box.innerHTML = `<div class="fl fp2">${L.map((g, i) => `<button type="button" class="fl-c" style="--x:${P[i][0]};--y:${P[i][1]};--z:${P[i][2]};--d:${i};z-index:${Math.round(P[i][2] * 10)}" aria-label="${label(g)}"><span class="gp"><img src="assets/${g[5]}.webp" alt="" loading="lazy"><span class="gp-t"><b>${g[0]}</b><small>${g[1]}</small></span><span class="gp-a">${g[2]} pooled</span></span></button>`).join('')}</div>`;
+      const wrap = box.querySelector('.fl'), cs = [...wrap.querySelectorAll('.fl-c')];
       cs.forEach(c => c.addEventListener('click', () => { const on = !c.classList.contains('on'); cs.forEach(x => x.classList.remove('on')); c.classList.toggle('on', on); wrap.classList.toggle('pick', on); }));
     }
   };
