@@ -115,7 +115,7 @@
       const hit=INT.find(([re])=>re.test(t));
       if(hit){play(hit[1],t);return}
       const id=++run;add(`<div class="msg me">${esc(t)}</div>`);mood('look');if(!await typing(id,800))return;mood('smug');
-      add('<div class="msg dr">Once Pool is live I can research that, suggest a plan and pay for it from your pool when you ask. In this preview, try a ski weekend, Friday dinner, rent or what you spent on food.</div>');
+      add('<div class="msg dr">I’ll be on that once Pool is live. For now, try me on a ski weekend, Friday dinner, rent or what you spent on food.</div>');
     }
     let demo=0;
     fm.addEventListener('submit',e=>{e.preventDefault();demo=-1;const t=q.value.trim();if(!t)return;q.value='';said(t)});
@@ -123,7 +123,7 @@
     /* rotating hints in the box instead of idea chips */
     const HINTS=['Ask Drippy anything','Try “Book Friday dinner”','Try “Are we good for rent?”','Try “What did we spend on food?”','Try “Plan this weekend”'];let hi=0;
     if(!reduce)setInterval(()=>{if(document.activeElement!==q&&!q.value&&vis){hi=(hi+1)%HINTS.length;q.placeholder=HINTS[hi]}},3200);
-    add('<div class="msg dr">Hey, I’m Drippy, part of your pool. Ask me to find something, plan something or pay for something.</div>');
+    add('<div class="msg dr">Hey, I’m Drippy. Need a spot, a plan or something paid for? I got you.</div>');
     /* the first time the chat comes into view, a question types itself in and sends */
     const start=async()=>{if(demo)return;demo=1;const t='Cabin in Tahoe for 6, Jan 15 to 17, under $900';
       if(reduce){said(t);return}
