@@ -46,6 +46,13 @@
       box.innerHTML = `<div class="fl">${L.map((g, i) => `<button type="button" class="fl-c" style="--x:${P[i][0]};--y:${P[i][1]};--z:${P[i][2]};--d:${i};z-index:${Math.round(P[i][2] * 10)}" aria-label="${label(g)}">${card(g)}</button>`).join('')}</div>`;
       const cs = [...box.querySelectorAll('.fl-c')];
       cs.forEach(c => c.addEventListener('click', () => { const on = !c.classList.contains('on'); cs.forEach(x => x.classList.remove('on')); c.classList.toggle('on', on); box.querySelector('.fl').classList.toggle('pick', on); }));
+    },
+    /* G4: G0's photos, floating like pool floats: a loose, non-overlapping scatter that bobs, each with its own shadow on the water */
+    4() {
+      const L = [G[0], G[1], G[4], G[5], G[2], G[7], G[8]], OY = [0, 2.4, -1.2, 1.8, -.8, 2.2, .4], RT = [-3, 2, -1.5, 3, 2.5, -2, 1.5];
+      box.innerHTML = `<div class="fp">${L.map((g, i) => `<button type="button" class="fp-i" style="--d:${i};--oy:${OY[i]};--r:${RT[i]}deg" aria-label="${label(g)}"><span class="fp-b"><span class="gp"><img src="assets/${g[5]}.webp" alt="" loading="lazy"><span class="gp-t"><b>${g[0]}</b><small>${g[1]}</small></span><span class="gp-a">${g[2]} pooled</span></span></span><i class="fp-sh" aria-hidden="true"></i></button>`).join('')}</div>`;
+      const wrap = box.querySelector('.fp'), cs = [...wrap.querySelectorAll('.fp-i')];
+      cs.forEach(c => c.addEventListener('click', () => { const on = !c.classList.contains('on'); cs.forEach(x => x.classList.remove('on')); c.classList.toggle('on', on); wrap.classList.toggle('pick', on); }));
     }
   };
   const set = l => { stop(); stop = () => {}; sec.dataset.lay = l; R[l](); };
@@ -53,7 +60,7 @@
   set(ql ? +ql[1] : +(sec.dataset.lay || 0));
   if (/[?&]r7\b/.test(location.search)) {
     const bar = document.createElement('div'); bar.className = 'drsw';
-    bar.innerHTML = ['G0 Photo rails', 'G1 Card rails', 'G2 Wallet', 'G3 Floating'].map((n, i) => `<button type="button" data-l="${i}">${n}</button>`).join('');
+    bar.innerHTML = ['G0 Photo rails', 'G1 Card rails', 'G2 Wallet', 'G3 Floating', 'G4 Floating photos'].map((n, i) => `<button type="button" data-l="${i}">${n}</button>`).join('');
     document.body.appendChild(bar);
     const mark = () => bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === sec.dataset.lay));
     bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set(+b.dataset.l); mark(); sec.scrollIntoView({ block: 'start' }); });
