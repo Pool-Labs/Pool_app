@@ -47,6 +47,8 @@
       const cs = [...box.querySelectorAll('.fl-c')];
       cs.forEach(c => c.addEventListener('click', () => { const on = !c.classList.contains('on'); cs.forEach(x => x.classList.remove('on')); c.classList.toggle('on', on); box.querySelector('.fl').classList.toggle('pick', on); }));
     },
+    /* G5: G0 in a shorter box: the same two rails, with smaller landscape photos */
+    5() { R[0](); box.querySelector('.gr').classList.add('gr-s'); },
     /* G4: G0's photos floating like G3: overlapping at different depths, some popping past the panel's edges */
     4() {
       const L = [G[0], G[1], G[4], G[5], G[2], G[7], G[8], G[10]],
@@ -62,7 +64,7 @@
   set(ql ? +ql[1] : +(sec.dataset.lay || 0));
   if (/[?&]r7\b/.test(location.search)) {
     const bar = document.createElement('div'); bar.className = 'drsw';
-    bar.innerHTML = ['G0 Photo rails', 'G1 Card rails', 'G2 Wallet', 'G3 Floating', 'G4 Floating photos'].map((n, i) => `<button type="button" data-l="${i}">${n}</button>`).join('');
+    bar.innerHTML = ['G0 Photo rails', 'G1 Card rails', 'G2 Wallet', 'G3 Floating', 'G4 Floating photos', 'G5 Short rails'].map((n, i) => `<button type="button" data-l="${i}">${n}</button>`).join('');
     document.body.appendChild(bar);
     const mark = () => bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === sec.dataset.lay));
     bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set(+b.dataset.l); mark(); sec.scrollIntoView({ block: 'start' }); });
