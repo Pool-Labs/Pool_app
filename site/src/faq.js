@@ -1,4 +1,4 @@
-/* Questions, answered: 8 short answers. Round 8 layouts: F0 frosted list, F6 depth layers.
+/* Questions, answered: 8 short answers. Round 8 layouts: F0 frosted list, F7 stories.
    ?r8 shows a switcher on the test page. */
 (function () {
   const sec = document.getElementById('faq'); if (!sec) return;
@@ -18,47 +18,59 @@
     box.querySelectorAll('.fq-i').forEach(x => { x.classList.remove('open'); x.querySelector('button').setAttribute('aria-expanded', 'false'); });
     if (on) { it.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
   }));
-  /* F6: depth layers. Each question is a band of pool water, light at the surface and deeper toward the deep end, with a pool's
-     depth marker on the left. Tapping one: a ripple spreads from your finger, the band swells open while the bands below get pushed
-     down and settle with a little overshoot (FLIP, so only transforms animate), the wave under it sloshes and bubbles rise through.
-     Every colour is the band's own background, so nothing can blank out. */
-  const C = ['#C9F1FF', '#A4E3FF', '#7DD2FD', '#4FB6F2', '#2A93DE', '#1D6FBF', '#172B47'];
-  const D = ['1 ft', '2 ft', '3 ft', '4 ft', '5 ft', '6 ft', 'Deep end'];
+  /* F7: stories. The FAQ as an Instagram-style story: a row of story rings (one per question) and one story card with progress
+     bars, bold type and a colour per slide. Tap the right side for the next one, the left for the last, hold to pause; it moves on by
+     itself while it's on screen, with a pause button (taste-skill: anything still moving gets one). Only opacity and transforms animate. */
+  const S7 = [
+    ['💧', 'Pool', 'sky'], ['🔐', 'Money', 'red'], ['', 'Drippy', 'navy'], ['🏦', 'Bank', 'lime'],
+    ['✨', 'Droplets', 'pink'], ['💳', 'Card', 'pearl'], ['🚀', 'Start', 'ink']
+  ];
   let fstop = () => {};
-  const depth = () => `<div class="dl">${Q.map((q, i) => `<div class="dl-b${i > 3 ? ' dk' : ''}" style="--c:${C[i]};--d:${i}"><svg class="dl-w" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 Q50 3 100 12 T200 12 T300 12 T400 12 V24 H0Z" fill="${C[i]}"/></svg><h3><button type="button" class="dl-h" aria-expanded="false" aria-controls="dl-a${i}" id="dl-q${i}"><span class="dl-mk">${D[i]}</span><span class="dl-q">${q[0]}</span><i aria-hidden="true"></i></button></h3><div class="dl-a" id="dl-a${i}" role="region" aria-labelledby="dl-q${i}"><p>${q[1]}</p></div></div>`).join('')}</div>`;
-  const wireDepth = () => {
-    const bs = [...box.querySelectorAll('.dl-b')], rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const fx = (el, k, o) => { if (el.animate) { const a = el.animate(k, o); return a; } };
-    bs.forEach((b, i) => b.querySelector('.dl-h').addEventListener('click', e => {
-      const on = !b.classList.contains('open'), first = bs.map(x => x.getBoundingClientRect().top);
-      bs.forEach(x => { x.classList.remove('open'); x.querySelector('.dl-h').setAttribute('aria-expanded', 'false'); });
-      if (on) { b.classList.add('open'); b.querySelector('.dl-h').setAttribute('aria-expanded', 'true'); }
-      if (rm || !b.animate) return;
-      bs.forEach((x, j) => { const d = first[j] - x.getBoundingClientRect().top; if (Math.abs(d) > .5) fx(x, [{ transform: `translateY(${d}px)` }, { transform: 'translateY(0)' }], { duration: 680, easing: 'cubic-bezier(.3,1.45,.5,1)' }); });
-      const nx = bs[i + 1];
-      if (nx) fx(nx.querySelector('.dl-w'), [{ scale: '1 1' }, { scale: '1 2.6' }, { scale: '1 .55' }, { scale: '1 1.35' }, { scale: '1 1' }], { duration: 1000, easing: 'ease-out' });
-      fx(b.querySelector('.dl-w'), [{ scale: '1 1' }, { scale: '1 1.8' }, { scale: '1 .8' }, { scale: '1 1' }], { duration: 800, easing: 'ease-out' });
-      const r = b.getBoundingClientRect(), x = (e.clientX || r.left + r.width / 2) - r.left, y = (e.clientY || r.top + 28) - r.top;
-      [0, 1].forEach(k => { const s = document.createElement('span'); s.className = 'dl-r'; s.style.left = x + 'px'; s.style.top = y + 'px'; b.appendChild(s);
-        const a = fx(s, [{ transform: 'scale(.08,.03)', opacity: .9 }, { transform: 'scale(1,.34)', opacity: 0 }], { duration: 900, delay: k * 170, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'backwards' }); a.onfinish = () => s.remove(); });
-      if (!on) return;
-      fx(b.querySelector('.dl-a p'), [{ opacity: 0, transform: 'translateY(.6em)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 420, delay: 140, easing: 'ease-out', fill: 'backwards' });
-      const h = b.offsetHeight - 18;
-      for (let k = 0; k < 7; k++) { const s = document.createElement('span'), z = 5 + Math.random() * 7, dx = 4 + Math.random() * 8; s.className = 'dl-bb'; s.style.left = (8 + Math.random() * 84) + '%'; s.style.width = s.style.height = z + 'px'; b.appendChild(s);
-        const a = fx(s, [{ transform: 'translate(0,0)', opacity: 0 }, { transform: `translate(${dx}px,${-h * .3}px)`, opacity: .9, offset: .25 }, { transform: `translate(${-dx}px,${-h * .65}px)`, opacity: .8, offset: .6 }, { transform: `translate(${dx * .5}px,${-h}px)`, opacity: 0 }], { duration: 1500 + Math.random() * 900, delay: 220 + k * 170, easing: 'ease-in', fill: 'backwards' }); a.onfinish = () => s.remove(); }
-    }));
+  const stories = () => `<div class="st"><div class="st-rings" role="tablist" aria-label="Questions">${S7.map((r, i) => `<button type="button" class="st-ring st-${r[2]}" role="tab" aria-selected="${!i}" aria-controls="st-s${i}" data-i="${i}"><span class="st-dot">${r[0] || '<img src="assets/drippy-av.webp" alt="" width="96" height="95">'}</span><span class="st-lb">${r[1]}</span></button>`).join('')}</div>` +
+    `<div class="st-card" tabindex="0" aria-roledescription="story" aria-label="Questions, answered. Tap the right side for the next question."><div class="st-bars" aria-hidden="true">${Q.map(() => '<i><b></b></i>').join('')}</div>` +
+    `<div class="st-hd"><img src="assets/449ca5a00d.webp" alt="" width="64" height="64"><b>Pool</b><button type="button" class="st-pp" aria-label="Pause"><span></span></button></div>` +
+    Q.map((q, i) => `<div class="st-s st-${S7[i][2]}" id="st-s${i}" role="tabpanel" aria-hidden="${!!i}"><h3>${q[0]}</h3><p>${q[1]}</p>${i === 2 ? '<img class="st-dr" src="assets/drippy-smug.webp" alt="" loading="lazy">' : ''}${i === Q.length - 1 ? '<a class="st-cta" href="#join">Join the waitlist</a>' : ''}</div>`).join('') +
+    `<span class="st-tap st-prev" aria-hidden="true"></span><span class="st-tap st-next" aria-hidden="true"></span></div>` +
+    `<div class="st-nav"><button type="button" class="st-b st-bp" aria-label="Previous question">‹</button><button type="button" class="st-b st-bn" aria-label="Next question">›</button></div></div>`;
+  const wireStories = () => {
+    const root = box.querySelector('.st'), card = root.querySelector('.st-card'), rings = [...root.querySelectorAll('.st-ring')], slides = [...root.querySelectorAll('.st-s')], bars = [...root.querySelectorAll('.st-bars i')], pp = root.querySelector('.st-pp');
+    const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let at = 0, paused = rm, vis = false, held = false, downAt = 0;
+    const playState = () => { const run = !paused && vis && !held; card.classList.toggle('run', run); };
+    const go = n => {
+      if (n < 0 || n >= Q.length) { if (n >= Q.length) { paused = true; pp.classList.add('off'); pp.setAttribute('aria-label', 'Play'); playState(); } return; }
+      at = n;
+      slides.forEach((s, i) => { s.classList.toggle('on', i === n); s.setAttribute('aria-hidden', String(i !== n)); });
+      rings.forEach((r, i) => { r.setAttribute('aria-selected', String(i === n)); if (i < n) r.classList.add('seen'); });
+      bars.forEach((b, i) => { b.className = i < n ? 'done' : i === n ? 'now' : ''; const f = b.firstChild; f.style.animation = 'none'; void f.offsetWidth; f.style.animation = ''; });
+      playState();
+    };
+    bars.forEach((b, i) => b.firstChild.addEventListener('animationend', () => { if (i === at) { rings[at].classList.add('seen'); go(at + 1); } }));
+    rings.forEach(r => r.addEventListener('click', () => go(+r.dataset.i)));
+    root.querySelector('.st-bp').addEventListener('click', () => go(at - 1));
+    root.querySelector('.st-bn').addEventListener('click', () => go(at + 1));
+    pp.addEventListener('click', e => { e.stopPropagation(); paused = !paused; if (!paused && at === Q.length - 1 && bars[at].classList.contains('done')) go(0); pp.classList.toggle('off', paused); pp.setAttribute('aria-label', paused ? 'Play' : 'Pause'); playState(); });
+    card.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; downAt = performance.now(); held = true; playState(); });
+    card.addEventListener('pointerup', e => { if (e.target.closest('a,button')) return; held = false; const quick = performance.now() - downAt < 260; if (quick) { const r = card.getBoundingClientRect(); go(e.clientX - r.left < r.width * .35 ? at - 1 : at + 1); } else playState(); });
+    card.addEventListener('pointercancel', () => { held = false; playState(); });
+    card.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(at + 1); if (e.key === 'ArrowLeft') go(at - 1); });
+    const io = new IntersectionObserver(en => { vis = en[0].isIntersecting; playState(); }, { threshold: .4 }); io.observe(card);
+    if (rm) pp.classList.add('off');
+    go(0);
+    fstop = () => io.disconnect();
   };
   const R = {
     0() { box.innerHTML = acc(); wireAcc(); },
-    6() { box.innerHTML = depth(); wireDepth(); }
+    7() { box.innerHTML = stories(); wireStories(); }
   };
+
 
   const set = l => { fstop(); fstop = () => {}; sec.dataset.lay = l; R[l](); };
   const ql = /[?&]faq=(\d)/.exec(location.search);
   set(ql ? +ql[1] : +(sec.dataset.lay || 0));
   if (/[?&]r8\b/.test(location.search)) {
     const bar = document.createElement('div'); bar.className = 'drsw';
-    bar.innerHTML = [[0, 'F0 Frosted list'], [6, 'F6 Depth layers']].map(([i, n]) => `<button type="button" data-l="${i}">${n}</button>`).join('');
+    bar.innerHTML = [[0, 'F0 Frosted list'], [7, 'F7 Stories']].map(([i, n]) => `<button type="button" data-l="${i}">${n}</button>`).join('');
     document.body.appendChild(bar);
     const mark = () => bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === sec.dataset.lay));
     bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set(+b.dataset.l); mark(); sec.scrollIntoView({ block: 'start' }); });
