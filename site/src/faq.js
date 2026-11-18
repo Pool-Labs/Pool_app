@@ -1,4 +1,4 @@
-/* Questions, answered: 8 short answers. Round 8 layouts: F0 frosted list, F1 side by side, F2 question chips, F3 flip cards.
+/* Questions, answered: 8 short answers. Round 8 layouts: F0 frosted list, F4 pool layers, F5 pool layers in a pool cutaway.
    ?r8 shows a switcher on the test page. */
 (function () {
   const sec = document.getElementById('faq'); if (!sec) return;
@@ -19,25 +19,32 @@
     box.querySelectorAll('.fq-i').forEach(x => { x.classList.remove('open'); x.querySelector('button').setAttribute('aria-expanded', 'false'); });
     if (on) { it.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
   }));
+  /* F4, F5: the questions as layers of water, light at the surface and deeper toward the bottom. Each layer's top is a moving wave;
+     open one and it sloshes, the layers below get pushed down and a few bubbles rise through it. */
+  const C = ['#C9F1FF', '#A4E3FF', '#7DD2FD', '#52BAF5', '#2E9CE6', '#1D7CCB', '#195CA4', '#172B47'];
+  const wave = c => `<svg class="ly-w" viewBox="0 0 400 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 Q50 2 100 12 T200 12 T300 12 T400 12 V24 H0Z" fill="${c}"/></svg>`;
+  const layers = () => `<div class="lys">${Q.map((q, i) => `<div class="ly${i > 3 ? ' dk' : ''}" style="--c:${C[i]};--d:${i}">${wave(C[i])}<h3><button type="button" aria-expanded="false" aria-controls="ly-a${i}" id="ly-q${i}">${q[0]}<i aria-hidden="true"></i></button></h3><div class="ly-a" id="ly-a${i}" role="region" aria-labelledby="ly-q${i}"><div><p>${q[1]}</p></div></div><span class="ly-b" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>`).join('')}</div>`;
+  const wireLayers = () => {
+    const ls = [...box.querySelectorAll('.ly')];
+    ls.forEach((l, i) => l.querySelector('button').addEventListener('click', () => {
+      const on = !l.classList.contains('open');
+      ls.forEach(x => { x.classList.remove('open'); x.querySelector('button').setAttribute('aria-expanded', 'false'); });
+      if (!on) return;
+      l.classList.add('open'); l.querySelector('button').setAttribute('aria-expanded', 'true');
+      [l, ls[i + 1]].forEach(x => { if (!x) return; x.classList.remove('slosh'); void x.offsetWidth; x.classList.add('slosh'); });
+    }));
+  };
   const R = {
     0() { box.innerHTML = acc(); wireAcc(); },
-    1() { box.innerHTML = acc(); wireAcc(); },
-    2() {
-      box.innerHTML = `<div class="fq-c" role="group" aria-label="Questions">${Q.map((q, i) => `<button type="button" aria-pressed="${!i}" data-i="${i}">${q[0]}</button>`).join('')}</div><div class="fq-ans" aria-live="polite"><b>${Q[0][0]}</b><p>${Q[0][1]}</p></div>`;
-      const bs = [...box.querySelectorAll('.fq-c button')], ans = box.querySelector('.fq-ans');
-      bs.forEach(b => b.addEventListener('click', () => { const q = Q[+b.dataset.i]; bs.forEach(x => x.setAttribute('aria-pressed', String(x === b))); ans.classList.remove('in'); void ans.offsetWidth; ans.innerHTML = `<b>${q[0]}</b><p>${q[1]}</p>`; ans.classList.add('in'); }));
-    },
-    3() {
-      box.innerHTML = `<div class="fq-f">${Q.map(q => `<button type="button" class="fq-fc" aria-pressed="false"><span class="fq-fr"><b>${q[0]}</b><small>Tap for the answer</small></span><span class="fq-bk"><b>${q[0]}</b>${q[1]}</span></button>`).join('')}</div>`;
-      box.querySelectorAll('.fq-fc').forEach(c => c.addEventListener('click', () => { const on = c.getAttribute('aria-pressed') !== 'true'; c.setAttribute('aria-pressed', String(on)); }));
-    }
+    4() { box.innerHTML = layers(); wireLayers(); },
+    5() { box.innerHTML = `<div class="pool-x">${layers()}</div>`; wireLayers(); }
   };
   const set = l => { sec.dataset.lay = l; R[l](); };
   const ql = /[?&]faq=(\d)/.exec(location.search);
   set(ql ? +ql[1] : +(sec.dataset.lay || 0));
   if (/[?&]r8\b/.test(location.search)) {
     const bar = document.createElement('div'); bar.className = 'drsw';
-    bar.innerHTML = ['F0 Frosted list', 'F1 Side by side', 'F2 Question chips', 'F3 Flip cards'].map((n, i) => `<button type="button" data-l="${i}">${n}</button>`).join('');
+    bar.innerHTML = [[0, 'F0 Frosted list'], [4, 'F4 Pool layers'], [5, 'F5 Pool cutaway']].map(([i, n]) => `<button type="button" data-l="${i}">${n}</button>`).join('');
     document.body.appendChild(bar);
     const mark = () => bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === sec.dataset.lay));
     bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set(+b.dataset.l); mark(); sec.scrollIntoView({ block: 'start' }); });
