@@ -1,4 +1,4 @@
-/* Questions, answered: 8 short answers. Round 8 layouts: F0 frosted list, F8 stories.
+/* Questions, answered: 8 short answers. Round 8 layouts: F0 frosted list, F9 stories (no rings), F10 card stack.
    ?r8 shows a switcher on the test page. */
 (function () {
   const sec = document.getElementById('faq'); if (!sec) return;
@@ -27,10 +27,10 @@
   ];
   let fstop = () => {};
   const N7 = Q.length;
-  const stories = () => `<div class="st"><div class="st-rings" role="tablist" aria-label="Questions">${S7.map((r, i) => `<button type="button" class="st-ring" role="tab" aria-selected="${!i}" aria-controls="st-s${i}" aria-label="${Q[i][0]}" data-i="${i}"><span class="st-dot st-${r[2]}">${r[0] || '<img src="assets/drippy-av.webp" alt="" width="96" height="95">'}</span><span class="st-lb">${r[1]}</span></button>`).join('')}</div>` +
+  const stories = () => `<div class="st">` +
     `<div class="st-card st-${S7[0][2]}" aria-roledescription="carousel" aria-label="Questions, answered"><div class="st-bars" aria-hidden="true">${Q.map(() => '<i><b></b></i>').join('')}</div>` +
     `<div class="st-hd"><img src="assets/449ca5a00d.webp" alt="" width="64" height="64"><b>Pool</b><span class="st-n" aria-live="polite">1 of ${N7}</span></div>` +
-    `<div class="st-stack">${Q.map((q, i) => `<div class="st-s" id="st-s${i}" role="tabpanel" aria-roledescription="slide" aria-hidden="${!!i}">${i === 2 ? '<img class="st-dr" src="assets/drippy-smug.webp" alt="" loading="lazy">' : ''}<h3>${q[0]}</h3><p>${q[1]}</p>${i === N7 - 1 ? '<a class="st-cta" href="#join">Join the waitlist</a>' : ''}</div>`).join('')}</div>` +
+    `<div class="st-stack">${Q.map((q, i) => `<div class="st-s" id="st-s${i}" aria-roledescription="slide" aria-hidden="${!!i}">${i === 2 ? '<img class="st-dr" src="assets/drippy-smug.webp" alt="" loading="lazy">' : ''}<h3>${q[0]}</h3><p>${q[1]}</p>${i === N7 - 1 ? '<a class="st-cta" href="#join">Join the waitlist</a>' : ''}</div>`).join('')}</div>` +
     `<div class="st-ft"><button type="button" class="st-bk" aria-label="Previous question">‹</button><button type="button" class="st-nx">Next question <span aria-hidden="true">›</span></button></div></div></div>`;
   const wireStories = () => {
     const root = box.querySelector('.st'), card = root.querySelector('.st-card'), rings = [...root.querySelectorAll('.st-ring')], slides = [...root.querySelectorAll('.st-s')], bars = [...root.querySelectorAll('.st-bars i')];
@@ -46,7 +46,6 @@
       rings.forEach((r, i) => { r.setAttribute('aria-selected', String(i === k)); if (i === k) r.classList.add('seen'); });
       bars.forEach((b, i) => b.classList.toggle('done', i <= k));
       n.textContent = `${k + 1} of ${N7}`; bk.disabled = k === 0; nx.hidden = k === N7 - 1;
-      const ring = rings[k], row = ring.parentElement; row.scrollTo({ left: ring.offsetLeft - row.clientWidth / 2 + ring.clientWidth / 2, behavior: rm ? 'auto' : 'smooth' });
     };
     rings.forEach(r => r.addEventListener('click', () => go(+r.dataset.i)));
     bk.addEventListener('click', () => go(at - 1, -1)); nx.addEventListener('click', () => go(at + 1, 1));
@@ -59,22 +58,49 @@
     /* the first time it comes into view, the card nudges sideways once so people see it swipes */
     const io = new IntersectionObserver((en, o) => { if (en[0].isIntersecting) { o.disconnect(); if (!rm && card.animate) card.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-16px)' }, { transform: 'translateX(0)' }], { duration: 700, delay: 500, easing: 'ease-in-out' }); } }, { threshold: .5 });
     io.observe(card);
-    rings[0].classList.add('seen'); go(0, 1);
+    go(0, 1);
     fstop = () => io.disconnect();
+  };
+  /* F10: a card stack, like the swipe stack in "Money that moves like your group": the question cards sit on top of each other
+     so you can see the edges of the next ones. Next, or a swipe either way, flicks the top card off and it slides to the back;
+     Back brings the last one back on top. Only transforms and opacity animate. */
+  const stack = () => `<div class="sk"><div class="sk-deck">${Q.map((q, i) => `<div class="sk-c st-${S7[i][2]}" data-i="${i}" aria-hidden="${!!i}"><div class="st-hd"><img src="assets/449ca5a00d.webp" alt="" width="64" height="64"><b>Pool</b><span class="st-n">${i + 1} of ${N7}</span></div>${i === 2 ? '<img class="st-dr" src="assets/drippy-smug.webp" alt="" loading="lazy">' : ''}<h3>${q[0]}</h3><p>${q[1]}</p>${i === N7 - 1 ? '<a class="st-cta" href="#join" tabindex="-1">Join the waitlist</a>' : ''}</div>`).join('')}</div>` +
+    `<div class="sk-ft"><button type="button" class="st-bk sk-bk" aria-label="Previous question">‹</button><span class="sk-dots" aria-hidden="true">${Q.map(() => '<i></i>').join('')}</span><button type="button" class="st-nx sk-nx">Next question <span aria-hidden="true">›</span></button></div><p class="sk-live" aria-live="polite"></p></div>`;
+  const wireStack = () => {
+    const root = box.querySelector('.sk'), deck = root.querySelector('.sk-deck'), cs = [...deck.querySelectorAll('.sk-c')], dots = [...root.querySelectorAll('.sk-dots i')];
+    const bk = root.querySelector('.sk-bk'), nx = root.querySelector('.sk-nx'), live = root.querySelector('.sk-live'), rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let order = cs.map((_, i) => i), busy = false;
+    const R = [0, -2.4, 2, -1.4];
+    const lay = () => { order.forEach((ci, k) => { const c = cs[ci]; c.style.setProperty('--k', Math.min(k, 3)); c.style.setProperty('--r', (R[Math.min(k, 3)] || 0) + 'deg'); c.style.zIndex = 20 - k; c.classList.toggle('hid', k > 3); c.setAttribute('aria-hidden', String(k > 0)); c.querySelectorAll('a').forEach(a => a.tabIndex = k ? -1 : 0); });
+      const top = order[0]; dots.forEach((d, i) => d.classList.toggle('on', i === top)); bk.disabled = top === 0; nx.hidden = top === N7 - 1; live.textContent = `${Q[top][0]} ${Q[top][1]}`; };
+    const next = dir => { if (busy || order[0] === N7 - 1) return; busy = true; const c = cs[order[0]];
+      c.style.setProperty('--fx', dir); c.classList.add('fly');
+      setTimeout(() => { c.classList.add('snap'); c.classList.remove('fly'); order.push(order.shift()); lay(); void c.offsetWidth; c.classList.remove('snap'); busy = false; }, rm ? 0 : 340); };
+    const back = () => { if (busy || order[0] === 0) return; busy = true; const ci = order.pop(); order.unshift(ci); const c = cs[ci];
+      c.classList.add('snap'); c.style.setProperty('--fx', -1); c.classList.add('fly'); void c.offsetWidth; c.classList.remove('snap'); lay(); requestAnimationFrame(() => { c.classList.remove('fly'); setTimeout(() => { busy = false; }, rm ? 0 : 340); }); };
+    nx.addEventListener('click', () => next(1)); bk.addEventListener('click', back);
+    root.addEventListener('keydown', e => { if (e.key === 'ArrowRight') next(1); if (e.key === 'ArrowLeft') back(); });
+    let x0 = null, y0 = 0, dx = 0, lock = null;
+    deck.addEventListener('pointerdown', e => { if (e.target.closest('a,button')) return; x0 = e.clientX; y0 = e.clientY; dx = 0; lock = null; });
+    deck.addEventListener('pointermove', e => { if (x0 === null) return; dx = e.clientX - x0; const dy = e.clientY - y0; if (lock === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; if (lock === 'x') { const c = cs[order[0]]; c.classList.add('drag'); c.style.setProperty('--dx', dx + 'px'); } });
+    const end = () => { if (x0 === null) return; const c = cs[order[0]]; c.classList.remove('drag'); c.style.removeProperty('--dx'); if (lock === 'x' && Math.abs(dx) > 70) next(dx < 0 ? -1 : 1); x0 = null; };
+    deck.addEventListener('pointerup', end); deck.addEventListener('pointercancel', end); deck.addEventListener('pointerleave', end);
+    lay();
   };
   const R = {
     0() { box.innerHTML = acc(); wireAcc(); },
-    8() { box.innerHTML = stories(); wireStories(); }
+    9() { box.innerHTML = stories(); wireStories(); },
+    10() { box.innerHTML = stack(); wireStack(); }
   };
 
 
 
   const set = l => { fstop(); fstop = () => {}; sec.dataset.lay = l; R[l](); };
-  const ql = /[?&]faq=(\d)/.exec(location.search);
+  const ql = /[?&]faq=(\d+)/.exec(location.search);
   set(ql ? +ql[1] : +(sec.dataset.lay || 0));
   if (/[?&]r8\b/.test(location.search)) {
     const bar = document.createElement('div'); bar.className = 'drsw';
-    bar.innerHTML = [[0, 'F0 Frosted list'], [8, 'F8 Stories']].map(([i, n]) => `<button type="button" data-l="${i}">${n}</button>`).join('');
+    bar.innerHTML = [[0, 'F0 Frosted list'], [9, 'F9 Stories'], [10, 'F10 Card stack']].map(([i, n]) => `<button type="button" data-l="${i}">${n}</button>`).join('');
     document.body.appendChild(bar);
     const mark = () => bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === sec.dataset.lay));
     bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set(+b.dataset.l); mark(); sec.scrollIntoView({ block: 'start' }); });
