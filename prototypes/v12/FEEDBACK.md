@@ -41,6 +41,9 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Don't
 
+- **No hard no's in copy** (19 Nov): frame anything not ready yet as coming, a perk or a power-user unlock, in a fun, gamified way (e.g. a custom physical Pool card you redeem with droplets). Never "not at launch", "we don't have that" or "not live yet".
+- **Colours must contrast with the sky background** (19 Nov), and Drippy's own card or band is never navy, so he stands out.
+
 - **Design like a UX lead, not just for looks** (19 Nov): every section must follow proper UI/UX practice. For the FAQ that means all questions visible at once so people open only the ones they care about; no carousels, stories or stacks that hide them. Rejected for the FAQ: flip cards, chips, side-by-side list, water layers, stories (auto or manual), card stack.
 
 - **A cluttered Drippy section** (18 Nov): idea chips, a chat header, a small Drippy next to the big one, avatars and mini cards inside the chat all read as clutter.
