@@ -43,7 +43,25 @@
       pan.addEventListener('pointerup', e => { if (!on) return; on = false; const dx = e.clientX - sx, dy = e.clientY - sy;
         if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) show((cur + (dx < 0 ? 1 : -1) + N7) % N7); });
       pan.addEventListener('pointercancel', () => { on = false; }); }
-    bs.forEach((b, i) => { b.addEventListener('click', () => { show(i); reveal(); }); b.addEventListener('keydown', e => { const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (d) { e.preventDefault(); show((i + d + N7) % N7, true); } }); });
+    const sh = document.querySelector('body > .sh');
+    if (sh) {
+      /* P2 sheet: the colour card slides up from the bottom, like Cash App's sheets; swipe it down, tap outside or press X to close */
+      const p = sh.querySelector('.sh-p'), x = sh.querySelector('.sh-x'), html = document.documentElement; let last = null, y0 = null, x0 = 0, dy = 0;
+      const open = b => { last = b; sh.hidden = false; html.classList.add('sh-lock'); requestAnimationFrame(() => requestAnimationFrame(() => sh.classList.add('on'))); setTimeout(() => x.focus({ preventScroll: true }), 80); };
+      const close = () => { if (!sh.classList.contains('on')) return; sh.classList.remove('on'); p.style.transform = ''; html.classList.remove('sh-lock');
+        setTimeout(() => { if (!sh.classList.contains('on')) sh.hidden = true; }, 480); if (last) last.focus({ preventScroll: true }); };
+      sh.querySelector('.sh-bd').addEventListener('click', close); x.addEventListener('click', close);
+      sh.addEventListener('keydown', e => { if (e.key === 'Escape') close();
+        if (e.key === 'Tab') { const f = [...sh.querySelectorAll('button, a[href]')].filter(el => el.offsetParent && !el.closest('[aria-hidden="true"]')); const a0 = f[0], a1 = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === a0) { e.preventDefault(); a1.focus(); } else if (!e.shiftKey && document.activeElement === a1) { e.preventDefault(); a0.focus(); } } });
+      p.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || e.target.closest('button, a')) return; y0 = e.clientY; x0 = e.clientX; dy = 0; });
+      p.addEventListener('pointermove', e => { if (y0 == null) return; dy = e.clientY - y0; if (dy > 6 && dy > Math.abs(e.clientX - x0)) { p.classList.add('drag'); p.style.transform = `translateY(${dy}px)`; } });
+      const up = () => { if (y0 == null) return; y0 = null; p.classList.remove('drag'); if (dy > 80) close(); else p.style.transform = ''; };
+      p.addEventListener('pointerup', up); p.addEventListener('pointercancel', up);
+      const prev = fstop; fstop = () => { prev(); html.classList.remove('sh-lock'); sh.remove(); };
+      bs.forEach((b, i) => b.addEventListener('click', () => open(b)));
+    }
+    bs.forEach((b, i) => { b.addEventListener('click', () => { show(i); if (!sh) reveal(); }); b.addEventListener('keydown', e => { const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (d) { e.preventDefault(); show((i + d + N7) % N7, true); } }); });
     show(0);
   };
   const narrow = matchMedia('(max-width: 759.98px)');
@@ -72,7 +90,7 @@
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wireGx = () => {
     const l = box.querySelector('.gx-l'), hl = l.querySelector('.gx-hl'), lis = [...l.querySelectorAll('li')], bs = lis.map(li => li.querySelector('button'));
-    const pan = box.querySelector('#gx-a'), panes = [...pan.querySelectorAll('.gx-in')], lay = [...pan.querySelectorAll('.gx-bgs i')], cards = [...pan.querySelectorAll('.dk-c')];
+    const pan = document.getElementById('gx-a'), panes = [...pan.querySelectorAll('.gx-in')], lay = [...pan.querySelectorAll('.gx-bgs i')], cards = [...pan.querySelectorAll('.dk-c')];
     let cur = 0, ht = 0, started = false;
     const host = pan.querySelector('.dk-host'), hims = host ? [...host.querySelectorAll('img')] : [];
     const mood = m => hims.forEach(im => im.classList.toggle('on', im.dataset.m === m));
@@ -101,7 +119,25 @@
       pan.addEventListener('pointerup', e => { if (!on) return; on = false; const dx = e.clientX - sx, dy = e.clientY - sy;
         if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) show((cur + (dx < 0 ? 1 : -1) + N7) % N7); });
       pan.addEventListener('pointercancel', () => { on = false; }); }
-    bs.forEach((b, i) => { b.addEventListener('click', () => { show(i); reveal(); }); b.addEventListener('keydown', e => {
+    const sh = document.querySelector('body > .sh');
+    if (sh) {
+      /* P2 sheet: the colour card slides up from the bottom, like Cash App's sheets; swipe it down, tap outside or press X to close */
+      const p = sh.querySelector('.sh-p'), x = sh.querySelector('.sh-x'), html = document.documentElement; let last = null, y0 = null, x0 = 0, dy = 0;
+      const open = b => { last = b; sh.hidden = false; html.classList.add('sh-lock'); requestAnimationFrame(() => requestAnimationFrame(() => sh.classList.add('on'))); setTimeout(() => x.focus({ preventScroll: true }), 80); };
+      const close = () => { if (!sh.classList.contains('on')) return; sh.classList.remove('on'); p.style.transform = ''; html.classList.remove('sh-lock');
+        setTimeout(() => { if (!sh.classList.contains('on')) sh.hidden = true; }, 480); if (last) last.focus({ preventScroll: true }); };
+      sh.querySelector('.sh-bd').addEventListener('click', close); x.addEventListener('click', close);
+      sh.addEventListener('keydown', e => { if (e.key === 'Escape') close();
+        if (e.key === 'Tab') { const f = [...sh.querySelectorAll('button, a[href]')].filter(el => el.offsetParent && !el.closest('[aria-hidden="true"]')); const a0 = f[0], a1 = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === a0) { e.preventDefault(); a1.focus(); } else if (!e.shiftKey && document.activeElement === a1) { e.preventDefault(); a0.focus(); } } });
+      p.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' || e.target.closest('button, a')) return; y0 = e.clientY; x0 = e.clientX; dy = 0; });
+      p.addEventListener('pointermove', e => { if (y0 == null) return; dy = e.clientY - y0; if (dy > 6 && dy > Math.abs(e.clientX - x0)) { p.classList.add('drag'); p.style.transform = `translateY(${dy}px)`; } });
+      const up = () => { if (y0 == null) return; y0 = null; p.classList.remove('drag'); if (dy > 80) close(); else p.style.transform = ''; };
+      p.addEventListener('pointerup', up); p.addEventListener('pointercancel', up);
+      const prev = fstop; fstop = () => { prev(); html.classList.remove('sh-lock'); sh.remove(); };
+      bs.forEach((b, i) => b.addEventListener('click', () => open(b)));
+    }
+    bs.forEach((b, i) => { b.addEventListener('click', () => { show(i); if (!sh) reveal(); }); b.addEventListener('keydown', e => {
       const k = e.key, n = k === 'ArrowDown' ? (i + 1) % N7 : k === 'ArrowUp' ? (i - 1 + N7) % N7 : k === 'Home' ? 0 : k === 'End' ? N7 - 1 : -1;
       if (n > -1) { e.preventDefault(); show(n, true); } }); });
     show(0); requestAnimationFrame(() => requestAnimationFrame(() => l.classList.add('ready')));
@@ -115,15 +151,39 @@
         tl.classList.add('hov'); if (!raf) raf = requestAnimationFrame(ap); });
       tl.addEventListener('pointerleave', () => { tl.classList.remove('hov'); px = py = 0; if (!raf) raf = requestAnimationFrame(ap); });
     }
-    if ('ResizeObserver' in window) { const ro = new ResizeObserver(place); ro.observe(l); fstop = () => ro.disconnect(); }
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(place); ro.observe(l); const prev = fstop; fstop = () => { prev(); ro.disconnect(); }; }
   };
   const gqIn = (m, i) => m === 'pp' ? '<i class="gq-sp" aria-hidden="true"></i>' + ppImg(i) : m === 'dr' ? `<img class="gq-hd" src="assets/drippy-${MOOD[i]}.webp" alt="" width="640" height="636" loading="lazy" decoding="async">` : i === 2 ? DRI('gq-dr') : '';
   const gq = m => `<div class="gq${m === 'b' ? ' gq-b' : m === 'pp' ? ' gq-pp' : m === 'dr' ? ' gq-hst' : ''}">${Q.map((q, i) => `<div class="gq-i st-${col(i)}${i ? '' : ' open'}"><h3><button type="button" aria-expanded="${!i}" aria-controls="gq-a${i}" id="gq-q${i}"><i class="gx-dot" aria-hidden="true"></i><span>${q[0]}</span><i class="gq-pm" aria-hidden="true"></i></button></h3><div class="gq-a" id="gq-a${i}" role="region" aria-labelledby="gq-q${i}"><div><div class="${m === 'b' ? 'gq-txt' : 'gq-card'}">${gqIn(m, i)}<p>${q[1]}</p>${i === N7 - 1 ? CTA : ''}</div></div></div></div>`).join('')}</div>`;
   const wireGq = () => box.querySelectorAll('.gq-i button').forEach(b => b.addEventListener('click', () => {
     const it = b.closest('.gq-i'), on = !it.classList.contains('open'); it.classList.toggle('open', on); b.setAttribute('aria-expanded', String(on));
   }));
+  /* Phones (F15 to F18): the answer shows up right where you tap.
+     pm=w Wallet: the questions are stacked colour cards (like Apple Wallet) and the one you tap opens in place, its 3D prop popping out.
+     pm=s Sheet: the frosted list stays, and tapping a question slides its colour card up from the bottom (like Cash App's sheets). */
+  let pm = (/[?&]pm=([ws])/.exec(location.search) || [0, 'w'])[1];
+  const wst = m => `<div class="wst${m === 'dr' ? ' wst-hst' : ''}">${Q.map((q, i) => `<div class="wst-c st-${col(i)}${i ? '' : ' open'}"><div class="wst-bg" aria-hidden="true"></div>${m === 'dr' ? `<img class="wst-hd" src="assets/drippy-${MOOD[i]}.webp" alt="" width="640" height="636" loading="lazy" decoding="async">` : m === 'pp' ? ppImg(i) : ''}<h3><button type="button" aria-expanded="${!i}" aria-controls="wst-a${i}" id="wst-q${i}"><span>${q[0]}</span><i class="gq-pm" aria-hidden="true"></i></button></h3><div class="wst-a" id="wst-a${i}" role="region" aria-labelledby="wst-q${i}"><div><div class="wst-in">${m === 'a' && i === 2 ? DRI('gq-dr') : ''}<p>${q[1]}</p>${i === N7 - 1 ? CTA : ''}</div></div></div></div>`).join('')}</div>`;
+  const wireWst = () => {
+    const cs = [...box.querySelectorAll('.wst-c')];
+    cs.forEach((c, i) => { const b = c.querySelector('button'); b.addEventListener('click', () => {
+      const y0 = b.getBoundingClientRect().top, on = !c.classList.contains('open');
+      cs.forEach((d, j) => { const o = j === i && on; d.classList.toggle('open', o); d.querySelector('button').setAttribute('aria-expanded', String(o)); });
+      /* the card you tapped stays under your finger while the others fold away, then the whole answer is brought into view */
+      const t0 = performance.now();
+      const step = () => { const d = b.getBoundingClientRect().top - y0; if (Math.abs(d) > .5) scrollBy(0, d);
+        if (!rm && performance.now() - t0 < 520) requestAnimationFrame(step);
+        else if (on) { const r = c.getBoundingClientRect(), over = r.bottom + 20 - innerHeight; if (over > 0) scrollBy({ top: Math.min(over, r.top - 90), behavior: rm ? 'auto' : 'smooth' }); } };
+      requestAnimationFrame(step); }); });
+  };
+  const sheet = card => { const d = document.createElement('div'); d.className = 'sh pal-skyred'; d.hidden = true;
+    d.innerHTML = `<div class="sh-bd"></div><div class="sh-p" role="dialog" aria-modal="true" aria-label="Answer"><span class="sh-gr" aria-hidden="true"></span><button class="sh-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>${card()}</div>`;
+    document.body.appendChild(d); };
   const GX = { 13: [card13, 'a'], 14: [card14, 'b'], 15: [card15, 'a'], 16: [card16, 'pp'], 17: [card17, 'dr'], 18: [card18, 'pp'] };
-  const gx = l => { const [card, m] = GX[l]; if (narrow.matches && l < 15) { box.innerHTML = gq(m); wireGq(); } else { box.innerHTML = `<div class="gx gx${l}">${glist()}${card()}</div>`; wireGx(); } };
+  const gx = l => { const [card, m] = GX[l];
+    if (narrow.matches && l < 15) { box.innerHTML = gq(m); wireGq(); return; }
+    if (narrow.matches && pm === 'w') { box.innerHTML = wst(m); wireWst(); return; }
+    if (narrow.matches) { box.innerHTML = `<div class="gx gx${l} gx-sh">${glist()}</div>`; sheet(card); wireGx(); return; }
+    { box.innerHTML = `<div class="gx gx${l}">${glist()}${card()}</div>`; wireGx(); } };
   const R = {
     0() { box.innerHTML = acc(); wireAcc(); },
     11() { box.innerHTML = cacc(); wireCacc(); },
@@ -136,10 +196,11 @@
   if (narrow.addEventListener) narrow.addEventListener('change', () => set(+sec.dataset.lay));
   if (/[?&]r8\b/.test(location.search)) {
     const bar = document.createElement('div'); bar.className = 'drsw';
-    bar.innerHTML = [[13, 'F13'], [15, 'F15 Stack'], [16, 'F16 Pop-outs'], [17, 'F17 Drippy hosts'], [18, 'F18 3D tilt']].map(([i, n]) => `<button type="button" data-l="${i}">${n}</button>`).join('');
+    const E = narrow.matches ? [['16w', 'P1 Wallet + 3D'], ['16s', 'P2 Sheet + 3D'], ['17w', 'Wallet + Drippy'], ['17s', 'Sheet + Drippy']] : [[13, 'F13'], [15, 'F15 Stack'], [16, 'F16 Pop-outs'], [17, 'F17 Drippy hosts'], [18, 'F18 3D tilt']];
+    bar.innerHTML = E.map(([i, n]) => `<button type="button" data-l="${i}">${n}</button>`).join('');
     document.body.appendChild(bar);
-    const mark = () => bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === sec.dataset.lay));
-    bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set(+b.dataset.l); mark(); sec.scrollIntoView({ block: 'start' }); });
+    const mark = () => bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === sec.dataset.lay || b.dataset.l === sec.dataset.lay + pm));
+    bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const m = /^(\d+)([ws]?)$/.exec(b.dataset.l); if (m[2]) pm = m[2]; set(+m[1]); mark(); sec.scrollIntoView({ block: 'start' }); });
     mark();
   }
 })();
