@@ -69,7 +69,10 @@
       lay.forEach((g, j) => g.classList.toggle('on', j === i));
       panes.forEach(p => { const on = +p.dataset.i === i; p.classList.toggle('on', on); p.classList.remove('in'); p.setAttribute('aria-hidden', String(!on)); });
       if (!rm) panes.forEach(p => { if (+p.dataset.i === i) { void p.offsetWidth; p.classList.add('in'); } });
-      cards.forEach((c, j) => { const r = (j - i + N7) % N7; c.dataset.r = r; c.setAttribute('aria-hidden', String(r !== 0)); });
+      cards.forEach((c, j) => { const r = (j - i + N7) % N7, was = +c.dataset.r;
+        /* a card that was hidden in the stack slides up solid instead of fading in, so the cards behind never show through */
+        if (r === 0 && was > 2 && !rm) { c.classList.remove('dk-pop'); void c.offsetWidth; c.classList.add('dk-pop'); } else if (r !== 0) c.classList.remove('dk-pop');
+        c.dataset.r = r; c.setAttribute('aria-hidden', String(r !== 0)); });
       place();
     };
     bs.forEach((b, i) => { b.addEventListener('click', () => show(i)); b.addEventListener('keydown', e => {
