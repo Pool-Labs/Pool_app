@@ -162,7 +162,7 @@
      pm=w Wallet: the questions are stacked colour cards (like Apple Wallet) and the one you tap opens in place, its 3D prop popping out.
      pm=s Sheet: the frosted list stays, and tapping a question slides its colour card up from the bottom (like Cash App's sheets). */
   let pm = (/[?&]pm=([ws])/.exec(location.search) || [0, 'w'])[1];
-  const wst = m => `<div class="wst${m === 'dr' ? ' wst-hst' : ''}">${Q.map((q, i) => `<div class="wst-c st-${col(i)}${i ? '' : ' open'}"><div class="wst-bg" aria-hidden="true"></div>${m === 'dr' ? `<img class="wst-hd" src="assets/drippy-${MOOD[i]}.webp" alt="" width="640" height="636" loading="lazy" decoding="async">` : m === 'pp' ? ppImg(i) : ''}<h3><button type="button" aria-expanded="${!i}" aria-controls="wst-a${i}" id="wst-q${i}"><span>${q[0]}</span><i class="gq-pm" aria-hidden="true"></i></button></h3><div class="wst-a" id="wst-a${i}" role="region" aria-labelledby="wst-q${i}"><div><div class="wst-in">${m === 'a' && i === 2 ? DRI('gq-dr') : ''}<p>${q[1]}</p>${i === N7 - 1 ? CTA : ''}</div></div></div></div>`).join('')}</div>`;
+  const wst = m => `<div class="wst${m === 'dr' ? ' wst-hst' : ''}">${Q.map((q, i) => `<div class="wst-c st-${col(i)}${i === 2 && m !== 'dr' ? ' dr' : ''}${i ? '' : ' open'}"><div class="wst-bg" aria-hidden="true"></div>${m === 'dr' ? `<img class="wst-hd" src="assets/drippy-${MOOD[i]}.webp" alt="" width="640" height="636" loading="lazy" decoding="async">` : i === 2 ? ppImg(2) : ''}<h3><button type="button" aria-expanded="${!i}" aria-controls="wst-a${i}" id="wst-q${i}"><i class="gx-dot" aria-hidden="true"></i><span>${q[0]}</span><i class="gq-pm" aria-hidden="true"></i></button></h3><div class="wst-a" id="wst-a${i}" role="region" aria-labelledby="wst-q${i}"><div><div class="wst-in"><p>${q[1]}</p>${i === N7 - 1 ? CTA : ''}</div></div></div></div>`).join('')}</div>`;
   const wireWst = () => {
     const cs = [...box.querySelectorAll('.wst-c')];
     /* no scrolling: the page stays where you left it. The answer opens at once and the cards around it glide
@@ -196,7 +196,7 @@
   if (narrow.addEventListener) narrow.addEventListener('change', () => set(+sec.dataset.lay));
   if (/[?&]r8\b/.test(location.search)) {
     const bar = document.createElement('div'); bar.className = 'drsw';
-    const E = narrow.matches ? [['16w', 'P1 Wallet + 3D'], ['16s', 'P2 Sheet + 3D'], ['17w', 'Wallet + Drippy'], ['17s', 'Sheet + Drippy']] : [[13, 'F13'], [15, 'F15 Stack'], [16, 'F16 Pop-outs'], [17, 'F17 Drippy hosts'], [18, 'F18 3D tilt']];
+    const E = narrow.matches ? [['15w', 'P1 Wallet'], ['15s', 'P2 Sheet'], ['17w', 'Wallet + Drippy faces'], ['17s', 'Sheet + Drippy faces']] : [[13, 'F13'], [15, 'F15 Stack'], [16, 'F16 Pop-outs'], [17, 'F17 Drippy hosts'], [18, 'F18 3D tilt']];
     bar.innerHTML = E.map(([i, n]) => `<button type="button" data-l="${i}">${n}</button>`).join('');
     document.body.appendChild(bar);
     const mark = () => bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === sec.dataset.lay || b.dataset.l === sec.dataset.lay + pm));
