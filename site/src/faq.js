@@ -165,15 +165,15 @@
   const wst = m => `<div class="wst${m === 'dr' ? ' wst-hst' : ''}">${Q.map((q, i) => `<div class="wst-c st-${col(i)}${i ? '' : ' open'}"><div class="wst-bg" aria-hidden="true"></div>${m === 'dr' ? `<img class="wst-hd" src="assets/drippy-${MOOD[i]}.webp" alt="" width="640" height="636" loading="lazy" decoding="async">` : m === 'pp' ? ppImg(i) : ''}<h3><button type="button" aria-expanded="${!i}" aria-controls="wst-a${i}" id="wst-q${i}"><span>${q[0]}</span><i class="gq-pm" aria-hidden="true"></i></button></h3><div class="wst-a" id="wst-a${i}" role="region" aria-labelledby="wst-q${i}"><div><div class="wst-in">${m === 'a' && i === 2 ? DRI('gq-dr') : ''}<p>${q[1]}</p>${i === N7 - 1 ? CTA : ''}</div></div></div></div>`).join('')}</div>`;
   const wireWst = () => {
     const cs = [...box.querySelectorAll('.wst-c')];
+    /* no scrolling: the page stays where you left it. The answer opens at once and the cards around it glide
+       into their new places with transforms only (FLIP), which keeps it smooth on phones */
     cs.forEach((c, i) => { const b = c.querySelector('button'); b.addEventListener('click', () => {
-      const y0 = b.getBoundingClientRect().top, on = !c.classList.contains('open');
+      const on = !c.classList.contains('open'), y0 = rm ? null : cs.map(d => d.getBoundingClientRect().top);
       cs.forEach((d, j) => { const o = j === i && on; d.classList.toggle('open', o); d.querySelector('button').setAttribute('aria-expanded', String(o)); });
-      /* the card you tapped stays under your finger while the others fold away, then the whole answer is brought into view */
-      const t0 = performance.now();
-      const step = () => { const d = b.getBoundingClientRect().top - y0; if (Math.abs(d) > .5) scrollBy(0, d);
-        if (!rm && performance.now() - t0 < 520) requestAnimationFrame(step);
-        else if (on) { const r = c.getBoundingClientRect(), over = r.bottom + 20 - innerHeight; if (over > 0) scrollBy({ top: Math.min(over, r.top - 90), behavior: rm ? 'auto' : 'smooth' }); } };
-      requestAnimationFrame(step); }); });
+      if (!y0) return;
+      cs.forEach((d, j) => { const dy = y0[j] - d.getBoundingClientRect().top; d.style.transition = 'none'; d.style.transform = dy ? `translateY(${dy}px)` : ''; });
+      requestAnimationFrame(() => requestAnimationFrame(() => cs.forEach(d => { d.style.transition = ''; d.style.transform = ''; })));
+    }); });
   };
   const sheet = card => { const d = document.createElement('div'); d.className = 'sh pal-skyred'; d.hidden = true;
     d.innerHTML = `<div class="sh-bd"></div><div class="sh-p" role="dialog" aria-modal="true" aria-label="Answer"><span class="sh-gr" aria-hidden="true"></span><button class="sh-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>${card()}</div>`;
