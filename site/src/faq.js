@@ -162,18 +162,21 @@
      pm=w Wallet: the questions are stacked colour cards (like Apple Wallet) and the one you tap opens in place, its 3D prop popping out.
      pm=s Sheet: the frosted list stays, and tapping a question slides its colour card up from the bottom (like Cash App's sheets). */
   let pm = (/[?&]pm=([ws])/.exec(location.search) || [0, 'w'])[1];
-  const wst = m => `<div class="wst${m === 'dr' ? ' wst-hst' : ''}">${Q.map((q, i) => `<div class="wst-c st-${col(i)}${i === 2 && m !== 'dr' ? ' dr' : ''}${i ? '' : ' open'}"><div class="wst-bg" aria-hidden="true"></div>${m === 'dr' ? `<img class="wst-hd" src="assets/drippy-${MOOD[i]}.webp" alt="" width="640" height="636" loading="lazy" decoding="async">` : i === 2 ? ppImg(2) : ''}<h3><button type="button" aria-expanded="${!i}" aria-controls="wst-a${i}" id="wst-q${i}"><i class="gx-dot" aria-hidden="true"></i><span>${q[0]}</span><i class="gq-pm" aria-hidden="true"></i></button></h3><div class="wst-a" id="wst-a${i}" role="region" aria-labelledby="wst-q${i}"><div><div class="wst-in"><p>${q[1]}</p>${i === N7 - 1 ? CTA : ''}</div></div></div></div>`).join('')}</div>`;
+  const wst = m => `<div class="wst${m === 'dr' ? ' wst-hst' : ''}">${Q.map((q, i) => `<div class="wst-c st-${col(i)}${i === 2 && m !== 'dr' ? ' dr' : ''}${i ? '' : ' open'}"><div class="wst-bg" aria-hidden="true"></div>${m === 'dr' ? `<img class="wst-hd" src="assets/drippy-${MOOD[i]}-240.webp" alt="" width="240" height="239" decoding="async">` : i === 2 ? '<img class="pp pp-dr" src="assets/drippy-smug-240.webp" alt="" width="240" height="239" decoding="async">' : ''}<h3><button type="button" aria-expanded="${!i}" aria-controls="wst-a${i}" id="wst-q${i}"><i class="gx-dot" aria-hidden="true"></i><span>${q[0]}</span><i class="gq-pm" aria-hidden="true"></i></button></h3><div class="wst-a" id="wst-a${i}" role="region" aria-labelledby="wst-q${i}"><div><div class="wst-in"><p>${q[1]}</p>${i === N7 - 1 ? CTA : ''}</div></div></div></div>`).join('')}</div>`;
   const wireWst = () => {
-    const cs = [...box.querySelectorAll('.wst-c')];
-    /* no scrolling: the page stays where you left it. The answer opens at once and the cards around it glide
-       into their new places with transforms only (FLIP), which keeps it smooth on phones */
-    cs.forEach((c, i) => { const b = c.querySelector('button'); b.addEventListener('click', () => {
+    const w = box.querySelector('.wst'), cs = [...w.querySelectorAll('.wst-c')];
+    w.addEventListener('touchstart', () => {}, { passive: true }); /* lets iPhone Safari show the pressed state */
+    /* no scrolling: the page stays where you left it. The answer opens at once and the cards that moved glide from where they
+       were, as compositor-only transform animations (Web Animations), so the phone never re-lays-out mid-animation */
+    cs.forEach((c, i) => c.querySelector('button').addEventListener('click', () => {
       const on = !c.classList.contains('open'), y0 = rm ? null : cs.map(d => d.getBoundingClientRect().top);
       cs.forEach((d, j) => { const o = j === i && on; d.classList.toggle('open', o); d.querySelector('button').setAttribute('aria-expanded', String(o)); });
       if (!y0) return;
-      cs.forEach((d, j) => { const dy = y0[j] - d.getBoundingClientRect().top; d.style.transition = 'none'; d.style.transform = dy ? `translateY(${dy}px)` : ''; });
-      requestAnimationFrame(() => requestAnimationFrame(() => cs.forEach(d => { d.style.transition = ''; d.style.transform = ''; })));
-    }); });
+      cs.forEach((d, j) => { const dy = y0[j] - d.getBoundingClientRect().top;
+        if (Math.abs(dy) > .5 && d.animate) d.animate([{ transform: `translateY(${dy}px)` }, { transform: 'translateY(0)' }], { duration: 360, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+    }));
+    /* decode Drippy ahead of time so his first pop-out never stutters */
+    setTimeout(() => w.querySelectorAll('img').forEach(im => { if (im.decode) im.decode().catch(() => {}); }), 400);
   };
   const sheet = card => { const d = document.createElement('div'); d.className = 'sh pal-skyred'; d.hidden = true;
     d.innerHTML = `<div class="sh-bd"></div><div class="sh-p" role="dialog" aria-modal="true" aria-label="Answer"><span class="sh-gr" aria-hidden="true"></span><button class="sh-x" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>${card()}</div>`;

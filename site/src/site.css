@@ -450,3 +450,5 @@ html,body{margin:0;background:#A9E4FF;overflow-x:clip}
 @keyframes sa6{0%{opacity:0}45.49%{opacity:0}45.5%{opacity:1}96.99%{opacity:1}97%{opacity:0}100%{opacity:0}}
 @keyframes cue{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(.5*var(--u)))}}
 @keyframes e-drift{to{transform:translate(calc(12*var(--u)),calc(-8*var(--u))) scale(1.15)}}
+/* parts of the page that are off screen pause their animations (perf.js) */
+[data-off],[data-off] *,[data-off] *::before,[data-off] *::after{animation-play-state:paused!important}
