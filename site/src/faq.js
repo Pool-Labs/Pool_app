@@ -54,12 +54,20 @@
   const qa = i => `<h3>${Q[i][0]}</h3><p>${Q[i][1]}</p>${i === N7 - 1 ? CTA : ''}`;
   const card13 = () => `<div class="gx-c" id="gx-a" role="tabpanel" aria-labelledby="gx-q0">${bgs()}${DRI('gx-dr')}<div class="gx-g">${Q.map((q, i) => pane(i, qa(i))).join('')}</div></div>`;
   const card14 = () => `<div class="gy-c" id="gx-a" role="tabpanel" aria-labelledby="gx-q0"><div class="gy-top">${bgs()}${DRI('gx-dr')}<div class="gx-g">${Q.map((q, i) => pane(i, `<h3>${q[0]}</h3>`)).join('')}</div></div><div class="gx-g gy-ans">${Q.map((q, i) => pane(i, `<p>${q[1]}</p>${i === N7 - 1 ? CTA : ''}`)).join('')}</div></div>`;
-  const card15 = () => `<div class="dk" id="gx-a" role="tabpanel" aria-labelledby="gx-q0">${Q.map((q, i) => `<div class="dk-c st-${col(i)}" data-r="${i}" aria-hidden="${!!i}"><div class="dk-bg" aria-hidden="true">${WM}</div>${i === 2 ? DRI('gx-dr') : ''}${qa(i)}</div>`).join('')}</div>`;
+  /* F16 to F18: every answer card has its own 3D prop breaking out of the top (F16, F18), or Drippy hosts the stack (F17) */
+  const PP = ['pool', 'toggle', 'dr', 'lock', 'drops', 'card', 'ticket'];
+  const MOOD = ['happy', 'look', 'smug', 'paid', 'happy', 'paid', 'happy'];
+  const ppImg = i => PP[i] === 'dr' ? '<img class="pp pp-dr" src="assets/drippy-smug.webp" alt="" width="640" height="636" loading="lazy" decoding="async">' : `<img class="pp pp-${PP[i]}" src="assets/faq-${PP[i]}.webp" alt="" loading="lazy" decoding="async">`;
+  const hostEl = () => `<div class="dk-host" aria-hidden="true">${['happy', 'look', 'smug', 'paid', 'blink'].map(m => `<img data-m="${m}"${m === 'happy' ? ' class="on"' : ''} src="assets/drippy-${m}.webp" alt="" width="640" height="636" loading="lazy" decoding="async">`).join('')}</div>`;
+  const deck = m => `<div class="dk" id="gx-a" role="tabpanel" aria-labelledby="gx-q0">${m === 'host' ? hostEl() : ''}${Q.map((q, i) => `<div class="dk-c st-${col(i)}" data-r="${i}" aria-hidden="${!!i}"><div class="dk-bg" aria-hidden="true">${m === 'f15' ? WM : ''}</div>${m === 'pp' ? ppImg(i) : m === 'f15' && i === 2 ? DRI('gx-dr') : ''}${qa(i)}</div>`).join('')}</div>`;
+  const card15 = () => deck('f15'), card16 = () => deck('pp'), card17 = () => deck('host'), card18 = () => deck('pp');
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wireGx = () => {
     const l = box.querySelector('.gx-l'), hl = l.querySelector('.gx-hl'), lis = [...l.querySelectorAll('li')], bs = lis.map(li => li.querySelector('button'));
     const pan = box.querySelector('#gx-a'), panes = [...pan.querySelectorAll('.gx-in')], lay = [...pan.querySelectorAll('.gx-bgs i')], cards = [...pan.querySelectorAll('.dk-c')];
-    let cur = 0;
+    let cur = 0, ht = 0, started = false;
+    const host = pan.querySelector('.dk-host'), hims = host ? [...host.querySelectorAll('img')] : [];
+    const mood = m => hims.forEach(im => im.classList.toggle('on', im.dataset.m === m));
     const place = () => { const li = lis[cur]; hl.style.height = li.offsetHeight + 'px'; hl.style.transform = `translateY(${li.offsetTop}px)`; };
     const show = (i, focus) => {
       cur = i;
@@ -74,25 +82,38 @@
         if (r === 0 && was > 2 && !rm) { c.classList.remove('dk-pop'); void c.offsetWidth; c.classList.add('dk-pop'); } else if (r !== 0) c.classList.remove('dk-pop');
         c.dataset.r = r; c.setAttribute('aria-hidden', String(r !== 0)); });
       place();
+      if (host) { clearTimeout(ht);
+        if (started && !rm) { host.classList.remove('hop'); void host.offsetWidth; host.classList.add('hop'); mood('blink'); ht = setTimeout(() => mood(MOOD[i]), 170); } else mood(MOOD[i]); }
+      started = true;
     };
     bs.forEach((b, i) => { b.addEventListener('click', () => show(i)); b.addEventListener('keydown', e => {
       const k = e.key, n = k === 'ArrowDown' ? (i + 1) % N7 : k === 'ArrowUp' ? (i - 1 + N7) % N7 : k === 'Home' ? 0 : k === 'End' ? N7 - 1 : -1;
       if (n > -1) { e.preventDefault(); show(n, true); } }); });
     show(0); requestAnimationFrame(() => requestAnimationFrame(() => l.classList.add('ready')));
+    /* F18: the stack tilts toward the pointer and the props float in front of it (fine pointers only) */
+    const tl = box.querySelector('.gx18 .dk');
+    if (tl && !rm && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      let raf = 0, px = 0, py = 0;
+      const ap = () => { raf = 0; tl.style.setProperty('--rx', px.toFixed(3)); tl.style.setProperty('--ry', py.toFixed(3)); };
+      tl.addEventListener('pointermove', e => { const r = tl.parentElement.getBoundingClientRect(), w = r.width / 2.12 * 1.12;
+        px = Math.max(-1, Math.min(1, (e.clientX - (r.right - w)) / w * 2 - 1)); py = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1));
+        tl.classList.add('hov'); if (!raf) raf = requestAnimationFrame(ap); });
+      tl.addEventListener('pointerleave', () => { tl.classList.remove('hov'); px = py = 0; if (!raf) raf = requestAnimationFrame(ap); });
+    }
     if ('ResizeObserver' in window) { const ro = new ResizeObserver(place); ro.observe(l); fstop = () => ro.disconnect(); }
   };
-  const gq = b => `<div class="gq${b ? ' gq-b' : ''}">${Q.map((q, i) => `<div class="gq-i st-${col(i)}${i ? '' : ' open'}"><h3><button type="button" aria-expanded="${!i}" aria-controls="gq-a${i}" id="gq-q${i}"><i class="gx-dot" aria-hidden="true"></i><span>${q[0]}</span><i class="gq-pm" aria-hidden="true"></i></button></h3><div class="gq-a" id="gq-a${i}" role="region" aria-labelledby="gq-q${i}"><div><div class="${b ? 'gq-txt' : 'gq-card'}">${i === 2 ? DRI('gq-dr') : ''}<p>${q[1]}</p>${i === N7 - 1 ? CTA : ''}</div></div></div></div>`).join('')}</div>`;
+  const gqIn = (m, i) => m === 'pp' ? '<i class="gq-sp" aria-hidden="true"></i>' + ppImg(i) : m === 'dr' ? `<img class="gq-hd" src="assets/drippy-${MOOD[i]}.webp" alt="" width="640" height="636" loading="lazy" decoding="async">` : i === 2 ? DRI('gq-dr') : '';
+  const gq = m => `<div class="gq${m === 'b' ? ' gq-b' : m === 'pp' ? ' gq-pp' : m === 'dr' ? ' gq-hst' : ''}">${Q.map((q, i) => `<div class="gq-i st-${col(i)}${i ? '' : ' open'}"><h3><button type="button" aria-expanded="${!i}" aria-controls="gq-a${i}" id="gq-q${i}"><i class="gx-dot" aria-hidden="true"></i><span>${q[0]}</span><i class="gq-pm" aria-hidden="true"></i></button></h3><div class="gq-a" id="gq-a${i}" role="region" aria-labelledby="gq-q${i}"><div><div class="${m === 'b' ? 'gq-txt' : 'gq-card'}">${gqIn(m, i)}<p>${q[1]}</p>${i === N7 - 1 ? CTA : ''}</div></div></div></div>`).join('')}</div>`;
   const wireGq = () => box.querySelectorAll('.gq-i button').forEach(b => b.addEventListener('click', () => {
     const it = b.closest('.gq-i'), on = !it.classList.contains('open'); it.classList.toggle('open', on); b.setAttribute('aria-expanded', String(on));
   }));
-  const gx = (card, b) => { if (narrow.matches) { box.innerHTML = gq(b); wireGq(); } else { box.innerHTML = `<div class="gx gx${card === card14 ? 14 : card === card15 ? 15 : 13}">${glist()}${card()}</div>`; wireGx(); } };
+  const GX = { 13: [card13, 'a'], 14: [card14, 'b'], 15: [card15, 'a'], 16: [card16, 'pp'], 17: [card17, 'dr'], 18: [card18, 'pp'] };
+  const gx = l => { const [card, m] = GX[l]; if (narrow.matches) { box.innerHTML = gq(m); wireGq(); } else { box.innerHTML = `<div class="gx gx${l}">${glist()}${card()}</div>`; wireGx(); } };
   const R = {
     0() { box.innerHTML = acc(); wireAcc(); },
     11() { box.innerHTML = cacc(); wireCacc(); },
     12() { if (narrow.matches) { box.innerHTML = cacc(); wireCacc(); } else { box.innerHTML = md(); wireMd(); } },
-    13() { gx(card13, 0); },
-    14() { gx(card14, 1); },
-    15() { gx(card15, 0); }
+    13() { gx(13); }, 14() { gx(14); }, 15() { gx(15); }, 16() { gx(16); }, 17() { gx(17); }, 18() { gx(18); }
   };
   const set = l => { fstop(); fstop = () => {}; sec.dataset.lay = l; R[l](); };
   const ql = /[?&]faq=(\d+)/.exec(location.search);
@@ -100,7 +121,7 @@
   if (narrow.addEventListener) narrow.addEventListener('change', () => set(+sec.dataset.lay));
   if (/[?&]r8\b/.test(location.search)) {
     const bar = document.createElement('div'); bar.className = 'drsw';
-    bar.innerHTML = [[0, 'F0 Frosted'], [12, 'F12 Card'], [13, 'F13 Glass + colour'], [14, 'F14 Colour top'], [15, 'F15 Stack']].map(([i, n]) => `<button type="button" data-l="${i}">${n}</button>`).join('');
+    bar.innerHTML = [[13, 'F13'], [15, 'F15 Stack'], [16, 'F16 Pop-outs'], [17, 'F17 Drippy hosts'], [18, 'F18 3D tilt']].map(([i, n]) => `<button type="button" data-l="${i}">${n}</button>`).join('');
     document.body.appendChild(bar);
     const mark = () => bar.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.l === sec.dataset.lay));
     bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; set(+b.dataset.l); mark(); sec.scrollIntoView({ block: 'start' }); });

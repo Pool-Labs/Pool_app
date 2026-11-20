@@ -108,15 +108,47 @@
 .dk{display:grid;padding-top:calc(3.6*var(--t))}
 .dk-c{grid-area:1/1;position:relative;isolation:isolate;display:flex;flex-direction:column;padding:calc(2.6*var(--t)) calc(2.6*var(--t)) calc(2.4*var(--t));border-radius:calc(2.4*var(--t));color:var(--sc,#fff);box-shadow:0 calc(1.2*var(--t)) calc(3*var(--t)) calc(-1.6*var(--t)) rgba(23,43,71,.4);transform-origin:50% 0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s ease}
 .dk-bg{background:var(--sb)}
-.dk-c[data-r="0"]{z-index:7}
-.dk-c[data-r="1"]{z-index:6;transform:translateY(calc(-1.8*var(--t))) scale(.94)}
-.dk-c[data-r="2"]{z-index:5;transform:translateY(calc(-3.6*var(--t))) scale(.88)}
+.dk-c[data-r="0"]{z-index:20}
+.dk-c[data-r="1"]{z-index:12;transform:translateY(calc(-1.8*var(--t))) scale(.94)}
+.dk-c[data-r="2"]{z-index:10;transform:translateY(calc(-3.6*var(--t))) scale(.88)}
 .dk-c:is([data-r="3"],[data-r="4"],[data-r="5"],[data-r="6"]){z-index:1;transform:translateY(calc(-3.6*var(--t))) scale(.88);opacity:0}
 .dk-c .st-cta{align-self:flex-start}
 .dk-c>:is(h3,p,.st-cta){transition:opacity .25s ease}
 .dk-c:not([data-r="0"])>:is(h3,p,.st-cta){opacity:0}
 .dk-c.dk-pop{transition:none;animation:dkpop .5s cubic-bezier(.2,.8,.2,1)}
 @keyframes dkpop{from{opacity:0;transform:translateY(calc(3*var(--t))) scale(.97)}25%{opacity:1}}
+/* F16, F18: each card's own 3D prop breaks out of its top edge and springs in when the card comes to the front */
+.pp{position:absolute;z-index:3;right:calc(1.4*var(--t));top:calc(-5*var(--t));width:calc(12*var(--t));height:auto;pointer-events:none;opacity:0;transform:translateY(calc(3*var(--t))) scale(.55) rotate(-10deg);transition:opacity .2s ease,transform .3s ease;filter:drop-shadow(0 calc(.9*var(--t)) calc(1.1*var(--t)) rgba(23,43,71,.3))}
+.dk-c[data-r="0"] .pp{opacity:1;transform:none;transition:opacity .25s ease .12s,transform .75s cubic-bezier(.3,1.55,.5,1) .12s}
+.pp-pool{width:calc(11.5*var(--t));top:calc(-6.6*var(--t));right:calc(1*var(--t))}
+.pp-toggle{width:calc(12.5*var(--t));top:calc(-3.8*var(--t));rotate:-4deg}
+.pp-dr{width:calc(10.5*var(--t));top:calc(-4.8*var(--t));rotate:-6deg}
+.pp-lock{width:calc(9*var(--t));top:calc(-6*var(--t));right:calc(2.2*var(--t));rotate:6deg}
+.pp-drops{width:calc(11.5*var(--t));top:calc(-5.2*var(--t))}
+.pp-card{width:calc(12.5*var(--t));top:calc(-4.8*var(--t));right:calc(.6*var(--t))}
+.pp-ticket{width:calc(12.5*var(--t));top:calc(-4*var(--t));right:calc(.8*var(--t));rotate:-4deg}
+/* F17: Drippy hosts the stack, peeking over the front card; his face changes with each question */
+.dk{position:relative}
+.dk-host{position:absolute;z-index:15;right:calc(3*var(--t));top:calc(-5.4*var(--t));width:calc(13.5*var(--t));aspect-ratio:640/636;pointer-events:none}
+.dk-host img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.dk-host img.on{opacity:1}
+.dk-host.hop{animation:dkhop .55s cubic-bezier(.3,.7,.4,1)}
+@keyframes dkhop{35%{transform:translateY(calc(-1.6*var(--t))) rotate(-4deg)}70%{transform:translateY(calc(.2*var(--t)))}}
+/* F18: the stack tilts toward the pointer, the light moves across the front card and the props float in front */
+.gx18 .dk{transform:perspective(1300px) rotateX(calc(var(--ry,0)*-5deg)) rotateY(calc(var(--rx,0)*7deg));transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.gx18 .dk.hov{transition:transform .15s ease-out}
+.gx18 .dk-c[data-r="0"] .pp{translate:calc(var(--rx,0)*1.4*var(--t)) calc(var(--ry,0)*1.2*var(--t))}
+.gx18 .dk.hov .dk-c[data-r="0"] .pp{transition:opacity .25s ease .12s,transform .75s cubic-bezier(.3,1.55,.5,1) .12s,translate .15s ease-out}
+.gx18 .dk-bg::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(60% 70% at calc(50% + var(--rx,0)*45%) calc(30% + var(--ry,0)*40%),rgba(255,255,255,.28),rgba(255,255,255,0) 70%);opacity:0;transition:opacity .4s}
+.gx18 .dk.hov .dk-c[data-r="0"] .dk-bg::before{opacity:1}
+/* phones (F16 to F18): props pop out of each open colour card, or Drippy peeks over it */
+.gq-pp .gq-card{margin-top:11cqw}.gq-hst .gq-card{margin-top:15cqw}
+.gq .pp{right:2cqw;top:-10.5cqw;width:25cqw;transform:translateY(7cqw) scale(.6) rotate(-10deg)}
+.gq-i.open .pp{opacity:1;transform:none;transition:opacity .25s ease .15s,transform .7s cubic-bezier(.3,1.55,.5,1) .15s}
+.gq .pp-lock{width:19cqw;right:4cqw;top:-11cqw}.gq .pp-toggle,.gq .pp-ticket{top:-7cqw}.gq .pp-dr{width:22cqw}
+.gq-sp{float:right;width:24cqw;height:10cqw}
+.gq-hd{position:absolute;z-index:-1;right:3cqw;top:-15cqw;width:26cqw;height:auto;transform:translateY(12cqw);transition:transform .65s cubic-bezier(.3,1.5,.5,1) .12s}
+.gq-i.open .gq-hd{transform:none}
 /* phones: the frosted list opens into a colour card (F13, F15) or a colour band (F14); several can be open */
 .gq{width:100%;padding:0 4cqw;border-radius:6cqw;text-align:left}
 .gq-i+.gq-i{border-top:1px solid rgba(23,43,71,.1)}
@@ -171,4 +203,4 @@
  .ft-nv{gap:2cqw 5cqw}.ft-nv a{font-size:3.7cqw}
  .ft-lgl{font-size:3cqw;max-width:none}
 }
-@media (prefers-reduced-motion:reduce){.fq-a,.ca-a,.ca-i,.md-c,.gq-a,.gx-bgs i,.gx-hl,.dk-c,.gx-dr{transition:none!important}.md-in.in,.gx-in.in,.dk-c.dk-pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.fq-a,.ca-a,.ca-i,.md-c,.gq-a,.gx-bgs i,.gx-hl,.dk-c,.gx-dr{transition:none!important}.md-in.in,.gx-in.in,.dk-c.dk-pop,.dk-host.hop{animation:none}.pp,.gq-hd,.gx18 .dk{transition:none!important}}
