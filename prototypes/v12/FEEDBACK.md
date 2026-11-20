@@ -41,6 +41,9 @@ A running list, so every round builds on the last one instead of guessing. The n
 
 ## Don't
 
+- (20 Nov) Too many saturated colours at once, and a 3D object on every card, read as sloppy and AI-made. Balance the fun with restraint: calm white or frosted surfaces, colour only on the one thing in focus (the open card), and Drippy as the one 3D pop-out.
+- (20 Nov) On phones an answer opens right where it was tapped, never in a separate block further down. No automatic scrolling; the page stays where the person left it.
+
 - **No hard no's in copy** (19 Nov): frame anything not ready yet as coming, a perk or a power-user unlock, in a fun, gamified way (e.g. a custom physical Pool card you redeem with droplets). Never "not at launch", "we don't have that" or "not live yet".
 - **Colours must contrast with the sky background** (19 Nov), and Drippy's own card or band is never navy, so he stands out.
 
