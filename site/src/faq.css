@@ -196,6 +196,25 @@
  .fq{--t:3.4cqw}
  .fq-l{padding:0 4cqw}
  .ca-i button{font-size:4.6cqw;padding:3.6cqw 4.4cqw}.ca-a>div{padding:0 4.4cqw}.ca-a p{font-size:4cqw}.ca-dr{width:20cqw}
+ /* F15 to F18 on phones: the same list and card stack as on laptops, stacked */
+ .gx{grid-template-columns:minmax(0,1fr);gap:17cqw;width:100%}
+ .gx-l{padding:2cqw;border-radius:6cqw}
+ .gx-hl{left:2cqw;right:2cqw;border-radius:4.2cqw}
+ .gx-l button{gap:3cqw;padding:2.9cqw 3.6cqw;border-radius:4.2cqw;font-size:4.1cqw}
+ .gx-l li+li::before{left:3.6cqw;right:3.6cqw}
+ .gx-l .gx-dot{width:2.8cqw;height:2.8cqw}.gx-ch{width:4cqw;height:4cqw}
+ .dk{padding-top:7cqw;touch-action:pan-y}
+ .dk-c{padding:6cqw 5.6cqw 5.6cqw;border-radius:6cqw}
+ .dk-c[data-r="1"]{transform:translateY(-3.5cqw) scale(.94)}
+ .dk-c:is([data-r="2"],[data-r="3"],[data-r="4"],[data-r="5"],[data-r="6"]){transform:translateY(-7cqw) scale(.88)}
+ .dk-c h3{max-width:54cqw;font-size:6.2cqw}
+ .dk-c p{max-width:none;margin-top:3cqw;font-size:4cqw}
+ .dk-c .st-cta{margin-top:4cqw}
+ .dk .pp{right:3cqw;top:-17cqw;width:26cqw}
+ .dk .pp-pool{width:28cqw;top:-23cqw}.dk .pp-toggle{width:31cqw;top:-14.5cqw}.dk .pp-lock{width:22.5cqw;top:-22.5cqw;right:5cqw}
+ .dk .pp-drops{width:29cqw;top:-19.5cqw}.dk .pp-card{width:31cqw;top:-19.5cqw;right:1.5cqw}.dk .pp-ticket{width:31cqw;top:-15cqw;right:2cqw}.dk .pp-dr{width:27cqw;top:-20cqw}
+ .dk .gx-dr{width:24cqw;top:-15cqw;right:3cqw}
+ .dk-host{width:34cqw;top:-18cqw;right:5cqw}
  .ft{padding:12cqw 6cqw 10cqw}
  .ft-in{gap:3cqw;max-width:none}
  .ft-lg img{width:11cqw}.ft-lg b{font-size:6.4cqw}
