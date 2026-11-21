@@ -11,9 +11,9 @@
     ['Who controls the money?', 'The pool creator decides if everyone can spend or only the people they pick, and can change it anytime. Every spend shows up for the whole pool, and nobody can move the pool’s money into their own account, the creator included.'],
     ['What does Drippy do?', 'Drippy works inside your pool. It researches options, makes suggestions and pays for things, but only after your group says yes. Drippy is included free for a limited time when Pool launches.'],
     ['Where will our money be kept?', 'With a partner bank, never in one person’s account. Pool is a fintech, not a bank.'],
-    ['What are droplets?', 'Rewards your pool earns for spending together and showing up for each other. The more you stack, the bigger the rewards: discounts, waived fees, exclusive merch, members-only events, Drippy access, a custom physical Pool card and a say in the features Pool builds next, including requesting your own. Droplets have no cash value.'],
+    ['What are droplets?', 'Rewards your pool earns for spending together and showing up for each other. Use them on perks and merch drops, members-only events and early access, a custom card and custom looks for your pool and Drippy, and a say in what Pool builds next. Every friend who joins with your invite link boosts your droplet multiplier.'],
     ['Can we get a physical card?', 'Yes. Everyone gets their own virtual card in each pool they’re in, and once your pool stacks enough droplets you can redeem them for your own custom physical Pool card.'],
-    ['When can we start?', 'Pool is launching very soon. Join the waitlist for early access, and sign up with your friends so you all get in together.']
+    ['When can we start?', 'Pool is launching very soon. Join the waitlist for early access, then share your invite link: every friend who joins moves you up the list and boosts your droplet multiplier.']
   ];
   const N = Q.length;
   const COL = ['ink', 'red', 'lime', 'purple', 'pink', 'orange', 'royal'];

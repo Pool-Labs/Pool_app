@@ -26,3 +26,24 @@ html{scroll-behavior:smooth}
 @media (max-width:759.98px){.join .jin{font-size:16px}}
 .jmsg{min-height:1.45em;margin:12px 0 0;font-size:16px;line-height:1.45;font-weight:600;color:var(--ink)}
 .join .go:disabled{opacity:.7;cursor:progress}
+
+/* sign-up extras: honeypot, invited note, invite-link card after joining, privacy line */
+.join .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+.join{position:relative}
+.jref{margin:calc(1.4*var(--u)) 0 0;padding:.45em 1em;border-radius:999px;background:rgba(255,255,255,.6);font-weight:700;font-size:calc(1.05*var(--u));color:var(--ink)}
+.jshare{display:flex;flex-direction:column;align-items:center;margin-top:calc(2*var(--u))}
+.jshare[hidden],.join[hidden]{display:none}
+.jsh-t{margin:0;font-family:Fraunces,Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;font-size:calc(2.2*var(--u));line-height:1.05;color:var(--ink);outline:none}
+.jsh-s{margin:calc(.8*var(--u)) 0 0;max-width:32em;font-size:calc(1.15*var(--u));line-height:1.45;color:color-mix(in srgb,var(--ink) 80%,transparent);text-wrap:pretty}
+.jsh-pill .jin{text-overflow:ellipsis;font-weight:600}
+.jsh-go{margin-top:calc(1.2*var(--u));padding:.7em 1.4em;border:0;border-radius:999px;background:rgba(255,255,255,.7);box-shadow:inset 0 0 0 1px rgba(23,43,71,.12);color:var(--ink);font:inherit;font-weight:700;font-size:calc(1.05*var(--u));cursor:pointer}
+.jfine{margin:calc(1*var(--u)) 0 0;font-size:calc(.9*var(--u));color:color-mix(in srgb,var(--ink) 62%,transparent)}
+.jfine a{color:inherit;text-decoration:underline;text-underline-offset:.18em}
+@media (max-width:759.98px){
+  .jref{font-size:3.5cqw;margin-top:4cqw}
+  .jshare{margin-top:5cqw}
+  .jsh-t{font-size:6.6cqw}
+  .jsh-s{font-size:3.8cqw;margin-top:2.4cqw}
+  .jsh-go{font-size:3.9cqw;margin-top:4cqw;padding:3cqw 5cqw}
+  .jfine{font-size:3.2cqw;margin-top:3cqw}
+}

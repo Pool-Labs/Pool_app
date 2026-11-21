@@ -118,3 +118,4 @@
  .ft-lgl{font-size:3cqw;max-width:none}
 }
 @media (prefers-reduced-motion:reduce){.gx-hl,.dk-c,.wst-c,.wst-hd{transition:none!important}.dk-c.dk-pop,.dk-host.hop,.wst-c.open .wst-in{animation:none}}
+.ft-lgl a{color:inherit;text-decoration:underline;text-underline-offset:.18em;white-space:nowrap}
