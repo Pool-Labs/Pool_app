@@ -7,18 +7,18 @@
   const sec = document.getElementById('faq'); if (!sec) return;
   const box = sec.querySelector('[data-faq]');
   const Q = [
-    ['What is Pool?', 'The social layer of money. Your group chips into one pool, spends from one virtual card, and everyone sees every dollar.'],
-    ['Who controls the money?', 'The host picks who can spend and can change it anytime. Every chip-in and spend shows up for the whole pool, and nobody can move the pool’s money into their own account, the host included.'],
+    ['What is Pool?', 'The social layer of money. Pool is social spending for your groups: start a pool with your people, everyone spends from it with their own card, and the whole group sees every dollar.'],
+    ['Who controls the money?', 'The pool creator decides if everyone can spend or only the people they pick, and can change it anytime. Every spend shows up for the whole pool, and nobody can move the pool’s money into their own account, the creator included.'],
     ['What does Drippy do?', 'Drippy is part of your pool. It researches options, makes suggestions and pays for things, but only after your group says yes.'],
-    ['Where will our money be kept?', 'With a partner bank, never in one person’s account. Pool is a fintech, not a bank, and we’ll introduce our banking partner before anyone chips in.'],
-    ['What are droplets?', 'Points your pool stacks for chipping in on time and doing things together. Cash them in on perks: discounts, waived fees, exclusive merch and more. They have no cash value.'],
-    ['Can we get a physical card?', 'Yes. Every pool starts with its own virtual card, and once your pool stacks enough droplets you can redeem them for your own custom physical Pool card.'],
-    ['When can we start?', 'Pool is coming very soon. Join the waitlist with your friends and you’ll get in together.']
+    ['Where will our money be kept?', 'With a partner bank, never in one person’s account. Pool is a fintech, not a bank.'],
+    ['What are droplets?', 'Rewards your pool earns for spending together and showing up for each other. The more you stack, the bigger the rewards: discounts, waived fees, exclusive merch, Drippy power-ups and a custom physical Pool card. Droplets have no cash value.'],
+    ['Can we get a physical card?', 'Yes. Everyone gets their own virtual card in each pool they’re in, and once your pool stacks enough droplets you can redeem them for your own custom physical Pool card.'],
+    ['When can we start?', 'Pool is launching very soon. Join the waitlist for early access, and sign up with your friends so you all get in together.']
   ];
   const N = Q.length;
   const COL = ['ink', 'red', 'lime', 'purple', 'pink', 'orange', 'royal'];
   const MOOD = ['happy', 'look', 'smug', 'paid', 'happy', 'paid', 'happy'];
-  const CTA = '<a class="st-cta" href="#join">Join the waitlist</a>';
+  const CTA = '<a class="st-cta" href="#join">Get early access</a>';
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const narrow = matchMedia('(max-width: 759.98px)');
   let stop = () => {};

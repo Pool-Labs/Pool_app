@@ -16,16 +16,16 @@ HEAD = '''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pool: the social layer of money</title>
-<meta name="description" content="One pool and one card for every group you’re in.">
+<meta name="description" content="Pool is the social layer of money: social spending for every group you’re in, with your own card in each pool. Launching very soon. Get early access.">
 <link rel="canonical" href="https://poolapp.co/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://poolapp.co/">
 <meta property="og:title" content="Pool: the social layer of money">
-<meta property="og:description" content="One pool and one card for every group you’re in.">
+<meta property="og:description" content="Social spending for every group you’re in. Launching very soon. Get early access.">
 <meta property="og:image" content="https://pool-website-lovat.vercel.app/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Pool: the social layer of money. One pool and one card for every group you’re in.">
+<meta property="og:image:alt" content="Pool: the social layer of money. Social spending for every group you’re in. Launching very soon.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://pool-website-lovat.vercel.app/assets/og.jpg">
 <meta name="theme-color" content="#A9E4FF">

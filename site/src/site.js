@@ -38,7 +38,7 @@
       return;
     }
     if (!url) {
-      msg.textContent = 'Thanks! This preview doesn’t save sign-ups yet; the real list opens before launch.';
+      msg.textContent = 'Thanks! This preview doesn’t save sign-ups yet; the real list opens before Pool launches.';
       form.reset();
       return;
     }
@@ -58,8 +58,8 @@
       return r.json().catch(function () { return { success: r.ok }; });
     }).then(function (j) {
       if (!j) return;
-      if (j.success) done('You’re on the list. We’ll email you when Pool opens.', true);
-      else if (/already/i.test(j.message || '')) done('You’re already on the list. We’ll email you when Pool opens.', true);
+      if (j.success) done('You’re on the early access list. We’ll email your invite when Pool launches.', true);
+      else if (/already/i.test(j.message || '')) done('You’re already on the early access list. We’ll email your invite when Pool launches.', true);
       else done('That didn’t go through. Check the address and try again.', false);
     }, function () { done('That didn’t go through. Check your connection and try again.', false); });
   });
