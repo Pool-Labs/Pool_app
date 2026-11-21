@@ -19,6 +19,15 @@
 .rw-tx{padding:calc(1.1*var(--u)) calc(.5*var(--u)) calc(.6*var(--u))}
 .rw-m h3{margin:0;font-family:"Titan One",system-ui,sans-serif;font-weight:400;font-size:calc(1.4*var(--u));line-height:1.05;color:var(--ink)}
 .rw-m p{margin:calc(.4*var(--u)) 0 0;font-size:calc(.98*var(--u));line-height:1.4;color:color-mix(in srgb,var(--ink) 74%,transparent);text-wrap:pretty}
+/* Make it yours: three custom cards fanned out in the site's colours */
+.rw-fanbg{background:radial-gradient(90% 80% at 30% 20%,#EAF8FF,#BFE9FF 60%,#9ADBFF)}
+.rw-fan{position:absolute;inset:0}
+.rw-fan .rw-mini{inset:26% 20% 22%;transform-origin:50% 120%}
+.rw-fan .rw-c1{background:linear-gradient(160deg,#8466FF,#5B3BE8 60%,#4A2BC9);transform:rotate(-17deg) translate(-12%,2%)}
+.rw-fan .rw-c2{background:linear-gradient(150deg,#ECFF7A,#BDF23C 55%,#8FD61F);transform:rotate(-3deg)}
+.rw-fan .rw-c2 b{color:#172B47}.rw-fan .rw-c2 i{background:rgba(23,43,71,.18)}
+.rw-fan .rw-c3{transform:rotate(12deg) translate(12%,-2%)}
+.rw-fan .rw-c1 b,.rw-fan .rw-c2 b{visibility:hidden}
 @media (max-width:759.98px){
   .rw-h{font-size:9cqw}
   .rw-h span{display:block}

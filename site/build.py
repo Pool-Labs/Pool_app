@@ -49,8 +49,19 @@ def build():
         shutil.rmtree(DIST)
     (DIST / 'assets').mkdir(parents=True)
     (DIST / 'index.html').write_text(html)
+    # /early-access: its own page with the site's top bar, footer, fonts and styles (paths made absolute for the subfolder)
+    ea_css = '\n'.join((SRC / f).read_text() for f in ('site.css', 'site-extra.css', 'faq.css', 'early.css')).replace('url(assets/', 'url(/assets/')
+    ea_head = (HEAD.replace('<title>Pool: the social layer of money</title>', '<title>Get early access to Pool</title>')
+               .replace('content="Pool is the social layer of money. Your life is social. Now your money is too. Launching very soon: get early access."',
+                        'content="Save your spot for Pool, the social layer of money. Launching very soon. Every friend who joins with your invite link moves you up the list."')
+               .replace('<link rel="canonical" href="https://poolapp.co/">', '<link rel="canonical" href="https://poolapp.co/early-access">')
+               .replace('<meta property="og:url" content="https://poolapp.co/">', '<meta property="og:url" content="https://poolapp.co/early-access">')
+               .replace('<meta property="og:title" content="Pool: the social layer of money">', '<meta property="og:title" content="Get early access to Pool">')
+               .replace('href="assets/', 'href="/assets/'))
+    assert ea_head.count('/early-access') == 2 and 'href="assets/' not in ea_head
+    ea = ea_head.replace('{css}', ea_css.strip()) + (SRC / 'early-body.html').read_text().strip() + '\n<script>\n' + (SRC / 'early.js').read_text() + '\n</script>\n</body>\n</html>\n'
     (DIST / 'early-access').mkdir(exist_ok=True)
-    (DIST / 'early-access' / 'index.html').write_text((SRC / 'early.html').read_text())
+    (DIST / 'early-access' / 'index.html').write_text(ea)
     (DIST / 'privacy').mkdir(exist_ok=True)
     (DIST / 'privacy' / 'index.html').write_text((SRC / 'privacy.html').read_text())
     (DIST / 'api').mkdir(exist_ok=True)

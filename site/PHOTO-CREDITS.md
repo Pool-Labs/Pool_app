@@ -24,3 +24,9 @@ Hero wall photos (Round 3, camera roll mix, locked 17 Nov 2026). All from Unspla
 - Cards and snacks: Ezequiel Garrido (https://unsplash.com/@zegarr), https://unsplash.com/photos/-gzVFtTfhDs
 
 Card photo: David Schultz (https://unsplash.com/@davidschultz), https://unsplash.com/photos/uP0XEms7Ias
+
+Droplets section (what droplets unlock), from Unsplash:
+- Perks: Vitaly Gariev (https://unsplash.com/@silverkblack), https://unsplash.com/photos/MOywqRZj1LM
+- Drops: Charles Etoroma (https://unsplash.com/@charlesetoroma), https://unsplash.com/photos/K7L5V45Vn1U
+- Access (members-only events): Abigail Lynn (https://unsplash.com/@shmabbss), https://unsplash.com/photos/rdmJc2Os4EM
+- A say in Pool: Vitaly Gariev (https://unsplash.com/@silverkblack), https://unsplash.com/photos/8gAbl776pc0
