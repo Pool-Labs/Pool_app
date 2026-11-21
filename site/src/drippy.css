@@ -79,3 +79,8 @@
  .drfine{font-size:3.2cqw}
 }
 @media (prefers-reduced-motion:reduce){.drm .drb,.drm::after,.dr .msg,.dr .opts,.dr .cfm,.dr .rcpt,.dr .ins{animation:none}}
+
+/* free-for-now note under the intro: same status mark as the hero's launch line */
+.dr-free{display:inline-flex;align-items:center;gap:.55em;margin:0;font-size:calc(1.25*var(--t));font-weight:700;color:var(--ink)}
+.dr-free::before{content:"";width:.5em;height:.5em;border-radius:50%;background:#E23548;box-shadow:0 0 0 .22em rgba(226,53,72,.18)}
+@media (max-width:759.98px){.dr-free{font-size:3.9cqw}}
