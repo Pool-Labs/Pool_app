@@ -13,6 +13,7 @@
 .dp-x p{color:rgba(255,255,255,.8)}
 .dp-x h3{text-wrap:balance}
 .dp-x .dp-badge{white-space:nowrap}
+.dp-nw{white-space:nowrap}
 .dp-st{display:flex;align-items:flex-end;gap:calc(.4*var(--u))}
 .dp-st .dp-ic:nth-child(1){width:calc(1.9*var(--u));height:calc(1.9*var(--u))}
 .dp-st .dp-ic:nth-child(2){width:calc(2.6*var(--u));height:calc(2.6*var(--u))}
