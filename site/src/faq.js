@@ -18,7 +18,7 @@
   const N = Q.length;
   const COL = ['ink', 'red', 'lime', 'purple', 'pink', 'orange', 'royal'];
   const MOOD = ['happy', 'look', 'smug', 'paid', 'happy', 'paid', 'happy'];
-  const CTA = '<a class="st-cta" href="#join">Get early access</a>';
+  const CTA = '<a class="st-cta" href="/early-access">Get early access</a>';
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const narrow = matchMedia('(max-width: 759.98px)');
   let stop = () => {};

@@ -49,6 +49,8 @@ def build():
         shutil.rmtree(DIST)
     (DIST / 'assets').mkdir(parents=True)
     (DIST / 'index.html').write_text(html)
+    (DIST / 'early-access').mkdir(exist_ok=True)
+    (DIST / 'early-access' / 'index.html').write_text((SRC / 'early.html').read_text())
     (DIST / 'privacy').mkdir(exist_ok=True)
     (DIST / 'privacy' / 'index.html').write_text((SRC / 'privacy.html').read_text())
     (DIST / 'api').mkdir(exist_ok=True)
@@ -57,7 +59,7 @@ def build():
         shutil.copy(a, DIST / 'assets' / a.name)
     (DIST / 'robots.txt').write_text('User-agent: *\nAllow: /\nDisallow: /m2\nDisallow: /before\nDisallow: /r3\n\nSitemap: https://poolapp.co/sitemap.xml\n')
     (DIST / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                                      '<url><loc>https://poolapp.co/</loc></url><url><loc>https://poolapp.co/privacy</loc></url>\n</urlset>\n')
+                                      '<url><loc>https://poolapp.co/</loc></url><url><loc>https://poolapp.co/early-access</loc></url><url><loc>https://poolapp.co/privacy</loc></url>\n</urlset>\n')
     print('dist/index.html', len(html), 'bytes;', len(list((DIST / 'assets').iterdir())), 'assets')
 
 
