@@ -2,6 +2,17 @@
 
 Last updated 1 November 2026, after round 3. This is everything a new session needs to pick up the work. Read it fully, then `prototypes/v12/FEEDBACK.md`, the founder's running list of likes and dislikes.
 
+## Shipped: the real website (20 November 2026)
+
+The sections below this one describe the v12 prototype era. The real site superseded it.
+
+- **The real site** is `site/` on branch `claude/site-real` (build: `python3 site/build.py` → `site/dist/`). It is published by copying `site/dist/index.html`, `robots.txt`, `sitemap.xml` and `assets/*` into the repo `pool-labs/pool-website` (branch `main`), then a Vercel production deployment (team `team_8BjCRXzFPVHoyZcFN9E2TDBM`, project `prj_th64FTIt7DuA1lDj2TdWY3I8OzIf`). Live at https://pool-website-lovat.vercel.app.
+- **Every section is locked and live:** hero, Money is social now, How a pool works, Money that moves like your group, Meet Drippy, Groups (G0, two photo rails), the waitlist, the FAQ and the footer. Change a locked section only when the founder asks.
+- **FAQ (locked 20 Nov):** laptops show F17, the frosted list of all seven questions beside a card stack (calm white cards behind, the answer card in its colour, Drippy peeking over and changing his face per question). Phones show the Wallet stack: white question cards that open in place and turn their colour, with Drippy peeking over the open card. No auto-scrolling. The other layouts tried (F0 to F18, the sheet, the 3D props) are in branch `round8-faq` history; the Blender script for the props is `site/tools/drippy3d/faq_props.py`.
+- **Smoothness (20 Nov):** the page-tall pour canvas in `lfx.js` clears and draws only the box around the stream and skips drawing off screen; the pool skips drawing off screen; `perf.js` pauses CSS animations in any part of the page that is off screen. Nothing looks different on screen.
+- **Share preview:** `site/assets/og.jpg` (1200×630), referenced by absolute URL on the vercel.app domain. Switch `og:image` and `twitter:image` in `site/build.py` to `https://poolapp.co/assets/og.jpg` once the domain is verified.
+- **Before launch (open):** verify `poolapp.co` in Vercel (two TXT records at Namecheap, host `_vercel`: `vc-domain-verify=poolapp.co,0b5ee6cc634bdde95655` and `vc-domain-verify=www.poolapp.co,b4ade0797dfff2a9bd79`; the A and CNAME records already point at Vercel); a privacy policy page linked from the waitlist and footer; the Loops sending domain; delete the test contact `waitlist-test@poolapp.co` in Loops; consider removing the old prototype pages `/m2` and `/before` from `pool-website`.
+
 ## Where things stand
 
 - **The founder prefers v12** (round 8). Build on v12 unless he asks otherwise. v13 and v14 are kept for their ideas: the outside review, the pool-fills hero and the colourways.
