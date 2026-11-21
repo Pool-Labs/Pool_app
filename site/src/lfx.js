@@ -384,7 +384,8 @@ var LFX = (function () {
       this.bubble(dt);
     }
     this.mask();
-    this.draw(m);
+    // drawing is skipped while the pool is off screen (the water keeps moving, so it is right when it comes back)
+    if (cr.bottom > -120 && cr.top < m.V + 120) this.draw(m);
   };
   // still moving: waves not yet flat, drops in the air, bubbles rising, or the level still rising to its mark
   Pool.prototype.busy = function () {
@@ -612,8 +613,18 @@ var LFX = (function () {
   Pour.prototype.draw = function (m, pool) {
     var c = this.ctx, P = this.f.P, dev = m.dev, ps = this.parts;
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.clearRect(0, 0, this.cv.width, this.cv.height);
+    // This canvas is as tall as the whole page, so wiping all of it every frame was the heaviest thing on the
+    // site. Wipe only the box the stream was drawn in last time, and draw the stream only when it is near the screen.
+    if (this.dirty) { this.dirty = false; this.box = null; c.clearRect(0, 0, this.cv.width, this.cv.height); }
+    else if (this.box) { c.clearRect(this.box[0], this.box[1], this.box[2], this.box[3]); }
+    this.box = null;
     if (!P || !ps.length) return;
+    var bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9, mw = 0;
+    for (var q = 0; q < ps.length; q++) { var pq = ps[q]; if (pq.x < bx0) bx0 = pq.x; if (pq.x > bx1) bx1 = pq.x; if (pq.y < by0) by0 = pq.y; if (pq.y > by1) by1 = pq.y; if (pq.w > mw) mw = pq.w; }
+    var vy0 = m.st - m.top - m.V * 0.5, vy1 = m.st - m.top + m.V * 1.5;
+    if (by1 < vy0 || by0 > vy1) return;
+    var pad = mw * 2 + 12;
+    this.box = [Math.max(0, Math.floor((bx0 - pad) * dev)), Math.max(0, Math.floor((by0 - pad) * dev)), Math.ceil((bx1 - bx0 + pad * 2) * dev), Math.ceil((by1 - by0 + pad * 2) * dev)];
     c.setTransform(dev, 0, 0, dev, 0, 0);
     var col = css(mix(P.ink, [1, 1, 1], 0.05)), LX = -0.49, LY = -0.87, drops = [];
     // group the parcels into connected runs: a pause in the flow, or a tail thinner than a thread, breaks the stream

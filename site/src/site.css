@@ -8,7 +8,7 @@
 @property --wob{syntax:"<angle>";inherits:false;initial-value:0deg}
 body{margin:0;background:#E4E4E1;color:#1B1F27;font-family:Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
-.sc{position:relative;container-type:inline-size;overflow:hidden;background:var(--g);color:var(--ink);font-family:"Figtree",system-ui,sans-serif;isolation:isolate;border-radius:16px;box-shadow:0 0 0 1px rgba(20,24,32,.1);--u:1cqw;--r:calc(1.2*var(--u))}
+.sc{position:relative;container-type:inline-size;display:flow-root;overflow:hidden;overflow:clip;background:var(--g);color:var(--ink);font-family:"Figtree",system-ui,sans-serif;isolation:isolate;border-radius:16px;box-shadow:0 0 0 1px rgba(20,24,32,.1);--u:1cqw;--r:calc(1.2*var(--u))}
 @media (min-width:760px){
   .sc{aspect-ratio:16/10}
 }
@@ -450,3 +450,5 @@ html,body{margin:0;background:#A9E4FF;overflow-x:clip}
 @keyframes sa6{0%{opacity:0}45.49%{opacity:0}45.5%{opacity:1}96.99%{opacity:1}97%{opacity:0}100%{opacity:0}}
 @keyframes cue{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(.5*var(--u)))}}
 @keyframes e-drift{to{transform:translate(calc(12*var(--u)),calc(-8*var(--u))) scale(1.15)}}
+/* parts of the page that are off screen pause their animations (perf.js) */
+[data-off],[data-off] *,[data-off] *::before,[data-off] *::after{animation-play-state:paused!important}
