@@ -314,7 +314,7 @@ html,body{margin:0;background:#A9E4FF;overflow-x:clip}
 .sc .wcard{transform:perspective(var(--pp)) translateY(var(--y)) translateZ(var(--P)) rotateY(calc(var(--A)*(2*var(--ph) - 1))) translateZ(calc(-1*var(--P)));animation:ring var(--T) linear calc(-1*var(--ph)*var(--T)) infinite}
 .wc20 .wl{animation-delay:-0.9s}.wc21 .wl{animation-delay:-2.7s}.wc22 .wl{animation-delay:-4.5s}.wc23 .wl{animation-delay:-6.3s}
 @media (min-width:760px){
-  .sc .wcard{--pp:var(--P);--A:64deg;--T:32s}
+  .sc .wcard{--pp:var(--P);--A:64deg;--T:64s}
   .sc .wc0{--ph:0.0000;--y:-7cqw}
   .sc .wc1{--ph:0.1250;--y:-7cqw}
   .sc .wc2{--ph:0.2500;--y:-7cqw}
@@ -341,7 +341,7 @@ html,body{margin:0;background:#A9E4FF;overflow-x:clip}
   .sc .wc23{--ph:0.8750;--y:7cqw}
 }
 @media (max-width:759.98px){
-  .sc .wcard{--pp:calc(2*var(--P));--A:80deg;--T:19s}
+  .sc .wcard{--pp:calc(2*var(--P));--A:80deg;--T:38s}
   .sc .wc0{--ph:0.0000;--y:-15.8cqw}
   .sc .wc1{--ph:0.1667;--y:-15.8cqw}
   .sc .wc2{--ph:0.3333;--y:-15.8cqw}

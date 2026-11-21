@@ -42,7 +42,7 @@
 .mvpm::after{transform:rotate(90deg)}
 .mvl li.on .mvpm::after{transform:rotate(0)}
 .mvl p{margin:0;overflow:hidden;font-size:calc(1.35*var(--u));line-height:1.45;color:color-mix(in srgb,var(--ink) 80%,transparent);max-height:0;opacity:0;transition:max-height .4s ease,opacity .3s,padding .4s}
-.mvl li.on p{max-height:calc(9*var(--u));opacity:1;padding-bottom:calc(1.4*var(--u))}
+.mvl li.on p{max-height:calc(12*var(--u));opacity:1;padding-bottom:calc(1.4*var(--u))}
 @media (max-width:759.98px){
   .sc .mvfine{font-size:3.2cqw}
   .sc .mvw{grid-template-columns:minmax(0,1fr);gap:7cqw;max-width:none;margin-top:6cqw}
@@ -54,6 +54,6 @@
   .sc .mvch img{width:6.6cqw;height:6.6cqw}
   .sc .mvmc{width:34cqw}.sc .mvmc i{font-size:4.2cqw}.sc .mvmc em{font-size:3.3cqw}.sc .mvmc small{font-size:2.6cqw}
   .sc .mvl b{font-size:5.6cqw}.sc .mvl button{padding:4cqw 0}.sc .mvpm{width:3.6cqw;height:3.6cqw}
-  .sc .mvl p{font-size:4cqw}.sc .mvl li.on p{max-height:34cqw;padding-bottom:4cqw}
+  .sc .mvl p{font-size:4cqw}.sc .mvl li.on p{max-height:44cqw;padding-bottom:4cqw}
 }
 @media (prefers-reduced-motion:reduce){.mvc,.mvo>*,.mvl p{transition:none}.mvc.hint{animation:none}}
