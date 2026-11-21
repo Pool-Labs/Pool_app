@@ -22,7 +22,12 @@ HEAD = '''<!doctype html>
 <meta property="og:url" content="https://poolapp.co/">
 <meta property="og:title" content="Pool: the social layer of money">
 <meta property="og:description" content="One pool and one card for every group you’re in.">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://pool-website-lovat.vercel.app/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pool: the social layer of money. One pool and one card for every group you’re in.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://pool-website-lovat.vercel.app/assets/og.jpg">
 <meta name="theme-color" content="#A9E4FF">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
