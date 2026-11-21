@@ -7,11 +7,11 @@
   const sec = document.getElementById('faq'); if (!sec) return;
   const box = sec.querySelector('[data-faq]');
   const Q = [
-    ['What is Pool?', 'The social layer of money. Pool is social spending for your groups: start a pool with your people, everyone spends from it with their own card, and the whole group sees every dollar.'],
+    ['What is Pool?', 'The social layer of money. Your life is social, and now your money is too: start a pool with your friends, everyone spends from it with their own card, and everyone sees every dollar.'],
     ['Who controls the money?', 'The pool creator decides if everyone can spend or only the people they pick, and can change it anytime. Every spend shows up for the whole pool, and nobody can move the pool’s money into their own account, the creator included.'],
-    ['What does Drippy do?', 'Drippy is part of your pool. It researches options, makes suggestions and pays for things, but only after your group says yes.'],
+    ['What does Drippy do?', 'Drippy works inside your pool. It researches options, makes suggestions and pays for things, but only after your group says yes. Everyone can try Drippy when Pool launches; after that, unlock it with droplets or a Pool subscription.'],
     ['Where will our money be kept?', 'With a partner bank, never in one person’s account. Pool is a fintech, not a bank.'],
-    ['What are droplets?', 'Rewards your pool earns for spending together and showing up for each other. The more you stack, the bigger the rewards: discounts, waived fees, exclusive merch, Drippy power-ups and a custom physical Pool card. Droplets have no cash value.'],
+    ['What are droplets?', 'Rewards your pool earns for spending together and showing up for each other. The more you stack, the bigger the rewards: discounts, waived fees, exclusive merch, Drippy access and a custom physical Pool card. Droplets have no cash value.'],
     ['Can we get a physical card?', 'Yes. Everyone gets their own virtual card in each pool they’re in, and once your pool stacks enough droplets you can redeem them for your own custom physical Pool card.'],
     ['When can we start?', 'Pool is launching very soon. Join the waitlist for early access, and sign up with your friends so you all get in together.']
   ];
