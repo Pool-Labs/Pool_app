@@ -13,7 +13,7 @@
     ['Where will our money be kept?', 'With a partner bank, never in one person’s account. Pool is a fintech, not a bank.'],
     ['What are droplets?', 'Rewards your pool earns for spending together and showing up for each other. Use them on perks and merch drops, members-only events and early access, a custom card and custom looks for your pool and Drippy, and a say in what Pool builds next. Every friend who joins with your invite link boosts your droplet multiplier.'],
     ['Can we get a physical card?', 'Yes. Everyone gets their own virtual card in each pool they’re in, and once your pool stacks enough droplets you can redeem them for your own custom physical Pool card.'],
-    ['When can we start?', 'Pool is launching very soon. Join the waitlist for early access, then share your invite link: every friend who joins moves you up the list and boosts your droplet multiplier.']
+    ['When can we start?', 'Pool is launching very soon. Join the waitlist for early access, then share your invite link: every friend who joins moves you up the list and boosts your droplet multiplier. Early joiners also get a founding badge.']
   ];
   const N = Q.length;
   const COL = ['ink', 'red', 'lime', 'purple', 'pink', 'orange', 'royal'];

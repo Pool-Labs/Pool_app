@@ -22,12 +22,12 @@ HEAD = '''<!doctype html>
 <meta property="og:url" content="https://poolapp.co/">
 <meta property="og:title" content="Pool: the social layer of money">
 <meta property="og:description" content="Your life is social. Now your money is too. Launching very soon: get early access.">
-<meta property="og:image" content="https://pool-website-lovat.vercel.app/assets/og.jpg">
+<meta property="og:image" content="https://poolapp.co/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Pool: the social layer of money. Your life is social. Now your money is too. Launching very soon.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://pool-website-lovat.vercel.app/assets/og.jpg">
+<meta name="twitter:image" content="https://poolapp.co/assets/og.jpg">
 <meta name="theme-color" content="#A9E4FF">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
@@ -42,7 +42,7 @@ HEAD = '''<!doctype html>
 
 
 def build():
-    css = '\n'.join((SRC / f).read_text() for f in ('site.css', 'site-extra.css', 'moves.css', 'drippy.css', 'groups.css', 'droplets.css', 'faq.css'))
+    css = '\n'.join((SRC / f).read_text() for f in ('site.css', 'site-extra.css', 'moves.css', 'drippy.css', 'groups.css', 'rewards.css', 'faq.css'))
     js = '\n'.join((SRC / f).read_text() for f in ('lfx.js', 'site.js', 'moves.js', 'drippy.js', 'groups.js', 'faq.js', 'perf.js', 'debug.js'))
     html = HEAD.replace('{css}', css.strip()) + (SRC / 'page.html').read_text().strip() + '\n<script>\n' + js + '\n</script>\n</body>\n</html>\n'
     if DIST.exists():
