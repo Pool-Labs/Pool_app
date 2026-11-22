@@ -1,0 +1,29 @@
+/* Contact page (/contact): the early access page's layout (early.css) with the team's email addresses on the left and,
+   on the right, either the message form (once /api/contact says it can send) or a card with the email address to copy. */
+.ct-list{margin:calc(3*var(--u)) 0 0;padding:0;list-style:none;display:grid;gap:calc(1.2*var(--u));max-width:calc(36*var(--u))}
+.ct-row{display:flex;flex-direction:column;gap:8px;padding:calc(1.4*var(--u)) calc(1.6*var(--u));border-radius:calc(1.6*var(--u));background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85)}
+.ct-rt b{display:block;font-weight:700;font-size:clamp(16px,1.2*var(--u),19px)}
+.ct-rt span{display:block;margin-top:2px;font-size:clamp(14px,1*var(--u),16px);color:color-mix(in srgb,var(--ink) 68%,transparent)}
+.ct-addr{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ct-addr a{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:700;font-size:clamp(16px,1.2*var(--u),19px);text-decoration:underline;text-decoration-color:rgba(23,43,71,.3);text-underline-offset:.2em}
+.ct-copy{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px rgba(23,43,71,.12);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.ct-copy:active{transform:scale(.97)}
+.ct-more{margin:calc(2.4*var(--u)) 0 0;font-size:clamp(15px,1.05*var(--u),17px);color:color-mix(in srgb,var(--ink) 72%,transparent)}
+.ct-more a{color:var(--ink);font-weight:700}
+.ct-fh{margin:0 0 18px;font-family:"Titan One",system-ui,sans-serif;font-weight:400;font-size:clamp(24px,2*var(--u),32px);line-height:1.1}
+.ct-fs{margin:-8px 0 0;font-size:16px;line-height:1.5;color:color-mix(in srgb,var(--ink) 72%,transparent)}
+.ct .ct-pill{display:flex;width:100%;height:58px;margin:22px 0 0;padding:0 6px 0 18px;background:#EEF6FC}
+.ct .ct-pill .jin{font-size:17px;font-weight:700;color:var(--ink)}
+.ct .ct-pill .go{height:46px;padding:0 20px;font-size:15px}
+.ct-open{text-decoration:none;margin-top:14px}
+.ct textarea{min-height:140px}
+@media (max-width:759.98px){
+  /* phones: heading, then the form (or email card), then the addresses */
+  .ct .ea-intro{display:contents}
+  .ct #ct-h{order:1}.ct .ea-lead{order:2}.ct .ea-formwrap{order:3}.ct .ct-list{order:4}.ct .ct-more{order:5}
+  .ct .ea-grid{gap:0}
+  .ct .ea-formwrap{padding-top:15cqw}
+  .ct-list{margin-top:7cqw;gap:3cqw;max-width:none}
+  .ct-more{margin-top:5cqw}
+  .ct-row{padding:4cqw 4.4cqw;border-radius:4.4cqw}
+}

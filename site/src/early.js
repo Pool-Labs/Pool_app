@@ -3,15 +3,6 @@
    function (a local preview) it falls back to the Loops form endpoint with the email and name only. An invite code from
    ?ref= or the home page (localStorage) is passed along. The pass beside the form shows the name as it is typed. */
 (function () {
-  var nav = document.querySelector('.nav'), mb = nav && nav.querySelector('.mb'), menu = document.getElementById('menu');
-  if (mb && menu) {
-    var setMenu = function (open) { menu.hidden = !open; mb.setAttribute('aria-expanded', open ? 'true' : 'false'); };
-    mb.addEventListener('click', function () { setMenu(menu.hidden); });
-    menu.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); mb.focus(); } });
-    document.addEventListener('pointerdown', function (e) { if (!menu.hidden && !nav.contains(e.target)) setMenu(false); });
-  }
-
   var form = document.getElementById('ea-form'), msg = document.getElementById('ea-msg');
   if (!form) return;
   var REF = /^[a-z2-9]{8}$/, ref = '', qs;

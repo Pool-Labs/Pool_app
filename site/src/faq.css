@@ -39,9 +39,8 @@
 .dk{display:grid;padding-top:calc(3.6*var(--t))}
 .dk-c{grid-area:1/1;position:relative;isolation:isolate;display:flex;flex-direction:column;padding:calc(2.6*var(--t)) calc(2.6*var(--t)) calc(2.4*var(--t));border-radius:calc(2.4*var(--t));color:var(--sc,#fff);box-shadow:0 calc(1.2*var(--t)) calc(3*var(--t)) calc(-1.6*var(--t)) rgba(23,43,71,.4);transform-origin:50% 0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s ease}
 .dk-bg{background:linear-gradient(180deg,#FFFFFF,#F2F8FD)}
-/* the cards behind are calm white, like the phone stack; only the answer in front shows its colour */
-.dk-bg::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--sb);opacity:0;transition:opacity .3s ease}
-.dk-c[data-r="0"] .dk-bg::before{opacity:1}
+/* every card in the stack shows its own colour, so the next questions peek out above the open one in theirs */
+.dk-bg::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--sb);opacity:1;transition:opacity .3s ease}
 .dk-c[data-r="0"]{z-index:20}
 .dk-c[data-r="1"]{z-index:12;transform:translateY(calc(-1.8*var(--t))) scale(.94)}
 .dk-c[data-r="2"]{z-index:10;transform:translateY(calc(-3.6*var(--t))) scale(.88)}
