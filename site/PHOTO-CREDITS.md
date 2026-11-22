@@ -25,8 +25,9 @@ Hero wall photos (Round 3, camera roll mix, locked 17 Nov 2026). All from Unspla
 
 Card photo: David Schultz (https://unsplash.com/@davidschultz), https://unsplash.com/photos/uP0XEms7Ias
 
-Droplets section (what droplets unlock), from Unsplash:
-- Perks: Vitaly Gariev (https://unsplash.com/@silverkblack), https://unsplash.com/photos/MOywqRZj1LM
-- Drops: Charles Etoroma (https://unsplash.com/@charlesetoroma), https://unsplash.com/photos/K7L5V45Vn1U
-- Access (members-only events): Abigail Lynn (https://unsplash.com/@shmabbss), https://unsplash.com/photos/rdmJc2Os4EM
-- A say in Pool: Vitaly Gariev (https://unsplash.com/@silverkblack), https://unsplash.com/photos/8gAbl776pc0
+Droplets section (what droplets unlock), from Unsplash (files assets/rw2-*.webp):
+- Perks: Ansaf A (https://unsplash.com/@westendlurker), https://unsplash.com/photos/gEHixylWHUE
+- Drops: Mediamodifier (https://unsplash.com/@mediamodifier), https://unsplash.com/photos/kJXGTOY1wLQ (blank hoodie; the Pool logo print was added by us)
+- Access (members-only events): DESIGNECOLOGIST (https://unsplash.com/@designecologist), https://unsplash.com/photos/-ufMDkBOwGY
+- Make it yours: no photo; three of the site's own Pool cards rendered with photos already on the site
+- A say in Pool: Karthik Balakrishnan (https://unsplash.com/@karthikb351), https://unsplash.com/photos/Y4zNMW3pQAs

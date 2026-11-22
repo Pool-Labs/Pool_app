@@ -13,21 +13,12 @@
 .rw-cd{height:100%;padding:calc(.7*var(--u));border-radius:calc(1.7*var(--u));background:linear-gradient(180deg,#FFFFFF,#F2F8FD);box-shadow:0 calc(1.2*var(--u)) calc(3*var(--u)) calc(-1.6*var(--u)) rgba(23,43,71,.28),inset 0 0 0 1px rgba(23,43,71,.05)}
 .rw-tile{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:calc(1.15*var(--u));background:linear-gradient(160deg,#DDF4FF,#A9E4FF)}
 .rw-tile img{display:block;width:100%;height:100%;object-fit:cover}
-.rw-mini{position:absolute;inset:20% 14%;display:flex;flex-direction:column;justify-content:space-between;padding:8%;border-radius:calc(.7*var(--u));background:var(--btnbg);box-shadow:var(--gloss),0 calc(.6*var(--u)) calc(1.4*var(--u)) rgba(115,8,22,.4);transform:rotate(-7deg)}
-.rw-mini b{font-family:"Titan One",system-ui,sans-serif;font-weight:400;color:#fff;font-size:calc(1.2*var(--u));line-height:1}
-.rw-mini i{align-self:flex-end;width:28%;height:18%;border-radius:999px;background:rgba(255,255,255,.35)}
 .rw-tx{padding:calc(1.1*var(--u)) calc(.5*var(--u)) calc(.6*var(--u))}
 .rw-m h3{margin:0;font-family:"Titan One",system-ui,sans-serif;font-weight:400;font-size:calc(1.4*var(--u));line-height:1.05;color:var(--ink)}
 .rw-m p{margin:calc(.4*var(--u)) 0 0;font-size:calc(.98*var(--u));line-height:1.4;color:color-mix(in srgb,var(--ink) 74%,transparent);text-wrap:pretty}
-/* Make it yours: three custom cards fanned out in the site's colours */
+/* Make it yours: three real Pool cards (the hero card, rendered with different groups and colours) */
 .rw-fanbg{background:radial-gradient(90% 80% at 30% 20%,#EAF8FF,#BFE9FF 60%,#9ADBFF)}
-.rw-fan{position:absolute;inset:0}
-.rw-fan .rw-mini{inset:26% 20% 22%;transform-origin:50% 120%}
-.rw-fan .rw-c1{background:linear-gradient(160deg,#8466FF,#5B3BE8 60%,#4A2BC9);transform:rotate(-17deg) translate(-12%,2%)}
-.rw-fan .rw-c2{background:linear-gradient(150deg,#ECFF7A,#BDF23C 55%,#8FD61F);transform:rotate(-3deg)}
-.rw-fan .rw-c2 b{color:#172B47}.rw-fan .rw-c2 i{background:rgba(23,43,71,.18)}
-.rw-fan .rw-c3{transform:rotate(12deg) translate(12%,-2%)}
-.rw-fan .rw-c1 b,.rw-fan .rw-c2 b{visibility:hidden}
+.rw-tile img.rw-cardsimg{object-fit:contain}
 @media (max-width:759.98px){
   .rw-h{font-size:9cqw}
   .rw-h span{display:block}
@@ -37,8 +28,6 @@
   .rw-dot{top:calc(var(--dy) - 2.6cqw);left:0;width:5.2cqw;height:5.2cqw;margin-left:0;box-shadow:var(--gloss),0 0 0 1cqw rgba(163,16,31,.16)}
   .rw-cd{display:grid;grid-template-columns:19.2cqw minmax(0,1fr);align-items:center;gap:3.4cqw;padding:2cqw 3cqw 2cqw 2cqw;border-radius:4.6cqw}
   .rw-tile{aspect-ratio:1;border-radius:3.2cqw}
-  .rw-mini{inset:24% 12%;padding:9%;border-radius:1.4cqw}
-  .rw-mini b{font-size:2.6cqw}
   .rw-tx{padding:0}
   .rw-m h3{font-size:4.6cqw}
   .rw-m p{margin-top:.8cqw;font-size:3.3cqw;line-height:1.35}
