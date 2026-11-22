@@ -20,7 +20,7 @@
 .rw-fanbg{background:radial-gradient(90% 80% at 30% 20%,#EAF8FF,#BFE9FF 60%,#9ADBFF)}
 .rw-tile img.rw-cardsimg{object-fit:contain}
 @media (max-width:759.98px){
-  .rw-h{font-size:9cqw}
+  .sc.ty0 .bh.rw-h{font-size:8.6cqw}
   .rw-h span{display:block}
   .rw-ms{--g:2.4cqw;--dy:11.6cqw;grid-template-columns:1fr;width:100%;margin-top:8cqw}
   .rw-m{padding:0 0 0 8.4cqw}
