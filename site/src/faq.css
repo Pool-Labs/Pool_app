@@ -12,6 +12,7 @@
 .st-royal{--sb:linear-gradient(165deg,#4E7BFF,#2B54F0 60%,#1E3FCB)}
 .st-red{--sb:radial-gradient(120% 90% at 20% 10%,#FF6A6A,#E01B33 45%,#9C0C22)}
 .st-lime{--sb:linear-gradient(150deg,#ECFF7A,#BDF23C 55%,#8FD61F);--sc:#172B47}
+.st-teal{--sb:linear-gradient(160deg,#5EE6D3,#17B8A5 58%,#0D8C7F);--sc:#172B47}
 .st-pink{--sb:linear-gradient(160deg,#FF6FB8,#E8318F 60%,#CC1F78)}
 /* laptops: the frosted list of questions */
 .gx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:calc(2*var(--t));align-items:stretch;width:min(100%,calc(84*var(--t)));text-align:left}

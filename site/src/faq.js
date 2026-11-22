@@ -7,16 +7,17 @@
   const sec = document.getElementById('faq'); if (!sec) return;
   const box = sec.querySelector('[data-faq]');
   const Q = [
-    ['What is Pool?', 'The social layer of money. Your life is social, and now your money is too: start a pool with your friends, everyone spends from it with their own card, and everyone sees every dollar.'],
+    ['What is Pool?', 'The social layer of money. Your life is social, and now your money is too: your group chips in to one shared pool, everyone spends it with their own card, and everyone sees every dollar.'],
+    ['Whose money does my card spend?', 'The group’s. Your Pool card spends the pool’s shared money, the money your group chipped in together, not your personal account. Everyone has their own card, so you can each tap for the group, and every spend shows up for everyone.'],
     ['Who controls the money?', 'The pool creator decides if everyone can spend or only the people they pick, and can change it anytime. Every spend shows up for the whole pool, and nobody can move the pool’s money into their own account, the creator included.'],
     ['What does Drippy do?', 'Drippy works inside your pool. It researches options, makes suggestions and pays for things, but only after your group says yes. Drippy is included free for a limited time when Pool launches.'],
     ['Where will our money be kept?', 'With a partner bank, never in one person’s account. Pool is a fintech, not a bank.'],
     ['What are droplets?', 'Rewards your pool earns for spending together and showing up for each other. Use them on perks and merch drops, members-only events and early access, a custom card and custom looks for your pool and Drippy, and a say in what Pool builds next. Every friend who joins with your invite link boosts your droplet multiplier.'],
-    ['Can we get a physical card?', 'Yes. Everyone gets their own virtual card in each pool they’re in, and once your pool stacks enough droplets you can redeem them for your own custom physical Pool card.'],
+    ['Can we get a physical card?', 'Yes. Everyone gets their own virtual card in each pool they’re in, all spending the pool’s shared money, and once your pool stacks enough droplets you can redeem them for your own custom physical Pool card.'],
     ['When can we start?', 'Pool is launching very soon. Join the waitlist for early access, then share your invite link: every friend who joins moves you up the list and boosts your droplet multiplier. Early joiners also get a founding badge.']
   ];
   const N = Q.length;
-  const COL = ['ink', 'red', 'lime', 'purple', 'pink', 'orange', 'royal'];
+  const COL = ['ink', 'teal', 'red', 'lime', 'purple', 'pink', 'orange', 'royal'];
   const MOOD = ['happy', 'look', 'smug', 'paid', 'happy', 'paid', 'happy'];
   const CTA = '<a class="st-cta" href="/early-access">Get early access</a>';
   const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -16,12 +16,12 @@ HEAD = '''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pool: the social layer of money</title>
-<meta name="description" content="Pool is the social layer of money. Your life is social. Now your money is too. Launching very soon: get early access.">
+<meta name="description" content="Pool is the social layer of money: your group chips in to one shared pool, and everyone spends it with their own card. Launching very soon.">
 <link rel="canonical" href="https://poolapp.co/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://poolapp.co/">
 <meta property="og:title" content="Pool: the social layer of money">
-<meta property="og:description" content="Your life is social. Now your money is too. Launching very soon: get early access.">
+<meta property="og:description" content="Your life is social. Now your money is too. One shared pool for your group, and everyone spends it with their own card.">
 <meta property="og:image" content="https://poolapp.co/assets/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -54,7 +54,7 @@ def build():
     def subpage(slug, title, desc, body, css_files, js_files):
         page_css = '\n'.join((SRC / f).read_text() for f in ('site.css', 'site-extra.css', 'faq.css') + css_files).replace('url(assets/', 'url(/assets/')
         head = (HEAD.replace('<title>Pool: the social layer of money</title>', f'<title>{title}</title>')
-                .replace('content="Pool is the social layer of money. Your life is social. Now your money is too. Launching very soon: get early access."', f'content="{desc}"')
+                .replace('content="Pool is the social layer of money: your group chips in to one shared pool, and everyone spends it with their own card. Launching very soon."', f'content="{desc}"')
                 .replace('<link rel="canonical" href="https://poolapp.co/">', f'<link rel="canonical" href="https://poolapp.co/{slug}">')
                 .replace('<meta property="og:url" content="https://poolapp.co/">', f'<meta property="og:url" content="https://poolapp.co/{slug}">')
                 .replace('<meta property="og:title" content="Pool: the social layer of money">', f'<meta property="og:title" content="{title}">')
