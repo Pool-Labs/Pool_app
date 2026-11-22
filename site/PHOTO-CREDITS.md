@@ -31,3 +31,11 @@ Droplets section (what droplets unlock), from Unsplash (files assets/rw2-*.webp)
 - Access (members-only events): DESIGNECOLOGIST (https://unsplash.com/@designecologist), https://unsplash.com/photos/-ufMDkBOwGY
 - Make it yours: no photo; three of the site's own Pool cards rendered with photos already on the site
 - A say in Pool: Karthik Balakrishnan (https://unsplash.com/@karthikb351), https://unsplash.com/photos/Y4zNMW3pQAs
+
+Money is social now (stories row), from Unsplash (files assets/soc-*-sq.webp, cropped square for the circles):
+- Dorm 3C: Ilya Semenov (https://unsplash.com/@si1og), https://unsplash.com/photos/Q821Dxp7mNs
+- Hotpot club: tommao wang (https://unsplash.com/@tommaomaoer), https://unsplash.com/photos/MAFMkfevd7w
+- Concert night: Illia Horokhovsky (https://unsplash.com/@fili_ja), https://unsplash.com/photos/z1CvDQ8-HcI
+- Game night: Emmanuel Yeboah Okine (https://unsplash.com/@emmanuel_okine), https://unsplash.com/photos/JLlRseM44Bg
+- Apt 4B: Crystal Wen (https://unsplash.com/@cuwenever), https://unsplash.com/photos/xhfQeak_wdQ (cropped above a can at the bottom of the frame)
+- Hallway hangs: Emmanuel Yeboah Okine (https://unsplash.com/@emmanuel_okine), https://unsplash.com/photos/54YRS8qOTvY

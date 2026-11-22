@@ -694,7 +694,7 @@ var LFX = (function () {
   // the words on the page are obstacles: bubbles flow around them like water around stones
   Bubbles.prototype.obstacles = function (m, now) {
     if (this.obs && now - this.obsT < 600) return this.obs;
-    var els = this.f.epg.querySelectorAll('.epc .bh, .epc .bs, .echips > *, .esteps > li, .eps3 .join'), o = [];
+    var els = this.f.epg.querySelectorAll('.epc .bh, .epc .bs, .so-d > *, .esteps > li, .eps3 .join'), o = [];
     for (var i = 0; i < els.length; i++) {
       var r = els[i].getBoundingClientRect();
       if (!r.width) continue;
