@@ -1,0 +1,68 @@
+/* Money is social now: real photos of friends together. Four ways to show them while the founder picks
+   (preview links show a switcher at the bottom; poolapp.co only ever shows the default, D). */
+.sov-v{display:none;width:100%}
+html:not([data-so]) .sov-v[data-v="d"],html[data-so="a"] .sov-v[data-v="a"],html[data-so="b"] .sov-v[data-v="b"],html[data-so="c"] .sov-v[data-v="c"],html[data-so="d"] .sov-v[data-v="d"]{display:block}
+
+/* A: the current bubbles, with a real photo instead of a face */
+.so-a{display:grid;grid-template-columns:repeat(3,max-content);justify-content:center;gap:calc(.9*var(--u));margin-top:calc(2.6*var(--u))}
+.so-a-c{display:flex;align-items:center;gap:calc(.9*var(--u));padding:calc(.45*var(--u)) calc(1.5*var(--u)) calc(.45*var(--u)) calc(.45*var(--u));border-radius:calc(1.6*var(--u));background:#fff;color:#172B47;font-weight:700;font-size:calc(1.2*var(--u));text-align:left;box-shadow:0 calc(.6*var(--u)) calc(1.6*var(--u)) calc(-.6*var(--u)) rgba(23,43,71,.3)}
+.so-a-c img{flex:none;width:calc(5.4*var(--u));height:calc(5.4*var(--u));border-radius:calc(1.2*var(--u));object-fit:cover}
+
+/* B: small tilted prints, gently floating */
+.so-b{display:flex;justify-content:center;margin-top:calc(3.2*var(--u));padding:0 calc(2*var(--u))}
+.so-b-p{flex:none;margin:0 calc(-.6*var(--u));padding:calc(.7*var(--u)) calc(.7*var(--u)) 0;width:calc(12.5*var(--u));background:#fff;border-radius:calc(.5*var(--u));box-shadow:0 calc(1*var(--u)) calc(2.4*var(--u)) calc(-.8*var(--u)) rgba(23,43,71,.4);transform:rotate(var(--r));animation:so-bob 5s ease-in-out var(--d) infinite;transition:transform .3s}
+.so-b-p:nth-child(even){z-index:2}
+.so-b-p img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:calc(.25*var(--u))}
+.so-b-p figcaption{padding:calc(.7*var(--u)) 0 calc(.9*var(--u));text-align:center;font-family:"Titan One",system-ui,sans-serif;font-size:calc(1.05*var(--u));color:#172B47}
+@keyframes so-bob{50%{transform:rotate(var(--r)) translateY(calc(-.7*var(--u)))}}
+@media (hover:hover){.so-b-p:hover{transform:rotate(0) scale(1.06);z-index:5;animation-play-state:paused}}
+
+/* C: a slow, endless strip of photo tiles */
+.so-c{margin-top:calc(3*var(--u));overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.so-c-r{display:flex;gap:calc(1.2*var(--u));width:max-content;margin:0;padding:calc(1*var(--u)) 0 calc(2*var(--u));list-style:none;animation:so-move 36s linear infinite}
+.so-c-t{position:relative;flex:none;width:calc(13*var(--u));aspect-ratio:4/5;border-radius:calc(1.6*var(--u));overflow:hidden;box-shadow:0 calc(1*var(--u)) calc(2.2*var(--u)) calc(-1*var(--u)) rgba(23,43,71,.45)}
+.so-c-t:nth-child(odd){transform:rotate(-2deg)}
+.so-c-t:nth-child(even){transform:rotate(2deg) translateY(calc(.8*var(--u)))}
+.so-c-t img{display:block;width:100%;height:100%;object-fit:cover}
+.so-c-t span{position:absolute;left:calc(.8*var(--u));bottom:calc(.8*var(--u));padding:calc(.35*var(--u)) calc(.9*var(--u));border-radius:999px;background:rgba(255,255,255,.9);color:#172B47;font-weight:700;font-size:calc(1*var(--u))}
+@keyframes so-move{to{transform:translateX(calc(-50% - .6*var(--u)))}}
+
+/* D: a stories row like Instagram or Snapchat. Each photo sits in a circle with a thin gap and a thin plain ring,
+   name underneath in small app-style type. No brand colours on the rings. */
+.so-d{display:flex;justify-content:center;gap:calc(1.6*var(--u));margin:calc(2.8*var(--u)) 0 0;padding:0;list-style:none}
+.so-d-s{flex:none;display:flex;flex-direction:column;align-items:center;gap:calc(.6*var(--u));width:calc(9.4*var(--u))}
+.so-d-s i{display:block;width:calc(8*var(--u));height:calc(8*var(--u));padding:calc(.32*var(--u));border:calc(.16*var(--u)) solid rgba(23,43,71,.24);border-radius:50%}
+.so-d-s img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.so-d-s span{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#172B47;font-weight:600;font-size:calc(.95*var(--u));letter-spacing:.005em}
+.so-d .so-d-s{opacity:0;transform:scale(.82);transition:opacity .45s ease calc(var(--k)*70ms),transform .55s cubic-bezier(.3,1.45,.5,1) calc(var(--k)*70ms)}
+.so-d.in .so-d-s{opacity:1;transform:none}
+
+@media (max-width:759.98px){
+  .sc .so-a{grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4cqw}
+  .sc .so-a-c{gap:2.4cqw;padding:1.2cqw 3cqw 1.2cqw 1.2cqw;border-radius:4cqw;font-size:3.7cqw}
+  .sc .so-a-c img{width:13cqw;height:13cqw;border-radius:3cqw}
+  .sc .so-b{flex-wrap:wrap;gap:5cqw 0;padding:0}
+  .sc .so-b-p{width:27cqw;margin:0 -.6cqw;padding:1.6cqw 1.6cqw 0;border-radius:1.4cqw}
+  .sc .so-b-p figcaption{font-size:3.2cqw;padding:2cqw 0 2.4cqw}
+  .sc .sov-v[data-v="c"],.sc .sov-v[data-v="d"]{width:auto;align-self:stretch;margin-left:calc(-2.4*var(--u));margin-right:calc(-2.4*var(--u))}
+  .sc .so-c-r{gap:3cqw}
+  .sc .so-c-t{width:36cqw;border-radius:4.4cqw}
+  .sc .so-c-t span{font-size:3.2cqw;left:2.4cqw;bottom:2.4cqw;padding:1cqw 2.6cqw}
+  /* phones: the row scrolls sideways like the app, starting at the left edge */
+  .sc .so-d{justify-content:flex-start;gap:3.2cqw;margin-top:7cqw;padding:1cqw calc(2.4*var(--u)) 2cqw;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  .sc .so-d::-webkit-scrollbar{display:none}
+  .sc .so-d-s{width:21cqw;gap:1.6cqw;scroll-snap-align:start;scroll-margin-left:calc(2.4*var(--u))}
+  .sc .so-d-s i{width:20cqw;height:20cqw;padding:.8cqw;border-width:.4cqw}
+  .sc .so-d-s span{font-size:3.1cqw}
+}
+
+/* the preview-only switcher */
+.sopk{position:fixed;z-index:60;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px;border-radius:999px;background:rgba(14,26,48,.88);box-shadow:0 10px 30px -10px rgba(0,0,0,.5);font:700 13px/1 Figtree,system-ui,sans-serif;color:#fff}
+.sopk span{padding:0 8px 0 10px;opacity:.75;white-space:nowrap}
+.sopk button{min-width:44px;height:36px;border:0;border-radius:999px;background:transparent;color:#fff;font:inherit;cursor:pointer}
+.sopk button[aria-pressed="true"]{background:#fff;color:#172B47}
+
+@media (prefers-reduced-motion:reduce){
+  .so-b-p,.so-c-r{animation:none}
+  .so-d .so-d-s{opacity:1;transform:none;transition:none}
+}
