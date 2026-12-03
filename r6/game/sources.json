@@ -1,0 +1,124 @@
+{
+  "home": [
+    {
+      "ref": "F-01",
+      "app": "Tolan",
+      "took": "Home is a tiny world you turn with a swipe"
+    },
+    {
+      "ref": "F-02",
+      "app": "Finch",
+      "took": "a plain familiar list under the place, each row with a progress bar"
+    },
+    {
+      "ref": "F-04",
+      "app": "Alan",
+      "took": "berries counter pill in the top bar"
+    },
+    {
+      "ref": "F-06",
+      "app": "Bump",
+      "took": "friends gathered here, with candid photo faces"
+    },
+    {
+      "ref": "F-01",
+      "app": "Tolan",
+      "took": "only three icons as nav"
+    }
+  ],
+  "pool": [
+    {
+      "ref": "F-03",
+      "app": "Finch",
+      "took": "the scene changes with what the group did, with a banner"
+    },
+    {
+      "ref": "F-05",
+      "app": "Abode",
+      "took": "the group’s faces docked around their shared place"
+    },
+    {
+      "ref": "F-09",
+      "app": "BitePal",
+      "took": "one huge number in ink"
+    },
+    {
+      "ref": "F-07",
+      "app": "Duolingo",
+      "took": "progress as a walkable path of round stops, the character beside it"
+    },
+    {
+      "ref": "F-06",
+      "app": "Bump",
+      "took": "sun-yellow pill button"
+    }
+  ],
+  "moments": [
+    {
+      "ref": "F-06",
+      "app": "Bump",
+      "took": "candid photo faces of friends who were here"
+    },
+    {
+      "ref": "F-07",
+      "app": "Duolingo",
+      "took": "a dotted path of round stops"
+    },
+    {
+      "ref": "F-04",
+      "app": "Alan",
+      "took": "berries counter pill in the top bar"
+    }
+  ],
+  "add": [
+    {
+      "ref": "F-09",
+      "app": "BitePal",
+      "took": "one huge number in ink"
+    },
+    {
+      "ref": "F-06",
+      "app": "Bump",
+      "took": "sun-yellow pill button"
+    }
+  ],
+  "landed": [
+    {
+      "ref": "F-10",
+      "app": "Finch",
+      "took": "a flat sunburst with the character in the centre"
+    },
+    {
+      "ref": "F-09",
+      "app": "BitePal",
+      "took": "huge black number on a cream ground"
+    },
+    {
+      "ref": "F-10",
+      "app": "Finch",
+      "took": "a strip of ticks under the number, here the members"
+    },
+    {
+      "ref": "F-09",
+      "app": "BitePal",
+      "took": "black pill button"
+    }
+  ],
+  "drip": [
+    {
+      "ref": "F-11",
+      "app": "BitePal",
+      "took": "items that dress the place, here unlocked by group goals instead of bought"
+    },
+    {
+      "ref": "F-12",
+      "app": "stoic",
+      "took": "a souvenir per finished goal on an airy shelf"
+    },
+    {
+      "ref": "F-04",
+      "app": "Alan",
+      "took": "berries counter pill"
+    }
+  ]
+}

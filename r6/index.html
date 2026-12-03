@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Round 6: Pool in six worlds</title>
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{--ink:#172B47;--mute:#5D6878;--line:#E6E8EC}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#F5F6F8;color:var(--ink);font:400 16px/1.4 Figtree,system-ui,sans-serif;touch-action:manipulation}
+.hub6{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 36px) 18px calc(env(safe-area-inset-bottom,0px) + 40px)}
+.hub6-k{margin:0 0 6px;font-weight:700;font-size:13px;color:var(--mute)}
+.hub6 h1{margin:0;font:900 46px/.95 Fraunces,serif;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;letter-spacing:-.02em}
+.hub6-l{margin:12px 0 22px;color:#3B4656;font-size:16px}
+.hub6-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hub6-w{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent}
+.hub6-t{position:relative;display:block;aspect-ratio:390/600;border-radius:22px;overflow:hidden;background:#E9EBEF}
+.hub6-t img{display:block;width:100%;height:auto}
+.hub6-t b{position:absolute;left:10px;top:10px;display:grid;place-items:center;width:28px;height:28px;border-radius:14px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.hub6-n{font-weight:700;font-size:17px;line-height:1.15}
+.hub6-i{font-size:13px;color:var(--mute);line-height:1.3}
+.hub6-w:active .hub6-t{transform:scale(.98)}
+.hub6-f{margin:26px 0 0;font-size:13px;color:var(--mute)}
+.hub6-f a{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<main class="hub6">
+<p class="hub6-k">Pool app · Round 6</p>
+<h1>Pool in six worlds</h1>
+<p class="hub6-l">The same Pool (Home, Friday dinners, Moments, adding money) designed six ways. Open one, tap around, and use the pill at the top to switch worlds on the same screen. Turn on "Show where each piece is from" in that pill to see what came from which app.</p>
+<div class="hub6-g" id="hub6g"></div>
+<p class="hub6-f">Names, photos and amounts are examples. <a href="../index.html">All rounds</a></p>
+</main>
+<script>
+(function () {
+  var W = [['camera','A','Camera roll','Every pool is a camera roll; money moves arrive as photos.'],
+           ['poster','B','Poster club','Each pool owns one loud colour and a headline-size total.'],
+           ['toybox','C','Toybox','Chunky, pressable pools with Drippy in a little room.'],
+           ['zine','D','Scrapbook','Pools as paper books the group fills, one print at a time.'],
+           ['liquid','E','Liquid light','The pool is water and light; glass floats on top.'],
+           ['game','F','Game world','Each pool is a small island; filling it moves the group along.']];
+  document.getElementById('hub6g').innerHTML = W.map(function (w) {
+    return '<a class="hub6-w" href="' + w[0] + '/index.html"><span class="hub6-t"><img src="thumbs/' + w[0] + '.webp" alt="" loading="lazy" width="390" height="600"><b>' + w[1] + '</b></span>' +
+      '<span class="hub6-n">' + w[2] + '</span><span class="hub6-i">' + w[3] + '</span></a>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

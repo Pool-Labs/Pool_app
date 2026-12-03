@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7EC3E8">
+<title>Pool · Liquid light</title>
+<link rel="stylesheet" href="../fonts.css">
+<script src="../data.js"></script>
+<style>
+:root{
+  --ink:#172B47;--ink2:#33476A;--sun:#FFD83A;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  --dockb:calc(max(var(--sab),12px) + 8px);
+  --spring:cubic-bezier(.34,1.32,.64,1);
+  --out:cubic-bezier(.16,1,.3,1);
+  --serif:Fraunces,Georgia,serif;
+  --sans:Figtree,system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%;background:#E4EAF0}
+body{font:500 15px/1.4 var(--sans);color:var(--ink);background:#E4EAF0;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+::selection{background:var(--sun);color:var(--ink)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+img{display:block}
+ul{list-style:none}
+.ic{width:24px;height:24px;flex:none}
+
+#app{position:relative;width:100%;max-width:430px;height:100vh;height:100dvh;margin:0 auto;overflow:hidden;background:#BFE6FA;isolation:isolate}
+@media (min-width:600px){#app{box-shadow:0 0 0 1px rgba(23,43,71,.06),0 40px 90px -40px rgba(23,43,71,.35)}}
+
+/* type */
+.ttl{font-family:var(--serif);font-weight:600;font-variation-settings:"SOFT" 100,"opsz" 72;letter-spacing:-.02em;line-height:1.05;text-wrap:balance}
+.thin{font-family:var(--serif);font-weight:300;font-variation-settings:"SOFT" 100,"opsz" 144;letter-spacing:-.04em;line-height:.92;font-feature-settings:"lnum" 1}
+
+/* glass: clear (.gl) and light (.lg) */
+.gl{background:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.lg{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.9)}
+
+/* screens */
+.scr{position:absolute;inset:0;overflow:hidden}
+.scr[hidden],.scroll[hidden],[hidden]{display:none!important}
+.scroll{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.scr.in{animation:scrIn .34s var(--out) both}
+@keyframes scrIn{from{opacity:0;transform:translateY(10px) scale(.992)}}
+
+/* sky */
+.sky{position:absolute;inset:0;pointer-events:none}
+.sky.day{background:linear-gradient(180deg,#7EC3E8 0%,#BFE6FA 46%,#E9F7FF 78%)}
+.sky.eve{background:linear-gradient(180deg,#F7C873 0%,#F9DDB0 36%,#FDEFD8 56%)}
+.sky.fade{background:linear-gradient(180deg,#7EC3E8 0%,#BFE6FA 24%,#E9F7FF 46%,#FFFFFF 72%)}
+
+/* water: the level is the total */
+.water{position:absolute;left:0;right:0;top:0;height:100%;transform:translateY(100%);pointer-events:none;will-change:transform}
+.water.low{transform:translateY(calc(100% - 112px))}
+#s-home .water.low{transform:translateY(calc(100% - 210px))}
+.water.rising{transition:transform .9s var(--spring)}
+.surf{position:absolute;left:0;right:0;top:-20px;height:24px;transform-origin:50% 100%}
+.surf.slosh{animation:slosh .95s var(--out)}
+@keyframes slosh{0%{transform:scaleY(1)}28%{transform:scaleY(2.1)}58%{transform:scaleY(.62)}100%{transform:scaleY(1)}}
+.wave{position:absolute;left:0;top:0;width:200%;height:24px;animation:drift 9s linear infinite}
+.wave.back{top:-5px;animation-duration:14s;animation-delay:-5s;animation-direction:reverse}
+.wave.back path{fill:#8ACDEE;opacity:.75}
+@keyframes drift{to{transform:translateX(-50%)}}
+.wf{fill:#5BB8E3}
+.wl{fill:none;stroke:rgba(255,255,255,.7);stroke-width:2;vector-effect:non-scaling-stroke}
+.wbody{position:absolute;left:0;right:0;top:3px;bottom:0;background:linear-gradient(180deg,#5BB8E3 0,#46A4D7 140px,#2E86BE 420px,#2A7DB4 100%)}
+
+/* top controls */
+.circ{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);flex:none}
+.circ .ic{width:22px;height:22px}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(var(--sat) + 50px) 16px 0 20px}
+.hhead .ttl{font-size:36px}
+.acts{display:flex;gap:10px}
+.ptop{position:absolute;left:0;right:0;top:calc(var(--sat) + 50px);display:flex;justify-content:space-between;align-items:center;padding:0 16px;z-index:6;pointer-events:none}
+.ptop>*{pointer-events:auto}
+.capsule{height:44px;border-radius:22px;padding:0 16px 0 12px;display:inline-flex;align-items:center;gap:8px;font:600 15px/1 var(--sans);color:var(--ink)}
+.capsule .ic{width:20px;height:20px}
+
+/* dock: floating glass tab bar + detached round action */
+.dock{position:absolute;left:12px;right:12px;bottom:var(--dockb);display:flex;gap:10px;z-index:30}
+.tabbar{position:relative;flex:1;height:64px;border-radius:32px;display:flex;align-items:center;padding:0 5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(23,43,71,.12),0 12px 30px -18px rgba(23,43,71,.45)}
+.ind{position:absolute;top:5px;left:5px;width:calc((100% - 10px)/4);height:52px;border-radius:26px;background:rgba(23,43,71,.08);transition:transform .38s var(--spring)}
+.tab{position:relative;z-index:1;flex:1;height:54px;border-radius:27px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px/1 var(--sans);color:#41557A}
+.tab .ic{width:24px;height:24px}
+.tab[aria-current="page"]{color:var(--ink)}
+.fab{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;color:var(--ink);transition:transform .2s var(--out)}
+.fab:active,.cta:active,.done:active{transform:scale(.96)}
+.fab .ic{width:26px;height:26px}
+.fab.lg{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 0 .5px rgba(23,43,71,.12),0 12px 30px -18px rgba(23,43,71,.45)}
+.fab.sun{background:var(--sun);border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 10px 26px -16px rgba(150,105,0,.6)}
+.fab.sun .ic{stroke-width:2.2}
+
+/* toast */
+.toast{position:absolute;left:50%;bottom:calc(var(--dockb) + 80px);transform:translate(-50%,10px);opacity:0;z-index:80;padding:12px 18px;border-radius:22px;font:600 14px/1.3 var(--sans);color:var(--ink);text-align:center;width:max-content;max-width:calc(100% - 48px);pointer-events:none;transition:opacity .2s,transform .3s var(--out)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* pool cards: flat colour, each holding its own water level */
+.stack{--rv:104px;display:grid;margin:18px 12px 0}
+.pc{grid-area:1/1;margin-top:calc(var(--i,0) * var(--rv,64px));position:relative;width:100%;aspect-ratio:1.586;border-radius:22px;padding:16px 18px 18px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;text-align:left;box-shadow:0 -1px 0 rgba(23,43,71,.06),0 -8px 20px -14px rgba(23,43,71,.32)}
+.c-red{background:#C41E31;color:#fff}
+.c-sky{background:#8ACDEE;color:var(--ink)}
+.c-navy{background:#22406C;color:#fff}
+.c-sun{background:#FFD83A;color:var(--ink)}
+.cw{position:absolute;left:0;right:0;bottom:0;top:var(--wy);background:rgba(255,255,255,.16);pointer-events:none}
+.cw svg{position:absolute;left:0;top:-9px;width:100%;height:9px;display:block}
+.cwf{fill:rgba(255,255,255,.16)}
+.cwl{fill:none;stroke:rgba(255,255,255,.8);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.c-sun .cw,.c-sky .cw{background:rgba(255,255,255,.42)}
+.c-sun .cwf,.c-sky .cwf{fill:rgba(255,255,255,.42)}
+.c-sun .cwl,.c-sky .cwl{stroke:#fff}
+.pc-r{text-align:right}
+.pc-top,.pc-bot{position:relative;z-index:1;display:flex;justify-content:space-between;gap:12px;width:100%}
+.pc-top{align-items:flex-start}
+.pc-bot{align-items:flex-end}
+.pc-n{display:block;font:600 16.5px/1.25 var(--sans)}
+.pc-s{display:block;font:500 13px/1.3 var(--sans);opacity:.85}
+.pc-amt{font-size:30px;line-height:1;margin-top:1px}
+.pc-big{display:block;font-size:62px;margin-bottom:6px}
+.tag{flex:none;font:600 12.5px/1 var(--sans);padding:7px 10px;border-radius:13px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}
+.facestack{display:flex;padding-left:9px}
+.facestack img{width:28px;height:28px;border-radius:50%;margin-left:-9px;object-fit:cover;box-shadow:0 0 0 2px #fff}
+.pc-bot .pc-s{opacity:1}
+
+/* Now sheet (home) */
+.now{margin-top:26px;border-radius:34px 34px 0 0;border-bottom:0;padding:10px 16px calc(var(--dockb) + 100px);min-height:300px}
+.home-in .now{animation:sheetUp .6s var(--out) .12s both}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:0}}
+.grab{width:38px;height:5px;border-radius:3px;background:rgba(23,43,71,.2);margin:0 auto 10px}
+.nowh{display:flex;align-items:center;justify-content:space-between}
+.nowh .ttl{font-size:24px}
+.link{min-height:44px;padding:0 4px;display:inline-flex;align-items:center;gap:2px;font:600 15px/1 var(--sans);color:var(--ink)}
+.link .ic{width:18px;height:18px}
+.who{display:flex;align-items:center;gap:12px;margin:6px 0 14px}
+.who img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none}
+.who b{display:block;font:600 16px/1.3 var(--sans)}
+.who small{display:block;font:500 14px/1.3 var(--sans);color:var(--ink2)}
+.nowph{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:5/4;background:#d9c7b8}
+.nowph img{width:100%;height:100%;object-fit:cover}
+.when{position:absolute;left:12px;top:12px;height:30px;padding:0 11px;border-radius:15px;background:rgba(255,255,255,.9);display:flex;align-items:center;gap:7px;font:600 13px/1 var(--sans);color:var(--ink)}
+.when i{width:7px;height:7px;border-radius:50%;background:#D93042}
+
+/* pool screen */
+.phero{padding:calc(var(--sat) + 104px) 24px 0;text-align:center}
+.phero .ttl{font-size:30px}
+.big{font-size:108px;margin-top:6px}
+.pline{margin-top:8px;font:600 15px/1.35 var(--sans);color:var(--ink2)}
+.pfaces{display:flex;justify-content:center;gap:2px;margin-top:12px}
+.pf{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+.pf img{width:38px;height:38px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.goal{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none}
+.goal::before{content:"";position:absolute;left:16px;right:16px;top:0;border-top:1.5px dashed rgba(23,43,71,.3)}
+.goal span{position:absolute;right:16px;top:-24px;font:600 13px/1 var(--sans);color:var(--ink2)}
+.ghost{position:absolute;left:0;right:0;top:0;height:100%;background:rgba(140,206,238,.6);opacity:0;pointer-events:none;transition:transform .36s var(--out),opacity .25s}
+.ghost::before{content:"";position:absolute;left:0;right:0;top:-1px;border-top:2px dashed rgba(255,255,255,.95)}
+.ghost.on{opacity:1}
+.ghost span{position:absolute;right:16px;top:-17px;height:32px;padding:0 12px;border-radius:16px;display:flex;align-items:center;font:600 13px/1 var(--sans);color:var(--ink)}
+
+/* moments */
+.feed{display:flex;flex-direction:column;gap:30px;padding:0 12px calc(var(--dockb) + 104px)}
+.mo{margin:0}
+.ph{position:relative;margin:0;border-radius:28px;overflow:hidden;background:#cfdde8}
+.ph>img{width:100%;height:auto}
+.capt{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);display:flex;align-items:center;gap:10px;padding:5px 16px 5px 5px;border-radius:30px}
+.av{width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none}
+.capt b,.lcw b{display:block;font:600 14.5px/1.25 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.capt small,.lcw small{display:block;font:500 12.5px/1.25 var(--sans);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.capt>span,.lcw>span{min-width:0}
+.under{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px;padding:0 2px}
+.say{flex:1;min-width:0;font:500 15px/1.35 var(--sans);color:var(--ink);padding-left:4px}
+.onwater .under{justify-content:flex-start}
+.onwater .ph>img{aspect-ratio:4/3;object-fit:cover}
+#poolFeed{transition:opacity .25s}
+.adding #poolFeed{opacity:0}
+.rx{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.onwater .rx{justify-content:flex-start}
+.chip{height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.chip>span{height:34px;min-width:34px;padding:0 12px;border-radius:17px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 14px/1 var(--sans);color:var(--ink);background:rgba(255,255,255,.66);border:1px solid rgba(23,43,71,.1);transition:transform .2s var(--spring),background .2s}
+.chip.add>span{padding:0 8px}
+.chip .ic{width:19px;height:19px}
+.chip[aria-pressed="true"]>span{background:#fff;border-color:rgba(23,43,71,.55)}
+.chip:active>span{transform:scale(.92)}
+.em{font-size:16px;line-height:1}
+.plain .chip>span{background:rgba(23,43,71,.06);border-color:transparent}
+.plain .chip[aria-pressed="true"]>span{background:#fff;border-color:rgba(23,43,71,.55)}
+
+/* light cards (photo-less moments): white glass over the sky */
+.lc{position:relative;border-radius:28px;padding:20px 20px 18px;min-height:184px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;color:var(--ink);background:rgba(255,255,255,.64);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(23,43,71,.1)}
+.lcn{font-size:66px}
+.lcw{display:flex;align-items:center;gap:10px}
+.dot{position:absolute;top:22px;right:22px;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(23,43,71,.14)}
+
+/* moments screen */
+.people{display:flex;gap:4px;overflow-x:auto;padding:16px 12px 2px;scrollbar-width:none}
+.people::-webkit-scrollbar,.filters::-webkit-scrollbar{display:none}
+.per{flex:none;width:72px;display:flex;flex-direction:column;align-items:center;gap:6px;padding-bottom:4px}
+.ring{width:66px;height:66px;border-radius:50%;padding:3px;transition:box-shadow .2s}
+.ring img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.per[aria-pressed="true"] .ring{box-shadow:0 0 0 2px var(--ink)}
+.pn{font:600 12.5px/1 var(--sans);color:var(--ink)}
+.filters{display:flex;gap:2px;overflow-x:auto;padding:6px 10px 12px;scrollbar-width:none}
+.fchip{height:44px;flex:none;display:inline-flex;align-items:center}
+.fchip>span{height:36px;padding:0 15px;border-radius:18px;display:inline-flex;align-items:center;font:600 14px/1 var(--sans);color:var(--ink)}
+.fchip[aria-pressed="true"]>span{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:none}
+.empty{padding:40px 12px;text-align:center;color:var(--ink2);font:500 15px/1.4 var(--sans)}
+
+/* add sheet */
+.addwrap{position:absolute;inset:0;z-index:50;overflow:hidden}
+.dim{position:absolute;inset:0;width:100%;background:rgba(23,43,71,.1)}
+.sheet{position:absolute;left:0;right:0;bottom:0;border-radius:34px 34px 0 0;border-bottom:0;background:rgba(255,255,255,.86);padding:10px 20px calc(max(var(--sab),12px) + 12px)}
+.addwrap.in .sheet{animation:sheetIn .36s var(--out) both}
+.addwrap.in .dim{animation:fadeIn .3s both}
+@keyframes sheetIn{from{transform:translateY(100%)}}
+@keyframes fadeIn{from{opacity:0}}
+.sh-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sh-h .ttl{font-size:24px}
+.tint{background:rgba(23,43,71,.07)}
+.amt{font-size:96px;text-align:center;margin:12px 0 12px}
+.pills{display:flex;gap:8px}
+.pill{flex:1;height:48px;border-radius:24px;border:1px solid rgba(23,43,71,.16);background:rgba(255,255,255,.4);font:600 16px/1 var(--sans);color:var(--ink);text-align:center;transition:background .2s,color .2s}
+.pill[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.src{display:flex;align-items:center;gap:12px;margin:18px 0 16px}
+.src .circ{width:40px;height:40px}
+.src b{display:block;font:600 15px/1.3 var(--sans)}
+.src small{display:block;font:500 13px/1.35 var(--sans);color:var(--ink2);text-wrap:pretty}
+.cta{display:block;width:100%;height:56px;border-radius:28px;background:var(--sun);color:var(--ink);font:700 17px/1 var(--sans);text-align:center;border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.7);transition:transform .2s var(--out)}
+
+/* landed: clean sky, the water line rises to the new total */
+.ex{position:absolute;left:20px;top:calc(var(--sat) + 56px);height:30px;padding:0 12px;border-radius:15px;display:flex;align-items:center;font:600 12.5px/1 var(--sans);color:var(--ink)}
+.lmid{position:absolute;left:0;right:0;top:calc(var(--sat) + 116px);display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px}
+.land.in .lmid{animation:landIn .7s var(--out) both}
+@keyframes landIn{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.lnum{font-size:132px;color:var(--ink)}
+.lfaces{display:flex;padding-left:10px;margin-top:20px}
+.lfaces img{width:32px;height:32px;border-radius:50%;object-fit:cover;margin-left:-10px;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.lnote{margin-top:10px;font:600 15px/1.35 var(--sans);color:var(--ink)}
+.wlab{position:absolute;left:16px;top:-30px;height:32px;padding:0 12px;border-radius:16px;display:flex;align-items:center;font:600 13px/1 var(--sans);color:var(--ink);white-space:nowrap;z-index:2}
+.land .wlab{left:50%;transform:translateX(-50%);top:-34px;height:44px;padding:0 18px;border-radius:22px;font-size:16px}
+.done{position:absolute;left:24px;right:24px;bottom:calc(max(var(--sab),12px) + 18px);height:56px;border-radius:28px;font:700 17px/1 var(--sans);color:var(--ink);text-align:center;transition:transform .2s var(--out)}
+
+/* card screen */
+.crow{padding:calc(var(--sat) + 50px) 16px 0}
+.chead{padding:14px 24px 0;text-align:center}
+.chead .ttl{font-size:32px}
+.cwrap{position:relative;margin:24px 12px 0}
+.pc.hero{margin:0;box-shadow:none}
+.pc.hero .ttl{font-size:24px;padding-right:52px}
+.cmore{position:absolute;top:10px;right:10px;z-index:3;color:#fff}
+.c-sun .cmore,.c-sky .cmore{color:var(--ink)}
+.frost{position:absolute;inset:0;z-index:2;display:none;place-items:center;background:rgba(240,248,255,.55);color:var(--ink);font:600 16px/1 var(--sans)}
+.frost span{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:20px;background:rgba(255,255,255,.85)}
+.frozen .frost{display:grid}
+.csub{margin:30px 24px 0;font:600 14px/1.3 var(--sans);color:var(--ink2)}
+.peek{--rv:64px;display:grid;margin:10px 12px 0;padding-bottom:calc(max(var(--sab),12px) + 28px)}
+.cmenu{position:absolute;top:60px;right:10px;width:224px;border-radius:24px;padding:6px;z-index:4}
+.cmenu.in{animation:menuIn .22s var(--out) both}
+@keyframes menuIn{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.mrow{width:100%;min-height:52px;display:flex;align-items:center;gap:12px;padding:0 14px;border-radius:20px;font:600 15.5px/1.2 var(--sans);color:var(--ink)}
+.mrow+.mrow{border-top:1px solid rgba(23,43,71,.1);border-radius:0 0 20px 20px}
+.mrow .ic{width:21px;height:21px}
+
+/* drip + you */
+.dhero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:4px 28px 0}
+.drippy{width:128px;height:128px;object-fit:contain}
+.dnum{font-size:96px;margin-top:4px}
+.dlabel{font:600 15px/1.3 var(--sans);color:var(--ink2);margin-top:6px}
+.fine{font:500 14px/1.45 var(--sans);color:var(--ink2);margin-top:12px;max-width:30ch;text-wrap:balance}
+.dlist{padding:26px 20px calc(var(--dockb) + 110px)}
+.drow{width:100%;display:block;padding:14px 0;text-align:left}
+.dlist li+li .drow{border-top:1px solid rgba(23,43,71,.1)}
+.dtop{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.dtop b{font:600 17px/1.3 var(--sans)}
+.dtop span{font:600 14px/1.3 var(--sans);color:var(--ink2)}
+.dhow{display:block;font:500 14px/1.35 var(--sans);color:var(--ink2);margin-top:2px}
+.bar{display:block;height:8px;border-radius:4px;background:rgba(23,43,71,.1);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#5BB8E3,#2E86BE);transform-origin:0 50%;transform:scaleX(var(--p))}
+.me{display:flex;align-items:center;gap:16px;padding:22px 20px 6px}
+.me img{width:76px;height:76px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px rgba(255,255,255,.85)}
+.me .ttl{font-size:30px}
+.me p{font:600 15px/1.3 var(--sans);color:var(--ink2);margin-top:4px}
+.rows{padding:18px 20px 0}
+.row{width:100%;min-height:56px;display:flex;align-items:center;gap:14px;font:600 16px/1.2 var(--sans);color:var(--ink);text-align:left}
+.rows li+li .row{border-top:1px solid rgba(23,43,71,.1)}
+.row span{flex:1}
+.row .ic{width:22px;height:22px}
+.row .ic:last-child{width:18px;height:18px;opacity:.6}
+.foot{padding:24px 20px calc(var(--dockb) + 110px);font:500 13.5px/1.45 var(--sans);color:var(--ink2)}
+
+/* still + reduced motion */
+html.r6-still *,html.r6-still *::before,html.r6-still *::after{animation:none!important;transition:none!important}
+html.r6-still .toast{display:none}
+@media (prefers-reduced-motion:reduce){
+  .wave,.surf{animation:none!important}
+  .scr.in,.addwrap.in .sheet,.home-in .now,.land.in .lmid{animation-name:fadeIn!important}
+  .water.rising{transition:transform .45s ease-out!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Add money: a glass sheet over the pool -->
+  <div class="addwrap" id="s-add" data-scroller hidden>
+    <button class="dim" type="button" data-act="closeadd" aria-label="Close"></button>
+    <div class="sheet lg" role="dialog" aria-modal="true" aria-labelledby="addTitle" data-from="E-12 Polarsteps: glass sheet rising from the bottom with a grabber">
+      <div class="grab"></div>
+      <div class="sh-h"><h2 class="ttl" id="addTitle">Add to Friday dinners</h2><button class="circ tint" type="button" data-act="closeadd" aria-label="Close"><i data-i="close"></i></button></div>
+      <p class="thin amt" id="addAmt" aria-live="polite">$40</p>
+      <div class="pills" id="pills" role="group" aria-label="Amount" data-from="E-03 Sunlitt: row of amount pills along the bottom"></div>
+      <div class="src"><span class="circ tint"><i data-i="link"></i></span><span><b id="addFrom">From your linked account</b><small id="addNote">Lands in the pool and shows up in Moments for all 6.</small></span></div>
+      <button class="cta" type="button" id="addGo" data-act="confirm" data-from="E-04 5 Minute Journal: one round sun-yellow action">Add $40</button>
+    </div>
+  </div>
+
+  <!-- Money landed -->
+  <section class="scr land" id="s-landed" data-scroller hidden aria-label="Money landed">
+    <div class="sky eve" id="landSky"></div>
+    <div class="water" id="landWater" data-water data-from="E-09 Me+: water rising to its new level"></div>
+    <span class="ex lg">Example</span>
+    <div class="lmid" data-from="E-08 Cash App: huge amount with a glass pill as the money lands">
+      <p class="thin lnum" id="landNum">+$40</p>
+      <div class="lfaces" id="landFaces"></div>
+      <p class="lnote" id="landNote">Shows in Moments for all 6</p>
+    </div>
+    <button class="done lg" type="button" data-act="done">Done</button>
+  </section>
+
+  <!-- Card -->
+  <section class="scr" id="s-card" hidden aria-label="Pool card">
+    <div class="sky eve" id="cardSky"></div>
+    <div class="scroll" data-scroller>
+      <div class="crow"><button class="circ gl" type="button" data-act="back" aria-label="Back"><i data-i="back"></i></button></div>
+      <header class="chead"><h1 class="ttl" id="cardTitle">Ready for Friday</h1><p class="pline" id="cardLine">Virtual card · $240 to spend</p></header>
+      <div class="cwrap">
+        <div class="pc c-red hero" id="cardFace" data-from="E-06 Apple Wallet: one card alone on a plain field, ready to pay">
+          <span class="pc-top"><span class="ttl" id="cardName">Friday dinners</span></span>
+          <button class="circ gl cmore" type="button" data-act="menu" aria-label="Card options" aria-expanded="false" aria-controls="cmenu"><i data-i="more"></i></button>
+          <span class="frost"><span><i data-i="snow"></i>Frozen</span></span>
+          <span class="pc-bot"><span class="pc-s">Virtual card</span><span class="pc-s" id="cardIn">6 of 6 in</span></span>
+        </div>
+        <div class="cmenu lg" id="cmenu" role="menu" hidden data-from="E-07 Apple Wallet: frosted glass menu over the card">
+          <button class="mrow" type="button" role="menuitem" data-act="freeze"><i data-i="snow"></i><span id="frzT">Freeze card</span></button>
+          <button class="mrow" type="button" role="menuitem" data-act="toast" data-msg="Card details are coming soon"><i data-i="eye"></i><span>Card details</span></button>
+        </div>
+      </div>
+      <p class="csub">Your other pool cards</p>
+      <div class="peek" id="peek"></div>
+    </div>
+  </section>
+
+  <!-- Home -->
+  <section class="scr" id="s-home" hidden aria-label="Pools">
+    <div class="sky day"></div>
+    <div class="water low" data-water></div>
+    <div class="scroll" data-scroller>
+      <header class="hhead">
+        <h1 class="ttl">Pools</h1>
+        <div class="acts" data-from="E-01 Weather: floating clear-glass circle buttons on the sky">
+          <button class="circ gl" type="button" data-act="toast" data-msg="New pools are coming soon" aria-label="New pool"><i data-i="plus"></i></button>
+          <button class="circ gl" type="button" data-act="toast" data-msg="You’re all caught up" aria-label="Notifications"><i data-i="bell"></i></button>
+        </div>
+      </header>
+      <div class="stack" id="stack" data-from="E-07 Apple Wallet: overlapping stack of cards, one per pool"></div>
+      <section class="now lg" aria-labelledby="nowT" data-from="E-12 Polarsteps: a friend’s live moment rising on a sheet">
+        <div class="grab"></div>
+        <div class="nowh"><h2 class="ttl" id="nowT">Now</h2><button class="link" type="button" data-act="tab" data-tab="moments">All moments<i data-i="chev"></i></button></div>
+        <div class="who" id="nowWho"></div>
+        <div class="nowph"><img id="nowImg" src="" alt="Friends around a hot pot table at night" width="480" height="480"><span class="when"><i></i><span id="nowWhen"></span></span></div>
+        <div class="under plain"><p class="say" id="nowSay"></p><div class="rx" data-rx="m1"></div></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- Pool -->
+  <section class="scr" id="s-pool" hidden aria-label="Pool">
+    <div class="sky eve" id="poolSky" data-from="E-03 Sunlitt: one colour field set by the sun’s position (Friday 8 pm evening)"></div>
+    <div class="goal" id="poolGoal" hidden><span id="poolGoalT"></span></div>
+    <div class="ghost" id="poolGhost" data-from="E-09 Me+: the water previews the new level"><span class="lg" id="ghostT">$280</span></div>
+    <div class="water" id="poolWater" data-water data-from="E-09 Me+: progress as a rising water line under open sky"></div>
+    <div class="scroll" data-scroller id="poolScroll">
+      <header class="phero" id="poolHero">
+        <h1 class="ttl" id="poolTitle">Friday dinners</h1>
+        <p class="thin big" id="poolBig" data-from="E-01 Weather: thin giant numeral centred on a live sky">$240</p>
+        <p class="pline" id="poolLine"></p>
+        <div class="pfaces" id="poolFaces"></div>
+      </header>
+      <div id="poolSpace"></div>
+      <div class="feed onwater" id="poolFeed" data-from="E-10 corner: candid photo moments tied to a place and a price"></div>
+    </div>
+    <div class="ptop">
+      <button class="circ gl" type="button" data-act="back" aria-label="Back to pools"><i data-i="back"></i></button>
+      <button class="capsule gl" type="button" data-act="card"><i data-i="card"></i>Card</button>
+    </div>
+  </section>
+
+  <!-- Moments -->
+  <section class="scr" id="s-moments" hidden aria-label="Moments">
+    <div class="sky fade"></div>
+    <div class="scroll" data-scroller>
+      <header class="hhead"><h1 class="ttl">Moments</h1></header>
+      <div class="people" id="people" aria-label="People with new moments"></div>
+      <div class="filters" id="filters" role="group" aria-label="Filter by pool" data-from="E-02 TIDE: frosted glass chips"></div>
+      <div class="feed" id="feed" data-from="E-11 Cosmos: airy near-chromeless feed of big rounded photos"></div>
+    </div>
+  </section>
+
+  <!-- Drip -->
+  <section class="scr" id="s-drip" hidden aria-label="Drip">
+    <div class="sky day"></div>
+    <div class="water low" data-water></div>
+    <div class="scroll" data-scroller>
+      <header class="hhead"><h1 class="ttl">Drip</h1></header>
+      <div class="dhero">
+        <img class="drippy" id="drippy" src="" alt="Drippy" width="240" height="239">
+        <p class="thin dnum" id="dripNum" data-from="E-01 Weather: thin giant numeral on the sky">120</p>
+        <p class="fine" id="dripFine"></p>
+      </div>
+      <ul class="dlist" id="dripList"></ul>
+    </div>
+  </section>
+
+  <!-- You -->
+  <section class="scr" id="s-you" hidden aria-label="You">
+    <div class="sky day"></div>
+    <div class="water low" data-water></div>
+    <div class="scroll" data-scroller>
+      <header class="hhead"><h1 class="ttl">You</h1></header>
+      <div class="me" id="me"></div>
+      <ul class="rows">
+        <li><button class="row" type="button" data-act="toast" data-msg="Linked accounts are coming soon"><i data-i="link"></i><span>Linked account</span><i data-i="chev"></i></button></li>
+        <li><button class="row" type="button" data-act="toast" data-msg="Notification settings are coming soon"><i data-i="bell"></i><span>Notifications</span><i data-i="chev"></i></button></li>
+        <li><button class="row" type="button" data-act="toast" data-msg="Privacy settings are coming soon"><i data-i="shield"></i><span>Privacy</span><i data-i="chev"></i></button></li>
+        <li><button class="row" type="button" data-act="toast" data-msg="Help is coming soon"><i data-i="help"></i><span>Help</span><i data-i="chev"></i></button></li>
+      </ul>
+      <p class="foot" id="youFoot"></p>
+    </div>
+  </section>
+
+  <!-- Dock -->
+  <div class="dock" id="dock" data-from="E-10 corner: floating glass tab bar with a detached round action button">
+    <nav class="tabbar lg" aria-label="Main">
+      <span class="ind" id="tabInd"></span>
+      <button class="tab" type="button" data-act="tab" data-tab="home"><i data-i="waves"></i>Pools</button>
+      <button class="tab" type="button" data-act="tab" data-tab="moments"><i data-i="photo"></i>Moments</button>
+      <button class="tab" type="button" data-act="tab" data-tab="drip"><i data-i="drop"></i>Drip</button>
+      <button class="tab" type="button" data-act="tab" data-tab="you"><i data-i="you"></i>You</button>
+    </nav>
+    <button class="fab lg" type="button" id="fab" data-act="fab" aria-label="Your pool card"></button>
+  </div>
+
+  <div class="toast lg" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var D = window.POOL_DATA, P = D.people, money = D.money;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var qs = new URLSearchParams(location.search);
+  var STILL = qs.get('still') === '1';
+  var app = $('#app');
+
+  var ICONS = {
+    waves: '<path d="M3 9.5c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0"/><path d="M3 14.5c1.5-1.6 3-1.6 4.5 0s3 1.6 4.5 0 3-1.6 4.5 0 3 1.6 4.5 0"/>',
+    photo: '<rect x="3.5" y="5" width="17" height="14" rx="3.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17.5l4.5-4 3.5 3 2.5-2 4.5 3.5"/>',
+    drop: '<path d="M12 3.5c3.3 3.9 6 7.3 6 10.6a6 6 0 0 1-12 0c0-3.3 2.7-6.7 6-10.6z"/>',
+    you: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c1.2-3.6 3.8-5.5 7-5.5s5.8 1.9 7 5.5"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    bell: '<path d="M6.2 16.5v-5.3a5.8 5.8 0 0 1 11.6 0v5.3l1.5 1.6H4.7z"/><path d="M10 20.6a2.1 2.1 0 0 0 4 0"/>',
+    back: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
+    card: '<rect x="3" y="6" width="18" height="12.5" rx="2.6"/><path d="M3 10.2h18M6.5 15h3.5"/>',
+    camera: '<path d="M4 8.6h3.1l1.6-2.6h6.6l1.6 2.6H20v10.2H4z"/><circle cx="12" cy="13.4" r="3.3"/>',
+    close: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+    snow: '<path d="M12 3.5v17M4.6 7.75l14.8 8.5M19.4 7.75l-14.8 8.5"/><path d="M9.6 4.8L12 6.6l2.4-1.8M9.6 19.2L12 17.4l2.4 1.8"/>',
+    eye: '<path d="M2.8 12S6.2 5.8 12 5.8 21.2 12 21.2 12 17.8 18.2 12 18.2 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="2.9"/>',
+    smile: '<circle cx="12" cy="12" r="8.4"/><path d="M8.6 13.8c.9 1.3 2 2 3.4 2s2.5-.7 3.4-2M9.3 9.8h.01M14.7 9.8h.01"/>',
+    link: '<path d="M10.2 13.8a3.8 3.8 0 0 0 5.4 0l2.9-2.9a3.8 3.8 0 0 0-5.4-5.4l-1 1"/><path d="M13.8 10.2a3.8 3.8 0 0 0-5.4 0l-2.9 2.9a3.8 3.8 0 0 0 5.4 5.4l1-1"/>',
+    chev: '<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+    tap: '<path d="M8.5 8.8a4.6 4.6 0 0 1 0 6.4M12 6.3a8.2 8.2 0 0 1 0 11.4M15.5 3.8a11.8 11.8 0 0 1 0 16.4"/>',
+    shield: '<path d="M12 3.5l7 2.8v5.2c0 4.3-2.9 7.6-7 9-4.1-1.4-7-4.7-7-9V6.3z"/>',
+    help: '<circle cx="12" cy="12" r="8.4"/><path d="M9.7 9.6a2.4 2.4 0 1 1 3.3 2.2c-.6.3-1 .8-1 1.5v.4M12 16.6h.01"/>',
+    more: '<circle cx="6" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="18" cy="12" r="1.5" fill="currentColor"/>'
+  };
+  function ic(n) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[n] + '</svg>'; }
+
+  var WAVE = 'M0 12C66 4 134 4 200 12S334 20 400 12 534 4 600 12 734 20 800 12';
+  function waterHTML() {
+    return '<div class="surf"><svg class="wave back" viewBox="0 0 800 24" preserveAspectRatio="none" aria-hidden="true"><path d="' + WAVE + 'L800 24 0 24z"/></svg>' +
+      '<svg class="wave" viewBox="0 0 800 24" preserveAspectRatio="none" aria-hidden="true"><path class="wf" d="' + WAVE + 'L800 24 0 24z"/><path class="wl" d="' + WAVE + '"/></svg></div><div class="wbody"></div>';
+  }
+
+  var ALT = { hotpot: 'Friends around a hot pot table at night', flash: 'Two friends at a party, flash photo', laugh: 'Two friends laughing outside', peace: 'Two friends on a couch' };
+  var DIM = { hotpot: [480, 480], flash: [480, 480], peace: [480, 480], laugh: [640, 427] };
+  var SKY = { fd: 'eve', st: 'day', ap: 'day', bd: 'day' };
+  var READY = { fd: 'Ready for Friday', st: 'Ready for March', ap: 'Ready for home stuff', bd: 'Ready for Dec 12' };
+  var CAP = 'E-10 corner: who, price and place on a glass caption';
+  var LIGHT = 'E-04 5 Minute Journal: thin serif number on a rounded light sheet';
+
+  var S = { amt: {}, extra: [], rx: {}, pick: D.add.dflt, pool: 'fd', screen: '', cardFrom: 'home', cardPool: 'fd', fpool: 'all', fwho: null, frozen: {}, rise: null, geo: null, addOpen: false };
+  D.pools.forEach(function (p) { S.amt[p.id] = p.amount; });
+  D.moments.forEach(function (m) { S.rx[m.id] = m.react.map(function (r) { return { e: r[0], n: r[1], mine: false }; }); });
+
+  function at(n) { if (window.R6SW) { window.R6SW.at(n); } }
+  var tt = 0;
+  function toast(msg) {
+    if (STILL || !msg) { return; }
+    var t = $('#toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('on'); }, 2300);
+  }
+  function faceImg(id, cls) { return '<img class="' + (cls || '') + '" src="' + P[id].face + '" alt="">'; }
+  function inLine(p) { return p.inCount + ' of ' + p.size + ' in'; }
+
+  /* ---------- moments ---------- */
+  function allMoments() { return S.extra.concat(D.moments); }
+  function rxHTML(id) {
+    var a = S.rx[id] || [];
+    return a.map(function (r, i) {
+      return '<button class="chip" type="button" data-act="rx" data-id="' + id + '" data-n="' + i + '" aria-pressed="' + r.mine + '" aria-label="' + r.e + ' ' + r.n + (r.mine ? ', yours' : '') + '"><span><span class="em">' + r.e + '</span>' + r.n + '</span></button>';
+    }).join('') + '<button class="chip add" type="button" data-act="rxadd" data-id="' + id + '" aria-label="Add a reaction"><span>' + ic('smile') + '</span></button>';
+  }
+  function refreshRx(id) { $$('[data-rx="' + id + '"]').forEach(function (el) { el.innerHTML = rxHTML(id); }); }
+  function momentHTML(m, ctx, mark) {
+    var p = P[m.who], pl = D.pool(m.pool);
+    var sub = ctx === 'pool' ? m.ago : pl.name + ' · ' + m.ago;
+    var rx = '<div class="rx" data-rx="' + m.id + '">' + rxHTML(m.id) + '</div>';
+    if (m.photo) {
+      var head = m.kind === 'add' ? p.name + ' · +' + money(m.amount) : p.name + ' · ' + money(m.amount) + ' ' + m.what;
+      var fc = !mark.cap ? ' data-from="' + CAP + '"' : ''; mark.cap = true;
+      var d = DIM[m.photo];
+      return '<article class="mo"><figure class="ph"><img src="' + D.photos[m.photo] + '" alt="' + ALT[m.photo] + '" width="' + d[0] + '" height="' + d[1] + '" loading="lazy" decoding="async">' +
+        '<figcaption class="capt lg"' + fc + '><img class="av" src="' + p.face + '" alt=""><span><b>' + head + '</b><small>' + sub + '</small></span></figcaption></figure>' +
+        '<div class="under">' + (ctx !== 'pool' && m.cap ? '<p class="say">' + m.cap + '</p>' : '') + rx + '</div></article>';
+    }
+    var fl = !mark.light ? ' data-from="' + LIGHT + '"' : ''; mark.light = true;
+    return '<article class="mo"><div class="lc"' + fl + '><span class="dot c-' + pl.colour + '"></span><p class="thin lcn">' + (m.kind === 'add' ? '+' : '') + money(m.amount) + '</p>' +
+      '<div class="lcw"><img class="av" src="' + p.face + '" alt=""><span><b>' + D.says(m) + '</b><small>' + sub + '</small></span></div></div>' +
+      '<div class="under">' + rx + '</div></article>';
+  }
+
+  /* ---------- home ---------- */
+  var REV = 104;
+  function cardWater(top, mark) {
+    return '<span class="cw" style="--wy:' + top + '"' + (mark ? ' data-from="E-09 Me+: each pool card holds its own water level"' : '') + ' aria-hidden="true"><svg viewBox="0 0 800 24" preserveAspectRatio="none"><path class="cwf" d="' + WAVE + 'L800 24 0 24z"/><path class="cwl" d="' + WAVE + '"/></svg></span>';
+  }
+  function cardInner(p, front, water) {
+    var a = money(S.amt[p.id]), f = frac(p, S.amt[p.id]);
+    if (front) {
+      return (water ? cardWater(((1 - f * 0.74) * 100).toFixed(1) + '%', true) : '') +
+        '<span class="pc-top"><b class="pc-n">' + p.name + '</b><span class="tag">' + (p.status || p.when) + '</span></span>' +
+        '<span class="pc-bot"><span><span class="thin pc-big">' + a + '</span><span class="pc-s">' + (p.goal ? 'of ' + money(p.goal) : 'Ready to spend') + ' · ' + inLine(p) + '</span></span>' +
+        '<span class="facestack">' + p.members.map(function (id) { return faceImg(id); }).join('') + '</span></span>';
+    }
+    return (water ? cardWater(Math.round(REV - f * 48) + 'px') : '') +
+      '<span class="pc-top"><span><b class="pc-n">' + p.name + '</b><span class="pc-s">' + inLine(p) + '</span></span><span class="pc-r"><span class="thin pc-amt">' + a + '</span>' + (p.goal ? '<span class="pc-s">of ' + money(p.goal) + '</span>' : '') + '</span></span>';
+  }
+  function renderHome() {
+    var order = ['st', 'bd', 'ap', 'fd'];
+    $('#stack').innerHTML = order.map(function (id, i) {
+      var p = D.pool(id), front = i === order.length - 1;
+      return '<button class="pc c-' + p.colour + '" type="button" style="--i:' + i + '" data-act="pool" data-id="' + id + '" aria-label="Open ' + p.name + ', ' + money(S.amt[id]) + '">' + cardInner(p, front, true) + '</button>';
+    }).join('');
+    var m = D.moment('m1'), p = P[m.who];
+    $('#nowWho').innerHTML = '<img src="' + p.face + '" alt=""><span><b>' + D.says(m) + '</b><small>' + D.pool(m.pool).name + ' · ' + m.ago + '</small></span>';
+    $('#nowImg').src = D.photos[m.photo];
+    $('#nowWhen').textContent = m.when.replace('Today · ', '');
+    $('#nowSay').textContent = m.cap;
+    refreshRx('m1');
+  }
+
+  /* ---------- pool ---------- */
+  function frac(p, a) { return p.goal ? Math.min(1, a / p.goal) : Math.min(0.97, a / 300); }
+  function wlabText(p, a) { return p.goal ? money(a) + ' of ' + money(p.goal) : money(a) + ' · ready to spend'; }
+  function poolLine(p) {
+    if (p.id === 'fd') { return inLine(p) + ' · Friday 8 pm · ' + p.status; }
+    if (p.goal) { return inLine(p) + ' · ' + p.goalLabel; }
+    return inLine(p) + ' · ' + p.when.toLowerCase();
+  }
+  function poolMoments(id) {
+    var p = D.pool(id);
+    return S.extra.filter(function (m) { return m.pool === id; }).concat(p.moments.map(D.moment));
+  }
+  var GAUGE = 240;
+  function geo() {
+    var hero = $('#poolHero'), hb = hero.offsetTop + hero.offsetHeight;
+    return { hb: hb, T: hb + 18, B: hb + 18 + GAUGE };
+  }
+  function levelY(p, a, g) { return Math.round(g.B - frac(p, a) * (g.B - g.T)); }
+  function setY(el, y) { el.style.transform = 'translateY(' + y + 'px)'; }
+  function layoutPool() {
+    var p = D.pool(S.pool), g = geo(); S.geo = g;
+    var w = $('#poolWater'); w.classList.remove('rising'); setY(w, levelY(p, S.amt[p.id], g));
+    $('#wlab').textContent = wlabText(p, S.amt[p.id]);
+    $('#poolSpace').style.height = (g.B + 34 - g.hb) + 'px';
+    var goal = $('#poolGoal');
+    if (p.goal) { goal.hidden = false; setY(goal, g.T); $('#poolGoalT').textContent = money(p.goal) + ' goal'; } else { goal.hidden = true; }
+    if (S.addOpen) { ghost(true); }
+  }
+  function renderPool(id) {
+    var p = D.pool(id); S.pool = id;
+    $('#poolSky').className = 'sky ' + SKY[id];
+    $('#poolTitle').textContent = p.name;
+    $('#poolBig').textContent = money(S.amt[id]);
+    $('#poolLine').textContent = poolLine(p);
+    $('#poolFaces').innerHTML = p.members.map(function (m) {
+      return '<button class="pf" type="button" data-act="toast" data-msg="' + (m === 'you' ? 'You’re in' : P[m].name + ' is in') + '" aria-label="' + P[m].name + ', in">' + faceImg(m) + '</button>';
+    }).join('');
+    var mark = {};
+    $('#poolFeed').innerHTML = poolMoments(id).map(function (m) { return momentHTML(m, 'pool', mark); }).join('');
+    $('#poolScroll').scrollTop = 0;
+    layoutPool();
+  }
+  function countTo(el, a, b, ms, fmt) {
+    var t0 = 0; fmt = fmt || money;
+    function step(t) { if (!t0) { t0 = t; } var k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(Math.round(a + (b - a) * e)); if (k < 1) { requestAnimationFrame(step); } }
+    requestAnimationFrame(step);
+  }
+  function slosh(w) { var s = $('.surf', w); s.classList.remove('slosh'); void s.offsetWidth; s.classList.add('slosh'); }
+  function rise(from, to) {
+    var p = D.pool(S.pool), g = S.geo || geo(), w = $('#poolWater'), lab = $('#wlab');
+    var y0 = levelY(p, from, g), y1 = levelY(p, to, g);
+    if (STILL) { setY(w, y1); return; }
+    w.classList.remove('rising'); setY(w, y0); void w.offsetWidth;
+    $('#poolBig').textContent = money(from); lab.textContent = wlabText(p, from);
+    setTimeout(function () {
+      w.classList.add('rising'); setY(w, y1); slosh(w);
+      countTo($('#poolBig'), from, to, 850);
+      countTo(lab, from, to, 850, function (n) { return wlabText(p, n); });
+    }, 260);
+  }
+  function openPool(id) { show('pool'); renderPool(id); }
+
+  /* ---------- add ---------- */
+  function ghost(on) {
+    var gh = $('#poolGhost');
+    if (!on) { gh.classList.remove('on'); return; }
+    var p = D.pool(S.pool), next = S.amt[p.id] + S.pick;
+    setY(gh, levelY(p, next, S.geo || geo()));
+    $('#ghostT').textContent = money(next) + ' after';
+    gh.classList.add('on');
+  }
+  function setPick(a) {
+    S.pick = a;
+    $('#addAmt').textContent = money(a);
+    $('#addGo').textContent = 'Add ' + money(a);
+    $$('#pills .pill').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-amt')) === a)); });
+    if (S.addOpen) { ghost(true); }
+  }
+  function openAdd() {
+    var p = D.pool(S.pool), w = $('#s-add');
+    $('#addTitle').textContent = 'Add to ' + p.name;
+    $('#addNote').textContent = p.id === D.add.pool ? D.add.note : 'Lands in the pool and shows up in Moments for all ' + p.size + '.';
+    S.addOpen = true; w.hidden = false; $('#s-pool').classList.add('adding');
+    if (!STILL) { w.classList.remove('in'); void w.offsetWidth; w.classList.add('in'); }
+    setPick(S.pick); ghost(true);
+    S.screen = 'add'; at('add');
+    setTimeout(function () { var b = $('#pills [aria-pressed="true"]'); if (b && !STILL) { b.focus({ preventScroll: true }); } }, 380);
+  }
+  function closeAdd(silent) {
+    if (!S.addOpen) { return; }
+    S.addOpen = false; $('#s-add').hidden = true; ghost(false); $('#s-pool').classList.remove('adding');
+    if (!silent) { S.screen = 'pool'; at('pool'); }
+  }
+  function confirmAdd() {
+    var id = S.pool, from = S.amt[id], to = from + S.pick, nid = 'n' + (S.extra.length + 1);
+    S.amt[id] = to;
+    S.extra.unshift({ id: nid, who: 'you', kind: 'add', amount: S.pick, pool: id, when: 'Just now', ago: 'just now', photo: null, cap: null, react: [] });
+    S.rx[nid] = [];
+    S.rise = { id: id, from: from, to: to };
+    closeAdd(true);
+    renderHome(); renderMoments();
+    openLanded();
+  }
+
+  /* ---------- landed ---------- */
+  function openLanded() {
+    var p = D.pool(S.pool), r = S.rise;
+    $('#landSky').className = 'sky ' + SKY[p.id];
+    $('#landNum').textContent = '+' + money(S.pick);
+    $('#landFaces').innerHTML = p.members.map(function (m) { return faceImg(m); }).join('');
+    $('#landNote').textContent = 'Shows in Moments for all ' + p.size;
+    show('landed');
+    var m = $('#s-landed .lmid'), T = m.offsetTop + m.offsetHeight + 60, B = app.clientHeight - 150;
+    var w = $('#landWater'), lab = $('#landPill');
+    var yAt = function (a) { return Math.round(B - frac(p, a) * (B - T)); };
+    var name = function (n) { return p.name + ' · ' + money(n); };
+    w.classList.remove('rising');
+    if (STILL) { setY(w, yAt(r.to)); lab.textContent = name(r.to); return; }
+    setY(w, yAt(r.from)); lab.textContent = name(r.from); void w.offsetWidth;
+    setTimeout(function () { w.classList.add('rising'); setY(w, yAt(r.to)); slosh(w); countTo(lab, r.from, r.to, 850, name); }, 420);
+  }
+  function done() {
+    var r = S.rise; S.rise = null;
+    show('pool');
+    renderPool(S.pool);
+    if (r) { rise(r.from, r.to); }
+  }
+
+  /* ---------- moments screen ---------- */
+  function renderMoments() {
+    $('#people').innerHTML = D.fresh.map(function (id) {
+      return '<button class="per" type="button" data-act="who" data-who="' + id + '" aria-pressed="' + (S.fwho === id) + '"><span class="ring gl">' + faceImg(id) + '</span><span class="pn">' + P[id].name + '</span></button>';
+    }).join('');
+    $('#filters').innerHTML = [['all', 'All']].concat(D.pools.map(function (p) { return [p.id, p.short]; })).map(function (f) {
+      return '<button class="fchip" type="button" data-act="filter" data-f="' + f[0] + '" aria-pressed="' + (S.fpool === f[0]) + '"><span class="gl">' + f[1] + '</span></button>';
+    }).join('');
+    var list = allMoments().filter(function (m) { return (S.fpool === 'all' || m.pool === S.fpool) && (!S.fwho || m.who === S.fwho); });
+    var mark = {};
+    $('#feed').innerHTML = list.length ? list.map(function (m) { return momentHTML(m, 'feed', mark); }).join('') :
+      '<p class="empty">No moments here yet. They show up when someone adds or spends.</p>';
+  }
+
+  /* ---------- card ---------- */
+  function menu(open) {
+    var m = $('#cmenu'), b = $('.cmore');
+    m.hidden = !open; b.setAttribute('aria-expanded', String(open));
+    if (open && !STILL) { m.classList.remove('in'); void m.offsetWidth; m.classList.add('in'); }
+  }
+  function renderCard(id) {
+    var p = D.pool(id); S.cardPool = id;
+    $('#cardSky').className = 'sky ' + SKY[id];
+    $('#cardTitle').textContent = READY[id];
+    $('#cardLine').textContent = 'Virtual card · ' + money(S.amt[id]) + ' to spend';
+    $('#cardFace').className = 'pc hero c-' + p.colour + (S.frozen[id] ? ' frozen' : '');
+    $('#cardName').textContent = p.name;
+    $('#cardIn').textContent = inLine(p);
+    $('#frzT').textContent = S.frozen[id] ? 'Unfreeze card' : 'Freeze card';
+    var others = ['st', 'bd', 'ap', 'fd'].filter(function (x) { return x !== id; });
+    $('#peek').innerHTML = others.map(function (x, i) {
+      var q = D.pool(x);
+      return '<button class="pc c-' + q.colour + '" type="button" style="--i:' + i + '" data-act="pool" data-id="' + x + '" aria-label="Open ' + q.name + '">' + cardInner(q, false, false) + '</button>';
+    }).join('');
+  }
+  function openCard(id) {
+    if (S.screen !== 'card') { S.cardFrom = S.screen === 'add' ? 'pool' : (S.screen || 'home'); }
+    closeAdd(true); menu(false); renderCard(id); show('card');
+    $('#s-card .scroll').scrollTop = 0;
+  }
+
+  /* ---------- drip + you ---------- */
+  function renderDrip() {
+    $('#drippy').src = D.drippy;
+    $('#dripNum').textContent = D.drip.total;
+    $('#dripFine').textContent = D.drip.fine;
+    $('#dripList').innerHTML = D.drip.items.map(function (it) {
+      var k = Math.min(1, it.got / it.of), val = it.of >= 100 ? money(it.got) + ' of ' + money(it.of) : it.got + ' of ' + it.of;
+      return '<li><button class="drow" type="button" data-act="toast" data-msg="' + it.name + ' unlocks when: ' + it.how.charAt(0).toLowerCase() + it.how.slice(1) + '"><span class="dtop"><b>' + it.name + '</b><span>' + val + '</span></span><span class="dhow">' + it.how + '</span><span class="bar"><i style="--p:' + k.toFixed(3) + '"></i></span></button></li>';
+    }).join('');
+  }
+  function renderYou() {
+    $('#me').innerHTML = '<img src="' + P.you.face + '" alt=""><div><h2 class="ttl">' + P.you.full + '</h2><p>In ' + D.pools.length + ' pools</p></div>';
+    $('#youFoot').textContent = 'Pool · ' + D.copy.tagline + '. ' + D.copy.examples;
+  }
+
+  /* ---------- navigation ---------- */
+  var SCREENS = { home: '#s-home', pool: '#s-pool', moments: '#s-moments', drip: '#s-drip', you: '#s-you', card: '#s-card', landed: '#s-landed' };
+  var TABS = ['home', 'moments', 'drip', 'you'];
+  var TABFOR = { home: 'home', pool: 'home', moments: 'moments', drip: 'drip', you: 'you' };
+  var FAB = { home: ['card', 'Your pool card', 'lg'], pool: ['plus', 'Add money', 'sun'], moments: ['camera', 'Post a moment', 'lg'] };
+  function show(name) {
+    if (name !== 'pool') { closeAdd(true); }
+    var prev = S.screen;
+    Object.keys(SCREENS).forEach(function (k) {
+      var el = $(SCREENS[k]), on = k === name;
+      el.hidden = !on;
+      $$('[data-scroller]', el).forEach(function (s) { s.hidden = !on; });
+    });
+    var el = $(SCREENS[name]);
+    if (!STILL && prev && prev !== name) {
+      el.classList.remove('in', 'home-in'); void el.offsetWidth; el.classList.add('in');
+      if (name === 'home') { el.classList.add('home-in'); }
+    }
+    if (!prev && name === 'home' && !STILL) { el.classList.add('home-in'); }
+    if (name === 'landed' && !STILL) { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); }
+    S.screen = name; app.setAttribute('data-screen', name);
+    dock(name); at(name);
+  }
+  function dock(name) {
+    var t = TABFOR[name], d = $('#dock');
+    d.hidden = !t;
+    $$('.tab').forEach(function (b, i) {
+      var on = b.getAttribute('data-tab') === t;
+      if (on) { b.setAttribute('aria-current', 'page'); $('#tabInd').style.transform = 'translateX(' + (i * 100) + '%)'; } else { b.removeAttribute('aria-current'); }
+    });
+    var f = $('#fab'), c = FAB[name];
+    if (!c) { f.hidden = true; return; }
+    f.hidden = false; f.className = 'fab ' + c[2]; f.innerHTML = ic(c[0]); f.setAttribute('aria-label', c[1]);
+  }
+  function back() {
+    if (S.screen === 'card') {
+      if (S.cardFrom === 'pool') { show('pool'); renderPool(S.pool); } else { show(S.cardFrom || 'home'); }
+      return;
+    }
+    show('home');
+  }
+
+  app.addEventListener('click', function (ev) {
+    var mo = $('#cmenu');
+    if (!mo.hidden && !ev.target.closest('#cmenu') && !ev.target.closest('.cmore')) { menu(false); }
+    var b = ev.target.closest('[data-act]'); if (!b) { return; }
+    var a = b.getAttribute('data-act'), id = b.getAttribute('data-id');
+    if (a === 'tab') { show(b.getAttribute('data-tab')); if (b.getAttribute('data-tab') === 'moments') { $('#s-moments .scroll').scrollTop = 0; } }
+    else if (a === 'pool') { openPool(id); }
+    else if (a === 'back') { back(); }
+    else if (a === 'card') { openCard(S.pool); }
+    else if (a === 'fab') {
+      if (S.screen === 'pool') { openAdd(); }
+      else if (S.screen === 'home') { openCard('fd'); }
+      else { toast('Posting moments is coming soon'); }
+    }
+    else if (a === 'pick') { setPick(Number(b.getAttribute('data-amt'))); }
+    else if (a === 'confirm') { confirmAdd(); }
+    else if (a === 'closeadd') { closeAdd(); }
+    else if (a === 'done') { done(); }
+    else if (a === 'rx') {
+      var arr = S.rx[id], r = arr[Number(b.getAttribute('data-n'))];
+      r.mine = !r.mine; r.n += r.mine ? 1 : -1;
+      if (r.n <= 0) { arr.splice(arr.indexOf(r), 1); }
+      refreshRx(id);
+    }
+    else if (a === 'rxadd') {
+      var list = S.rx[id], k = -1;
+      list.forEach(function (x, i) { if (x.e === '💛') { k = i; } });
+      if (k < 0) { list.push({ e: '💛', n: 1, mine: true }); }
+      else { var h = list[k]; h.mine = !h.mine; h.n += h.mine ? 1 : -1; if (h.n <= 0) { list.splice(k, 1); } }
+      refreshRx(id);
+    }
+    else if (a === 'filter') { S.fpool = b.getAttribute('data-f'); renderMoments(); }
+    else if (a === 'who') { var w = b.getAttribute('data-who'); S.fwho = S.fwho === w ? null : w; renderMoments(); }
+    else if (a === 'freeze') {
+      var c = S.cardPool; S.frozen[c] = !S.frozen[c]; renderCard(c);
+      toast(S.frozen[c] ? 'Card frozen. Unfreeze it any time.' : 'Card is live again');
+    }
+    else if (a === 'menu') { menu(mo.hidden); }
+    else if (a === 'toast') { toast(b.getAttribute('data-msg')); }
+    if (b.closest('#cmenu')) { menu(false); }
+  });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && S.addOpen) { closeAdd(); } });
+
+  /* ---------- init ---------- */
+  $$('[data-i]').forEach(function (el) { el.outerHTML = ic(el.getAttribute('data-i')); });
+  $$('[data-water]').forEach(function (el) { el.innerHTML = waterHTML(); });
+  $('#poolWater').insertAdjacentHTML('beforeend', '<span class="wlab lg" id="wlab"></span>');
+  $('#landWater').insertAdjacentHTML('beforeend', '<span class="wlab lg" id="landPill"></span>');
+  $('#pills').innerHTML = D.add.amounts.map(function (v) { return '<button class="pill" type="button" data-act="pick" data-amt="' + v + '" aria-pressed="false">' + money(v) + '</button>'; }).join('');
+  $('#addFrom').textContent = 'From ' + D.add.from.charAt(0).toLowerCase() + D.add.from.slice(1);
+  renderHome(); renderMoments(); renderDrip(); renderYou();
+
+  var s = qs.get('s') || 'home';
+  if (s === 'pool') { openPool('fd'); }
+  else if (s === 'add') { openPool('fd'); setPick(D.add.dflt); openAdd(); }
+  else if (s === 'landed') { openPool('fd'); setPick(D.add.dflt); confirmAdd(); }
+  else if (s === 'card') { openCard('fd'); }
+  else if (SCREENS[s]) { show(s); }
+  else { show('home'); }
+
+  function relayout() { if (S.screen === 'pool' || S.screen === 'add') { layoutPool(); } }
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(relayout); }
+  window.addEventListener('resize', relayout);
+  window.addEventListener('load', function () { at(S.screen); });
+})();
+</script>
+<script src="../switcher.js"></script>
+</body>
+</html>

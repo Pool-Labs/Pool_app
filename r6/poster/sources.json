@@ -1,0 +1,41 @@
+{
+  "home": [
+    {"ref":"B-06","app":"Spotify","took":"the cover as the object: colour block, faces cut into circles, bold title"},
+    {"ref":"B-02","app":"Spotify Wrapped","took":"the number set wider than the page, cropped by its edge"},
+    {"ref":"B-05","app":"pliability","took":"one plain sentence, huge and left-aligned"},
+    {"ref":"B-09","app":"Spotify","took":"prints laid out like a collage with a bold caption"},
+    {"ref":"B-07","app":"Luma","took":"frosted floating tab bar that picks up the page colour"}
+  ],
+  "pool": [
+    {"ref":"B-02","app":"Spotify Wrapped","took":"the number set as display type wider than the screen"},
+    {"ref":"B-07","app":"Luma","took":"the poster sets the whole page colour"},
+    {"ref":"B-08","app":"ZARA","took":"date line and magazine headline over a candid photo"},
+    {"ref":"B-06","app":"Spotify","took":"faces cut into circles in the colour block"},
+    {"ref":"B-01","app":"Cash App","took":"one action colour on one loud colour"}
+  ],
+  "moments": [
+    {"ref":"B-08","app":"ZARA","took":"date line and magazine headline over a candid photo"},
+    {"ref":"B-03","app":"Nike Run Club","took":"a full-bleed colour page with shouty type and nothing else"},
+    {"ref":"B-04","app":"lululemon","took":"chunky soft lettering filling one flat colour"},
+    {"ref":"B-06","app":"Spotify","took":"faces cut into circles, ringed in their pool colour"},
+    {"ref":"B-09","app":"Spotify","took":"one share button under the print"}
+  ],
+  "add": [
+    {"ref":"B-06","app":"Spotify","took":"the page header tinted to match its cover, faces cut into circles"},
+    {"ref":"B-02","app":"Spotify Wrapped","took":"a second number line set as display type"},
+    {"ref":"B-01","app":"Cash App","took":"one action pill in one action colour"}
+  ],
+  "landed": [
+    {"ref":"B-11","app":"Zip","took":"a colour block with a heavy exclaiming headline and a flat drawn check"},
+    {"ref":"B-10","app":"Nike Run Club","took":"a quiet white page where the one figure that matters is huge"}
+  ],
+  "drip": [
+    {"ref":"B-02","app":"Spotify Wrapped","took":"one number as display type, one short human line under it"},
+    {"ref":"B-05","app":"pliability","took":"a plain sentence, left-aligned"},
+    {"ref":"B-07","app":"Luma","took":"frosted floating tab bar that picks up the page colour"}
+  ],
+  "card": [
+    {"ref":"B-06","app":"Spotify","took":"album cover as the object: colour block, faces cut into circles, bold title"},
+    {"ref":"B-07","app":"Luma","took":"frosted floating tab bar that picks up the page colour"}
+  ]
+}

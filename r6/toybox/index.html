@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>Pool · Toybox</title>
+<link rel="stylesheet" href="../fonts.css">
+<script src="../data.js"></script>
+<style>
+:root{
+  --ink:#172B47;--ink2:#5D6878;--line:#E8ECF1;--grey:#D7DBE2;--room:#DDF4FF;
+  --red:#D93042;--redL:#A3101F;--sky:#86CBEB;--skyL:#4E9FC4;--navyL:#0A1628;--sun:#FFD83A;--sunL:#D9AE00;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+  --spring:cubic-bezier(.34,1.56,.64,1);--out:cubic-bezier(.2,.9,.25,1);
+  --die:drop-shadow(0 2px 4px rgba(23,43,71,.18));
+}
+.k-red{--c:#D93042;--l:#A3101F;--fg:#fff;--t:#FDECEE}
+.k-sky{--c:#86CBEB;--l:#4E9FC4;--fg:#172B47;--t:#E4F5FC}
+.k-navy{--c:#172B47;--l:#0A1628;--fg:#fff;--t:#E8ECF2}
+.k-sun{--c:#FFD83A;--l:#D9AE00;--fg:#172B47;--t:#FFF5CC}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%;background:#EDF0F4}
+body{margin:0;height:100%;overflow:hidden;color:var(--ink);font:600 16px/1.35 Figtree,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;touch-action:manipulation;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;text-align:inherit}
+img{display:block;-webkit-user-drag:none}
+h1,h2,h3,p{margin:0}
+::selection{background:var(--sun);color:var(--ink)}
+:focus-visible{outline:3px solid var(--skyL);outline-offset:3px}
+.ti{font-family:"Titan One",Figtree,sans-serif;font-weight:400;letter-spacing:.005em}
+.fr{font-family:Fraunces,Georgia,serif;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1,"opsz" 144;letter-spacing:-.02em;line-height:.95}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+#app{position:relative;max-width:430px;height:100vh;height:100dvh;margin:0 auto;background:#fff;overflow:hidden;isolation:isolate}
+@media (min-width:460px){#app{box-shadow:0 0 0 1px rgba(23,43,71,.06),0 40px 90px -50px rgba(23,43,71,.35)}}
+.screen{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;scrollbar-width:none;padding-bottom:calc(var(--sb) + 118px);background:#fff}
+.screen::-webkit-scrollbar{display:none}
+.screen[hidden]{display:none}
+
+/* pressable: flat ledge underneath, face moves down onto it */
+.press{box-shadow:0 var(--lh,4px) 0 var(--ld,var(--grey));transition:transform .32s var(--spring)}
+.press:active{transform:translateY(var(--lh,4px));box-shadow:0 0 0 var(--ld,var(--grey));transition:transform .08s ease-out}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:60px;padding:0 22px;border-radius:30px;font:700 18px/1 Figtree,sans-serif;white-space:nowrap}
+.btn svg{width:22px;height:22px;flex:none}
+.btn-c{background:var(--c);color:var(--fg);--ld:var(--l)}
+.btn-w{background:#fff;color:var(--ink);border:2px solid var(--line);--ld:var(--grey)}
+.btn-wide{width:100%}
+.rbtn{width:46px;height:46px;border-radius:23px;background:#fff;display:grid;place-items:center;color:var(--ink);border:1.5px solid var(--line);--lh:3px;--ld:var(--grey);flex:none}
+.rbtn svg{width:22px;height:22px}
+.rbtn.face{padding:0;border:0;--ld:#B5DCEF}
+.rbtn.face img{width:46px;height:46px;border-radius:23px;object-fit:cover;border:3px solid #fff}
+
+/* stickers */
+.stk{position:absolute;display:block;transform:rotate(var(--r,0deg));filter:var(--die);-webkit-filter:var(--die)}
+.stk svg,.sg svg,.medal svg{display:block;width:100%;height:100%}
+
+/* ---------- Home ---------- */
+.room{position:relative;margin:8px 8px 0;height:calc(var(--st) + 262px);border-radius:34px;background:var(--room);overflow:hidden}
+.room-top{position:absolute;z-index:3;left:14px;right:14px;top:calc(var(--st) + 10px);display:flex;justify-content:space-between}
+.room-top .rbtn{border:0;--ld:#B5DCEF}
+.cloud{position:absolute;fill:#fff}
+.cl1{width:168px;left:-34px;bottom:30px}
+.cl2{width:116px;right:-22px;top:calc(var(--st) + 92px)}
+.bubble{position:relative;display:inline-block;background:#fff;color:var(--ink);font:700 16px/1.25 Figtree,sans-serif;padding:11px 16px 12px;border-radius:20px;white-space:nowrap}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-6px;width:16px;height:16px;margin-left:-8px;background:#fff;border-radius:3px;transform:rotate(45deg)}
+.room .bubble{position:absolute;z-index:2;left:50%;top:calc(var(--st) + 72px);transform:translateX(-50%)}
+.drippy{position:absolute;z-index:1;left:50%;bottom:36px;width:112px;height:112px;margin-left:-56px}
+.dshadow{position:absolute;left:50%;bottom:22px;width:80px;height:12px;margin-left:-40px;border-radius:50%;background:#BFE4F5}
+.bob{animation:bob 1.6s ease-in-out infinite alternate}
+.bob-s{animation:bobs 1.6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-4px)}}
+@keyframes bobs{to{transform:scale(.86)}}
+.hello{margin:30px 22px 0;font-size:44px;color:var(--ink)}
+.sec{margin:32px 22px 0;font:700 19px/1.2 Figtree,sans-serif;color:var(--ink)}
+.sec small{font:600 15px Figtree,sans-serif;color:var(--ink2);margin-left:6px}
+
+.plist{display:flex;flex-direction:column;gap:30px;padding:30px 16px 6px}
+.pobj{position:relative;border-radius:30px;padding:22px 22px 22px;min-height:178px;background:var(--c);color:var(--fg);box-shadow:0 6px 0 var(--l);transition:transform .32s var(--spring)}
+.pobj:has(>.hit:active){transform:translateY(6px);box-shadow:0 0 0 var(--l);transition:transform .08s ease-out}
+.hit{position:absolute;inset:0;z-index:1;border-radius:inherit}
+.pname{font:400 25px/1.05 "Titan One",sans-serif;max-width:64%}
+.pmeta{margin-top:7px;font:700 15px/1.25 Figtree,sans-serif}
+.ptotal{margin-top:24px;font:400 40px/1 "Titan One",sans-serif}
+.pin{display:flex;align-items:center;gap:9px;margin-top:10px;font:700 14px/1 Figtree,sans-serif}
+.ins{display:flex}
+.ins img{width:28px;height:28px;border-radius:14px;object-fit:cover;border:2.5px solid var(--c);margin-left:-9px}
+.ins img:first-child{margin-left:0}
+.pin .ti{font-size:15px}
+.padd{position:absolute;z-index:2;right:18px;bottom:22px;width:58px;height:58px;border-radius:29px;background:#fff;color:var(--ink);display:grid;place-items:center;--ld:var(--ink)}
+.k-navy .padd{--ld:#000814}
+.padd svg{width:26px;height:26px}
+.k-red .padd{color:var(--red)}
+.pstk{position:absolute;z-index:2;top:-22px;right:-8px;width:128px;height:84px;pointer-events:none}
+
+.shelf{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:16px 22px 6px}
+.shelf::-webkit-scrollbar{display:none}
+.fr-b{flex:none;width:66px;display:flex;flex-direction:column;align-items:center;gap:0}
+.fr-b .fc{position:relative;width:60px;height:60px}
+.fr-b img{width:60px;height:60px;border-radius:30px;object-fit:cover}
+.cnt{position:relative;z-index:1;margin-top:-12px;padding:5px 8px 4px;border-radius:12px;background:var(--c);color:var(--fg);font:400 13px/1 "Titan One",sans-serif;box-shadow:0 0 0 2.5px #fff}
+.nm{margin-top:6px;font:700 13px/1.2 Figtree,sans-serif;color:var(--ink2)}
+
+/* ---------- Pool ---------- */
+.ptop{display:flex;justify-content:space-between;padding:calc(var(--st) + 8px) 16px 0}
+.phead{position:relative;margin:24px 16px 0;padding:24px 24px 26px;border-radius:32px;background:var(--c);color:var(--fg);box-shadow:0 6px 0 var(--l)}
+.phead .pname{font-size:28px}
+.phead .pmeta{display:flex;align-items:center;gap:8px;margin-top:10px}
+.tag{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;background:#fff;color:var(--ink);font:700 13px/1 Figtree,sans-serif}
+.phead .ptotal{margin-top:30px;font-size:var(--fs,92px);line-height:.92;letter-spacing:-.01em}
+.phead .pin{margin-top:16px;font-size:15px}
+.phead .ins img{width:32px;height:32px;border-radius:16px}
+.phead .pin .ti{font-size:17px}
+.phead .pstk{top:-24px;right:-8px;width:150px;height:96px}
+.growing>*{visibility:hidden}
+.pacts{display:flex;gap:12px;padding:30px 16px 0}
+.pacts .btn-c{flex:1.4}.pacts .btn-w{flex:1}
+.members{display:flex;justify-content:space-between;padding:16px 20px 0}
+.mem{display:flex;flex-direction:column;align-items:center;gap:6px;width:52px;font:700 13px/1.2 Figtree,sans-serif;color:var(--ink2)}
+.mem .fc{position:relative;width:52px;height:52px}
+.mem img{width:52px;height:52px;border-radius:26px;object-fit:cover}
+.mem .tk{position:absolute;right:-4px;bottom:-3px;width:22px;height:22px;border-radius:11px;background:var(--c);color:var(--fg);border:2.5px solid #fff;display:grid;place-items:center}
+.mem .tk svg{width:11px;height:11px}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:22px 16px 0}
+.badge{display:flex;align-items:center;gap:12px;min-height:88px;padding:6px 4px}
+.medal{position:relative;flex:none;width:76px;height:76px}
+.disc{width:76px;height:76px;border-radius:38px;background:var(--c);border:3.5px solid #fff;filter:var(--die);-webkit-filter:var(--die);display:grid;place-items:center}
+.disc svg{width:40px;height:40px}
+.num{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);min-width:34px;padding:5px 8px 4px;border-radius:11px;background:#fff;color:var(--ink);font:400 17px/1 "Titan One",sans-serif;text-align:center;box-shadow:0 0 0 2px var(--c)}
+.badge b{display:block;font:700 15px/1.2 Figtree,sans-serif;color:var(--ink)}
+.badge small{display:block;margin-top:4px;font:400 14px/1.2 "Titan One",sans-serif;color:var(--ink2)}
+.badge.off .disc{background:var(--grey);border-color:var(--grey);filter:none;-webkit-filter:none}
+.badge.off b{color:var(--ink2)}
+
+/* ---------- Moment unit ---------- */
+.feed{display:flex;flex-direction:column;gap:38px;padding:20px 18px 0}
+.mu{position:relative}
+.mu-h{display:flex;align-items:center;gap:12px}
+.mu-face{width:46px;height:46px;border-radius:23px;object-fit:cover;flex:none}
+.mu-t{flex:1;min-width:0}
+.says{font:600 16px/1.3 Figtree,sans-serif;color:var(--ink)}
+.says b{font-weight:700}
+.says .ti{font-size:17px}
+.meta{display:flex;align-items:center;gap:8px;margin-top:5px;font:600 13px/1 Figtree,sans-serif;color:var(--ink2)}
+.chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:12px;background:var(--c);color:var(--fg);font:700 12px/1 Figtree,sans-serif;white-space:nowrap}
+.bigstk{display:inline-block;margin:16px 0 0 4px;padding:18px 28px 15px;border-radius:26px;background:var(--c);color:var(--fg);font:400 60px/1 "Titan One",sans-serif;border:4px solid #fff;filter:var(--die);-webkit-filter:var(--die);transform:rotate(var(--tilt,0deg))}
+.bigstk+.reacts{margin-top:20px}
+.print{position:relative;margin:16px 4px 0;border:5px solid #fff;border-radius:20px;background:#fff;box-shadow:0 2px 4px rgba(23,43,71,.18),0 0 0 1px rgba(23,43,71,.04);transform:rotate(var(--tilt,0deg))}
+.print img{width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:16px;background:var(--line)}
+.cap{position:absolute;left:14px;bottom:-15px;padding:9px 13px 8px;border-radius:12px;background:#fff;color:var(--ink);font:400 15px/1 "Titan One",sans-serif;filter:var(--die);-webkit-filter:var(--die);transform:rotate(-4deg);white-space:nowrap}
+.reacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.print+.reacts{margin-top:28px}
+.rx{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:21px;background:#fff;border:1.5px solid var(--line);font:700 15px/1 Figtree,sans-serif;color:var(--ink);--lh:3px;--ld:var(--line)}
+.rx .e{font-size:18px;line-height:1}
+.rx.on{background:var(--t);border-color:var(--c);--ld:var(--l)}
+.rx-add{width:42px;padding:0;justify-content:center;color:var(--ink2)}
+.rx-add svg{width:20px;height:20px}
+.mu.new{animation:pop-in .5s var(--spring) both}
+@keyframes pop-in{from{transform:translateY(-10px) scale(.96);opacity:0}}
+.mu.hi{animation:hop6 .6s var(--spring)}
+@keyframes hop6{30%{transform:translateY(-6px)}}
+
+/* ---------- Moments ---------- */
+.htop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:calc(var(--st) + 60px) 16px 0 22px}
+.htop h1{font-size:44px}
+.people{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:22px 22px 10px}
+.people::-webkit-scrollbar{display:none}
+.ppl{flex:none;width:68px;display:flex;flex-direction:column;align-items:center;gap:9px;font:700 13px/1.2 Figtree,sans-serif;color:var(--ink)}
+.ring{display:block;width:68px;height:68px;border-radius:34px;padding:3px;background:#fff;border:3.5px solid var(--c);box-shadow:0 4px 0 var(--l)}
+.ring img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.ppl.press{box-shadow:none}
+.ppl.press:active{box-shadow:none}
+.pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 22px 8px}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:none;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:22px;background:var(--t,#F1F3F6);color:var(--ink);font:700 15px/1 Figtree,sans-serif;--lh:3px;--ld:var(--line)}
+.pill .dot{width:10px;height:10px;border-radius:5px;background:var(--c)}
+.pill[aria-pressed="true"]{background:var(--c);color:var(--fg);--ld:var(--l)}
+.pill[aria-pressed="true"] .dot{background:var(--fg)}
+.pill.all{--c:var(--ink);--l:#0A1628;--fg:#fff;--t:#F1F3F6}
+
+/* ---------- Tab bar ---------- */
+.tabs{position:absolute;z-index:20;left:14px;right:14px;bottom:calc(var(--sb) + 12px);height:72px;display:flex;padding:7px;border-radius:36px;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 0 0 1px rgba(23,43,71,.07),0 14px 32px -14px rgba(23,43,71,.3)}
+.tabs[hidden]{display:none}
+.tab{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 12px/1 Figtree,sans-serif;color:var(--ink2);border-radius:29px}
+.tab .blob{position:absolute;inset:0 4px;border-radius:29px;background:var(--room);opacity:0;transform:scale(.6);transition:opacity .18s,transform .34s var(--spring)}
+.tab[aria-current="page"]{color:var(--ink)}
+.tab[aria-current="page"] .blob{opacity:1;transform:none}
+.tab svg,.tab img{position:relative;width:27px;height:27px}
+.tab img{border-radius:14px;object-fit:cover;box-shadow:0 0 0 2px #fff,0 0 0 3.5px currentColor}
+.tab span{position:relative}
+
+/* ---------- Sheet ---------- */
+#scrim{position:absolute;inset:0;z-index:40;background:rgba(247,249,252,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .3s}
+#scrim[hidden],#sheet[hidden]{display:none}
+#sheet{position:absolute;z-index:41;left:0;right:0;bottom:0;transform:translateY(110%);transition:transform .42s var(--out)}
+.sheet-on #scrim{opacity:1}
+.sheet-on #sheet{transform:none}
+.peek{position:absolute;right:30px;top:-74px;width:108px;height:108px;transform:translateY(40px) rotate(7deg);transition:transform .55s var(--spring) .22s}
+.sheet-on .peek{transform:rotate(7deg)}
+.sbody{position:relative;background:#fff;border-radius:32px 32px 0 0;box-shadow:0 -14px 40px -20px rgba(23,43,71,.3);padding:12px 22px calc(var(--sb) + 22px);text-align:center}
+.grab{display:block;width:44px;height:5px;border-radius:3px;background:var(--grey);margin:0 auto}
+.sclose{position:absolute;left:16px;top:16px}
+.sh{margin-top:40px;font-size:32px}
+.amt{margin-top:18px;font:400 92px/1 "Titan One",sans-serif;color:var(--ink)}
+.amt.pop{animation:pop .36s var(--spring)}
+@keyframes pop{from{transform:scale(.9)}}
+.chips{display:flex;justify-content:center;gap:14px;margin-top:22px}
+.cb{width:70px;height:70px;border-radius:35px;background:#fff;border:2px solid var(--line);font:400 20px/1 "Titan One",sans-serif;color:var(--ink);--ld:var(--grey)}
+.cb[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:var(--fg);--ld:var(--l)}
+.from{display:flex;align-items:center;gap:12px;text-align:left;margin-top:28px;padding-top:16px;border-top:1.5px solid var(--line)}
+.bank{flex:none;width:44px;height:44px;border-radius:22px;background:var(--room);display:grid;place-items:center;color:var(--ink)}
+.bank svg{width:22px;height:22px}
+.from b{display:block;font:700 15px/1.2 Figtree,sans-serif}
+.from small{display:block;margin-top:3px;font:600 13px/1.3 Figtree,sans-serif;color:var(--ink2)}
+.lnk{flex:none;margin-left:auto;min-height:44px;padding:0 4px;font:700 15px Figtree,sans-serif;color:var(--red)}
+.sbody .btn-wide{margin-top:20px}
+.vcard{position:relative;margin:34px 6px 0;aspect-ratio:1.586;border-radius:26px;background:var(--c);color:var(--fg);box-shadow:0 6px 0 var(--l);text-align:left;padding:22px}
+.vcard .pname{font-size:26px}
+.vcard .vfoot{position:absolute;left:22px;right:22px;bottom:20px;display:flex;justify-content:space-between;align-items:flex-end;font:700 14px/1.2 Figtree,sans-serif}
+.vcard .vfoot .ti{font-size:30px;line-height:1}
+.vcard .pstk{top:-26px;right:-10px}
+.vline{margin-top:20px;font:600 15px/1.35 Figtree,sans-serif;color:var(--ink2)}
+.vacts{display:flex;gap:12px;margin-top:18px}
+.vacts .btn{flex:1}
+
+/* ---------- Landed ---------- */
+.landed{z-index:30;background:var(--room);display:flex;flex-direction:column;align-items:center;padding:calc(var(--st) + 12px) 20px calc(var(--sb) + 22px);text-align:center}
+.ex{position:absolute;left:16px;top:calc(var(--st) + 14px);padding:6px 11px;border-radius:12px;background:#fff;color:var(--ink2);font:700 12px/1 Figtree,sans-serif}
+.landed .bubble{margin-top:74px;z-index:2}
+.bw{position:relative;width:200px;height:212px;margin-top:6px;flex:none}
+.drop{position:absolute;left:0;top:0;width:200px;height:212px}
+.rise{position:absolute;left:14px;bottom:0;width:172px;height:300px;border-radius:0 0 86px 86px;overflow:hidden}
+.rise img{position:absolute;left:50%;bottom:22px;width:124px;height:124px;margin-left:-62px}
+.big{margin-top:8px;font:400 108px/1 "Titan One",sans-serif;color:var(--ink);letter-spacing:-.01em}
+.nice{margin-top:4px;font-size:34px;color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:26px}
+.tile{border:3px solid var(--c);border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 4px 0 var(--l)}
+.tile .tl{display:block;padding:6px 0 7px;background:var(--c);color:var(--fg);font:700 13px/1 Figtree,sans-serif}
+.tile .tv{display:flex;align-items:center;justify-content:center;gap:6px;height:52px;padding:0 4px;font:400 21px/1 "Titan One",sans-serif;color:var(--ink);white-space:nowrap}
+.tile .tv.sm{font-size:17px}
+.tile .tv img{width:24px;height:24px;border-radius:12px;object-fit:cover}
+.ticks{display:flex;margin-top:24px}
+.tck{width:40px;height:40px;border-radius:20px;object-fit:cover;border:3px solid var(--room);margin-left:-8px}
+.tck:first-child{margin-left:0}
+.see{margin-top:9px;font:700 15px/1.2 Figtree,sans-serif;color:var(--ink)}
+.landed .btn-wide{margin-top:auto;flex:none}
+.landed .gap{flex:1 0 22px}
+.confetti{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none}
+.cf{position:absolute;top:-30px;display:block}
+.landed.go .bw .drop{animation:blob-in .5s var(--out) both}
+.landed.go .rise img{animation:rise .8s var(--spring) .18s both}
+.landed.go .bubble{animation:pop-in .45s var(--spring) .7s both}
+.landed.go .big{animation:numpop .55s var(--out) .42s both}
+.landed.go .nice{animation:pop-in .45s var(--spring) .6s both}
+.landed.go .tile{animation:pop-in .45s var(--spring) both}
+.landed.go .tile:nth-child(1){animation-delay:.7s}.landed.go .tile:nth-child(2){animation-delay:.78s}.landed.go .tile:nth-child(3){animation-delay:.86s}
+.landed.go .tck{animation:tick .36s var(--spring) both}
+@keyframes blob-in{from{transform:scale(.7);opacity:0}}
+@keyframes rise{from{transform:translateY(150px)}}
+@keyframes numpop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.06);opacity:1}100%{transform:scale(1)}}
+@keyframes tick{from{transform:scale(.3);opacity:0}}
+
+/* ---------- Drip & You ---------- */
+.pile{position:relative;height:250px;margin:14px 16px 0}
+.pile .drp{position:absolute;left:50%;top:50%;width:116px;height:116px;margin:-58px 0 0 -58px}
+.dtot{text-align:center;margin-top:6px}
+.dtot .ti{display:block;font-size:88px;line-height:1;color:var(--ink)}
+.dtot .lbl{display:block;margin-top:4px;font:700 16px Figtree,sans-serif;color:var(--ink2)}
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 6px;padding:20px 14px 0}
+.sg{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;font:700 13px/1.2 Figtree,sans-serif;color:var(--ink);text-align:center}
+.sg .sv{display:block;width:66px;height:66px;transform:rotate(var(--r,0deg))}
+.sg.on .sv{filter:var(--die);-webkit-filter:var(--die)}
+.sg.off{color:var(--ink2)}
+.fine{margin:34px 22px 0;font:600 14px/1.4 Figtree,sans-serif;color:var(--ink2);text-align:center;text-wrap:pretty}
+.dbadges{display:flex;gap:6px;justify-content:space-between;padding:22px 16px 0}
+.dbadges .badge{flex:1;flex-direction:column;gap:16px;text-align:center;padding:4px 0}
+.me{display:flex;flex-direction:column;align-items:center;padding:calc(var(--st) + 64px) 22px 0;text-align:center}
+.me img{width:104px;height:104px;border-radius:52px;object-fit:cover;border:4px solid #fff;filter:var(--die);-webkit-filter:var(--die)}
+.me h1{margin-top:16px;font-size:44px}
+.me p{margin-top:8px;font:700 15px Figtree,sans-serif;color:var(--ink2)}
+.rows{margin:12px 16px 0}
+.row{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:0 6px;border-bottom:1.5px solid var(--line);font:700 16px Figtree,sans-serif;color:var(--ink);text-align:left}
+.row:last-child{border-bottom:0}
+.row .ic{width:40px;height:40px;border-radius:20px;background:var(--room);display:grid;place-items:center;flex:none}
+.row .ic svg{width:20px;height:20px}
+.row .chev{margin-left:auto;width:18px;height:18px;color:var(--ink2)}
+
+#toast{position:absolute;z-index:60;left:50%;bottom:calc(var(--sb) + 100px);transform:translate(-50%,14px);opacity:0;background:var(--ink);color:#fff;font:700 14px/1.2 Figtree,sans-serif;padding:13px 18px;border-radius:22px;white-space:nowrap;pointer-events:none;transition:opacity .2s,transform .34s var(--spring)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.grow{position:absolute;z-index:25;border-radius:32px;background:var(--c);transform-origin:0 0;pointer-events:none}
+.phead.slap .stk{animation:slap .5s var(--spring) both}
+.phead.slap .stk:nth-child(2){animation-delay:.08s}
+@keyframes slap{from{transform:rotate(var(--r)) scale(1.35);opacity:0}}
+.ptotal.pop{animation:pop .5s var(--spring)}
+
+html.r6-still *,html.r6-still *::before,html.r6-still *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){
+  .bob,.bob-s{animation:none}
+  .press,.press:active,.pobj{transition:none}
+  .landed.go .rise img,.landed.go .big,.landed.go .tile,.landed.go .tck,.landed.go .bubble,.landed.go .nice,.landed.go .bw .drop{animation-name:fade}
+  @keyframes fade{from{opacity:0}}
+  #sheet{transition:transform .01s}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="s-home" class="screen" data-scroller hidden aria-label="Pools"></section>
+  <section id="s-pool" class="screen" data-scroller hidden aria-label="Pool"></section>
+  <section id="s-moments" class="screen" data-scroller hidden aria-label="Moments"></section>
+  <section id="s-drip" class="screen" data-scroller hidden aria-label="Drip"></section>
+  <section id="s-you" class="screen" data-scroller hidden aria-label="You"></section>
+  <nav id="tabs" class="tabs" aria-label="Main" data-from="C-02 Gentler Streak: frosted white pill tab bar floating above the bottom"></nav>
+  <div id="scrim" hidden data-act="close"></div>
+  <div id="sheet" role="dialog" aria-modal="true" aria-label="Sheet" hidden></div>
+  <section id="s-landed" class="screen landed" data-scroller hidden aria-label="Money landed"></section>
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var D = window.POOL_DATA, P = D.people, M = D.money;
+  var Q = new URLSearchParams(location.search);
+  var STILL = Q.get('still') === '1';
+  var root = document.documentElement;
+  if (STILL) root.classList.add('r6-still');
+  var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var CALM = STILL || RM;
+  var app = document.getElementById('app');
+  function $(s, el) { return (el || document).querySelector(s); }
+  function $$(s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  /* ---------- icons (one family: chunky, rounded) ---------- */
+  var IC = {
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+    more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="18.5" cy="12" r="2.3"/></svg>',
+    close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    card: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><rect x="5" y="13.5" width="6" height="2.4" rx="1.2" fill="#fff"/></svg>',
+    cam: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 4.5h6.8l1.6 2.3H19a3 3 0 0 1 3 3v7.7a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9.8a3 3 0 0 1 3-3h2z" fill="currentColor"/><circle cx="12" cy="13.4" r="3.6" fill="#fff"/></svg>',
+    bank: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l9.5 5v2h-19v-2z" fill="currentColor"/><rect x="4.5" y="11" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="10.5" y="11" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="16.5" y="11" width="3" height="6.5" rx="1" fill="currentColor"/><rect x="2.5" y="18.5" width="19" height="3" rx="1.5" fill="currentColor"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a6.5 6.5 0 0 1 6.5 6.5v4.2l1.8 3.3a1 1 0 0 1-.9 1.5H4.6a1 1 0 0 1-.9-1.5l1.8-3.3V9A6.5 6.5 0 0 1 12 2.5z" fill="currentColor"/><path d="M9.2 19.5a2.9 2.9 0 0 0 5.6 0z" fill="currentColor"/></svg>',
+    help: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M9.4 9.4a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.2-2.6 3.8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.4" fill="#fff"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    tPools: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="6" fill="currentColor"/><path d="M6.3 11c1.2-1.1 2.4-1.1 3.6 0s2.4 1.1 3.6 0 2.4-1.1 3.6 0M6.3 15c1.2-1.1 2.4-1.1 3.6 0s2.4 1.1 3.6 0 2.4-1.1 3.6 0" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg>',
+    tMoments: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="5.5" fill="currentColor"/><circle cx="8.6" cy="9.2" r="2.1" fill="#fff"/><path d="M5.2 17.6l4.6-5 3 3.1 2.4-2.4 3.6 4.3z" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/></svg>',
+    tDrip: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6c3.7 4.4 7 8.2 7 11.9a7 7 0 0 1-14 0c0-3.7 3.3-7.5 7-11.9z" fill="currentColor"/><path d="M9.4 15.4a2.9 2.9 0 0 0 5.2 0" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round"/></svg>'
+  };
+
+  /* ---------- die-cut stickers: simple flat shapes, 64 grid ---------- */
+  function starD(cx, cy, R, r) { var d = ''; for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; d += (i ? 'L' : 'M') + (cx + q * Math.cos(a)).toFixed(1) + ' ' + (cy + q * Math.sin(a)).toFixed(1); } return d + 'Z'; }
+  function rayD(a) { var c = Math.cos(a), s = Math.sin(a), w = 3, px = -s * w, py = c * w; function pt(r, k) { return (32 + c * r + px * k).toFixed(1) + ' ' + (32 + s * r + py * k).toFixed(1); } return 'M' + pt(20, 1) + 'L' + pt(28, 1) + 'L' + pt(28, -1) + 'L' + pt(20, -1) + 'Z'; }
+  var RED = '#D93042', GRN = '#2DB56B', SUN = '#FFD83A', SKY = '#86CBEB', INK = '#172B47', ORG = '#FF9E2C';
+  var rays = []; for (var ri = 0; ri < 8; ri++) { rays.push({ d: rayD(ri * Math.PI / 4 + Math.PI / 8), f: ORG, s: 4 }); }
+  var SK = {
+    chili: { p: [{ d: 'M12 24C8 38 16 52 32 57C44 61 55 58 59 51C47 51 36 46 30 37C27 32 26 27 27 22C24 18 15 18 12 24Z', f: RED },
+                 { d: 'M10 23C12 16 24 14 29 21C25 26 15 27 10 23Z', f: GRN, s: 2 },
+                 { d: 'M19 18C18 12 21 7 27 5C28.5 5 29.5 6.5 28.5 8C24 10 23 13 24 17Z', f: GRN }] },
+    star:  { p: [{ d: starD(32, 34, 28, 13.5), f: SUN, s: 5 },
+                 { d: 'M25.5 30.5a2.3 2.3 0 1 0 .1 0ZM38.5 30.5a2.3 2.3 0 1 0 .1 0Z', f: INK, det: 1 },
+                 { d: 'M27 38.5q5 4.2 10 0', f: INK, s: 2.6, line: 1, det: 1 }] },
+    plane: { t: 'rotate(38 32 32)', p: [{ d: 'M32 3C35.5 3 37 8 37 14V24L59 37V43L37 36.5V48L45 54V59L32 56L19 59V54L27 48V36.5L5 43V37L27 24V14C27 8 28.5 3 32 3Z', f: RED, s: 2 },
+                 { d: 'M29.5 11.5a2.5 2.5 0 0 1 5 0v3h-5Z', f: SKY, det: 1 }] },
+    sun:   { p: rays.concat([{ d: 'M32 17a15 15 0 1 1 0 30a15 15 0 1 1 0-30Z', f: SUN }]) },
+    plant: { p: [{ d: 'M31 38C21 36 13 27 14 13C25 15 32 25 31 38Z', f: GRN },
+                 { d: 'M33 38C35 27 43 19 55 18C55 30 46 38 33 38Z', f: GRN },
+                 { d: 'M32 37C27 28 28 16 35 7C41 16 39 29 32 37Z', f: GRN },
+                 { d: 'M16 35h32a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2Z', f: RED },
+                 { d: 'M19 44h26l-3 14a3 3 0 0 1-3 2.4H25a3 3 0 0 1-3-2.4Z', f: RED }] },
+    key:   { t: 'rotate(-35 32 32)', p: [{ d: 'M18 21a11 11 0 1 1 0 22a11 11 0 1 1 0-22ZM18 28a4 4 0 1 0 0 8a4 4 0 1 0 0-8Z', f: SUN, ev: 1 },
+                 { d: 'M27 28.5h29a2.5 2.5 0 0 1 2.5 2.5v2a2.5 2.5 0 0 1-2.5 2.5H27Z', f: SUN },
+                 { d: 'M44 35h5v7a1.5 1.5 0 0 1-1.5 1.5h-2A1.5 1.5 0 0 1 44 42Z', f: SUN },
+                 { d: 'M52 35h5v5a1.5 1.5 0 0 1-1.5 1.5h-2A1.5 1.5 0 0 1 52 40Z', f: SUN }] },
+    cake:  { p: [{ d: 'M12 36h40v18a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5Z', f: SKY },
+                 { d: 'M10 33a7 7 0 0 1 7-7h30a7 7 0 0 1 7 7v4c-2.6 0-3.6 4-6.4 4s-3.8-4-6.4-4-3.8 4-6.4 4-3.8-4-6.4-4-3.8 4-6.4 4-3.8-4-6.4-4Z', f: RED },
+                 { d: 'M29.5 13h5v13h-5Z', f: SKY },
+                 { d: 'M32 2c3 3.5 4.5 6 4.5 8a4.5 4.5 0 0 1-9 0c0-2 1.5-4.5 4.5-8Z', f: RED }] },
+    balloon: { p: [{ d: 'M32 4c10.5 0 18 8.5 18 19.5S42 46 32 46 14 34.5 14 23.5 21.5 4 32 4Z', f: RED },
+                 { d: 'M28.5 45h7l-1.5 4.5h-4Z', f: RED },
+                 { d: 'M32 49c-4 4 4 7 0 12', f: RED, s: 2.6, line: 1 }] },
+    bowl:  { p: [{ d: 'M8 31h48a24 24 0 0 1-48 0Z', f: RED }, { d: 'M30 28l21-21 3 3-19 18Z', f: SUN }, { d: 'M38 29l19-14 2.2 3.4-16 11Z', f: SUN }] },
+    cloud: { p: [{ d: 'M18 47a10 10 0 0 1-1.5-19.9A14 14 0 0 1 43.5 23 11.5 11.5 0 0 1 47 47Z', f: SKY }] },
+    popper:{ p: [{ d: 'M9 57L21 25 41 45Z', f: SUN, s: 3 }, { d: 'M42 11a4.5 4.5 0 1 1 0 .1ZM53 24a4 4 0 1 1 0 .1ZM30 9a3.5 3.5 0 1 1 0 .1ZM55 9a3.5 3.5 0 1 1 0 .1Z', f: RED }] },
+    moon:  { p: [{ d: 'M40 7a25 25 0 1 0 17 40A21 21 0 0 1 40 7Z', f: SUN }] }
+  };
+  function svgS(key, o) {
+    o = o || {}; var s = SK[key], out = '', body = '', grey = o.grey, mono = o.mono;
+    s.p.forEach(function (p) {
+      if (!p.det && !mono) { out += '<path d="' + p.d + '"' + (p.line ? ' fill="none"' : '') + ' stroke-width="' + ((p.s || 0) + 7.5) + '"/>'; }
+      if ((grey || mono) && p.det) { return; }
+      var f = grey ? '#D7DBE2' : (mono || p.f);
+      if (p.line) { body += '<path d="' + p.d + '" fill="none" stroke="' + f + '" stroke-width="' + p.s + '" stroke-linecap="round"/>'; }
+      else { body += '<path d="' + p.d + '" fill="' + f + '"' + (p.s ? ' stroke="' + f + '" stroke-width="' + p.s + '" stroke-linejoin="round"' : '') + (p.ev ? ' fill-rule="evenodd"' : '') + '/>'; }
+    });
+    var g = s.t ? ' transform="' + s.t + '"' : '';
+    return '<svg viewBox="-5 -5 74 74" aria-hidden="true">' + ((grey || mono) ? '' : '<g fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-linecap="round"' + g + '>' + out + '</g>') + '<g' + g + '>' + body + '</g></svg>';
+  }
+  /* two stickers per pool (C-04: one colour, up to two stickers) */
+  var DECK = {
+    fd: [['chili', 66, -9, 0, 12], ['star', 60, 10, 62, 0]],
+    st: [['plane', 64, 6, 2, 8], ['sun', 62, -8, 62, 2]],
+    ap: [['plant', 64, -7, 4, 8], ['key', 58, 12, 64, 6]],
+    bd: [['cake', 62, -6, 4, 10], ['balloon', 60, 9, 64, -2]]
+  };
+  var SNAME = { chili: 'Hot stuff', star: 'Gold star', plane: 'Jet set', sun: 'Sunny side', plant: 'Plant parent', key: 'Spare key', cake: 'Cake day', balloon: 'Up, up' };
+  function stickers(id, scale) {
+    scale = scale || 1;
+    return DECK[id].map(function (s) {
+      return '<span class="stk" style="--r:' + s[2] + 'deg;width:' + (s[1] * scale) + 'px;height:' + (s[1] * scale) + 'px;left:' + (s[3] * scale) + 'px;top:' + (s[4] * scale) + 'px">' + svgS(s[0]) + '</span>';
+    }).join('');
+  }
+
+  /* ---------- state ---------- */
+  var S = { view: 'home', pool: 'fd', sheet: null, amt: D.add.dflt, filter: 'all', totals: {}, moms: [], mine: {}, seq: 0, last: null, back: 'home' };
+  D.pools.forEach(function (p) { S.totals[p.id] = p.amount; });
+  S.moms = D.moments.map(function (m) { var c = {}; for (var f in m) { c[f] = m[f]; } c.react = m.react.map(function (r) { return [r[0], r[1]]; }); return c; });
+  function pool(id) { return D.pool(id); }
+  function k(p) { return 'k-' + p.colour; }
+  function pmeta(p) { return p.status ? null : (p.goal ? M(p.goal) + ' by ' + p.goalLabel : p.when); }
+  function pips(p) { var h = ''; p.members.slice(0, p.inCount).forEach(function (id) { h += '<img src="' + P[id].face + '" alt="">'; }); return '<span class="ins" aria-hidden="true">' + h + '</span><span class="ti">' + p.inCount + ' of ' + p.size + ' in</span>'; }
+  function latestOf(who) { for (var i = 0; i < S.moms.length; i++) { if (S.moms[i].who === who) { return S.moms[i]; } } return null; }
+  function says(m, noAmt) {
+    var n = P[m.who].name, a = noAmt ? '' : ' <span class="ti">' + M(m.amount) + '</span>';
+    return '<b>' + esc(n) + '</b> ' + (m.kind === 'add' ? 'added' + a : 'spent' + a + ' on ' + esc(m.what));
+  }
+
+  /* ---------- pieces ---------- */
+  var CLOUD = 'M24 54a16 16 0 0 1-1-32 22 22 0 0 1 41-6 18 18 0 0 1 30 10 14 14 0 0 1 2 28Z';
+  function poolObj(p) {
+    var meta = p.status ? esc(p.status) + ' · Friday 8 pm' : esc(pmeta(p));
+    return '<div class="pobj ' + k(p) + '" data-from="C-04 Kit: one colour plus up to two die-cut stickers per object">' +
+      '<button class="hit" data-act="open" data-pool="' + p.id + '" aria-label="Open ' + esc(p.name) + ', ' + M(S.totals[p.id]) + '"></button>' +
+      '<div class="pstk" aria-hidden="true">' + stickers(p.id) + '</div>' +
+      '<h3 class="pname">' + esc(p.name) + '</h3><p class="pmeta">' + meta + '</p>' +
+      '<p class="ptotal">' + M(S.totals[p.id]) + '</p><div class="pin">' + pips(p) + '</div>' +
+      '<button class="padd press" data-act="add" data-pool="' + p.id + '" aria-label="Add money to ' + esc(p.name) + '" data-from="C-01 Finch: big tactile round button on a chunky card">' + IC.plus + '</button>' +
+      '</div>';
+  }
+  function unit(m, i, inPool) {
+    var p = pool(m.pool), who = P[m.who];
+    var h = '<article class="mu ' + k(p) + (m.fresh ? ' new' : '') + '" id="mu-' + m.id + '">';
+    h += '<div class="mu-h"><img class="mu-face" src="' + who.face + '" alt="" width="46" height="46"><div class="mu-t"><p class="says">' + says(m, !m.photo) + '</p>';
+    h += '<p class="meta">' + (inPool ? '' : '<span class="chip">' + esc(p.name) + '</span>') + '<span>' + esc(inPool ? m.when : m.ago) + '</span></p></div>';
+    h += '</div>';
+    if (!m.photo) { h += '<span class="bigstk" style="--tilt:' + (i % 2 ? 2 : -2) + 'deg" data-from="C-04 Kit: the amount as one big flat die-cut sticker">' + (m.kind === 'add' ? '+' : '') + M(m.amount) + '</span>'; }
+    if (m.photo) {
+      h += '<figure class="print" style="--tilt:' + (i % 2 ? 2 : -2) + 'deg"><img src="' + D.photos[m.photo] + '" alt="' + esc(says(m).replace(/<[^>]+>/g, '')) + '" loading="lazy">' +
+        (m.cap ? '<span class="cap" data-from="C-04 Kit: caption as a flat die-cut sticker">' + esc(m.cap) + '</span>' : '') + '</figure>';
+    }
+    h += '<div class="reacts" data-from="C-01 Finch: chunky tactile buttons with a flat ledge">';
+    m.react.forEach(function (r, j) { var on = S.mine[m.id + '|' + j]; h += '<button class="rx press' + (on ? ' on' : '') + '" data-act="react" data-m="' + m.id + '" data-i="' + j + '" aria-pressed="' + !!on + '" aria-label="React ' + r[0] + ', ' + (r[1] + (on ? 1 : 0)) + '"><span class="e">' + r[0] + '</span><span class="ti">' + (r[1] + (on ? 1 : 0)) + '</span></button>'; });
+    h += '<button class="rx rx-add press" data-act="toast" data-msg="More reactions are coming soon" aria-label="Add a reaction">' + IC.plus + '</button></div>';
+    return h + '</article>';
+  }
+  function medal(icon, p, num, opts) {
+    opts = opts || {};
+    return '<span class="medal"><span class="disc">' + svgS(icon, opts.off ? { mono: '#fff' } : { mono: p.colour === 'sun' || p.colour === 'sky' ? '#172B47' : '#fff' }) + '</span>' + (num ? '<span class="num">' + num + '</span>' : '') + '</span>';
+  }
+
+  /* ---------- screens ---------- */
+  function homeHTML() {
+    var fd = pool('fd');
+    var h = '<div class="room" data-from="C-01 Finch: the character in its own little room at the top of Home">';
+    h += '<div class="room-top"><button class="rbtn face press" data-act="tab" data-tab="you" aria-label="You"><img src="' + P.you.face + '" alt=""></button>';
+    h += '<button class="rbtn press" data-act="toast" data-msg="New pools are coming soon" aria-label="New pool">' + IC.plus + '</button></div>';
+    h += '<svg class="cloud cl1" viewBox="0 0 110 60" aria-hidden="true" data-from="C-02 Gentler Streak: flat mascot floating on flat clouds"><path d="' + CLOUD + '"/></svg><svg class="cloud cl2" viewBox="0 0 110 60" aria-hidden="true"><path d="' + CLOUD + '"/></svg>';
+    h += '<p class="bubble" data-from="C-10 Finch: one short line from the character in a speech bubble">Friday’s ' + esc(fd.status.toLowerCase()) + '. ' + fd.inCount + ' of ' + fd.size + ' in!</p>';
+    h += '<span class="dshadow bob-s" aria-hidden="true"></span><img class="drippy bob" src="' + D.drippy + '" alt="Drippy" width="112" height="112">';
+    h += '</div>';
+    h += '<h1 class="fr hello">Hey ' + esc(P.you.full) + '</h1>';
+    h += '<h2 class="sec">Your pools</h2><div class="plist">' + D.pools.map(poolObj).join('') + '</div>';
+    h += '<h2 class="sec">Friends just now</h2><div class="shelf" data-from="C-07 Duolingo: friends as a shelf of round faces with a count under each">';
+    D.fresh.forEach(function (id) {
+      var m = latestOf(id); if (!m) { return; } var p = pool(m.pool);
+      h += '<button class="fr-b ' + k(p) + '" data-act="see" data-m="' + m.id + '" aria-label="' + esc(P[id].name) + ', ' + (m.kind === 'add' ? 'added ' : 'spent ') + M(m.amount) + ' in ' + esc(p.name) + '"><span class="fc"><img src="' + P[id].face + '" alt=""></span><span class="cnt">' + (m.kind === 'add' ? '+' : '') + M(m.amount) + '</span><span class="nm">' + esc(P[id].name) + '</span></button>';
+    });
+    return h + '</div>';
+  }
+  function poolHTML() {
+    var p = pool(S.pool), tot = M(S.totals[p.id]);
+    var fs = Math.min(92, Math.floor(300 / (tot.length * .64)));
+    var h = '<div class="ptop"><button class="rbtn press" data-act="back" aria-label="Back to pools">' + IC.back + '</button><button class="rbtn press" data-act="toast" data-msg="Pool settings are coming soon" aria-label="Pool settings">' + IC.more + '</button></div>';
+    h += '<div class="phead ' + k(p) + '" data-from="C-04 Kit: one colour plus two die-cut stickers, the pool object grown into the header">';
+    h += '<div class="pstk" aria-hidden="true">' + stickers(p.id, 1.15) + '</div>';
+    h += '<h1 class="pname">' + esc(p.name) + '</h1>';
+    h += '<p class="pmeta">' + (p.status ? '<span class="tag">' + esc(p.status) + '</span>Friday 8 pm' : esc(pmeta(p))) + '</p>';
+    h += '<p class="ptotal" style="--fs:' + fs + 'px">' + tot + '</p><div class="pin">' + pips(p) + '</div></div>';
+    h += '<div class="pacts ' + k(p) + '"><button class="btn btn-c press" data-act="add" data-pool="' + p.id + '" data-from="C-09 Duolingo: fat pressable button with a flat ledge">' + IC.plus + 'Add money</button>';
+    h += '<button class="btn btn-w press" data-act="card">' + IC.card + 'Card</button></div>';
+    h += '<h2 class="sec">On the shelf</h2><div class="members ' + k(p) + '" data-from="C-07 Duolingo: profile as a shelf, friends as round faces">';
+    p.members.forEach(function (id) { h += '<span class="mem"><span class="fc"><img src="' + P[id].face + '" alt=""></span>' + esc(P[id].name) + '</span>'; });
+    h += '</div>';
+    var bmap = { fd: 0, st: 1, bd: 2 }, bi = bmap[p.id];
+    if (bi !== undefined) {
+      var b = D.drip.items[bi], icon = ['bowl', 'plane', 'balloon'][bi], num = bi === 1 ? M(b.got) : b.got + '/' + b.of;
+      var prog = bi === 1 ? M(b.got) + ' of ' + M(b.of) : b.got + ' of ' + b.of;
+      h += '<div class="badges">';
+      h += '<button class="badge ' + k(p) + '" data-act="toast" data-msg="' + esc(b.name + ': ' + b.how) + '" data-from="C-05 Duolingo: sticker medallion with a big numeral and x of 10">' + medal(icon, p, num) + '<span><b>' + esc(b.name) + '</b><small>' + prog + '</small></span></button>';
+      if (p.id === 'fd') { h += '<button class="badge off" data-act="toast" data-msg="Big night out is coming soon" data-from="C-06 Swarm: an unearned badge as a grey silhouette">' + medal('moon', p, '', { off: 1 }) + '<span><b>Big night out</b><small>Coming soon</small></span></button>'; }
+      h += '</div>';
+    }
+    h += '<h2 class="sec">Latest</h2><div class="feed">';
+    var list = S.moms.filter(function (m) { return m.pool === p.id; });
+    h += list.map(function (m, i) { return unit(m, i, true); }).join('') + '</div>';
+    return h;
+  }
+  function momentsHTML() {
+    var h = '<div class="htop"><h1 class="fr">Moments</h1><button class="rbtn press" data-act="toast" data-msg="Photo moments are coming soon" aria-label="Post a photo moment">' + IC.cam + '</button></div>';
+    h += '<div class="people" data-from="C-07 Duolingo: friends as round faces in a row">';
+    D.fresh.forEach(function (id) { var m = latestOf(id); if (!m) { return; } h += '<button class="ppl press ' + k(pool(m.pool)) + '" data-act="see" data-m="' + m.id + '" aria-label="See ' + esc(P[id].name) + '’s moment"><span class="ring"><img src="' + P[id].face + '" alt=""></span>' + esc(P[id].name) + '</button>'; });
+    h += '</div><div class="pills" role="group" aria-label="Filter by pool" data-from="C-03 Rainbow: pills and buttons tinted to each pool’s colour">';
+    h += '<button class="pill all press" data-act="filter" data-f="all" aria-pressed="' + (S.filter === 'all') + '">All</button>';
+    D.pools.forEach(function (p) { h += '<button class="pill press ' + k(p) + '" data-act="filter" data-f="' + p.id + '" aria-pressed="' + (S.filter === p.id) + '"><i class="dot"></i>' + esc(p.short) + '</button>'; });
+    h += '</div><div class="feed">';
+    var list = S.moms.filter(function (m) { return S.filter === 'all' || m.pool === S.filter; });
+    h += list.map(function (m, i) { return unit(m, i, false); }).join('') + '</div>';
+    return h;
+  }
+  function dripHTML() {
+    var pileAt = [['chili', 70, -14, 18, 28], ['star', 62, 12, 90, 4], ['plane', 66, 18, 250, 16], ['sun', 70, -10, 292, 92], ['plant', 66, 8, 20, 150], ['key', 58, -22, 110, 176], ['cake', 64, 10, 216, 168], ['balloon', 58, -8, 184, 30]];
+    var h = '<div class="htop"><h1 class="fr">Your Drip</h1></div>';
+    h += '<div class="pile" data-from="C-11 Partiful: a hero built from a pile of touchable objects tossed at angles">';
+    pileAt.forEach(function (s) { h += '<span class="stk" style="--r:' + s[2] + 'deg;width:' + s[1] + 'px;height:' + s[1] + 'px;left:' + s[3] + 'px;top:' + s[4] + 'px">' + svgS(s[0]) + '</span>'; });
+    h += '<img class="drp bob" src="' + D.drippy + '" alt="Drippy" width="116" height="116"></div>';
+    h += '<div class="dtot"><span class="ti">' + D.drip.total + '</span><span class="lbl">' + esc(D.drip.label) + ' collected</span></div>';
+    h += '<h2 class="sec">Badges</h2><div class="dbadges">';
+    var cols = ['fd', 'st', 'bd'], icons = ['bowl', 'plane', 'balloon'];
+    D.drip.items.forEach(function (b, i) {
+      var p = pool(cols[i]), num = i === 1 ? M(b.got) : b.got + '/' + b.of, prog = i === 1 ? M(b.got) + ' of ' + M(b.of) : b.got + ' of ' + b.of;
+      h += '<button class="badge ' + k(p) + '" data-act="toast" data-msg="' + esc(b.how) + '"' + (i === 0 ? ' data-from="C-05 Duolingo: award medallions with big numerals and x of 10 progress"' : '') + '>' + medal(icons[i], p, num) + '<span><b>' + esc(b.name) + '</b><small>' + prog + '</small></span></button>';
+    });
+    h += '</div><h2 class="sec">Stickers</h2><div class="sgrid" data-from="C-06 Swarm: collection grid, unearned stickers as grey silhouettes with names">';
+    var on = ['chili', 'star', 'plane', 'sun', 'plant', 'key', 'cake', 'balloon'], rot = [-6, 5, -3, 7, -5, 4, -7, 6];
+    var owner = { chili: 'fd', star: 'fd', plane: 'st', sun: 'st', plant: 'ap', key: 'ap', cake: 'bd', balloon: 'bd' };
+    on.forEach(function (s, i) { h += '<button class="sg on" data-act="toast" data-msg="On ' + esc(pool(owner[s]).name) + '"><span class="sv" style="--r:' + rot[i] + 'deg">' + svgS(s) + '</span>' + SNAME[s] + '</button>'; });
+    [['bowl', 'Noodle legend', 'Unlocks with Dinner regulars'], ['cloud', 'Window seat', 'Unlocks with Trip starter'], ['popper', 'Party popper', 'Unlocks with Birthday hype'], ['moon', 'Night owl', 'Night owl is coming soon']].forEach(function (s) {
+      h += '<button class="sg off" data-act="toast" data-msg="' + s[2] + '"><span class="sv">' + svgS(s[0], { grey: 1 }) + '</span>' + s[1] + '</button>';
+    });
+    h += '</div><p class="fine">' + esc(D.drip.fine) + '</p>';
+    return h;
+  }
+  function youHTML() {
+    var h = '<div class="me"><img src="' + P.you.face + '" alt=""><h1 class="fr">' + esc(P.you.full) + '</h1><p>In ' + D.pools.length + ' pools</p></div>';
+    h += '<h2 class="sec">Your people</h2><div class="shelf" data-from="C-07 Duolingo: friends as round faces with a count under each">';
+    ['maya', 'ana', 'jo', 'sam', 'kai', 'leo'].forEach(function (id) {
+      var n = D.pools.filter(function (p) { return p.members.indexOf(id) > -1; }).length;
+      h += '<span class="fr-b k-sky"><span class="fc"><img src="' + P[id].face + '" alt=""></span><span class="cnt">' + n + (n > 1 ? ' pools' : ' pool') + '</span><span class="nm">' + esc(P[id].name) + '</span></span>';
+    });
+    h += '</div><div class="rows" style="margin-top:22px">';
+    [['bank', 'Linked account', 'Linked accounts are coming soon'], ['bell', 'Notifications', 'Notification settings are coming soon'], ['help', 'Help', 'Help is coming soon']].forEach(function (r) {
+      h += '<button class="row" data-act="toast" data-msg="' + r[2] + '"><span class="ic">' + IC[r[0]] + '</span>' + r[1] + '<span class="chev">' + IC.chev + '</span></button>';
+    });
+    h += '</div><p class="fine">' + esc(D.copy.examples) + '</p>';
+    return h;
+  }
+  function addHTML() {
+    var p = pool(S.pool);
+    var h = '<div class="' + k(p) + '"><img class="peek" src="' + D.drippy + '" alt="" width="108" height="108" data-from="C-08 BitePal: the character peeking over the edge">';
+    h += '<div class="sbody"><span class="grab" aria-hidden="true"></span><button class="rbtn sclose press" data-act="close" aria-label="Close">' + IC.close + '</button>';
+    h += '<h2 class="fr sh" id="sh-t" tabindex="-1">Add to ' + esc(p.name) + '</h2>';
+    h += '<p class="amt" id="amt" aria-live="polite">' + M(S.amt) + '</p>';
+    h += '<div class="chips" role="group" aria-label="Amount" data-from="C-03 Rainbow: chunky round buttons tinted to the pool’s colour">';
+    D.add.amounts.forEach(function (a) { h += '<button class="cb press" data-act="amt" data-v="' + a + '" aria-pressed="' + (a === S.amt) + '">' + M(a) + '</button>'; });
+    h += '</div><div class="from"><span class="bank">' + IC.bank + '</span><span><b>From ' + esc(D.add.from.charAt(0).toLowerCase() + D.add.from.slice(1)) + '</b><small>Lands in the pool and shows up in Moments for all ' + p.size + '.</small></span><button class="lnk" data-act="toast" data-msg="Changing accounts is coming soon">Change</button></div>';
+    h += '<button class="btn btn-c btn-wide press" data-act="confirm" id="go" data-from="C-09 Duolingo: one fat pressable button with a flat ledge">Add ' + M(S.amt) + '</button>';
+    return h + '</div></div>';
+  }
+  function cardHTML() {
+    var p = pool(S.pool);
+    var h = '<div class="' + k(p) + '"><img class="peek" src="' + D.drippy + '" alt="" width="108" height="108" data-from="C-08 BitePal: the character peeking over the edge">';
+    h += '<div class="sbody"><span class="grab" aria-hidden="true"></span><button class="rbtn sclose press" data-act="close" aria-label="Close">' + IC.close + '</button>';
+    h += '<h2 class="fr sh" id="sh-t" tabindex="-1">The pool’s card</h2>';
+    h += '<div class="vcard" data-from="C-04 Kit: the card in the pool’s colour with its two stickers"><div class="pstk" aria-hidden="true">' + stickers(p.id) + '</div><p class="pname">' + esc(p.name) + '</p>';
+    h += '<div class="vfoot"><span>Virtual card</span><span class="ti">' + M(S.totals[p.id]) + '</span></div></div>';
+    h += '<p class="vline">One card for the whole pool. It spends from ' + esc(p.name) + ', and every tap shows up in Moments.</p>';
+    h += '<div class="vacts"><button class="btn btn-w press" data-act="toast" data-msg="Card details are coming soon">Show details</button><button class="btn btn-w press" data-act="toast" data-msg="Locking the card is coming soon">Lock card</button></div>';
+    return h + '</div></div>';
+  }
+  function landedHTML() {
+    var L = S.last, p = pool(L.pool);
+    var line = p.id === 'fd' ? 'Fridays just got ' + M(L.amt) + ' tastier' : (p.goal ? M(L.amt) + ' closer to ' + p.goalLabel : p.short + ' just got ' + M(L.amt) + ' comfier');
+    var h = '<span class="ex">Example</span>';
+    h += '<p class="bubble" data-from="C-10 Finch: a speech bubble from the character on a soft single-colour field">' + esc(line) + '</p>';
+    h += '<div class="bw" data-from="C-08 BitePal: the character rising from a flat yellow blob"><svg class="drop" viewBox="0 0 200 212" aria-hidden="true"><path d="M100 4C124 46 192 84 192 130a92 82 0 0 1-184 0C8 84 76 46 100 4Z" fill="#FFD83A"/></svg><div class="rise"><img src="' + D.drippy + '" alt="Drippy" width="124" height="124"></div></div>';
+    h += '<p class="big"><span class="vh">Added </span>+' + M(L.amt) + '</p><h1 class="fr nice">Nice one</h1>';
+    h += '<div class="tiles" data-from="C-09 Duolingo: three chunky colour-labelled stat tiles">';
+    h += '<div class="tile ' + k(p) + '"><span class="tl">Pool</span><span class="tv" id="lt">' + M(L.after) + '</span></div>';
+    h += '<div class="tile k-sky"><span class="tl">From</span><span class="tv"><img src="' + P.you.face + '" alt="">You</span></div>';
+    h += '<div class="tile k-sun"><span class="tl">In</span><span class="tv sm">Moments</span></div></div>';
+    h += '<div class="ticks" aria-hidden="true">';
+    p.members.forEach(function (id, i) { h += '<img class="tck" src="' + P[id].face + '" alt="" style="animation-delay:' + (1 + i * .07).toFixed(2) + 's">'; });
+    h += '</div><p class="see"><span class="ti">' + p.members.length + ' of ' + p.members.length + '</span> see it</p><span class="gap"></span>';
+    h += '<button class="btn btn-c btn-wide press ' + k(p) + '" data-act="done">Done</button><div class="confetti" aria-hidden="true"></div>';
+    return h;
+  }
+
+  /* ---------- tab bar ---------- */
+  function tabsHTML(cur) {
+    var t = [['home', 'Pools', IC.tPools], ['moments', 'Moments', IC.tMoments], ['drip', 'Drip', IC.tDrip], ['you', 'You', '<img src="' + P.you.face + '" alt="">']];
+    return t.map(function (x) { return '<button class="tab" data-act="tab" data-tab="' + x[0] + '"' + (x[0] === cur ? ' aria-current="page"' : '') + '><i class="blob"></i>' + x[2] + '<span>' + x[1] + '</span></button>'; }).join('');
+  }
+
+  /* ---------- navigation ---------- */
+  var SCR = { home: $('#s-home'), pool: $('#s-pool'), moments: $('#s-moments'), drip: $('#s-drip'), you: $('#s-you'), landed: $('#s-landed') };
+  var R = { home: homeHTML, pool: poolHTML, moments: momentsHTML, drip: dripHTML, you: youHTML, landed: landedHTML };
+  var tabs = $('#tabs'), sheet = $('#sheet'), scrim = $('#scrim'), toastEl = $('#toast');
+  function at(n) { if (window.R6SW) { window.R6SW.at(n); } }
+  function show(v, keep) {
+    S.view = v;
+    for (var key in SCR) { SCR[key].hidden = key !== v; }
+    SCR[v].innerHTML = R[v]();
+    if (!keep) { SCR[v].scrollTop = 0; }
+    tabs.hidden = v === 'landed';
+    tabs.innerHTML = tabsHTML(v === 'pool' ? 'home' : v);
+    at(v);
+  }
+  function openSheet(kind, quiet) {
+    S.sheet = kind;
+    sheet.innerHTML = kind === 'add' ? addHTML() : cardHTML();
+    sheet.setAttribute('aria-label', kind === 'add' ? 'Add money' : 'Card');
+    sheet.hidden = false; scrim.hidden = false;
+    if (quiet || CALM) { root.classList.add('sheet-on'); } else { void sheet.offsetWidth; requestAnimationFrame(function () { root.classList.add('sheet-on'); }); }
+    if (!STILL) { setTimeout(function () { var t = $('#sh-t'); if (t) { t.focus({ preventScroll: true }); } }, 60); }
+    at(kind);
+  }
+  function closeSheet(quiet) {
+    if (!S.sheet) { return; }
+    S.sheet = null; root.classList.remove('sheet-on');
+    var done = function () { if (!S.sheet) { sheet.hidden = true; scrim.hidden = true; sheet.innerHTML = ''; } };
+    if (quiet || CALM) { done(); } else { setTimeout(done, 420); }
+    at(S.view);
+  }
+  var tt = 0;
+  function toast(msg) {
+    if (STILL) { return; }
+    toastEl.textContent = msg; toastEl.classList.add('on');
+    clearTimeout(tt); tt = setTimeout(function () { toastEl.classList.remove('on'); }, 2200);
+  }
+
+  /* the pool object grows into the header */
+  function openPool(id, fromEl) {
+    S.pool = id; S.back = S.view === 'pool' ? S.back : S.view;
+    var a = fromEl && !CALM ? fromEl.getBoundingClientRect() : null;
+    show('pool');
+    var head = $('.phead', SCR.pool);
+    if (!a || !head || !head.animate) { return; }
+    var b = head.getBoundingClientRect(), ar = app.getBoundingClientRect();
+    var g = document.createElement('div'); g.className = 'grow ' + k(pool(id));
+    g.style.left = (b.left - ar.left) + 'px'; g.style.top = (b.top - ar.top) + 'px'; g.style.width = b.width + 'px'; g.style.height = b.height + 'px';
+    app.appendChild(g); head.classList.add('growing');
+    var rest = $$('.pacts,.sec,.members,.badges,.feed', SCR.pool);
+    rest.forEach(function (el) { el.style.opacity = '0'; });
+    var an = g.animate([{ transform: 'translate(' + (a.left - b.left) + 'px,' + (a.top - b.top) + 'px) scale(' + (a.width / b.width) + ',' + (a.height / b.height) + ')' }, { transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.9,.25,1)' });
+    an.onfinish = function () {
+      g.remove(); head.classList.remove('growing'); head.classList.add('slap');
+      rest.forEach(function (el, i) { el.style.opacity = ''; el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: i * 30, easing: 'cubic-bezier(.2,.9,.25,1)', fill: 'backwards' }); });
+    };
+  }
+
+  function confirmAdd(quiet) {
+    var p = pool(S.pool), before = S.totals[p.id];
+    S.totals[p.id] = before + S.amt;
+    S.moms.unshift({ id: 'n' + (++S.seq), who: 'you', kind: 'add', amount: S.amt, pool: p.id, when: 'Just now', ago: 'just now', photo: null, cap: null, react: [], fresh: true });
+    S.last = { pool: p.id, amt: S.amt, before: before, after: S.totals[p.id] };
+    closeSheet(true);
+    show('landed');
+    if (!CALM) { runLanded(); }
+  }
+  function runLanded() {
+    var L = SCR.landed; L.classList.remove('go'); void L.offsetWidth; L.classList.add('go');
+    var t = $('#lt'), a = S.last.before, b = S.last.after, t0 = 0;
+    if (t) {
+      t.textContent = M(a);
+      setTimeout(function () {
+        var step = function (ts) { if (!t0) { t0 = ts; } var x = Math.min(1, (ts - t0) / 700), e = 1 - Math.pow(1 - x, 3); t.textContent = M(Math.round(a + (b - a) * e)); if (x < 1) { requestAnimationFrame(step); } };
+        requestAnimationFrame(step);
+      }, 800);
+    }
+    confetti($('.confetti', L));
+  }
+  /* flat confetti: deterministic scatter, falls with gravity, then leaves the screen */
+  function hsh(i, s) { var x = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return x - Math.floor(x); }
+  function confetti(box) {
+    if (!box || !box.animate) { return; }
+    var cols = ['#D93042', '#86CBEB', '#FFD83A', '#172B47', '#4E9FC4', '#D9AE00'], H = box.clientHeight + 60, W = box.clientWidth;
+    for (var i = 0; i < 38; i++) {
+      var el = document.createElement('i'), r = hsh(i, 1), w = 7 + hsh(i, 2) * 6, round = hsh(i, 3) > .72;
+      el.className = 'cf';
+      el.style.left = (r * W) + 'px'; el.style.width = (round ? 10 : w) + 'px'; el.style.height = (round ? 10 : w * 1.9) + 'px';
+      el.style.borderRadius = round ? '50%' : '2px'; el.style.background = cols[i % cols.length];
+      box.appendChild(el);
+      var sway = (hsh(i, 4) - .5) * 90, r0 = hsh(i, 5) * 360, r1 = r0 + (hsh(i, 6) > .5 ? 1 : -1) * (360 + hsh(i, 7) * 540);
+      var an = el.animate([
+        { transform: 'translate(0,0) rotate(' + r0 + 'deg)' },
+        { transform: 'translate(' + sway + 'px,' + (H * .45) + 'px) rotate(' + ((r0 + r1) / 2) + 'deg)', offset: .5 },
+        { transform: 'translate(' + (sway * .4) + 'px,' + H + 'px) rotate(' + r1 + 'deg)' }
+      ], { duration: 1900 + hsh(i, 8) * 1300, delay: 350 + hsh(i, 9) * 700, easing: 'cubic-bezier(.4,.05,.75,.85)', fill: 'both' });
+      an.onfinish = (function (n) { return function () { n.remove(); }; })(el);
+    }
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('touchstart', function () {}, { passive: true });
+  app.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-act]'); if (!b || !app.contains(b)) { return; }
+    var act = b.getAttribute('data-act');
+    if (act === 'tab') { closeSheet(true); var tb = b.getAttribute('data-tab'); if (tb === S.view && SCR[tb].scrollTop > 0) { SCR[tb].scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }); return; } show(tb); return; }
+    if (act === 'open') { openPool(b.getAttribute('data-pool'), b.parentNode); return; }
+    if (act === 'add') { var pid = b.getAttribute('data-pool') || S.pool; if (S.view !== 'pool' || S.pool !== pid) { S.back = S.view === 'pool' ? S.back : S.view; S.pool = pid; show('pool'); } S.amt = D.add.dflt; openSheet('add'); return; }
+    if (act === 'card') { openSheet('card'); return; }
+    if (act === 'close') { closeSheet(); return; }
+    if (act === 'amt') {
+      S.amt = Number(b.getAttribute('data-v'));
+      $$('.cb', sheet).forEach(function (c) { c.setAttribute('aria-pressed', String(Number(c.getAttribute('data-v')) === S.amt)); });
+      var am = $('#amt'); am.textContent = M(S.amt); am.classList.remove('pop'); void am.offsetWidth; am.classList.add('pop');
+      $('#go').textContent = 'Add ' + M(S.amt); return;
+    }
+    if (act === 'confirm') { confirmAdd(); return; }
+    if (act === 'done') {
+      show('pool');
+      var pt = $('.phead .ptotal', SCR.pool); if (pt && !CALM) { pt.classList.add('pop'); }
+      setTimeout(function () { S.moms.forEach(function (m) { m.fresh = false; }); }, 50);
+      return;
+    }
+    if (act === 'back') { show(S.back && S.back !== 'pool' ? S.back : 'home'); return; }
+    if (act === 'react') {
+      var id = b.getAttribute('data-m'), j = Number(b.getAttribute('data-i')), key = id + '|' + j, m = null;
+      S.moms.forEach(function (x) { if (x.id === id) { m = x; } });
+      S.mine[key] = !S.mine[key]; var on = S.mine[key], n = m.react[j][1] + (on ? 1 : 0);
+      $$('[data-act="react"][data-m="' + id + '"][data-i="' + j + '"]').forEach(function (x) { x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); x.setAttribute('aria-label', 'React ' + m.react[j][0] + ', ' + n); x.lastChild.textContent = n; if (!CALM && x.animate) { x.lastChild.animate([{ transform: 'scale(1.4)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.34,1.56,.64,1)' }); } });
+      return;
+    }
+    if (act === 'filter') { S.filter = b.getAttribute('data-f'); var y = SCR.moments.scrollTop; show('moments', true); SCR.moments.scrollTop = y; return; }
+    if (act === 'see') {
+      var mid = b.getAttribute('data-m'); S.filter = 'all';
+      if (S.view !== 'moments') { show('moments'); }
+      var u = $('#mu-' + mid);
+      if (u) { u.scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'center' }); if (!CALM) { u.classList.remove('hi'); void u.offsetWidth; u.classList.add('hi'); } }
+      return;
+    }
+    if (act === 'toast') { toast(b.getAttribute('data-msg')); return; }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.sheet) { closeSheet(); } });
+
+  /* ---------- deep links ---------- */
+  var s = Q.get('s') || 'home';
+  if (s === 'pool') { S.pool = 'fd'; show('pool'); }
+  else if (s === 'add') { S.pool = 'fd'; show('pool'); S.amt = D.add.dflt; openSheet('add', true); }
+  else if (s === 'card') { S.pool = 'fd'; show('pool'); openSheet('card', true); }
+  else if (s === 'landed') { S.pool = 'fd'; S.back = 'home'; S.amt = D.add.dflt; confirmAdd(true); S.moms.forEach(function (m) { m.fresh = false; }); }
+  else if (SCR[s] && s !== 'landed') { show(s); }
+  else { show('home'); }
+})();
+</script>
+<script src="../switcher.js"></script>
+</body>
+</html>

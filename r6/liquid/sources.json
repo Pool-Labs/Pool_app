@@ -1,0 +1,136 @@
+{
+  "home": [
+    {
+      "ref": "E-07",
+      "app": "Apple Wallet",
+      "took": "overlapping stack of cards, one per pool"
+    },
+    {
+      "ref": "E-09",
+      "app": "Me+",
+      "took": "each pool card holds its own water level"
+    },
+    {
+      "ref": "E-12",
+      "app": "Polarsteps",
+      "took": "a friend’s live moment rising on a sheet"
+    },
+    {
+      "ref": "E-01",
+      "app": "Weather",
+      "took": "floating clear-glass circle buttons on the sky"
+    },
+    {
+      "ref": "E-10",
+      "app": "corner",
+      "took": "floating glass tab bar with a detached round action button"
+    }
+  ],
+  "pool": [
+    {
+      "ref": "E-09",
+      "app": "Me+",
+      "took": "progress as a rising water line under open sky"
+    },
+    {
+      "ref": "E-01",
+      "app": "Weather",
+      "took": "thin giant numeral centred on a live sky"
+    },
+    {
+      "ref": "E-03",
+      "app": "Sunlitt",
+      "took": "one colour field set by the sun’s position (Friday 8 pm evening)"
+    },
+    {
+      "ref": "E-10",
+      "app": "corner",
+      "took": "candid photo moments tied to a place and a price"
+    },
+    {
+      "ref": "E-10",
+      "app": "corner",
+      "took": "floating glass tab bar with a detached round action button"
+    }
+  ],
+  "moments": [
+    {
+      "ref": "E-11",
+      "app": "Cosmos",
+      "took": "airy near-chromeless feed of big rounded photos"
+    },
+    {
+      "ref": "E-10",
+      "app": "corner",
+      "took": "who, price and place on a glass caption"
+    },
+    {
+      "ref": "E-04",
+      "app": "5 Minute Journal",
+      "took": "thin serif number on a rounded light sheet"
+    },
+    {
+      "ref": "E-02",
+      "app": "TIDE",
+      "took": "frosted glass chips"
+    }
+  ],
+  "add": [
+    {
+      "ref": "E-12",
+      "app": "Polarsteps",
+      "took": "glass sheet rising from the bottom with a grabber"
+    },
+    {
+      "ref": "E-09",
+      "app": "Me+",
+      "took": "the water previews the new level"
+    },
+    {
+      "ref": "E-03",
+      "app": "Sunlitt",
+      "took": "row of amount pills along the bottom"
+    },
+    {
+      "ref": "E-04",
+      "app": "5 Minute Journal",
+      "took": "one round sun-yellow action"
+    }
+  ],
+  "landed": [
+    {
+      "ref": "E-08",
+      "app": "Cash App",
+      "took": "huge amount with a glass pill as the money lands"
+    },
+    {
+      "ref": "E-09",
+      "app": "Me+",
+      "took": "water rising to its new level"
+    }
+  ],
+  "card": [
+    {
+      "ref": "E-06",
+      "app": "Apple Wallet",
+      "took": "one card alone on a plain field, ready to pay"
+    },
+    {
+      "ref": "E-07",
+      "app": "Apple Wallet",
+      "took": "frosted glass menu over the card"
+    }
+  ],
+  "drip": [
+    {
+      "ref": "E-01",
+      "app": "Weather",
+      "took": "thin giant numeral on the sky"
+    },
+    {
+      "ref": "E-10",
+      "app": "corner",
+      "took": "floating glass tab bar with a detached round action button"
+    }
+  ]
+}

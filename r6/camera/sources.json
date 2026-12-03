@@ -1,0 +1,131 @@
+{
+  "home": [
+    {
+      "ref": "A-07",
+      "app": "Locket",
+      "took": "photos as a slightly rotated stack of prints"
+    },
+    {
+      "ref": "A-01",
+      "app": "Retro",
+      "took": "the week as a big serif title"
+    },
+    {
+      "ref": "A-01",
+      "app": "Retro",
+      "took": "day-by-day photo strip with the day on each"
+    },
+    {
+      "ref": "A-11",
+      "app": "Bump",
+      "took": "big round faces with time-ago"
+    },
+    {
+      "ref": "A-12",
+      "app": "yope",
+      "took": "red “3 new” tag"
+    }
+  ],
+  "pool": [
+    {
+      "ref": "A-07",
+      "app": "Locket",
+      "took": "the pool as a slightly rotated stack of its own prints"
+    },
+    {
+      "ref": "A-06",
+      "app": "Locket",
+      "took": "caption sticker stuck on the photo"
+    },
+    {
+      "ref": "A-08",
+      "app": "Snapchat",
+      "took": "one bold yellow pill beside a round icon button"
+    },
+    {
+      "ref": "A-06",
+      "app": "Locket",
+      "took": "a moment page with the date as the title"
+    },
+    {
+      "ref": "A-06",
+      "app": "Locket",
+      "took": "thumbnail scrubber of the other moments"
+    }
+  ],
+  "moments": [
+    {
+      "ref": "A-02",
+      "app": "Once",
+      "took": "zero-chrome wall of candid photos, name small in serif on the corner"
+    },
+    {
+      "ref": "A-09",
+      "app": "yope",
+      "took": "bold sticker caption on the photo"
+    },
+    {
+      "ref": "A-05",
+      "app": "BeReal",
+      "took": "reaction count on every tile"
+    },
+    {
+      "ref": "A-05",
+      "app": "BeReal",
+      "took": "small face inset in the corner of the print"
+    }
+  ],
+  "add": [
+    {
+      "ref": "A-08",
+      "app": "Snapchat",
+      "took": "one bold yellow pill as the only real button"
+    },
+    {
+      "ref": "A-09",
+      "app": "yope",
+      "took": "caption field with the camera button right in the composer"
+    }
+  ],
+  "landed": [
+    {
+      "ref": "A-05",
+      "app": "BeReal",
+      "took": "dual-camera inset, your face over the back photo"
+    },
+    {
+      "ref": "A-06",
+      "app": "Locket",
+      "took": "sticker caption slapped on the photo"
+    },
+    {
+      "ref": "A-07",
+      "app": "Locket",
+      "took": "a friend’s reply bubble with a heart"
+    }
+  ],
+  "drip": [
+    {
+      "ref": "A-09",
+      "app": "yope",
+      "took": "bold sticker caption on the photo"
+    },
+    {
+      "ref": "A-03",
+      "app": "Lapse",
+      "took": "round day dots that fill as you go"
+    }
+  ],
+  "card": [
+    {
+      "ref": "A-12",
+      "app": "yope",
+      "took": "home-screen widget collage of friends’ photos with a “3 new” tag"
+    },
+    {
+      "ref": "A-03",
+      "app": "Lapse",
+      "took": "month calendar where each photo day is a round photo"
+    }
+  ]
+}

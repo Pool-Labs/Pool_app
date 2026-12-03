@@ -1,0 +1,146 @@
+{
+  "home": [
+    {
+      "ref": "C-04",
+      "app": "Kit",
+      "took": "one colour plus up to two die-cut stickers per object"
+    },
+    {
+      "ref": "C-01",
+      "app": "Finch",
+      "took": "the character in its own little room at the top of Home"
+    },
+    {
+      "ref": "C-01",
+      "app": "Finch",
+      "took": "big tactile round button on a chunky card"
+    },
+    {
+      "ref": "C-02",
+      "app": "Gentler Streak",
+      "took": "flat mascot floating on flat clouds"
+    },
+    {
+      "ref": "C-10",
+      "app": "Finch",
+      "took": "one short line from the character in a speech bubble"
+    }
+  ],
+  "pool": [
+    {
+      "ref": "C-04",
+      "app": "Kit",
+      "took": "one colour plus two die-cut stickers, the pool object grown into the header"
+    },
+    {
+      "ref": "C-09",
+      "app": "Duolingo",
+      "took": "fat pressable button with a flat ledge"
+    },
+    {
+      "ref": "C-07",
+      "app": "Duolingo",
+      "took": "profile as a shelf, friends as round faces"
+    },
+    {
+      "ref": "C-05",
+      "app": "Duolingo",
+      "took": "sticker medallion with a big numeral and x of 10"
+    },
+    {
+      "ref": "C-06",
+      "app": "Swarm",
+      "took": "an unearned badge as a grey silhouette"
+    }
+  ],
+  "moments": [
+    {
+      "ref": "C-07",
+      "app": "Duolingo",
+      "took": "friends as round faces in a row"
+    },
+    {
+      "ref": "C-03",
+      "app": "Rainbow",
+      "took": "pills and buttons tinted to each pool’s colour"
+    },
+    {
+      "ref": "C-04",
+      "app": "Kit",
+      "took": "caption as a flat die-cut sticker"
+    },
+    {
+      "ref": "C-01",
+      "app": "Finch",
+      "took": "chunky tactile buttons with a flat ledge"
+    },
+    {
+      "ref": "C-04",
+      "app": "Kit",
+      "took": "the amount as one big flat die-cut sticker"
+    }
+  ],
+  "add": [
+    {
+      "ref": "C-08",
+      "app": "BitePal",
+      "took": "the character peeking over the edge"
+    },
+    {
+      "ref": "C-03",
+      "app": "Rainbow",
+      "took": "chunky round buttons tinted to the pool’s colour"
+    },
+    {
+      "ref": "C-09",
+      "app": "Duolingo",
+      "took": "one fat pressable button with a flat ledge"
+    }
+  ],
+  "landed": [
+    {
+      "ref": "C-08",
+      "app": "BitePal",
+      "took": "the character rising from a flat yellow blob"
+    },
+    {
+      "ref": "C-09",
+      "app": "Duolingo",
+      "took": "three chunky colour-labelled stat tiles"
+    },
+    {
+      "ref": "C-10",
+      "app": "Finch",
+      "took": "a speech bubble from the character on a soft single-colour field"
+    }
+  ],
+  "drip": [
+    {
+      "ref": "C-11",
+      "app": "Partiful",
+      "took": "a hero built from a pile of touchable objects tossed at angles"
+    },
+    {
+      "ref": "C-05",
+      "app": "Duolingo",
+      "took": "award medallions with big numerals and x of 10 progress"
+    },
+    {
+      "ref": "C-06",
+      "app": "Swarm",
+      "took": "collection grid, unearned stickers as grey silhouettes with names"
+    }
+  ],
+  "card": [
+    {
+      "ref": "C-04",
+      "app": "Kit",
+      "took": "the card in the pool’s colour with its two stickers"
+    },
+    {
+      "ref": "C-08",
+      "app": "BitePal",
+      "took": "the character peeking over the edge"
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+ "home": [
+  {
+   "ref": "D-07",
+   "app": "Retro",
+   "took": "a shared album as a hardcover photo book with a serif title"
+  },
+  {
+   "ref": "D-04",
+   "app": "Fable",
+   "took": "torn blue paper behind a big serif heading"
+  },
+  {
+   "ref": "D-10",
+   "app": "Pinterest Shuffles",
+   "took": "a label-tape caption stuck across a photo"
+  },
+  {
+   "ref": "D-08",
+   "app": "Retro",
+   "took": "moments filed by week as a photo strip with day labels"
+  },
+  {
+   "ref": "D-09",
+   "app": "Cosmos",
+   "took": "floating frosted toolbar on an airy page"
+  }
+ ],
+ "pool": [
+  {
+   "ref": "D-01",
+   "app": "ID",
+   "took": "a collage card with faces floating around it"
+  },
+  {
+   "ref": "D-02",
+   "app": "Pinterest Shuffles",
+   "took": "objects tucked around a card’s edges"
+  },
+  {
+   "ref": "D-11",
+   "app": "Blackbird",
+   "took": "a pass with stamped monospace stats and a serial number"
+  },
+  {
+   "ref": "D-03",
+   "app": "Partiful",
+   "took": "an invite page with a plain title over a poster hero"
+  },
+  {
+   "ref": "D-03",
+   "app": "Partiful",
+   "took": "frosted action bar floating over the invite"
+  }
+ ],
+ "moments": [
+  {
+   "ref": "D-09",
+   "app": "Cosmos",
+   "took": "prints overlapping slightly on an airy page"
+  },
+  {
+   "ref": "D-12",
+   "app": "Notion",
+   "took": "die-cut sticker with a white outline"
+  },
+  {
+   "ref": "D-01",
+   "app": "ID",
+   "took": "handwritten names beside the faces"
+  },
+  {
+   "ref": "D-08",
+   "app": "Retro",
+   "took": "week headers with dates"
+  },
+  {
+   "ref": "D-10",
+   "app": "Pinterest Shuffles",
+   "took": "a label-tape caption stuck across a photo"
+  }
+ ],
+ "add": [
+  {
+   "ref": "D-06",
+   "app": "Givingli",
+   "took": "a gift card as a mini scrapbook page with a note, a photo and one send button"
+  },
+  {
+   "ref": "D-03",
+   "app": "Partiful",
+   "took": "an invite page with a plain title over a poster hero"
+  }
+ ],
+ "landed": [
+  {
+   "ref": "D-05",
+   "app": "Givingli",
+   "took": "money as a card rising out of a patterned envelope"
+  },
+  {
+   "ref": "D-11",
+   "app": "Blackbird",
+   "took": "a pass with stamped monospace stats and a serial number"
+  }
+ ],
+ "drip": [
+  {
+   "ref": "D-11",
+   "app": "Blackbird",
+   "took": "progress counted as stamped visits"
+  },
+  {
+   "ref": "D-12",
+   "app": "Notion",
+   "took": "Drippy as a die-cut sticker with a white outline"
+  },
+  {
+   "ref": "D-10",
+   "app": "Pinterest Shuffles",
+   "took": "label tape, here filling a ruled line"
+  },
+  {
+   "ref": "D-12",
+   "app": "Notion",
+   "took": "die-cut sticker with a white outline"
+  },
+  {
+   "ref": "D-04",
+   "app": "Fable",
+   "took": "torn blue paper behind a big serif heading"
+  }
+ ],
+ "card": [
+  {
+   "ref": "D-11",
+   "app": "Blackbird",
+   "took": "a pass with stamped monospace stats and a serial number"
+  }
+ ]
+}
