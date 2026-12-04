@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>Pool · Action</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+/* Structure 2 · Action. Layout only; the look is the kit. Classes start with ac-. */
+.ac-gone { display: none !important; }
+.ac-h1 { margin-top: 6px; }
+.ac-top--back { padding-left: 8px; }
+.ac-ttl { position: absolute; left: 50%; bottom: 17px; transform: translateX(-50%); opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+.is-scrolled .ac-ttl { opacity: 1; }
+.ac-me { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -6px; border-radius: 22px; }
+.ac-me .k-av { width: 32px; height: 32px; }
+.ac-chev { flex: none; width: 20px; height: 20px; color: var(--k-ink-3); }
+
+/* Home: the list of pools */
+.ac-pools { margin-top: 18px; }
+.ac-prow { min-height: 90px; padding: 13px 0; gap: 16px; }
+.ac-prow .k-row__t { font-size: 17.5px; }
+.ac-prow .k-row__main { gap: 4px; }
+.ac-pthumb { flex: none; width: 64px; height: 64px; border-radius: 18px; object-fit: cover; background: var(--k-soft); }
+.ac-pthumb--navy { display: grid; place-items: center; background: var(--k-ink); color: #fff; font: 400 21px/1 "Titan One", sans-serif; }
+.ac-prow .k-row__s b { font-weight: 600; color: var(--k-ink); }
+.ac-pgoal { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+.ac-pbar { display: block; flex: 1; max-width: 120px; height: 4px; }
+.ac-ptime { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Pool page */
+.ac-cover { margin-top: 8px; aspect-ratio: 4 / 3; border-radius: var(--k-r-photo); overflow: hidden; background: var(--k-soft); }
+.ac-cover > img { width: 100%; height: 100%; object-fit: cover; }
+.ac-cover--navy { display: grid; place-items: center; background: var(--k-ink); }
+.ac-cover--navy .k-faces > .k-av { box-shadow: 0 0 0 3px var(--k-ink); }
+.ac-ptitle { margin-top: 22px; }
+.ac-pmoney { margin-top: 16px; }
+.ac-pmsub { margin-top: 6px; }
+.ac-pmbar { display: block; margin-top: 12px; }
+.ac-pin { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+.ac-pact { display: flex; gap: 10px; margin-top: 24px; }
+.ac-pact .k-btn:first-child { flex: 1; }
+.ac-drow { margin-top: 14px; }
+.ac-dimg { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--k-soft); }
+.ac-dimg img { width: 40px; height: 40px; object-fit: contain; }
+.ac-mrow .k-row__main { gap: 2px; }
+.ac-big { margin-bottom: 14px; }
+.k-sticker.ac-note { position: relative; left: auto; bottom: auto; align-self: flex-start; margin: 2px 0 0 50px; }
+.ac-mrow .k-moment__line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-mrow .k-moment__meta { margin-top: 0; }
+.ac-flash { animation: k-rise .5s var(--k-ease) .2s both; }
+.ac-bump { animation: ac-bump .3s var(--k-ease); }
+
+/* Keypad */
+.ac-add { z-index: 40; transform: translateY(100%); transition: transform .42s var(--k-ease); }
+.ac-add.is-on { transform: none; }
+.ac-norun, .ac-norun * { transition: none !important; }
+.ac-add__in { flex: 1; display: flex; flex-direction: column; padding: calc(var(--k-safe-t) + 52px) var(--k-pad) calc(var(--k-safe-b) + 20px); }
+.ac-amtwrap { flex: 1; min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.ac-pick { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px 0 16px; border-radius: 20px; background: var(--k-soft); font: 600 15.5px/1 Figtree, sans-serif; }
+.ac-pick svg { width: 17px; height: 17px; }
+.ac-amt { margin-top: 22px; font-size: 84px; white-space: nowrap; }
+.ac-amt.is-bump { animation: ac-bump .22s var(--k-ease); }
+.ac-amt.is-nope { animation: ac-nope .34s ease; }
+.ac-after { margin-top: 14px; }
+.ac-qk { display: flex; gap: 8px; margin-bottom: 8px; }
+.ac-say { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; padding-top: 10px; border-top: 1px solid var(--k-line); }
+.ac-say input { flex: 1; min-width: 0; height: 44px; border: 0; background: none; outline: none; color: var(--k-ink); font: 500 16px/1 Figtree, sans-serif; }
+.ac-say input::placeholder { color: var(--k-ink-3); }
+.ac-photo { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 20px; background: var(--k-soft); font: 600 14.5px/1 Figtree, sans-serif; }
+.ac-photo svg { width: 19px; height: 19px; }
+.ac-qk .k-chip { flex: 1; min-width: 0; padding: 0; }
+.ac-keys { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 60px; margin: 0 -6px 8px; }
+.ac-key { display: grid; place-items: center; border-radius: 32px; font: 600 28px/1 Figtree, sans-serif; color: var(--k-ink); transition: background-color .12s; }
+.ac-key:active { background: var(--k-soft); }
+.ac-key svg { width: 26px; height: 26px; }
+#a-go[disabled] { opacity: .45; pointer-events: none; }
+@keyframes ac-bump { 0% { transform: scale(1.05); } 100% { transform: scale(1); } }
+@keyframes ac-nope { 20% { transform: translateX(-9px); } 45% { transform: translateX(8px); } 70% { transform: translateX(-5px); } 100% { transform: none; } }
+
+/* Landed: the one bold colour moment */
+.ac-landed { z-index: 50; background: transparent; overflow: hidden; transition: opacity .32s var(--k-ease); }
+.ac-landed.is-full { background: var(--k-sun); }
+.ac-landed.is-out { opacity: 0; }
+.ac-flood { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--k-sun); transform: scale(.03); will-change: transform; }
+.ac-flood.is-go { transform: scale(1); transition: transform .58s cubic-bezier(.66, 0, .2, 1); }
+.ac-landed.is-full .ac-flood { display: none; }
+.ac-landed__in { position: relative; flex: 1; display: flex; flex-direction: column; padding: calc(var(--k-safe-t) + 16px) var(--k-pad) calc(var(--k-safe-b) + 24px); }
+.ac-lt { display: flex; justify-content: flex-end; }
+.ac-lmid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: 30px; }
+.ac-plus { font-size: 120px; color: var(--k-ink); white-space: nowrap; }
+.ac-lline { margin-top: 18px; font-size: 19px; font-weight: 500; }
+.ac-lme { display: flex; align-items: center; justify-content: center; margin-top: 34px; }
+.ac-lme > .k-av { width: 60px; height: 60px; box-shadow: 0 0 0 3px #fff; }
+.k-sticker.ac-lnote { position: relative; left: auto; bottom: auto; margin-left: -10px; padding: 10px 15px; font-size: 18px; }
+.ac-lline b { font-weight: 700; }
+.ac-lline .k-money { font-size: 20px; }
+.ac-lfaces { margin-top: 30px; }
+.ac-lfaces > .k-av { width: 46px; height: 46px; box-shadow: 0 0 0 3px var(--k-sun); }
+.ac-lfaces > .k-av + .k-av { margin-left: -10px; }
+.ac-lsee { margin-top: 12px; font-size: 15.5px; font-weight: 700; }
+.ac-landed.is-play .ac-plus { animation: ac-slam .6s var(--k-ease) .36s both; }
+.ac-landed.is-play .ac-lline { animation: k-rise .45s var(--k-ease) .64s both; }
+.ac-landed.is-play .ac-lme { animation: ac-face .5s var(--k-spring) .76s both; }
+.ac-landed.is-play .ac-lfaces > .k-av { animation: ac-face .44s var(--k-spring) both; }
+.ac-landed.is-play .ac-lfaces > .k-av:nth-child(1) { animation-delay: .92s; }
+.ac-landed.is-play .ac-lfaces > .k-av:nth-child(2) { animation-delay: .97s; }
+.ac-landed.is-play .ac-lfaces > .k-av:nth-child(3) { animation-delay: 1.02s; }
+.ac-landed.is-play .ac-lfaces > .k-av:nth-child(4) { animation-delay: 1.07s; }
+.ac-landed.is-play .ac-lfaces > .k-av:nth-child(5) { animation-delay: 1.12s; }
+.ac-landed.is-play .ac-lfaces > .k-av:nth-child(6) { animation-delay: 1.17s; }
+.ac-landed.is-play .ac-lsee { animation: k-rise .4s var(--k-ease) 1.2s both; }
+.ac-landed.is-play .ac-ldone, .ac-landed.is-play .ac-ex { animation: k-rise .4s var(--k-ease) 1.24s both; }
+@keyframes ac-slam { 0% { opacity: 0; transform: scale(1.32); } 35% { opacity: 1; } 62% { transform: scale(.97); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes ac-face { from { opacity: 0; transform: translateY(8px) scale(.7); } to { opacity: 1; transform: none; } }
+
+/* Cards */
+.ac-lede { margin-top: 10px; }
+.ac-stack { padding-top: 22px; }
+.ac-cw { -webkit-perspective: 1200px; perspective: 1200px; }
+.ac-strips { display: flex; flex-direction: column; margin-top: 14px; }
+.k-card.ac-strip { display: block; height: 64px; aspect-ratio: auto; text-align: left; transition: transform .14s var(--k-ease); }
+.k-card.ac-strip:active { transform: scale(.98); }
+.ac-strip + .ac-strip { margin-top: -14px; }
+.ac-strip .k-card__in { justify-content: flex-start; padding-top: 19px; }
+.ac-flip { position: relative; cursor: pointer; -webkit-transform-style: preserve-3d; transform-style: preserve-3d; transition: transform .6s var(--k-ease); }
+.ac-flip.is-flipped { transform: rotateY(180deg); }
+.ac-face { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.ac-face--back { position: absolute; inset: 0; transform: rotateY(180deg); }
+.ac-cbot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.ac-cnum { margin-bottom: 14px; font: 600 18px/1 Figtree, sans-serif; letter-spacing: .08em; }
+.ac-cshow { height: 34px; padding: 0 14px; border-radius: 17px; background: #fff; color: var(--k-ink); font: 700 14px/1 Figtree, sans-serif; }
+.ac-frz { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 8px; background: rgba(255, 255, 255, .62); color: var(--k-ink); font: 700 17px/1 Figtree, sans-serif; opacity: 0; transition: opacity .25s; }
+.ac-frz svg { width: 22px; height: 22px; }
+.ac-flip.is-frozen .ac-frz { opacity: 1; }
+.ac-ccap { margin-top: 20px; }
+.ac-cctl { margin-top: 6px; }
+.ac-crow { min-height: 60px; }
+.ac-crow.is-on .ac-ico { background: var(--k-ink); color: #fff; }
+.ac-empty { padding: 6px 0; }
+
+/* Moments */
+.ac-people { display: flex; gap: 16px; overflow-x: auto; margin: 18px calc(-1 * var(--k-pad)) 0; padding: 6px var(--k-pad) 2px; scrollbar-width: none; }
+.ac-people::-webkit-scrollbar, .ac-pills::-webkit-scrollbar { display: none; }
+.ac-person { flex: none; display: flex; flex-direction: column; align-items: center; gap: 9px; width: 54px; }
+.ac-pills { display: flex; gap: 8px; overflow-x: auto; margin: 18px calc(-1 * var(--k-pad)) 0; padding: 0 var(--k-pad); scrollbar-width: none; }
+.ac-pill { flex: none; min-width: 0; height: 38px; padding: 0 15px; border-radius: 19px; font-size: 15px; font-weight: 600; }
+.ac-feed { display: flex; flex-direction: column; gap: 32px; margin-top: 26px; }
+
+/* You */
+.ac-mehead { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.ac-meter { margin-top: 28px; }
+.ac-meter__top { display: flex; align-items: center; gap: 12px; }
+.ac-meter__t { flex: 1; }
+.ac-meter__img { flex: none; width: 78px; height: 78px; object-fit: contain; }
+.ac-meter__bar { display: block; height: 12px; border-radius: 6px; margin-top: 22px; }
+.ac-meter__bar > i { width: 100%; border-radius: 6px; animation: ac-fill .9s var(--k-ease) .15s both; }
+@keyframes ac-fill { from { transform: scaleX(0); } }
+.ac-meter__foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.ac-ico { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--k-soft); }
+.ac-ico svg { width: 22px; height: 22px; }
+.ac-urow.is-locked .ac-ico, .ac-urow.is-locked .k-row__t { color: var(--k-ink-3); }
+.ac-next { display: inline-flex; align-items: center; height: 26px; padding: 0 11px; border-radius: 13px; background: var(--k-sun); font: 700 13px/1 Figtree, sans-serif; }
+.ac-ok { width: 22px; height: 22px; color: var(--k-ok); }
+.ac-fine { margin-top: 8px; }
+
+/* Drippy sheet */
+.ac-dhead { display: flex; align-items: center; gap: 12px; }
+.ac-dav { flex: none; width: 48px; height: 48px; object-fit: contain; }
+.ac-dsay { margin-top: 18px; font: 600 20px/1.32 Figtree, sans-serif; }
+.ac-dchips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.ac-dchips .k-chip { min-width: 0; height: 40px; padding: 0 16px; font-size: 15px; font-weight: 600; }
+.ac-thread { display: flex; flex-direction: column; gap: 10px; }
+.ac-thread:not(:empty) { margin-top: 16px; }
+.ac-bub { align-self: flex-end; max-width: 80%; padding: 10px 14px; border-radius: 18px 18px 6px 18px; background: var(--k-ink); color: #fff; font-size: 15px; }
+.ac-rep { max-width: 88%; font-size: 15.5px; line-height: 1.4; }
+.ac-compose { display: flex; align-items: center; gap: 8px; height: 52px; margin-top: 20px; padding: 0 6px 0 18px; border-radius: 26px; background: var(--k-soft); }
+.ac-compose input { flex: 1; min-width: 0; border: 0; background: none; outline: none; color: var(--k-ink); font: 400 16px/1 Figtree, sans-serif; }
+.ac-compose input::placeholder { color: var(--k-ink-3); }
+.ac-send { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 20px; background: var(--k-ink); color: #fff; }
+.ac-send svg { width: 20px; height: 20px; }
+.ac-dnote { margin-top: 12px; text-align: center; }
+.ac-pickh { margin: 2px 0 8px; }
+.k-sheet:not(.is-on) { box-shadow: none; }
+.ac-mom-row .k-reacts { flex: none; flex-wrap: nowrap; }
+</style>
+<script src="../data.js"></script>
+<script src="../kit.js"></script>
+</head>
+<body>
+<div class="k-app" id="app">
+
+  <!-- Overlays come first in the page so the open one is the first visible scroller -->
+  <section class="k-screen ac-landed" id="s-landed" hidden>
+    <div class="ac-flood" id="flood" aria-hidden="true"></div>
+    <div class="ac-landed__in" data-scroller hidden data-from="R7-pay-01 Cash App: the whole screen in one bold colour">
+      <div class="ac-lt"><span class="k-ex ac-ex">Example</span></div>
+      <div class="ac-lmid" role="status" data-from="R7-landing-01 PayPal: the amount and where it went come first">
+        <div class="k-money ac-plus" id="l-amt">+$40</div>
+        <p class="ac-lline">In <b id="l-pool">Friday dinners</b> · <span class="k-money" id="l-now">$280</span> now</p>
+        <div class="ac-lme" data-from="A-06 Locket: your caption as a sticker on the moment"><span id="l-me"></span><span class="k-sticker ac-lnote" id="l-note">for friday</span></div>
+        <div class="k-faces ac-lfaces" id="l-faces"></div>
+        <p class="ac-lsee" id="l-see">All 6 see it</p>
+      </div>
+      <button class="k-btn k-btn--ink k-btn--block ac-ldone" id="l-done" data-from="R7-landing-02 Zip: the success screen ends in one Done">Done</button>
+    </div>
+  </section>
+
+  <section class="k-screen ac-add" id="s-add" hidden aria-label="Add money">
+    <header class="k-top k-top--clear ac-top--back"><button class="k-ibtn" id="a-close" aria-label="Close"></button><span></span></header>
+    <div class="ac-add__in" data-scroller hidden>
+      <div class="ac-amtwrap" data-from="R7-pay-02 Cash App: close, the amount, one line of context, nothing else">
+        <button class="ac-pick" id="a-pick" aria-label="Pick a pool"></button>
+        <div class="k-money ac-amt" id="a-amt">$40</div>
+        <p class="k-sub ac-after" id="a-after"></p>
+      </div>
+      <div class="ac-qk" id="a-qk"></div>
+      <div class="ac-keys" id="a-keys" data-from="R7-pay-01 Cash App: the keypad fills the middle, one button under it"></div>
+      <div class="ac-say" data-from="A-09 yope: caption field with the camera right in the composer">
+        <input id="a-say" type="text" maxlength="40" autocomplete="off" placeholder="Say something…" aria-label="Say something">
+        <button class="ac-photo" id="a-photo" data-toast="Photos are coming"></button>
+      </div>
+      <button class="k-btn k-btn--block" id="a-go">Add $40</button>
+    </div>
+  </section>
+
+  <section class="k-screen" id="s-home">
+    <header class="k-top">
+      <button class="ac-me" data-go="rewards" aria-label="You" id="h-me"></button>
+      <span class="k-top__t ac-ttl">Pools</span>
+      <span class="k-top__r"><button class="k-ibtn" id="h-bell" data-toast="You’re all caught up" aria-label="Alerts"></button></span>
+    </header>
+    <div class="k-scroll" data-scroller><div class="k-page" id="home-pg"></div></div>
+  </section>
+
+  <section class="k-screen" id="s-pool" hidden>
+    <header class="k-top ac-top--back">
+      <button class="k-ibtn" id="p-back" aria-label="Back"></button>
+      <span class="k-top__t ac-ttl" id="p-ttl">Friday dinners</span>
+      <span class="k-top__r"><button class="k-ibtn" id="p-dots" data-toast="Pool settings are coming" aria-label="More"></button></span>
+    </header>
+    <div class="k-scroll k-scroll--notab" data-scroller hidden><div class="k-page" id="pool-pg"></div></div>
+  </section>
+
+  <section class="k-screen" id="s-card" hidden>
+    <header class="k-top"><span></span><span class="k-top__t ac-ttl">Cards</span><span class="k-top__r"></span></header>
+    <div class="k-scroll" data-scroller hidden>
+      <div class="k-page"><h1 class="k-title ac-h1">Cards</h1><p class="k-sub ac-lede">One card for every pool you’re in.</p>
+        <div class="ac-stack" id="c-stack" data-from="R7-home-04 Apple Wallet: stacked cards, only the title strip shows, tap one to bring it front"></div>
+        <p class="k-sub ac-ccap" id="c-cap"></p>
+        <div class="ac-cctl" data-from="R7-card-01 Cash App: card art first, then a plain list">
+          <button class="k-row ac-crow" id="c-freeze" aria-pressed="false"></button>
+          <button class="k-row ac-crow" id="c-details"></button>
+          <button class="k-row ac-crow" id="c-look" data-toast="Card looks are unlocked. The picker is coming."></button>
+        </div>
+        <div class="k-sec"><span class="k-sec__t" id="c-spt">Spent from Friday dinners</span></div>
+        <div id="c-spends" data-from="R7-card-03 Apple Wallet: the card sits above its own ledger"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="k-screen" id="s-moments" hidden>
+    <header class="k-top"><span></span><span class="k-top__t ac-ttl">Moments</span><span class="k-top__r"></span></header>
+    <div class="k-scroll" data-scroller hidden>
+      <div class="k-page">
+        <h1 class="k-title ac-h1">Moments</h1>
+        <div class="ac-people" id="m-people" data-from="A-11 Bump: big round faces, newest first"></div>
+        <div class="ac-pills" id="m-pills" data-from="R7-social-tab-03 Meetup: one row of tabs above the feed"></div>
+        <div class="ac-feed" id="m-feed"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="k-screen" id="s-rewards" hidden>
+    <header class="k-top"><span></span><span class="k-top__t ac-ttl">You</span><span class="k-top__r"><button class="k-ibtn" id="y-gear" data-toast="Settings are coming" aria-label="Settings"></button></span></header>
+    <div class="k-scroll" data-scroller hidden><div class="k-page" id="you-pg"></div></div>
+  </section>
+
+  <div class="k-fade-b" id="fade"></div>
+  <nav class="k-tabbar" id="tabbar" aria-label="Tabs"></nav>
+
+  <div class="k-sheet" id="sh-drippy" aria-hidden="true" role="dialog" aria-label="Drippy">
+    <div class="k-grab"></div>
+    <div class="ac-dhead">
+      <img class="ac-dav" id="d-img" alt="Drippy">
+      <div class="k-row__main"><span class="k-row__t" id="d-title">Drippy · Friday dinners</span></div>
+      <button class="k-ibtn" id="d-close" aria-label="Close"></button>
+    </div>
+    <p class="ac-dsay" id="d-say" data-from="R7-assistant-02 Cleo AI: one specific insight first, then two reply chips"></p>
+    <div class="ac-dchips" id="d-chips"></div>
+    <div class="ac-thread" id="d-thread" aria-live="polite"></div>
+    <form class="ac-compose" id="d-form" data-from="R7-assistant-01 Grok: the composer is the one action">
+      <input id="d-in" type="text" autocomplete="off" placeholder="Ask Drippy" aria-label="Ask Drippy">
+      <button class="ac-send" id="d-send" type="submit" aria-label="Send"></button>
+    </form>
+    <p class="k-tiny ac-dnote">Preview · full Drippy unlocks at 400 Drip</p>
+  </div>
+
+  <div class="k-sheet" id="sh-pick" aria-hidden="true" role="dialog" aria-label="Pick a pool">
+    <div class="k-grab"></div>
+    <h2 class="k-h2 ac-pickh">Add to</h2>
+    <div id="pick-list"></div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var D = K.D, still = K.still, app = document.getElementById('app');
+  function $(id) { return document.getElementById(id); }
+  var esc = K.esc;
+  /* data.js replaces D.drippy (the image path) with Drippy's lines, so the image is referenced directly */
+  var DRIPPY = typeof D.drippy === 'string' ? D.drippy : '../../img/drippy.webp';
+  var WHEN = { fd: 'Friday 8 pm', st: 'March', ap: 'Home stuff', bd: 'Dec 12' };
+  var LOOK = { red: 'k-card--red', sky: 'k-card--sky', navy: 'k-card--navy', sun: 'k-card--sun' };
+  var CHIPS = { fd: ['Find a table for 6', 'Remind everyone'], st: ['Find places for March', 'Plan the week'],
+                ap: ['Plan a grocery run', 'What do we need?'], bd: ['Plan it under $150', 'Gift ideas'] };
+  var REPLY = { 'Find a table for 6': 'On it. I’ll bring back three spots for 6 on Friday at 8.',
+                'Remind everyone': 'Sent. Everyone knows it’s Friday at 8.' };
+  var S = { screen: 'home', tab: 'home', pool: 'fd', addPool: 'fd', amt: '40', card: 0, filter: 'all', mine: {}, frozen: {}, seq: 0 };
+
+  function fmt(n) { n = Math.round(Number(n) * 100) / 100; var d = n % 1 ? 2 : 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: 2 }); }
+  function thumb(p, cls) {
+    if (p.cover) { return '<img class="' + cls + '" src="' + D.photos[p.cover] + '" alt="">'; }
+    return '<span class="' + cls + ' ac-pthumb--navy" aria-hidden="true">' + esc(p.short.replace('Apt ', '')) + '</span>';
+  }
+  function says(m) { var p = D.people[m.who];
+    return '<b>' + esc(p.name) + '</b> ' + (m.kind === 'add' ? 'added ' + fmt(m.amount) : 'spent ' + fmt(m.amount) + ' on ' + esc(m.what)); }
+  function bar(v, of, cls) { var k = Math.max(0, Math.min(1, v / of));
+    return '<span class="k-bar ' + cls + '"><i style="width:100%;transform:scaleX(' + k.toFixed(3) + ')"></i></span>'; }
+  function inLine(p) { return p.inCount + ' of ' + p.size + ' in · ' + WHEN[p.id]; }
+  function vis(el, on) { el.hidden = !on; var sc = el.querySelector('[data-scroller]'); if (sc) { sc.hidden = !on; } }
+  function restart(el, cls) { if (still || !el) { return; } el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+
+  /* ---------- static chrome ---------- */
+  $('h-me').innerHTML = K.face('you');
+  $('h-bell').innerHTML = K.icon('bell');
+  $('p-back').innerHTML = K.icon('back');
+  $('p-dots').innerHTML = K.icon('dots');
+  $('a-close').innerHTML = K.icon('close');
+  $('y-gear').innerHTML = K.icon('gear');
+  $('d-close').innerHTML = K.icon('close');
+  $('d-send').innerHTML = K.icon('send');
+  $('d-img').src = DRIPPY;
+  $('c-details').innerHTML = '<span class="ac-ico">' + K.icon('eye') + '</span><span class="k-row__main"><span class="k-row__t">Details</span></span>' + K.icon('chev', 'ac-chev');
+  $('c-look').innerHTML = '<span class="ac-ico">' + K.icon('spark') + '</span><span class="k-row__main"><span class="k-row__t">Customize look</span></span><span class="k-row__end"><span class="k-tiny">Unlocked</span></span>';
+  $('a-photo').innerHTML = K.icon('camera') + 'Add a photo';
+  $('l-me').outerHTML = K.face('you');
+  $('tabbar').innerHTML =
+    '<button class="k-tab" data-tab="home">' + K.icon('pools') + 'Pools</button>' +
+    '<button class="k-tab" data-tab="card">' + K.icon('card') + 'Card</button>' +
+    '<button class="k-tab__fab" id="fab" aria-label="Add money" data-from="R7-pay-01 Cash App: the centre $ is the one money action, always in the same place">' + K.icon('plus') + '</button>' +
+    '<button class="k-tab" data-tab="moments">' + K.icon('moments') + 'Moments</button>' +
+    '<button class="k-tab" data-tab="rewards">' + K.icon('you') + 'You</button>';
+  $('a-keys').innerHTML = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'del'].map(function (k) {
+    return '<button class="ac-key" data-key="' + k + '"' + (k === 'del' ? ' aria-label="Delete"' : '') + '>' + (k === 'del' ? K.icon('back') : k) + '</button>'; }).join('');
+  $('a-qk').innerHTML = D.add.amounts.map(function (v) { return '<button class="k-chip" data-q="' + v + '">' + fmt(v) + '</button>'; }).join('');
+
+  /* ---------- Home ---------- */
+  /* Moments friends posted that you haven't opened yet: a small red dot on the pool row */
+  var UNSEEN = { m1: 1, m2: 1, m3: 1 };
+  function latest(pid) { for (var i = 0; i < D.moments.length; i++) { if (D.moments[i].pool === pid) { return D.moments[i]; } } return null; }
+  function poolRow(p) {
+    var m = latest(p.id), who = m ? D.people[m.who].name : '';
+    var line = m ? '<b>' + esc(who) + ':</b> ' + (m.kind === 'add' ? 'added ' + fmt(m.amount) : 'spent ' + fmt(m.amount) + ' on ' + esc(m.what)) : inLine(p);
+    return '<button class="k-row ac-prow" data-pool="' + p.id + '">' + thumb(p, 'ac-pthumb') +
+      '<span class="k-row__main"><span class="k-row__t">' + esc(p.name) + '</span><span class="k-row__s">' + line + '</span>' +
+      (p.goal ? '<span class="ac-pgoal">' + bar(p.amount, p.goal, 'ac-pbar') + '<span class="k-tiny">of ' + fmt(p.goal) + '</span></span>' : '') + '</span>' +
+      '<span class="k-row__end">' + (m ? '<span class="k-tiny ac-ptime">' + (UNSEEN[m.id] ? '<i class="k-dot" aria-label="New"></i>' : '') + esc(m.ago) + '</span>' : '') +
+      '<span class="k-money k-money--m">' + fmt(p.amount) + '</span></span></button>';
+  }
+  function renderHome() {
+    $('home-pg').innerHTML = '<h1 class="k-title ac-h1">Pools</h1>' +
+      '<div class="ac-pools" data-from="R7-home-01 Cash App: a title, then one calm stack, nothing competing">' + D.pools.map(poolRow).join('') + '</div>';
+  }
+
+  /* ---------- Pool ---------- */
+  function mRow(m) {
+    return '<button class="k-row ac-mrow' + (m.isNew ? ' is-new' : '') + '" data-mpool="' + m.pool + '">' + K.face(m.who) +
+      '<span class="k-row__main"><span class="k-moment__line">' + says(m) + '</span><span class="k-moment__meta">' + esc(m.ago) + '</span></span></button>';
+  }
+  function renderPool() {
+    var p = D.pool(S.pool);
+    var ms = D.moments.filter(function (m) { return m.pool === p.id; });
+    var cover = p.cover ? '<div class="ac-cover"><img src="' + D.photos[p.cover] + '" alt=""></div>'
+                        : '<div class="ac-cover ac-cover--navy">' + K.faces(p.members, 'k-av--l') + '</div>';
+    $('p-ttl').textContent = p.name;
+    $('pool-pg').innerHTML =
+      '<div data-from="R7-group-03 PayPal: cover and title, then the pool balance, then the actions">' + cover +
+      '<h1 class="k-title ac-ptitle">' + esc(p.name) + '</h1>' +
+      '<div class="ac-pmoney"><div class="k-money k-money--l" id="p-amt">' + fmt(p.amount) + '</div>' +
+      (p.goal ? bar(p.amount, p.goal, 'ac-pmbar') + '<p class="k-sub ac-pmsub">of ' + fmt(p.goal) + ' for ' + esc(p.goalLabel) + '</p>'
+              : '<p class="k-sub ac-pmsub">ready to spend</p>') + '</div>' +
+      '<div class="ac-pin">' + K.faces(p.members, 'k-av--s', 6) + '<span class="k-sub">' + inLine(p) + (p.status ? ' · ' + esc(p.status) : '') + '</span></div></div>' +
+      '<div class="ac-pact"><button class="k-btn" id="p-add">' + K.icon('plus') + 'Add money</button>' +
+      '<button class="k-btn k-btn--soft" id="p-card">' + K.icon('card') + 'Card</button></div>' +
+      '<button class="k-row ac-drow" id="p-drippy"><span class="ac-dimg"><img src="' + DRIPPY + '" alt=""></span>' +
+      '<span class="k-row__main"><span class="k-row__t">Ask Drippy</span><span class="k-row__s">' + (p.id === 'fd' ? 'Find a table, plan it, pay for it' : 'Plan it, book it, pay for it') + '</span></span>' + K.icon('chev', 'ac-chev') + '</button>' +
+      '<div class="k-sec k-sec--mark"><span class="k-sec__t">Moments</span><button class="k-sec__more" id="p-all">See all</button></div>' +
+      '<div class="ac-mlist" data-from="R7-group-04 Cash App: the newest note sits first under the pool">' + (ms.length ? mFeed(ms[0], true) : '') + ms.slice(1).map(mRow).join('') + '</div>';
+  }
+
+  /* ---------- Moments ---------- */
+  function reacts(m, plain) {
+    if (plain && !m.react.length) { return ''; }
+    return '<div class="k-reacts">' + m.react.map(function (r, i) { var on = !!S.mine[m.id + ':' + i];
+      return '<button class="k-react" data-m="' + m.id + '" data-i="' + i + '" aria-pressed="' + on + '">' + r[0] + ' <span>' + (r[1] + (on ? 1 : 0)) + '</span></button>'; }).join('') +
+      (plain ? '' : '<button class="k-react k-react--add" data-m="' + m.id + '" data-i="-1" aria-label="React">' + K.icon('plus') + '</button>') + '</div>';
+  }
+  function mFeed(m, inPool) {
+    var p = D.pool(m.pool), big = inPool ? ' ac-big' : '';
+    var who = '<div class="k-moment__head">' + K.face(m.who) + '<div class="k-moment__who"><div class="k-moment__line">' + says(m) +
+      '</div><div class="k-moment__meta">' + (inPool ? '' : esc(p.name) + ' · ') + esc(m.ago) + '</div></div>', head = who + '</div>';
+    if (m.photo) {
+      return '<article class="k-moment' + big + '" data-who="' + m.who + '">' + head + '<div class="k-moment__photo' + (inPool ? ' k-moment__photo--wide' : '') + '"><img src="' + D.photos[m.photo] + '" alt="">' +
+        '<span class="k-sticker" data-from="A-06 Locket: caption sticker stuck on the photo">' + esc(m.cap) + '</span></div>' + reacts(m) + '</article>';
+    }
+    return '<article class="k-moment ac-mom-row' + big + '" data-who="' + m.who + '">' + who + reacts(m, true) + '</div>' +
+      (m.note ? '<span class="k-sticker ac-note">' + esc(m.note) + '</span>' : '') + '</article>';
+  }
+  function paintPills() {
+    var pills = [['all', 'All']].concat(D.pools.map(function (p) { return [p.id, p.short]; }));
+    $('m-pills').innerHTML = pills.map(function (x) {
+      return '<button class="k-chip ac-pill" data-filter="' + x[0] + '" aria-pressed="' + (S.filter === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('');
+  }
+  function paintFeed() {
+    var list = D.moments.filter(function (m) { return S.filter === 'all' || m.pool === S.filter; });
+    $('m-feed').innerHTML = list.length ? list.map(mFeed).join('') : '<p class="k-sub">No moments here yet.</p>';
+  }
+  function renderMoments() {
+    $('m-people').innerHTML = D.fresh.map(function (id) {
+      return '<button class="ac-person" data-who="' + id + '">' + K.face(id, 'k-av--m k-av--new') + '<span class="k-tiny">' + esc(D.people[id].name) + '</span></button>'; }).join('');
+    paintPills(); paintFeed();
+    if (S.filter !== 'all') {
+      var pill = $('m-pills').querySelector('[aria-pressed="true"]');
+      if (pill) { $('m-pills').scrollLeft = Math.max(0, pill.offsetLeft - 20); }
+    } else { $('m-pills').scrollLeft = 0; }
+  }
+  function jumpTo(who) {
+    if (S.filter !== 'all') { S.filter = 'all'; paintPills(); paintFeed(); }
+    var sc = $('s-moments').querySelector('[data-scroller]'), el = $('m-feed').querySelector('[data-who="' + who + '"]');
+    if (!el) { return; }
+    var y = sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 70;
+    try { sc.scrollTo({ top: y, behavior: still ? 'auto' : 'smooth' }); } catch (e) { sc.scrollTop = y; }
+  }
+  function react(b) {
+    var id = b.getAttribute('data-m'), i = Number(b.getAttribute('data-i')), m = D.moment(id);
+    if (!m) { return; }
+    if (i < 0) {
+      var at = -1; m.react.forEach(function (r, j) { if (r[0] === '🙌') { at = j; } });
+      if (at < 0) { m.react.push(['🙌', 0]); at = m.react.length - 1; }
+      S.mine[id + ':' + at] = true; if (S.screen === 'pool') { renderPool(); } else { paintFeed(); } return;
+    }
+    var k = id + ':' + i; S.mine[k] = !S.mine[k];
+    b.setAttribute('aria-pressed', String(S.mine[k]));
+    b.querySelector('span').textContent = m.react[i][1] + (S.mine[k] ? 1 : 0);
+  }
+
+  /* ---------- Cards ---------- */
+  function renderCard() {
+    var front = D.pools.map(function (p, i) {
+      if (i !== S.card) { return ''; }
+      var c = D.cards[p.id], cls = 'k-card ' + LOOK[c.look] + ' ac-face';
+      return '<div class="ac-cw ac-flash"><div class="ac-flip' + (S.frozen[p.id] ? ' is-frozen' : '') + '" data-flip="' + i + '" role="button" tabindex="0" aria-label="Flip the ' + esc(p.name) + ' card">' +
+        '<div class="' + cls + '"><div class="k-card__in"><div class="k-card__top"><span class="k-card__name">' + esc(p.name) + '</span><span class="k-card__brand">Pool</span></div>' +
+        '<div class="ac-cbot"><span class="k-card__meta">•••• ' + c.last4 + '</span><span class="k-card__meta">Virtual</span></div></div>' +
+        '<div class="ac-frz">' + K.icon('snow') + 'Frozen</div></div>' +
+        '<div class="' + cls + ' ac-face--back"><div class="k-card__in"><div class="k-card__top"><span class="k-card__meta">Virtual card</span><span class="k-card__brand">Pool</span></div>' +
+        '<div><div class="ac-cnum">•••• •••• •••• ' + c.last4 + '</div><div class="ac-cbot"><span class="k-card__name">' + esc(p.name) + '</span>' +
+        '<button class="ac-cshow" data-toast="Full card details are coming">Show details</button></div></div></div></div></div></div>';
+    }).join('');
+    var strips = D.pools.map(function (p, i) {
+      if (i === S.card) { return ''; }
+      return '<button class="k-card ' + LOOK[D.cards[p.id].look] + ' ac-strip" data-card="' + i + '" aria-label="Bring the ' + esc(p.name) + ' card to the front">' +
+        '<span class="k-card__in"><span class="k-card__top"><span class="k-card__name">' + esc(p.name) + '</span><span class="k-card__brand">Pool</span></span></span></button>'; }).join('');
+    $('c-stack').innerHTML = front + '<div class="ac-strips">' + strips + '</div>';
+    paintCard();
+  }
+  function paintCard() {
+    var p = D.pools[S.card];
+    var spends = D.moments.filter(function (m) { return m.pool === p.id && m.kind === 'spend'; });
+    $('c-cap').innerHTML = '<b>' + esc(p.name) + '</b> · ' + fmt(p.amount) + ' ready to spend';
+    $('c-spt').textContent = 'Spent from ' + p.name;
+    $('c-spends').innerHTML = spends.length ? spends.map(function (m) {
+      return '<button class="k-row" data-pool="' + m.pool + '">' + (m.photo ? '<img class="k-thumb" src="' + D.photos[m.photo] + '" alt="">' : K.face(m.who, 'k-av--m')) +
+        '<span class="k-row__main"><span class="k-row__t">' + esc(m.what.charAt(0).toUpperCase() + m.what.slice(1)) + '</span><span class="k-row__s">' + esc(D.people[m.who].name) + ' · ' + esc(m.ago) + '</span></span>' +
+        '<span class="k-row__end"><span class="k-money k-money--s">' + fmt(m.amount) + '</span></span></button>'; }).join('')
+      : '<p class="k-sub ac-empty">Nothing spent yet. The card is ready when you are.</p>';
+    var fz = !!S.frozen[p.id], fb = $('c-freeze');
+    fb.innerHTML = '<span class="ac-ico">' + K.icon('snow') + '</span><span class="k-row__main"><span class="k-row__t">Freeze</span></span><span class="k-row__end"><span class="k-sub">' + (fz ? 'On' : 'Off') + '</span></span>';
+    fb.classList.toggle('is-on', fz); fb.setAttribute('aria-pressed', String(fz));
+  }
+  function curFlip() { return $('c-stack').querySelector('.ac-flip'); }
+
+  /* ---------- You ---------- */
+  function uRow(u) {
+    var R = D.reward;
+    var st = u.done ? K.icon('check', 'ac-ok') : u.next ? '<span class="ac-next">Next</span>' : '<span class="k-tiny">at ' + u.at + '</span>';
+    var msg = u.done ? u.name + ' is yours' : u.next ? (u.at - R.have) + ' ' + R.name + ' to go' : 'Unlocks at ' + u.at + ' ' + R.name;
+    return '<button class="k-row ac-urow' + (u.done || u.next ? '' : ' is-locked') + '" data-toast="' + esc(msg) + '"><span class="ac-ico">' + K.icon(u.icon) + '</span>' +
+      '<span class="k-row__main"><span class="k-row__t">' + esc(u.name) + '</span><span class="k-row__s">' + esc(u.what) + '</span></span>' +
+      '<span class="k-row__end">' + st + '</span></button>';
+  }
+  function renderYou() {
+    var R = D.reward, next = R.path.filter(function (x) { return x.next; })[0];
+    $('you-pg').innerHTML =
+      '<div class="ac-mehead">' + K.face('you', 'k-av--m') + '<div class="k-row__main"><span class="k-row__t">' + esc(D.people.you.full) + '</span><span class="k-row__s">Founding member</span></div></div>' +
+      '<div class="ac-meter" data-from="R7-rewards-03 Burger King: one bar to the next unlock comes first">' +
+        '<div class="ac-meter__top"><h1 class="k-title ac-meter__t">' + (next.at - R.have) + ' ' + R.name + ' to unlock ' + esc(next.name) + '</h1>' +
+        '<img class="ac-meter__img" src="' + DRIPPY + '" alt="Drippy"></div>' +
+        bar(R.have, next.at, 'ac-meter__bar') +
+        '<div class="ac-meter__foot"><span class="k-sub">' + R.have + ' ' + R.name + ' · no cash value, you keep it</span><span class="k-tiny">' + next.at + '</span></div></div>' +
+      '<div class="k-sec"><span class="k-sec__t">Unlocks</span></div>' +
+      '<div data-from="R7-rewards-02 TextNow: uniform rows, only the state on the right changes">' + R.path.map(uRow).join('') + '</div>' +
+      '<div class="k-sec"><span class="k-sec__t">How you get ' + R.name + '</span></div>' +
+      '<p class="k-sub">' + esc(R.how) + '</p><p class="k-tiny ac-fine">' + esc(R.fine) + '</p>';
+  }
+
+  /* ---------- Navigation ---------- */
+  var SCR = ['home', 'pool', 'card', 'moments', 'rewards'];
+  var RENDER = { home: renderHome, pool: renderPool, card: renderCard, moments: renderMoments, rewards: renderYou };
+  function show(name) {
+    SCR.forEach(function (s) { vis($('s-' + s), s === name); });
+    var tab = name !== 'pool';
+    $('tabbar').classList.toggle('ac-gone', !tab); $('fade').classList.toggle('ac-gone', !tab);
+    if (tab) {
+      S.tab = name;
+      Array.prototype.forEach.call($('tabbar').querySelectorAll('[data-tab]'), function (b) {
+        if (b.getAttribute('data-tab') === name) { b.setAttribute('aria-current', 'page'); } else { b.removeAttribute('aria-current'); } });
+    }
+    S.screen = name;
+    var scr = $('s-' + name); scr.classList.remove('is-scrolled'); scr.querySelector('[data-scroller]').scrollTop = 0;
+    RENDER[name]();
+    K.at(name);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.k-scroll[data-scroller]'), function (sc) {
+    var scr = sc.closest('.k-screen'), th = scr.id === 's-pool' ? 300 : 44;
+    sc.addEventListener('scroll', function () { scr.classList.toggle('is-scrolled', sc.scrollTop > th); }, { passive: true });
+  });
+
+  /* ---------- Add money: keypad ---------- */
+  var addT = 0;
+  function shown(a) { var i = a.indexOf('.'), w = i < 0 ? a : a.slice(0, i), d = i < 0 ? '' : a.slice(i);
+    return '$' + Number(w || 0).toLocaleString('en-US') + d; }
+  function paintAmt(bump) {
+    var p = D.pool(S.addPool), v = Number(S.amt) || 0, s = shown(S.amt), el = $('a-amt');
+    el.textContent = s; el.style.fontSize = (s.length <= 4 ? 84 : s.length <= 6 ? 70 : 56) + 'px';
+    $('a-after').textContent = fmt(p.amount) + ' now · ' + fmt(p.amount + v) + ' after';
+    $('a-go').textContent = v > 0 ? 'Add ' + fmt(v) : 'Add money';
+    $('a-go').disabled = !(v > 0);
+    Array.prototype.forEach.call($('a-qk').children, function (b) { b.setAttribute('aria-pressed', String(S.amt === b.getAttribute('data-q'))); });
+    if (bump) { restart(el, 'is-bump'); }
+  }
+  function renderAdd() { $('a-pick').innerHTML = 'To ' + esc(D.pool(S.addPool).name) + K.icon('down'); paintAmt(false); }
+  function nope() { var el = $('a-amt'); el.classList.remove('is-bump'); restart(el, 'is-nope'); }
+  function key(k) {
+    var a = S.amt, i = a.indexOf('.');
+    if (k === 'del') { a = a.length > 1 ? a.slice(0, -1) : '0'; }
+    else if (k === '.') { if (i >= 0) { nope(); return; } a += '.'; }
+    else {
+      if (i >= 0 && a.length - i > 2) { nope(); return; }
+      a = a === '0' ? k : a + k;
+      if (Number(a) > 5000) { nope(); return; }
+    }
+    S.amt = a; paintAmt(true);
+  }
+  function openAdd(pid, rest) {
+    clearTimeout(addT);
+    S.addPool = pid || 'fd'; S.amt = String(D.add.dflt); $('a-say').value = ''; renderAdd();
+    var el = $('s-add'); vis(el, true);
+    if (rest || still) { el.classList.add('ac-norun', 'is-on'); void el.offsetWidth; el.classList.remove('ac-norun'); }
+    else { void el.offsetWidth; el.classList.add('is-on'); }
+    K.at('add');
+  }
+  function closeAdd() {
+    var el = $('s-add'); el.classList.remove('is-on');
+    addT = setTimeout(function () { vis(el, false); }, still ? 0 : 440);
+    K.at(S.screen);
+  }
+  function openPick() {
+    $('pick-list').innerHTML = D.pools.map(function (p) {
+      return '<button class="k-row" data-pick="' + p.id + '">' + thumb(p, 'k-thumb') + '<span class="k-row__main"><span class="k-row__t">' + esc(p.name) + '</span>' +
+        '<span class="k-row__s">Has ' + fmt(p.amount) + '</span></span>' + (p.id === S.addPool ? K.icon('check', 'ac-ok') : '') + '</button>'; }).join('');
+    K.sheet($('sh-pick'), true);
+  }
+
+  /* ---------- Landed: one bold colour moment ---------- */
+  function commit(p, v, note) {
+    p.amount = Math.round((p.amount + v) * 100) / 100;
+    D.moments.forEach(function (m) { m.isNew = false; });
+    D.moments.unshift({ id: 'n' + (++S.seq), who: 'you', kind: 'add', amount: v, pool: p.id, when: 'Just now', ago: 'Just now', photo: null, cap: null, note: note || '', react: [], isNew: true });
+  }
+  function hideAdd() { var ad = $('s-add'); ad.classList.add('ac-norun'); ad.classList.remove('is-on'); vis(ad, false); void ad.offsetWidth; ad.classList.remove('ac-norun'); }
+  function playLanded(p, v, before, r, rest, note) {
+    var L = $('s-landed'), f = $('flood'), amt = '+' + fmt(v);
+    $('l-note').textContent = note || 'in ' + p.name;
+    $('l-amt').textContent = amt; $('l-amt').style.fontSize = Math.min(120, Math.floor(330 / (amt.length * 0.66))) + 'px';
+    $('l-pool').textContent = p.name;
+    $('l-faces').innerHTML = p.members.map(function (id) { return K.face(id); }).join('');
+    $('l-see').textContent = 'All ' + p.members.length + ' see it';
+    L.classList.remove('is-play', 'is-full', 'is-out'); f.classList.remove('is-go');
+    vis(L, true); K.at('landed');
+    if (rest || still || !r) { L.classList.add('is-full'); $('l-now').textContent = fmt(p.amount); hideAdd(); return; }
+    var a = app.getBoundingClientRect(), cx = r.left + r.width / 2 - a.left, cy = r.top + r.height / 2 - a.top;
+    var R = Math.ceil(Math.max(Math.hypot(cx, cy), Math.hypot(a.width - cx, cy), Math.hypot(cx, a.height - cy), Math.hypot(a.width - cx, a.height - cy))) + 2;
+    f.style.width = f.style.height = (2 * R) + 'px'; f.style.left = (cx - R) + 'px'; f.style.top = (cy - R) + 'px';
+    $('l-now').textContent = fmt(before);
+    void f.offsetWidth; L.classList.add('is-play');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { f.classList.add('is-go'); }); });
+    setTimeout(function () { L.classList.add('is-full'); hideAdd(); }, 650);
+    setTimeout(function () { if (v % 1) { $('l-now').textContent = fmt(p.amount); } else { K.step($('l-now'), before, p.amount, 620, fmt); } }, 720);
+  }
+  function confirmAdd() {
+    var v = Math.round(Number(S.amt) * 100) / 100; if (!(v > 0)) { nope(); return; }
+    var p = D.pool(S.addPool), before = p.amount, r = $('a-go').getBoundingClientRect(), note = $('a-say').value.trim();
+    $('a-say').blur();
+    commit(p, v, note); S.pool = p.id; show('pool');
+    playLanded(p, v, before, r, false, note);
+  }
+  function done() {
+    var L = $('s-landed');
+    K.at('pool');
+    if (still) { vis(L, false); return; }
+    L.classList.add('is-out');
+    setTimeout(function () { vis(L, false); L.classList.remove('is-out', 'is-full', 'is-play'); }, 340);
+    restart($('p-amt'), 'ac-bump');
+    restart(document.querySelector('#s-pool .ac-big'), 'ac-flash');
+  }
+
+  /* ---------- Drippy ---------- */
+  function hello(p) {
+    if (p.id === 'fd') { return p.name + ' has ' + fmt(p.amount) + ' and all 6 are in. Want me to find a table for Friday at 8?'; }
+    if (p.goal) { return p.name + ' has ' + fmt(p.amount) + ' of ' + fmt(p.goal) + '. Want me to plan it so it fits?'; }
+    return p.name + ' has ' + fmt(p.amount) + '. Want me to plan the next grocery run?';
+  }
+  function openDrippy() {
+    var p = D.pool(S.pool);
+    $('d-title').textContent = 'Drippy · ' + p.name;
+    $('d-say').textContent = hello(p);
+    $('d-chips').innerHTML = CHIPS[p.id].map(function (c) { return '<button class="k-chip" data-ask="' + esc(c) + '">' + esc(c) + '</button>'; }).join('');
+    $('d-thread').innerHTML = '';
+    $('d-in').placeholder = 'Ask Drippy about ' + p.name;
+    K.sheet($('sh-drippy'), true); K.at('drippy');
+  }
+  function ask(q) {
+    var t = $('d-thread');
+    t.insertAdjacentHTML('beforeend', '<p class="ac-bub">' + esc(q) + '</p>');
+    var r = REPLY[q] || 'On it. I’ll bring a few options back here.';
+    setTimeout(function () { t.insertAdjacentHTML('beforeend', '<p class="ac-rep k-rise">' + esc(r) + '</p>'); }, still ? 0 : 450);
+  }
+  $('d-form').addEventListener('submit', function (e) {
+    e.preventDefault(); var i = $('d-in'), q = i.value.trim(); if (q) { ask(q); i.value = ''; i.blur(); }
+  });
+
+  /* ---------- One tap handler ---------- */
+  app.addEventListener('click', function (e) {
+    var t = e.target.closest('button, [data-flip]');
+    if (!t || !app.contains(t)) { return; }
+    if (t.hasAttribute('data-toast')) { K.toast(t.getAttribute('data-toast')); return; }
+    if (t.hasAttribute('data-tab')) { show(t.getAttribute('data-tab')); return; }
+    if (t.hasAttribute('data-go')) { show(t.getAttribute('data-go')); return; }
+    if (t.hasAttribute('data-pool')) { S.pool = t.getAttribute('data-pool'); D.moments.forEach(function (m) { if (m.pool === S.pool) { delete UNSEEN[m.id]; } }); show('pool'); return; }
+    if (t.hasAttribute('data-card')) { S.card = Number(t.getAttribute('data-card')); renderCard(); return; }
+    if (t.hasAttribute('data-mpool')) { S.filter = t.getAttribute('data-mpool'); show('moments'); return; }
+    if (t.hasAttribute('data-filter')) { S.filter = t.getAttribute('data-filter'); paintPills(); paintFeed(); return; }
+    if (t.hasAttribute('data-who')) { jumpTo(t.getAttribute('data-who')); return; }
+    if (t.hasAttribute('data-m')) { react(t); return; }
+    if (t.hasAttribute('data-key')) { key(t.getAttribute('data-key')); return; }
+    if (t.hasAttribute('data-q')) { S.amt = t.getAttribute('data-q'); paintAmt(true); return; }
+    if (t.hasAttribute('data-pick')) { S.addPool = t.getAttribute('data-pick'); renderAdd(); K.sheet($('sh-pick'), false); return; }
+    if (t.hasAttribute('data-ask')) { ask(t.getAttribute('data-ask')); return; }
+    if (t.hasAttribute('data-flip')) { t.classList.toggle('is-flipped'); return; }
+    switch (t.id) {
+      case 'fab': openAdd(S.screen === 'card' ? D.pools[S.card].id : S.pool); break;
+      case 'p-back': show(S.tab); break;
+      case 'p-add': openAdd(S.pool); break;
+      case 'p-card': D.pools.forEach(function (p, i) { if (p.id === S.pool) { S.card = i; } }); show('card'); break;
+      case 'p-drippy': openDrippy(); break;
+      case 'p-all': S.filter = S.pool; show('moments'); break;
+      case 'a-close': closeAdd(); break;
+      case 'a-pick': openPick(); break;
+      case 'a-go': confirmAdd(); break;
+      case 'l-done': done(); break;
+      case 'd-close': K.sheet($('sh-drippy'), false); K.at('pool'); break;
+      case 'c-details': curFlip().classList.toggle('is-flipped'); break;
+      case 'c-freeze': (function () { var p = D.pools[S.card]; S.frozen[p.id] = !S.frozen[p.id];
+        curFlip().classList.toggle('is-frozen', S.frozen[p.id]); paintCard();
+        K.toast(S.frozen[p.id] ? p.name + ' card frozen' : p.name + ' card is back on'); })(); break;
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.classList && e.target.classList.contains('k-scrim')) {
+      setTimeout(function () { K.at($('s-add').classList.contains('is-on') ? 'add' : S.screen); }, 0);
+    }
+  }, true);
+
+  /* ---------- Deep links ---------- */
+  var s0 = K.screen();
+  if (s0 === 'landed') { var fd = D.pool('fd'); commit(fd, 40, 'for friday'); S.pool = 'fd'; show('pool'); playLanded(fd, 40, 240, null, true, 'for friday'); }
+  else if (s0 === 'add') { S.pool = 'fd'; show('pool'); openAdd('fd', true); }
+  else if (s0 === 'drippy') { S.pool = 'fd'; show('pool'); openDrippy(); }
+  else { show(RENDER[s0] ? s0 : 'home'); }
+});
+</script>
+<script src="../switcher.js"></script>
+</body>
+</html>

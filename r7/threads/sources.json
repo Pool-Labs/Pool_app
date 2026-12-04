@@ -1,0 +1,138 @@
+{
+  "home": [
+    {
+      "ref": "A-09",
+      "app": "yope",
+      "took": "each pool is a chat, so the list reads like a chat inbox"
+    },
+    {
+      "ref": "A-01",
+      "app": "Retro",
+      "took": "a red dot marks a pool with something new"
+    },
+    {
+      "ref": "R7-social-tab-03",
+      "app": "Meetup",
+      "took": "one floating button, kept clear of the list"
+    }
+  ],
+  "pool": [
+    {
+      "ref": "A-09",
+      "app": "yope",
+      "took": "a chat made of photos, camera right in the composer"
+    },
+    {
+      "ref": "A-06",
+      "app": "Locket",
+      "took": "the sticker caption sits on a rounded photo"
+    },
+    {
+      "ref": "A-07",
+      "app": "Locket",
+      "took": "a friend reply bubble with a heart under the photo"
+    },
+    {
+      "ref": "R7-group-03",
+      "app": "PayPal",
+      "took": "the pool total stays in view at the top"
+    }
+  ],
+  "moments": [
+    {
+      "ref": "A-11",
+      "app": "Bump",
+      "took": "big round faces, a ring for what is new"
+    },
+    {
+      "ref": "A-06",
+      "app": "Locket",
+      "took": "the sticker caption sits on a rounded photo"
+    },
+    {
+      "ref": "R7-social-tab-03",
+      "app": "Meetup",
+      "took": "one floating button, kept clear of the list"
+    }
+  ],
+  "add": [
+    {
+      "ref": "R7-pay-02",
+      "app": "Cash App",
+      "took": "the amount is the hero, one action under it"
+    },
+    {
+      "ref": "A-08",
+      "app": "Snapchat",
+      "took": "one bold yellow pill as the only real button"
+    },
+    {
+      "ref": "A-09",
+      "app": "yope",
+      "took": "the camera sits in the composer"
+    }
+  ],
+  "landed": [
+    {
+      "ref": "A-05",
+      "app": "BeReal",
+      "took": "your face drops in as the dual-camera inset"
+    },
+    {
+      "ref": "A-06",
+      "app": "Locket",
+      "took": "a sticker slapped onto the rounded photo"
+    }
+  ],
+  "discover": [
+    {
+      "ref": "R7-rewards-03",
+      "app": "Burger King",
+      "took": "the next unlock is the first thing you see"
+    },
+    {
+      "ref": "R7-social-tab-01",
+      "app": "Bump",
+      "took": "one ranked list with big numerals"
+    },
+    {
+      "ref": "R7-social-tab-02",
+      "app": "Hevy",
+      "took": "your own row highlighted in the ranking"
+    },
+    {
+      "ref": "R7-social-tab-03",
+      "app": "Meetup",
+      "took": "one event with one thing to tap"
+    }
+  ],
+  "drippy": [
+    {
+      "ref": "R7-assistant-02",
+      "app": "Cleo",
+      "took": "a greeting and one specific insight first"
+    },
+    {
+      "ref": "R7-assistant-01",
+      "app": "Grok",
+      "took": "a few suggestion chips over one composer"
+    }
+  ],
+  "card": [
+    {
+      "ref": "R7-card-03",
+      "app": "Apple Wallet",
+      "took": "the card sits on top as an object"
+    },
+    {
+      "ref": "R7-card-01",
+      "app": "Cash App",
+      "took": "freeze is a quiet secondary action"
+    },
+    {
+      "ref": "R7-card-02",
+      "app": "Cash App",
+      "took": "change the card look right under the art"
+    }
+  ]
+}

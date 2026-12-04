@@ -1,0 +1,133 @@
+{
+  "home": [
+    {
+      "ref": "R7-home-04",
+      "app": "Apple Wallet",
+      "took": "pools as a stack of cards; only a strip of each card behind shows, tap it to bring that pool front"
+    },
+    {
+      "ref": "R7-home-01",
+      "app": "Cash App",
+      "took": "one big action right under the money"
+    },
+    {
+      "ref": "R7-home-03",
+      "app": "Revolut",
+      "took": "recent activity as one short block that ends in See all"
+    }
+  ],
+  "pool": [
+    {
+      "ref": "R7-group-03",
+      "app": "PayPal",
+      "took": "pool page order: card and balance first, then the action, then activity"
+    },
+    {
+      "ref": "R7-group-01",
+      "app": "Numo",
+      "took": "who is in as one row of faces under the header"
+    },
+    {
+      "ref": "R7-group-04",
+      "app": "Cash App",
+      "took": "the newest add or spend is the first moment of the pool"
+    },
+    {
+      "ref": "A-06",
+      "app": "Locket",
+      "took": "caption sticker stuck on the photo"
+    }
+  ],
+  "moments": [
+    {
+      "ref": "A-11",
+      "app": "Bump",
+      "took": "big round faces with a ring when there is something new"
+    },
+    {
+      "ref": "A-06",
+      "app": "Locket",
+      "took": "caption sticker stuck on the photo"
+    },
+    {
+      "ref": "R7-social-tab-03",
+      "app": "Meetup",
+      "took": "plain text tabs above one feed"
+    }
+  ],
+  "add": [
+    {
+      "ref": "R7-pay-01",
+      "app": "Cash App",
+      "took": "the amount is the hero"
+    },
+    {
+      "ref": "R7-pay-02",
+      "app": "Cash App",
+      "took": "amount, one choice, one button; nothing else"
+    },
+    {
+      "ref": "A-09",
+      "app": "yope",
+      "took": "a caption field with the camera button right beside it"
+    }
+  ],
+  "landed": [
+    {
+      "ref": "E-08",
+      "app": "Cash App",
+      "took": "the money lands on the object, with a small pill"
+    },
+    {
+      "ref": "B-10",
+      "app": "Nike Run Club",
+      "took": "a quiet white page where the one figure that matters is big"
+    },
+    {
+      "ref": "R7-landing-02",
+      "app": "Zip",
+      "took": "the success moment ends in one Done button"
+    }
+  ],
+  "drippy": [
+    {
+      "ref": "R7-assistant-02",
+      "app": "Cleo AI",
+      "took": "a greeting, then one specific sentence about your money"
+    },
+    {
+      "ref": "R7-assistant-01",
+      "app": "Grok",
+      "took": "an almost empty screen, a few suggestions and one composer"
+    }
+  ],
+  "rewards": [
+    {
+      "ref": "R7-rewards-03",
+      "app": "Burger King",
+      "took": "the next unlock and how far away it is come first"
+    },
+    {
+      "ref": "R7-rewards-02",
+      "app": "TextNow",
+      "took": "uniform rows so only progress varies"
+    }
+  ],
+  "card": [
+    {
+      "ref": "R7-card-03",
+      "app": "Apple Wallet",
+      "took": "the card on top as an object, its spends listed under it"
+    },
+    {
+      "ref": "R7-card-01",
+      "app": "Cash App",
+      "took": "freeze sits as a quiet control by the card, not a big button"
+    },
+    {
+      "ref": "R7-card-02",
+      "app": "Cash App",
+      "took": "changing the card look as a secondary option"
+    }
+  ]
+}

@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Pool · Threads</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+/* Structure 3 · Threads: pools read like group chats made of money moments.
+   Layout and this structure's own pieces only; the look is the kit. */
+#app [hidden] { display: none !important; }
+.st-small { opacity: 0; transition: opacity .2s var(--k-ease); }
+.k-top.is-scrolled .st-small { opacity: 1; }
+.st-big { margin-top: 6px; }
+.st-me { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; }
+.st-av24 { width: 24px; height: 24px; }
+.st-av56 { width: 56px; height: 56px; }
+.st-chev { width: 20px; height: 20px; color: var(--k-ink-3); flex: none; }
+.st-center { text-align: center; }
+
+/* Pool faces: a round photo, or members on navy (like a group chat's face) */
+.st-pav { flex: none; display: block; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; background: var(--k-soft); }
+.st-pav--40 { width: 40px; height: 40px; }
+.st-pav--32 { width: 32px; height: 32px; }
+.st-pav--72 { width: 76px; height: 76px; }
+.st-pav--navy { position: relative; background: var(--k-ink); }
+.st-pav--navy .k-av { position: absolute; width: 50%; height: 50%; box-shadow: 0 0 0 2px var(--k-ink); }
+.st-pav--navy .k-av:first-child { left: 15%; top: 15%; }
+.st-pav--navy .k-av:last-child { right: 15%; bottom: 15%; }
+
+/* Home: the inbox */
+.st-inbox { margin-top: 16px; }
+.st-inbox .k-row { position: relative; min-height: 76px; }
+.st-inbox .k-row + .k-row { border-top: 0; }
+.st-inbox .k-row + .k-row::before { content: ""; position: absolute; left: 70px; right: 0; top: 0; height: 1px; background: var(--k-line); }
+.st-inbox .k-row__end { gap: 7px; }
+.st-new { position: absolute; left: -14px; top: 50%; margin-top: -4px; }
+.st-quiet { text-align: center; margin: 22px 16px 0; }
+
+/* Drippy, floating */
+.st-withfab .k-tabbar { right: 76px; }
+.st-fab { position: absolute; z-index: 31; right: 14px; bottom: calc(var(--k-safe-b) + 18px); width: 48px; height: 48px; border-radius: 24px;
+  display: grid; place-items: center; background: var(--k-bg); box-shadow: var(--k-shadow-float); transition: transform .32s var(--k-ease), opacity .24s var(--k-ease); }
+.st-fab img { width: 32px; height: 32px; object-fit: contain; }
+.st-fab:active { transform: scale(.93); }
+.st-fab.is-away { transform: translateX(84px); opacity: 0; pointer-events: none; }
+
+/* Thread */
+.st-thread { z-index: 40; transform: translateX(100%); transition: transform .42s var(--k-ease); }
+.st-thread.is-on { transform: none; }
+.st-thead { justify-content: flex-start; gap: 8px; padding-left: 4px; padding-right: 14px; }
+.st-thead__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.st-thead__t { font: 700 16.5px/1.15 Figtree, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-strip { position: absolute; z-index: 20; left: 0; right: 0; top: calc(var(--k-safe-t) + 52px); height: 54px; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 var(--k-pad);
+  background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: saturate(170%) blur(18px); backdrop-filter: saturate(170%) blur(18px); border-bottom: 1px solid var(--k-line); }
+.st-strip__amt { font-size: 22px; }
+.st-strip .k-sub { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-strip .k-btn { flex: none; }
+.st-tscroll { padding-top: calc(var(--k-safe-t) + 110px); padding-bottom: calc(var(--k-safe-b) + 86px); }
+.st-intro .st-pav { width: 48px; height: 48px; }
+.st-intro { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: auto; padding-top: 2px; text-align: center; }
+#thread { min-height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+.st-day { text-align: center; font-size: 12.5px; color: var(--k-ink-3); margin: 14px 0 8px; }
+.st-day b { font-weight: 700; color: var(--k-ink-2); }
+.st-sys { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0; font-size: 14.5px; line-height: 1.3; color: var(--k-ink-2); text-align: center; }
+.st-sys b { font-weight: 700; color: var(--k-ink); }
+.st-msg { margin: 8px 0 0; }
+.st-msg__who { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 15px; line-height: 1.25; }
+.st-msg__who b { font-weight: 700; }
+.st-msg__photo { margin-left: 36px; width: min(204px, calc(100% - 70px)); }
+.st-msg .k-reacts { margin: 8px 0 0 36px; }
+.st-msg--me .st-msg__who { justify-content: flex-end; }
+.st-msg--me .st-msg__photo { margin-left: auto; }
+.k-moment__photo img.st-inset { position: absolute; left: 12px; top: 12px; width: 27%; aspect-ratio: 4/5; border-radius: 14px; border: 2.5px solid var(--k-bg); box-shadow: var(--k-shadow-float); }
+.st-sticker-amt .k-money { font-size: 20px; }
+.st-reply { display: flex; align-items: flex-end; gap: 8px; margin-top: 10px; }
+.st-bubble { position: relative; max-width: 72%; padding: 9px 14px 10px; border-radius: 20px; background: var(--k-soft); font-size: 15.5px; line-height: 1.3; }
+.st-tap { position: absolute; right: -11px; top: -13px; width: 26px; height: 26px; border-radius: 13px; display: grid; place-items: center; background: var(--k-bg); box-shadow: var(--k-shadow-float); font-size: 12.5px; line-height: 1; }
+.st-fresh { animation: k-rise .5s var(--k-ease) .25s both; }
+
+/* Composer: the one thing you do in a thread, under your thumb */
+.st-composer { position: absolute; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 10px var(--k-pad) calc(var(--k-safe-b) + 12px);
+  background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: saturate(170%) blur(18px); backdrop-filter: saturate(170%) blur(18px); }
+.st-cam { flex: none; width: 56px; height: 56px; border-radius: 28px; }
+.st-composer .k-btn { flex: 1; }
+
+/* Add sheet */
+.st-add__head { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.st-add__amt { text-align: center; margin: 22px 0 20px; }
+.st-chips { display: flex; gap: 8px; }
+.st-chips .k-chip { flex: 1; min-width: 0; padding: 0; }
+.st-add__more { display: flex; gap: 8px; margin-top: 12px; }
+.st-field { flex: 1; min-width: 0; height: 48px; padding: 0 18px; border: 0; border-radius: 24px; background: var(--k-soft); color: var(--k-ink); font: 500 16px Figtree, sans-serif; outline: none; }
+.st-field::placeholder { color: var(--k-ink-3); }
+.st-photo { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px 0 14px; border-radius: 24px; background: var(--k-soft); font-size: 15px; font-weight: 700; transition: background-color .14s; }
+.st-photo svg { width: 20px; height: 20px; }
+.st-photo img { width: 30px; height: 30px; margin-left: -6px; border-radius: 9px; object-fit: cover; }
+.st-photo[aria-pressed="true"] { background: var(--k-sky-3); }
+.st-from { text-align: center; margin: 22px 0 12px; }
+
+/* Landed: the BeReal drop */
+.st-land { z-index: 70; opacity: 0; transition: opacity .28s var(--k-ease); }
+.st-land.is-on { opacity: 1; }
+.st-land .k-scroll { padding-top: calc(var(--k-safe-t) + 46px); padding-bottom: calc(var(--k-safe-b) + 96px); }
+.st-land__photo { position: relative; }
+.st-land__ex { position: absolute; z-index: 3; right: var(--k-pad); top: calc(var(--k-safe-t) + 14px); }
+.st-land__img { width: 100%; height: clamp(300px, calc(100dvh - var(--k-safe-t) - var(--k-safe-b) - 310px), 480px); object-fit: cover; border-radius: var(--k-r-photo); background: var(--k-soft); }
+.st-land__inset { position: absolute; left: 14px; top: 14px; width: 86px; height: 110px; border-radius: 17px; object-fit: cover; border: 3px solid var(--k-bg); box-shadow: var(--k-shadow-float); }
+.st-land__stk { position: absolute; right: 16px; bottom: -26px; display: inline-flex; align-items: baseline; gap: 8px; padding: 11px 16px 12px; border-radius: 16px;
+  background: var(--k-sun); color: var(--k-ink); box-shadow: var(--k-shadow-float); transform: rotate(-4deg); }
+.st-land__stk .k-money { font-size: 34px; }
+.st-land__stk b { font-size: 16px; font-weight: 700; }
+.st-land__total { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 54px; }
+.st-land__total .k-money { font-size: 48px; }
+.st-land__foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 12px var(--k-pad) calc(var(--k-safe-b) + 16px); background: var(--k-bg); }
+@keyframes st-in { from { opacity: 0; transform: translateY(26px) scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes st-thud { 0%, 100% { transform: none; } 40% { transform: scale(.982); } }
+@keyframes st-drop { 0% { opacity: 0; transform: translate(-8px, -56px) rotate(-9deg) scale(1.35); } 40% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+@keyframes st-slap { 0% { opacity: 0; transform: scale(2.3) rotate(-18deg); } 50% { opacity: 1; transform: scale(.92) rotate(-2deg); } 75% { transform: scale(1.04) rotate(-5deg); } 100% { opacity: 1; transform: rotate(-4deg); } }
+.st-land.is-play .st-land__photo { animation: st-in .55s var(--k-ease) both; }
+.st-land.is-play .st-land__img { animation: st-thud .32s var(--k-ease) 1.16s both; }
+.st-land.is-play .st-land__inset { animation: st-drop .62s var(--k-spring) .5s both; }
+.st-land.is-play .st-land__stk { animation: st-slap .5s cubic-bezier(.25, .8, .3, 1) 1.02s both; }
+.st-land.is-play .st-land__total { animation: k-rise .45s var(--k-ease) 1.3s both; }
+.st-land.is-play .st-land__foot { animation: k-rise .4s var(--k-ease) 1.8s both; }
+
+/* Discover */
+.st-unlock { margin-top: 18px; padding: 20px 18px 18px; border-radius: var(--k-r-card); background: var(--k-sky-3); }
+.st-unlock__top { display: flex; align-items: center; gap: 14px; }
+.st-unlock__top img { flex: none; width: 60px; height: 60px; object-fit: contain; }
+.st-steps { position: relative; display: flex; justify-content: space-between; margin: 20px -6px 10px; }
+.st-steps__track { position: absolute; left: 22px; right: 22px; top: 15px; height: 2px; background: var(--k-bg); }
+.st-steps__track i { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background: var(--k-ink); transform-origin: left; animation: st-grow .9s var(--k-ease) .2s both; }
+@keyframes st-grow { from { transform: scaleX(0); } }
+.st-node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 44px; }
+.st-node span { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 16px; background: var(--k-bg); color: var(--k-ink-3); transition: transform .14s var(--k-ease); }
+.st-node:active span { transform: scale(.9); }
+.st-node svg { width: 16px; height: 16px; }
+.st-node b { font-size: 12px; font-weight: 700; color: var(--k-ink-3); }
+.st-node.is-done span { background: var(--k-ink); color: var(--k-bg); }
+.st-node.is-done b, .st-node.is-next b { color: var(--k-ink); }
+.st-node.is-next span { color: var(--k-ink); box-shadow: 0 0 0 2.5px var(--k-ink); }
+.st-ic--sky { background: var(--k-sky-3); }
+.st-note { margin: -6px 0 6px; }
+.st-ic { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 26px; background: var(--k-soft); }
+.st-ic svg { width: 22px; height: 22px; }
+.st-lock { display: inline-flex; align-items: center; gap: 4px; color: var(--k-ink-3); font-size: 14px; font-weight: 600; }
+.st-lock svg { width: 16px; height: 16px; }
+.st-rank, .st-path { list-style: none; padding: 0; }
+.st-padfab { padding-bottom: calc(var(--k-tab-h) + var(--k-safe-b) + 56px); }
+.st-rank .k-row { width: calc(100% + 24px); margin: 0 -12px; padding: 8px 12px; border-radius: 16px; }
+.st-rank .k-row + .k-row { border-top: 0; }
+.st-rank .is-you { background: var(--k-sky-3); }
+.st-rank__n { flex: none; width: 18px; text-align: center; font-family: "Titan One", sans-serif; font-size: 17px; color: var(--k-ink-3); }
+.st-rank__c { display: flex; align-items: baseline; gap: 6px; }
+
+/* Rewards path sheet */
+.st-path__head { display: flex; align-items: center; gap: 14px; }
+.st-path__head img { flex: none; width: 56px; height: 56px; object-fit: contain; }
+.st-path { margin: 16px 0 6px; }
+.st-step { position: relative; display: flex; align-items: center; gap: 14px; min-height: 64px; }
+.st-step::before { content: ""; position: absolute; left: 21px; top: 0; bottom: 0; width: 2px; background: var(--k-line); }
+.st-step:first-child::before { top: 50%; }
+.st-step:last-child::before { bottom: 50%; }
+.st-step.is-done::before { background: var(--k-ink); }
+.st-step__dot { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; background: var(--k-soft); color: var(--k-ink-3); }
+.st-step__dot svg { width: 20px; height: 20px; }
+.st-step.is-done .st-step__dot { background: var(--k-ink); color: var(--k-bg); }
+.st-step.is-next .st-step__dot { background: var(--k-sky-3); color: var(--k-ink); box-shadow: inset 0 0 0 2px var(--k-sky); }
+.st-step__main { flex: 1; min-width: 0; }
+.st-step .k-bar { margin-top: 8px; height: 6px; }
+.st-step .k-bar > i { right: 0; transform: scaleX(.8); }
+.st-step__at { font-family: "Titan One", sans-serif; font-size: 16px; color: var(--k-ink-3); }
+.st-step.is-done .st-step__at, .st-step.is-next .st-step__at { color: var(--k-ink); }
+
+/* Card sheet */
+.st-cs .k-card { margin-top: 16px; transition: opacity .2s; }
+.st-cs .k-card.is-frozen { opacity: .5; }
+.st-cs__btns { display: flex; gap: 10px; margin-top: 16px; }
+.st-cs__btns .k-btn { flex: 1; }
+.st-sw { display: flex; gap: 14px; padding: 4px 2px 6px; }
+.st-sw button { width: 44px; height: 44px; border-radius: 22px; transition: transform .14s var(--k-ease); }
+.st-sw button:active { transform: scale(.92); }
+.st-sw [aria-pressed="true"] { box-shadow: 0 0 0 3px var(--k-bg), 0 0 0 5px var(--k-ink); }
+.st-look--red { background: var(--k-red); }
+.st-look--sky { background: var(--k-sky); }
+.st-look--sun { background: var(--k-sun); }
+.st-look--navy { background: var(--k-ink); }
+
+/* Drippy sheet */
+.st-dr__img { width: 64px; height: 64px; object-fit: contain; }
+.st-dr .k-h2 { margin-top: 10px; }
+.st-dr .k-body { margin-top: 8px; }
+.st-asks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.st-asks .k-btn { font-weight: 600; }
+.st-askbar { display: flex; align-items: center; gap: 2px; height: 56px; margin-top: 18px; padding: 0 6px 0 18px; border-radius: 28px; background: var(--k-soft); }
+.st-askbar input { flex: 1; min-width: 0; border: 0; background: none; color: var(--k-ink); font: 500 16px Figtree, sans-serif; outline: none; }
+.st-askbar input::placeholder { color: var(--k-ink-3); }
+.st-send { background: var(--k-ink); color: var(--k-bg); }
+.st-send:active { background: var(--k-ink); opacity: .85; }
+
+/* Moments */
+.st-people { display: flex; justify-content: space-between; margin: 20px 0 6px; }
+.st-person { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 60px; font-size: 13px; font-weight: 600; color: var(--k-ink-2); }
+.st-feed .k-moment { margin-top: 30px; }
+.st-poolink { display: inline; text-align: left; }
+
+/* You */
+.st-prof { display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 18px; text-align: left; }
+.st-prof > div { flex: 1; min-width: 0; }
+.st-mini { flex: none; width: 52px; height: 34px; border-radius: 7px; }
+</style>
+<script src="../data.js"></script>
+<script src="../kit.js"></script>
+</head>
+<body>
+<div class="k-app" id="app">
+
+  <!-- Landed: the BeReal drop (first in the DOM so its scroller is found first when it shows) -->
+  <section class="k-screen st-land" id="sc-landed" hidden aria-label="Your money landed">
+    <div class="k-scroll k-scroll--notab" data-scroller hidden>
+      <div class="k-page">
+        <div class="st-land__photo">
+          <img class="st-land__img" id="lImg" src="../../img/peace.webp" alt="You added $40 to Friday dinners">
+          <img class="st-land__inset" src="../../img/you.webp" alt="You" data-from="A-05 BeReal: your face drops in as the dual-camera inset">
+          <span class="st-land__stk" id="lStk" data-from="A-06 Locket: a sticker slapped onto the rounded photo"><span class="k-money">+$40</span></span>
+        </div>
+        <div class="st-land__total"><span class="k-money" id="lTot">$280</span><span class="k-sub" id="lPool">in Friday dinners</span></div>
+      </div>
+    </div>
+    <span class="k-ex st-land__ex">Example</span>
+    <div class="st-land__foot"><button class="k-btn k-btn--ink k-btn--block" data-act="done">Done</button></div>
+  </section>
+
+  <!-- Pool thread -->
+  <section class="k-screen st-thread" id="sc-pool" hidden aria-label="Pool">
+    <header class="k-top st-thead">
+      <button class="k-ibtn" data-act="back" aria-label="Back to pools"></button>
+      <span id="tAv"></span>
+      <span class="st-thead__main"><span class="st-thead__t" id="tName">Friday dinners</span><span class="k-tiny" id="tIn">6 of 6 in</span></span>
+    </header>
+    <div class="st-strip" data-from="R7-group-03 PayPal: the pool total stays in view at the top"><span class="k-money st-strip__amt" id="tTotal">$240</span><span class="k-sub" id="tState">· ready to spend</span><button class="k-btn k-btn--soft k-btn--s" data-act="total" id="tCard" aria-label="Your card for this pool"></button></div>
+    <div class="k-scroll k-scroll--notab st-tscroll" id="tScroll" data-scroller hidden><div class="k-page" id="thread"></div></div>
+    <div class="st-composer" data-from="A-09 yope: a chat made of photos, camera right in the composer">
+      <button class="k-ibtn k-ibtn--soft st-cam" data-act="cam" aria-label="Post a moment"></button>
+      <button class="k-btn" data-act="add" id="addOpen"></button>
+    </div>
+  </section>
+
+  <!-- Pools (home): the inbox -->
+  <section class="k-screen" id="sc-home" aria-label="Pools">
+    <header class="k-top"><span class="k-top__t st-small">Pools</span><span class="k-top__r" id="homeTop"></span></header>
+    <div class="k-scroll st-padfab" data-scroller>
+      <div class="k-page">
+        <h1 class="k-title st-big">Pools</h1>
+        <div class="st-inbox" id="inbox"></div>
+        <p class="k-tiny st-quiet">Every add and spend shows up here as it happens.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Moments -->
+  <section class="k-screen" id="sc-moments" hidden aria-label="Moments">
+    <header class="k-top"><span class="k-top__t st-small">Moments</span></header>
+    <div class="k-scroll st-padfab" data-scroller>
+      <div class="k-page">
+        <h1 class="k-title st-big">Moments</h1>
+        <div class="st-people" id="people" data-from="A-11 Bump: big round faces, a ring for what is new"></div>
+        <div class="st-feed" id="feed"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Discover -->
+  <section class="k-screen" id="sc-discover" hidden aria-label="Discover">
+    <header class="k-top"><span class="k-top__t st-small">Discover</span></header>
+    <div class="k-scroll st-padfab" data-scroller><div class="k-page" id="discover"></div></div>
+  </section>
+
+  <!-- You -->
+  <section class="k-screen" id="sc-you" hidden aria-label="You">
+    <header class="k-top"><span class="k-top__t st-small">You</span></header>
+    <div class="k-scroll" data-scroller><div class="k-page" id="youPage"></div></div>
+  </section>
+
+  <div class="k-fade-b"></div>
+  <button class="st-fab" id="fab" data-act="drippy" aria-label="Ask Drippy" data-from="R7-social-tab-03 Meetup: one floating button, kept clear of the list"><img src="../../img/drippy.webp" alt=""></button>
+  <nav class="k-tabbar" id="tabbar" aria-label="Tabs"></nav>
+
+  <!-- Sheets -->
+  <div class="k-sheet" id="sh-add" aria-hidden="true" role="dialog" aria-label="Add money">
+    <div class="k-grab"></div>
+    <div class="st-add__head"><span id="aAv"></span><span class="k-top__t" id="aTitle">Add to Friday dinners</span></div>
+    <div class="k-money k-money--hero st-add__amt" id="aAmt" data-from="R7-pay-02 Cash App: the amount is the hero, one action under it">$40</div>
+    <div class="st-chips" id="aChips"></div>
+    <div class="st-add__more">
+      <input class="st-field" id="aNote" type="text" maxlength="40" placeholder="Say something…" aria-label="Say something">
+      <button class="st-photo" id="aPhoto" data-act="photo" aria-pressed="false" data-from="A-09 yope: the camera sits in the composer"></button>
+    </div>
+    <p class="k-tiny st-from">From your linked account</p>
+    <button class="k-btn k-btn--block" id="aGo" data-act="confirm" data-from="A-08 Snapchat: one bold yellow pill as the only real button">Add $40</button>
+  </div>
+
+  <div class="k-sheet st-cs" id="sh-card" aria-hidden="true" role="dialog" aria-label="Your card">
+    <div class="k-grab"></div>
+    <h2 class="k-h2">Your card</h2>
+    <p class="k-sub" id="cStatus" style="margin-top:6px">Ready to spend · Friday 8 pm · Booked</p>
+    <div class="k-card k-card--red" id="cCard" data-from="R7-card-03 Apple Wallet: the card sits on top as an object">
+      <div class="k-card__in">
+        <div class="k-card__top"><span class="k-card__name" id="cName">Friday dinners</span><span class="k-card__brand">Pool</span></div>
+        <div><div class="k-card__amt" id="cAmt">$240</div><div class="k-card__meta" id="cMeta">•••• 2048 · Virtual</div></div>
+      </div>
+    </div>
+    <div class="st-cs__btns" data-from="R7-card-01 Cash App: freeze is a quiet secondary action">
+      <button class="k-btn k-btn--soft" data-act="freeze" id="cFreeze"></button>
+      <button class="k-btn k-btn--soft" data-act="details" id="cDetails"></button>
+    </div>
+    <div class="k-sec"><span class="k-sec__t">Card look</span></div>
+    <div class="st-sw" id="cLooks" data-from="R7-card-02 Cash App: change the card look right under the art"></div>
+  </div>
+
+  <div class="k-sheet st-dr" id="sh-drippy" aria-hidden="true" role="dialog" aria-label="Drippy">
+    <div class="k-grab"></div>
+    <img class="st-dr__img" src="../../img/drippy.webp" alt="Drippy">
+    <h2 class="k-h2">Hey Jordan</h2>
+    <p class="k-body" id="dHello" data-from="R7-assistant-02 Cleo: a greeting and one specific insight first"></p>
+    <div class="st-asks" id="dAsks" data-from="R7-assistant-01 Grok: a few suggestion chips over one composer"></div>
+    <div class="st-askbar">
+      <input id="dInput" type="text" placeholder="Ask Drippy anything" aria-label="Ask Drippy anything">
+      <button class="k-ibtn" data-act="mic" aria-label="Talk to Drippy" id="dMic"></button>
+      <button class="k-ibtn st-send" data-act="send" aria-label="Send" id="dSend"></button>
+    </div>
+  </div>
+
+  <div class="k-sheet" id="sh-path" aria-hidden="true" role="dialog" aria-label="Your unlocks">
+    <div class="k-grab"></div>
+    <div class="st-path__head"><img src="../../img/drippy.webp" alt=""><div><h2 class="k-h2" id="pHave">320 Drip</h2><p class="k-tiny" id="pFine" style="margin-top:6px"></p></div></div>
+    <ol class="st-path" id="path" data-from="R7-rewards-02 TextNow: uniform rows where only progress changes"></ol>
+    <p class="k-tiny" id="pHow"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var D = K.D, still = K.still, money = D.money, esc = K.esc;
+  var IMG = '../../img/';
+  var DRIPPY = IMG + 'drippy.webp';
+  var TABS = [['home', 'pools', 'Pools'], ['moments', 'moments', 'Moments'], ['discover', 'compass', 'Discover'], ['you', 'you', 'You']];
+  var app, tab = 'home', poolId = null, sheetOn = null, cardId = 'fd';
+  var addAmt = D.add.dflt, addPhoto = false, nAdds = 0, last = null;
+  var unread = { fd: true, bd: true };
+  var ringOn = {}; D.fresh.forEach(function (id) { ringOn[id] = true; });
+  var replies = { m1: ['sam', 'round three next week??'] };
+  var looks = {}, frozen = {};
+  function $(id) { return document.getElementById(id); }
+  function who(id) { return D.people[id]; }
+  function look(id) { return looks[id] || D.cards[id].look; }
+  function nextUnlock() { var r = D.reward; for (var i = 0; i < r.path.length; i++) { if (r.path[i].next) { return r.path[i]; } } return r.path[0]; }
+
+  /* ---------- small pieces ---------- */
+  function pav(p, size) {
+    var c = 'st-pav' + (size ? ' st-pav--' + size : '');
+    if (p.cover) { return '<img class="' + c + '" src="' + D.photos[p.cover] + '" alt="">'; }
+    return '<span class="' + c + ' st-pav--navy" aria-hidden="true">' + K.face(p.members[0]) + K.face(p.members[1]) + '</span>';
+  }
+  function preview(m) {
+    return who(m.who).name + (m.kind === 'add' ? ' added ' + money(m.amount) : ' spent ' + money(m.amount) + ' on ' + m.what);
+  }
+  function ago(m) { return m.ago.replace(' min', 'm').replace(' h', 'h').replace(' d', 'd'); }
+  function rank(p) { return D.moments.indexOf(D.moment(p.moments[0])); }
+  function verb(m) { return m.kind === 'add' ? ' added <b>' + money(m.amount) + '</b>' : ' spent <b>' + money(m.amount) + '</b> on ' + esc(m.what); }
+  function reacts(m) {
+    return '<div class="k-reacts">' + m.react.map(function (r) {
+      var on = m.my && m.my[r[0]];
+      return '<button class="k-react" data-mid="' + m.id + '" data-e="' + r[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + r[0] + ' <span>' + r[1] + '</span></button>';
+    }).join('') + '<button class="k-react k-react--add" data-act="react" aria-label="Add a reaction">' + K.icon('plus') + '</button></div>';
+  }
+  function sticker(m) {
+    var amt = m.kind === 'add' ? '<span class="k-money">+' + money(m.amount) + '</span>' : '';
+    var cap = m.cap ? esc(m.cap) : '';
+    if (!amt && !cap) { return ''; }
+    return '<span class="k-sticker' + (amt ? ' st-sticker-amt' : '') + '">' + amt + cap + '</span>';
+  }
+  function photo(m, cls, from) {
+    return '<div class="k-moment__photo ' + (cls || '') + '"' + (from ? ' data-from="' + from + '"' : '') + '><img src="' + D.photos[m.photo] + '" alt="">' +
+      (m.mine ? '<img class="st-inset" src="' + who('you').face + '" alt="You" data-from="A-05 BeReal: your face as the dual-camera inset">' : '') + sticker(m) + '</div>';
+  }
+  function reply(r, cls, from) {
+    return '<div class="st-reply ' + (cls || '') + '"' + (from ? ' data-from="' + from + '"' : '') + '>' + K.face(r[0], 'k-av--s') +
+      '<span class="st-bubble">' + esc(r[1]) + '<span class="st-tap" aria-label="Loved">❤️</span></span></div>';
+  }
+
+  /* ---------- Home: inbox ---------- */
+  function renderInbox() {
+    var ps = D.pools.slice().sort(function (a, b) { return rank(a) - rank(b); });
+    $('inbox').innerHTML = ps.map(function (p, i) {
+      var m = D.moment(p.moments[0]);
+      return '<button class="k-row" data-pool="' + p.id + '"' + (i === 0 ? ' data-from="A-09 yope: each pool is a chat, so the list reads like a chat inbox"' : '') + '>' +
+        (unread[p.id] ? '<span class="k-dot st-new" aria-label="New" data-from="A-01 Retro: a red dot marks a pool with something new"></span>' : '') + pav(p) +
+        '<span class="k-row__main"><span class="k-row__t">' + esc(p.name) + '</span><span class="k-row__s">' + esc(preview(m)) + '</span></span>' +
+        '<span class="k-row__end"><span class="k-tiny">' + ago(m) + '</span><span class="k-money k-money--s">' + money(p.amount) + '</span></span></button>';
+    }).join('');
+  }
+
+  /* ---------- Thread ---------- */
+  function dayTime(m) {
+    if (m.mine) { return ['Today', 'now']; }
+    var w = m.when;
+    if (w.indexOf('Today · ') === 0) { return ['Today', w.slice(8)]; }
+    if (/ago$/.test(w)) { return ['Today', w]; }
+    return [{ Mon: 'Monday', Sun: 'Sunday' }[w] || w, ''];
+  }
+  function item(m) {
+    if (m.mine) {
+      return '<article class="st-msg st-msg--me" data-mid="' + m.id + '"><div class="st-msg__who"><span><b>You</b>' + verb(m) + '</span></div>' +
+        photo(m, 'st-msg__photo') + (replies[m.id] ? reply(replies[m.id]) : '') + '</article>';
+    }
+    if (m.photo && m.kind === 'spend') {
+      return '<article class="st-msg" data-mid="' + m.id + '"><div class="st-msg__who">' + K.face(m.who, 'k-av--s') + '<span><b>' + who(m.who).name + '</b>' + verb(m) + '</span></div>' +
+        photo(m, 'st-msg__photo', 'A-06 Locket: the sticker caption sits on a rounded photo') + reacts(m) +
+        (replies[m.id] ? reply(replies[m.id], '', 'A-07 Locket: a friend reply bubble with a heart under the photo') : '') + '</article>';
+    }
+    return '<div class="st-sys" data-mid="' + m.id + '">' + K.face(m.who, 'st-av24') + '<span><b>' + who(m.who).name + '</b>' + verb(m) + (m.cap ? ' · ' + esc(m.cap) : '') + '</span></div>';
+  }
+  function renderThread(p) {
+    $('tAv').innerHTML = pav(p, 40);
+    $('tName').textContent = p.name;
+    $('tIn').textContent = p.inCount + ' of ' + p.size + ' in';
+    $('tTotal').textContent = money(p.amount);
+    $('tState').textContent = p.goal ? '· of ' + money(p.goal) + ' by ' + p.goalLabel : '· ready to spend';
+    var h = '<div class="st-intro">' + pav(p) + '<h2 class="k-h2">' + esc(p.name) + '</h2>' + K.faces(p.members, 'k-av--s', 6) +
+      '<p class="k-tiny">' + p.inCount + ' of ' + p.size + ' in · ' + (p.id === 'fd' ? 'Friday 8 pm' : esc(p.when)) + '</p></div>';
+    var day = '';
+    p.moments.map(D.moment).reverse().forEach(function (m) {
+      var dt = dayTime(m);
+      if (dt[0] !== day) { day = dt[0]; h += '<p class="st-day"><b>' + day + '</b>' + (dt[1] && dt[1] !== 'now' ? ' ' + dt[1] : '') + '</p>'; }
+      h += item(m);
+    });
+    $('thread').innerHTML = h;
+  }
+  function toBottom() { var s = $('tScroll'); s.scrollTop = s.scrollHeight; }
+  function openPool(id, quick) {
+    poolId = id; delete unread[id];
+    var p = D.pool(id); renderThread(p);
+    var sc = $('sc-pool'); sc.hidden = false; showScroller(sc, true);
+    if (!quick && !still) { sc.getBoundingClientRect(); }
+    sc.classList.add('is-on');
+    toBottom(); requestAnimationFrame(toBottom);
+    K.at('pool');
+  }
+  function closePool() {
+    renderInbox();
+    var sc = $('sc-pool'); sc.classList.remove('is-on'); poolId = null;
+    setTimeout(function () { if (!sc.classList.contains('is-on')) { sc.hidden = true; showScroller(sc, false); } }, still ? 0 : 440);
+    K.at(tab);
+  }
+
+  /* ---------- Add money ---------- */
+  function paintAdd(from) {
+    var p = D.pool(poolId || 'fd');
+    $('aAv').innerHTML = pav(p, 32);
+    $('aTitle').textContent = 'Add to ' + p.name;
+    if (from != null && from !== addAmt) { K.step($('aAmt'), from, addAmt, 320); } else { $('aAmt').textContent = money(addAmt); }
+    $('aChips').innerHTML = D.add.amounts.map(function (a) { return '<button class="k-chip" data-amt="' + a + '" aria-pressed="' + (a === addAmt) + '">' + money(a) + '</button>'; }).join('');
+    $('aGo').textContent = 'Add ' + money(addAmt);
+    var ph = $('aPhoto'); ph.setAttribute('aria-pressed', String(addPhoto));
+    ph.innerHTML = addPhoto ? '<img src="' + D.photos.peace + '" alt="">Added' : K.icon('camera') + 'Add a photo';
+  }
+  function openAdd() { addAmt = D.add.dflt; addPhoto = false; $('aNote').value = ''; $('aGo').disabled = false; paintAdd(); openSheet('add'); }
+  function commitAdd(amt, note) {
+    var p = D.pool(poolId || 'fd'), before = p.amount;
+    p.amount = before + amt; nAdds += 1;
+    var m = { id: 'my' + nAdds, who: 'you', kind: 'add', amount: amt, pool: p.id, when: 'Just now', ago: 'now', photo: 'peace', cap: note || null, react: [], mine: true };
+    D.moments.unshift(m); p.moments.unshift(m.id);
+    last = { amt: amt, before: before, after: p.amount, p: p, m: m };
+    renderThread(p);
+  }
+  function confirmAdd() {
+    var b = $('aGo'); if (b.disabled) { return; }
+    b.disabled = true; b.textContent = 'Adding…';
+    setTimeout(function () {
+      commitAdd(addAmt, $('aNote').value.trim());
+      closeSheet(true); showLanded();
+    }, still ? 0 : 480);
+  }
+
+  /* ---------- Landed: the BeReal drop ---------- */
+  function showLanded() {
+    var L = last, p = L.p;
+    $('lImg').alt = 'You added ' + money(L.amt) + ' to ' + p.name;
+    $('lStk').innerHTML = '<span class="k-money">+' + money(L.amt) + '</span>' + (L.m.cap ? '<b>' + esc(L.m.cap) + '</b>' : '');
+    $('lPool').textContent = 'in ' + p.name;
+    var tot = $('lTot'), sc = $('sc-landed');
+    sc.hidden = false; showScroller(sc, true); sc.querySelector('[data-scroller]').scrollTop = 0;
+    sc.classList.remove('is-play'); void sc.offsetWidth; sc.classList.add('is-play');
+    if (still) { tot.textContent = money(L.after); sc.classList.add('is-on'); }
+    else {
+      tot.textContent = money(L.before);
+      requestAnimationFrame(function () { sc.classList.add('is-on'); });
+      setTimeout(function () { try { if (navigator.vibrate) { navigator.vibrate(12); } } catch (e) {} }, 1080);
+      setTimeout(function () { K.step(tot, L.before, L.after, 900); }, 1350);
+    }
+    K.at('landed');
+  }
+  function doneLanded() {
+    var sc = $('sc-landed'), p = last.p;
+    if (poolId !== p.id) { openPool(p.id, true); }
+    renderThread(p);
+    var mine = $('thread').querySelector('[data-mid="' + last.m.id + '"]'); if (mine && !still) { mine.classList.add('st-fresh'); }
+    toBottom(); requestAnimationFrame(toBottom);
+    sc.classList.remove('is-on');
+    setTimeout(function () { sc.hidden = true; showScroller(sc, false); sc.classList.remove('is-play'); }, still ? 0 : 300);
+    K.at('pool');
+  }
+
+  /* ---------- Moments ---------- */
+  function renderMoments() {
+    $('people').innerHTML = D.fresh.slice(0, 5).map(function (id) {
+      return '<button class="st-person" data-who="' + id + '">' + K.face(id, 'st-av56' + (ringOn[id] ? ' k-av--new' : '')) + '<span>' + who(id).name + '</span></button>';
+    }).join('');
+    $('feed').innerHTML = D.moments.map(function (m) {
+      var p = D.pool(m.pool);
+      return '<article class="k-moment" data-mid="' + m.id + '"><div class="k-moment__head">' + K.face(m.who) + '<div class="k-moment__who"><div class="k-moment__line"><b>' + who(m.who).name + '</b>' + verb(m).replace(/<\/?b>/g, '') + '</div>' +
+        '<button class="k-moment__meta st-poolink" data-pool="' + p.id + '">' + esc(p.name) + ' · ' + (m.mine ? 'just now' : m.ago) + '</button></div></div>' +
+        (m.photo ? photo(m, '', 'A-06 Locket: the sticker caption sits on a rounded photo') : '') + (m.react.length || m.photo ? reacts(m) : '') +
+        (m.mine && replies[m.id] ? reply(replies[m.id]) : '') + '</article>';
+    }).join('');
+  }
+
+  /* ---------- Discover ---------- */
+  function renderDiscover() {
+    var r = D.reward, nx = nextUnlock(), ix = r.path.indexOf(nx), prev = r.path[ix - 1], n = r.path.length;
+    var fill = ((ix - 1) + (r.have - prev.at) / (nx.at - prev.at)) / (n - 1);
+    var friends = [['ana', 6], ['leo', 4], ['you', 3]];
+    $('discover').innerHTML = '<h1 class="k-title st-big">Discover</h1>' +
+      '<div class="st-unlock" data-from="R7-rewards-03 Burger King: the next unlock is the first thing you see">' +
+        '<div class="st-unlock__top"><img src="' + DRIPPY + '" alt=""><div><p class="k-h2">' + (nx.at - r.have) + ' Drip to unlock ' + esc(nx.name) + '</p><p class="k-sub" style="margin-top:6px">' + esc(nx.what) + '</p></div></div>' +
+        '<div class="st-steps"><span class="st-steps__track"><i style="transform:scaleX(' + fill.toFixed(3) + ')"></i></span>' + r.path.map(function (st) {
+          return '<button class="st-node ' + (st.done ? 'is-done' : (st.next ? 'is-next' : '')) + '" data-act="node" data-i="' + r.path.indexOf(st) + '" aria-label="' + esc(st.name) + '"><span>' +
+            K.icon(st.done ? 'check' : (st.next ? 'drippy' : 'lock')) + '</span><b>' + st.at + '</b></button>';
+        }).join('') + '</div>' +
+        '<p class="k-tiny">' + r.have + ' Drip · no cash value</p></div>' +
+      '<div class="k-sec k-sec--mark"><span class="k-sec__t">Drops and events</span></div>' +
+      '<div class="k-row"><span class="st-ic st-ic--sky">' + K.icon('tee') + '</span><span class="k-row__main"><span class="k-row__t">Pool Club tee</span><span class="k-row__s">First drop · 800 Drip</span></span><button class="k-btn k-btn--soft k-btn--s" data-act="notify">Notify me</button></div>' +
+      '<button class="k-row" data-act="event" data-from="R7-social-tab-03 Meetup: one event with one thing to tap"><span class="st-ic st-ic--sky">' + K.icon('gift') + '</span><span class="k-row__main"><span class="k-row__t">Pool nights in St. Louis</span><span class="k-row__s">Members only · 600 Drip</span></span><span class="st-lock">' + K.icon('lock') + '</span></button>' +
+      '<div class="k-sec"><span class="k-sec__t">Friends this week</span></div><p class="k-tiny st-note">Counts moments, not money.</p>' +
+      '<ol class="st-rank" data-from="R7-social-tab-01 Bump: one ranked list with big numerals">' + friends.map(function (f, i) {
+        var me = f[0] === 'you';
+        return '<li class="k-row' + (me ? ' is-you' : '') + '"' + (me ? ' data-from="R7-social-tab-02 Hevy: your own row highlighted in the ranking"' : '') + '><span class="st-rank__n">' + (i + 1) + '</span>' + K.face(f[0]) +
+          '<span class="k-row__main"><span class="k-row__t">' + (me ? 'You' : who(f[0]).name) + '</span></span><span class="st-rank__c"><span class="k-money k-money--m">' + f[1] + '</span><span class="k-tiny">moments</span></span></li>';
+      }).join('') + '</ol>';
+  }
+  function renderPath() {
+    var r = D.reward;
+    $('pHave').textContent = r.have + ' ' + r.name;
+    $('pFine').textContent = r.fine;
+    $('pHow').textContent = r.how;
+    $('path').innerHTML = r.path.map(function (s) {
+      var st = s.done ? 'is-done' : (s.next ? 'is-next' : '');
+      var sub = s.next ? esc(s.what) + ' · ' + (s.at - r.have) + ' to go' : esc(s.what);
+      return '<li class="st-step ' + st + '"><span class="st-step__dot">' + K.icon(s.done ? 'check' : (s.next ? s.icon : 'lock')) + '</span>' +
+        '<span class="st-step__main"><span class="k-row__t" style="display:block">' + esc(s.name) + '</span><span class="k-row__s" style="display:block;white-space:normal">' + sub + '</span>' +
+        (s.next ? '<span class="k-bar" style="display:block"><i></i></span>' : '') + '</span><span class="st-step__at">' + s.at + '</span></li>';
+    }).join('');
+  }
+
+  /* ---------- You ---------- */
+  function renderYou() {
+    $('youPage').innerHTML = '<h1 class="k-title st-big">You</h1>' +
+      '<button class="st-prof" data-act="path">' + K.face('you', 'st-av56') + '<div><p class="k-h2">Jordan</p><p class="k-sub" style="margin-top:4px">' + D.reward.have + ' Drip · Founding badge</p></div>' + K.icon('chev', 'st-chev') + '</button>' +
+      '<div class="k-sec"><span class="k-sec__t">Your cards</span><span class="k-tiny">One for every pool</span></div>' +
+      D.pools.map(function (p) {
+        return '<button class="k-row" data-card="' + p.id + '"><span class="st-mini st-look--' + look(p.id) + '"></span><span class="k-row__main"><span class="k-row__t">' + esc(p.name) + '</span><span class="k-row__s">Virtual · •••• ' + D.cards[p.id].last4 + (frozen[p.id] ? ' · Frozen' : '') + '</span></span>' + K.icon('chev', 'st-chev') + '</button>';
+      }).join('') +
+      '<div class="k-sec"><span class="k-sec__t">Settings</span></div>' +
+      [['card', 'Linked account'], ['bell', 'Notifications'], ['gear', 'Privacy and settings']].map(function (s) {
+        return '<button class="k-row" data-act="setting"><span class="st-ic">' + K.icon(s[0]) + '</span><span class="k-row__main"><span class="k-row__t">' + s[1] + '</span></span>' + K.icon('chev', 'st-chev') + '</button>';
+      }).join('');
+  }
+
+  /* ---------- Card ---------- */
+  function paintCard() {
+    var p = D.pool(cardId), c = D.cards[cardId], lk = look(cardId);
+    $('cStatus').textContent = cardId === 'fd' ? 'Friday dinners · Ready to spend · Friday 8 pm · ' + p.status : p.name + ' · ' + p.line;
+    $('cName').textContent = p.name; $('cAmt').textContent = money(p.amount);
+    $('cMeta').textContent = '•••• ' + c.last4 + ' · Virtual' + (frozen[cardId] ? ' · Frozen' : '');
+    $('cCard').className = 'k-card k-card--' + lk + (frozen[cardId] ? ' is-frozen' : '');
+    $('cFreeze').innerHTML = K.icon('snow') + (frozen[cardId] ? 'Unfreeze' : 'Freeze');
+    $('cLooks').innerHTML = ['red', 'sky', 'sun', 'navy'].map(function (l) { return '<button class="st-look--' + l + '" data-look="' + l + '" aria-pressed="' + (l === lk) + '" aria-label="' + l + ' card"></button>'; }).join('');
+  }
+  function openCard(id) { cardId = id; paintCard(); openSheet('card'); }
+
+  /* ---------- Screens and sheets ---------- */
+  function showScroller(sc, on) { var s = sc.querySelector('[data-scroller]'); if (s) { s.hidden = !on; } }
+  function showTab(name, quiet) {
+    tab = name;
+    TABS.forEach(function (t) { var sc = $('sc-' + t[0]); var on = t[0] === name; sc.hidden = !on; showScroller(sc, on); });
+    Array.prototype.forEach.call($('tabbar').children, function (b) { if (b.getAttribute('data-tab') === name) { b.setAttribute('aria-current', 'page'); } else { b.removeAttribute('aria-current'); } });
+    $('fab').hidden = name === 'you'; $('fab').classList.remove('is-away'); app.classList.toggle('st-withfab', name !== 'you');
+    if (name === 'home') { renderInbox(); }
+    if (name === 'moments') { renderMoments(); }
+    if (name === 'discover') { renderDiscover(); }
+    if (name === 'you') { renderYou(); }
+    if (!quiet) { K.at(name); }
+  }
+  function here() { return poolId ? 'pool' : tab; }
+  function openSheet(name) {
+    if (sheetOn) { K.sheet($('sh-' + sheetOn), false); }
+    sheetOn = name; K.sheet($('sh-' + name), true);
+    var s = app.querySelector('.k-scrim');
+    if (s && !s.stHooked) { s.stHooked = true; s.addEventListener('click', function () { sheetOn = null; K.at(here()); }); }
+    K.at(name);
+  }
+  function closeSheet(quiet) { if (!sheetOn) { return; } K.sheet($('sh-' + sheetOn), false); sheetOn = null; if (!quiet) { K.at(here()); } }
+
+  function toggleReact(btn) {
+    var m = D.moment(btn.getAttribute('data-mid')), e = btn.getAttribute('data-e');
+    if (!m) { return; }
+    m.my = m.my || {};
+    var r = m.react.filter(function (x) { return x[0] === e; })[0];
+    if (m.my[e]) { delete m.my[e]; r[1] -= 1; } else { m.my[e] = true; r[1] += 1; }
+    Array.prototype.forEach.call(app.querySelectorAll('.k-react[data-mid="' + m.id + '"]'), function (b) {
+      if (b.getAttribute('data-e') === e) { b.setAttribute('aria-pressed', m.my[e] ? 'true' : 'false'); b.querySelector('span').textContent = r[1]; }
+    });
+  }
+  function jumpTo(id) {
+    ringOn[id] = false;
+    var f = $('sc-moments').querySelector('.st-person[data-who="' + id + '"] .k-av'); if (f) { f.classList.remove('k-av--new'); }
+    var m = D.moments.filter(function (x) { return x.who === id; })[0]; if (!m) { return; }
+    var el = $('feed').querySelector('[data-mid="' + m.id + '"]'), sc = $('sc-moments').querySelector('[data-scroller]');
+    var top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 64;
+    try { sc.scrollTo({ top: top, behavior: 'smooth' }); } catch (e) { sc.scrollTop = top; }
+  }
+
+  function onClick(ev) {
+    var t = ev.target.closest('[data-act],[data-pool],[data-tab],.k-react[data-mid],[data-who],[data-amt],[data-look],[data-card]');
+    if (!t || !app.contains(t)) { return; }
+    if (t.hasAttribute('data-tab')) { if (poolId) { return; } showTab(t.getAttribute('data-tab')); return; }
+    if (t.hasAttribute('data-pool')) { openPool(t.getAttribute('data-pool')); return; }
+    if (t.hasAttribute('data-mid')) { toggleReact(t); return; }
+    if (t.hasAttribute('data-who')) { jumpTo(t.getAttribute('data-who')); return; }
+    if (t.hasAttribute('data-amt')) { var from = addAmt; addAmt = +t.getAttribute('data-amt'); paintAdd(from); return; }
+    if (t.hasAttribute('data-look')) { looks[cardId] = t.getAttribute('data-look'); paintCard(); if (tab === 'you') { renderYou(); } return; }
+    if (t.hasAttribute('data-card')) { openCard(t.getAttribute('data-card')); return; }
+    var a = t.getAttribute('data-act');
+    if (a === 'back') { closePool(); }
+    else if (a === 'add') { openAdd(); }
+    else if (a === 'confirm') { confirmAdd(); }
+    else if (a === 'done') { doneLanded(); }
+    else if (a === 'photo') { addPhoto = !addPhoto; paintAdd(); }
+    else if (a === 'total') { openCard(poolId || 'fd'); }
+    else if (a === 'drippy') { openSheet('drippy'); }
+    else if (a === 'path') { renderPath(); openSheet('path'); }
+    else if (a === 'me') { showTab('you'); }
+    else if (a === 'cam') { K.toast('Posting moments is coming'); }
+    else if (a === 'react') { K.toast('More reactions are coming'); }
+    else if (a === 'newpool') { K.toast('Starting a new pool is coming'); }
+    else if (a === 'notify') { t.textContent = 'On the list'; K.toast('You’ll hear first when the tee drops'); }
+    else if (a === 'node') { var st = D.reward.path[+t.getAttribute('data-i')]; K.toast(st.name + (st.done ? ' · unlocked' : (st.next ? ' · ' + (st.at - D.reward.have) + ' Drip to go' : ' · at ' + st.at + ' Drip'))); }
+    else if (a === 'event') { K.toast('Pool nights unlock at 600 Drip'); }
+    else if (a === 'setting') { K.toast('Settings are coming'); }
+    else if (a === 'freeze') { frozen[cardId] = !frozen[cardId]; paintCard(); K.toast(frozen[cardId] ? 'Card frozen' : 'Card unfrozen'); if (tab === 'you') { renderYou(); } }
+    else if (a === 'details') { K.toast('Card details are coming'); }
+    else if (a === 'ask') { $('dInput').value = t.textContent; }
+    else if (a === 'mic') { K.toast('Talking to Drippy is coming'); }
+    else if (a === 'send') {
+      var nx = nextUnlock();
+      K.toast($('dInput').value.trim() ? 'Drippy plans and books at ' + nx.at + ' Drip · ' + (nx.at - D.reward.have) + ' to go' : 'Tap an idea or type a question');
+    }
+  }
+
+  function hookScroll(id) {
+    var sc = $('sc-' + id), s = sc.querySelector('[data-scroller]'), top = sc.querySelector('.k-top'), y = 0;
+    s.addEventListener('scroll', function () {
+      var t = s.scrollTop; top.classList.toggle('is-scrolled', t > 40);
+      if (t - y > 6 && t > 30) { $('fab').classList.add('is-away'); } else if (y - t > 6 || t < 10) { $('fab').classList.remove('is-away'); }
+      if (Math.abs(t - y) > 6 || t < 10) { y = t; }
+    }, { passive: true });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    app = $('app');
+    $('tabbar').innerHTML = TABS.map(function (t) { return '<button class="k-tab" data-tab="' + t[0] + '">' + K.icon(t[1]) + t[2] + '</button>'; }).join('');
+    $('homeTop').innerHTML = '<button class="k-ibtn" data-act="newpool" aria-label="New pool">' + K.icon('plus') + '</button><button class="st-me" data-act="me" aria-label="You">' + K.face('you', 'k-av--s') + '</button>';
+    document.querySelector('[data-act="back"]').innerHTML = K.icon('back');
+    $('tCard').innerHTML = K.icon('card') + 'Card';
+    $('addOpen').innerHTML = K.icon('plus') + 'Add money';
+    document.querySelector('[data-act="cam"]').innerHTML = K.icon('camera');
+    $('dMic').innerHTML = K.icon('mic'); $('dSend').innerHTML = K.icon('send');
+    $('cDetails').innerHTML = K.icon('eye') + 'Details';
+    $('dHello').textContent = D.drippy.hello;
+    $('dAsks').innerHTML = D.drippy.asks.map(function (q) { return '<button class="k-btn k-btn--soft k-btn--s" data-act="ask">' + esc(q) + '</button>'; }).join('');
+    ['home', 'moments', 'discover', 'you'].forEach(hookScroll);
+    app.addEventListener('click', onClick);
+    $('aNote').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); confirmAdd(); } });
+    $('dInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('dSend').click(); } });
+
+    var s = K.screen();
+    showTab({ moments: 1, discover: 1, you: 1 }[s] ? s : (s === 'path' ? 'discover' : 'home'), true);
+    if (s === 'pool' || s === 'add' || s === 'card' || s === 'landed') { openPool('fd', true); }
+    if (s === 'add') { openAdd(); }
+    else if (s === 'card') { openCard('fd'); }
+    else if (s === 'landed') { addAmt = D.add.dflt; commitAdd(addAmt, ''); showLanded(); }
+    else if (s === 'drippy') { openSheet('drippy'); }
+    else if (s === 'path') { renderPath(); openSheet('path'); }
+    else if (s !== 'pool') { K.at(tab); }
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { if (poolId) { toBottom(); } }); }
+  });
+})();
+</script>
+<script src="../switcher.js"></script>
+</body>
+</html>

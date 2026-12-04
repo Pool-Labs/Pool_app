@@ -1,0 +1,138 @@
+{
+  "home": [
+    {
+      "ref": "R7-home-01",
+      "app": "Cash App",
+      "took": "a title, then one calm stack, nothing competing"
+    },
+    {
+      "ref": "R7-pay-01",
+      "app": "Cash App",
+      "took": "the centre $ is the one money action, always in the same place"
+    }
+  ],
+  "pool": [
+    {
+      "ref": "R7-group-03",
+      "app": "PayPal",
+      "took": "cover and title, then the pool balance, then the actions"
+    },
+    {
+      "ref": "R7-group-04",
+      "app": "Cash App",
+      "took": "the newest note sits first under the pool"
+    },
+    {
+      "ref": "A-06",
+      "app": "Locket",
+      "took": "caption sticker stuck on the photo"
+    }
+  ],
+  "moments": [
+    {
+      "ref": "A-06",
+      "app": "Locket",
+      "took": "caption sticker stuck on the photo"
+    },
+    {
+      "ref": "A-11",
+      "app": "Bump",
+      "took": "big round faces, newest first"
+    },
+    {
+      "ref": "R7-social-tab-03",
+      "app": "Meetup",
+      "took": "one row of tabs above the feed"
+    },
+    {
+      "ref": "R7-pay-01",
+      "app": "Cash App",
+      "took": "the centre $ is the one money action, always in the same place"
+    }
+  ],
+  "add": [
+    {
+      "ref": "R7-pay-02",
+      "app": "Cash App",
+      "took": "close, the amount, one line of context, nothing else"
+    },
+    {
+      "ref": "R7-pay-01",
+      "app": "Cash App",
+      "took": "the keypad fills the middle, one button under it"
+    },
+    {
+      "ref": "A-09",
+      "app": "yope",
+      "took": "caption field with the camera right in the composer"
+    }
+  ],
+  "landed": [
+    {
+      "ref": "R7-pay-01",
+      "app": "Cash App",
+      "took": "the whole screen in one bold colour"
+    },
+    {
+      "ref": "A-06",
+      "app": "Locket",
+      "took": "your caption as a sticker on the moment"
+    },
+    {
+      "ref": "R7-landing-01",
+      "app": "PayPal",
+      "took": "the amount and where it went come first"
+    },
+    {
+      "ref": "R7-landing-02",
+      "app": "Zip",
+      "took": "the success screen ends in one Done"
+    }
+  ],
+  "card": [
+    {
+      "ref": "R7-home-04",
+      "app": "Apple Wallet",
+      "took": "stacked cards, only the title strip shows, tap one to bring it front"
+    },
+    {
+      "ref": "R7-card-01",
+      "app": "Cash App",
+      "took": "card art first, then a plain list"
+    },
+    {
+      "ref": "R7-card-03",
+      "app": "Apple Wallet",
+      "took": "the card sits above its own ledger"
+    }
+  ],
+  "rewards": [
+    {
+      "ref": "R7-rewards-03",
+      "app": "Burger King",
+      "took": "one bar to the next unlock comes first"
+    },
+    {
+      "ref": "R7-rewards-02",
+      "app": "TextNow",
+      "took": "uniform rows, only the state on the right changes"
+    },
+    {
+      "ref": "R7-pay-01",
+      "app": "Cash App",
+      "took": "the centre $ is the one money action, always in the same place"
+    }
+  ],
+  "drippy": [
+    {
+      "ref": "R7-assistant-02",
+      "app": "Cleo AI",
+      "took": "one specific insight first, then two reply chips"
+    },
+    {
+      "ref": "R7-assistant-01",
+      "app": "Grok",
+      "took": "the composer is the one action"
+    }
+  ]
+}

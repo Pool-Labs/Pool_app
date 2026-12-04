@@ -1,0 +1,601 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Pool · Stack</title>
+<link rel="stylesheet" href="../fonts.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+/* Structure 1 · Stack. Layout and this structure's own pieces only; the look is the kit. */
+.k-app .k-card__in > span { display: block; }
+.k-app .k-card__in > span > span { display: block; }
+.k-app .k-card__in > .k-card__top { display: flex; }
+.st-chev { flex: none; width: 20px; height: 20px; color: var(--k-ink-3); }
+.st-back { margin-left: -12px; }
+.st-sp { width: 44px; }
+
+/* Home: the stack */
+.st-title { margin-top: 6px; }
+.st-stack { position: relative; margin-top: 20px; padding-bottom: 132px; }
+.st-stack::before { content: ""; display: block; padding-top: 63.05%; }
+.st-c { position: absolute; left: 0; right: 0; top: 0; display: block; text-align: left; transition: transform .35s var(--k-ease); }
+.st-c .k-card__in { transition: opacity .22s var(--k-ease); }
+.st-strip { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  opacity: 0; transition: opacity .22s var(--k-ease); pointer-events: none; }
+.st-strip b { font: 700 15.5px/1 Figtree, sans-serif; }
+.st-strip .k-money { font-size: 17px; }
+.st-c.is-back .k-card__in { opacity: 0; }
+.st-c.is-back .st-strip { opacity: 1; }
+.st-addbtn { margin-top: 14px; }
+.st-hint { margin-top: 12px; text-align: center; }
+.k-card.st-sunc { background: #fff; color: var(--k-ink); box-shadow: inset 0 0 0 4px var(--k-sun), var(--k-shadow-float); }
+.k-app .st-mini.st-sunc { box-shadow: inset 0 0 0 2px var(--k-sun); }
+.st-jn .k-row__t { font-weight: 400; }
+.st-jn .k-row__t b { font-weight: 700; }
+
+/* Pool */
+.st-pcard { display: block; margin-top: 8px; text-align: left; }
+.st-who { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.st-pbtn { margin-top: 22px; }
+.st-askrow { margin-top: 28px; border-top: 1px solid var(--k-line); }
+.st-hint--card { margin-top: 10px; }
+.st-mnote { margin-top: 3px; font-size: 15px; line-height: 1.35; }
+.st-menu { position: absolute; z-index: 40; top: calc(var(--k-safe-t) + 50px); right: 12px; min-width: 210px; padding: 6px; border-radius: 18px; background: #fff;
+  box-shadow: var(--k-shadow-float), inset 0 0 0 1px rgba(23, 43, 71, .05); transform-origin: top right; animation: st-menu .18s var(--k-ease) both; }
+.st-menu[hidden] { display: none; }
+@keyframes st-menu { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+.st-menu button { display: flex; align-items: center; gap: 12px; width: 100%; height: 48px; padding: 0 12px; border-radius: 12px; font-size: 16px; font-weight: 600; text-align: left; }
+.st-menu button:active { background: var(--k-soft); }
+.st-menu svg { width: 20px; height: 20px; }
+.st-askrow .k-row__t { font-weight: 600; }
+.st-dri { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--k-soft); }
+.st-dri img { width: 32px; height: 32px; }
+.st-enter > :not(.st-pcard) { animation: k-rise .42s var(--k-ease) .1s both; }
+.st-feed > * + * { margin-top: 30px; }
+.st-mrow { display: flex; align-items: center; gap: 12px; }
+.st-mrow .k-moment__head { flex: 1; min-width: 0; }
+.st-mrow .k-reacts { flex: none; flex-wrap: nowrap; }
+.st-pbtn, .st-addbtn { transition: transform .14s var(--k-ease), background-color .14s, opacity .2s var(--k-ease); }
+.st-sheet-on .st-pbtn, .st-sheet-on .st-addbtn { opacity: 0; }
+
+/* Moments */
+.st-people { display: flex; gap: 12px; overflow-x: auto; margin: 16px calc(-1 * var(--k-pad)) 0; padding: 8px var(--k-pad) 4px; scrollbar-width: none; }
+.st-people::-webkit-scrollbar, .st-filters::-webkit-scrollbar { display: none; }
+.st-person { flex: none; width: 72px; display: flex; flex-direction: column; align-items: center; gap: 9px; font-size: 13.5px; font-weight: 600; }
+.st-filters { display: flex; gap: 24px; overflow-x: auto; margin: 18px calc(-1 * var(--k-pad)) 0; padding: 0 var(--k-pad); border-bottom: 1px solid var(--k-line); scrollbar-width: none; }
+.st-filter { position: relative; flex: none; height: 46px; font-size: 15px; font-weight: 600; color: var(--k-ink-3); white-space: nowrap; }
+.st-filter[aria-pressed="true"] { color: var(--k-ink); }
+.st-filter[aria-pressed="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 1px; background: var(--k-ink); }
+.st-mfeed { margin-top: 24px; }
+
+/* Add sheet */
+.st-shead { display: flex; align-items: center; gap: 12px; }
+.k-app .st-mini { width: 56px; flex: none; border-radius: 8px; box-shadow: none; }
+.st-shead__t { flex: 1; font: 700 17px/1.2 Figtree, sans-serif; }
+.st-amt { text-align: center; margin: 40px 0 30px; }
+.st-amt.is-bump { animation: st-bump .28s var(--k-spring); }
+@keyframes st-bump { from { transform: scale(.94); } to { transform: none; } }
+.st-chips { display: flex; gap: 8px; }
+.st-chips .k-chip { flex: 1; min-width: 0; padding: 0; }
+.st-from { margin-top: 18px; min-height: 56px; border-top: 1px solid var(--k-line); border-bottom: 1px solid var(--k-line); }
+.st-from .k-row__t { font-weight: 600; font-size: 15.5px; }
+.st-sbtn { margin-top: 20px; }
+.st-say { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
+.st-say .st-field { height: 48px; border-radius: 24px; padding-right: 18px; }
+.st-photo { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 16px; border-radius: 24px; background: var(--k-soft); font: 600 15px/1 Figtree, sans-serif; transition: transform .14s var(--k-ease); }
+.st-photo:active { transform: scale(.96); }
+.st-photo svg { width: 20px; height: 20px; }
+
+/* Landed: the card fills */
+.st-landed { z-index: 70; }
+.st-landed.is-play { animation: st-fade .2s linear both; }
+.st-landed.is-out { opacity: 0; transition: opacity .3s var(--k-ease); }
+@keyframes st-fade { from { opacity: 0; } to { opacity: 1; } }
+.st-lex { position: absolute; z-index: 2; top: calc(var(--k-safe-t) + 18px); right: var(--k-pad); }
+.st-lscroll { flex: 1; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(var(--k-safe-t) + 40px) var(--k-pad) calc(var(--k-safe-b) + 120px); }
+.st-lobj { position: relative; z-index: 0; width: 100%; max-width: 320px; margin-bottom: 78px; }
+.st-lcard { z-index: 2; }
+.st-pill { position: absolute; z-index: 1; left: 50%; top: calc(100% + 18px); transform: translate(-50%, 0); display: inline-flex; align-items: center; gap: 7px;
+  height: 40px; padding: 0 16px; border-radius: 20px; background: var(--k-ink); color: #fff; font: 700 15px/1 Figtree, sans-serif; white-space: nowrap; }
+.st-pill .k-money { font-size: 17px; }
+.st-lfaces { display: flex; gap: 8px; }
+.st-lface { display: block; }
+.st-lsee { margin-top: 14px; }
+.st-ldone { position: absolute; left: var(--k-pad); right: var(--k-pad); bottom: calc(var(--k-safe-b) + 24px); }
+.st-landed.is-play .st-lcard { animation: st-take .55s var(--k-ease) .74s both; }
+.st-landed.is-play .st-pill { animation: st-out .5s var(--k-ease) 1s both; }
+.st-landed.is-play .st-lface { animation: k-pop .5s var(--k-spring) both; }
+.st-landed.is-play .st-lsee { animation: k-rise .45s var(--k-ease) 1.85s both; }
+.st-landed.is-play .st-ldone { animation: k-rise .45s var(--k-ease) 1.3s both; }
+@keyframes st-take { 0% { transform: none; } 35% { transform: translateY(6px) scale(.985); } 100% { transform: none; } }
+@keyframes st-out { from { transform: translate(-50%, -62px); } to { transform: translate(-50%, 0); } }
+
+/* Drippy */
+.st-dscroll { padding-bottom: calc(var(--k-tab-h) + var(--k-safe-b) + 140px); }
+.st-prev { position: absolute; z-index: 26; left: 0; right: 0; bottom: calc(var(--k-safe-b) + 10px + var(--k-tab-h) + 10px); text-align: center; }
+.st-dimg { width: 56px; height: 56px; margin-top: 6px; }
+.st-dhi { margin-top: 18px; }
+.st-dhello { margin-top: 12px; font-size: 17px; line-height: 1.45; color: var(--k-ink-2); }
+.st-asks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+.st-ask { min-height: 44px; padding: 11px 16px; border-radius: 22px; background: var(--k-soft); font: 600 15px/1.25 Figtree, sans-serif; text-align: left; transition: transform .14s var(--k-ease); }
+.st-ask:active { transform: scale(.97); }
+.st-comp { position: absolute; z-index: 26; left: 14px; right: 14px; bottom: calc(var(--k-safe-b) + 10px + var(--k-tab-h) + 36px); display: flex; align-items: center; gap: 8px; margin: 0; }
+.st-field { flex: 1; min-width: 0; display: flex; align-items: center; height: 52px; padding: 0 4px 0 18px; border-radius: 26px; background: var(--k-soft); }
+.st-field input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font: 400 16px Figtree, sans-serif; color: var(--k-ink); }
+.st-field input::placeholder { color: var(--k-ink-3); }
+.st-send { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 26px; background: var(--k-ink); color: #fff; transition: transform .14s var(--k-ease); }
+.st-send:active { transform: scale(.94); }
+.st-send svg { width: 22px; height: 22px; stroke-width: 2.3; }
+
+/* You: rewards */
+.st-me { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+.st-me .k-h2 { font-size: 26px; }
+.st-me .k-sub { margin-top: 4px; }
+.st-next { margin-top: 26px; padding: 22px 20px 20px; border-radius: 24px; background: var(--k-sky-3); }
+.st-next__top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.st-eyebrow { font-weight: 700; color: var(--k-ink-2); }
+.st-next .k-title { margin-top: 8px; }
+.st-next__what { margin-top: 8px; }
+.st-next__img { flex: none; width: 72px; height: 72px; margin: -6px -6px 0 0; }
+.st-next__row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 22px; font-weight: 600; }
+.st-next__row .k-money { margin-right: 4px; }
+.st-next .k-bar { margin-top: 10px; background: #fff; }
+.st-fine { margin-top: 12px; }
+.st-path li { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; align-items: center; column-gap: 14px; height: 72px; }
+.st-path li::before, .st-path li::after { content: ""; position: absolute; left: 15px; top: 50%; width: 2px; height: 100%; background: var(--k-line); }
+.st-path li::after { background: var(--k-ink); transform-origin: top; transform: scaleY(var(--f, 0)); }
+.st-path li:last-child::before, .st-path li:last-child::after { display: none; }
+.st-stop { position: relative; z-index: 1; justify-self: center; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; }
+.st-stop svg { width: 14px; height: 14px; stroke-width: 2.6; }
+.is-done .st-stop { background: var(--k-ink); color: #fff; }
+.is-next .st-stop { width: 32px; height: 32px; background: #fff; box-shadow: inset 0 0 0 5px var(--k-sun); }
+.is-lock .st-stop { background: var(--k-soft); color: var(--k-ink-3); }
+.is-lock .st-stop svg { width: 13px; height: 13px; stroke-width: 2.2; }
+.st-path__t { font-weight: 700; font-size: 16px; line-height: 1.2; }
+.st-path__s { margin-top: 3px; font-size: 14px; line-height: 1.3; color: var(--k-ink-2); }
+.st-path__at { font-size: 13px; font-weight: 600; color: var(--k-ink-3); white-space: nowrap; }
+.is-next .st-path__at { color: var(--k-ink); }
+.st-how { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--k-line); }
+
+/* Your card */
+.st-vcard { margin-top: 8px; transition: opacity .25s var(--k-ease); }
+.st-vcard.is-frozen { opacity: .45; }
+.k-app .st-vbot { display: flex; justify-content: space-between; align-items: flex-end; }
+.st-pan { font: 600 17px/1 Figtree, sans-serif; letter-spacing: .08em; }
+.st-virt { font-size: 13px; font-weight: 700; opacity: .92; }
+.st-cbtns { display: flex; gap: 10px; margin-top: 16px; }
+.st-cbtns .k-btn { flex: 1; }
+.st-sw { display: flex; gap: 16px; padding: 4px 2px; }
+.st-sw button { width: 44px; height: 44px; border-radius: 50%; transition: transform .14s var(--k-ease); }
+.st-sw button:active { transform: scale(.92); }
+.st-sw button[aria-pressed="true"] { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--k-ink); }
+.st-sw .is-red { background: var(--k-red); }
+.st-sw .is-sky { background: var(--k-sky); }
+.st-sw .is-navy { background: var(--k-ink); }
+.st-sw .is-sun { background: var(--k-sun); }
+.st-ledger .k-row__end .k-money { color: var(--k-ink); }
+</style>
+<script src="../data.js"></script>
+<script src="../kit.js"></script>
+</head>
+<body>
+<div class="k-app" id="app">
+
+  <section class="k-screen st-landed" id="s-landed" hidden aria-label="Money landed"></section>
+
+  <section class="k-screen" id="s-home" hidden>
+    <header class="k-top"><span></span><span class="k-top__r"><button class="k-ibtn" data-toast="New pools are coming" aria-label="New pool" data-ic="plus"></button><button class="k-ibtn" data-go="rewards" aria-label="You" id="mebtn"></button></span></header>
+    <div class="k-scroll" data-scroller hidden><div class="k-page" id="home-page"></div></div>
+  </section>
+
+  <section class="k-screen" id="s-pool" hidden>
+    <header class="k-top"><button class="k-ibtn st-back" data-back aria-label="Back" data-ic="back"></button><span class="k-top__r"><button class="k-ibtn" data-menu aria-label="More" aria-haspopup="menu" data-ic="dots"></button></span></header>
+    <div class="st-menu" id="pmenu" role="menu" hidden><button role="menuitem" data-toast="Invites are coming" id="m-inv"></button><button role="menuitem" data-toast="Pool settings are coming" id="m-set"></button></div>
+    <div class="k-scroll" data-scroller hidden><div class="k-page" id="pool-page"></div></div>
+  </section>
+
+  <section class="k-screen" id="s-moments" hidden>
+    <header class="k-top"></header>
+    <div class="k-scroll" data-scroller hidden><div class="k-page" id="mom-page"></div></div>
+  </section>
+
+  <section class="k-screen" id="s-drippy" hidden>
+    <header class="k-top"></header>
+    <div class="k-scroll st-dscroll" data-scroller hidden><div class="k-page" id="dri-page"></div></div>
+    <form class="st-comp" id="comp" autocomplete="off">
+      <label class="st-field"><input id="q" type="text" placeholder="Ask Drippy anything" enterkeyhint="send" aria-label="Ask Drippy anything"><button type="button" class="k-ibtn" data-toast="Talking to Drippy is coming" aria-label="Talk" data-ic="mic"></button></label>
+      <button class="st-send" type="submit" aria-label="Send" data-ic="send"></button>
+    </form>
+    <p class="k-tiny st-prev">Preview · full Drippy unlocks at 400 Drip</p>
+  </section>
+
+  <section class="k-screen" id="s-rewards" hidden>
+    <header class="k-top"><span></span><span class="k-top__r"><button class="k-ibtn" data-toast="Settings are coming" aria-label="Settings" data-ic="gear"></button></span></header>
+    <div class="k-scroll" data-scroller hidden><div class="k-page" id="you-page"></div></div>
+  </section>
+
+  <section class="k-screen" id="s-card" hidden>
+    <header class="k-top"><button class="k-ibtn st-back" data-back aria-label="Back" data-ic="back"></button><span class="k-top__t" id="card-t"></span><span class="st-sp"></span></header>
+    <div class="k-scroll" data-scroller hidden><div class="k-page" id="card-page"></div></div>
+  </section>
+
+  <div class="k-fade-b"></div>
+  <nav class="k-tabbar" id="tabbar" aria-label="Tabs"></nav>
+  <div class="k-sheet" id="sheet" role="dialog" aria-label="Add money" aria-hidden="true"></div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var D = K.D, still = K.still, money = D.money, esc = K.esc;
+  var app = document.getElementById('app');
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  var DRIPPY = '../../img/drippy.webp';
+  var EASE = 'cubic-bezier(.2,.9,.25,1)', RISE = 'cubic-bezier(.3,1.24,.5,1)';
+  var F = {
+    say: 'A-09 yope: a caption field with the camera button right beside it',
+    stack: 'R7-home-04 Apple Wallet: pools as a stack of cards; only a strip of each card behind shows, tap it to bring that pool front',
+    one: 'R7-home-01 Cash App: one big action right under the money',
+    recent: 'R7-home-03 Revolut: recent activity as one short block that ends in See all',
+    poolpage: 'R7-group-03 PayPal: pool page order: card and balance first, then the action, then activity',
+    faces: 'R7-group-01 Numo: who is in as one row of faces under the header',
+    firstm: 'R7-group-04 Cash App: the newest add or spend is the first moment of the pool',
+    sticker: 'A-06 Locket: caption sticker stuck on the photo',
+    people: 'A-11 Bump: big round faces with a ring when there is something new',
+    tabs: 'R7-social-tab-03 Meetup: plain text tabs above one feed',
+    amt: 'R7-pay-01 Cash App: the amount is the hero',
+    pay: 'R7-pay-02 Cash App: amount, one choice, one button; nothing else',
+    lobj: 'E-08 Cash App: the money lands on the object, with a small pill',
+    lwhite: 'B-10 Nike Run Club: a quiet white page where the one figure that matters is big',
+    ldone: 'R7-landing-02 Zip: the success moment ends in one Done button',
+    cleo: 'R7-assistant-02 Cleo AI: a greeting, then one specific sentence about your money',
+    grok: 'R7-assistant-01 Grok: an almost empty screen, a few suggestions and one composer',
+    bk: 'R7-rewards-03 Burger King: the next unlock and how far away it is come first',
+    textnow: 'R7-rewards-02 TextNow: uniform rows so only progress varies',
+    wallet: 'R7-card-03 Apple Wallet: the card on top as an object, its spends listed under it',
+    freeze: 'R7-card-01 Cash App: freeze sits as a quiet control by the card, not a big button',
+    looks: 'R7-card-02 Cash App: changing the card look as a secondary option'
+  };
+
+  /* ---------- State ---------- */
+  var S = { order: ['fd', 'st', 'bd', 'ap'], amt: {}, mine: [], n: 0, pool: 'fd', addPool: 'fd', add: D.add.dflt, landPool: 'fd',
+            look: {}, frozen: {}, dctx: 'fd', filter: 'all', seen: {}, screen: '' };
+  D.pools.forEach(function (p) { S.amt[p.id] = p.amount; S.look[p.id] = D.cards[p.id].look; });
+  var RX = {};
+  var WHEN = { fd: 'Friday 8 pm' };
+
+  /* ---------- Small builders ---------- */
+  function P(id) { return D.pool(id); }
+  function meta(p) { return p.inCount + ' of ' + p.size + ' in · ' + (WHEN[p.id] || p.when); }
+  function status(p) { return p.id === 'fd' ? 'Ready to spend · Booked' : (p.goal ? 'Goal ' + money(p.goal) : 'Ready to spend'); }
+  function look(p) { return p.look === 'photo' ? '' : ' k-card--' + p.look + (p.look === 'sun' ? ' st-sunc' : ''); }
+  function photo(p) { return p.look === 'photo' ? '<img class="k-card__photo" src="' + D.photos[p.cover] + '" alt="">' : ''; }
+  function inner(p, amtId) {
+    return '<span class="k-card__in"><span class="k-card__top"><span class="k-card__name">' + esc(p.name) + '</span><span class="k-card__brand">Pool</span></span>' +
+      '<span><span class="k-card__amt"' + (amtId ? ' id="' + amtId + '"' : '') + '>' + money(S.amt[p.id]) + '</span><span class="k-card__meta">' + esc(meta(p)) + '</span></span></span>';
+  }
+  function line(m) { var b = '<b>' + esc(D.people[m.who].name) + '</b> '; return m.kind === 'add' ? b + 'added ' + money(m.amount) : b + 'spent ' + money(m.amount) + ' on ' + esc(m.what); }
+  function allM() { return S.mine.concat(D.moments); }
+  function poolM(id) { return S.mine.filter(function (m) { return m.pool === id; }).concat(P(id).moments.map(D.moment)); }
+  function rx(m) { if (!RX[m.id]) { RX[m.id] = (m.react || []).map(function (r, i) { return { e: r[0], n: r[1], on: m.id === 'm1' && i === 0 }; }); } return RX[m.id]; }
+  function rInner(id, row) {
+    if (row && RX[id].length) { return RX[id].map(function (r, i) { return '<button class="k-react" data-r="' + id + '|' + i + '" aria-pressed="' + r.on + '">' + r.e + ' <span>' + r.n + '</span></button>'; }).join(''); }
+    if (row) { return '<button class="k-react k-react--add" data-radd="' + id + '" aria-label="React">' + K.icon('plus') + '</button>'; }
+    return RX[id].map(function (r, i) { return '<button class="k-react" data-r="' + id + '|' + i + '" aria-pressed="' + r.on + '">' + r.e + ' <span>' + r.n + '</span></button>'; }).join('') +
+      '<button class="k-react k-react--add" data-radd="' + id + '" aria-label="React">' + K.icon('plus') + '</button>';
+  }
+  function rHTML(m, row) { rx(m); return '<div class="k-reacts" data-rx="' + m.id + '"' + (row ? ' data-row' : '') + '>' + rInner(m.id, row) + '</div>'; }
+  function mHTML(m, ctx, tag) {
+    var mt = ctx === 'pool' ? m.when : P(m.pool).name + ' · ' + m.ago;
+    var head = '<div class="k-moment__head">' + K.face(m.who) + '<div class="k-moment__who"><p class="k-moment__line">' + line(m) + '</p>' + (m.note ? '<p class="st-mnote">' + esc(m.note) + '</p>' : '') + '<p class="k-moment__meta">' + esc(mt) + '</p></div></div>';
+    if (m.photo) {
+      return '<article class="k-moment" data-who="' + m.who + '">' + head + '<div class="k-moment__photo"><img src="' + D.photos[m.photo] + '" alt=""><span class="k-sticker"' +
+        (tag ? ' data-from="' + F.sticker + '"' : '') + '>' + esc(m.cap) + '</span></div>' + rHTML(m) + '</article>';
+    }
+    return '<article class="st-mrow" data-who="' + m.who + '">' + head + rHTML(m, true) + '</article>';
+  }
+  function feed(list, ctx) { var tagged = false; return list.map(function (m) { var t = !!m.photo && !tagged; if (t) { tagged = true; } return mHTML(m, ctx, t); }).join(''); }
+
+  /* ---------- Screens ---------- */
+  function renderHome() {
+    var f = P(S.order[0]);
+    $('#home-page').innerHTML = '<h1 class="k-title st-title">Your pools</h1>' +
+      '<div class="st-stack" id="stack" data-from="' + F.stack + '">' + D.pools.map(function (p) {
+        return '<button class="k-card st-c' + look(p) + '" data-pid="' + p.id + '">' + photo(p) + inner(p) +
+          '<span class="st-strip"><b>' + esc(p.name) + '</b><span class="k-money">' + money(S.amt[p.id]) + '</span></span></button>';
+      }).join('') + '</div>' +
+      '<p class="k-tiny st-hint" id="stackhint"></p>' +
+      '<button class="k-btn k-btn--block st-addbtn" data-add="front" data-from="' + F.one + '">' + K.icon('plus') + '<span id="addlabel">Add to ' + esc(f.name) + '</span></button>' +
+      '<div class="k-sec k-sec--mark" data-from="' + F.recent + '"><span class="k-sec__t">Just now</span><button class="k-sec__more" data-go="moments">See all</button></div>' +
+      '<div class="st-jn">' + allM().slice(0, 2).map(function (m) {
+        return '<button class="k-row" data-open="' + m.pool + '">' + K.face(m.who) + '<span class="k-row__main"><span class="k-row__t">' + line(m) + '</span><span class="k-row__s">' + esc(P(m.pool).name) + ' · ' + esc(m.ago) + '</span></span></button>';
+      }).join('') + '</div>';
+    layoutStack();
+  }
+  function layoutStack() {
+    var st = $('#stack'); if (!st) { return; }
+    S.order.forEach(function (id, d) {
+      var el = st.querySelector('[data-pid="' + id + '"]');
+      el.style.transform = 'translateY(' + (d * 44) + 'px)'; el.style.zIndex = String(10 - d);
+      el.classList.toggle('is-back', d > 0);
+      el.setAttribute('aria-label', d ? 'Bring ' + P(id).name + ' to the front' : 'Open ' + P(id).name + ', ' + money(S.amt[id]));
+    });
+    var lab = $('#addlabel'); if (lab) { lab.textContent = 'Add to ' + P(S.order[0]).name; }
+    var hint = $('#stackhint'); if (hint) { hint.textContent = (D.pools.indexOf(P(S.order[0])) + 1) + ' of ' + D.pools.length + ' · tap a card to switch'; }
+  }
+  function dealStack() {
+    if (still) { return; }
+    var els = S.order.slice(1).map(function (id) { return $('#stack [data-pid="' + id + '"]'); });
+    els.forEach(function (el) { el.style.transition = 'none'; el.style.transform = 'translateY(0px)'; });
+    $('#stack').getBoundingClientRect();
+    requestAnimationFrame(function () {
+      els.forEach(function (el, i) { el.style.transition = 'transform .5s ' + EASE + ' ' + (0.1 + i * 0.05) + 's'; el.style.transform = 'translateY(' + ((i + 1) * 44) + 'px)'; });
+      setTimeout(function () { els.forEach(function (el) { el.style.transition = ''; }); }, 900);
+    });
+  }
+
+  function renderPool(id, enter) {
+    S.pool = id; var p = P(id);
+    var pg = $('#pool-page'); pg.classList.toggle('st-enter', !!enter && !still);
+    pg.innerHTML = '<button class="k-card st-pcard' + look(p) + '" id="pool-card" data-card aria-label="Your card for ' + esc(p.name) + '" data-from="' + F.poolpage + '">' + photo(p) + inner(p) + '</button>' +
+      '<p class="k-tiny st-hint st-hint--card">Tap card for details</p>' +
+      '<div class="st-who" data-from="' + F.faces + '">' + K.faces(p.members, 'k-av--s', 6) + '<span class="k-sub">' + esc(status(p)) + '</span></div>' +
+      '<button class="k-btn k-btn--block st-pbtn" data-add="' + id + '">' + K.icon('plus') + 'Add money</button>' +
+      '<div class="k-sec k-sec--mark" data-from="' + F.firstm + '"><span class="k-sec__t">Moments</span></div>' +
+      '<div class="st-feed">' + feed(poolM(id), 'pool') + '</div>' +
+      '<button class="k-row st-askrow" data-ask="' + id + '"><span class="st-dri"><img src="' + DRIPPY + '" alt=""></span><span class="k-row__main"><span class="k-row__t">Ask Drippy about ' + esc(p.name) + '</span></span>' + K.icon('chev', 'st-chev') + '</button>';
+  }
+
+  function renderMoments() {
+    var fs = [['all', 'All']].concat(D.pools.map(function (p) { return [p.id, p.name]; }));
+    $('#mom-page').innerHTML = '<h1 class="k-title">Moments</h1>' +
+      '<div class="st-people" data-from="' + F.people + '">' + D.fresh.map(function (id) {
+        return '<button class="st-person" data-person="' + id + '">' + K.face(id, 'k-av--l' + (S.seen[id] ? '' : ' k-av--new')) + '<span>' + esc(D.people[id].name) + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="st-filters" data-from="' + F.tabs + '">' + fs.map(function (f) { return '<button class="st-filter" data-filter="' + f[0] + '" aria-pressed="' + (S.filter === f[0]) + '">' + esc(f[1]) + '</button>'; }).join('') + '</div>' +
+      '<div class="st-feed st-mfeed" id="mfeed">' + mfeed() + '</div>';
+  }
+  function mfeed() { return feed(allM().filter(function (m) { return S.filter === 'all' || m.pool === S.filter; }), 'feed'); }
+
+  function hello(id) {
+    var p = P(id), a = money(S.amt[id]);
+    if (id === 'fd') { return 'Friday dinners has ' + a + ' and all 6 are in. Want me to find a table for Friday at 8?'; }
+    if (id === 'st') { return 'Spring trip is at ' + a + ' of ' + money(p.goal) + ' for March. Want me to look at places to stay?'; }
+    if (id === 'ap') { return 'Apartment 4B has ' + a + ' for home stuff. Want me to start the next grocery list?'; }
+    return 'Nia’s birthday has ' + a + ' of ' + money(p.goal) + ' for Dec 12. Want a plan that fits?';
+  }
+  function renderDrippy() {
+    $('#dri-page').innerHTML = '<img class="st-dimg" src="' + DRIPPY + '" alt="Drippy">' +
+      '<h1 class="k-title st-dhi" data-from="' + F.cleo + '">Hey ' + esc(D.people.you.full) + '</h1>' +
+      '<p class="st-dhello">' + esc(hello(S.dctx)) + '</p>' +
+      '<div class="st-asks">' + D.drippy.asks.map(function (a) { return '<button class="st-ask" data-q="' + esc(a) + '">' + esc(a) + '</button>'; }).join('') + '</div>';
+  }
+
+  function renderYou() {
+    var r = D.reward, path = r.path, ni = 0;
+    path.forEach(function (x, i) { if (x.next) { ni = i; } });
+    var nx = path[ni], pv = path[ni - 1];
+    var seg = pv ? (r.have - pv.at) / (nx.at - pv.at) : 0;
+    $('#you-page').innerHTML = '<div class="st-me">' + K.face('you', 'k-av--l') + '<div><h1 class="k-h2">' + esc(D.people.you.full) + '</h1><p class="k-sub">Member since 2026</p></div></div>' +
+      '<section class="st-next" data-from="' + F.bk + '"><div class="st-next__top"><div><p class="k-tiny st-eyebrow">Next unlock</p><h2 class="k-title">' + esc(nx.name) + '</h2><p class="k-sub st-next__what">' + esc(nx.what) + '</p></div><img class="st-next__img" src="' + DRIPPY + '" alt=""></div>' +
+      '<div class="st-next__row"><span><span class="k-money k-money--m">' + (nx.at - r.have) + '</span>' + esc(r.name) + ' to go</span><span class="k-tiny">' + r.have + ' of ' + nx.at + '</span></div>' +
+      '<div class="k-bar"><i style="width:' + Math.round(r.have / nx.at * 100) + '%"></i></div>' +
+      '<p class="k-tiny st-fine">Drip has no cash value. You keep it; unlocks are levels.</p></section>' +
+      '<div class="k-sec"><span class="k-sec__t">Your path</span><span class="k-tiny">' + r.have + ' ' + esc(r.name) + '</span></div>' +
+      '<ol class="st-path" data-from="' + F.textnow + '">' + path.map(function (x, i) {
+        var cls = x.done ? 'is-done' : (x.next ? 'is-next' : 'is-lock');
+        var f = x.done ? (path[i + 1] && path[i + 1].done ? 1 : seg) : 0;
+        var mark = x.done ? K.icon('check') : (x.next ? '' : K.icon('lock'));
+        return '<li class="' + cls + '" style="--f:' + f.toFixed(3) + '"><span class="st-stop">' + mark + '</span><span><span class="st-path__t" style="display:block">' + esc(x.name) + '</span><span class="st-path__s" style="display:block">' + esc(x.what) + '</span></span><span class="st-path__at">at ' + x.at.toLocaleString('en-US') + '</span></li>';
+      }).join('') + '</ol>' +
+      '<p class="k-sub st-how">' + esc(r.how) + '</p>';
+  }
+
+  function renderCard(id) {
+    var p = P(id), c = D.cards[id], lk = S.look[id], fz = !!S.frozen[id];
+    $('#card-t').textContent = p.name;
+    var spent = D.moments.filter(function (m) { return m.pool === id && m.kind === 'spend'; });
+    $('#card-page').innerHTML = '<div class="k-card k-card--' + lk + ' st-vcard' + (fz ? ' is-frozen' : '') + '" data-from="' + F.wallet + '"><div class="k-card__in"><div class="k-card__top"><span class="k-card__name">' + esc(p.name) + '</span><span class="k-card__brand">Pool</span></div>' +
+      '<div class="st-vbot"><span class="st-pan">•••• ' + c.last4 + '</span><span class="st-virt">' + (fz ? 'Frozen' : 'Virtual') + '</span></div></div></div>' +
+      '<div class="st-cbtns" data-from="' + F.freeze + '"><button class="k-btn k-btn--soft k-btn--s" data-freeze>' + K.icon('snow') + (fz ? 'Unfreeze' : 'Freeze') + '</button><button class="k-btn k-btn--soft k-btn--s" data-toast="Card details are coming">' + K.icon('eye') + 'Details</button></div>' +
+      '<div class="k-sec"><span class="k-sec__t">Card look</span><span class="k-tiny">Custom looks unlocked</span></div>' +
+      '<div class="st-sw" data-from="' + F.looks + '">' + ['red', 'sky', 'navy', 'sun'].map(function (k) { return '<button class="is-' + k + '" data-look="' + k + '" aria-pressed="' + (k === lk) + '" aria-label="' + k + ' card"></button>'; }).join('') + '</div>' +
+      '<div class="k-sec"><span class="k-sec__t">Spent from this pool</span></div>' +
+      '<div class="st-ledger">' + (spent.length ? spent.map(function (m) {
+        return '<div class="k-row">' + K.face(m.who) + '<span class="k-row__main"><span class="k-row__t">' + esc(D.people[m.who].name) + ' · ' + esc(m.what) + '</span><span class="k-row__s">' + esc(m.when) + '</span></span><span class="k-row__end"><span class="k-money k-money--s">' + money(m.amount) + '</span></span></div>';
+      }).join('') : '<p class="k-sub">Nothing spent yet. Spends with this card show up here.</p>') + '</div>';
+  }
+
+  function renderSheet(id) {
+    var p = P(id);
+    $('#sheet').innerHTML = '<div class="k-grab"></div>' +
+      '<div class="st-shead"><span class="k-card st-mini' + look(p) + '" id="mini">' + photo(p) + '</span><p class="st-shead__t">Add to ' + esc(p.name) + '</p><button class="k-ibtn k-ibtn--soft" data-close aria-label="Close">' + K.icon('close') + '</button></div>' +
+      '<p class="k-money k-money--hero st-amt" id="amt" data-from="' + F.amt + '">' + money(S.add) + '</p>' +
+      '<div class="st-chips" data-from="' + F.pay + '">' + D.add.amounts.map(function (a) { return '<button class="k-chip" data-chip="' + a + '" aria-pressed="' + (a === S.add) + '">' + money(a) + '</button>'; }).join('') + '</div>' +
+      '<div class="st-say" data-from="' + F.say + '"><label class="st-field"><input id="note" type="text" maxlength="80" placeholder="Say something…" aria-label="Say something" enterkeyhint="done"></label><button class="st-photo" data-toast="Photos are coming">' + K.icon('camera') + 'Add a photo</button></div>' +
+      '<button class="k-row st-from" data-toast="Linked accounts are coming"><span class="k-row__main"><span class="k-row__t">From your linked account</span></span>' + K.icon('chev', 'st-chev') + '</button>' +
+      '<button class="k-btn k-btn--block st-sbtn" data-confirm id="confirm">Add ' + money(S.add) + '</button>';
+  }
+
+  function renderLanded(id, amt, before) {
+    var p = P(id);
+    $('#s-landed').innerHTML = '<span class="k-ex st-lex">Example</span>' +
+      '<div class="st-lscroll" data-scroller data-from="' + F.lwhite + '">' +
+      '<div class="st-lobj" id="lobj" data-from="' + F.lobj + '"><div class="k-card st-lcard' + look(p) + '">' + photo(p) +
+      '<div class="k-card__in"><div class="k-card__top"><span class="k-card__name">' + esc(p.name) + '</span><span class="k-card__brand">Pool</span></div><div><div class="k-card__amt" id="lamt">' + money(still ? before + amt : before) + '</div><div class="k-card__meta">' + esc(meta(p)) + '</div></div></div></div>' +
+      '<span class="st-pill"><span class="k-money">+' + money(amt) + '</span>· You</span></div>' +
+      '<div class="st-lfaces">' + p.members.map(function (m, i) { return '<span class="st-lface" style="animation-delay:' + (1.3 + i * 0.08).toFixed(2) + 's">' + K.face(m, 'k-av--m') + '</span>'; }).join('') + '</div>' +
+      '<p class="k-sub st-lsee">All ' + p.members.length + ' see it in Moments</p></div>' +
+      '<div class="st-ldone" data-from="' + F.ldone + '"><button class="k-btn k-btn--ink k-btn--block" data-done>Done</button></div>';
+  }
+
+  /* ---------- Navigation ---------- */
+  var TABOF = { home: 'home', pool: 'home', card: 'home', moments: 'moments', drippy: 'drippy', rewards: 'rewards' };
+  function show(name, silent) {
+    var changed = name !== S.screen;
+    ['home', 'pool', 'moments', 'drippy', 'rewards', 'card'].forEach(function (n) {
+      var sec = $('#s-' + n), on = n === name; sec.hidden = !on;
+      var sc = sec.querySelector('[data-scroller]'); sc.hidden = !on; if (on && changed) { sc.scrollTop = 0; }
+    });
+    $$('#tabbar .k-tab').forEach(function (t) { if (t.getAttribute('data-go') === TABOF[name]) { t.setAttribute('aria-current', 'page'); } else { t.removeAttribute('aria-current'); } });
+    S.screen = name;
+    if (!silent) { K.at(name); }
+  }
+  function go(t) {
+    if (t === 'home') { renderHome(); } else if (t === 'moments') { renderMoments(); } else if (t === 'drippy') { renderDrippy(); }
+    show(t);
+  }
+  function bringFront(id) { var d = S.order.indexOf(id); if (d > 0) { S.order[d] = S.order[0]; S.order[0] = id; } }
+  function flip(el, from, endT, dur, ease) {
+    if (still || !el || !from) { return; }
+    var to = el.getBoundingClientRect(); if (!to.width) { return; }
+    var s = from.width / to.width, dx = from.left - to.left, dy = from.top - to.top;
+    var end = 'translate(0px,0px) ' + endT + ' scale(1)';
+    el.style.transition = 'none'; el.style.transformOrigin = '0 0';
+    el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) ' + endT + ' scale(' + s + ')';
+    el.getBoundingClientRect();
+    requestAnimationFrame(function () {
+      el.style.transition = 'transform ' + dur + 'ms ' + ease; el.style.transform = end;
+      setTimeout(function () { if (el.style.transform === end) { el.style.transition = ''; el.style.transformOrigin = ''; el.style.transform = endT; } }, dur + 60);
+    });
+  }
+  function stackTap(id, el) {
+    var d = S.order.indexOf(id);
+    if (d === 0) { openPool(id, el); return; }
+    S.order[d] = S.order[0]; S.order[0] = id; layoutStack();
+  }
+  function openPool(id, fromEl) {
+    var r0 = fromEl ? fromEl.getBoundingClientRect() : null;
+    bringFront(id); renderPool(id, true); show('pool');
+    if (r0) { flip($('#pool-card'), r0, '', 460, EASE); }
+  }
+  function back() {
+    if (S.screen === 'card') { renderPool(S.pool); show('pool'); return; }
+    var pc = $('#pool-card'), r = pc ? pc.getBoundingClientRect() : null;
+    renderHome(); show('home');
+    if (r && r.bottom > 70) { flip($('#stack [data-pid="' + S.order[0] + '"]'), r, 'translateY(0px)', 420, EASE); }
+    dealStack();
+  }
+  function openCard() { renderCard(S.pool); show('card'); }
+
+  /* ---------- Add money and the landing ---------- */
+  function openAdd(id) { app.classList.add('st-sheet-on'); S.addPool = id; S.add = D.add.dflt; renderSheet(id); K.sheet($('#sheet'), true); K.at('add'); }
+  function closeAdd() { app.classList.remove('st-sheet-on'); K.sheet($('#sheet'), false); K.at(S.screen); }
+  function pick(a) {
+    S.add = a; var am = $('#amt'); am.textContent = money(a);
+    if (!still) { am.classList.remove('is-bump'); void am.offsetWidth; am.classList.add('is-bump'); }
+    $$('#sheet [data-chip]').forEach(function (c) { c.setAttribute('aria-pressed', String(+c.getAttribute('data-chip') === a)); });
+    $('#confirm').textContent = 'Add ' + money(a);
+  }
+  function commit(id, amt, note) {
+    S.amt[id] += amt; S.n += 1;
+    S.mine.unshift({ id: 'y' + S.n, who: 'you', kind: 'add', amount: amt, pool: id, when: 'Just now', ago: 'Just now', photo: null, cap: null, note: note || '', react: [] });
+  }
+  function confirmAdd() {
+    var id = S.addPool, amt = S.add, before = S.amt[id];
+    var mini = $('#mini'), from = mini ? mini.getBoundingClientRect() : null, nt = $('#note');
+    commit(id, amt, nt ? nt.value.trim() : '');
+    openLanded(id, amt, before, from);
+    K.sheet($('#sheet'), false);
+    setTimeout(function () { app.classList.remove('st-sheet-on'); bringFront(id); renderPool(id); show('pool', true); }, still ? 0 : 240);
+  }
+  function openLanded(id, amt, before, from) {
+    S.landPool = id;
+    var L = $('#s-landed'); renderLanded(id, amt, before);
+    L.classList.remove('is-out', 'is-play'); L.hidden = false;
+    void L.offsetWidth;
+    if (!still) {
+      L.classList.add('is-play');
+      var obj = $('#lobj'), to = obj.getBoundingClientRect(), amtEl = $('#lamt');
+      if (!from) { from = { left: to.left + to.width * 0.3, top: innerHeight - 120, width: to.width * 0.4 }; }
+      flip(obj, from, '', 720, RISE);
+      setTimeout(function () { K.step(amtEl, before, before + amt, 900); }, 760);
+    }
+    K.at('landed');
+  }
+  function done() {
+    var L = $('#s-landed');
+    if (S.screen !== 'pool' || S.pool !== S.landPool) { bringFront(S.landPool); renderPool(S.landPool); show('pool', true); }
+    L.classList.remove('is-play'); void L.offsetWidth; L.classList.add('is-out');
+    setTimeout(function () { L.hidden = true; L.classList.remove('is-out'); }, still ? 0 : 320);
+    K.at('pool');
+  }
+
+  /* ---------- Small interactions ---------- */
+  function toggleReact(key) {
+    var cut = key.lastIndexOf('|'), id = key.slice(0, cut), r = RX[id][+key.slice(cut + 1)]; r.on = !r.on; r.n += r.on ? 1 : -1; redrawReacts(id);
+  }
+  function addReact(id) {
+    var list = RX[id], i, hit = -1;
+    for (i = 0; i < list.length; i++) { if (list[i].e === '🙌') { hit = i; } }
+    if (hit < 0) { list.push({ e: '🙌', n: 1, on: true }); redrawReacts(id); } else { toggleReact(id + '|' + hit); }
+  }
+  function redrawReacts(id) { $$('[data-rx="' + id + '"]').forEach(function (el) { el.innerHTML = rInner(id, el.hasAttribute('data-row')); }); }
+  function personTap(id) {
+    S.seen[id] = true;
+    var b = $('[data-person="' + id + '"] .k-av'); if (b) { b.classList.remove('k-av--new'); }
+    var hit = $('#mfeed [data-who="' + id + '"]');
+    if (!hit) { S.filter = 'all'; renderMoments(); hit = $('#mfeed [data-who="' + id + '"]'); }
+    if (!hit) { return; }
+    var sc = $('#s-moments [data-scroller]');
+    var y = sc.scrollTop + hit.getBoundingClientRect().top - sc.getBoundingClientRect().top - 64;
+    try { sc.scrollTo({ top: y, behavior: still ? 'auto' : 'smooth' }); } catch (e) { sc.scrollTop = y; }
+  }
+
+  app.addEventListener('click', function (e) {
+    var menu = $('#pmenu'); if (!menu.hidden && !e.target.closest('[data-menu]')) { menu.hidden = true; if (!e.target.closest('#pmenu')) { return; } }
+    if (e.target.classList && e.target.classList.contains('k-scrim')) { app.classList.remove('st-sheet-on'); setTimeout(function () { K.at(S.screen); }, 0); return; }
+    var t = e.target.closest('button'); if (!t || !app.contains(t)) { return; }
+    var a = function (n) { return t.getAttribute(n); };
+    if (a('data-go')) { go(a('data-go')); }
+    else if (a('data-pid')) { stackTap(a('data-pid'), t); }
+    else if (a('data-open')) { openPool(a('data-open')); }
+    else if (t.hasAttribute('data-menu')) { menu.hidden = !menu.hidden; }
+    else if (t.hasAttribute('data-back')) { back(); }
+    else if (t.hasAttribute('data-card')) { openCard(); }
+    else if (a('data-add')) { openAdd(a('data-add') === 'front' ? S.order[0] : a('data-add')); }
+    else if (t.hasAttribute('data-close')) { closeAdd(); }
+    else if (a('data-chip')) { pick(+a('data-chip')); }
+    else if (t.hasAttribute('data-confirm')) { confirmAdd(); }
+    else if (t.hasAttribute('data-done')) { done(); }
+    else if (a('data-ask')) { S.dctx = a('data-ask'); go('drippy'); }
+    else if (a('data-q')) { $('#q').value = a('data-q'); }
+    else if (a('data-r')) { toggleReact(a('data-r')); }
+    else if (a('data-radd')) { addReact(a('data-radd')); }
+    else if (a('data-filter')) { S.filter = a('data-filter'); $$('#s-moments [data-filter]').forEach(function (f) { f.setAttribute('aria-pressed', String(f === t)); }); $('#mfeed').innerHTML = mfeed(); }
+    else if (a('data-person')) { personTap(a('data-person')); }
+    else if (a('data-look')) { S.look[S.pool] = a('data-look'); renderCard(S.pool); }
+    else if (t.hasAttribute('data-freeze')) { S.frozen[S.pool] = !S.frozen[S.pool]; renderCard(S.pool); K.toast(S.frozen[S.pool] ? 'Card frozen. Tap again to unfreeze.' : 'Card is back on'); }
+    else if (a('data-toast')) { K.toast(a('data-toast')); }
+  });
+  $('#comp').addEventListener('submit', function (e) {
+    e.preventDefault(); var q = $('#q');
+    K.toast(q.value.trim() ? 'Drippy unlocks at 400 Drip. You’re 80 away.' : 'Ask anything, or tap an idea');
+    q.value = ''; q.blur();
+  });
+
+  /* ---------- Boot ---------- */
+  $$('[data-ic]').forEach(function (el) { el.innerHTML = K.icon(el.getAttribute('data-ic')); });
+  $('#mebtn').innerHTML = K.face('you', 'k-av--s');
+  $('#comp').setAttribute('data-from', F.grok);
+  $('#m-inv').innerHTML = K.icon('share') + 'Invite friends'; $('#m-set').innerHTML = K.icon('gear') + 'Pool settings';
+  $('#tabbar').innerHTML = [['home', 'pools', 'Pools'], ['moments', 'moments', 'Moments'], ['drippy', 'drippy', 'Drippy'], ['rewards', 'you', 'You']].map(function (t) {
+    return '<button class="k-tab" data-go="' + t[0] + '">' + K.icon(t[1]) + t[2] + '</button>';
+  }).join('');
+  renderYou();
+
+  var s = K.screen();
+  if (s === 'pool') { renderPool('fd'); show('pool'); }
+  else if (s === 'moments' || s === 'drippy' || s === 'rewards') { go(s); }
+  else if (s === 'card') { renderPool('fd'); renderCard('fd'); show('card'); }
+  else if (s === 'add') { renderPool('fd'); show('pool', true); openAdd('fd'); }
+  else if (s === 'landed') { var b0 = S.amt.fd; commit('fd', 40); renderPool('fd'); show('pool', true); openLanded('fd', 40, b0, null); }
+  else { renderHome(); show('home'); dealStack(); }
+});
+</script>
+<script src="../switcher.js"></script>
+</body>
+</html>
