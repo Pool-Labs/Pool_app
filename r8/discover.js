@@ -2,11 +2,12 @@
      window.R8Discover.mount(el, { tabs, look, view: 'all'|'near'|'ranks', deep, app, at, tabbar })
    Optional extras the core may pass: base (screen name for at() when no layer is open), padTop (CSS length for the
    top padding in the 'near' and 'ranks' views, where the core draws the Social sub-tabs above el).
-   - view 'all' (tabs A, C): one scroll: your rank, the top 5, the Near you map, open pools, Start an open pool.
+   - view 'all' (tabs A, C): one calm scroll: your rank, the top 3, one Near you card that opens the map, open pools.
    - view 'near' / 'ranks': the Near you and Ranks sub-tabs of Social in tabs B.
    - Pushed screens are .dx-layer elements inside opts.app (open pool page, start an open pool, and from 'all' the
      full map and full ranks). They hide the tab bar and always show a labelled Back.
    - deep: 'dx-ranks' | 'dx-map' | 'dx-open' | 'dx-start' opens that view on mount.
+   - Every hook is a data-dx-* attribute, so the core's own click handler on .k-app never reacts to these buttons.
    Example content lives here as POOL_DATA.dx. Names, photos, places and plans are examples. */
 (function () {
   'use strict';
@@ -22,10 +23,12 @@
       court: IMG + 'r8/court.webp', trail: IMG + 'r8/trail.webp', openmic: IMG + 'r8/openmic.webp',
       games: IMG + 'r8/games.webp', study: IMG + 'r8/study.webp', hotpot: D.photos.hotpot, laugh: D.photos.laugh
     },
-    interests: [['food', 'Food'], ['music', 'Music'], ['sports', 'Sports'], ['outdoors', 'Outdoors'], ['games', 'Games'], ['study', 'Study']],
+    /* Vibes: what a plan is about. The glyph is the pin and tag icon for that vibe. */
+    vibes: [['food', 'Food'], ['music', 'Music'], ['sports', 'Sports'], ['outdoors', 'Outdoors'], ['games', 'Games'], ['study', 'Study']],
+    glyph: { food: 'food', music: 'mic', sports: 'sports', outdoors: 'outdoors', games: 'games', study: 'study' },
     metrics: [
-      { id: 'plans', label: 'Plans done', one: 'plan', many: 'plans', how: 'A plan counts when the pool card is used for an outing and someone posts a moment. Never money.' },
-      { id: 'moments', label: 'Moments', one: 'moment', many: 'moments', how: 'Adds, spends and photos each pool posted this month. Amounts never show here.' },
+      { id: 'plans', label: 'Plans done', one: 'plan', many: 'plans', how: 'A plan counts when the pool card is used for an outing and someone posts a moment.' },
+      { id: 'moments', label: 'Moments', one: 'moment', many: 'moments', how: 'Adds, spends and photos each pool posted this month.' },
       { id: 'drip', label: 'Drip', one: 'Drip', many: 'Drip', how: 'Drip the members of each pool got this month. Drip has no cash value.' },
       { id: 'age', label: 'Longest going', how: 'How long each pool has been going. It only grows, so there is nothing to lose.' }
     ],
@@ -64,27 +67,27 @@
     areas: { 'Tower Grove': [300, 486], 'South Grand': [500, 404], 'Cherokee St': [392, 640], 'Central West End': [456, 150], 'The Grove': [200, 262], 'Forest Park': [140, 58] },
     labels: [['Central West End', 420, 62, 'n'], ['The Grove', 332, 292, 'n'], ['South Grand', 432, 540, 'n'], ['Cherokee St', 488, 682, 'n'],
              ['Forest Park', 90, 184, 'p'], ['Tower Grove Park', 306, 404, 'p'], ['Mississippi River', 592, 420, 'w']],
-    /* Open pools: plans only, never money. Hosts and strangers show as initials; friends who are going show as faces. */
+    /* Open pools: plans only, no money. Strangers show as initials only; a friend who is going shows as their face, named as a friend. */
     open: [
-      { id: 'mic', interest: 'music', title: 'Open mic night', plan: 'Sign up for a slot or just come listen.', place: 'Open mic on Cherokee St', area: 'Cherokee St',
+      { id: 'mic', vibe: 'music', title: 'Open mic night', plan: 'Sign up for a slot or just come listen.', place: 'Open mic on Cherokee St', area: 'Cherokee St',
         day: 'Tonight', time: '8 pm', short: 'Tonight 8 pm', length: '8 to 10 pm', photo: 'openmic', host: ['Lea', 'Plays here most Fridays'],
         friends: ['ana'], others: ['Kofi', 'Mei', 'Eli', 'Zara', 'Omar', 'Ivy', 'Jae'], max: 14, x: 488, y: 622 },
-      { id: 'games', interest: 'games', title: 'Card game night', plan: 'Card games and a few party games. New people welcome.', place: 'Game table in The Grove', area: 'The Grove',
+      { id: 'games', vibe: 'games', title: 'Card game night', plan: 'Card games and a few party games. New people welcome.', place: 'Game table in The Grove', area: 'The Grove',
         day: 'Saturday, Dec 5', time: '7 pm', short: 'Sat 7 pm', length: 'About 3 hours', photo: 'games', host: ['Theo', 'Brings the decks'],
         friends: [], others: ['Noor', 'Luis'], max: 6, x: 300, y: 236 },
-      { id: 'court', interest: 'sports', title: 'Pickup basketball', plan: 'Easy pickup run. All levels, just bring shoes.', place: 'Courts at Tower Grove Park', area: 'Tower Grove',
+      { id: 'court', vibe: 'sports', title: 'Pickup basketball', plan: 'Easy pickup run. All levels, just bring shoes.', place: 'Courts at Tower Grove Park', area: 'Tower Grove',
         day: 'Saturday, Dec 5', time: '10 am', short: 'Sat 10 am', length: 'About 2 hours', photo: 'court', host: ['Dani', 'Hosts most Saturdays'],
         friends: ['sam'], others: ['Marcus', 'Ama', 'Rio', 'June', 'Ken'], max: 10, x: 166, y: 402 },
-      { id: 'trail', interest: 'outdoors', title: 'Morning trail loop', plan: 'An easy loop at a talking pace.', place: 'Trail loop in Forest Park', area: 'Forest Park',
+      { id: 'trail', vibe: 'outdoors', title: 'Morning trail loop', plan: 'An easy loop at a talking pace.', place: 'Trail loop in Forest Park', area: 'Forest Park',
         day: 'Sunday, Dec 6', time: '9 am', short: 'Sun 9 am', length: 'About 90 minutes', photo: 'trail', host: ['Marcus', 'Walks this loop every week'],
         friends: [], others: ['Tara', 'Eli', 'Priya'], max: 8, x: 76, y: 90 },
-      { id: 'study', interest: 'study', title: 'Finals study session', plan: 'Quiet focus blocks with short breaks. Finals week energy.', place: 'Study room in the Central West End', area: 'Central West End',
+      { id: 'study', vibe: 'study', title: 'Finals study session', plan: 'Quiet focus blocks with short breaks. Finals week energy.', place: 'Study room in the Central West End', area: 'Central West End',
         day: 'Sunday, Dec 6', time: '2 pm', short: 'Sun 2 pm', length: '2 to 6 pm', photo: 'study', mine: true,
         friends: [], others: ['Ama', 'Ken'], requests: ['Lea', 'Theo'], max: 8, x: 338, y: 120 },
-      { id: 'soccer', interest: 'sports', title: 'Pickup soccer', plan: 'Small-sided games, rotating teams.', place: 'Fields in Forest Park', area: 'Forest Park',
+      { id: 'soccer', vibe: 'sports', title: 'Pickup soccer', plan: 'Small-sided games, rotating teams.', place: 'Fields in Forest Park', area: 'Forest Park',
         day: 'Sunday, Dec 6', time: '4 pm', short: 'Sun 4 pm', length: 'About 2 hours', photo: null, host: ['Sol', 'Hosted 6 plans'],
         friends: [], others: ['Ken', 'Rio', 'Noor', 'Marcus', 'Jae', 'Luis', 'Zara', 'Kofi'], max: 14, x: 206, y: 118 },
-      { id: 'food', interest: 'food', title: 'Hot pot night', plan: 'One long table and a lot of hot pot.', place: 'Shared table on South Grand', area: 'South Grand',
+      { id: 'food', vibe: 'food', title: 'Hot pot night', plan: 'One long table and a lot of hot pot.', place: 'Shared table on South Grand', area: 'South Grand',
         day: 'Wednesday, Dec 9', time: '7 pm', short: 'Wed 7 pm', length: 'About 2 hours', photo: 'hotpot', host: ['Priya', 'Hosted 4 plans'],
         friends: [], others: ['Mei', 'Omar', 'Ivy', 'Tara'], max: 8, x: 432, y: 482 }
     ],
@@ -95,18 +98,19 @@
 
   /* Borrowed ideas, labelled for the "Where it's from" view. Full list in r8/sources.json. */
   var F = {
-    board: 'R8-dx-01 Strava: the leaderboard as plain numbered rows, with filter pills above the list',
+    board: 'R8-dx-01 Strava: the leaderboard as plain numbered rows under one filter control',
     you: 'R8-dx-02 Duolingo: your own row highlighted in place inside the list (without promotion zones or streaks)',
     rank: 'R8-dx-03 Tonal: your position first, as one big figure with what it is out of',
-    pins: 'R8-dx-04 Snap Map: places as round photo pins in a white ring, small uppercase neighbourhood labels (places only, never people)',
-    card: 'R8-dx-05 Meetup: filter chips right above the map, and a small card at the bottom of the map for the tapped pin',
+    pins: 'R8-dx-04 Snap Map: places as round glyph pins in a white ring, small uppercase neighbourhood labels (places only)',
+    card: 'R8-dx-05 Meetup: a small card at the bottom of the map for the tapped pin, the only place the photo shows',
     base: 'R8-dx-06 Artsy: a quiet, mostly neutral base map so the pins carry the colour',
     page: 'R8-dx-07 Luma: event page order: big cover, title, date and place, host, then one action',
-    faces: 'R8-dx-08 Partiful: who is going as one row of faces with a count',
+    faces: 'R8-dx-08 Partiful: who is going as one row with a count',
     form: 'R8-dx-09 Partiful: create form as short labelled fields: where, spots, guest approval',
-    chips: 'R8-dx-10 Bumble BFF: interests as pill chips you tap (with icons, never emoji)',
+    chips: 'R8-dx-10 Bumble BFF: vibes as pill chips you tap (with icons, never emoji)',
     approve: 'R8-dx-11 Luma: a status line that says the host approves who joins',
-    full: 'R8-dx-12 Snap Map: the map opens full screen with filter chips floating on top'
+    full: 'R8-dx-12 Snap Map: the map opens full screen with the filter floating on top',
+    sort: 'R8-dx-13 StubHub: a filter as one small button with a down arrow that opens a sheet'
   };
 
   /* Extra 24px stroke icons (kit icons are used where they exist). */
@@ -124,13 +128,13 @@
     pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.4"/>',
     cal: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
     people: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.7-3 2.9-4.8 5.5-4.8s4.8 1.8 5.5 4.8"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 6M17 14.4c1.9.4 3.2 2 3.6 4.6"/>',
-    expand: '<path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/>',
     flag: '<path d="M5.5 21V4.5M5.5 4.5h11l-2 4 2 4h-11"/>',
     block: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
     minus: '<path d="M5 12h14"/>',
-    place: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10" r="2.4"/>'
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r=".95" fill="currentColor" stroke="none"/>',
+    map: '<path d="M3.5 6.5l5.5-2.5 6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'
   };
-  var KIT = { back: 1, chev: 1, close: 1, plus: 1, check: 1, lock: 1, down: 1 };
+  var KIT = { back: 1, chev: 1, close: 1, plus: 1, check: 1, lock: 1, down: 1, mic: 1 };
   var TINT = ['sky', 'sun', 'red', 'navy'];
   var BOUNDS = { x0: 20, y0: 40, x1: 610, y1: 700 };
   var ROADS = [
@@ -159,16 +163,18 @@
   /* ---------- Small helpers ---------- */
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function ic(n, cls) { return '<svg class="dx-ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true" focusable="false"><use href="#' + (KIT[n] ? 'k-i-' : 'dx-i-') + n + '"/></svg>'; }
+  function gl(v) { return ic(DX.glyph[v] || v); }
   function each(list, fn) { Array.prototype.forEach.call(list, fn); }
   function fmt(n) { return typeof n === 'number' ? n.toLocaleString('en-US') : n; }
   function metric(id) { for (var i = 0; i < DX.metrics.length; i++) { if (DX.metrics[i].id === id) { return DX.metrics[i]; } } return DX.metrics[0]; }
-  function intLabel(id) { for (var i = 0; i < DX.interests.length; i++) { if (DX.interests[i][0] === id) { return DX.interests[i][1]; } } return id; }
+  function vibeLabel(id) { for (var i = 0; i < DX.vibes.length; i++) { if (DX.vibes[i][0] === id) { return DX.vibes[i][1]; } } return id; }
   function find(id) { for (var i = 0; i < DX.open.length; i++) { if (DX.open[i].id === id) { return DX.open[i]; } } return null; }
   function visible() { return DX.open.filter(function (o) { return !S.blocked[o.id]; }); }
   function months(s) { var m = 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(s.slice(0, 3)) / 3 + 1, y = +s.slice(-4); return (2026 - y) * 12 + (12 - m); }
   function tint(n) { var h = 0; for (var i = 0; i < n.length; i++) { h += n.charCodeAt(i); } return TINT[h % 4]; }
   function mono(n, cls) { return '<span class="dx-mono dx-mono--' + tint(n) + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + esc(n) + '">' + esc(n.charAt(0)) + '</span>'; }
   function face(id, cls) { var p = D.people[id]; return '<img class="dx-av' + (cls ? ' ' + cls : '') + '" src="' + p.face + '" alt="' + esc(p.name) + '">'; }
+  /* Who is going: you or friends as faces, everyone else (strangers) as initials only. */
   function crowd(o) {
     var a = [];
     (o.friends || []).forEach(function (id) { a.push({ f: id }); });
@@ -181,12 +187,11 @@
     return '<span class="dx-faces">' + shown.map(function (x) { return x.f ? face(x.f, cls) : mono(x.m, cls); }).join('') +
       (more > 0 ? '<span class="dx-mono dx-mono--n' + (cls ? ' ' + cls : '') + '">+' + more + '</span>' : '') + '</span>';
   }
-  function goingLine(o) {
-    var n = crowd(o).length;
-    if (o.mine) { return n === 1 ? 'Just you so far' : 'You and ' + (n - 1) + ' other' + (n === 2 ? '' : 's') + ' are in'; }
+  function friendLine(o) {
+    if (o.mine) { var n = crowd(o).length; return n === 1 ? 'Just you so far' : 'You and ' + (n - 1) + ' other' + (n === 2 ? '' : 's') + ' you let in'; }
     var f = (o.friends || []).map(function (id) { return D.people[id].name; });
-    if (f.length) { return f[0] + ' and ' + (n - 1) + ' others are going'; }
-    return n + ' going';
+    if (!f.length) { return 'People you haven’t met show as initials.'; }
+    return f.join(' and ') + (f.length === 1 ? ', your friend, is going' : ', your friends, are going');
   }
   function store(get) {
     try {
@@ -224,7 +229,7 @@
   }
   function rankHTML() { return '<section class="dx-rank dx-card" data-dx-rank data-from="' + F.rank + '" aria-live="polite">' + rankInner() + '</section>'; }
 
-  /* ---------- Leaderboard ---------- */
+  /* ---------- Leaderboard: one scope control, one "Ranked by" button ---------- */
   function boardRows(limit) {
     var list = DX.board[S.scope][S.metric], M = metric(S.metric), rows = list.slice(0, limit || list.length);
     return rows.map(function (r, i) {
@@ -238,27 +243,37 @@
   }
   function boardFoot(limit) {
     var n = DX.board[S.scope][S.metric].length;
-    var note = S.scope === 'near' ? '<p class="dx-lnote">Only pools that choose to be listed show here, by name and cover. Your pools aren’t listed.</p>' : '';
+    var note = S.scope === 'near' && !limit ? '<p class="dx-lnote">Only pools that choose to be listed show here, by name and cover. Your pools aren’t listed.</p>' : '';
     return note + (limit && n > limit ? '<button class="dx-lrow dx-seeall" data-dx-seeall><span>See all ' + n + '</span>' + ic('chev') + '</button>' : '');
   }
   function boardHTML(limit, title) {
     return '<div class="dx-sec"><h2 class="dx-sec__t">' + title + '</h2><div class="dx-seg" role="group" aria-label="Which pools">' +
       [['friends', 'Friends'], ['near', 'Near you']].map(function (s) { return '<button data-dx-scope="' + s[0] + '" aria-pressed="' + (S.scope === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div></div>' +
-      '<div class="dx-chips" role="group" aria-label="Rank by" data-from="' + F.board + '">' +
-      DX.metrics.map(function (m) { return '<button class="dx-chip" data-dx-metric="' + m.id + '" aria-pressed="' + (S.metric === m.id) + '">' + m.label + '</button>'; }).join('') + '</div>' +
-      '<p class="dx-how" data-dx-how>' + esc(metric(S.metric).how) + '</p>' +
-      '<div class="dx-card dx-list"><div class="dx-rows" data-dx-board="' + (limit || 0) + '">' + boardRows(limit) + '</div><div data-dx-foot="' + (limit || 0) + '">' + boardFoot(limit) + '</div></div>';
+      '<div class="dx-sortrow" data-from="' + F.sort + '"><button class="dx-sort" data-dx-sortby aria-haspopup="dialog"><span>Ranked by <b data-dx-sortlabel>' + esc(metric(S.metric).label) + '</b></span>' + K.icon('down') + '</button>' +
+      '<button class="dx-info" data-dx-info aria-label="How this ranking works">' + ic('info') + '</button></div>' +
+      '<div class="dx-card dx-list" data-from="' + F.board + '"><div class="dx-rows" data-dx-board="' + (limit || 0) + '">' + boardRows(limit) + '</div><div data-dx-foot="' + (limit || 0) + '">' + boardFoot(limit) + '</div></div>';
   }
   function refreshBoards() {
     each(all('[data-dx-board]'), function (b) { b.innerHTML = boardRows(+b.getAttribute('data-dx-board')); });
     each(all('[data-dx-foot]'), function (b) { b.innerHTML = boardFoot(+b.getAttribute('data-dx-foot')); });
     each(all('[data-dx-rank]'), function (r) { r.innerHTML = rankInner(); });
-    each(all('[data-dx-how]'), function (p) { p.textContent = metric(S.metric).how; });
-    each(all('[data-dx-metric]'), function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-dx-metric') === S.metric)); });
+    each(all('[data-dx-sortlabel]'), function (p) { p.textContent = metric(S.metric).label; });
     each(all('[data-dx-scope]'), function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-dx-scope') === S.scope)); });
   }
+  function sortSheet() {
+    sheet('<h2 class="dx-sheet__h">Rank pools by</h2><div class="dx-opts">' + DX.metrics.map(function (m) {
+      return '<button class="dx-opt" data-dx-metric="' + m.id + '" aria-pressed="' + (S.metric === m.id) + '"><span class="dx-main"><span class="dx-t">' + esc(m.label) + '</span><span class="dx-s dx-s--wrap">' + esc(m.how) + '</span></span>' +
+        '<span class="dx-opt__ck">' + K.icon('check') + '</span></button>';
+    }).join('') + '</div>');
+  }
+  function infoSheet() {
+    var M = metric(S.metric);
+    sheet('<h2 class="dx-sheet__h">' + esc(M.label) + '</h2><p class="dx-sheet__p">' + esc(M.how) + '</p>' +
+      '<p class="dx-sheet__p">Ranks never show money. Only pools that choose to be listed show near you.</p>' +
+      '<button class="dx-btn dx-btn--soft dx-btn--block" data-dx-close-sheet>Got it</button>');
+  }
 
-  /* ---------- Map: a calm flat neighbourhood map, drawn here. Pins are places with open plans, never people. ---------- */
+  /* ---------- Map: a calm flat neighbourhood map, drawn here. Pins are places with open plans, as vibe glyphs. ---------- */
   function svgHTML(sfx) {
     var cas = '', fil = '';
     ROADS.forEach(function (r) {
@@ -278,10 +293,11 @@
       '<path class="dx-m-water" d="M554 -400 C558 -100 566 40 557 160 C548 280 540 360 549 460 C558 560 586 640 581 760 C577 860 590 1000 596 1200 L1300 1200 L1300 -400 Z"/>' +
       '</svg>';
   }
-  function pinsHTML(only) {
+  function pinsHTML(only, inert) {
     return visible().filter(function (o) { return !only || o.id === only; }).map(function (o) {
-      var inner = o.photo ? '<img src="' + PH[o.photo] + '" alt="">' : ic(o.interest);
-      return '<button class="dx-pin" data-dx-pin="' + o.id + '" data-dx-int="' + o.interest + '" data-dx-x="' + o.x + '" data-dx-y="' + o.y + '" aria-label="' + esc(o.title + ', ' + o.place + ', ' + o.short) + '">' + inner + '</button>';
+      var at = ' data-dx-vibe="' + o.vibe + '" data-dx-x="' + o.x + '" data-dx-y="' + o.y + '"';
+      return inert ? '<span class="dx-pin"' + at + '>' + gl(o.vibe) + '</span>'
+        : '<button class="dx-pin" data-dx-pin="' + o.id + '"' + at + ' aria-label="' + esc(o.title + ', ' + o.place + ', ' + o.short) + '">' + gl(o.vibe) + '</button>';
     }).join('');
   }
   function labelsHTML() {
@@ -289,19 +305,27 @@
   }
   function mapHTML(kind, only) {
     S.n += 1;
-    var o = only ? find(only) : null;
-    return '<div class="dx-map dx-map--' + kind + '" data-dx-kind="' + kind + '"' + (o ? ' data-dx-fx="' + o.x + '" data-dx-fy="' + o.y + '" aria-hidden="true"' : ' role="group" aria-label="Map of places with open plans near you"') + ' data-from="' + F.base + '">' +
-      '<div class="dx-world">' + svgHTML(S.n) + labelsHTML() + '<div data-from="' + F.pins + '">' + pinsHTML(only) + '</div></div>' +
-      (kind === 'page' ? '<button class="dx-mbtn" data-dx-expand aria-label="Open the full map">' + ic('expand') + '</button>' : '') +
-      '<div class="dx-pcard" hidden data-from="' + F.card + '"></div></div>';
+    var o = only ? find(only) : null, inert = kind === 'mini' || kind === 'cover';
+    return '<div class="dx-map dx-map--' + kind + '" data-dx-kind="' + kind + '"' + (o ? ' data-dx-fx="' + o.x + '" data-dx-fy="' + o.y + '"' : '') +
+      (inert ? ' aria-hidden="true"' : ' role="group" aria-label="Map of places with open plans near you"') + ' data-from="' + F.base + '">' +
+      '<div class="dx-world">' + svgHTML(S.n) + labelsHTML() + '<div data-from="' + F.pins + '">' + pinsHTML(only, inert) + '</div></div>' +
+      (inert ? '' : '<div class="dx-pcard" hidden data-from="' + F.card + '"></div>') + '</div>';
   }
-  function chipsHTML() {
-    return '<div class="dx-chips" role="group" aria-label="Filter by interest" data-from="' + F.chips + '">' + DX.interests.map(function (x) {
-      return '<button class="dx-chip" data-dx-int-chip="' + x[0] + '" aria-pressed="' + !!S.ints[x[0]] + '">' + ic(x[0]) + esc(x[1]) + '</button>';
-    }).join('') + '</div>';
+  function vibeBtn(float) {
+    var v = S.vibe;
+    return '<button class="dx-sort' + (float ? ' dx-sort--float' : '') + '" data-dx-vibes aria-haspopup="dialog" data-from="' + F.sort + '">' + (v ? gl(v) : ic('map')) +
+      '<span data-dx-vibelabel>' + (v ? esc(vibeLabel(v)) : 'All vibes') + '</span>' + K.icon('down') + '</button>';
+  }
+  function vibeSheet() {
+    var list = [['', 'All vibes']].concat(DX.vibes);
+    sheet('<h2 class="dx-sheet__h">Show plans for</h2><div class="dx-opts">' + list.map(function (x) {
+      return '<button class="dx-opt dx-opt--row" data-dx-vibe-pick="' + x[0] + '" aria-pressed="' + (S.vibe === x[0]) + '"><span class="dx-opt__ic">' + (x[0] ? gl(x[0]) : ic('map')) + '</span>' +
+        '<span class="dx-main"><span class="dx-t">' + esc(x[1]) + '</span></span><span class="dx-opt__ck">' + K.icon('check') + '</span></button>';
+    }).join('') + '</div>');
   }
   function insets(m) {
     if (m.kind === 'cover') { return { t: 40, b: 60, l: 20, r: 20 }; }
+    if (m.kind === 'mini') { return { t: 10, b: 10, l: 12, r: 12 }; }
     if (m.kind !== 'layer') { return { t: 18, b: 18, l: 16, r: 16 }; }
     var L = m.el.closest('.dx-layer'), fl = L && L.querySelector('.dx-mfloat'), top = m.el.getBoundingClientRect().top;
     var t = fl ? fl.getBoundingClientRect().bottom - top + 14 : 130;
@@ -312,6 +336,7 @@
     if (!W || !H) { return; }
     var n = insets(m), aw = W - n.l - n.r, ah = H - n.t - n.b, b = BOUNDS;
     if (m.focus) { b = { x0: m.focus[0] - 210, x1: m.focus[0] + 210, y0: m.focus[1] - 150, y1: m.focus[1] + 150 }; }
+    if (m.kind === 'mini') { b = { x0: 40, x1: 560, y0: 66, y1: 270 }; }
     var s = Math.min(aw / (b.x1 - b.x0), ah / (b.y1 - b.y0));
     var vx = (b.x0 + b.x1) / 2 - (n.l + aw / 2) / s, vy = (b.y0 + b.y1) / 2 - (n.t + ah / 2) / s;
     m.svg.setAttribute('viewBox', vx.toFixed(1) + ' ' + vy.toFixed(1) + ' ' + (W / s).toFixed(1) + ' ' + (H / s).toFixed(1));
@@ -337,12 +362,12 @@
     S.maps = S.maps.filter(function (m) { if (document.documentElement.contains(m.el)) { return true; } if (S.ro) { S.ro.unobserve(m.el); } return false; });
   }
   function pcardHTML(o) {
-    var img = o.photo ? '<img class="dx-pcard__img" src="' + PH[o.photo] + '" alt="">' : '<span class="dx-pcard__ic">' + ic(o.interest) + '</span>';
+    var img = o.photo ? '<img class="dx-pcard__img" src="' + PH[o.photo] + '" alt="">' : '<span class="dx-pcard__ic">' + gl(o.vibe) + '</span>';
     return img + '<span class="dx-main"><span class="dx-t">' + esc(o.title) + '</span><span class="dx-s">' + esc(o.short + ' · ' + crowd(o).length + ' going') + '</span></span>' +
       '<button class="dx-btn dx-btn--ink dx-btn--s" data-dx-open="' + o.id + '">See plan</button>';
   }
   function select(m, id) {
-    var o = find(id); if (!o) { return; }
+    var o = find(id); if (!o || !m.card) { return; }
     m.sel = id;
     each(m.el.querySelectorAll('.dx-pin'), function (p) { p.classList.toggle('is-sel', p.getAttribute('data-dx-pin') === id); });
     var c = m.card; clearTimeout(c._h); c.innerHTML = pcardHTML(o); c.hidden = false;
@@ -351,7 +376,7 @@
     pan(m);
   }
   function deselect(m) {
-    if (!m.sel) { return; }
+    if (!m || !m.sel) { return; }
     m.sel = null;
     each(m.el.querySelectorAll('.dx-pin.is-sel'), function (p) { p.classList.remove('is-sel'); });
     var c = m.card; c.classList.remove('is-on'); c._h = setTimeout(function () { if (!m.sel) { c.hidden = true; } }, S.still ? 0 : 240);
@@ -366,48 +391,55 @@
     m.world.style.transform = d ? 'translateY(' + (-Math.round(d)) + 'px)' : '';
   }
 
-  /* ---------- Open pools list and filter ---------- */
+  /* ---------- Open pools list and the vibe filter ---------- */
   function orowHTML(o) {
-    var thumb = o.photo ? '<img class="dx-thumb" src="' + PH[o.photo] + '" alt="">' : '<span class="dx-thumb">' + ic(o.interest) + '</span>';
-    var end = o.mine ? '<span class="dx-tag dx-tag--you dx-tag--s">Hosting</span>' : (S.asked[o.id] ? '<span class="dx-tag dx-tag--s">Asked</span>' : stack(crowd(o), 2));
-    return '<button class="dx-orow" data-dx-open="' + o.id + '" data-dx-int="' + o.interest + '">' + thumb +
+    var thumb = o.photo ? '<img class="dx-thumb" src="' + PH[o.photo] + '" alt="">' : '<span class="dx-thumb">' + gl(o.vibe) + '</span>';
+    var end = o.mine ? '<span class="dx-tag dx-tag--you dx-tag--s">Hosting</span>' : (S.asked[o.id] ? '<span class="dx-tag dx-tag--s">Asked</span>' : '<span class="dx-going">' + crowd(o).length + ' going</span>');
+    return '<button class="dx-orow" data-dx-open="' + o.id + '" data-dx-vibe="' + o.vibe + '">' + thumb +
       '<span class="dx-main"><span class="dx-t">' + esc(o.title) + '</span><span class="dx-s">' + esc(o.short + ' · ' + o.area) + '</span></span>' + end + '</button>';
   }
-  function openListHTML() {
-    return '<div class="dx-card dx-list"><div class="dx-rows">' + visible().map(orowHTML).join('') + '</div><p class="dx-empty" data-dx-empty hidden></p></div>';
+  function openListHTML(filtered) {
+    return '<div class="dx-card dx-list"' + (filtered ? '' : ' data-dx-nofilter') + '><div class="dx-rows">' + visible().map(orowHTML).join('') + '</div><p class="dx-empty" data-dx-empty hidden></p></div>';
   }
-  function anyInt() { for (var k in S.ints) { if (S.ints[k]) { return true; } } return false; }
   function applyFilter() {
-    var any = anyInt(), on = function (i) { return !any || !!S.ints[i]; };
-    each(all('[data-dx-int-chip]'), function (c) { c.setAttribute('aria-pressed', String(!!S.ints[c.getAttribute('data-dx-int-chip')])); });
-    each(all('.dx-pin'), function (p) { p.classList.toggle('is-off', !on(p.getAttribute('data-dx-int'))); });
-    each(all('.dx-orow'), function (r) { r.hidden = !on(r.getAttribute('data-dx-int')); });
+    var v = S.vibe, on = function (x) { return !v || x === v; };
+    each(all('[data-dx-vibes]'), function (b) { b.outerHTML = vibeBtn(b.classList.contains('dx-sort--float')); });
+    each(all('.dx-pin'), function (p) { p.classList.toggle('is-off', !on(p.getAttribute('data-dx-vibe'))); });
+    each(all('.dx-orow'), function (r) { r.hidden = !r.closest('[data-dx-nofilter]') && !on(r.getAttribute('data-dx-vibe')); });
     each(all('[data-dx-empty]'), function (e) {
       var shown = e.parentNode.querySelectorAll('.dx-orow:not([hidden])').length;
-      var names = DX.interests.filter(function (x) { return S.ints[x[0]]; }).map(function (x) { return x[1]; }).join(' or ');
-      e.hidden = shown > 0; e.textContent = 'No open ' + names + ' plans nearby yet. Start one and people can ask to join.';
+      e.hidden = shown > 0; e.textContent = 'No open ' + (v ? vibeLabel(v) + ' ' : '') + 'plans nearby yet. Start one and people can ask to join.';
     });
-    S.maps.forEach(function (m) { if (m.sel) { var o = find(m.sel); if (!o || !on(o.interest)) { deselect(m); } } });
+    each(all('[data-dx-count]'), function (e) { e.textContent = visible().filter(function (o) { return on(o.vibe); }).length + ' this week'; });
+    S.maps.forEach(function (m) { if (m.sel) { var o = find(m.sel); if (!o || !on(o.vibe)) { deselect(m); } } });
   }
 
   /* ---------- Views ---------- */
-  function nearHTML(kind) {
-    return chipsHTML() + mapHTML(kind) +
-      '<p class="dx-cap">' + ic('place') + 'Pins are places with open plans, never people.</p>' +
-      '<div class="dx-sec"><h2 class="dx-sec__t">Open pools</h2><span class="dx-sec__r">' + visible().length + ' this week</span></div>' +
-      '<p class="dx-rule dx-rule--inline">' + ic('lock') + DX.line + '</p>' + openListHTML() +
-      '<button class="dx-btn dx-btn--ink dx-btn--block dx-startbtn" data-dx-start>' + ic('plus') + 'Start an open pool</button>';
+  function nearCardHTML() {
+    var list = visible().filter(function (o) { return !o.mine; }), areas = [];
+    list.forEach(function (o) { if (areas.indexOf(o.area) < 0) { areas.push(o.area); } });
+    return '<button class="dx-ncard dx-card" data-dx-expand aria-label="Open the map of plans near you">' + mapHTML('mini') +
+      '<span class="dx-ncard__row"><span class="dx-main"><span class="dx-t">' + list.length + ' plans near you this week</span>' +
+      '<span class="dx-s">' + esc(areas.slice(0, 2).join(', ') + ' and more') + '</span></span><span class="dx-ncard__go">' + ic('chev') + '</span></span></button>';
+  }
+  function openSecHTML(filtered) {
+    return '<div class="dx-sec"><h2 class="dx-sec__t">Open pools</h2><span class="dx-sec__r"' + (filtered ? ' data-dx-count' : '') + '>' + visible().length + ' this week</span></div>' +
+      '<p class="dx-rule dx-rule--inline">' + K.icon('lock') + DX.line + '</p>' + openListHTML(filtered) +
+      '<button class="dx-btn dx-btn--ink dx-btn--block dx-startbtn" data-dx-start>' + K.icon('plus') + 'Start an open pool</button>';
   }
   function viewHTML() {
     var ex = '<p class="dx-ex">' + DX.note + '</p>';
-    if (S.view === 'near') { return '<div class="dx-scroll" style="--dx-pt:' + S.padTop + '"><div class="dx-page">' + nearHTML('near') + ex + '</div></div>'; }
+    if (S.view === 'near') {
+      return '<div class="dx-scroll" style="--dx-pt:' + S.padTop + '"><div class="dx-page"><div class="dx-sortrow dx-sortrow--top">' + vibeBtn() + '</div>' +
+        mapHTML('near') + openSecHTML(true) + ex + '</div></div>';
+    }
     if (S.view === 'ranks') { return '<div class="dx-scroll" style="--dx-pt:' + S.padTop + '"><div class="dx-page">' + rankHTML() + boardHTML(0, 'Leaderboard') + ex + '</div></div>'; }
     return '<header class="dx-top"><span class="dx-top__t">Discover</span></header>' +
-      '<div class="dx-scroll"><div class="dx-page">' +
-      '<h1 class="k-title dx-title">Discover</h1><p class="dx-lead">How your pools rank, and plans happening around you.</p>' +
-      rankHTML() + boardHTML(5, 'Top pools') +
-      '<div class="dx-sec"><h2 class="dx-sec__t dx-sec__t--mark">Near you</h2><span class="dx-sec__r">St. Louis</span></div>' +
-      nearHTML('page') + ex + '</div></div>';
+      '<div class="dx-scroll dx-scroll--root"><div class="dx-page">' +
+      '<div class="dx-head"><h1 class="k-title">Discover</h1></div>' +
+      rankHTML() + boardHTML(3, 'Top pools') +
+      '<div class="dx-sec"><h2 class="dx-sec__t dx-sec__t--mark">Near you</h2></div>' + nearCardHTML() +
+      openSecHTML(false) + ex + '</div></div>';
   }
   function render() {
     var sc = S.root.querySelector('.dx-scroll'), y = sc ? sc.scrollTop : 0;
@@ -419,7 +451,7 @@
   }
   function onScroll() {
     if (!S || S.view !== 'all') { return; }
-    var sc = S.root.querySelector('.dx-scroll'); S.root.classList.toggle('is-scrolled', !!sc && sc.scrollTop > 40);
+    var sc = S.root.querySelector('.dx-scroll'); S.root.classList.toggle('is-scrolled', !!sc && sc.scrollTop > 44);
   }
 
   /* ---------- Pushed layers ---------- */
@@ -440,8 +472,8 @@
       return topbar(L.back, false, 'Ranks') + '<div class="dx-lscroll dx-lscroll--top dx-lscroll--plain"><div class="dx-page">' + rankHTML() + boardHTML(0, 'Leaderboard') + '<p class="dx-ex">' + DX.note + '</p></div></div>';
     }
     return '<div data-from="' + F.full + '">' + mapHTML('layer') + '</div>' + topbar(L.back, true) +
-      '<div class="dx-mfloat">' + chipsHTML() + '</div>' +
-      '<div class="dx-act"><button class="dx-btn dx-btn--ink dx-btn--block" data-dx-start>' + ic('plus') + 'Start an open pool</button></div>';
+      '<div class="dx-mfloat">' + vibeBtn(true) + '</div>' +
+      '<div class="dx-act"><button class="dx-btn dx-btn--ink dx-btn--block" data-dx-start>' + K.icon('plus') + 'Start an open pool</button></div>';
   }
   function push(type, arg, now) {
     var prev = top();
@@ -509,22 +541,23 @@
       (req.length ? '<div class="dx-reqs">' + req.map(function (n) {
         return '<div class="dx-req">' + mono(n, 'dx-av--l') + '<span class="dx-main"><span class="dx-t">' + esc(n) + '</span><span class="dx-s">Wants to join</span></span>' +
           '<button class="dx-quiet" data-dx-decline="' + esc(n) + '">Not now</button><button class="dx-btn dx-btn--ink dx-btn--s" data-dx-approve="' + esc(n) + '">Let in</button></div>';
-      }).join('') + '</div>' : '<p class="dx-fine">People nearby who share the interest can ask. You choose who’s in.</p>');
+      }).join('') + '</div>' : '<p class="dx-fine">People nearby can ask to join. You choose who’s in.</p>');
   }
   function openHTML(o, back) {
     var n = crowd(o).length, left = Math.max(0, o.max - n);
     var cover = o.photo ? '<img src="' + PH[o.photo] + '" alt="">' : mapHTML('cover', o.id);
     return topbar(back, true) +
       '<div class="dx-lscroll" data-from="' + F.page + '"><div class="dx-cover">' + cover + '</div><div class="dx-opage">' +
-      '<div class="dx-tags"><span class="dx-tag">' + ic(o.interest) + esc(intLabel(o.interest)) + '</span><span class="dx-tag">18+</span>' + (o.mine ? '<span class="dx-tag dx-tag--you">You’re hosting</span>' : '') + '</div>' +
-      '<h1 class="dx-otitle">' + esc(o.title) + '</h1><p class="dx-oplan">' + esc(o.plan) + '</p>' +
+      '<div class="dx-tags"><span class="dx-tag">' + gl(o.vibe) + esc(vibeLabel(o.vibe)) + '</span><span class="dx-tag">18+</span>' + (o.mine ? '<span class="dx-tag dx-tag--you">You’re hosting</span>' : '') + '</div>' +
+      '<h1 class="dx-otitle">' + esc(o.title) + '</h1>' +
+      '<p class="dx-rule dx-rule--title">' + K.icon('lock') + DX.line + '</p>' +
+      '<p class="dx-oplan">' + esc(o.plan) + '</p>' +
       '<ul class="dx-facts">' +
         fact('cal', o.day + ' · ' + o.time, o.length) +
         fact('pin', o.place, o.mine ? 'Exact spot goes only to people you let in' : o.area + ' · exact spot shared once you’re in') +
-        fact('people', n + ' going · ' + left + ' spot' + (left === 1 ? '' : 's') + ' left', null, '<span data-from="' + F.faces + '">' + stack(crowd(o), 6, 'dx-av--m') + '</span>') +
+        fact('people', n + ' going · ' + left + ' spot' + (left === 1 ? '' : 's') + ' left', friendLine(o), '<span data-from="' + F.faces + '">' + stack(crowd(o), 6, 'dx-av--m') + '</span>') +
       '</ul>' + hostPart(o) +
-      '<p class="dx-rule">' + K.icon('lock') + DX.line + '</p>' +
-      '<p class="dx-fine">' + (o.mine ? 'The group chat is open to everyone you let in.' : 'The group chat opens once the host lets you in.') + '</p>' +
+      '<p class="dx-fine dx-chatline">' + (o.mine ? 'The group chat is open to everyone you let in.' : 'The group chat opens once the host lets you in.') + '</p>' +
       '<div class="dx-safety"><button data-dx-report="' + o.id + '">' + ic('flag') + 'Report</button><button data-dx-block="' + o.id + '">' + ic('block') + 'Block</button></div>' +
       '<p class="dx-ex">' + DX.note + '</p></div></div>' +
       '<div class="dx-act">' + actHTML(o) + '</div>';
@@ -533,7 +566,7 @@
   /* ---------- Start an open pool ---------- */
   function fchips(key, list, cur, withIcon) {
     return '<div class="dx-chips dx-chips--wrap" role="group">' + list.map(function (x) {
-      return '<button class="dx-chip" data-dx-f="' + key + '" data-dx-v="' + esc(x[0]) + '" aria-pressed="' + (cur === x[0]) + '">' + (withIcon ? ic(x[0]) : '') + esc(x[1]) + '</button>';
+      return '<button class="dx-chip" data-dx-f="' + key + '" data-dx-v="' + esc(x[0]) + '" aria-pressed="' + (cur === x[0]) + '">' + (withIcon ? gl(x[0]) : '') + esc(x[1]) + '</button>';
     }).join('') + '</div>';
   }
   function startHTML(back) {
@@ -541,7 +574,8 @@
     return topbar(back, false) +
       '<div class="dx-lscroll dx-lscroll--top"><div class="dx-page" data-from="' + F.form + '">' +
       '<h1 class="dx-otitle">Start an open pool</h1><p class="dx-oplan">Post a plan. People nearby ask to join, and you choose who’s in.</p>' +
-      '<div class="dx-field"><span class="dx-label">Interest</span>' + fchips('int', DX.interests, f.int, true) + '</div>' +
+      '<p class="dx-rule dx-rule--title">' + K.icon('lock') + DX.line + '</p>' +
+      '<div class="dx-field"><span class="dx-label">Vibe</span><span data-from="' + F.chips + '">' + fchips('vibe', DX.vibes, f.vibe, true) + '</span></div>' +
       '<div class="dx-field"><label class="dx-label" for="' + id + 'p">Plan</label><input class="dx-input" id="' + id + 'p" data-dx-plan maxlength="48" autocomplete="off" placeholder="Pickup run at the courts" value="' + esc(f.plan) + '"></div>' +
       '<div class="dx-field"><span class="dx-label">Where</span>' + fchips('area', Object.keys(DX.areas).map(function (a) { return [a, a]; }), f.area) +
         '<p class="dx-hint">Area only. The exact spot goes to people you let in.</p></div>' +
@@ -549,20 +583,20 @@
         '<div class="dx-selectw"><select class="dx-select" data-dx-time aria-label="Time">' + DX.times.map(function (t) { return '<option' + (t === f.time ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>' + K.icon('down') + '</div></div>' +
       '<div class="dx-field"><span class="dx-label">How many people</span><div class="dx-step"><button data-dx-size="-1" aria-label="Fewer people">' + ic('minus') + '</button><output data-dx-sizev>' + f.size + '</output>' +
         '<button data-dx-size="1" aria-label="More people">' + K.icon('plus') + '</button><span>including you</span></div></div>' +
-      '<p class="dx-rule">' + K.icon('lock') + DX.line + '</p><p class="dx-fine">Open pools are 18+. You approve everyone who asks.</p>' +
+      '<p class="dx-fine dx-chatline">Open pools are 18+. You approve everyone who asks.</p>' +
       '<p class="dx-ex">' + DX.note + '</p></div></div>' +
       '<div class="dx-act"><button class="dx-btn dx-btn--sun dx-btn--block" data-dx-post>Post</button></div>';
   }
   function post(L) {
-    var f = S.form, miss = !f.int ? 'Pick an interest first' : !f.plan.trim() ? 'Add the plan' : !f.area ? 'Pick where' : '';
+    var f = S.form, miss = !f.vibe ? 'Pick a vibe first' : !f.plan.trim() ? 'Add the plan' : !f.area ? 'Pick where' : '';
     if (miss) { toast(miss); var inp = L.el.querySelector('[data-dx-plan]'); if (miss === 'Add the plan' && inp) { inp.focus(); } return; }
     var d = DX.days.filter(function (x) { return x[0] === f.day; })[0] || DX.days[0], xy = DX.areas[f.area];
     S.made += 1;
-    var o = { id: 'new' + S.made, interest: f.int, title: f.plan.trim(), plan: 'Posted by you just now.', place: f.area, area: f.area, day: d[2], time: f.time,
+    var o = { id: 'new' + S.made, vibe: f.vibe, title: f.plan.trim(), plan: 'Posted by you just now.', place: f.area, area: f.area, day: d[2], time: f.time,
       short: d[3] + ' ' + f.time, length: 'Up to ' + f.size + ' people', photo: null, mine: true, fresh: true,
       friends: [], others: [], requests: [], max: f.size, x: xy[0] + (S.made - 1) * 14, y: xy[1] };
     DX.open.unshift(o);
-    S.form = { int: '', plan: '', area: '', day: 'Tomorrow', time: '7 pm', size: 6 };
+    S.form = { vibe: '', plan: '', area: '', day: 'Tomorrow', time: '7 pm', size: 6 };
     S.layers.splice(S.layers.indexOf(L), 1); L.el.remove();
     render();
     S.layers.forEach(function (x) { if (x.type === 'map') { refreshLayer(x); } });
@@ -576,18 +610,23 @@
     }
   }
 
-  /* ---------- Sheets (inside the current layer) ---------- */
-  function sheet(L, html) {
-    var sc = document.createElement('div'), sh = document.createElement('div');
-    sc.className = 'dx-scrim'; sh.className = 'dx-sheet'; sh.setAttribute('role', 'dialog'); sh.innerHTML = '<div class="dx-grab"></div>' + html;
-    sc.setAttribute('data-dx-close-sheet', ''); L.el.appendChild(sc); L.el.appendChild(sh);
+  /* ---------- One sheet at a time, over everything (tab bar included) ---------- */
+  function sheet(html, L) {
+    closeSheet(true);
+    var w = document.createElement('div');
+    w.className = 'dx-sheetwrap' + (S.still ? ' dx-still' : '');
+    w.innerHTML = '<div class="dx-scrim" data-dx-close-sheet></div><div class="dx-sheet" role="dialog" aria-modal="true"><div class="dx-grab"></div>' + html + '</div>';
+    S.app.appendChild(w); S.sheet = { el: w, layer: L || null };
+    w.addEventListener('click', onClick);
+    var sc = w.firstChild, sh = w.lastChild;
     if (S.still) { sc.classList.add('is-on'); sh.classList.add('is-on'); } else { sh.getBoundingClientRect(); requestAnimationFrame(function () { sc.classList.add('is-on'); sh.classList.add('is-on'); }); }
   }
-  function closeSheet(L) {
-    var sc = L.el.querySelector('.dx-scrim'), sh = L.el.querySelector('.dx-sheet');
-    if (!sh) { return; }
-    sc.classList.remove('is-on'); sh.classList.remove('is-on');
-    setTimeout(function () { sc.remove(); sh.remove(); }, S.still ? 0 : 360);
+  function closeSheet(now) {
+    if (!S.sheet) { return; }
+    var w = S.sheet.el; S.sheet = null;
+    if (now || S.still) { w.remove(); return; }
+    w.firstChild.classList.remove('is-on'); w.lastChild.classList.remove('is-on');
+    setTimeout(function () { w.remove(); }, 360);
   }
   function names(list) { return list.length < 2 ? list.join('') : list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1]; }
 
@@ -596,9 +635,14 @@
     var out = [];
     if (S.root) { each(S.root.querySelectorAll(sel), function (e) { out.push(e); }); }
     S.layers.forEach(function (L) { each(L.el.querySelectorAll(sel), function (e) { out.push(e); }); });
+    if (S.sheet) { each(S.sheet.el.querySelectorAll(sel), function (e) { out.push(e); }); }
     return out;
   }
-  function layerOf(el) { for (var i = 0; i < S.layers.length; i++) { if (S.layers[i].el.contains(el)) { return S.layers[i]; } } return null; }
+  function layerOf(el) {
+    if (S.sheet && S.sheet.el.contains(el)) { return S.sheet.layer; }
+    for (var i = 0; i < S.layers.length; i++) { if (S.layers[i].el.contains(el)) { return S.layers[i]; } }
+    return null;
+  }
   function onInput(e) {
     var t = e.target;
     if (t.hasAttribute('data-dx-plan')) { S.form.plan = t.value; }
@@ -607,9 +651,9 @@
   function onClick(e) {
     if (!S) { return; }
     var L = layerOf(e.target);
-    if (e.target.hasAttribute && e.target.hasAttribute('data-dx-close-sheet')) { closeSheet(L); return; }
+    if (e.target.hasAttribute && e.target.hasAttribute('data-dx-close-sheet')) { closeSheet(); return; }
     var t = e.target.closest('button');
-    var mapEl = e.target.closest('.dx-map');
+    var mapEl = e.target.closest('.dx-map--page, .dx-map--near, .dx-map--layer');
     if (mapEl && !t && e.target.closest('.dx-pcard') && mapEl._dx.sel) { push('open', mapEl._dx.sel); return; }
     if (mapEl && (!t || !mapEl.contains(t))) { deselect(mapEl._dx); return; }
     if (!t) { return; }
@@ -624,9 +668,12 @@
     else if (t.hasAttribute('data-dx-start')) { push('start'); }
     else if (t.hasAttribute('data-dx-expand')) { push('map'); }
     else if (t.hasAttribute('data-dx-seeall')) { push('ranks'); }
-    else if (a('data-dx-metric')) { S.metric = a('data-dx-metric'); refreshBoards(); }
+    else if (t.hasAttribute('data-dx-sortby')) { sortSheet(); }
+    else if (t.hasAttribute('data-dx-info')) { infoSheet(); }
+    else if (t.hasAttribute('data-dx-vibes')) { vibeSheet(); }
+    else if (a('data-dx-metric')) { S.metric = a('data-dx-metric'); closeSheet(); refreshBoards(); }
+    else if (t.hasAttribute('data-dx-vibe-pick')) { S.vibe = a('data-dx-vibe-pick'); closeSheet(); applyFilter(); }
     else if (a('data-dx-scope')) { S.scope = a('data-dx-scope'); refreshBoards(); }
-    else if (a('data-dx-int-chip')) { var k = a('data-dx-int-chip'); S.ints[k] = !S.ints[k]; applyFilter(); }
     else if (a('data-dx-ask')) { S.asked[a('data-dx-ask')] = true; store(); refreshOpen(a('data-dx-ask')); render(); }
     else if (a('data-dx-unask')) { delete S.asked[a('data-dx-unask')]; store(); refreshOpen(a('data-dx-unask')); render(); toast('Request cancelled'); }
     else if (a('data-dx-approve') && L) {
@@ -636,12 +683,12 @@
     else if (a('data-dx-decline') && L) { o = find(L.arg); o.requests = o.requests.filter(function (n) { return n !== a('data-dx-decline'); }); refreshLayer(L); }
     else if (t.hasAttribute('data-dx-private') && L) {
       o = find(L.arg);
-      sheet(L, '<h2 class="dx-sheet__h">Start a private pool with ' + esc(names(o.others)) + '?</h2>' + stack(o.others.map(function (n) { return { m: n }; }), 6, 'dx-av--m') +
-        '<p class="dx-fine">Each person gets an invite and chooses if they join. Money only moves inside private pools, never in open pools.</p>' +
-        '<button class="dx-btn dx-btn--sun dx-btn--block" data-dx-invite>Send invites</button><button class="dx-btn dx-btn--soft dx-btn--block" data-dx-close-sheet>Not now</button>');
+      sheet('<h2 class="dx-sheet__h">Start a private pool with ' + esc(names(o.others)) + '?</h2>' + stack(o.others.map(function (n) { return { m: n }; }), 6, 'dx-av--m') +
+        '<p class="dx-sheet__p">Each person gets an invite and chooses if they join. Money only moves inside private pools, never in open pools.</p>' +
+        '<button class="dx-btn dx-btn--sun dx-btn--block" data-dx-invite>Send invites</button><button class="dx-btn dx-btn--soft dx-btn--block" data-dx-close-sheet>Not now</button>', L);
     }
-    else if (t.hasAttribute('data-dx-invite') && L) { o = find(L.arg); o.invited = true; closeSheet(L); later(function () { refreshLayer(L); }, S.still ? 0 : 300); toast('Invites sent'); }
-    else if (t.hasAttribute('data-dx-close-sheet') && L) { closeSheet(L); }
+    else if (t.hasAttribute('data-dx-invite') && L) { o = find(L.arg); o.invited = true; closeSheet(); later(function () { refreshLayer(L); }, S.still ? 0 : 300); toast('Invites sent'); }
+    else if (t.hasAttribute('data-dx-close-sheet')) { closeSheet(); }
     else if (a('data-dx-report')) { toast('Thanks for telling us. We’ll take a look.'); }
     else if (a('data-dx-block')) {
       o = find(a('data-dx-block'));
@@ -668,8 +715,8 @@
     var view = opts.view === 'near' || opts.view === 'ranks' ? opts.view : 'all';
     var deep = opts.deep || '';
     S = { el: el, opts: opts, view: view, app: opts.app || el.closest('.k-app') || document.body, padTop: opts.padTop || '16px',
-          still: !!(K && K.still) || /[?&]still=1/.test(location.search), layers: [], maps: [], timers: [], n: 0, made: 0,
-          metric: 'plans', scope: 'friends', ints: {}, blocked: {}, asked: {}, form: { int: '', plan: '', area: '', day: 'Tomorrow', time: '7 pm', size: 6 } };
+          still: !!(K && K.still) || /[?&]still=1/.test(location.search), layers: [], maps: [], timers: [], n: 0, made: 0, sheet: null,
+          metric: 'plans', scope: 'friends', vibe: '', blocked: {}, asked: {}, form: { vibe: '', plan: '', area: '', day: 'Tomorrow', time: '7 pm', size: 6 } };
     S.asked = store(true);
     el.innerHTML = '<div class="dx-root' + (S.still ? ' dx-still' : '') + '" data-view="' + view + '"></div>';
     S.root = el.firstChild;
@@ -686,6 +733,7 @@
   function unmount() {
     if (!S) { return; }
     S.timers.forEach(clearTimeout);
+    closeSheet(true);
     var had = S.layers.length;
     S.layers.forEach(function (L) { L.el.remove(); });
     S.layers = [];

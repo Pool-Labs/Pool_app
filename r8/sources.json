@@ -17,7 +17,7 @@
     {
       "ref": "R7-home-04",
       "app": "Apple Wallet",
-      "took": "pools as a stack of cards; a strip of each card behind shows, swipe or tap to bring one front"
+      "took": "one card in front, the others as tappable strips under it in a fixed order"
     },
     {
       "ref": "R8-home-01",
@@ -127,11 +127,16 @@
     {
       "ref": "R8-dupe-01",
       "app": "Venmo",
-      "took": "a bottom sheet that asks one plain question, one big button and a quiet way back (the duplicate check itself is a common banking pattern)",
+      "took": "a bottom sheet with one plain sentence, one filled button and one outlined one (here the safe choice is the filled one)",
       "mobbin": "https://mobbin.com/screens/fc850883-a942-4c4a-919b-dedadc05ff47"
     }
   ],
   "landed": [
+    {
+      "ref": "R8-landed-03",
+      "app": "Revolut",
+      "took": "a bank top-up shows as pending; the balance only changes once it clears (known pattern)"
+    },
     {
       "ref": "E-08",
       "app": "Cash App",
@@ -238,7 +243,12 @@
     {
       "ref": "R8-dx-01",
       "app": "Strava",
-      "took": "the leaderboard as plain numbered rows, with filter pills above the list"
+      "took": "the leaderboard as plain numbered rows under one filter control"
+    },
+    {
+      "ref": "R8-dx-13",
+      "app": "StubHub",
+      "took": "a filter as one small button with a down arrow that opens a sheet"
     },
     {
       "ref": "R8-dx-02",
@@ -248,22 +258,12 @@
     {
       "ref": "R8-dx-04",
       "app": "Snap Map",
-      "took": "places as round photo pins in a white ring, small uppercase neighbourhood labels (places only, never people)"
-    },
-    {
-      "ref": "R8-dx-05",
-      "app": "Meetup",
-      "took": "filter chips right above the map, and a small card at the bottom of the map for the tapped pin"
+      "took": "places as round glyph pins in a white ring, small uppercase neighbourhood labels (places only)"
     },
     {
       "ref": "R8-dx-06",
       "app": "Artsy",
       "took": "a quiet, mostly neutral base map so the pins carry the colour"
-    },
-    {
-      "ref": "R8-dx-10",
-      "app": "Bumble BFF",
-      "took": "interests as pill chips you tap (with icons, never emoji)"
     }
   ],
   "dx-ranks": [
@@ -275,7 +275,12 @@
     {
       "ref": "R8-dx-01",
       "app": "Strava",
-      "took": "the leaderboard as plain numbered rows, with filter pills above the list"
+      "took": "the leaderboard as plain numbered rows under one filter control"
+    },
+    {
+      "ref": "R8-dx-13",
+      "app": "StubHub",
+      "took": "a filter as one small button with a down arrow that opens a sheet"
     },
     {
       "ref": "R8-dx-02",
@@ -287,17 +292,17 @@
     {
       "ref": "R8-dx-12",
       "app": "Snap Map",
-      "took": "the map opens full screen with filter chips floating on top"
+      "took": "the map opens full screen with the filter floating on top"
     },
     {
       "ref": "R8-dx-04",
       "app": "Snap Map",
-      "took": "places as round photo pins in a white ring, small uppercase neighbourhood labels (places only, never people)"
+      "took": "places as round glyph pins in a white ring, small uppercase neighbourhood labels (places only)"
     },
     {
       "ref": "R8-dx-05",
       "app": "Meetup",
-      "took": "filter chips right above the map, and a small card at the bottom of the map for the tapped pin"
+      "took": "a small card at the bottom of the map for the tapped pin, the only place the photo shows"
     },
     {
       "ref": "R8-dx-06",
@@ -305,9 +310,9 @@
       "took": "a quiet, mostly neutral base map so the pins carry the colour"
     },
     {
-      "ref": "R8-dx-10",
-      "app": "Bumble BFF",
-      "took": "interests as pill chips you tap (with icons, never emoji)"
+      "ref": "R8-dx-13",
+      "app": "StubHub",
+      "took": "a filter as one small button with a down arrow that opens a sheet"
     }
   ],
   "dx-open": [
@@ -319,7 +324,7 @@
     {
       "ref": "R8-dx-08",
       "app": "Partiful",
-      "took": "who is going as one row of faces with a count"
+      "took": "who is going as one row with a count"
     },
     {
       "ref": "R8-dx-11",
@@ -336,7 +341,7 @@
     {
       "ref": "R8-dx-10",
       "app": "Bumble BFF",
-      "took": "interests as pill chips you tap (with icons, never emoji)"
+      "took": "vibes as pill chips you tap (with icons, never emoji)"
     }
   ]
 }

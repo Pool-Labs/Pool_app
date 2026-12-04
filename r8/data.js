@@ -34,19 +34,19 @@ window.POOL_DATA = (function () {
   var pools = [
     { id: 'fd', name: 'Friday dinners', short: 'Fridays', amount: 240, goal: null, goalLabel: null,
       members: ['ana', 'jo', 'sam', 'maya', 'leo', 'you'], inCount: 6, size: 6,
-      line: '6 of 6 in · Friday 8 pm · ready to spend', when: 'Every Friday · 8 pm', status: 'Booked',
+      line: '6 in · Friday 8 pm · ready to spend', when: 'Every Friday · 8 pm', status: 'Booked',
       look: 'photo', cover: 'hotpot', colour: 'red', moments: ['m1', 'm4'] },
     { id: 'st', name: 'Spring trip', short: 'Spring trip', amount: 1180, goal: 1800, goalLabel: 'March',
       members: ['kai', 'maya', 'ana', 'you'], inCount: 4, size: 5,
-      line: '4 of 5 in · $1,180 of $1,800 · March', when: 'March',
+      line: '4 in · $1,180 of $1,800 · March', when: 'March',
       look: 'sky', cover: 'laugh', colour: 'sky', moments: ['m3', 'm6'] },
     { id: 'ap', name: 'Apartment 4B', short: 'Apt 4B', amount: 145, goal: null, goalLabel: null,
       members: ['sam', 'leo', 'you'], inCount: 3, size: 3,
-      line: '3 of 3 in · home stuff', when: 'Home stuff',
+      line: '3 in · home stuff', when: 'Home stuff',
       look: 'navy', cover: null, colour: 'navy', moments: ['m7', 'm8'] },
     { id: 'bd', name: 'Nia’s birthday', short: 'Nia’s bday', amount: 95, goal: 150, goalLabel: 'Dec 12',
       members: ['jo', 'maya', 'leo', 'you', 'sam'], inCount: 5, size: 6,
-      line: '5 of 6 in · $95 of $150 · Dec 12', when: 'Dec 12',
+      line: '5 in · $95 of $150 · Dec 12', when: 'Dec 12',
       look: 'sun', cover: 'flash', colour: 'sun', moments: ['m2', 'm5'] }
   ];
 
@@ -87,7 +87,7 @@ window.POOL_DATA = (function () {
     path: [
       { at: 100,  name: 'Founding badge',       what: 'On your profile, forever',               icon: 'star', done: true },
       { at: 250,  name: 'Custom card looks',    what: 'Pick colours for every pool card',       icon: 'card', done: true },
-      { at: 400,  name: 'Drippy',               what: 'Plans, books and pays for your pools',   icon: 'drippy', next: true },
+      { at: 400,  name: 'Full Drippy',          what: 'Plans, books and pays for your pools. Try the preview now', icon: 'drippy', next: true },
       { at: 600,  name: 'Members-only events',  what: 'Pool nights in St. Louis',                icon: 'gift' },
       { at: 800,  name: 'Pool Club tee',        what: 'First clothing drop, members only',       icon: 'tee' },
       { at: 1000, name: 'A say in what’s next', what: 'Vote on new features',              icon: 'spark' }
@@ -114,7 +114,10 @@ window.POOL_DATA.drippyImg = '../img/drippy.webp';
       bd: { c: '#FFD83A', ink: '#172B47', tint: '#FFF6CF', night: '#FFD83A' }
     },
     plan: { fd: 'Friday 8 pm · Booked', st: 'March · Goal $1,800', ap: 'Home stuff · Every month', bd: 'Dec 12 · Goal $150' },
-    ctx: { fd: 'all 6 in · Friday 8 pm', st: 'goal $1,800 · March', ap: 'all 3 in · home stuff', bd: 'goal $150 · Dec 12' },
+    ctx: { fd: '6 in · Friday 8 pm', st: '4 in · goal $1,800 · March', ap: '3 in · home stuff', bd: '5 in · goal $150 · Dec 12' },
+    /* Drippy for you (not one pool): its own line and asks. Pool lines stay inside their pool. */
+    me: { line: 'Want a Sunday recap of all your pools? One note: what each pool added, spent and posted.',
+          asks: ['Send me a Sunday recap', 'How close is Spring trip?', 'What’s coming up this week?'] },
     bank: '4321',
     you: { since: 'Founding member', badge: 'Founding' },
     /* Drippy inside each pool: one specific line, then asks for this pool */
@@ -138,23 +141,24 @@ window.POOL_DATA.drippyImg = '../img/drippy.webp';
       'Start the grocery list': 'Started one with the usual: coffee, eggs, paper towels. Add anything?',
       'What did we spend this month?': 'Owen spent $32 on groceries Sunday. That’s it so far.',
       'Plan Nia’s birthday under $150': 'Dinner, cake and balloons for 6 fits in $150. Want the details?',
-      'Ideas for a gift from all of us': 'Three ideas under $60 coming up. Nia mentioned film cameras twice.'
+      'Ideas for a gift from all of us': 'Three ideas under $60 coming up. Nia mentioned film cameras twice.',
+      'Send me a Sunday recap': 'Done. Every Sunday you get one note: what each pool added, spent and posted.',
+      'What’s coming up this week?': 'Friday dinners at 8 on Friday. Nia’s birthday is Dec 12.'
     },
     /* Two voices: playful (light slang, never trying too hard) and plain */
     voice: {
       play: {
-        landed: function (p, a) {
-          var t = { fd: 'Fridays just got ' + m(a) + ' tastier', st: 'Spring trip just got ' + m(a) + ' closer',
-                    ap: 'Apartment 4B just got ' + m(a) + ' cozier', bd: 'Nia’s birthday just got ' + m(a) + ' louder' };
-          return t[p.id] || ('Added to ' + p.name);
-        },
+        /* Money from the bank is on its way, never shown as arrived */
+        landed: function (p, a) { return m(a) + ' is heading to ' + p.short; },
+        to: function (p) { return 'heading to ' + p.name; },
         recent: 'Just now', momentsSub: 'Only friends. Only pools you’re in.', drippyHi: 'Hey Jordan',
         newPool: 'New pools are coming. Hang tight', photo: 'Photos are coming. Save that pic',
         soon: 'Coming soon, promise', card: 'Card details are coming soon', members: 'The members list is coming soon',
         bank: 'Linked bank settings are coming', said: 'Saved. Your note shows on the moment'
       },
       plain: {
-        landed: function (p) { return 'Added to ' + p.name; },
+        landed: function (p, a) { return m(a) + ' on its way to ' + p.name; },
+        to: function (p) { return 'on its way to ' + p.name; },
         recent: 'Recent', momentsSub: 'From pools you’re in', drippyHi: 'Drippy',
         newPool: 'New pools are coming', photo: 'Photos are coming',
         soon: 'Coming soon', card: 'Card details are coming', members: 'The members list is coming',
