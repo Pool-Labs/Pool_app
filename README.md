@@ -7,6 +7,8 @@ index.html        hub listing the rounds
 fonts/  img/      shared fonts and example photos (placeholders)
 r6/               Round 6: Pool in six worlds (one folder per world)
 r7/               Round 7: three structures on one shared kit (kit.css, kit.js)
+r10/              Round 10: Home stacks (?home=1-4), the swipe that confirms (?slide=0-3), pool chat with Drippy (?chat=1-4)
+r9/               Round 9: the Round 8 lock plus motion and Drippy in the feed
 r8/               Round 8: one app with switchable tabs, look and landing
   STRUCTURE.md    eye path, main action and removals for every screen
   app.*           core app (p8- classes); discover.* the Discover module (dx- classes)
