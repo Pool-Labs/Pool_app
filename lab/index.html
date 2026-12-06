@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Pool · Lab: five physics ideas</title>
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../r11/fonts.css">
+<style>
+:root { --ink: #172B47; --sky: #86CBEB; --sky2: #A9E4FF; --sky3: #DDF4FF; --sun: #FFD83A; --red: #D93042; --deep: #A3101F; --ease: cubic-bezier(.2, .9, .25, 1); --spring: cubic-bezier(.34, 1.4, .5, 1); --mute: rgba(23, 43, 71, .6); --rule: rgba(23, 43, 71, .1); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font: 500 16px/1.35 Figtree, system-ui, sans-serif; color: var(--ink); background: linear-gradient(180deg, var(--sky3), #fff 360px) no-repeat, #fff; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+button, input { font: inherit; color: inherit; background: none; border: 0; }
+button { cursor: pointer; }
+.money { font-family: "Titan One", Figtree, sans-serif; font-weight: 400; }
+.av { display: block; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+h1 { font: 900 34px/.98 Fraunces, serif; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; letter-spacing: -.02em; }
+h2 { margin: 30px 0 12px; font: 700 13px/1 Figtree; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.sub { margin-top: 8px; font-size: 15.5px; color: var(--mute); }
+.hint { margin-top: 12px; text-align: center; font-size: 14px; color: var(--mute); }
+.ex { margin-top: 30px; text-align: center; font-size: 12.5px; color: rgba(23, 43, 71, .45); }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; padding: 0 22px; border-radius: 25px; background: var(--ink); color: #fff; font: 700 16px/1 Figtree; transition: transform .14s var(--ease); }
+.pill:active { transform: scale(.96); }
+.pill.sun { background: var(--sun); color: var(--ink); }
+.pill.line { background: rgba(23, 43, 71, .07); color: var(--ink); }
+.top { position: sticky; top: 0; z-index: 30; padding: calc(env(safe-area-inset-top) + 10px) 0 10px; background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+.tabs { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; background: rgba(23, 43, 71, .06); font: 700 14px/36px Figtree; }
+.tab[aria-selected="true"] { background: var(--ink); color: #fff; }
+.scr { display: none; padding: 20px 20px calc(env(safe-area-inset-bottom) + 40px); }
+.scr.on { display: block; }
+
+/* 1 · The vessel */
+.vessel { position: relative; margin-top: 40px; touch-action: pan-y; }
+.vin { position: relative; height: 300px; border-radius: 36px; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 3px var(--ink); }
+#vc { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vbal { position: absolute; left: 0; right: 0; top: 34px; text-align: center; pointer-events: none; }
+.vbal .money { display: block; font-size: 56px; line-height: 1; }
+.vbal small { display: block; margin-top: 6px; font: 600 14px/1 Figtree; color: var(--mute); }
+.vin::after { content: ""; position: absolute; inset: 0; border-radius: 36px; box-shadow: inset 0 0 0 3px var(--ink); pointer-events: none; }
+.rim { position: absolute; left: 0; right: 0; top: -24px; height: 48px; pointer-events: none; }
+.rav { position: absolute; top: 0; width: 48px; height: 48px; transform: translateX(-50%); animation: bob 3.4s ease-in-out infinite; }
+.rav:nth-child(2) { animation-delay: -.7s; } .rav:nth-child(3) { animation-delay: -1.4s; } .rav:nth-child(4) { animation-delay: -2.1s; } .rav:nth-child(5) { animation-delay: -2.8s; }
+.rav svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.rav circle { fill: none; stroke-width: 3.5; }
+.rav .rb { stroke: #fff; } .rav .rf { stroke: var(--red); stroke-linecap: round; transition: stroke-dasharray .6s var(--ease); }
+.rav .av { position: absolute; left: 6px; top: 6px; width: 36px; height: 36px; }
+@keyframes bob { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, -4px); } }
+.vrow { display: flex; gap: 10px; margin-top: 16px; }
+.vrow .pill { flex: 1; padding: 0 12px; }
+.wal { position: relative; padding-top: 112px; perspective: 1400px; }
+.wc { position: absolute; left: 0; right: 0; height: 210px; border-radius: 24px; padding: 18px 20px; display: flex; justify-content: space-between; font: 700 17px/1 Figtree; color: #fff; box-shadow: 0 -6px 16px -8px rgba(10, 20, 36, .3); }
+.wc .money { font-size: 20px; }
+.wc1 { top: 0; background: var(--ink); } .wc2 { top: 56px; background: var(--sky); color: var(--ink); }
+.flip { position: relative; height: 214px; transform-style: preserve-3d; transition: transform .75s var(--spring); touch-action: none; cursor: grab; }
+.flip.on { transform: rotateY(180deg); }
+.fc { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; color: #fff; box-shadow: 0 -8px 20px -8px rgba(10, 20, 36, .36), 0 18px 30px -20px rgba(10, 20, 36, .5); }
+.fc::after { content: ""; position: absolute; inset: -20%; background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .32) 50%, transparent 58%); transform: translateX(-110%); pointer-events: none; }
+.flip.go .fc::after { animation: sheen .8s var(--ease); }
+@keyframes sheen { to { transform: translateX(110%); } }
+.front img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.front::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10, 20, 36, .08) 30%, rgba(10, 20, 36, .6)); }
+.fin { position: absolute; inset: 0; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; }
+.fin .r { display: flex; justify-content: space-between; align-items: center; font: 700 17px/1 Figtree; }
+.fin .big { font-size: 40px; }
+.wm { font-family: "Titan One"; font-size: 22px; }
+.back { transform: rotateY(180deg); background: var(--red); padding: 18px 20px; }
+.back h3 { font: 700 15px/1 Figtree; opacity: .85; }
+.perm { margin-top: 10px; display: grid; gap: 7px; }
+.perm div { display: flex; align-items: center; gap: 10px; font: 600 15px/1 Figtree; }
+.perm .av { width: 26px; height: 26px; box-shadow: 0 0 0 2px rgba(255, 255, 255, .9); }
+.perm span { margin-left: auto; padding: 5px 10px; border-radius: 12px; background: rgba(255, 255, 255, .2); font: 700 12.5px/1 Figtree; }
+.perm span.v { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .55); }
+.back .num { position: absolute; left: 20px; bottom: 16px; font: 600 13px/1 Figtree; opacity: .8; }
+
+/* 2 · Moments */
+.push { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 22px; background: rgba(255, 255, 255, .92); box-shadow: 0 10px 30px -12px rgba(10, 20, 36, .35); margin-top: 18px; transition: opacity .3s, transform .4s var(--ease); }
+.push.off { opacity: 0; transform: translateY(-12px) scale(.98); pointer-events: none; height: 0; padding: 0; margin: 0; overflow: hidden; }
+.push img { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; flex: none; }
+.push p { font: 500 14.5px/1.3 Figtree; }
+.push b { display: block; font-weight: 700; }
+.push .pb { display: flex; gap: 8px; margin-top: 10px; }
+.push .pill { height: 38px; padding: 0 16px; font-size: 14px; }
+.feed { display: grid; gap: 16px; margin-top: 18px; }
+.mc { position: relative; border-radius: 26px; background: #fff; box-shadow: 0 0 0 1px var(--rule), 0 14px 30px -24px rgba(10, 20, 36, .5); overflow: hidden; }
+.mc.new { animation: drop .7s var(--spring); }
+@keyframes drop { from { transform: translateY(-30px) scale(.96); opacity: 0; } }
+.mph { display: block; width: 100%; height: 190px; object-fit: cover; }
+.mb { display: flex; gap: 12px; align-items: center; padding: 14px 16px 6px; }
+.mb p { font: 500 16px/1.3 Figtree; }
+.mb small { display: block; margin-top: 2px; font-size: 13.5px; color: var(--mute); }
+.rx { position: relative; z-index: 2; display: flex; gap: 8px; padding: 10px 16px 16px; }
+.rbx { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 18px; background: rgba(23, 43, 71, .06); font: 700 14px/1 Figtree; transition: transform .14s var(--ease); }
+.rbx:active { transform: scale(.92); }
+.rbx.on { background: var(--sky3); box-shadow: inset 0 0 0 1.5px var(--sky); }
+.stk { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.st { position: absolute; left: 0; top: 0; width: 44px; height: 44px; border-radius: 50%; background: #fff; display: grid; place-items: center; font: 24px/1 system-ui; font-style: normal; box-shadow: 0 0 0 2px var(--ink), 0 6px 12px -6px rgba(10, 20, 36, .5); will-change: transform; }
+
+/* 3 · Drippy pill */
+.chat { position: relative; margin: 6px -20px 0; min-height: calc(100vh - 150px); display: flex; flex-direction: column; }
+.chd { padding: 16px 20px; background: var(--red); color: #fff; display: flex; justify-content: space-between; align-items: center; font: 700 18px/1 Figtree; }
+.chd .money { font-size: 22px; }
+.msgs { flex: 1; padding: 16px 20px; display: grid; align-content: start; gap: 12px; }
+.m { display: flex; gap: 10px; align-items: flex-end; }
+.m p { max-width: 78%; padding: 10px 14px; border-radius: 20px 20px 20px 6px; background: rgba(23, 43, 71, .06); font: 500 15.5px/1.3 Figtree; }
+.m p b { display: block; font: 700 12.5px/1.2 Figtree; color: var(--mute); margin-bottom: 2px; }
+.at { font-weight: 700; color: var(--red); }
+.dock { position: sticky; bottom: 0; padding: 10px 16px calc(env(safe-area-inset-bottom) + 12px); background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff 30%); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.isl { position: relative; width: 156px; height: 46px; border-radius: 23px; background: var(--ink); color: #fff; overflow: hidden; transition: width .6s var(--spring), height .6s var(--spring), border-radius .6s var(--ease); animation: breathe 2.6s ease-in-out infinite; }
+.isl.open { width: 100%; height: 352px; border-radius: 30px; animation: none; }
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+.islp { position: absolute; inset: 0; display: flex; align-items: center; gap: 9px; padding: 0 16px 0 6px; font: 700 15px/1 Figtree; transition: opacity .2s; }
+.islp img { width: 34px; height: 34px; border-radius: 50%; background: #fff; object-fit: cover; }
+.islp i { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--sun); font-style: normal; }
+.isl.open .islp { opacity: 0; pointer-events: none; }
+.islc { position: absolute; left: 0; top: 0; width: calc(100vw - 32px); max-width: 100%; padding: 18px 20px; opacity: 0; transition: opacity .25s .1s; pointer-events: none; }
+.isl.open .islc { opacity: 1; pointer-events: auto; transition-delay: .25s; }
+.ik { display: flex; align-items: center; gap: 8px; font: 600 13px/1 Figtree; opacity: .75; }
+.ik img { width: 24px; height: 24px; border-radius: 50%; background: #fff; }
+.islc h3 { margin-top: 12px; font: 900 30px/1 Fraunces, serif; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; }
+.islc .is { margin-top: 6px; font: 500 15px/1.3 Figtree; opacity: .8; }
+.cons { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
+.hold { position: relative; width: 104px; height: 104px; flex: none; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.hold svg, .oth svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.hold circle, .oth circle { fill: none; }
+.hold .bg, .oth .bg { stroke: rgba(255, 255, 255, .16); }
+.hold .fg, .oth .fg { stroke: var(--sun); stroke-linecap: round; }
+.hold .av { position: absolute; left: 14px; top: 14px; width: 76px; height: 76px; transition: transform .2s var(--ease); }
+.hold.down .av { transform: scale(.92); }
+.oths { display: grid; gap: 8px; }
+.oth { position: relative; display: flex; align-items: center; gap: 10px; font: 600 14px/1 Figtree; }
+.oth .rw { position: relative; width: 40px; height: 40px; flex: none; }
+.oth .av { position: absolute; left: 5px; top: 5px; width: 30px; height: 30px; }
+.oth em { font-style: normal; opacity: .65; font-weight: 500; }
+.cst { margin-top: 16px; font: 700 15px/1.3 Figtree; }
+.cst.ok { color: var(--sun); }
+.islx { position: absolute; right: 14px; top: 12px; width: 32px; height: 32px; border-radius: 16px; background: rgba(255, 255, 255, .12); font: 700 18px/32px Figtree; }
+.comp { display: flex; gap: 8px; width: 100%; }
+.comp input { flex: 1; height: 46px; padding: 0 16px; border-radius: 23px; background: rgba(23, 43, 71, .06); outline: 0; }
+.comp button { height: 46px; padding: 0 18px; border-radius: 23px; background: var(--ink); color: #fff; font-weight: 700; }
+
+/* 4 · Peel to put it on */
+.peel { position: relative; height: 220px; margin-top: 24px; touch-action: none; -webkit-user-select: none; user-select: none; }
+.pl-under, .pl-top { position: absolute; inset: 0; border-radius: 24px; overflow: hidden; }
+.pl-under { background: linear-gradient(158deg, var(--sun) 56%, var(--red) 56%); padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 18px 30px -20px rgba(10, 20, 36, .5); }
+.pl-under .r { display: flex; justify-content: space-between; align-items: flex-end; font: 700 17px/1 Figtree; }
+.pl-under .wm { color: #fff; }
+.pl-under .big { font-size: 40px; color: #fff; }
+.pl-top { background: var(--sky2); padding: 22px 22px; box-shadow: inset 0 0 0 3px var(--ink); }
+.pl-top b { display: block; font: 900 30px/1 Fraunces, serif; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; }
+.pl-top small { display: block; margin-top: 8px; font: 600 15px/1.3 Figtree; color: rgba(23, 43, 71, .7); }
+.pl-fw { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 6px 8px rgba(10, 20, 36, .28)); }
+.pl-flap { position: absolute; inset: 0; background: #F3F6F9; }
+.peel.done .pl-top, .peel.done .pl-fw { display: none; }
+.eq { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+.eq .pill { height: 42px; font-size: 14.5px; }
+.mom { display: grid; gap: 10px; }
+.mrow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px var(--rule); }
+.mrow .t { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; flex: none; }
+.mrow .t.n { background: var(--ink); } .mrow .t.s { background: var(--sky); }
+.mrow p { flex: 1; font: 700 15.5px/1.2 Figtree; }
+.mrow small { display: block; margin-top: 3px; font: 600 13.5px/1.2 Figtree; color: var(--mute); }
+.mbar { width: 70px; height: 8px; border-radius: 4px; background: rgba(23, 43, 71, .08); overflow: hidden; }
+.mbar i { display: block; height: 100%; border-radius: 4px; background: var(--red); }
+
+/* 5 · Nearby */
+.radar { position: relative; height: 420px; margin: 18px -20px 0; overflow: hidden; background: radial-gradient(circle at 50% 50%, #fff 0, var(--sky3) 70%); }
+.rp { position: absolute; left: 50%; top: 50%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(23, 43, 71, .14); transform: scale(.08); opacity: 0; animation: ripple 4.5s cubic-bezier(.2, .6, .3, 1) infinite; }
+.rp:nth-child(2) { animation-delay: 1.5s; } .rp:nth-child(3) { animation-delay: 3s; }
+@keyframes ripple { 0% { transform: scale(.08); opacity: 0; } 12% { opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
+.me { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.me .av { width: 50px; height: 50px; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink); }
+.pin { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pin .ph { position: relative; width: 58px; height: 58px; }
+.pin .ph img { position: relative; z-index: 1; width: 58px; height: 58px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #fff, 0 8px 16px -8px rgba(10, 20, 36, .5); }
+.pin .ph::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--sky); animation: pulse 2.4s ease-out infinite; }
+.pin:nth-of-type(2n) .ph::before { animation-delay: -1.2s; }
+@keyframes pulse { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.9); opacity: 0; } }
+.pin span { padding: 5px 10px; border-radius: 12px; background: #fff; font: 700 12.5px/1 Figtree; box-shadow: 0 4px 10px -6px rgba(10, 20, 36, .4); white-space: nowrap; }
+.scrim { position: fixed; inset: 0; z-index: 40; background: rgba(10, 20, 36, .32); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.scrim.on { opacity: 1; pointer-events: auto; }
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; border-radius: 30px 30px 0 0; background: #fff; overflow: hidden; transform: translateY(105%); transition: transform .5s var(--spring); padding-bottom: calc(env(safe-area-inset-bottom) + 18px); }
+.sheet.on { transform: none; }
+.sheet img.hd { display: block; width: 100%; height: 170px; object-fit: cover; }
+.shb { padding: 18px 20px 0; }
+.shb h3 { font: 900 28px/1 Fraunces, serif; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; }
+.shb .w { margin-top: 6px; color: var(--mute); font-size: 15px; }
+.fr { display: flex; align-items: center; gap: 10px; margin-top: 14px; font: 600 15px/1.3 Figtree; }
+.fr .fs { display: flex; } .fr .fs .av { width: 30px; height: 30px; box-shadow: 0 0 0 2px #fff; } .fr .fs .av + .av { margin-left: -8px; }
+.shb .pill { width: 100%; margin-top: 18px; }
+.shb .pill.in { background: var(--sky3); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { .rav, .isl, .rp, .pin .ph::before { animation: none !important; } .rp { opacity: .5; transform: scale(.6); } }
+</style>
+</head>
+<body>
+<!-- Pool lab: five physics ideas from the reference list, built to see on a phone. Not part of a round. Names, photos, places and amounts are examples. -->
+<div class="top"><div class="tabs" role="tablist">
+  <button class="tab" data-s="v" role="tab">1 · The pool</button><button class="tab" data-s="f" role="tab">2 · Moments</button><button class="tab" data-s="d" role="tab">3 · Drippy</button><button class="tab" data-s="u" role="tab">4 · Unlock</button><button class="tab" data-s="n" role="tab">5 · Nearby</button>
+</div></div>
+
+<section class="scr" id="v">
+  <h1>Friday dinners</h1><p class="sub">The pool is the balance. Tilt your phone, or drag sideways on it.</p>
+  <div class="vessel" id="vessel"><div class="vin"><canvas id="vc"></canvas><div class="vbal"><span class="money" id="vbal">$240</span><small>6 in · goal $400</small></div></div><div class="rim" id="rim"></div></div>
+  <div class="vrow"><button class="pill sun" id="vadd">Maya adds $40</button><button class="pill line" id="vtilt">Turn on tilt</button></div>
+  <h2>Your cards</h2>
+  <div class="wal"><div class="wc wc1">Apartment 4B<span class="money">$145</span></div><div class="wc wc2">Spring trip<span class="money">$1,180</span></div>
+    <div class="flip" id="flip">
+      <div class="fc front"><img src="../img/hotpot.webp" alt=""><div class="fin"><div class="r"><span>Friday dinners</span><span class="wm">Pool</span></div><div class="r"><span class="money big" id="fbal">$240</span><span>•• 4821</span></div></div></div>
+      <div class="fc back"><h3>Who can use this card</h3><div class="perm" id="perm"></div><span class="num">Virtual card •• 4821</span></div>
+    </div></div>
+  <p class="hint">Swipe up on the front card to flip it. Tap to flip back.</p>
+</section>
+
+<section class="scr" id="f">
+  <h1>Moments</h1>
+  <div class="push" id="push"><img src="../img/hotpot.webp" alt=""><div><p><b>Friday dinners</b>You just used the card at Seoul Garden. Snap the table?</p><div class="pb"><button class="pill" id="snap">Snap it</button><button class="pill line" id="nosnap">Not now</button></div></div></div>
+  <div class="feed" id="feed"></div>
+  <p class="hint">Tap a reaction. It flies, bounces and sticks.</p>
+</section>
+
+<section class="scr" id="d">
+  <div class="chat">
+    <div class="chd"><span>Friday dinners</span><span class="money">$240</span></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="dock">
+      <div class="isl" id="isl">
+        <button class="islp" id="islp"><img src="../img/drippy.webp" alt="">Drippy<i></i></button>
+        <div class="islc">
+          <p class="ik"><img src="../img/drippy.webp" alt="">Drippy · everyone in Friday dinners sees this</p>
+          <h3>Seoul Garden</h3><p class="is">Fri 8 pm · table for 6 · about $150 from the pool</p>
+          <div class="cons"><div class="hold" id="hold"></div><div class="oths" id="oths"></div></div>
+          <p class="cst" id="cst">Hold your photo to approve · 1 of 4</p>
+          <button class="islx" id="islx" aria-label="Close">×</button>
+        </div>
+      </div>
+      <div class="comp"><input id="cin" placeholder="Message · try @Drippy"><button id="csend">Send</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="scr" id="u">
+  <h1>New look unlocked</h1><p class="sub">Friday dinners hit 4 Fridays in a row. Peel it to put it on.</p>
+  <div class="peel" id="peel">
+    <div class="pl-under"><div class="r"><span>Friday dinners</span><span class="wm">Pool</span></div><div class="r"><span class="money big">$240</span><span style="color:#fff">Sunset</span></div></div>
+    <div class="pl-top" id="pltop"><b>Sunset look</b><small>Peel from the corner to put it on your Friday dinners card</small></div>
+    <div class="pl-fw"><div class="pl-flap" id="plflap"></div></div>
+  </div>
+  <div class="eq" id="eq"><span class="hint" style="margin:0">Drag the bottom-right corner</span></div>
+  <h2>Group momentum</h2>
+  <div class="mom">
+    <div class="mrow"><img class="t" src="../img/hotpot.webp" alt=""><p>Friday dinners<small>4 Fridays in a row</small></p><span class="mbar"><i style="width:100%"></i></span></div>
+    <div class="mrow"><span class="t n"></span><p>Apartment 4B<small>6 weeks going</small></p><span class="mbar"><i style="width:75%;background:var(--ink)"></i></span></div>
+    <div class="mrow"><span class="t s"></span><p>Spring trip<small>80% of the way to $1,500</small></p><span class="mbar"><i style="width:80%;background:var(--sky)"></i></span></div>
+  </div>
+</section>
+
+<section class="scr" id="n">
+  <h1>Near UMSL</h1><p class="sub">Open pools you can drop into</p>
+  <div class="radar" id="radar"><i class="rp"></i><i class="rp"></i><i class="rp"></i><span class="me"><img class="av" src="../img/you.webp" alt="You"></span></div>
+</section>
+<p class="ex">A lab, not a round. Names, photos, places and amounts are examples.</p>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="Open pool"></div>
+
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var IMG = '../img/', G = 2400, calm = false;
+  try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var PPL = { you: ['You', 'you'], maya: ['Maya', 'maya'], liv: ['Liv', 'ana'], kai: ['Kai', 'kai'], jules: ['Jules', 'jo'], leo: ['Leo', 'leo'], sam: ['Sam', 'sam'] };
+  function face(id, c) { return '<img class="av' + (c ? ' ' + c : '') + '" src="' + IMG + PPL[id][1] + '.webp" alt="' + PPL[id][0] + '">'; }
+  function loop(step) { var t0 = 0; function f(t) { var dt = t0 ? Math.min(0.033, (t - t0) / 1000) : 0; t0 = t; if (step(dt) !== false) { requestAnimationFrame(f); } } requestAnimationFrame(f); }
+  function buzz(ms) { try { if (navigator.vibrate) { navigator.vibrate(ms); } } catch (e) {} }
+  function ring(r, p) { var C = 2 * Math.PI * r; return 'stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + (C * (1 - p)).toFixed(2) + '"'; }
+
+  /* ---------- Tabs ---------- */
+  var tabs = $$('.tab');
+  tabs.forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-s')); }; });
+  function go(s) {
+    tabs.forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-s') === s)); });
+    $$('.scr').forEach(function (x) { x.classList.toggle('on', x.id === s); });
+    try { history.replaceState(null, '', '#' + s); } catch (e) {}
+    window.scrollTo(0, 0);
+    if (s === 'v') { sizeV(); } if (s === 'u') { sizePeel(); }
+  }
+
+  /* ---------- 1 · The pool as a vessel: a spring-column surface, tilt from the gyroscope, drops under gravity ---------- */
+  var vc = $('#vc'), vx = vc.getContext('2d'), VW = 0, VH = 0, DPR = Math.min(2, window.devicePixelRatio || 1);
+  var N = 48, hh = new Float32Array(N + 1), hv = new Float32Array(N + 1);
+  var MEM = [['maya', 80], ['liv', 40], ['kai', 40], ['jules', 40], ['you', 40]], X = [10, 30, 50, 70, 90];
+  var V = { bal: 240, goal: 400, th: 0, thT: 0, drops: [], spl: [], tilt: false, next: 0 };
+  var ADDS = [['maya', 40], ['kai', 25], ['liv', 30], ['jules', 20]];
+  function lvOf(b) { return Math.min(0.66, 0.1 + b / V.goal * 0.56); }
+  V.lv = V.tg = lvOf(V.bal);
+  function sizeV() { var r = vc.getBoundingClientRect(); if (!r.width) { return; } VW = r.width; VH = r.height; vc.width = VW * DPR; vc.height = VH * DPR; vx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  function sy(x) { var i = Math.max(0, Math.min(N, Math.round(x / VW * N))); return VH * (1 - V.lv) - Math.tan(V.th) * (x - VW / 2) + hh[i]; }
+  function rim() {
+    var tot = MEM.reduce(function (a, m) { return a + m[1]; }, 0);
+    $('#rim').innerHTML = MEM.map(function (m, i) { return '<span class="rav" style="left:' + X[i] + '%"><svg viewBox="0 0 48 48"><circle class="rb" cx="24" cy="24" r="21.5"/><circle class="rf" cx="24" cy="24" r="21.5" ' + ring(21.5, m[1] / tot) + '/></svg>' + face(m[0]) + '</span>'; }).join('');
+  }
+  function shape(x, y, s, a) {
+    vx.save(); vx.translate(x, y); vx.rotate(a); vx.scale(s, s); vx.beginPath();
+    vx.moveTo(0, -14); vx.bezierCurveTo(4, -6, 9, -1, 9, 5); vx.arc(0, 5, 9, 0, Math.PI, false); vx.bezierCurveTo(-9, -1, -4, -6, 0, -14); vx.closePath();
+    vx.fillStyle = '#D93042'; vx.fill(); vx.lineWidth = 2.2 / s; vx.strokeStyle = '#172B47'; vx.stroke(); vx.restore();
+  }
+  function count(el, a, b) { var t0 = 0; loop(function (dt) { t0 += dt; var p = Math.min(1, t0 / 0.7), v = Math.round(a + (b - a) * (1 - Math.pow(1 - p, 3))); el.textContent = '$' + v.toLocaleString('en-US'); return p < 1; }); }
+  function hit(d) {
+    var i = Math.round(d.x / VW * N);
+    for (var j = -3; j <= 3; j++) { var k = i + j; if (k >= 0 && k <= N) { hv[k] += 240 - Math.abs(j) * 55; } }
+    var y = sy(d.x);
+    [[-1, 330], [0.2, 420], [1, 300]].forEach(function (q) { V.spl.push({ x: d.x, y: y - 2, vx: q[0] * 110, vy: -q[1] }); });
+    var from = V.bal; V.bal = Math.min(V.goal, V.bal + d.amt); V.tg = lvOf(V.bal);
+    count($('#vbal'), from, V.bal); count($('#fbal'), from, V.bal);
+    MEM.forEach(function (m) { if (m[0] === d.who) { m[1] += d.amt; } }); rim(); buzz(10);
+  }
+  loop(function (dt) {
+    if (!dt || !VW || !$('#v').classList.contains('on')) { return true; }
+    var prev = V.th; V.th += (V.thT - V.th) * Math.min(1, dt * 7);
+    var dth = V.th - prev; if (Math.abs(dth) > 1e-5) { for (var e = 0; e < 4; e++) { hv[e] += dth * 1400; hv[N - e] -= dth * 1400; } }
+    V.lv += (V.tg - V.lv) * Math.min(1, dt * 2.2);
+    for (var i = 0; i <= N; i++) { var l = i > 0 ? hh[i - 1] - hh[i] : 0, r = i < N ? hh[i + 1] - hh[i] : 0; hv[i] += (-hh[i] * 40 - hv[i] * 1.6 + (l + r) * 210) * dt; }
+    for (var k = 0; k <= N; k++) { hh[k] += hv[k] * dt; }
+    V.drops = V.drops.filter(function (d) { d.vy += G * dt; d.y += d.vy * dt; if (d.y >= sy(d.x)) { hit(d); return false; } return true; });
+    V.spl = V.spl.filter(function (s) { s.vy += G * dt; s.x += s.vx * dt; s.y += s.vy * dt; return !(s.vy > 0 && s.y > sy(s.x)); });
+    vx.clearRect(0, 0, VW, VH); vx.beginPath(); vx.moveTo(0, VH + 2);
+    for (var c = 0; c <= N; c++) { var x = c / N * VW; vx.lineTo(x, VH * (1 - V.lv) - Math.tan(V.th) * (x - VW / 2) + hh[c]); }
+    vx.lineTo(VW, VH + 2); vx.closePath(); vx.fillStyle = '#D93042'; vx.fill();
+    V.drops.forEach(function (d) { shape(d.x, d.y, 1, 0); });
+    V.spl.forEach(function (s) { shape(s.x, s.y, 0.5, Math.atan2(s.vy, s.vx) - Math.PI / 2); });
+    return true;
+  });
+  $('#vadd').onclick = function () {
+    if (V.bal >= V.goal) { return; }
+    var a = ADDS[V.next % ADDS.length], i = MEM.map(function (m) { return m[0]; }).indexOf(a[0]);
+    V.drops.push({ x: X[i] / 100 * VW, y: 8, vy: 0, amt: a[1], who: a[0] });
+    V.next++; var n = ADDS[V.next % ADDS.length];
+    this.textContent = V.bal + a[1] >= V.goal ? 'Goal reached' : PPL[n[0]][0] + ' adds $' + n[1];
+  };
+  $('#vtilt').onclick = function () {
+    var b = this, DOE = window.DeviceOrientationEvent;
+    function on() { V.tilt = true; b.textContent = 'Tilt is on'; window.addEventListener('deviceorientation', function (e) { if (e.gamma == null) { return; } V.thT = Math.max(-0.4, Math.min(0.4, e.gamma * Math.PI / 180 * 0.9)); }); }
+    if (DOE && typeof DOE.requestPermission === 'function') { DOE.requestPermission().then(function (r) { if (r === 'granted') { on(); } else { b.textContent = 'Tilt not allowed'; } }, function () { b.textContent = 'Tilt not allowed'; }); }
+    else if (DOE) { on(); } else { b.textContent = 'No tilt here'; }
+  };
+  var vd = null;
+  $('#vessel').addEventListener('pointerdown', function (e) { vd = { x: e.clientX, id: e.pointerId }; });
+  window.addEventListener('pointermove', function (e) { if (vd && e.pointerId === vd.id && !V.tilt) { V.thT = Math.max(-0.4, Math.min(0.4, (e.clientX - vd.x) / 260)); } });
+  window.addEventListener('pointerup', function (e) { if (vd && e.pointerId === vd.id) { vd = null; if (!V.tilt) { V.thT = 0; } } });
+  /* Wallet stack: swipe up on the front card to flip it */
+  var PERM = [['you', 'Can tap'], ['maya', 'Can tap'], ['kai', 'Can tap'], ['liv', 'View only']];
+  $('#perm').innerHTML = PERM.map(function (p) { return '<div>' + face(p[0]) + PPL[p[0]][0] + '<span' + (p[1] === 'View only' ? ' class="v"' : '') + '>' + p[1] + '</span></div>'; }).join('');
+  var fl = $('#flip'), fd = null;
+  fl.addEventListener('pointerdown', function (e) { fd = { y: e.clientY, id: e.pointerId, dy: 0 }; try { fl.setPointerCapture(e.pointerId); } catch (er) {} fl.style.transition = 'none'; });
+  fl.addEventListener('pointermove', function (e) { if (!fd || e.pointerId !== fd.id) { return; } fd.dy = Math.min(0, e.clientY - fd.y); fl.style.transform = (fl.classList.contains('on') ? 'rotateY(180deg) ' : '') + 'translateY(' + (fd.dy * 0.35).toFixed(1) + 'px)'; });
+  fl.addEventListener('pointerup', function (e) {
+    if (!fd || e.pointerId !== fd.id) { return; }
+    var dy = fd.dy; fd = null; fl.style.transition = ''; fl.style.transform = '';
+    if (dy < -36 || (Math.abs(dy) < 6 && fl.classList.contains('on'))) { fl.classList.toggle('on'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); buzz(8); }
+  });
+
+  /* ---------- 2 · Moments with sticker reactions that fly, bounce and stick ---------- */
+  var FEED = [
+    { who: 'maya', t: 'spent <b>$86</b> at Seoul Garden', pool: 'Friday dinners', ago: '12 min', ph: 'hotpot', rx: [['😂', 3], ['🔥', 5], ['🙌', 2]] },
+    { who: 'kai', t: 'added <b>$40</b>', pool: 'Spring trip', ago: '1 h', rx: [['🙌', 4], ['🫶', 1]] },
+    { who: 'liv', t: 'added <b>$25</b> for the cabin', pool: 'Spring trip', ago: '3 h', ph: 'laugh', rx: [['😍', 2], ['🔥', 1]] }
+  ];
+  function mcard(m, cls) {
+    return '<article class="mc' + (cls ? ' ' + cls : '') + '">' + (m.ph ? '<img class="mph" src="' + IMG + m.ph + '.webp" alt="">' : '') +
+      '<div class="mb">' + face(m.who) + '<p><b>' + PPL[m.who][0] + '</b> ' + m.t + '<small>' + m.pool + ' · ' + m.ago + '</small></p></div>' +
+      '<div class="rx">' + m.rx.map(function (r) { return '<button class="rbx" data-e="' + r[0] + '"><span>' + r[0] + '</span><b>' + r[1] + '</b></button>'; }).join('') + '</div><div class="stk"></div></article>';
+  }
+  $('#feed').innerHTML = FEED.map(function (m) { return mcard(m); }).join('');
+  function toss(card, b) {
+    var cr = card.getBoundingClientRect(), br = b.getBoundingClientRect(), layer = $('.stk', card), el = document.createElement('i');
+    el.className = 'st'; el.textContent = b.getAttribute('data-e'); layer.appendChild(el);
+    if (layer.children.length > 6) { layer.removeChild(layer.children[0]); }
+    var S = 44, W = cr.width, ph = $('.mph', card), rx = $('.rx', card), wall = 6;
+    var floor = ph ? ph.offsetHeight - S - 10 : rx.offsetTop + (rx.offsetHeight - S) / 2 - 4;
+    if (!ph) { var lb = rx.lastElementChild; wall = lb.offsetLeft + lb.offsetWidth + 10; }
+    var s = { x: br.left - cr.left + br.width / 2 - S / 2, y: br.top - cr.top - S / 2, vx: (Math.random() * 2 - 1) * 240, vy: -(780 + Math.random() * 240), a: 0, va: (Math.random() * 2 - 1) * 360 };
+    loop(function (dt) {
+      if (!dt) { return true; }
+      s.vy += G * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.a += s.va * dt;
+      if (s.x < wall && s.y > floor - 30) { s.x = wall; s.vx = Math.abs(s.vx) * 0.6; } if (s.x < 6) { s.x = 6; s.vx = -s.vx * 0.6; } if (s.x > W - S - 6) { s.x = W - S - 6; s.vx = -s.vx * 0.6; } if (s.y < 6) { s.y = 6; s.vy = -s.vy * 0.5; }
+      var rest = false;
+      if (s.y >= floor) { s.y = floor; if (s.vy > 140) { s.vy = -s.vy * 0.5; s.vx *= 0.8; s.va *= 0.6; } else { s.vy = 0; s.vx *= Math.max(0, 1 - 7 * dt); s.va *= Math.max(0, 1 - 7 * dt); rest = Math.abs(s.vx) < 8; } }
+      el.style.transform = 'translate(' + s.x.toFixed(1) + 'px,' + s.y.toFixed(1) + 'px) rotate(' + s.a.toFixed(1) + 'deg)';
+      return !rest;
+    });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.rbx'); if (!b) { return; }
+    var n = $('b', b); n.textContent = String(Number(n.textContent) + 1); b.classList.add('on'); buzz(6); toss(b.closest('.mc'), b);
+  });
+  $('#nosnap').onclick = function () { $('#push').classList.add('off'); };
+  $('#snap').onclick = function () {
+    $('#push').classList.add('off');
+    $('#feed').insertAdjacentHTML('afterbegin', mcard({ who: 'you', t: 'spent <b>$124</b> at Seoul Garden', pool: 'Friday dinners', ago: 'now', ph: 'peace', rx: [['😂', 0], ['🔥', 0], ['🙌', 0]] }, 'new'));
+  };
+
+  /* ---------- 3 · Drippy as a pill that opens into a card; everyone holds to approve ---------- */
+  $('#msgs').innerHTML = '<div class="m">' + face('jules') + '<p><b>Jules</b>where are we going friday</p></div><div class="m">' + face('maya') + '<p><b>Maya</b><span class="at">@Drippy</span> find us a spot for 6 near campus</p></div>';
+  var OTH = [['maya', 'approved'], ['kai', ''], ['liv', '']], RR = 46, rr = 17;
+  $('#hold').innerHTML = '<svg viewBox="0 0 104 104"><circle class="bg" cx="52" cy="52" r="' + RR + '" stroke-width="7"/><circle class="fg" id="rme" cx="52" cy="52" r="' + RR + '" stroke-width="7" ' + ring(RR, 0) + '/></svg>' + face('you');
+  $('#oths').innerHTML = OTH.map(function (o, i) { return '<div class="oth"><span class="rw"><svg viewBox="0 0 40 40"><circle class="bg" cx="20" cy="20" r="' + rr + '" stroke-width="4"/><circle class="fg" id="ro' + i + '" cx="20" cy="20" r="' + rr + '" stroke-width="4" ' + ring(rr, 0) + '/></svg>' + face(o[0]) + '</span>' + PPL[o[0]][0] + ' <em id="eo' + i + '"></em></div>'; }).join('');
+  var A = { open: false, me: 0, o: [1, 0, 0], holding: false, t: 0, held: 0, done: false };
+  function setRing(el, r, p) { var C = 2 * Math.PI * r; el.setAttribute('stroke-dashoffset', (C * (1 - p)).toFixed(2)); }
+  function openIsl() { if (A.open) { return; } A.open = true; A.t = 0; $('#isl').classList.add('open'); buzz(8); }
+  $('#islp').onclick = openIsl;
+  $('#islx').onclick = function () { A.open = false; $('#isl').classList.remove('open'); };
+  $('#cin').addEventListener('input', function () { if (/@drippy/i.test(this.value)) { openIsl(); } });
+  $('#csend').onclick = function () { if (/@drippy/i.test($('#cin').value)) { openIsl(); } $('#cin').value = ''; };
+  var hold = $('#hold');
+  hold.addEventListener('pointerdown', function (e) { if (A.done) { return; } A.holding = true; hold.classList.add('down'); try { hold.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault(); buzz(6); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { hold.addEventListener(t, function () { A.holding = false; hold.classList.remove('down'); }); });
+  hold.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  loop(function (dt) {
+    if (!dt || !A.open) { return true; }
+    A.t += dt;
+    if (!A.done) {
+      if (A.me < 1) { A.me = A.holding ? Math.min(1, A.me + dt / 1.3) : Math.max(0, A.me - dt * 1.6); if (A.me >= 1) { buzz(14); } }
+      if (A.holding || A.me >= 1) { A.held += dt; }
+      if (A.t > 1.0) { A.o[1] = Math.min(1, A.o[1] + dt / 1.8); }
+      if (A.held > 0.5) { A.o[2] = Math.min(1, A.o[2] + dt / 1.5); }
+    }
+    setRing($('#rme'), RR, A.me);
+    A.o.forEach(function (p, i) { setRing($('#ro' + i), rr, p); $('#eo' + i).textContent = p >= 1 ? 'approved' : (p > 0 ? 'holding…' : ''); });
+    var n = (A.me >= 1 ? 1 : 0) + A.o.filter(function (p) { return p >= 1; }).length;
+    if (n === 4 && !A.done) { A.done = true; buzz(20); $('#cst').textContent = 'All 4 approved. The card is open for Seoul Garden, Fri 8 pm.'; $('#cst').classList.add('ok'); }
+    else if (!A.done) { $('#cst').textContent = (A.me >= 1 ? 'You approved' : 'Hold your photo to approve') + ' · ' + n + ' of 4'; }
+    return true;
+  });
+
+  /* ---------- 4 · Peel to put on the new look (fold line = perpendicular bisector of corner and thumb) ---------- */
+  var pe = $('#peel'), ptop = $('#pltop'), pflap = $('#plflap'), PW = 0, PH = 0, pd = null, pAnim = false, pT = 0;
+  function sizePeel() { PW = pe.clientWidth; PH = pe.clientHeight; }
+  function half(pts, M, n, pos) {
+    var out = [];
+    for (var i = 0; i < pts.length; i++) {
+      var a = pts[i], b = pts[(i + 1) % pts.length], da = (a[0] - M[0]) * n[0] + (a[1] - M[1]) * n[1], db = (b[0] - M[0]) * n[0] + (b[1] - M[1]) * n[1];
+      var ia = pos ? da > 0 : da <= 0, ib = pos ? db > 0 : db <= 0;
+      if (ia) { out.push(a); } if (ia !== ib) { var t = da / (da - db); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    }
+    return out;
+  }
+  function poly(a) { return a.length < 3 ? 'polygon(0 0,0 0,0 0)' : 'polygon(' + a.map(function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; }).join(',') + ')'; }
+  function setPeel(P) {
+    var dx = PW - P[0], dy = PH - P[1], L = Math.hypot(dx, dy) || 1, n = [dx / L, dy / L], M = [(PW + P[0]) / 2, (PH + P[1]) / 2], R = [[0, 0], [PW, 0], [PW, PH], [0, PH]];
+    var keep = half(R, M, n, false), cut = half(R, M, n, true).map(function (q) { var d = (q[0] - M[0]) * n[0] + (q[1] - M[1]) * n[1]; return [q[0] - 2 * d * n[0], q[1] - 2 * d * n[1]]; });
+    ptop.style.clipPath = ptop.style.webkitClipPath = poly(keep); pflap.style.clipPath = pflap.style.webkitClipPath = poly(cut);
+  }
+  function pPos(e) { var r = pe.getBoundingClientRect(); return [Math.max(-PW * 0.3, Math.min(PW - 4, e.clientX - r.left)), Math.max(-PH * 0.3, Math.min(PH - 4, e.clientY - r.top))]; }
+  pe.addEventListener('pointerdown', function (e) { if (pe.classList.contains('done') || pAnim) { return; } var p = pPos(e); if (Math.hypot(PW - p[0], PH - p[1]) > 140) { return; } pd = { id: e.pointerId, P: p }; try { pe.setPointerCapture(e.pointerId); } catch (er) {} setPeel(p); });
+  pe.addEventListener('pointermove', function (e) { if (pd && e.pointerId === pd.id) { pd.P = pPos(e); setPeel(pd.P); } });
+  pe.addEventListener('pointerup', function (e) {
+    if (!pd || e.pointerId !== pd.id) { return; }
+    var P = pd.P, f = Math.hypot(PW - P[0], PH - P[1]) / Math.hypot(PW, PH); pd = null; pAnim = true;
+    var go2 = f > 0.42, T = go2 ? [-PW * 0.9, -PH * 0.9] : [PW - 26, PH - 26], s = P.slice(), t = 0;
+    loop(function (dt) {
+      t += dt; var p = Math.min(1, t / (go2 ? 0.42 : 0.3)), k = go2 ? p * p : 1 - Math.pow(1 - p, 3);
+      setPeel([s[0] + (T[0] - s[0]) * k, s[1] + (T[1] - s[1]) * k]);
+      if (p >= 1) { pAnim = false; if (go2) { pe.classList.add('done'); buzz(14); $('#eq').innerHTML = '<span class="pill sun">Sunset is on</span><button class="pill line" id="again">Peel again</button>'; $('#again').onclick = function () { pe.classList.remove('done'); $('#eq').innerHTML = '<span class="hint" style="margin:0">Drag the bottom-right corner</span>'; }; } return false; }
+    });
+  });
+  loop(function (dt) { pT += dt; if (PW && !pd && !pAnim && !pe.classList.contains('done') && $('#u').classList.contains('on')) { var w = calm ? 0 : Math.max(0, Math.sin(pT * 2.2)) * 12; setPeel([PW - 26 - w, PH - 26 - w * 0.7]); } return true; });
+
+  /* ---------- 5 · Nearby: open pools pulse around you ---------- */
+  var OPEN = [
+    { n: 'Pickup at the Rec', ph: 'court', x: 24, y: 24, w: 'Today 6 pm · Mark Twain gym', c: 9, fr: ['kai', 'leo'], m: 'Chip in $5 when you join' },
+    { n: 'Tailgate', ph: 'games', x: 76, y: 20, w: 'Sat 2 pm · Lot D', c: 14, fr: ['maya', 'jules'], m: 'Chip in $10 for food' },
+    { n: 'Open mic tickets', ph: 'openmic', x: 80, y: 64, w: 'Fri 9 pm · The Pageant', c: 6, fr: ['liv'], m: 'Chip in $18 for a ticket' },
+    { n: 'Finals study room', ph: 'study', x: 22, y: 72, w: 'Sun 1 pm · TJ Library', c: 5, fr: ['sam'], m: 'Chip in $4 for snacks' },
+    { n: 'Trail day', ph: 'trail', x: 50, y: 88, w: 'Sat 9 am · Castlewood', c: 7, fr: ['kai'], m: 'Chip in $6 for gas' }
+  ];
+  $('#radar').insertAdjacentHTML('beforeend', OPEN.map(function (o, i) { return '<button class="pin" data-o="' + i + '" style="left:' + o.x + '%;top:' + o.y + '%"><span class="ph"><img src="' + IMG + 'r8/' + o.ph + '.webp" alt=""></span><span>' + o.n + '</span></button>'; }).join(''));
+  function sheet(on) { $('#sheet').classList.toggle('on', on); $('#scrim').classList.toggle('on', on); }
+  $('#radar').addEventListener('click', function (e) {
+    var b = e.target.closest('.pin'); if (!b) { return; } var o = OPEN[+b.getAttribute('data-o')];
+    $('#sheet').innerHTML = '<img class="hd" src="' + IMG + 'r8/' + o.ph + '.webp" alt=""><div class="shb"><h3>' + o.n + '</h3><p class="w">' + o.w + '</p>' +
+      '<div class="fr"><span class="fs">' + o.fr.map(function (f) { return face(f); }).join('') + '</span><span>' + o.fr.map(function (f) { return PPL[f][0]; }).join(' and ') + (o.fr.length > 1 ? ' are' : ' is') + ' in · ' + o.c + ' in all</span></div>' +
+      '<p class="w">' + o.m + '</p><button class="pill" id="dropin">Drop in</button></div>';
+    sheet(true); buzz(6);
+    $('#dropin').onclick = function () { this.textContent = 'You’re in'; this.classList.add('in'); buzz(12); };
+  });
+  $('#scrim').onclick = function () { sheet(false); };
+
+  rim();
+  var h0 = (location.hash || '').slice(1); go(['v', 'f', 'd', 'u', 'n'].indexOf(h0) >= 0 ? h0 : 'v');
+  window.addEventListener('resize', function () { sizeV(); sizePeel(); });
+})();
+</script>
+</body>
+</html>
