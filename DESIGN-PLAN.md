@@ -16,17 +16,17 @@ One plan, in order, until every screen is designed. Then we write the build spec
 - Everything else in the pool-taste skill stands (light only, Sky day, website fonts and colours, banned words, interest-free, Drippy never called an AI agent, examples labelled).
 
 ## Locked so far
-Tabs Pools · Moments · + · Discover · You. Sky day, light only; the pool's colour only inside a pool. Home = Wallet with each back card's latest moment and Just now under it (final, R11). Add = + picker (nothing preselected), inside a pool + Add goes straight to it, Amount and the duplicate guard as R9. Pool page = Chat 1 architecture (one stream, balance pinned). Landing = loud "The pool fills". Detail: `claude/app-design-round-10.md`, `-11.md`.
+Tabs Pools · Moments · + · Discover · You. Sky day, light only; the pool's colour only inside a pool. Home = Wallet with each back card's latest moment and Just now under it (final, R11). Add = + picker (nothing preselected), inside a pool + Add goes straight to it, Amount and the duplicate guard as R9. Pool page = Chat 1 architecture (one stream, balance pinned). Landing = loud "The pool fills". Swipe = **Fill the card** (R11 swipe 2, his 7: make it cleaner, more premium, better physics). Physics language (R12) = **A, the pool is water**: liquid that moves with the phone's tilt (front card; the rim of faces with contribution rings over a liquid band in the pool; a friend's drop falls from their face). Unlocks use **the peel** (from B), not A's rising look. Cut: the card flip and B's card mechanics ("too much, not needed"), all of C's look ("not proper clean design, sloppy", 3). Kept as elements, to redo cleanly in A's language: tilt, peel, contribution rings, surprise looks, streak penalty, haptic crescendo, sticker reactions, Drippy pill and hold to approve, nearby radar. Detail: `claude/app-design-round-10.md`, `-11.md`, `-12.md`.
 
 ## The steps, in order
 | # | Round | Topic | Status |
 |---|---|---|---|
-| 1 | R11 | The swipe that adds money (0 nudge, 1 drop it in, 2 fill the card) | Built, board waiting. Its SWIPE-0..2 row is also on the R12 board |
-| 2 | R12 | **The physics language**: tilt, haptics, peel, flip, adds that matter (A water · B the card · C momentum). Doc: `claude/app-design-round-12.md`; app `/r12/` (`?opt=a\|b\|c`); board: canvas page "Round 12: the physics language" | **Built, board waiting (NEXT: read his ratings, lock A/B/C, the Keep/Cut list and the swipe here, then move NEXT to R13)** |
-| 3 | R13 | (after R12's ratings) The pool page: Chat 1 cleanup, how a friend's add or spend arrives, who's in and who has added, Drippy's pill vs the composer button, hold to approve | To do |
-| 4 | R14 | The landing: flat two-colour liquid, continuing from the chosen swipe and physics | To do |
-| 5 | R15 | The card: the virtual card screen, flip, who can use it, freeze, details; a card tap becomes a moment (snap the table) | To do |
-| 6 | R16 | Rewards and unlocks: the name (Drip?), random and surprise unlocks, streaks and their penalties, peel to put on, the path on You | To do |
+| 1 | R11 | The swipe that adds money (0 nudge, 1 drop it in, 2 fill the card) | Locked 7 Dec: Fill the card (SWIPE-0 yes 7, SWIPE-1 yes 6, SWIPE-2 yes 7) |
+| 2 | R12 | The physics language (A water · B the card · C momentum). Doc: `claude/app-design-round-12.md`; app `/r12/` | Locked 7 Dec: A (yes 7) with B's peel; B no 6, C no 3; flip cut, everything else kept |
+| 3 | R13 | **The pool page**: Chat 1 cleanup (calmer), A's rim of faces + contribution rings + liquid band as the header (cleaner than R12), a friend's add or spend arriving (the drop), Drippy's pill vs the composer button, hold to approve, sticker reactions on moments. Read `claude/app-design-round-12.md` (his notes) | **NEXT** |
+| 4 | R14 | The landing: flat two-colour liquid, continuing from Fill the card (make the swipe cleaner, more premium, better physics here too) | To do |
+| 5 | R15 | The card: the virtual card screen (no flip: cut in R12), who can use it, freeze, details; a card tap becomes a moment (snap the table) | To do |
+| 6 | R16 | Rewards and unlocks: the name (Drip?), the peel to put on (locked), surprise looks from a visible set, streaks and the soft penalty, the haptic crescendo near the line, the path on You. All kept in R12 but C's version was sloppy: redo cleanly in A's language | To do |
 | 7 | R17 | Moments tab: the feed, sticker reactions, a friend's page | To do (exists from R8–R9; review and fold in the physics) |
 | 8 | R18 | Discover: open pools nearby (light radar), joining one | To do (exists from R8; review) |
 | 9 | R19 | New pool: name, photo, colour, goal, invite | To do |
