@@ -74,7 +74,7 @@ html.r13 .r13-dock .p10-field { background: #fff; }
 .r13-id--c { padding: 0 20px 12px; }
 .r13-n--c { font-size: 26px; }
 .r13-sub.r13-sub--c { margin-bottom: 1px; color: #4E5B6E; }
-.r13-tank { position: relative; overflow: hidden; isolation: isolate; touch-action: none; cursor: grab; }
+.r13-tank { position: relative; overflow: hidden; isolation: isolate; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
 .r13-tank > .r12-lq { z-index: -1; }
 .r13-rim { position: absolute; left: 0; right: 0; top: 14px; display: flex; justify-content: space-around; padding: 0 10px; opacity: 0; transition: opacity .2s linear; }
 .r13-rf { position: relative; width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #172B47; }
