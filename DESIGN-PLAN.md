@@ -21,9 +21,9 @@ Tabs Pools · Moments · + · Discover · You. Sky day, light only; the pool's c
 ## The steps, in order
 | # | Round | Topic | Status |
 |---|---|---|---|
-| 1 | R11 | The swipe that adds money (0 nudge, 1 drop it in, 2 fill the card) | Built, board waiting. His ratings can come with R12's: each R12 option uses one swipe |
-| 2 | R12 | **The physics language**: tilt, haptics, peel, flip, adds that matter (A water · B the card · C momentum). Brief: `claude/app-design-round-12-brief.md`; lab: `/lab/`, `claude/app-lab-five-ideas.md` | **NEXT** |
-| 3 | R13 | The pool page: Chat 1 cleanup, how a friend's add or spend arrives, who's in and who has added, Drippy's pill vs the composer button, hold to approve | To do |
+| 1 | R11 | The swipe that adds money (0 nudge, 1 drop it in, 2 fill the card) | Built, board waiting. Its SWIPE-0..2 row is also on the R12 board |
+| 2 | R12 | **The physics language**: tilt, haptics, peel, flip, adds that matter (A water · B the card · C momentum). Doc: `claude/app-design-round-12.md`; app `/r12/` (`?opt=a\|b\|c`); board: canvas page "Round 12: the physics language" | **Built, board waiting (NEXT: read his ratings, lock A/B/C, the Keep/Cut list and the swipe here, then move NEXT to R13)** |
+| 3 | R13 | (after R12's ratings) The pool page: Chat 1 cleanup, how a friend's add or spend arrives, who's in and who has added, Drippy's pill vs the composer button, hold to approve | To do |
 | 4 | R14 | The landing: flat two-colour liquid, continuing from the chosen swipe and physics | To do |
 | 5 | R15 | The card: the virtual card screen, flip, who can use it, freeze, details; a card tap becomes a moment (snap the table) | To do |
 | 6 | R16 | Rewards and unlocks: the name (Drip?), random and surprise unlocks, streaks and their penalties, peel to put on, the path on You | To do |
@@ -39,4 +39,4 @@ Tabs Pools · Moments · + · Discover · You. Sky day, light only; the pool's c
 He can reorder any time; when he does, change this table first.
 
 ## Where things are
-Prototypes on this branch: `r6/`–`r11/` (latest app shell: `r11/`), `lab/`. Live: https://pool-app-prototypes.vercel.app/ (Safari). Canvas pages per round on the artifact above.
+Prototypes on this branch: `r6/`–`r12/` (latest app shell: `r12/`, see `r12/STRUCTURE.md`), `lab/`. Live: https://pool-app-prototypes.vercel.app/ (Safari). Canvas pages per round on the artifact above.
