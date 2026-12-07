@@ -56,8 +56,8 @@
   function headA(h, p) {
     var P = D.pool(p);
     h.innerHTML = '<div class="r13-top">' + back() + cardBtn(p) + '</div>' +
-      '<div class="r13-id"><div class="r13-id__l"><h1 class="r13-n">' + esc(P.name) + '</h1><p class="r13-plan">' + esc(X.R.plan[p]) + '</p></div><span class="k-money r13-bal" id="pbal">' + fmt(S.bal[p]) + '</span></div>' +
-      '<div class="r13-band" id="r13band">' + floats(p) + '<span class="r13-cnt" id="r13cnt">' + KT.added(p) + '</span></div>';
+      '<div class="r13-id"><div class="r13-id__l"><h1 class="r13-n">' + esc(P.name) + '</h1><p class="r13-plan">' + esc(X.R.plan[p]) + '</p></div><div class="r13-id__r"><span class="k-money r13-bal" id="pbal">' + fmt(S.bal[p]) + '</span><span class="r13-sub r13-sub--a" id="r13cnt">' + KT.added(p) + '</span></div></div>' +
+      '<div class="r13-band" id="r13band">' + floats(p) + '</div>';
     var band = $('#r13band', h), fs = $$('.r13-f', band), n = fs.length;
     fs.forEach(function (f, i) { f._x = function (W) { return 30 + i * (W - 60) / (n - 1); }; });
     band._L = KT.Liquid(band, { color: pc(), level: lvA(), ds: 0.8, sp: 0.75 });

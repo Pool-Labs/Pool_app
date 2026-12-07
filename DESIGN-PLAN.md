@@ -23,7 +23,7 @@ Tabs Pools · Moments · + · Discover · You. Sky day, light only; the pool's c
 |---|---|---|---|
 | 1 | R11 | The swipe that adds money (0 nudge, 1 drop it in, 2 fill the card) | Locked 7 Dec: Fill the card (SWIPE-0 yes 7, SWIPE-1 yes 6, SWIPE-2 yes 7) |
 | 2 | R12 | The physics language (A water · B the card · C momentum). Doc: `claude/app-design-round-12.md`; app `/r12/` | Locked 7 Dec: A (yes 7) with B's peel; B no 6, C no 3; flip cut, everything else kept |
-| 3 | R13 | **The pool page**: Chat 1 cleanup (calmer), A's rim of faces + contribution rings + liquid band as the header (cleaner than R12), a friend's add or spend arriving (the drop), Drippy's pill vs the composer button, hold to approve, sticker reactions on moments. Read `claude/app-design-round-12.md` (his notes) | **NEXT** |
+| 3 | R13 | **The pool page** (A the rim on top · B the pool at your thumb · C the waterline): calmer Chat 1, faces with contribution rings on the water, a friend's add or spend arriving, Drippy (composer button vs floating pill vs pill only when needed), hold to approve, word stickers on moments. Doc: `claude/app-design-round-13.md`; app `/r13/` | **NEXT**: built 7 Dec, waiting for his ratings (board page "Round 13: the pool page"); then lock here and move on |
 | 4 | R14 | The landing: flat two-colour liquid, continuing from Fill the card (make the swipe cleaner, more premium, better physics here too) | To do |
 | 5 | R15 | The card: the virtual card screen (no flip: cut in R12), who can use it, freeze, details; a card tap becomes a moment (snap the table) | To do |
 | 6 | R16 | Rewards and unlocks: the name (Drip?), the peel to put on (locked), surprise looks from a visible set, streaks and the soft penalty, the haptic crescendo near the line, the path on You. All kept in R12 but C's version was sloppy: redo cleanly in A's language | To do |
@@ -39,4 +39,4 @@ Tabs Pools · Moments · + · Discover · You. Sky day, light only; the pool's c
 He can reorder any time; when he does, change this table first.
 
 ## Where things are
-Prototypes on this branch: `r6/`–`r12/` (latest app shell: `r12/`, see `r12/STRUCTURE.md`), `lab/`. Live: https://pool-app-prototypes.vercel.app/ (Safari). Canvas pages per round on the artifact above.
+Prototypes on this branch: `r6/`–`r13/` (latest app shell: `r13/`, see `r13/STRUCTURE.md`; its `r12.js` exposes the liquid engine as `R12.kit`), `lab/`. Board generator for the latest round: `project/src/r13_board.py.txt` on the canvas artifact (stills uploaded as assets). Live: https://pool-app-prototypes.vercel.app/ (Safari). Canvas pages per round on the artifact above.
