@@ -1,53 +1,53 @@
 /* Round 13c · the Pool page, merged (b- classes). Light only. Website type: Fraunces 900 for the Pool's name, Titan One for money, Figtree for text.
    Colours: ink #172B47, sky #A9E4FF / #DDF4FF, the Pool's own colour (--t-pool) for its water and its money.
-   Backgrounds: [data-bopt="1"] Sky · [data-bopt="2"] Pool colour (a light warm tint, set by r13c.js as --b-bg) · [data-bopt="3"] Photo.
+   Backgrounds: [data-bopt="1"] Sky · [data-bopt="2"] Pool colour (a light, clean tint set by r13c.js as --b-bg) · [data-bopt="3"] Photo (sky page,
+   the Pool's cover photo as a card at the top of the chat history).
    Every tap target is at least 44pt. Names, photos and amounts are examples. */
 
 #s-pool.b-page {
   --b-ink: #172B47; --b-ink2: #4A5769; --b-ink3: #56627A;
   --b-bg: #FFFFFF;           /* the page */
-  --b-in: #FFFFFF;           /* friends' bubbles */
-  --b-dri: #DDF4FF;          /* Drippy */
+  --b-in: #FFFFFF;           /* friends' and Drippy's bubbles: white everywhere; Drippy is marked by its name and its face */
+  --b-dri: #FFFFFF;
   --b-chip: #FFFFFF;         /* round buttons on the page */
   --b-line: rgba(23, 43, 71, .09);
   --b-top: 132px; --b-cut: 70px;
   --b-pool: var(--t-pool);
   display: block; background: var(--b-bg); color: var(--b-ink); overflow: hidden;
 }
-#s-pool.b-page[data-bopt="1"] { --b-dri: #B9E8FF; --b-in: #FFFFFF; }
-#s-pool.b-page[data-bopt="2"] { --b-dri: #DDF4FF; --b-in: #FFFFFF; --b-line: rgba(115, 8, 22, .08); }
-#s-pool.b-page[data-bopt="3"] { --b-in: #EFF1F4; --b-chip: #EFF1F4; }
+#s-pool.b-page[data-bopt="2"] { --b-line: rgba(115, 8, 22, .09); }
 #s-pool.b-page[hidden] { display: none; }
 .b-page ::selection { background: rgba(134, 203, 235, .45); }
 .b-page button:focus-visible { outline: 2px solid #86CBEB; outline-offset: 2px; }
 .b-page .b-i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .b-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; left: -10px; top: 0; }
 
-/* ---------- The header: round buttons, the name, the balance big and clear, one quiet line. Solid, so nothing shows through. ---------- */
-.b-head { position: absolute; z-index: 5; left: 0; right: 0; top: 0; padding: max(var(--k-safe-t), 8px) 0 14px; background: var(--b-bg); box-shadow: 0 .5px 0 var(--b-line); }
+/* ---------- The header: compact and frosted (rows scrolling under it blur, never sliced): round buttons, the name, the balance big
+   and clear, one quiet line ---------- */
+.b-head { position: absolute; z-index: 5; left: 0; right: 0; top: 0; padding: max(var(--k-safe-t), 8px) 0 10px;
+  background: color-mix(in srgb, var(--b-bg) 84%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); box-shadow: 0 .5px 0 var(--b-line); }
 .b-bar { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 12px; }
 .b-circ { position: relative; isolation: isolate; display: grid; place-items: center; width: 44px; height: 44px; color: var(--b-ink); }
-.b-circ::before { content: ""; position: absolute; z-index: -1; left: 4px; top: 4px; width: 36px; height: 36px; border-radius: 18px; background: var(--b-chip); }
+.b-circ::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 22px; background: rgba(255, 255, 255, .9); box-shadow: 0 0 0 .5px rgba(23, 43, 71, .06); }
 .b-circ svg { width: 20px; height: 20px; stroke-width: 2.1; }
 .b-circ[data-back] svg { width: 22px; height: 22px; margin-left: -2px; stroke-width: 2.3; }
 .b-circ:active { transform: scale(.92); }
 .b-ctr { position: relative; z-index: 1; pointer-events: none; display: flex; flex-direction: column; align-items: center; margin-top: -44px; padding: 0 64px; text-align: center; }
-.b-name { font: 900 21px/44px Fraunces, serif; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; letter-spacing: -.02em; color: var(--b-ink); white-space: nowrap; }
-.b-bal { margin-top: 0; font-size: 34px; line-height: 1; color: var(--b-ink); font-variant-numeric: tabular-nums; }
-.b-cline { margin: 7px -44px 0; font: 500 13px/1.25 Figtree, sans-serif; color: var(--b-ink2); white-space: nowrap; }
-/* Photo: the Pool's cover across the top, behind the header, fading into the page; white round buttons over it (Shazam, Once) */
-.b-cover { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: calc(max(var(--k-safe-t), 8px) + 136px); overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 56%, rgba(0, 0, 0, .5) 80%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 56%, rgba(0, 0, 0, .5) 80%, transparent 100%); }
-.b-cover img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 4%; }
-[data-bopt="3"] .b-head { padding-bottom: 14px; }
-[data-bopt="3"] .b-circ::before { background: #FFFFFF; box-shadow: 0 1px 3px rgba(23, 43, 71, .18); }
-[data-bopt="3"] .b-ctr { margin-top: 54px; }
+.b-name { font: 900 19px/44px Fraunces, serif; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; letter-spacing: -.02em; color: var(--b-ink); white-space: nowrap; }
+.b-bal { font-size: 30px; line-height: 1; color: var(--b-ink); font-variant-numeric: tabular-nums; }
+.b-cline { margin: 6px -44px 0; font: 500 12.5px/1.25 Figtree, sans-serif; color: var(--b-ink2); white-space: nowrap; }
+/* Photo: the Pool's cover as a rounded card at the top of the chat history; it scrolls away with it (Once, Luma) */
+.b-cov { margin: 6px 0 4px; }
+.b-cov img { display: block; width: 100%; height: 208px; object-fit: cover; object-position: 50% 40%; border-radius: 22px; }
+.b-cov__t { margin-top: 10px; text-align: center; font: 500 13px/1.25 Figtree, sans-serif; color: var(--b-ink2); }
+.b-cov__t b { font-weight: 700; color: var(--b-ink); }
 
 /* ---------- The water and the white bar floating inside it ---------- */
 .b-sea { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 260px; pointer-events: none; }
 .b-sea .b-fl { position: absolute; inset: 0; width: 100%; height: 100%; }
 .b-fx { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.b-comp { position: absolute; z-index: 6; left: 20px; right: 20px; bottom: 28px; height: 48px; border-radius: 24px; background: #fff; box-shadow: 0 1px 2px rgba(115, 8, 22, .12); }
+.b-comp { position: absolute; z-index: 6; left: 20px; right: 20px; bottom: 30px; height: 48px; border-radius: 24px; background: #fff; transform-origin: 50% 50%;
+  box-shadow: 0 12px 20px -12px rgba(70, 0, 10, .6), 0 1px 2px rgba(70, 0, 10, .2); }
 .b-form { display: flex; align-items: center; height: 100%; padding: 0 2px 0 4px; }
 .b-plus { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; color: var(--b-ink); }
 .b-plus svg { width: 22px; height: 22px; stroke-width: 2.2; }
@@ -63,7 +63,7 @@
 
 /* ---------- The chat: scrolls under the header, ends just above the water under a fade of the page colour ---------- */
 .b-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none;
-  padding: calc(var(--b-top) + 8px) 0 calc(var(--b-cut) + 24px + var(--b-gap, 0px)); }
+  padding: calc(var(--b-top) + 8px) 0 calc(var(--b-cut) + 34px); }
 .b-fade { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: calc(var(--b-cut) + 26px); pointer-events: none; background: linear-gradient(to bottom, transparent, var(--b-bg) 24px); }
 .b-scroll::-webkit-scrollbar { display: none; }
 .b-stream { display: flex; flex-direction: column; padding: 0 20px; }
@@ -81,10 +81,12 @@
 .b-nm { display: none; margin: 0 0 5px 13px; font: 600 12.5px/1 Figtree, sans-serif; color: var(--b-ink3); }
 .b-row.is-first:not(.is-me) .b-nm { display: block; }
 .b-row.is-dri .b-nm { color: #1F6B94; }
+.b-av.is-dri { object-fit: contain; border-radius: 0; }
 .b-row.is-me { justify-content: flex-end; }
 .b-row.is-me .b-col { align-items: flex-end; }
-.b-bub { padding: 8px 13px 9px; border-radius: 19px; background: var(--b-in); font: 400 16px/1.32 Figtree, sans-serif; color: var(--b-ink); overflow-wrap: anywhere; }
-.b-row.is-me .b-bub { background: var(--b-ink); color: #fff; }
+.b-bub { padding: 8px 13px 9px; border-radius: 19px; background: var(--b-in); font: 400 16px/1.32 Figtree, sans-serif; color: var(--b-ink); overflow-wrap: anywhere;
+  box-shadow: 0 1px 1.5px rgba(23, 43, 71, .07); }
+.b-row.is-me .b-bub { background: var(--b-ink); color: #fff; box-shadow: none; }
 .b-bub--dri { background: var(--b-dri); }
 .b-at { font-weight: 600; }
 .b-row.is-me .b-at { color: #A9E4FF; }
@@ -106,7 +108,7 @@
 .b-rc__l b { font-weight: 700; }
 .b-rc__s { font: 400 12.5px/1.2 Figtree, sans-serif; color: var(--b-ink3); }
 .b-rc__a { flex: none; font-size: 21px; line-height: 1; color: var(--b-ink); font-variant-numeric: tabular-nums; }
-.b-rc__a.is-add { color: var(--b-pool); }
+.b-sg { display: inline-block; margin-right: .02em; font: 800 .92em/1 Figtree, sans-serif; vertical-align: .04em; }
 .b-rc .b-rc__r::before, .b-rc .b-rc__r::after { content: ""; position: absolute; left: 42px; right: 2px; height: 1px; background: var(--b-line); }
 .b-rc .b-rc__r::before { top: -10px; } .b-rc .b-rc__r::after { bottom: -10px; }
 .b-day + .b-rc { margin-top: 22px; }
@@ -117,17 +119,16 @@
 .b-ph { position: relative; width: 100%; }
 .b-pm .b-ph { height: 296px; border-radius: 22px; }
 .b-ph > img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.b-pm__f { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding-left: 4px; min-height: 44px; }
+.b-pm__f { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 6px; padding-left: 4px; min-height: 44px; }
+.b-pm__f.is-tray > :not(.b-tray) { visibility: hidden; }
 .b-pm__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .b-pm__c { font: 500 15px/1.3 Figtree, sans-serif; color: var(--b-ink); }
 .b-pm__n { font: 500 12.5px/1.2 Figtree, sans-serif; color: var(--b-ink3); }
 .b-pm__n[hidden] { display: none; }
-.b-side { position: relative; isolation: isolate; flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -4px; border-radius: 22px; color: var(--b-ink2); }
-.b-side::before { content: ""; position: absolute; left: 4px; top: 4px; width: 36px; height: 36px; border-radius: 18px; background: var(--b-chip); z-index: -1; transition: background-color .15s; }
+.b-side { position: relative; isolation: isolate; flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; color: var(--b-ink2); }
+.b-side::before { content: ""; position: absolute; inset: 0; border-radius: 22px; background: var(--b-chip); z-index: -1; box-shadow: 0 1px 1.5px rgba(23, 43, 71, .07); }
 .b-side .b-i { width: 21px; height: 21px; stroke-width: 1.8; }
 .b-side:active { transform: scale(.92); }
-.b-side.is-on { color: #fff; }
-.b-side.is-on::before { background: var(--b-ink); }
 .b-pm + .b-row { margin-top: 10px; }
 
 /* stickers on a photo: a white die-cut edge (in the image) and a soft shadow that grows with --lift */
@@ -139,7 +140,7 @@
 .b-poll { margin: 6px -6px -3px; }
 .b-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 6px; border-radius: 12px; text-align: left; }
 button.b-opt:active { background: rgba(23, 43, 71, .05); }
-.b-opt__c { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 10px; box-shadow: inset 0 0 0 1.6px rgba(23, 43, 71, .34); color: transparent; }
+.b-opt__c { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 10px; box-shadow: inset 0 0 0 1.6px #6F7B8E; color: transparent; }
 .b-opt__c svg { width: 13px; height: 13px; stroke-width: 2.6; }
 .b-opt.is-on .b-opt__c { background: var(--b-ink); box-shadow: none; color: #fff; }
 .b-opt__m { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
@@ -163,10 +164,11 @@ button.b-opt:active { background: rgba(23, 43, 71, .05); }
 .b-ap { width: 288px; box-sizing: border-box; }
 .b-ap__m { margin-top: 6px; font: 500 13.5px/1.3 Figtree, sans-serif; color: var(--b-ink2); }
 .b-ap__m .k-money { font-size: 16px; color: var(--b-ink); }
-.b-apx { position: relative; margin-top: 12px; }
+.b-apx { position: relative; margin: 12px -13px -9px; padding: 10px 13px 12px; border-top: 1px solid var(--b-line); }
 .b-hold { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 0; text-align: left; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: pointer; }
-.b-glass { position: relative; flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; isolation: isolate; background: #fff;
-  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--b-pool) 40%, transparent), 0 2px 6px -2px rgba(23, 43, 71, .25); transition: transform .2s var(--k-ease); }
+.b-glass { position: relative; flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; isolation: isolate; background: #F3F9FC; transition: transform .2s var(--k-ease); }
+/* a clear glass: a thin rim drawn over the liquid, so the water sits inside it */
+.b-glass::after { content: ""; position: absolute; z-index: 3; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px rgba(23, 43, 71, .24); pointer-events: none; }
 .b-glass .b-fl { position: absolute; inset: 0; width: 100%; height: 100%; }
 .b-glass__k { position: absolute; z-index: 2; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; color: #fff; stroke-width: 2.8; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .35s var(--k-spring); }
 .b-hold.is-down .b-glass { transform: scale(.94); }
@@ -181,9 +183,6 @@ button.b-opt:active { background: rgba(23, 43, 71, .05); }
 .b-apf.is-on + .b-apf.is-on { margin-left: -6px; }
 .b-apf img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--b-dri); }
 .b-ap__s { font: 500 13px/1.2 Figtree, sans-serif; color: var(--b-ink2); font-variant-numeric: tabular-nums; }
-.b-paid { display: flex; align-items: flex-start; gap: 6px; font: 500 13.5px/1.35 Figtree, sans-serif; color: var(--b-ink2); }
-.b-paid__i { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--b-pool); stroke-width: 2.8; }
-.b-paid span { white-space: normal; }
 
 /* ---------- Drippy's asks: a compact popover anchored to its button; no scrim ---------- */
 .b-asks { position: absolute; z-index: 8; right: 20px; bottom: 80px; width: 254px; padding: 2px 0; border-radius: 18px; background: #fff;
@@ -194,28 +193,33 @@ button.b-opt:active { background: rgba(23, 43, 71, .05); }
 .b-ask:active { background: rgba(23, 43, 71, .05); }
 .b-ask .b-i { flex: none; width: 20px; height: 20px; color: var(--b-ink2); }
 
-/* ---------- The sticker tray: inside the bottom of the photo, so the chat never moves. "+" first, then the stickers. ---------- */
-.b-tray { position: absolute; z-index: 3; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; height: 60px; padding: 0 4px; border-radius: 22px;
-  background: rgba(255, 255, 255, .95); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 10px 24px -12px rgba(23, 43, 71, .5); }
+/* ---------- The sticker tray: a compact row right under the photo, in the caption's place (no face covered, nothing moves) ---------- */
+.b-tray { position: absolute; z-index: 3; left: -2px; right: -2px; top: -6px; display: flex; align-items: center; height: 56px; padding: 0 2px; border-radius: 18px;
+  background: #fff; box-shadow: 0 8px 20px -12px rgba(23, 43, 71, .45), 0 0 0 .5px rgba(23, 43, 71, .06); }
 .b-tray__r { flex: 1; display: flex; align-items: center; justify-content: space-between; min-width: 0; padding: 0 2px; }
-.b-mk { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: 2px; border-radius: 14px; background: #EFF1F4; color: var(--b-ink); }
+.b-mk { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-left: 4px; border-radius: 14px; background: #EFF1F4; color: var(--b-ink); }
 .b-mk .b-i { width: 22px; height: 22px; stroke-width: 2.2; }
 .b-mk:active { transform: scale(.92); }
-.b-ts { display: grid; place-items: center; width: 46px; height: 58px; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.b-ts img { width: 44px; height: 44px; rotate: var(--r, 0deg); filter: drop-shadow(0 1px 1.5px rgba(23, 43, 71, .25)) drop-shadow(0 3px 6px rgba(23, 43, 71, .12)); }
+.b-ts { display: grid; place-items: center; width: 48px; height: 56px; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.b-ts img { width: 46px; height: 46px; rotate: var(--r, 0deg); filter: drop-shadow(0 1px 1.5px rgba(23, 43, 71, .25)) drop-shadow(0 3px 6px rgba(23, 43, 71, .12)); }
 .b-ts.is-out img { visibility: hidden; }
 .b-x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; color: var(--b-ink2); }
 .b-x svg { width: 18px; height: 18px; stroke-width: 2.3; }
 .b-fly { position: absolute; z-index: 30; left: 0; top: 0; pointer-events: none; touch-action: none; will-change: transform; --lift: 0;
-  filter: drop-shadow(0 calc(1px + 14px * var(--lift)) calc(2px + 16px * var(--lift)) rgba(23, 43, 71, calc(.28 + .08 * var(--lift)))); }
+  filter: drop-shadow(0 calc(1.5px + 12px * var(--lift)) calc(2px + 12px * var(--lift)) rgba(23, 43, 71, calc(.28 + .1 * var(--lift)))); }
+.b-fly img { rotate: 0deg; }
 
-/* ---------- Making a sticker: the photo, then the person lifts off it with a white edge ---------- */
-.b-make { position: absolute; z-index: 20; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding-bottom: 60px;
-  background: color-mix(in srgb, var(--b-bg) 90%, transparent); }
+/* ---------- Making a sticker: the page dims (it never whites out), the photo sits in the middle, "Cutting you out…" in a white pill,
+   then the person lifts off the photo with a white edge ---------- */
+.b-make { position: absolute; z-index: 20; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding-bottom: 60px;
+  background: rgba(23, 43, 71, .34); }
 .b-make__st { position: relative; }
-.b-make__ph { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 20px; box-shadow: 0 18px 40px -18px rgba(23, 43, 71, .45); }
+.b-make__ph { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 20px; box-shadow: 0 18px 40px -18px rgba(10, 20, 40, .6); }
 .b-make__cut { position: absolute; inset: 0; width: 100%; height: 100%; --lift: 0; pointer-events: none;
-  filter: drop-shadow(0 calc(2px + 14px * var(--lift)) calc(3px + 16px * var(--lift)) rgba(23, 43, 71, calc(.2 + .14 * var(--lift)))); }
-.b-make__t { font: 600 15px/1.2 Figtree, sans-serif; color: var(--b-ink2); }
+  filter: drop-shadow(0 calc(2px + 14px * var(--lift)) calc(3px + 16px * var(--lift)) rgba(10, 20, 40, calc(.25 + .2 * var(--lift)))); }
+.b-make__t { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px; border-radius: 20px; background: #fff; font: 600 15px/1.2 Figtree, sans-serif; color: var(--b-ink);
+  box-shadow: 0 8px 20px -10px rgba(10, 20, 40, .45); }
+.b-make__t i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid rgba(23, 43, 71, .18); border-top-color: var(--b-ink); animation: b-spin .8s linear infinite; }
+@keyframes b-spin { to { transform: rotate(360deg); } }
 
-@media (prefers-reduced-motion: reduce) { .b-typing i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .b-typing i, .b-make__t i { animation: none; } }

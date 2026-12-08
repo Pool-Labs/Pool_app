@@ -1,56 +1,58 @@
 # Round 13c: the Pool page, merged
 
-Built on `r13b/` (copy). Home, Fill the card, the landing and the unlock stay Round 12 A. Names, photos, places and amounts are examples ("Example" sits in the header line). Brief: `BRIEF.md`.
+Built on `r13b/` (copy). Fix pass after the blind judges (Sky 6/5/5, Pool tint 4/4/4, Photo 5/4/4) is folded in below. Home, Fill the card, the landing and the unlock stay Round 12 A. Names, photos, places and amounts are examples ("Example" sits in the header line). Brief: `BRIEF.md`.
 
 Deep links: `?opt=1|2|3&s=pool&p=fd`, plus `&r13=friend|spend|drippy|approve|stickers`. Add `&still=1` for no motion and no switcher.
 
 ## One page (all three options)
-- **Header**: round white buttons (back, card), the Pool's name (Fraunces 21) centred in the nav row, the balance big and clear under it (Titan One 34, ink), then one quiet line: "5 of 6 added · Friday 8 pm · Picking a spot · Example". It is solid, so the chat never shows through it.
-- **Chat**: Messages-grade bubbles from 13b option 1 (runs, name on top, face at the foot). Friends are white or light grey, yours are ink, Drippy's are sky.
-- **Money**: receipt rows between hairlines (face, "Owen added to the Pool", time, amount on the right; adds in the Pool's colour).
+- **Header**: compact and frosted (the page colour at 84% with a 24px backdrop blur, iOS bar material), so rows scroll under it blurred instead of sliced. It has 44pt round white buttons (back, card), the Pool's name (Fraunces 19) in the nav row, the balance big and clear (Titan One 30, ink), and one quiet line: "5 of 6 added · Friday 8 pm · Picking a spot · Example".
+- **Chat**: Messages-grade bubbles from 13b option 1 (runs, name on top, face at the foot). Friends' and Drippy's bubbles are white with a hairline shadow; yours are ink. Drippy is told apart by its sky-blue name and its own face (the existing image) at the foot of its runs. Radio rings are #6F7B8E (4.3:1 on white).
+- **Money**: receipt rows between hairlines (face, "Owen added to the Pool", time, amount on the right, always ink: a red +$40 read as a loss). The sign is drawn in Figtree, because Titan One's minus has the same shape as its hyphen; the text is still U+2212.
 - **Photo moments are the big objects** (13b option 2): the receipt line, the photo across the chat (350x296), then the caption, "Tess stuck one on" and the sticker button.
-- **Water and bar as one**: the water sits at the bottom, 44pt plus 0.3pt per dollar ($240 is 116pt; +$40 raises it 12pt, −$60 lowers it 18pt). The white bar floats fully inside it: about 40pt of water over it, 28pt under it and 20pt either side, and it bobs with the surface. The bar has the bare + (the only way to add money), the field and Drippy's button.
-- **Kept from 13b**: the drop from a friend's face (crater, crown, jet), Drippy's popover from its button, the round glass you hold to approve, and the vote.
+- **Water and bar as one**:
+  - The water is the website's glossy red, #D93042 at the surface deepening to #A3101F (vertical only, no glow), with a thin light surface line (1.2pt, white at 62%). It has a slow idle swell of about 4pt, tilt and wall waves.
+  - The level is 44pt plus 0.3pt per dollar: $240 is 116pt, +$40 is +12pt, −$60 is −18pt (measured: 116 → 128 → 110), with a slosh each time. It never drops below the bar's floating line.
+  - The white bar rests 30pt above the bottom edge whatever the balance (the thumb's spot), with water on all four sides. It rides the surface over it: it bobs with half of the surface's movement and tilts with its slope (up to 4°), with a soft shadow under it in the water.
+  - The bar holds the bare + (the only way to add money), the field and Drippy's button.
+- **The chat never jumps**: new rows arrive and the chat glides up on a critically damped spring. The chat's end moves up only if the water rises more than 14pt past where it started, and never slides down. The largest move of an old row between two frames is now 12pt in a friend's add and 18pt in the approval (both are glides).
+- **A friend's add**: the receipt row glides in at the end of the chat, just above the water (no gap opens). A bead swells under Owen's face and necks, then lets go as a teardrop whose tail pulls in as it falls straight down into the water: crater, crown, jet.
+- **Hold to approve**: Drippy's white bubble, with the hold row under a hairline. The glass is a clear circle (a light inner tint and a thin rim drawn over the liquid) with the Pool's water sitting at a quarter, with its surface line. Hold and it fills. Once all three approve, the row reads "Approved · 3 of 3", and the $60 lands as a receipt row like every other money row ("Drippy paid the deposit · Seoul Garden · 3 approved · −$60"), followed by Drippy's confirmation.
+- **Kept from 13b**: Drippy's popover from its button, and the vote.
 
 ## The three backgrounds
-1. **Sky**: the page is the website's sky #DDF4FF, friends' bubbles are white, Drippy's are a deeper sky (#B9E8FF), and the buttons are white circles. The red water against the sky carries the energy.
-2. **Pool colour**: the page is a light warm tint of the Pool's colour (7.5% of it over warm white; red Pool → a soft peach). Bubbles are white. It is computed from `--t-pool`, so a sky or sun Pool gets its own tint.
-3. **Photo**: the Pool's cover photo (Kayla and Nia laughing, from the app's own `laugh.webp`) sits across the top behind the header. It is sharp at the top and fades into the white page under the name, with white round buttons over it. Bubbles are light grey, as in Messages.
+1. **Sky**: the page is the website's sky #DDF4FF, with white bubbles for everyone (Drippy included) and white round buttons. The red water against the sky carries the energy.
+2. **Pool colour**: a light, clean tint of the Pool's colour (5% over white; red Pool → #FDF4F5), with white bubbles and white Drippy cards. It is computed from `--t-pool`, so a sky or sun Pool gets its own tint.
+3. **Photo**: the sky page, with the Pool's own cover photo (the hot pot group photo, its cover in `data.js`) as a rounded card at the top of the chat history, captioned "Friday dinners · 6 in · Example". It scrolls away with the history. The header stays small and frosted. The judge still `opt3-page.png` is scrolled up to it; the page opens at the latest message like every chat.
 
 ## Stickers
-- **Default set**: face cut-outs of the Pool's members, an object and Drippy. The tray shows "+" and then five stickers.
-  - Jules as a big head, tongue out (from `flash.webp`), at a jaunty angle.
-  - Nia laughing with her hand on her cheek (from `laugh.webp`).
-  - Owen as a big head (from `peace.webp`).
-  - Drippy: the existing image, die-cut on its own outline, never redrawn.
-  - The cards and the thermos from the 13b set.
+- **Default set** (`tools/make_stickers.py`):
+  - The set: Nia laughing, hand on her cheek (`laugh.webp`); a friend on the trail, grinning (`r8/trail.webp`); the thermos (`hotpot.webp`); the backpack (13b); and Drippy, the existing image, die-cut on its own outline and never redrawn.
+  - Cut from sharp sources only, with rembg plus alpha matting (pymatting), which keeps a soft matte and clean colours.
+  - Cleaned: the largest piece is kept, holes are filled and the alpha is smoothed. An even white stroke is grown from a smoothed silhouette with a distance transform. The soft shadow is CSS.
+  - The hand-traced Jules and Owen are gone. Kayla (the matte broke), Jules (a second person cut by the frame), the cards and the hot pot were tried and left out as not clean.
   - A sticker is never offered on the photo it was cut from.
-- **How the defaults were made** (`tools/make_stickers.py`):
-  - Nia: rembg (isnet-general-use with u2net_human_seg) on a 3x upscale of the photo.
-  - Jules and Owen: the models lose dark hair on a dark background, so their outlines were traced by hand on a grid of the photo, and Owen's was refined with OpenCV GrabCut.
-  - Each was then cleaned: the largest piece kept, holes filled, the contour smoothed and cut along a soft curve at the neck or wrist. A smooth white die-cut edge goes around it. The soft shadow is CSS.
-- **Make your own**: "+" in the tray opens the phone's photo picker (`<input type="file" accept="image/*">`).
-  - The page loads `@mediapipe/tasks-vision@1.3.0` from cdn.jsdelivr.net and runs its ImageSegmenter on the phone (CPU delegate) with the selfie segmenter model.
-  - The model is vendored as `models/selfie_segmenter.tflite`. It is the Apache-2.0 `selfie_segmentation.tflite` from npm `@mediapipe/selfie_segmentation`, with the image-segmenter metadata added by `tools/add_seg_metadata.py`, because storage.googleapis.com is not reachable from here.
-  - The mask is upsampled and smoothed, then cleaned: the largest piece is kept, holes are filled and the contour is smoothed. Where the frame cuts the person (shoulders at the bottom edge) it is cut along a soft oval instead of a straight line. A chamfer distance gives the white edge.
-  - The result is checked: the person must cover 3 to 92% of the photo, the main piece must hold at least 60% of it, and its box must be at least 15% of the photo each way.
-  - If loading, segmentation or that check fails (or takes over 20s), it falls back to a clean rounded die-cut of the middle of the photo, never a broken mask.
-  - The reveal: the photo appears on a light veil ("Cutting you out…"), the background falls away, the person lifts off it with the white edge and shadow, and then shrinks into the tray just after "+".
-- **Drag and drop**:
-  - Press a sticker: it lifts (grows to 116% of its size on a photo, its shadow spreads, a tick) and follows the finger on a spring (k 640, slightly under-damped), a touch behind, riding up a little so the finger never hides it. It tilts with its speed.
-  - Let go over a photo and it slaps on where it is: it lands a touch big, presses past flat and settles, its shadow snaps tight, and there is a double tick.
-  - A quick flick (over 520pt/s) throws it in an arc onto a clear spot of the photo it is aimed at. Let go anywhere else and it springs back into its slot.
-  - The tray never closes under a finger. `touch-action: none` is set on the tray stickers and on the flying one. Everything runs on one rAF loop.
+- **The tray**: a compact 56pt white row right under the photo, in the caption's place, so it never covers a face and nothing moves. It holds "+", your stickers, then the set, then ×. It has no backdrop blur.
+- **Make your own**: "+" opens the phone's photo picker (`<input type="file" accept="image/*">`).
+  - The page loads `@mediapipe/tasks-vision@1.3.0` from cdn.jsdelivr.net and runs its ImageSegmenter on the phone (CPU delegate) with the selfie segmenter.
+  - The model is vendored as `models/selfie_segmenter.tflite`. It is the Apache-2.0 `selfie_segmentation.tflite` from npm `@mediapipe/selfie_segmentation`, with segmenter metadata added by `tools/add_seg_metadata.py`, because storage.googleapis.com is not reachable from here.
+  - The mask is cut with a firm threshold (0.62, since the model's soft edge is mostly background), cleaned (largest piece, holes filled) and smoothed, then pulled in a touch. Where the frame cuts the person, it is cut along a soft oval. The person's colours are kept as they are, and a chamfer distance gives the white edge.
+  - Sanity checks fall back to a clean rounded die-cut of the photo (as do a failed load or 20s with no answer), never a broken mask.
+  - While it works, the page dims (ink at 34%, never white) and the photo sits in the middle with "Cutting you out…" in a white pill with a small spinner. Then the background falls away, the person lifts off with the white edge and shadow, and shrinks into the tray just after "+".
+- **Drag and drop** (the judges' favourite part, kept):
+  - The flying copy starts exactly where the tray's sticker is (a clone of its decoded image, so nothing pops) and lifts to 1.15× on a quick spring (k 900, about 0.12s) while its shadow grows.
+  - It follows the finger on a slightly under-damped spring, a touch behind and riding up 10pt, tilting with its speed.
+  - Let go over a photo and it slaps on in about 0.16s: it presses to 0.92, snaps back, and its shadow goes tight on contact, with a double tick.
+  - A flick (over 520pt/s) throws it in an arc onto a clear spot. Anywhere else it springs back into its slot.
+  - `touch-action: none` is on the tray stickers and the flying one, and everything runs on one rAF loop.
 
 ## Borrowed (Mobbin, iOS)
 - **Sky and Pool colour (a chat on a coloured page, white bubbles, round buttons)**:
   - [Instagram chat theme](https://mobbin.com/screens/8505b6e8-2e0b-4fd3-a821-f98489348916)
   - [Telegram wallpaper chat](https://mobbin.com/screens/fa4d7b65-d5d2-48ec-8d44-05f24fd70df5)
   - The theme colour carrying the room: [WhatsApp chat theme](https://mobbin.com/screens/d70c8844-0265-4e71-93b2-4d32bb891d7d) ("the chat color and wallpaper will both change")
-- **Photo (cover photo behind the header, fading into the page)**:
-  - The fade: [Messenger theme preview](https://mobbin.com/screens/4fbde695-e154-458d-9931-f682b7777a89)
-  - The white round buttons over the photo: [Shazam concert page](https://mobbin.com/screens/2070c739-c3d7-45d2-96c5-7a9d31e86d4a)
-  - The group's own photo as its cover, with the name and counts under it: [Once](https://mobbin.com/screens/1a66ff61-25eb-49b5-9b72-62165dede5aa)
+- **Photo (the group's cover as a rounded card at the top of the history)**:
+  - The group's own photo with its name and count under it: [Once](https://mobbin.com/screens/1a66ff61-25eb-49b5-9b72-62165dede5aa)
+  - A rounded cover card at the top of a page: [Luma event](https://mobbin.com/screens/3fa03c62-92d7-4913-8e49-ea5bea6be281)
 - **Stickers**:
   - The white die-cut edge on a cut-out: [Instagram cutout sticker](https://mobbin.com/screens/b3da75e7-a40e-44b8-a4ac-e05877cc0103) and [Abode selfie sticker](https://mobbin.com/screens/6e0a5379-23e0-4c17-b00c-0abafd8e4a7e)
   - The person lifting off their photo: [Genie new sticker](https://mobbin.com/screens/9bfe75e5-59d4-4f97-b413-e109ce8ad1df)
@@ -69,16 +71,18 @@ Deep links: `?opt=1|2|3&s=pool&p=fd`, plus `&r13=friend|spend|drippy|approve|sti
 - **`r13c.js`**: the round.
   - The header, the merged chat, the water and bar, Drippy, the hold, and stickers (tray, drag, flick, slap).
   - Making a sticker: MediaPipe, mask cleaning, die-cut, fallback, reveal.
+- **`r12.js`** (13c copy): `Fluid` takes `deep` (a vertical gradient from the surface colour), `lineW`, and `swellS` (swell speed).
 - **`r13c.css`**: the `b-` classes; `[data-bopt]` sets each background.
 - **`app.js`**: accepts `?opt=3`; still hands the Pool page to `R13B.render`.
 - **`switcher.js`**:
   - Options 1 Sky, 2 Pool colour and 3 Photo.
   - See it 1 to 7: the page, friend, spend, Drippy, approve, stickers and make a sticker.
   - Rate, Keep or cut, and Copy my ratings.
-- **`img/stk-jules.png`, `stk-nia.png`, `stk-owen.png`** (new); `stk-cards.png`, `stk-thermos.png`, `stk-pot.png`, `stk-backpack.png`, `drippy-die.png` (from 13b).
+- **`img/stk-nia.png`, `stk-hiker.png`, `stk-thermos.png`** (cut by `tools/make_stickers.py`); `stk-backpack.png`, `drippy-die.png` (from 13b).
 - **`models/selfie_segmenter.tflite`**: the person model for "make a sticker".
-- **`tools/make_stickers.py`, `tools/add_seg_metadata.py`, `tools/sample-you.jpg`**: the sticker maker, the model metadata, and the test photo (a crop of the app's `peace.webp`).
+- **`tools/make_stickers.py`, `tools/add_seg_metadata.py`, `tools/sample-you.jpg`**: the sticker maker, the model metadata, and the import test photo (Kayla, a crop of the app's `laugh.webp`).
 - **`tools/judge.py`**: the judge pack at 390x844 (device scale 2) on Playwright's paused fake clock, with routes and no server.
+  - It also writes `opt1-drippy.png` (Drippy's popover open).
   - It routes cdn.jsdelivr.net to a local copy of the same pinned npm package when it exists, because the sandbox cannot reach jsdelivr.
   - `fallback` blocks the CDN to test the rounded die-cut.
 

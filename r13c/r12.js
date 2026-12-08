@@ -125,7 +125,8 @@
     function swell(x) {
       var A = o.swell || 0; if (!A || !F.W) { return 0; }
       var t = calm ? 0 : performance.now() / 1000, W = F.W;
-      return A * (0.62 * Math.sin(2 * Math.PI * x / (W * 0.92) - t * 1.7) + 0.38 * Math.sin(2 * Math.PI * x / (W * 0.46) + t * 2.6 + 1.3));
+      var k = o.swellS || 1;
+      return A * (0.62 * Math.sin(2 * Math.PI * x / (W * 0.92) - t * 1.7 * k) + 0.38 * Math.sin(2 * Math.PI * x / (W * 0.46) + t * 2.6 * k + 1.3));
     }
     F.swell = swell;
     F.depth = function (px, rate) { F.tg = px; if (rate) { F.rate = rate; } if (calm || F.lv < 0) { F.lv = px; } };
@@ -212,8 +213,10 @@
         y -= men * (Math.exp(-x / 4) + Math.exp(-(W - x) / 4));
         ys.push(y); c.lineTo(x, y);
       }
-      c.lineTo(W, CH + 2); c.closePath(); c.fillStyle = o.color; c.fill();
-      if (o.line) { c.beginPath(); for (i = 0; i <= N; i++) { c[i ? 'lineTo' : 'moveTo'](i * dx, ys[i] + 0.9); } c.lineWidth = 1.8; c.strokeStyle = o.line; c.stroke(); }
+      c.lineTo(W, CH + 2); c.closePath();
+      if (o.deep) { var top = base - (o.swell || 0) - 4, gr = c.createLinearGradient(0, top, 0, Math.max(top + 1, CH)); gr.addColorStop(0, o.color); gr.addColorStop(1, o.deep); c.fillStyle = gr; } else { c.fillStyle = o.color; }
+      c.fill();
+      if (o.line) { c.beginPath(); for (i = 0; i <= N; i++) { c[i ? 'lineTo' : 'moveTo'](i * dx, ys[i] + (o.lineW || 1.8) / 2); } c.lineWidth = o.lineW || 1.8; c.strokeStyle = o.line; c.stroke(); }
       c.restore();
       c.fillStyle = o.color;
       F.jets.forEach(function (J) {

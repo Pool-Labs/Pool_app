@@ -1,7 +1,8 @@
 """Round 13c judge pack: stills and looping clips at 390x844, device scale 2, no local server (Playwright routes).
 usage: python3 r13c/tools/judge.py [OUT_DIR] [page friend sticker make clips]   (default OUT_DIR /home/claude/judge/r13c)
-Writes, for each background N in 1 (Sky), 2 (Pool colour), 3 (Photo): optN-page.png, optN-friend.png (mid-drop), optN-sticker.png
-(a sticker dragged from the tray and slapped onto the photo); once (option 1): make-sticker.png (a photo picked with the file input and
+Writes, for each background N in 1 (Sky), 2 (Pool colour), 3 (Photo): optN-page.png (option 3 scrolled up to the cover card at the top of
+the chat history), optN-friend.png (mid-drop), optN-sticker.png (a sticker dragged from the tray and slapped onto the photo); once
+(option 1): opt1-drippy.png (Drippy's popover open), make-sticker.png (a photo picked with the file input and
 cut out into a sticker in the tray); clips optN-friend.webp, drag.webp (pick up, drag, slap), import.webp, approve.webp.
 Everything runs on Playwright's paused fake clock: page time moves only when we step it, so stills land on the same frame every run.
 MediaPipe: the page loads @mediapipe/tasks-vision@1.3.0 from cdn.jsdelivr.net. This sandbox cannot reach jsdelivr, so the route below
@@ -11,7 +12,7 @@ import sys, shutil, subprocess, mimetypes, pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-KINDS = ('page', 'friend', 'sticker', 'make', 'clips', 'fallback')
+KINDS = ('page', 'friend', 'drippy', 'sticker', 'make', 'clips', 'fallback')
 OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1] not in KINDS else pathlib.Path('/home/claude/judge/r13c')
 ONLY = set(a for a in sys.argv[1:] if a in KINDS)
 FR = pathlib.Path('/tmp/r13c-frames')
@@ -88,7 +89,7 @@ def ctr(S, sel):
     b = S.pg.locator(sel).first.bounding_box(); return b['x'] + b['width'] / 2, b['y'] + b['height'] / 2
 
 
-def drag(S, key='nia', to=(0.4, 0.17), snap=False):
+def drag(S, key='hiker', to=(0.42, 0.17), snap=False):
     """pick a sticker up, carry it over the photo along a gentle curve, stop, let go: it slaps on where it is"""
     x, y = ctr(S, '#btray [data-k="%s"]' % key)
     ph = S.pg.locator('[data-ph="m1"]').bounding_box()
@@ -105,7 +106,7 @@ def drag(S, key='nia', to=(0.4, 0.17), snap=False):
     S.pg.mouse.up()
 
 
-def flick(S, key='owen', dx=-4, dy=-30, snap=False):
+def flick(S, key='drippy', dx=-4, dy=-30, snap=False):
     x, y = ctr(S, '#btray [data-k="%s"]' % key)
     S.pg.mouse.move(x, y); S.pg.mouse.down(); S.run(160, snap)
     for i in range(1, 9):
@@ -138,7 +139,12 @@ def make(S, snap=False):
 def stills(b, opt):
     o = lambda k: OUT / ('opt%s-%s.png' % (opt, k))
     if not ONLY or 'page' in ONLY:
-        S = Session(b, opt); S.run(4000); S.shot(o('page')); S.close('opt%s-page' % opt)
+        S = Session(b, opt); S.run(3000)
+        if opt == '3':  # the cover card sits at the top of the chat history: scroll up to it
+            S.pg.evaluate("document.querySelector('#bscroll').scrollTop = 0")
+        S.run(1000); S.shot(o('page')); S.close('opt%s-page' % opt)
+    if opt == '1' and (not ONLY or 'drippy' in ONLY):
+        S = Session(b, opt); S.run(2400); S.pg.click('.b-dri'); S.run(700); S.shot(o('drippy')); S.close('opt1-drippy')
     if not ONLY or 'friend' in ONLY:
         S = Session(b, opt); S.run(2600); S.pg.evaluate('R13B.friend()')
         print('  mid-drop found:', mid_drop(S)); S.shot(o('friend')); S.close('opt%s-friend' % opt)
