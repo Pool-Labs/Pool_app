@@ -16,49 +16,58 @@
 .b-page button:focus-visible { outline: 2px solid #86CBEB; outline-offset: 2px; }
 .b-page .b-i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Header: compact, solid; the chat fades out as it slides under it ---------- */
-.b-head { position: absolute; z-index: 5; left: 0; right: 0; top: 0; padding: max(var(--k-safe-t), 8px) 0 10px; background: #fff; }
-.b-bar { position: relative; display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 6px 0 4px; }
-.b-back { display: inline-flex; align-items: center; gap: 1px; min-width: 44px; height: 44px; padding: 0 12px 0 4px; font: 500 17px/1 Figtree, sans-serif; color: var(--b-ink); }
+/* ---------- Header: frosted glass (iOS nav bar); the chat scrolls under it. 20pt side margins everywhere. ---------- */
+.b-head { position: absolute; z-index: 5; left: 0; right: 0; top: 0; padding: max(var(--k-safe-t), 8px) 0 12px;
+  background: rgba(255, 255, 255, .96); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); box-shadow: 0 .5px 0 var(--b-line); }
+.b-bar { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 8px 0 10px; }
+.b-back { display: inline-flex; align-items: center; gap: 1px; min-width: 44px; height: 44px; padding: 0 10px 0 0; font: 500 17px/1 Figtree, sans-serif; color: var(--b-ink); }
 .b-back svg { width: 24px; height: 24px; stroke-width: 2.2; }
 .b-back:active, .b-ib:active { opacity: .55; }
-.b-exl { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 600 12.5px/1 Figtree, sans-serif; letter-spacing: .01em; color: var(--b-ink3); }
 .b-ib { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; color: var(--b-ink); }
 .b-ib svg { width: 22px; height: 22px; }
-.b-id { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 2px 20px 0; }
-.b-name { font: 900 29px/1 Fraunces, serif; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; letter-spacing: -.02em; color: var(--b-ink); }
-.b-bal { font-size: 29px; line-height: 1; color: var(--b-ink); font-variant-numeric: tabular-nums; }
-.b-sub { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 20px 0; }
-.b-plan { font: 500 14px/1.2 Figtree, sans-serif; color: var(--b-ink2); }
-.b-cnt { flex: none; font: 500 13px/1.2 Figtree, sans-serif; color: var(--b-ink3); }
+.b-name { font: 900 28px/1 Fraunces, serif; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; letter-spacing: -.02em; color: var(--b-ink); }
+.b-plan { font: 500 14px/1.25 Figtree, sans-serif; color: var(--b-ink2); }
+/* option 1 · Messages: centred title over the nav row, balance and count on one line */
+.b-head--c .b-bar { margin-bottom: -40px; }
+.b-ctr { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 60px 0; text-align: center; }
+.b-head--c .b-name { font-size: 22px; }
+.b-cline { display: flex; align-items: baseline; gap: 6px; font: 500 13.5px/1.2 Figtree, sans-serif; color: var(--b-ink2); }
+.b-head--c .b-bal { font-size: 17px; color: var(--b-ink); }
+.b-dot { color: var(--b-ink3); }
+.b-head--c .b-plan { font-size: 12.5px; color: var(--b-ink3); }
+/* option 2 · Moments first: the balance is the hero */
+.b-id { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 2px 20px 0; }
+.b-id .b-plan { margin-top: 6px; }
+.b-id__r { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.b-id .b-bal { font-size: 36px; line-height: .9; color: var(--b-ink); font-variant-numeric: tabular-nums; }
+.b-cnt { font: 500 12.5px/1.2 Figtree, sans-serif; color: var(--b-ink3); }
 
 /* ---------- The water, the glass bar floating on it, the drop's canvas ---------- */
 .b-sea { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 240px; pointer-events: none; }
 .b-sea .b-fl { position: absolute; inset: 0; width: 100%; height: 100%; }
 .b-fx { position: absolute; z-index: 4; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* frosted glass capsule; its left edge lines up with the chat's column, so the water stays open under the faces */
-.b-comp { position: absolute; z-index: 6; left: var(--b-barl); right: 10px; bottom: 0; height: 52px; border-radius: 26px; will-change: transform;
-  background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6);
-  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .95), 0 0 0 .5px rgba(23, 43, 71, .12), 0 12px 28px -14px rgba(23, 43, 71, .45); }
-.b-form { display: flex; align-items: center; height: 100%; padding: 0 4px; }
-.b-plus { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; color: var(--b-ink); }
-.b-plus svg { width: 22px; height: 22px; stroke-width: 2.1; }
-.b-form input { flex: 1; min-width: 0; height: 44px; border: 0; padding: 0 4px; background: transparent; outline: none; font: 400 16px/1 Figtree, sans-serif; color: var(--b-ink); caret-color: var(--b-pool); }
+/* the message bar: a clean white bar floating in the water, 20pt from each edge */
+.b-comp { position: absolute; z-index: 6; left: 20px; right: 20px; bottom: 0; height: 48px; border-radius: 24px; background: #fff; will-change: transform; }
+.b-form { display: flex; align-items: center; height: 100%; padding: 0 2px 0 4px; }
+.b-plus { flex: none; display: inline-flex; align-items: center; gap: 2px; height: 44px; padding: 0 12px 0 8px; border-radius: 22px; font: 600 15px/1 Figtree, sans-serif; color: var(--b-ink); }
+.b-plus svg { width: 20px; height: 20px; stroke-width: 2.3; }
+.b-form input { flex: 1; min-width: 0; height: 44px; border: 0; padding: 0 8px; background: transparent; outline: none; font: 400 16px/1 Figtree, sans-serif; color: var(--b-ink); caret-color: var(--b-pool); box-shadow: inset 1px 0 0 var(--b-line); }
 .b-form input::placeholder { color: var(--b-ink3); }
 .b-dri { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; transition: transform .25s var(--k-spring); }
 .b-dri img { width: 30px; height: 30px; object-fit: contain; }
-.b-dri:active, .b-plus:active { transform: scale(.88); }
+.b-dri:active, .b-plus:active { transform: scale(.9); }
+.b-dri.is-on { background: var(--b-in); }
 .b-send { flex: none; display: none; place-items: center; width: 44px; height: 44px; }
-.b-send svg { width: 36px; height: 36px; padding: 8px; border-radius: 18px; background: var(--b-ink); color: #fff; stroke-width: 2.4; box-sizing: border-box; }
+.b-send svg { width: 34px; height: 34px; padding: 8px; border-radius: 17px; background: var(--b-ink); color: #fff; stroke-width: 2.4; box-sizing: border-box; }
 .b-form.has-text .b-send { display: grid; }
 
 /* ---------- The chat: fades out under the header and above the water (iOS scroll edge) ---------- */
 .b-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; scrollbar-width: none;
-  padding: calc(var(--b-top) + 6px) 0 calc(var(--b-cut) + 30px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent var(--b-top), #000 calc(var(--b-top) + 22px), #000 calc(100% - var(--b-cut) - 28px), transparent calc(100% - var(--b-cut) - 4px));
-  mask-image: linear-gradient(to bottom, transparent var(--b-top), #000 calc(var(--b-top) + 22px), #000 calc(100% - var(--b-cut) - 28px), transparent calc(100% - var(--b-cut) - 4px)); }
+  padding: calc(var(--b-top) + 8px) 0 calc(var(--b-cut) + 24px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--b-cut) - 22px), transparent calc(100% - var(--b-cut) - 2px));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--b-cut) - 22px), transparent calc(100% - var(--b-cut) - 2px)); }
 .b-scroll::-webkit-scrollbar { display: none; }
-.b-stream { display: flex; flex-direction: column; padding: 0 12px; }
+.b-stream { display: flex; flex-direction: column; padding: 0 20px; }
 .b-day { margin: 22px 0 4px; text-align: center; font: 500 12px/1 Figtree, sans-serif; color: var(--b-ink3); }
 .b-day b { font-weight: 700; }
 
@@ -96,7 +105,7 @@
 .b-side::before { content: ""; position: absolute; left: 4px; top: 4px; width: 36px; height: 36px; border-radius: 18px; background: var(--b-in); z-index: -1; }
 .b-side .b-i { width: 21px; height: 21px; stroke-width: 1.8; }
 .b-side:active { transform: scale(.92); }
-.b-stk { position: absolute; z-index: 1; width: 66px; height: 66px; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); pointer-events: none; --lift: 0;
+.b-stk { position: absolute; z-index: 1; width: 64px; height: 64px; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); pointer-events: none; --lift: 0;
   filter: drop-shadow(0 calc(1px + 9px * var(--lift)) calc(2px + 12px * var(--lift)) rgba(23, 43, 71, calc(.3 + .04 * var(--lift)))); }
 .b-stk img, .b-fly img, .b-ts img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
@@ -114,7 +123,7 @@
 .b-rc::before { content: ""; position: absolute; left: 40px; right: 4px; top: -9px; height: 1px; background: var(--b-line); }
 
 /* Option 2 · moments first: the moment is the big object; plain messages are quiet lines */
-[data-bopt="2"] .b-stream { padding: 0 12px; }
+
 .b-card { align-items: flex-start; gap: 8px; margin: 20px 0 8px; }
 .b-card__f { flex: none; width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
 .b-card__b { flex: 1; min-width: 0; padding-top: 1px; }
@@ -146,7 +155,11 @@
 [data-bopt="2"] .b-row.is-dri { margin-top: 18px; }
 [data-bopt="2"] .b-row.is-dri .b-av { width: 36px; }
 [data-bopt="2"] .b-row.is-dri .b-col { max-width: calc(100% - 44px); flex: 1; }
-[data-bopt="2"] .b-row.is-dri .b-bub { border-radius: 20px; }
+[data-bopt="2"] .b-row.is-dri .b-bub { padding: 0; background: none; border-radius: 0; font-size: 15.5px; line-height: 1.38; }
+[data-bopt="2"] .b-row.is-dri .b-nm { color: #1F6B94; }
+[data-bopt="2"] .b-row.is-dri .b-poll { margin: 6px -6px 0; }
+[data-bopt="2"] .b-opt__f img { box-shadow: 0 0 0 1.5px #fff; }
+[data-bopt="2"] .b-ap { max-width: none; }
 [data-bopt="2"] .b-row.is-dri .b-nm { margin-left: 2px; }
 
 /* Drippy's vote: three plain lines; closed once a place won */
@@ -173,57 +186,56 @@ button.b-opt:active { background: rgba(23, 43, 71, .05); }
 .b-typing i:nth-child(2) { animation-delay: .15s; } .b-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes b-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-3px); opacity: 1; } }
 
-/* ---------- Hold to approve: an empty glass that fills with the Pool's colour; then one receipt line ---------- */
+/* ---------- Hold to approve: one Drippy message; a round glass that fills, the label beside it, never crossed ---------- */
 .b-col--ap { width: 100%; max-width: 300px !important; }
-.b-ap__m { margin-top: 8px; font: 500 13.5px/1.3 Figtree, sans-serif; color: var(--b-ink2); }
+.b-ap__m { margin-top: 6px; font: 500 13.5px/1.3 Figtree, sans-serif; color: var(--b-ink2); }
 .b-ap__m .k-money { font-size: 16px; color: var(--b-ink); }
-.b-apx { position: relative; width: 100%; margin-top: 8px; }
-.b-ap__w { display: flex; align-items: center; gap: 9px; margin: 0 0 8px 2px; min-height: 28px; }
+.b-apx { position: relative; margin-top: 12px; }
+.b-hold { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 0; text-align: left; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.b-glass { position: relative; flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; isolation: isolate; background: var(--b-tint);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--b-pool) 30%, transparent); transition: transform .2s var(--k-ease); }
+.b-glass .b-fl { position: absolute; inset: 0; width: 100%; height: 100%; }
+.b-glass__k { position: absolute; z-index: 2; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; color: #fff; stroke-width: 2.8; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .35s var(--k-spring); }
+.b-hold.is-down .b-glass { transform: scale(.94); }
+.b-hold.is-done .b-glass { background: var(--b-pool); box-shadow: none; }
+.b-hold.is-done .b-glass__k { opacity: 1; transform: none; }
+.b-hold__t { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.b-hold__t b { font: 700 16px/1.1 Figtree, sans-serif; color: var(--b-ink); }
+.b-ap__w { display: flex; align-items: center; gap: 8px; }
 .b-ap__f { display: flex; flex: none; }
-.b-apf { position: relative; width: 28px; height: 28px; }
+.b-apf { width: 22px; height: 22px; }
 .b-apf + .b-apf { margin-left: -6px; }
-.b-apf img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff; }
-.b-apf i { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 8px; background: var(--b-ink); color: #fff; box-shadow: 0 0 0 2px #fff; }
-.b-apf i svg { width: 9px; height: 9px; stroke-width: 3.4; }
+.b-apf img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--b-dri); }
+[data-bopt="2"] .b-apf img { box-shadow: 0 0 0 2px #fff; }
 .b-apf.is-new { animation: b-pop .5s var(--k-spring); }
 @keyframes b-pop { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-.b-ap__s { font: 600 13px/1.25 Figtree, sans-serif; color: var(--b-ink2); font-variant-numeric: tabular-nums; }
-.b-hold { position: relative; display: block; width: 100%; height: 50px; border-radius: 16px; background: var(--b-tint); overflow: hidden; touch-action: none; isolation: isolate;
-  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .2s var(--k-ease); box-shadow: inset 0 0 0 1px rgba(23, 43, 71, .05); }
-.b-hold > span { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 6px; height: 100%; font: 700 16px/1 Figtree, sans-serif; color: var(--b-ink); }
-.b-hold .b-fl { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
-.b-hold.is-down { transform: scale(.985); }
-.b-hold.has-fl:not(.is-done) > span { color: transparent; }
-.b-hold.is-done { background: var(--b-pool); box-shadow: none; }
-.b-hold.is-done > span { color: #fff; }
-.b-hold.is-done svg { width: 18px; height: 18px; stroke-width: 2.6; }
-.b-paid { display: flex; align-items: center; gap: 6px; margin: 2px 0 0 2px; font: 500 13px/1.3 Figtree, sans-serif; color: var(--b-ink2); }
-.b-paid__i { flex: none; width: 16px; height: 16px; color: var(--b-pool); stroke-width: 2.8; }
+.b-ap__s { font: 500 13px/1.2 Figtree, sans-serif; color: var(--b-ink2); font-variant-numeric: tabular-nums; }
+.b-paid { display: flex; align-items: flex-start; gap: 6px; font: 500 13.5px/1.35 Figtree, sans-serif; color: var(--b-ink2); }
+.b-paid__i { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--b-pool); stroke-width: 2.8; }
 
-/* ---------- Drippy's asks: solid, springing up from its button; the chat dims, the water and the bar do not ---------- */
-.b-dim { position: absolute; z-index: 2; inset: 0; background: rgba(23, 43, 71, .16); opacity: 0; }
-.b-asks { position: absolute; z-index: 8; right: 10px; bottom: 80px; width: 280px; padding: 4px 0; border-radius: 22px; background: #fff;
-  box-shadow: 0 22px 50px -14px rgba(23, 43, 71, .45), 0 2px 10px rgba(23, 43, 71, .1); transform-origin: calc(100% - 28px) calc(100% + 30px); }
-.b-asks__h { display: flex; flex-direction: column; gap: 3px; padding: 11px 16px 10px; }
-.b-asks__h b { font: 700 15.5px/1.1 Figtree, sans-serif; }
-.b-asks__h span { font: 400 12.5px/1.2 Figtree, sans-serif; color: var(--b-ink2); }
-.b-ask { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 50px; padding: 0 16px 0 17px; border-top: 1px solid rgba(23, 43, 71, .07); text-align: left; font: 500 16px/1.25 Figtree, sans-serif; color: var(--b-ink); }
+/* ---------- Drippy's asks: a compact popover anchored to its button; no scrim ---------- */
+.b-asks { position: absolute; z-index: 8; right: 20px; bottom: 80px; width: 254px; padding: 2px 0; border-radius: 18px; background: #fff;
+  box-shadow: 0 16px 40px -12px rgba(23, 43, 71, .38), 0 0 0 .5px rgba(23, 43, 71, .1); transform-origin: calc(100% - 22px) calc(100% + 30px); }
+.b-asks::after { content: ""; position: absolute; right: 18px; bottom: -6px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 0 0 3px 0; box-shadow: .5px .5px 0 rgba(23, 43, 71, .1); }
+.b-asks__h { padding: 10px 16px 8px; font: 600 12.5px/1.2 Figtree, sans-serif; color: var(--b-ink3); }
+.b-ask { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 0 16px; border-top: 1px solid rgba(23, 43, 71, .07); text-align: left; font: 500 15px/1.25 Figtree, sans-serif; color: var(--b-ink); }
 .b-ask:active { background: rgba(23, 43, 71, .05); }
-.b-ask .b-i { flex: none; width: 21px; height: 21px; color: var(--b-ink2); }
+.b-ask .b-i { flex: none; width: 20px; height: 20px; color: var(--b-ink2); }
 
 /* ---------- The sticker row, right under the photo ---------- */
-.b-tray { display: flex; align-items: center; gap: 2px; margin: 8px 0 2px; padding-left: 36px; }
+.b-tray { display: flex; align-items: center; gap: 4px; margin: 8px 0 2px; padding-left: 36px; }
 [data-bopt="2"] .b-tray { padding-left: 0; margin: 10px 0 0; }
 .b-tray__r { display: flex; align-items: center; gap: 2px; }
-.b-ts { display: grid; place-items: center; width: 50px; height: 56px; touch-action: none; }
-.b-ts img { width: 46px; height: 46px; rotate: var(--r, 0deg); filter: drop-shadow(0 1px 1.5px rgba(23, 43, 71, .25)) drop-shadow(0 3px 6px rgba(23, 43, 71, .12)); }
+.b-ts { display: grid; place-items: center; width: 56px; height: 56px; touch-action: none; }
+.b-ts img { width: 48px; height: 48px; rotate: var(--r, 0deg); filter: drop-shadow(0 1px 1.5px rgba(23, 43, 71, .25)) drop-shadow(0 3px 6px rgba(23, 43, 71, .12)); }
 .b-ts.is-out img { visibility: hidden; }
 .b-x { display: grid; place-items: center; width: 44px; height: 44px; margin-left: auto; border-radius: 22px; color: var(--b-ink3); }
 .b-x svg { width: 18px; height: 18px; stroke-width: 2.3; }
-.b-fly { position: absolute; z-index: 30; left: 0; top: 0; width: 66px; height: 66px; pointer-events: none; will-change: transform; --lift: 0;
+.b-fly { position: absolute; z-index: 30; left: 0; top: 0; width: 64px; height: 64px; pointer-events: none; will-change: transform; --lift: 0;
   filter: drop-shadow(0 calc(1px + 12px * var(--lift)) calc(2px + 14px * var(--lift)) rgba(23, 43, 71, calc(.28 + .08 * var(--lift)))); }
 .b-rc + .b-phr .b-nm { display: none !important; }
 .b-day + .b-rc { margin-top: 20px; }
 .b-ap__need { display: block; margin-top: 1px; font-size: 12.5px; color: var(--b-ink3); }
 .b-img .b-stk { width: 58px; height: 58px; }
+.b-stk[data-k="drippy"] { width: 56px; height: 56px; }
 .b-paid span { white-space: nowrap; }

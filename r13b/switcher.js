@@ -7,11 +7,11 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
 
-  var OPTS = [['1', 'Messages', 'Messages-grade bubbles; money moments are clean receipt rows (face, what, amount); photos are image bubbles. Water at the bottom, glass bar floating on it'],
-              ['2', 'Moments first', 'Photos and money are the big objects (Partiful, Locket); plain messages are quiet lines. Same water and glass bar']];
+  var OPTS = [['1', 'Messages', 'Centred title with the balance on one quiet line (Messages); bubbles; money as receipt rows; Drippy in sky bubbles. Water at the bottom, a white bar floating in it'],
+              ['2', 'Moments first', 'The balance is the hero; photos and money are the big objects (Partiful, Locket); messages and Drippy are quiet unboxed lines. Same water and bar']];
   var SEE = [['pool', '1 · The pool page'], ['friend', '2 · A friend adds (a drop falls from their face)'], ['spend', '3 · A friend spends (the level goes down)'], ['drippy', '4 · Drippy’s button and its asks'], ['approve', '5 · Hold to approve'], ['stickers', '6 · Flick a sticker onto the photo']];
   var RATE = [['OPT-1', 'Messages'], ['OPT-2', 'Moments first']];
-  var KEEPS = ['water at the bottom, level follows the balance', 'glass bar floating on the water', 'the drop from their face (crater, jet, rings)', 'receipt rows for money (1)', 'moments as the big objects (2)', 'Drippy’s button and its asks', 'hold to approve, then one receipt line', 'die-cut photo stickers', 'flick a sticker from the row under the photo'];
+  var KEEPS = ['water at the bottom, 0.3pt per dollar', 'the white bar floating in the water', 'the drop from their face (crater, crown, jet)', 'receipt rows for money (1)', 'moments as the big objects (2)', 'Drippy’s popover from its button', 'the round glass you hold to approve', 'die-cut object stickers from the photos', 'throw a sticker in an arc'];
   var KEY = 'r13b-ratings', R = {};
   try { R = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { R = {}; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) {} }
@@ -71,12 +71,12 @@
     var nums = '<option value="">1–10</option>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option>' + n + '</option>'; }).join('');
     var kc = R.KC || {};
     panel.innerHTML = '<div class="t"><h2>Round 13b</h2><button type="button" class="x" data-x aria-label="Close">×</button></div>' +
-      '<p class="n">The pool page, v3 (Friday dinners). Both options keep the water at the bottom with a glass bar floating on it; they differ in how the chat is built. On iPhone the first tap asks for motion: tilt the phone and the water lags, overshoots and settles.</p>' +
+      '<p class="n">The pool page, v3 (Friday dinners). Both options keep the water at the bottom with a white bar floating in it; they differ in how the header carries the balance and how the chat is built. On iPhone the first tap asks for motion: tilt the phone and the water lags, overshoots and settles.</p>' +
       '<h3>Options</h3>' + OPTS.map(function (d) {
         return '<div class="w"><button type="button" class="o' + (op === d[0] ? ' on' : '') + '" data-opt="' + d[0] + '"><b>' + d[0] + '</b><span><strong>' + esc(d[1]) + '</strong><em>' + esc(d[2]) + '</em></span></button></div>';
       }).join('') +
       '<h3>See it in ' + op + '</h3>' + see.map(function (d) { return '<button type="button" class="see" data-see="' + d[0] + '">' + d[1] + '</button>'; }).join('') +
-      '<p class="ex">5: press and hold until the button fills. 6: tap the smiley by a photo, then flick a sticker up from the row under it; it lands on a clear spot with a slap.</p>' +
+      '<p class="ex">5: press and hold until the button fills. 6: tap the smiley by a photo, then flick a sticker up from the row under it; it flies in an arc and lands with a slap.</p>' +
       '<h3>Rate</h3>' + RATE.map(function (r) {
         var v = R[r[0]] || {};
         return '<div class="r"><p>' + r[0] + ' · ' + esc(r[1]) + '</p><div class="rr"><button type="button" class="yn' + (v.yn === 'yes' ? ' on' : '') + '" data-rk="' + r[0] + '" data-yn="yes">Yes</button>' +

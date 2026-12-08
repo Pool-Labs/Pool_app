@@ -145,7 +145,6 @@
         var side = j % 2 ? 1 : -1, sp = 0.55 + Math.random() * 0.7, big = j < 2 ? 1.25 : 0.8 + Math.random() * 0.5;
         F.parts.push({ x: x + side * (R * 0.6 + Math.random() * R), y: sy - 2, vx: side * (40 + 130 * Math.random()) * k, vy: -(170 + 170 * sp) * Math.sqrt(k), r: Math.max(1.6, R * 0.24 * big) });
       }
-      F.rings.push({ x: x, t: 0, s: 1.6 }); F.rings.push({ x: x, t: -0.16, s: 1.1 });
       if (k > 0.5) { F.jets.push({ x: x, j: 0, v: 0, t: -0.14, v0: (380 + 50 * Math.random()) * Math.sqrt(k), k: k * Math.min(1.4, R / 7), rb: Math.max(2.6, R * 0.38), pinched: false }); }
     };
     F.pour = function (x) { if (x == null) { if (F.stream) { F.stream.off = true; } return; } if (!F.stream || F.stream.off) { F.stream = { x: x, top: 0, bot: 0, v: 0, off: false, t: 0 }; } else { F.stream.x = x; } };
@@ -188,7 +187,7 @@
         F.parts = F.parts.filter(function (P) {
           P.vy += G * dt; P.x += P.vx * dt; P.y += P.vy * dt;
           if (P.x < P.r) { P.x = P.r; P.vx = Math.abs(P.vx) * 0.4; } else if (P.x > F.W - P.r) { P.x = F.W - P.r; P.vx = -Math.abs(P.vx) * 0.4; }
-          if (P.vy > 0 && P.y >= F.sy(P.x)) { F.push(P.x, 70 + 55 * P.r, 6); F.rings.push({ x: P.x, t: 0, s: 0.6 + P.r * 0.22 }); return false; }
+          if (P.vy > 0 && P.y >= F.sy(P.x)) { F.push(P.x, 120 + 80 * P.r, 7); return false; }
           return P.y < F.CH + 20;
         });
         /* a poured stream (hold to approve): falls from the top to the surface and stirs it */
@@ -229,14 +228,6 @@
         c.bezierCurveTo(x + wn, s0 - j * 0.35, x + wb * 0.25, s0 + 1, x + wb, s0 + 3); c.closePath(); c.fill();
       });
       F.parts.forEach(function (P) { c.beginPath(); c.arc(P.x, P.y, P.r, 0, 2 * Math.PI); c.fill(); });
-      if (F.rings.length) {
-        c.save(); c.strokeStyle = o.ring || o.line || 'rgba(255,255,255,.6)';
-        F.rings.forEach(function (Q) {
-          if (Q.t < 0) { return; } var u = Q.t / 0.75, rx = (3 + 26 * Math.sqrt(u)) * Q.s, y = F.sy(Q.x) + 1.5;
-          c.globalAlpha = (1 - u) * 0.9; c.lineWidth = 1.3; c.beginPath(); c.ellipse(Q.x, y, rx, rx * 0.22, 0, 0, 2 * Math.PI); c.stroke();
-        });
-        c.restore();
-      }
       var S = F.stream;
       if (S && S.bot > S.top) {
         var w = o.streamW || 3.2; c.beginPath(); rrect(c, S.x - w / 2, S.top, w, S.bot - S.top + 4, w / 2); c.fill();
