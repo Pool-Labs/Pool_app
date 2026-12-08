@@ -70,7 +70,7 @@ def hold(S, ms, snap=False, at=0.5):
     S.run(ms, snap)
 
 
-def throw(S, key='thermos', dx=-4, dy=-12, snap=False):
+def throw(S, key='cards', dx=0, dy=-14, snap=False):
     s = S.pg.locator('#btray [data-k="%s"]' % key).bounding_box(); x, y = s['x'] + s['width'] / 2, s['y'] + s['height'] / 2
     S.pg.mouse.move(x, y); S.pg.mouse.down(); S.run(240, snap)
     for i in range(1, 9):

@@ -1,4 +1,4 @@
-# Round 13b: the pool page, v4
+# Round 13b: the pool page, v4 (+ fixes)
 
 Built on `r13/` (copy). Home, Fill the card, the landing and the unlock stay Round 12 A. Names, photos, places and amounts are examples ("Example" sits in the header). Brief: `BRIEF.md`.
 
@@ -20,17 +20,17 @@ v4 is the last pass before Hussam sees it: deeper water, a white bar, a round gl
 - The difference is real in the header, the money moments and Drippy's messages. What they share (water, bar, glass, stickers, drop) is the same by design.
 
 ## The same in both
-- **Water**: at the bottom only, one flat colour (the Pool's) plus a thin lighter surface line. It is honest about volume: 0.3pt per dollar, so $240 is 72pt deep, +$40 is 12pt up and −$60 is 18pt down. The surface is alive: an idle swell, slosh on tilt, and waves that bounce off the walls.
-- **Message bar**: a clean white bar, 20pt from each edge, floating in the water with about 16pt of water above it. It bobs with the surface. Inside it: "+ Add" (the only way to add money), the field and Drippy's button. The chat fades out just above the water.
-- **A friend's add**: the moment arrives just above the water, the chat's scroll locks, and a drop sized to the add ($40 is about 17pt) swells under the face, pinches off and falls. It digs a crater, round crown droplets fly, and a tapered jet pinches into a round droplet and a satellite. Every landing makes a travelling surface wave (no stroked rings). The level rises with the count-up.
+- **Water**: at the bottom only, one flat colour (the Pool's) plus a thin lighter surface line. It is honest about volume: 0.42pt per dollar, so $240 is about 100pt deep, +$40 is 17pt up and −$60 is 25pt down. The surface is alive: an idle swell, slosh on tilt, and waves that bounce off the walls.
+- **Message bar**: a clean white bar, 20pt from each edge, floating in the lower part of the water with about 44pt of water above it at $240. It bobs with the surface and is placed by layout, not as a compositor layer, so it never tears while the water moves. Inside it: a bare + (the only way to add money), the field and Drippy's button. The chat ends under a white fade just above the water.
+- **A friend's add**: the moment arrives just above the water, the chat's scroll locks, and room opens under it so a drop sized to the add ($40 is about 22pt) falls about 110pt swells under the face, pinches off and falls. It digs a crater, round crown droplets fly, and a tapered jet pinches into a round droplet and a satellite. Every landing makes a travelling surface wave (no stroked rings). The level rises with the count-up.
 - **Drippy**: a compact white popover anchored to its button, with a small tail and no scrim. A tap outside closes it. Each ask has its own icon: a calendar with a check for "Hold a table", a bell, a drop, a dessert. "Hold a table" goes away once the approval exists.
 - **The vote**: three plain lines. Once Seoul Garden wins, the radios and "Tap one to vote" go and the winner gets a check.
-- **Hold to approve**: one Drippy message holds the line, "$60 deposit from the Pool card", and a row with a 56pt round glass. Next to the glass, in one colour and never crossed, are "Hold to approve" and the approvers' faces with "1 of 3 approvals".
-  - Hold and the glass fills with the Pool's water (tilt-aware), with ticks speeding up. Full shows a white check and "Approved · 2 of 3 approvals"; then Tess approves (3 of 3).
+- **Hold to approve**: one Drippy message holds the line, "$60 deposit from the Pool card", and a row with a 56pt round glass. The resting glass holds a few points of water and a soft ring, a hint that it fills. Next to it, in one colour and never crossed: "Hold to approve" with the approvers' faces and "Kayla approved · 1 of 3". The bubble keeps a fixed width, and the faces are already in place (no image pops).
+  - Hold and the glass fills with the Pool's water (tilt-aware), with ticks speeding up. Full shows a white check and "You approved · 2 of 3"; then Tess approves ("Approved · 3 of 3").
   - Then the row folds into "✓ Paid $60 deposit · Kayla, you and Tess approved", the level drops 18pt and Drippy confirms.
-- **Stickers**: die-cut objects cut out of the Pool's own photos with rembg (isnet-general-use): the red thermos and the hot pot from the hot pot photo, and the playing cards from the card game photo. Masks are cleaned (largest piece, holes filled, eroded, smoothed contour), with a crisp white die-cut edge and a soft shadow. Drippy is the existing image, die-cut on its own outline.
-  - The smiley opens a row right under the photo. Flick one up and it flies in a real arc over the photo, growing as it rises with its shadow spreading, and lands on a face-free spot. On impact it overshoots and its shadow snaps tight. No ghost is left behind.
-- **Grid**: 20pt side margins everywhere. The header is near-solid frosted glass with a hairline, so nothing half-faded hangs under it. Header plus water plus bar take about 23 to 25% of the screen.
+- **Stickers**: about 56pt die-cut objects cut out of the Pool's own photos with rembg (isnet-general-use): the red thermos and the hot pot from the hot pot photo, the playing cards and a backpack from the Discover photos. A sticker is never offered on the photo it was cut from. Masks are cleaned (largest piece, holes filled, eroded, smoothed contour), with a crisp white die-cut edge and a soft shadow. Drippy is the existing image, die-cut on its own outline.
+  - The smiley opens a row overlaid inside the bottom of the photo (the chat never moves; × is 44pt). Flick one up and it flies in a real arc over the photo, growing as it rises with its shadow spreading, and lands on a face-free spot. On impact it overshoots and its shadow snaps tight. No ghost is left behind.
+- **Grid**: 20pt side margins everywhere. The header is solid white with a hairline, so nothing shows through it. Option 2's title is smaller so the balance is the one hero. Header plus water plus bar take about 23 to 25% of the screen.
 
 ## Borrowed ideas (Mobbin, iOS)
 - **Option 1 structure**
@@ -53,7 +53,7 @@ v4 is the last pass before Hussam sees it: deeper water, a white bar, a round gl
 - **`r12.js`**: adds `Fluid`, a linear shallow-water model with constant volume, idle swell, tilt as a body force, crater, crown droplets, a tapered jet that pinches into round droplets, and ring ripples. It also calls vibrate only after a first tap.
 - **`app.js`**: hooks `renderPool` → `R13B.render`, `pushChat` → `R13B.push` and `showAsks` → `R13B.drippy`; no automatic friend add on this page.
 - **`switcher.js`**: options 1 Messages and 2 Moments first, See it 1–6, Rate, Keep or cut, and Copy my ratings.
-- **`img/stk-thermos.png`, `stk-pot.png`, `stk-cards.png`, `img/drippy-die.png`**: the stickers.
+- **`img/stk-thermos.png`, `stk-pot.png`, `stk-cards.png`, `stk-backpack.png`, `img/drippy-die.png`**: the stickers.
 - **`tools/judge.py`**: the 16 judge files at 390x844, device scale 2, on Playwright's paused fake clock, with Playwright routes and no server. Run it as `python3 r13b/tools/judge.py [OUT_DIR] [page friend drippy approve sticker clips]`.
 
 ## Not checked here

@@ -12,7 +12,7 @@
   var html = document.documentElement, qs = new URLSearchParams(location.search);
   var OPT = qs.get('opt') === '2' ? '2' : '1';
   var X, S, D, K, KT, fmt, calm = false, ready = false;
-  var BAR_H = 48, ABOVE = 16; /* the bar is 48pt tall and sits with about 16pt of water above it */
+  var BAR_H = 48, ABOVE = 52; /* the bar is 48pt tall and floats in the lower part of the water: about 44pt of water above it at $240 */
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -43,13 +43,15 @@
   var PLAN = { vote: 'Friday 8 pm · Picking a spot', won: 'Friday 8 pm · Seoul Garden won', held: 'Friday 8 pm · Table held' };
   var POLL = [{ n: 'Seoul Garden', s: 'Korean BBQ · 10 min away', v: ['maya', 'leo'] }, { n: 'Pho 88', s: 'Pho · 6 min away', v: ['jo'] }, { n: 'Smoke & Co', s: 'BBQ · 12 min away', v: ['sam'] }];
   /* die-cut photo stickers: cut out of the app's own photos (rembg), white die-cut edge; Drippy is the existing image, die-cut on its own outline */
-  var STK = { thermos: 'img/stk-thermos.png', pot: 'img/stk-pot.png', cards: 'img/stk-cards.png', drippy: 'img/drippy-die.png' };
-  var STK_NAME = { thermos: 'the thermos', pot: 'the hot pot', cards: 'the cards', drippy: 'Drippy' };
-  var TRAY = ['thermos', 'pot', 'cards', 'drippy'];
+  var STK = { cards: 'img/stk-cards.png', backpack: 'img/stk-backpack.png', thermos: 'img/stk-thermos.png', pot: 'img/stk-pot.png', drippy: 'img/drippy-die.png' };
+  var STK_NAME = { cards: 'the cards', backpack: 'the backpack', thermos: 'the thermos', pot: 'the hot pot', drippy: 'Drippy' };
+  var CUT_FROM = { thermos: 'm1', pot: 'm1' }; /* the thermos and the pot come out of the hot pot photo, so they never go back onto it */
+  var TRAY = ['cards', 'backpack', 'thermos', 'pot', 'drippy'];
+  function trayFor(id) { return TRAY.filter(function (k) { return CUT_FROM[k] !== id; }).slice(0, 4); }
   /* stuck on a photo: [who stuck it, sticker, x %, y %, rotation] */
-  var PLACED = { m1: [['leo', 'cards', 80, 14, 8]], m4: [['maya', 'pot', 80, 16, -6]] };
+  var PLACED = { m1: [['leo', 'drippy', 80, 15, 8]], m4: [['maya', 'pot', 82, 16, -6]] };
   /* where a sticker can land without covering a face (% of the photo) */
-  var SPOTS = { m1: [[22, 85], [48, 86], [76, 86], [43, 13], [60, 12]], m4: [[18, 15], [50, 11], [84, 84], [52, 88]] };
+  var SPOTS = { m1: [[43, 14], [61, 13], [24, 15]], m4: [[18, 15], [50, 12]] }; /* face-free, and above the sticker row */
   var NEED = 3;
   var AP = { by: ['maya'], open: false, done: false, paid: false };
   var ICON = { sticker: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.2A8.4 8.4 0 1 1 12.8 3.6"/><path d="M8.6 14.2c.9 1.3 2 2 3.4 2s2.5-.7 3.4-2"/><path d="M9 9.6v.6M15 9.6v.6"/><path d="M18.5 2.8v5.4M15.8 5.5h5.4"/></svg>',
@@ -84,7 +86,7 @@
   function composer(p) {
     var n = esc(D.pool(p).name);
     return '<div class="b-comp" id="bcomp"><form class="b-form" data-bform autocomplete="off">' +
-      '<button type="button" class="b-plus" data-add="' + p + '" aria-label="Add money to ' + n + '">' + K.icon('plus') + '<span>Add</span></button>' +
+      '<button type="button" class="b-plus" data-add="' + p + '" aria-label="Add money to ' + n + '">' + K.icon('plus') + '</button>' +
       '<input id="bin" type="text" placeholder="Message" aria-label="Message ' + n + '" enterkeyhint="send">' +
       '<button type="button" class="b-dri" data-b="drippy" aria-label="Ask Drippy" aria-expanded="false"><img src="' + D.drippyImg + '" alt="" draggable="false"></button>' +
       '<button type="submit" class="b-send" aria-label="Send">' + K.icon('send') + '</button></form></div>';
@@ -94,7 +96,7 @@
     var coming = S.screen && S.screen !== 'pool';
     s.classList.add('b-page'); s.setAttribute('data-bopt', OPT);
     s.innerHTML = head(p) + '<div class="b-scroll" id="bscroll" data-scroller><div class="b-stream" id="cstream" aria-live="polite">' + stream(p) + '</div></div>' +
-      '<div class="b-sea" id="bsea"></div><canvas class="b-fx" id="bfx" aria-hidden="true"></canvas>' + composer(p);
+      '<div class="b-fade" id="bfade" aria-hidden="true"></div><div class="b-sea" id="bsea"></div><canvas class="b-fx" id="bfx" aria-hidden="true"></canvas>' + composer(p);
     regroup();
     var host = $('#bsea', s);
     host._F = KT.Fluid(host, { color: pc(), line: lighter(pc(), 0.42), head: 0, c: 440, damp: 0.45, tiltK: 0.3, depth: depthFor(p), men: 0, swell: 3.2 });
@@ -105,24 +107,26 @@
     wireComposer(s);
     $$('.b-hold', s).forEach(wireHold);
   }
-  /* the level is honest about volume: 0.3pt per dollar, so $240 is 72pt deep, +$40 is 12pt up and -$60 is 18pt down */
+  /* the level is honest about volume: 0.42pt per dollar, so $240 is about 100pt deep, +$40 is 17pt up and -$60 is 25pt down */
   function safeB() { var c = getComputedStyle(document.documentElement).getPropertyValue('--k-safe-b'); return parseFloat(c) || 0; }
-  function depthFor(p) { return cl(S.bal[p] * 0.3, 24, 140) + safeB(); }
+  function depthFor(p) { return cl(S.bal[p] * 0.42, 30, 170) + safeB(); }
   function liquid() { var h = $('#bsea'); return h && h._F; }
   function relevel(rate) { var F = liquid(); if (F) { F.depth(depthFor(pid()), rate || 2.2); } }
-  /* the white bar floats in the water with about 16pt of water above it, bobbing with the surface; the chat ends just above the water */
+  /* the white bar floats in the lower part of the water and bobs with the surface; it is positioned by layout (no compositor layer),
+     so it never tears while the water moves; the chat ends just above the water under a white fade */
   function floatBar(s, F) {
-    var bar = $('#bcomp', s), sc = $('#bscroll', s), y = null, v = 0, lastCut = -1;
+    var bar = $('#bcomp', s), fade = $('#bfade', s), sc = $('#bscroll', s), y = null, v = 0, lastCut = -1, lastY = -1;
     KT.anim(function (dt) {
       if (!s.isConnected || !bar.isConnected || !F.host.isConnected) { return false; }
       if (!F.W || F.lv < 0) { return true; }
       var x0 = 40, x1 = F.W - 40, sum = 0, n = 7;
       for (var i = 0; i < n; i++) { sum += F.CH - F.sy(x0 + (x1 - x0) * i / (n - 1)); }
-      var minB = safeB() + 8, t = Math.max(minB, sum / n - ABOVE - BAR_H);
+      var avg = sum / n, minB = safeB() + 8, t = Math.max(minB, F.lv - ABOVE - BAR_H) + (avg - F.lv) * 0.6;
       if (y === null || calm) { y = t; v = 0; } else if (dt) { v += (90 * (t - y) - 14 * v) * dt; y += v * dt; }
-      bar.style.transform = 'translate3d(0,' + (-y).toFixed(2) + 'px,0)';
+      var yr = Math.round(y * 2) / 2;
+      if (yr !== lastY) { lastY = yr; bar.style.bottom = yr + 'px'; }
       s._barTop = y + BAR_H;
-      var cut = Math.round(Math.max(F.lv, y + BAR_H) / 2) * 2;
+      var cut = Math.round(F.lv + 6);
       if (cut !== lastCut) {
         var atEnd = sc.scrollHeight - sc.scrollTop - sc.clientHeight < 48;
         lastCut = cut; s.style.setProperty('--b-cut', cut + 'px');
@@ -211,12 +215,14 @@
       return closed ? '<div class="b-opt' + (win ? ' is-win' : '') + '">' + inner + '</div>' : '<button class="b-opt' + (on ? ' is-on' : '') + '" data-b="vote" data-i="' + i + '" aria-pressed="' + on + '">' + inner + '</button>';
     }).join('') + '</div>';
   }
-  function apStatus() { return AP.by.length + ' of ' + NEED + ' approvals'; }
-  function apFaces() { return AP.by.map(function (id) { return '<span class="b-apf" data-ap="' + id + '">' + face(id) + '</span>'; }).join(''); }
-  function namesLine() { var n = AP.by.map(function (id) { return id === 'you' ? 'you' : nm(id); }); return n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; }
+  var AP_ORDER = ['maya', 'you', 'leo'];
+  function apLabel() { var n = AP.by.length; return AP.paid ? 'Paid' : n >= NEED ? 'Approved · ' + n + ' of ' + NEED : AP.done ? 'You approved · ' + n + ' of ' + NEED : 'Hold to approve'; }
+  function apStatus() { var n = AP.by.length; return n === 1 ? 'Kayla approved · 1 of ' + NEED : namesLine(); }
+  function apFaces() { return AP_ORDER.map(function (id) { return '<span class="b-apf' + (AP.by.indexOf(id) >= 0 ? ' is-on' : '') + '" data-ap="' + id + '">' + face(id) + '</span>'; }).join(''); }
+  function namesLine() { var n = AP.by.map(function (id) { return id === 'you' ? 'you' : nm(id); }); return n.length === 1 ? n[0] : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1]; }
   function paidLine() { return '<p class="b-paid">' + K.icon('check', 'b-paid__i') + '<span>Paid $60 deposit · ' + esc(namesLine()) + ' approved</span></p>'; }
   function holdHTML() {
-    var lbl = AP.done ? 'Approved' : 'Hold to approve';
+    var lbl = apLabel();
     return '<button class="b-hold' + (AP.done ? ' is-done' : '') + '" id="bhold" aria-label="' + (AP.done ? 'You approved' : 'Hold to approve the $60 deposit') + '">' +
       '<span class="b-glass" id="bglass">' + K.icon('check', 'b-glass__k') + '</span>' +
       '<span class="b-hold__t"><b id="bholdl">' + lbl + '</b><span class="b-ap__w"><span class="b-ap__f" id="bapf">' + apFaces() + '</span><span class="b-ap__s" id="baps">' + apStatus() + '</span></span></span></button>';
@@ -338,7 +344,7 @@
   function drip(fromEl, amt, done) {
     var F = liquid(), sc = $('#bscroll'), s = sec(); if (!F || !fromEl) { done(null); return; }
     s._lock = true; sc.style.overflowY = 'hidden';
-    var col = pc(), fx = fxCanvas(), t = 0, phase = 0, y = 0, vy = 0, R = cl(1.35 * Math.sqrt(amt), 5, 14), sat = null, G = 1700, x = 0, top = 0; /* $40 is a 17pt drop */
+    var col = pc(), fx = fxCanvas(), t = 0, phase = 0, y = 0, vy = 0, R = cl(1.74 * Math.sqrt(amt), 6, 16), sat = null, G = 1700, x = 0, top = 0; /* $40 is a 22pt drop */
     var where = function () { var fr = fromEl.getBoundingClientRect(); x = fr.left + fr.width / 2 - fx.r.left; top = fr.bottom - fx.r.top - 3; };
     where();
     KT.anim(function (dt) {
@@ -374,10 +380,17 @@
     ensurePool(function () {
       var p = pid(), who = 'sam', amt = 40;
       closeAsks(true); closeTray(true);
+      var s = sec(), sc = $('#bscroll');
+      if (!calm) { s.style.setProperty('--b-gap', '112px'); }
       var el = push(p, { k: 'm', m: moment(p, who, amt, 'add') }, 'now');
       if (calm || !el) { credit(p, who, amt); return; }
       rise(el);
-      setTimeout(function () { drip($('.b-face', el) || el, amt, function () { credit(p, who, amt); }); }, 420);
+      setTimeout(function () {
+        drip($('.b-face', el) || el, amt, function () {
+          credit(p, who, amt);
+          setTimeout(function () { KT.spring({ x0: 112, x1: 0, k: 120, c: 22, eps: 0.5, veps: 4, set: function (v) { s.style.setProperty('--b-gap', Math.max(0, v).toFixed(1) + 'px'); sc.scrollTop = sc.scrollHeight; } }); }, 500);
+        });
+      }, 420);
     });
   }
   function spend() {
@@ -401,13 +414,14 @@
   function wireHold(btn) {
     if (!btn || btn._w || btn.classList.contains('is-done')) { return; } btn._w = 1;
     var gl = $('.b-glass', btn), F = null, p = 0, down = false, run = false, lastT = 0;
-    var mk = function () { if (!F) { F = btn._F = KT.Fluid(gl, { color: pc(), line: lighter(pc(), 0.42), head: 0, c: 160, damp: 1.4, tiltK: 0.45, depth: 0, rate: 12, men: 0, swell: 1 }); } };
+    var REST = 6, mk = function () { if (!F) { F = btn._F = KT.Fluid(gl, { color: pc(), line: lighter(pc(), 0.42), head: 0, c: 160, damp: 1.4, tiltK: 0.45, depth: REST, rate: 12, men: 0, swell: 0.8 }); } };
+    mk();
     var loop = function () {
       if (run) { return; } run = true;
       KT.anim(function (dt) {
         if (!btn.isConnected) { run = false; return false; }
         p = cl(p + (down ? dt / 1.0 : -dt / 0.45), 0, 1);
-        F.depth(p * (gl.offsetHeight + 4), down ? 10 : 14);
+        F.depth(REST + p * (gl.offsetHeight + 4 - REST), down ? 10 : 14);
         var now = Date.now(); if (down && now - lastT > 160 - 130 * p) { KT.tick(); lastT = now; }
         if (p >= 1) { run = false; approved(btn); return false; }
         if (!down && p <= 0) { run = false; return false; }
@@ -423,18 +437,16 @@
     btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     btn.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !AP.done) { e.preventDefault(); mk(); approved(btn); } });
   }
-  function addFace(id) {
-    var f = $('#bapf'); if (!f || $('[data-ap="' + id + '"]', f)) { return; }
-    f.insertAdjacentHTML('beforeend', '<span class="b-apf is-new" data-ap="' + id + '">' + face(id) + '</span>');
-  }
+  function addFace(id) { var f = $('#bapf [data-ap="' + id + '"]'); if (f) { f.classList.add('is-on'); } }
+  function apText() { var l = $('#bholdl'); if (l) { l.textContent = apLabel(); } var st = $('#baps'); if (st) { st.textContent = apStatus(); } }
   function approved(btn) {
     if (AP.done) { return; }
     AP.done = true; AP.by.push('you'); KT.thump();
     var F = btn._F; if (F) { F.depth(80, 12); F.o.tiltK = 0.15; }
-    btn.classList.add('is-done'); var l = $('#bholdl'); if (l) { l.textContent = 'Approved'; } btn.setAttribute('aria-label', 'You approved');
-    addFace('you'); var st = $('#baps'); if (st) { st.textContent = apStatus(); }
+    btn.classList.add('is-done'); btn.setAttribute('aria-label', 'You approved');
+    addFace('you'); apText();
     setTimeout(function () {
-      AP.by.push('leo'); addFace('leo'); KT.tick(true); var s2 = $('#baps'); if (s2) { s2.textContent = apStatus(); }
+      AP.by.push('leo'); addFace('leo'); KT.tick(true); apText();
       setTimeout(function () {
         AP.paid = true; fold(); setPlan();
         debit(pid(), 60, 1.0); KT.thump();
@@ -460,31 +472,29 @@
   /* ---------- Stickers: a row right under the photo; flick one up and it lands on a clear spot of the photo with a slap ---------- */
   function trayHTML(id) {
     return '<div class="b-tray" id="btray" data-id="' + id + '" role="group" aria-label="Stickers"><div class="b-tray__r">' +
-      TRAY.map(function (k, i) { return '<button class="b-ts" data-k="' + k + '" style="--r:' + [-6, 5, -4, 6, -3][i % 5] + 'deg" aria-label="Flick ' + esc(STK_NAME[k]) + ' onto the photo"><img src="' + STK[k] + '" alt="" draggable="false"></button>'; }).join('') +
+      trayFor(id).map(function (k, i) { return '<button class="b-ts" data-k="' + k + '" style="--r:' + [-6, 5, -4, 6][i % 4] + 'deg" aria-label="Throw ' + esc(STK_NAME[k]) + ' onto the photo"><img src="' + STK[k] + '" alt="" draggable="false"></button>'; }).join('') +
       '</div><button class="b-x" data-b="trayx" aria-label="Close stickers">' + K.icon('close') + '</button></div>';
   }
   function photoOf(id) { return $('#cstream [data-ph="' + id + '"]'); }
   function tray(id) {
     closeAsks(true); var ph = photoOf(id); if (!ph) { return; }
     if ($('#btray')) { var same = $('#btray').getAttribute('data-id') === id; closeTray(true); if (same) { return; } }
-    var anchor = OPT === '1' ? ph.closest('.b-row') : ph;
-    anchor.insertAdjacentHTML('afterend', trayHTML(id));
+    ph.insertAdjacentHTML('beforeend', trayHTML(id));
     var t = $('#btray'); $$('.b-ts', t).forEach(throwable);
-    /* photo and row both in view, under the header */
     var sc = $('#bscroll'), hb = $('#bhead').getBoundingClientRect().bottom, dy = ph.getBoundingClientRect().top - (hb + 28);
     sc.scrollTop += dy;
     KT.tick(true);
     if (calm) { return; }
-    var H = t.scrollHeight; t.style.height = '0px'; t.style.overflow = 'hidden';
-    KT.spring({ x0: 0, x1: 1, k: 340, c: 28, eps: 0.002, veps: 0.02, set: function (v) { t.style.height = (H * v).toFixed(1) + 'px'; }, done: function () { t.style.height = ''; t.style.overflow = ''; } });
+    t.style.opacity = '0'; t.style.transform = 'translateY(10px)';
+    KT.spring({ x0: 0, x1: 1, k: 340, c: 28, eps: 0.002, veps: 0.02, set: function (v) { t.style.opacity = String(cl(v * 1.6, 0, 1)); t.style.transform = v > 0.999 ? '' : 'translateY(' + (10 * (1 - v)).toFixed(2) + 'px)'; } });
     $$('.b-ts', t).forEach(function (b, i) { b.style.transform = 'scale(.4)'; setTimeout(function () { pop(b); }, 40 + i * 30); });
   }
   function pop(b) { KT.spring({ x0: 0, x1: 1, k: 380, c: 17, eps: 0.003, veps: 0.03, set: function (v) { b.style.transform = v > 0.999 ? '' : 'scale(' + (0.4 + 0.6 * v).toFixed(4) + ')'; } }); }
   function closeTray(now) {
     var t = $('#btray'); if (!t) { return; }
     if (now || calm) { t.remove(); return; }
-    var H = t.offsetHeight; t.style.overflow = 'hidden';
-    KT.spring({ x0: 1, x1: 0, k: 360, c: 34, eps: 0.004, veps: 0.05, set: function (v) { t.style.height = (H * Math.max(0, v)).toFixed(1) + 'px'; t.style.opacity = String(cl(v * 1.5, 0, 1)); }, done: function () { t.remove(); } });
+    t.style.transition = 'opacity .18s linear, transform .18s cubic-bezier(.4,0,1,1)'; t.style.opacity = '0'; t.style.transform = 'translateY(8px)';
+    setTimeout(function () { t.remove(); }, 200);
   }
   function throwable(b) {
     var g = null;
@@ -536,7 +546,7 @@
     spots.forEach(function (s) { if (!T || Math.hypot(s.x - aim.x, s.y - aim.y) < Math.hypot(T.x - aim.x, T.y - aim.y)) { T = s; } });
     /* a real throw: up in an arc over the photo (it rises toward you, so it grows and its shadow spreads), then down onto the spot */
     var x0 = g.x, y0 = g.y, dist = Math.hypot(T.x - x0, T.y - y0), D = 0.5 + Math.min(0.25, dist / 1400), tt = 0, r0 = g.rot, spin = (vx >= 0 ? 1 : -1) * (14 + Math.random() * 10);
-    var H = cl(Math.min(y0, T.y) - (P.t + 26), 70, 150), s0 = g.s;
+    var H = cl(Math.min(y0, T.y) - (P.t + 10), 24, 150), s0 = g.s;
     KT.anim(function (dt) {
       tt += dt; var u = Math.min(1, tt / D), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
       g.x = x0 + (T.x - x0) * e; g.y = y0 + (T.y - y0) * u - 4 * H * u * (1 - u);
