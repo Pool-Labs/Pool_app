@@ -1,0 +1,347 @@
+{
+  "tabs": [
+    {
+      "ref": "R8-tabs-01",
+      "app": "Cash App",
+      "took": "the money action sits in the middle of the tab bar, always in the same place",
+      "mobbin": "https://mobbin.com/screens/f9cec454-e8b9-4ee5-aede-9ee842863eb9"
+    },
+    {
+      "ref": "R8-tabs-02",
+      "app": "Cash App",
+      "took": "your face in the corner of the money screen opens your profile",
+      "mobbin": "https://mobbin.com/screens/f9cec454-e8b9-4ee5-aede-9ee842863eb9"
+    }
+  ],
+  "home": [
+    {
+      "ref": "R7-home-04",
+      "app": "Apple Wallet",
+      "took": "one card in front, the others as tappable strips under it in a fixed order"
+    },
+    {
+      "ref": "R8-home-01",
+      "app": "Spotify",
+      "took": "the screen takes one flat colour from the artwork in front (here, the front card)",
+      "mobbin": "https://mobbin.com/screens/ff9f0bbc-a1da-490e-b875-8ac01e9300c7"
+    },
+    {
+      "ref": "R7-home-01",
+      "app": "Cash App",
+      "took": "one action right under the money, naming where it goes"
+    },
+    {
+      "ref": "R7-home-03",
+      "app": "Revolut",
+      "took": "recent activity as one short block that ends in See all"
+    }
+  ],
+  "pool": [
+    {
+      "ref": "R8-pool-01",
+      "app": "Spotify",
+      "took": "the header takes the colour of what you opened, like a playlist tinted from its cover",
+      "mobbin": "https://mobbin.com/screens/ff9f0bbc-a1da-490e-b875-8ac01e9300c7"
+    },
+    {
+      "ref": "R7-card-03",
+      "app": "Apple Wallet",
+      "took": "the card on top as an object, its activity under it"
+    },
+    {
+      "ref": "R7-group-01",
+      "app": "Numo",
+      "took": "who is in as one row of faces under the header"
+    },
+    {
+      "ref": "R7-assistant-02",
+      "app": "Cleo",
+      "took": "one specific sentence about this pool, then one ask"
+    },
+    {
+      "ref": "R7-group-04",
+      "app": "Cash App",
+      "took": "the newest add or spend is the first moment of the pool"
+    },
+    {
+      "ref": "R8-pool-02",
+      "app": "Google Pay",
+      "took": "the one action docked low and full width, under your thumb",
+      "mobbin": "https://mobbin.com/screens/7cb710c6-c02f-4fe5-bfc2-8cb69eab6d56"
+    }
+  ],
+  "pick": [
+    {
+      "ref": "R8-pick-01",
+      "app": "Wealthfront",
+      "took": "the question is the title, then big rows; the tap is the choice",
+      "mobbin": "https://mobbin.com/screens/f336465f-a1bc-4e66-937d-3b13e844433d"
+    },
+    {
+      "ref": "R8-pick-02",
+      "app": "Apple Pay",
+      "took": "each choice shown by its own colour and picture, so the wrong one looks wrong (card art in the Apple Pay sheet; known pattern)"
+    }
+  ],
+  "amount": [
+    {
+      "ref": "R8-amount-01",
+      "app": "Cash App",
+      "took": "the whole screen in one colour, starting at $0, keypad in the middle, one button under it",
+      "mobbin": "https://mobbin.com/screens/f9cec454-e8b9-4ee5-aede-9ee842863eb9"
+    },
+    {
+      "ref": "R8-amount-02",
+      "app": "Google Pay",
+      "took": "who the money goes to stays pinned at the top while you type",
+      "mobbin": "https://mobbin.com/screens/7cb710c6-c02f-4fe5-bfc2-8cb69eab6d56"
+    },
+    {
+      "ref": "R8-amount-03",
+      "app": "Phantom",
+      "took": "preset amounts right above the keypad",
+      "mobbin": "https://mobbin.com/screens/42c80db1-3445-4f16-b664-4b8aa9573dcf"
+    }
+  ],
+  "review": [
+    {
+      "ref": "R8-review-01",
+      "app": "Phantom",
+      "took": "a review screen of its own: Back, the amount big, then the rows",
+      "mobbin": "https://mobbin.com/screens/29a970be-a332-44b3-9874-9955cfe3adc8"
+    },
+    {
+      "ref": "R8-review-02",
+      "app": "Neo Financial",
+      "took": "the review is one fact per line, nothing else",
+      "mobbin": "https://mobbin.com/screens/de5a6c50-c6ef-46a7-ac96-c9d8320e0a73"
+    },
+    {
+      "ref": "R8-review-03",
+      "app": "Swiggy",
+      "took": "slide to pay, with where the money comes from right above it",
+      "mobbin": "https://mobbin.com/screens/08166b1d-70c8-4a03-8276-6dbd05686f57"
+    }
+  ],
+  "dupe": [
+    {
+      "ref": "R8-dupe-01",
+      "app": "Venmo",
+      "took": "a bottom sheet with one plain sentence, one filled button and one outlined one (here the safe choice is the filled one)",
+      "mobbin": "https://mobbin.com/screens/fc850883-a942-4c4a-919b-dedadc05ff47"
+    }
+  ],
+  "landed": [
+    {
+      "ref": "R8-landed-03",
+      "app": "Revolut",
+      "took": "a bank top-up shows as pending; the balance only changes once it clears (known pattern)"
+    },
+    {
+      "ref": "E-08",
+      "app": "Cash App",
+      "took": "the money lands on the object itself"
+    },
+    {
+      "ref": "R8-landed-01",
+      "app": "Apple Wallet",
+      "took": "the card itself shows the new balance when money arrives (known pattern)"
+    },
+    {
+      "ref": "R8-landed-02",
+      "app": "Cash App",
+      "took": "one bold colour fills the whole screen",
+      "mobbin": "https://mobbin.com/screens/f9cec454-e8b9-4ee5-aede-9ee842863eb9"
+    },
+    {
+      "ref": "A-09",
+      "app": "yope",
+      "took": "a caption field right on the moment"
+    },
+    {
+      "ref": "A-05",
+      "app": "BeReal",
+      "took": "your post drops into the feed the moment you share it"
+    },
+    {
+      "ref": "R7-landing-02",
+      "app": "Zip",
+      "took": "the success moment ends in one Done button"
+    }
+  ],
+  "moments": [
+    {
+      "ref": "A-06",
+      "app": "Locket",
+      "took": "caption sticker stuck on the photo"
+    },
+    {
+      "ref": "A-11",
+      "app": "Bump",
+      "took": "big round faces with a ring when there is something new"
+    },
+    {
+      "ref": "R8-moments-01",
+      "app": "Partiful",
+      "took": "each post carries its event colour as a small tag (known pattern, not checked on Mobbin)"
+    }
+  ],
+  "social": [
+    {
+      "ref": "R7-social-tab-03",
+      "app": "Meetup",
+      "took": "plain text tabs above one area"
+    }
+  ],
+  "you": [
+    {
+      "ref": "R7-assistant-02",
+      "app": "Cleo",
+      "took": "a greeting, then one specific sentence about your money"
+    },
+    {
+      "ref": "R7-rewards-03",
+      "app": "Burger King",
+      "took": "the next unlock and how far away it is come first"
+    },
+    {
+      "ref": "R7-rewards-02",
+      "app": "TextNow",
+      "took": "uniform rows so only progress varies"
+    },
+    {
+      "ref": "R8-you-01",
+      "app": "Cash App",
+      "took": "account things as quiet rows at the bottom of the profile (known pattern)"
+    }
+  ],
+  "drippy": [
+    {
+      "ref": "R7-assistant-02",
+      "app": "Cleo",
+      "took": "a greeting, then one specific sentence about your money"
+    },
+    {
+      "ref": "R7-assistant-01",
+      "app": "Grok",
+      "took": "an almost empty screen, a few suggestions and one composer"
+    }
+  ],
+  "pool-drippy": [
+    {
+      "ref": "R8-pdrip-01",
+      "app": "Notion",
+      "took": "the context sits as a chip above the asks and the composer (known pattern)"
+    }
+  ],
+  "discover": [
+    {
+      "ref": "R8-dx-03",
+      "app": "Tonal",
+      "took": "your position first, as one big figure with what it is out of"
+    },
+    {
+      "ref": "R8-dx-01",
+      "app": "Strava",
+      "took": "the leaderboard as plain numbered rows under one filter control"
+    },
+    {
+      "ref": "R8-dx-13",
+      "app": "StubHub",
+      "took": "a filter as one small button with a down arrow that opens a sheet"
+    },
+    {
+      "ref": "R8-dx-02",
+      "app": "Duolingo",
+      "took": "your own row highlighted in place inside the list (without promotion zones or streaks)"
+    },
+    {
+      "ref": "R8-dx-04",
+      "app": "Snap Map",
+      "took": "places as round glyph pins in a white ring, small uppercase neighbourhood labels (places only)"
+    },
+    {
+      "ref": "R8-dx-06",
+      "app": "Artsy",
+      "took": "a quiet, mostly neutral base map so the pins carry the colour"
+    }
+  ],
+  "dx-ranks": [
+    {
+      "ref": "R8-dx-03",
+      "app": "Tonal",
+      "took": "your position first, as one big figure with what it is out of"
+    },
+    {
+      "ref": "R8-dx-01",
+      "app": "Strava",
+      "took": "the leaderboard as plain numbered rows under one filter control"
+    },
+    {
+      "ref": "R8-dx-13",
+      "app": "StubHub",
+      "took": "a filter as one small button with a down arrow that opens a sheet"
+    },
+    {
+      "ref": "R8-dx-02",
+      "app": "Duolingo",
+      "took": "your own row highlighted in place inside the list (without promotion zones or streaks)"
+    }
+  ],
+  "dx-map": [
+    {
+      "ref": "R8-dx-12",
+      "app": "Snap Map",
+      "took": "the map opens full screen with the filter floating on top"
+    },
+    {
+      "ref": "R8-dx-04",
+      "app": "Snap Map",
+      "took": "places as round glyph pins in a white ring, small uppercase neighbourhood labels (places only)"
+    },
+    {
+      "ref": "R8-dx-05",
+      "app": "Meetup",
+      "took": "a small card at the bottom of the map for the tapped pin, the only place the photo shows"
+    },
+    {
+      "ref": "R8-dx-06",
+      "app": "Artsy",
+      "took": "a quiet, mostly neutral base map so the pins carry the colour"
+    },
+    {
+      "ref": "R8-dx-13",
+      "app": "StubHub",
+      "took": "a filter as one small button with a down arrow that opens a sheet"
+    }
+  ],
+  "dx-open": [
+    {
+      "ref": "R8-dx-07",
+      "app": "Luma",
+      "took": "event page order: big cover, title, date and place, host, then one action"
+    },
+    {
+      "ref": "R8-dx-08",
+      "app": "Partiful",
+      "took": "who is going as one row with a count"
+    },
+    {
+      "ref": "R8-dx-11",
+      "app": "Luma",
+      "took": "a status line that says the host approves who joins"
+    }
+  ],
+  "dx-start": [
+    {
+      "ref": "R8-dx-09",
+      "app": "Partiful",
+      "took": "create form as short labelled fields: where, spots, guest approval"
+    },
+    {
+      "ref": "R8-dx-10",
+      "app": "Bumble BFF",
+      "took": "vibes as pill chips you tap (with icons, never emoji)"
+    }
+  ]
+}
