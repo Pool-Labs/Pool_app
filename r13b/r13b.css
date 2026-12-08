@@ -1,6 +1,6 @@
 /* Round 13b · the pool page, redone (b- classes). Light only. Website type: Fraunces 900 for the pool's name, Titan One for money,
    Figtree for text. Colours: ink #172B47, sky #86CBEB / #A9E4FF / #DDF4FF, sun #FFD83A, the pool's own colour (--t-pool) only for its water.
-   Names, photos and amounts are examples. */
+   Every tap target is at least 44pt. Names, photos and amounts are examples. */
 
 #s-pool.b-page {
   --b-ink: #172B47; --b-ink2: #4E5B6E; --b-ink3: #6B7686; --b-ph: #8792A2;
@@ -15,44 +15,45 @@
 .b-page ::selection { background: rgba(134, 203, 235, .45); }
 .b-page button:focus-visible { outline: 2px solid #86CBEB; outline-offset: 2px; }
 .b-page .b-field input:focus, .b-page .b-field input:focus-visible { outline: none; }
-.b-page .b-field:focus-within { box-shadow: inset 0 0 0 1.5px rgba(134, 203, 235, .9); }
 .b-page .b-i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
-/* ---------- Header: frosted, the chat scrolls under it ---------- */
-.b-head { position: absolute; z-index: 5; left: 0; right: 0; top: 0; padding: calc(max(var(--k-safe-t), 10px) + 2px) 0 14px;
-  background: #fff; box-shadow: 0 .5px 0 var(--b-line); }
-[data-bopt="1"] .b-head { padding-bottom: 12px; }
-.b-bar { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 14px 0 6px; transition: opacity .25s linear; }
-.is-ban .b-bar { opacity: 0; } /* the banner takes the top row, like a notification takes the status bar */
-.b-back { display: inline-flex; align-items: center; gap: 1px; height: 44px; padding: 0 12px 0 4px; font: 500 17px/1 Figtree, sans-serif; color: var(--b-ink); }
+/* ---------- Header: name, plan, balance; the chat fades as it slides under it ---------- */
+.b-head { position: absolute; z-index: 5; left: 0; right: 0; top: 0; padding: calc(max(var(--k-safe-t), 10px) + 2px) 0 12px; background: #fff; }
+[data-bopt="1"] .b-head { padding-bottom: 0; }
+.b-bar { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 10px 0 4px; }
+.b-back { display: inline-flex; align-items: center; gap: 1px; min-width: 44px; height: 44px; padding: 0 12px 0 4px; font: 500 17px/1 Figtree, sans-serif; color: var(--b-ink); }
 .b-back svg { width: 24px; height: 24px; stroke-width: 2.2; }
 .b-back:active, .b-ib:active { opacity: .55; }
-.b-ib { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 18px; background: var(--b-in); color: var(--b-ink); }
-.b-ib svg { width: 20px; height: 20px; }
-.b-id { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 6px 20px 0; }
+.b-ib { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; color: var(--b-ink); }
+.b-ib svg { width: 22px; height: 22px; }
+.b-id { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 4px 20px 0; }
 .b-id__l { min-width: 0; }
 .b-name { font: 900 31px/.95 Fraunces, serif; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; letter-spacing: -.02em; color: var(--b-ink); }
 .b-plan { margin-top: 8px; font: 500 14.5px/1.2 Figtree, sans-serif; color: var(--b-ink2); }
-.b-id__r { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.b-exl { margin-top: 4px; font: 500 12px/1.2 Figtree, sans-serif; color: var(--b-ph); }
+.b-id__r { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; padding-bottom: 18px; }
 .b-bal { font-size: 33px; line-height: .9; color: var(--b-ink); font-variant-numeric: tabular-nums; }
 .b-cnt { font: 500 13px/1 Figtree, sans-serif; color: var(--b-ink3); }
 
-/* Option 1: the pool's water in the header, in a glass with soft corners. Two colours: the glass and the liquid. */
-.b-ves { position: relative; height: 96px; margin: 16px 16px 0; border-radius: 24px; background: #F1F3F6; }
-.b-ves .b-fl { position: absolute; left: 0; right: 0; bottom: 0; top: -44px; width: 100%; height: calc(100% + 44px); pointer-events: none; }
+/* Option 1: the pool's water runs edge to edge along the bottom of the header. No box: only the water and the page. */
+.b-tide { position: relative; z-index: 1; height: 86px; margin-top: 0; }
+.b-tide .b-fl { position: absolute; left: 0; right: 0; bottom: 0; top: -74px; width: 100%; height: calc(100% + 74px); pointer-events: none; }
+/* the friend's face peeks just above the waterline before its drop falls */
+.b-peek { position: absolute; z-index: 3; width: 40px; height: 40px; border-radius: 50%; padding: 2.5px; background: #fff; box-shadow: 0 6px 16px -6px rgba(23, 43, 71, .45), 0 1px 3px rgba(23, 43, 71, .12); }
+.b-peek img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 
-/* Option 2: the water fills the bottom of the phone; the message bar floats in it */
+/* Option 2: a shallow, living layer of water at the bottom of the phone; the message bar sits in it */
 .b-sea { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 300px; pointer-events: none; }
 .b-sea .b-fl { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* ---------- The chat ---------- */
 .b-scroll { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-  padding: calc(var(--b-top) + 4px) 0 calc(var(--b-foot) + 10px); scrollbar-width: none; }
+  padding: calc(var(--b-top) + 10px) 0 calc(var(--b-foot) + 10px); scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--b-top) + 2px), #000 calc(var(--b-top) + 46px));
+  mask-image: linear-gradient(to bottom, transparent calc(var(--b-top) + 2px), #000 calc(var(--b-top) + 46px)); }
+[data-bopt="2"] .b-scroll { padding-bottom: calc(var(--b-foot) + 4px); }
 .b-scroll::-webkit-scrollbar { display: none; }
-/* the scroll edge: what slides under the header fades instead of being cut (iOS scroll edge effect) */
-.b-scroll { -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--b-top) + 2px), #000 calc(var(--b-top) + 22px)); mask-image: linear-gradient(to bottom, transparent calc(var(--b-top) + 2px), #000 calc(var(--b-top) + 22px)); }
 .b-stream { display: flex; flex-direction: column; padding: 0 12px; }
-.b-ex { margin: 6px 0 2px; text-align: center; font: 500 11.5px/1.3 Figtree, sans-serif; color: var(--b-ph); }
 .b-day { margin: 22px 0 6px; text-align: center; font: 500 12px/1 Figtree, sans-serif; color: var(--b-ph); }
 .b-day b { font-weight: 700; color: var(--b-ink3); }
 
@@ -63,11 +64,11 @@
 .b-row[data-who="drippy"] .b-av { border-radius: 0; object-fit: contain; width: 30px; height: 30px; margin: 0 -1px -1px; }
 .b-row.is-last .b-av { visibility: visible; }
 .b-col { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; max-width: 76%; }
+.b-row[data-who="drippy"] .b-col { max-width: 82%; }
 .b-nm { display: none; margin: 0 0 5px 13px; font: 600 12px/1 Figtree, sans-serif; color: var(--b-ink3); }
 .b-row--in.is-first .b-nm { display: block; }
 .b-row--me { justify-content: flex-end; }
 .b-row--me .b-col { align-items: flex-end; }
-.b-row[data-who="drippy"] .b-col { max-width: 84%; }
 
 .b-bub { padding: 8px 13px 9px; border-radius: 19px; background: var(--b-in); font: 400 16px/1.32 Figtree, sans-serif; color: var(--b-ink); overflow-wrap: anywhere; }
 .b-row--me .b-bub { background: var(--b-ink); color: #fff; }
@@ -83,10 +84,10 @@
 .b-row--me.is-last:not(.is-first) :is(.b-bub, .b-mo) { border-top-right-radius: 6px; }
 
 /* a money moment: the photo with the money under it, one piece (iMessage's rich link, Google Pay's payment bubble) */
-.b-mo { width: 236px; border-radius: 20px; overflow: hidden; background: var(--b-in); }
-.b-ph { position: relative; height: 250px; overflow: visible; }
-.b-ph > img { width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-.b-mo:has(.b-ph) { overflow: clip; }
+.b-mo { width: 236px; border-radius: 20px; background: var(--b-in); }
+.b-ph { position: relative; height: 250px; }
+.b-ph > img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px 20px 0 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.b-row--in:not(.is-first) .b-ph > img { border-top-left-radius: 6px; }
 .b-mo__f { display: flex; align-items: center; gap: 11px; padding: 10px 14px 12px; }
 .b-amt { flex: none; font-size: 23px; line-height: 1; color: var(--b-ink); font-variant-numeric: tabular-nums; }
 .b-mo.is-add .b-amt { color: var(--b-pool); }
@@ -98,29 +99,27 @@
 .b-row--me .b-mo { background: var(--b-ink); }
 .b-row--me .b-mo .b-amt, .b-row--me .b-mo__t b { color: #fff; }
 .b-row--me .b-mo__t span { color: rgba(255, 255, 255, .7); }
-/* the sticker button beside a photo (Messenger's and Instagram's side button; Locket's smiley) */
-.b-side { flex: none; align-self: center; display: grid; place-items: center; width: 34px; height: 34px; margin-left: 2px; border-radius: 17px; background: var(--b-in); color: var(--b-ink2); }
-.b-side .b-i { width: 20px; height: 20px; stroke-width: 1.8; }
+/* the sticker button beside a photo (Messenger's side button; Locket's smiley): a 36pt disc in a 44pt target */
+.b-side { position: relative; isolation: isolate; flex: none; align-self: center; display: grid; place-items: center; width: 44px; height: 44px; margin-left: -2px; border-radius: 22px; color: var(--b-ink2); }
+.b-side::before { content: ""; position: absolute; left: 4px; top: 4px; width: 36px; height: 36px; border-radius: 18px; background: var(--b-in); z-index: -1; }
+.b-side .b-i { width: 21px; height: 21px; stroke-width: 1.8; }
 .b-side:active { transform: scale(.92); }
 
-/* Drippy's vote (Instagram's poll: a line per choice, a thin bar, who voted) */
-.b-poll { margin: 10px -13px -9px; padding: 2px 0 0; border-top: 1px solid rgba(23, 43, 71, .07); }
-.b-opt { display: grid; grid-template-columns: 22px 1fr auto; grid-template-rows: auto auto; column-gap: 10px; row-gap: 7px; align-items: center; width: 100%; padding: 10px 13px 11px; text-align: left; border-bottom: 1px solid rgba(23, 43, 71, .07); }
-.b-opt:active { background: rgba(23, 43, 71, .04); }
-.b-opt__c { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 11px; box-shadow: inset 0 0 0 1.6px rgba(23, 43, 71, .28); color: transparent; }
-.b-opt__c svg { width: 14px; height: 14px; stroke-width: 2.6; }
+/* Drippy's vote: three plain lines */
+.b-poll { margin: 6px -6px -3px; }
+.b-opt { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 6px; border-radius: 12px; text-align: left; }
+.b-opt:active { background: rgba(23, 43, 71, .05); }
+.b-opt__c { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 10px; box-shadow: inset 0 0 0 1.6px rgba(23, 43, 71, .3); color: transparent; }
+.b-opt__c svg { width: 13px; height: 13px; stroke-width: 2.6; }
 .b-opt.is-on .b-opt__c { background: var(--b-ink); box-shadow: none; color: #fff; }
-.b-opt__m { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.b-opt__m { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
 .b-opt__m b { font: 600 15px/1.2 Figtree, sans-serif; }
 .b-opt__m span { font: 400 12.5px/1.2 Figtree, sans-serif; color: var(--b-ink2); }
-.b-opt__v { display: flex; align-items: center; gap: 6px; }
+.b-opt__v { flex: none; display: flex; align-items: center; gap: 6px; }
 .b-opt__f { display: flex; }
-.b-opt__f img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--b-dri); }
-.b-opt__f img + img { margin-left: -6px; }
-.b-opt__n { min-width: 10px; font: 700 14px/1 Figtree, sans-serif; text-align: right; font-variant-numeric: tabular-nums; }
-.b-opt__bar { grid-column: 2 / 4; height: 3px; border-radius: 2px; background: rgba(23, 43, 71, .09); overflow: hidden; }
-.b-opt__bar i { display: block; height: 100%; border-radius: 2px; background: var(--b-ink); transition: width .5s var(--k-ease); }
-.b-poll__f { padding: 9px 13px 11px; font: 400 12px/1.3 Figtree, sans-serif; color: var(--b-ink2); }
+.b-opt__f img { width: 18px; height: 18px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--b-dri); }
+.b-opt__f img + img { margin-left: -5px; }
+.b-opt__n { min-width: 8px; font: 600 13.5px/1 Figtree, sans-serif; color: var(--b-ink2); text-align: right; font-variant-numeric: tabular-nums; }
 
 /* Drippy typing */
 .b-typing { display: flex; gap: 4px; padding: 13px 14px; }
@@ -128,62 +127,56 @@
 .b-typing i:nth-child(2) { animation-delay: .15s; } .b-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes b-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-3px); opacity: 1; } }
 
-/* ---------- Hold to approve, inside Drippy's message (Apple Cash's request bubble, Google Pay's payment card) ---------- */
-.b-ap { width: 100%; max-width: 288px; }
-.b-col:has(.b-ap) { max-width: 82%; }
-.b-ap__m { display: flex; align-items: center; gap: 11px; margin: 12px 0 0; }
+/* ---------- Hold to approve: Drippy's question in its bubble; who approved and the button under it, on the page ---------- */
+.b-apq { max-width: 288px; }
+.b-ap__m { display: flex; align-items: center; gap: 11px; margin: 11px 0 2px; }
 .b-ap__amt { flex: none; font-size: 25px; line-height: 1; color: var(--b-ink); }
 .b-ap__t { display: flex; flex-direction: column; gap: 3px; }
 .b-ap__t b { font: 600 14.5px/1.15 Figtree, sans-serif; }
 .b-ap__t span { font: 400 12.5px/1.2 Figtree, sans-serif; color: var(--b-ink2); }
-.b-ap__w { display: flex; align-items: center; gap: 10px; margin: 12px 0 12px; }
+.b-apx { width: 100%; max-width: 288px; margin-top: 8px; }
+.b-ap__w { display: flex; align-items: center; gap: 9px; margin: 0 0 8px 2px; min-height: 28px; }
 .b-ap__f { display: flex; flex: none; }
-.b-apf { position: relative; width: 26px; height: 26px; }
-.b-apf + .b-apf { margin-left: -5px; }
-.b-apf img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--b-dri); filter: grayscale(1); opacity: .42; transition: filter .3s, opacity .3s; }
-.b-apf i { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 7px; background: var(--b-ink); color: #fff; box-shadow: 0 0 0 2px var(--b-dri); transform: scale(0); transition: transform .35s var(--k-spring); }
+.b-apf { position: relative; width: 28px; height: 28px; }
+.b-apf + .b-apf { margin-left: -6px; }
+.b-apf img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #fff; }
+.b-apf i { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 8px; background: var(--b-ink); color: #fff; box-shadow: 0 0 0 2px #fff; }
 .b-apf i svg { width: 9px; height: 9px; stroke-width: 3.4; }
-.b-apf.is-ok { z-index: 1; }
-.b-apf.is-ok img { filter: none; opacity: 1; }
-.b-apf.is-ok i { transform: scale(1); }
-.b-apf.is-new img { animation: b-pop .45s var(--k-spring); }
-@keyframes b-pop { 0% { transform: scale(.7); } 100% { transform: scale(1); } }
-.b-ap__s { font: 600 13px/1.25 Figtree, sans-serif; color: var(--b-ink2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.b-hold { position: relative; display: block; width: 100%; height: 50px; border-radius: 15px; background: #fff; overflow: hidden; touch-action: none;
-  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; box-shadow: 0 1px 2px rgba(23, 43, 71, .08); transition: transform .2s var(--k-ease); }
-.b-hold > span { position: relative; z-index: 0; display: flex; align-items: center; justify-content: center; gap: 6px; height: 100%; font: 700 16px/1 Figtree, sans-serif; color: var(--b-ink); }
+.b-apf.is-new { animation: b-pop .5s var(--k-spring); }
+@keyframes b-pop { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.b-ap__s { font: 600 13px/1.25 Figtree, sans-serif; color: var(--b-ink2); font-variant-numeric: tabular-nums; }
+.b-hold { position: relative; display: block; width: 100%; height: 52px; border-radius: 16px; background: var(--b-in); overflow: hidden; touch-action: none; isolation: isolate;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: transform .2s var(--k-ease); }
+.b-hold > span { position: relative; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 6px; height: 100%; font: 700 16px/1 Figtree, sans-serif; color: var(--b-ink); }
 .b-hold .b-fl { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
 .b-hold.is-down { transform: scale(.985); }
 .b-hold.has-fl:not(.is-done) > span { color: transparent; }
-.b-hold.is-done { background: var(--b-pool); box-shadow: none; }
 .b-hold.is-done > span { color: #fff; }
+.b-hold.is-done:not(.has-fl) { background: var(--b-pool); }
 .b-hold.is-done svg { width: 18px; height: 18px; stroke-width: 2.6; }
-.b-ap.is-paid .b-hold.is-done { background: var(--b-ink); }
 
 /* ---------- The message bar ---------- */
-.b-comp { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; padding: 8px 12px calc(var(--k-safe-b) + 12px);
-  background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); }
-[data-bopt="2"] .b-comp { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding-bottom: calc(var(--k-safe-b) + 14px); }
+.b-comp { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; padding: 6px 10px calc(var(--k-safe-b) + 12px); background: #fff; box-shadow: 0 -.5px 0 var(--b-line); }
+[data-bopt="2"] .b-comp { background: none; box-shadow: none; padding-bottom: calc(var(--k-safe-b) + 14px); }
 .b-form { display: flex; align-items: center; gap: 8px; }
-.b-plus { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 20px; background: var(--b-in); color: var(--b-ink); }
+.b-plus { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; background: var(--b-in); color: var(--b-ink); }
 .b-plus svg { width: 22px; height: 22px; stroke-width: 2.1; }
-.b-field { flex: 1; display: flex; align-items: center; min-width: 0; height: 42px; padding: 0 4px 0 16px; border-radius: 21px; background: var(--b-in); }
+.b-field { flex: 1; display: flex; align-items: center; min-width: 0; height: 44px; padding: 0 0 0 16px; border-radius: 22px; background: var(--b-in); }
+.b-field:focus-within { box-shadow: inset 0 0 0 1.5px rgba(134, 203, 235, .9); }
 .b-field input { flex: 1; min-width: 0; height: 100%; border: 0; padding: 0; background: transparent; outline: none; font: 400 16px/1 Figtree, sans-serif; color: var(--b-ink); caret-color: var(--b-pool); }
 .b-field input::placeholder { color: var(--b-ph); }
-.b-dri { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 18px; transition: transform .25s var(--k-spring), background .2s; }
-.b-dri img { width: 29px; height: 29px; object-fit: contain; }
+.b-dri { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; transition: transform .25s var(--k-spring); }
+.b-dri img { width: 30px; height: 30px; object-fit: contain; }
 .b-dri:active { transform: scale(.88); }
-.b-dri.is-on { background: #fff; box-shadow: 0 1px 3px rgba(23, 43, 71, .14); }
-.b-send { flex: none; display: none; place-items: center; width: 40px; height: 40px; border-radius: 20px; background: var(--b-ink); color: #fff; }
+.b-send { flex: none; display: none; place-items: center; width: 44px; height: 44px; border-radius: 22px; background: var(--b-ink); color: #fff; }
 .b-send svg { width: 20px; height: 20px; stroke-width: 2.4; }
 .b-form.has-text .b-send { display: grid; }
-[data-bopt="2"] .b-plus, [data-bopt="2"] .b-field { background: #fff; box-shadow: 0 1px 2px rgba(23, 43, 71, .12), 0 6px 16px -8px rgba(23, 43, 71, .35); }
-[data-bopt="2"] .b-dri.is-on { background: var(--b-in); box-shadow: none; }
+[data-bopt="2"] .b-plus, [data-bopt="2"] .b-field { background: #fff; box-shadow: 0 1px 2px rgba(23, 43, 71, .14), 0 8px 18px -10px rgba(23, 43, 71, .45); }
 
-/* ---------- Drippy's asks: pop up above the bar from its button (the iOS context menu) ---------- */
-.b-asks { position: absolute; z-index: 8; right: 12px; bottom: calc(var(--b-bar) + 6px); width: 292px; padding: 4px 0; border-radius: 22px;
-  background: rgba(255, 255, 255, .95); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8);
-  box-shadow: 0 22px 50px -14px rgba(23, 43, 71, .38), 0 2px 10px rgba(23, 43, 71, .08); transform-origin: calc(100% - 36px) calc(100% + 26px); }
+/* ---------- Drippy's asks: solid, popping up above the bar from its button, the page dimmed behind (the iOS context menu) ---------- */
+.b-dim { position: absolute; z-index: 7; inset: 0; background: rgba(23, 43, 71, .26); opacity: 0; }
+.b-asks { position: absolute; z-index: 8; right: 10px; bottom: calc(var(--b-bar) + 4px); width: 292px; padding: 4px 0; border-radius: 22px; background: #fff;
+  box-shadow: 0 22px 50px -14px rgba(23, 43, 71, .45), 0 2px 10px rgba(23, 43, 71, .1); transform-origin: calc(100% - 32px) calc(100% + 26px); }
 .b-asks__h { display: flex; align-items: center; gap: 11px; padding: 10px 16px 11px 12px; }
 .b-asks__h img { flex: none; width: 32px; height: 32px; object-fit: contain; }
 .b-asks__h > span { display: flex; flex-direction: column; gap: 3px; }
@@ -192,36 +185,28 @@
 .b-ask { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 50px; padding: 0 16px 0 17px; border-top: 1px solid rgba(23, 43, 71, .07); text-align: left; font: 500 16px/1.25 Figtree, sans-serif; color: var(--b-ink); }
 .b-ask:active { background: rgba(23, 43, 71, .05); }
 .b-ask .b-i { flex: none; width: 21px; height: 21px; color: var(--b-ink2); }
-
-/* ---------- A friend's add arrives at the top (Snapchat's in-app banner) ---------- */
-.b-ban { position: absolute; z-index: 9; left: 0; top: calc(max(var(--k-safe-t), 10px) + 1px); display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 5px 0 18px;
-  border-radius: 23px; background: #fff; box-shadow: 0 12px 30px -12px rgba(23, 43, 71, .4), 0 1px 4px rgba(23, 43, 71, .1); transform: translate(0, -90px); white-space: nowrap; }
-.b-ban__f { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
-.b-ban__t { font: 500 15px/1 Figtree, sans-serif; color: var(--b-ink); }
-.b-ban__t b { font-weight: 700; }
-.b-ban__t .k-money { font-size: 16px; color: var(--b-pool); }
 .b-fx { position: absolute; z-index: 10; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
-/* ---------- Stickers ---------- */
-.b-stk { position: absolute; z-index: 1; width: 60px; height: 60px; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); pointer-events: none;
-  filter: drop-shadow(0 1px 1px rgba(23, 43, 71, .22)) drop-shadow(0 3px 6px rgba(23, 43, 71, .16)); }
-.b-stk svg, .b-ts svg, .b-fly svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.b-rm { display: block; width: 100%; height: 100%; padding: 4px; border-radius: 50%; background: #fff; }
+/* ---------- Stickers: real faces with a die-cut white border (RealMojis), Drippy die-cut on its own outline (Live Stickers) ---------- */
+.b-stk { position: absolute; z-index: 1; width: 56px; height: 56px; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); pointer-events: none; --lift: 0;
+  filter: drop-shadow(0 calc(1px + 8px * var(--lift)) calc(1.5px + 10px * var(--lift)) rgba(23, 43, 71, calc(.26 + .06 * var(--lift)))) drop-shadow(0 3px 6px rgba(23, 43, 71, calc(.14 * (1 - var(--lift))))); }
+.b-rm { display: block; width: 100%; height: 100%; padding: 3.5px; border-radius: 50%; background: #fff; }
 .b-rm img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-.b-stk .b-rm { width: 52px; height: 52px; margin: 4px; }
+.b-die { display: block; width: 100%; height: 100%; object-fit: contain; }
+.b-stk .b-die { width: 112%; height: 112%; margin: -6%; }
 
-.b-tray { position: absolute; z-index: 11; left: 0; right: 0; bottom: 0; padding: 8px 16px calc(var(--k-safe-b) + 22px); border-radius: 28px 28px 0 0; background: #fff;
-  box-shadow: 0 -16px 40px -18px rgba(23, 43, 71, .32), 0 -1px 0 rgba(23, 43, 71, .04); transform: translateY(110%); }
-.b-tray__g { display: block; width: 36px; height: 5px; margin: 0 auto 10px; border-radius: 3px; background: #DCE1E7; }
-.b-tray__h { display: flex; align-items: center; gap: 8px; padding: 0 0 0 4px; }
-.b-tray__h b { font: 700 17px/1 Figtree, sans-serif; }
-.b-tray__h span { flex: 1; font: 400 13.5px/1 Figtree, sans-serif; color: var(--b-ink3); }
-.b-x { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 16px; background: var(--b-in); color: var(--b-ink2); }
+.b-tray { position: absolute; z-index: 11; padding: 6px 8px 8px 14px; border-radius: 22px; background: #fff;
+  box-shadow: 0 18px 40px -14px rgba(23, 43, 71, .42), 0 1px 4px rgba(23, 43, 71, .1); }
+.b-tray__h { display: flex; align-items: center; justify-content: space-between; height: 32px; }
+.b-tray__h span { font: 600 13.5px/1 Figtree, sans-serif; color: var(--b-ink2); }
+.b-x { display: grid; place-items: center; width: 44px; height: 44px; margin: -6px -6px -6px 0; border-radius: 22px; color: var(--b-ink3); }
 .b-x svg { width: 16px; height: 16px; stroke-width: 2.4; }
-.b-tray__r { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding: 0 2px; }
-.b-ts { width: 52px; height: 52px; touch-action: none; filter: drop-shadow(0 1px 1px rgba(23, 43, 71, .2)) drop-shadow(0 3px 6px rgba(23, 43, 71, .12)); transition: opacity .15s; }
+.b-tray__r { display: flex; align-items: center; gap: 6px; padding: 2px 6px 0 0; }
+.b-ts { display: grid; place-items: center; width: 46px; height: 50px; touch-action: none; filter: drop-shadow(0 1px 1px rgba(23, 43, 71, .2)) drop-shadow(0 3px 6px rgba(23, 43, 71, .14)); transition: opacity .15s; }
+.b-ts .b-rm { width: 44px; height: 44px; padding: 3.5px; rotate: var(--r, 0deg); }
+.b-ts .b-die { rotate: var(--r, 0deg); }
+.b-ts .b-die { width: 48px; height: 48px; }
 .b-ts.is-out { opacity: .22; }
-.b-ts .b-rm { padding: 3.5px; }
-.b-fly { position: absolute; z-index: 30; left: 0; top: 0; width: 60px; height: 60px; pointer-events: none; will-change: transform; --lift: 0;
-  filter: drop-shadow(0 calc(1px + 9px * var(--lift)) calc(2px + 12px * var(--lift)) rgba(23, 43, 71, calc(.22 + .1 * var(--lift)))); }
-.b-fly .b-rm { width: 52px; height: 52px; margin: 4px; }
+.b-fly { position: absolute; z-index: 30; left: 0; top: 0; width: 56px; height: 56px; pointer-events: none; will-change: transform; --lift: 0;
+  filter: drop-shadow(0 calc(1px + 12px * var(--lift)) calc(2px + 14px * var(--lift)) rgba(23, 43, 71, calc(.24 + .1 * var(--lift)))); }
+.b-fly .b-die { width: 112%; height: 112%; margin: -6%; }

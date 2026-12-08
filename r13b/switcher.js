@@ -7,11 +7,11 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
 
-  var OPTS = [['1', 'Water on top', 'The header holds the name, the plan, the balance and the pool’s water under them. A friend’s drop falls from their face into it'],
-              ['2', 'Water at the bottom', 'The water fills the bottom of the phone and the message bar floats in it. A friend’s drop falls the length of the chat']];
+  var OPTS = [['1', 'Water on top', 'The pool’s water runs edge to edge along the bottom of the header, under the name and the balance. A friend’s face peeks above the waterline and drips in'],
+              ['2', 'Water at the bottom', 'A shallow, living layer of water at the bottom of the phone; the message bar sits in it. A friend’s moment arrives just above it and drips in']];
   var SEE = [['pool', '1 · The pool page'], ['friend', '2 · A friend adds (a drop falls from their face)'], ['spend', '3 · A friend spends (the level goes down)'], ['drippy', '4 · Drippy’s button and its asks'], ['approve', '5 · Hold to approve'], ['stickers', '6 · Throw a sticker on the photo']];
   var RATE = [['OPT-1', 'Water on top'], ['OPT-2', 'Water at the bottom']];
-  var KEEPS = ['the water (tilt, waves, crater, jet)', 'the drop from their face', 'spends go down quietly', 'the chat (bubbles, money moments)', 'Drippy’s vote', 'Drippy’s button and its asks', 'hold to approve (pours from your finger)', 'the new stickers', 'your face as a sticker', 'throw a sticker'];
+  var KEEPS = ['the water (idle waves, tilt, crater, jet)', 'the level follows the balance', 'the drop from their face', 'spends go down quietly', 'the chat (bubbles, money moments)', 'Drippy’s vote as three lines', 'Drippy’s button and its asks', 'hold to approve (fills like a glass)', 'face stickers and Drippy die-cut', 'throw a sticker'];
   var KEY = 'r13b-ratings', R = {};
   try { R = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { R = {}; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) {} }
@@ -76,7 +76,7 @@
         return '<div class="w"><button type="button" class="o' + (op === d[0] ? ' on' : '') + '" data-opt="' + d[0] + '"><b>' + d[0] + '</b><span><strong>' + esc(d[1]) + '</strong><em>' + esc(d[2]) + '</em></span></button></div>';
       }).join('') +
       '<h3>See it in ' + op + '</h3>' + see.map(function (d) { return '<button type="button" class="see" data-see="' + d[0] + '">' + d[1] + '</button>'; }).join('') +
-      '<p class="ex">5: press and hold until the button fills. 6: drag a sticker up and let go toward the photo; it bounces off the edges and sticks.</p>' +
+      '<p class="ex">5: press and hold until the button fills. 6: flick a sticker up from the tray onto the photo; it lands on a clear spot with a slap.</p>' +
       '<h3>Rate</h3>' + RATE.map(function (r) {
         var v = R[r[0]] || {};
         return '<div class="r"><p>' + r[0] + ' · ' + esc(r[1]) + '</p><div class="rr"><button type="button" class="yn' + (v.yn === 'yes' ? ' on' : '') + '" data-rk="' + r[0] + '" data-yn="yes">Yes</button>' +

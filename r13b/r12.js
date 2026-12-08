@@ -119,8 +119,15 @@
     F.sy = function (x) {
       if (!F.N) { return F.CH; }
       var u = x / F.dx - 0.5, i = Math.floor(u), f = u - i, a = F.h[Math.max(0, Math.min(F.N - 1, i))], b = F.h[Math.max(0, Math.min(F.N - 1, i + 1))];
-      return F.CH - F.lv - (a + (b - a) * f);
+      return F.CH - F.lv - (a + (b - a) * f) - swell(x);
     };
+    /* the idle swell: two slow travelling waves, a few points high, so the surface is never a ruled line */
+    function swell(x) {
+      var A = o.swell || 0; if (!A || !F.W) { return 0; }
+      var t = calm ? 0 : performance.now() / 1000, W = F.W;
+      return A * (0.62 * Math.sin(2 * Math.PI * x / (W * 0.92) - t * 1.7) + 0.38 * Math.sin(2 * Math.PI * x / (W * 0.46) + t * 2.6 + 1.3));
+    }
+    F.swell = swell;
     F.depth = function (px, rate) { F.tg = px; if (rate) { F.rate = rate; } if (calm || F.lv < 0) { F.lv = px; } };
     /* the container moves sideways (a page sliding in, a shove): the water keeps going and piles up at one wall */
     F.shove = function (p) { if (!F.N || calm) { return; } for (var i = 1; i < F.N; i++) { F.q[i] += p; } };
@@ -129,15 +136,16 @@
       if (!F.N) { return; } sg = sg || 9;
       for (var i = 1; i < F.N; i++) { var d = i * F.dx - x; if (Math.abs(d) < sg * 4) { F.q[i] += A * (d / sg) * Math.exp(-d * d / (2 * sg * sg)); } }
     };
-    F.hit = function (x, k) {
-      if (calm || !F.N) { return; } k = k || 1;
-      F.push(x, 2600 * k, 8 + 3 * k);
-      var sy = F.sy(x), n = k > 0.6 ? 4 : 2;
+    F.hit = function (x, k, R) {
+      if (calm || !F.N) { return; } k = k || 1; R = R || 6;
+      /* the crater: water pushed out from where the drop went in, a rim on each side; both rims run to the walls and come back */
+      F.push(x, 3600 * k * (R / 9), Math.max(9, R * 1.25));
+      var sy = F.sy(x), n = k > 0.6 ? 7 : 3;
       for (var j = 0; j < n; j++) {
-        var side = j % 2 ? 1 : -1, sp = 0.6 + Math.random() * 0.6;
-        F.parts.push({ x: x + side * (5 + Math.random() * 6), y: sy - 2, vx: side * (50 + 90 * Math.random()) * k, vy: -(150 + 130 * sp) * Math.sqrt(k), r: (1.6 + Math.random() * 1.5) * Math.min(1.2, 0.7 + k * 0.4) });
+        var side = j % 2 ? 1 : -1, sp = 0.55 + Math.random() * 0.7, big = j < 2 ? 1.25 : 0.8 + Math.random() * 0.5;
+        F.parts.push({ x: x + side * (R * 0.6 + Math.random() * R), y: sy - 2, vx: side * (40 + 130 * Math.random()) * k, vy: -(170 + 170 * sp) * Math.sqrt(k), r: Math.max(1.6, R * 0.24 * big) });
       }
-      if (k > 0.5) { F.jets.push({ x: x, j: 0, v: 0, t: -0.13, v0: (330 + 60 * Math.random()) * Math.sqrt(k), k: k, pinched: false }); }
+      if (k > 0.5) { F.jets.push({ x: x, j: 0, v: 0, t: -0.14, v0: (360 + 60 * Math.random()) * Math.sqrt(k), k: k * Math.min(1.4, R / 7), pinched: false }); }
     };
     F.pour = function (x) { if (x == null) { if (F.stream) { F.stream.off = true; } return; } if (!F.stream || F.stream.off) { F.stream = { x: x, top: 0, bot: 0, v: 0, off: false, t: 0 }; } else { F.stream.x = x; } };
     F.step = function (dt) {
@@ -148,8 +156,6 @@
         /* without a gyroscope (a desk, a laptop) the phone still sits in a hand: a slow, small sway keeps the water alive */
         if (!T.on && !calm && o.amb !== 0) {
           var tn = performance.now() / 1000, am = o.amb == null ? 1 : o.amb; tilt += am * (0.011 * Math.sin(tn * 0.9 + 0.6) + 0.006 * Math.sin(tn * 1.7 + 1.9));
-          F.ambT = (F.ambT == null ? 0.4 : F.ambT) - dt;
-          if (F.ambT <= 0) { F.ambT = 0.9 + Math.random() * 1.3; F.push(F.W * (0.12 + 0.76 * Math.random()), (Math.random() < 0.5 ? -1 : 1) * (70 + 50 * Math.random()) * am, 22); }
         }
         F.lv += (F.tg - F.lv) * (1 - Math.exp(-F.rate * dt));
         var c2 = F.c * F.c, n = Math.max(1, Math.ceil(F.c * dt / (0.45 * dx))), ds = dt / n, keep = Math.exp(-F.damp * ds), cap = Math.max(10, F.lv * 0.9);
@@ -195,7 +201,7 @@
       c.beginPath(); c.moveTo(0, CH + 2);
       var ys = [];
       for (var i = 0; i <= N; i++) {
-        var x = i * dx, a = F.h[Math.max(0, i - 1)], b = F.h[Math.min(N - 1, i)], y = base - (a + b) / 2;
+        var x = i * dx, a = F.h[Math.max(0, i - 1)], b = F.h[Math.min(N - 1, i)], y = base - (a + b) / 2 - swell(x);
         y -= men * (Math.exp(-x / 4) + Math.exp(-(W - x) / 4));
         ys.push(y); c.lineTo(x, y);
       }
