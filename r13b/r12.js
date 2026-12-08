@@ -101,7 +101,7 @@
   function Fluid(host, o) {
     o = o || {};
     var F = { host: host, o: o, W: 0, CH: 0, VH: 0, N: 0, dx: 3.2, h: null, q: null, lv: -1, tg: o.depth || 0, rate: o.rate || 2.2,
-              c: o.c || 520, damp: o.damp == null ? 1.05 : o.damp, head: o.head || 0, parts: [], jets: [], stream: null, s: 0, still: 0 };
+              c: o.c || 520, damp: o.damp == null ? 1.05 : o.damp, head: o.head || 0, parts: [], jets: [], rings: [], stream: null, s: 0, still: 0 };
     var cv = document.createElement('canvas'); cv.className = 'b-fl'; cv.setAttribute('aria-hidden', 'true');
     host.insertBefore(cv, host.firstChild); F.cv = cv; F.x = cv.getContext('2d');
     F.size = function () {
@@ -145,7 +145,8 @@
         var side = j % 2 ? 1 : -1, sp = 0.55 + Math.random() * 0.7, big = j < 2 ? 1.25 : 0.8 + Math.random() * 0.5;
         F.parts.push({ x: x + side * (R * 0.6 + Math.random() * R), y: sy - 2, vx: side * (40 + 130 * Math.random()) * k, vy: -(170 + 170 * sp) * Math.sqrt(k), r: Math.max(1.6, R * 0.24 * big) });
       }
-      if (k > 0.5) { F.jets.push({ x: x, j: 0, v: 0, t: -0.14, v0: (360 + 60 * Math.random()) * Math.sqrt(k), k: k * Math.min(1.4, R / 7), pinched: false }); }
+      F.rings.push({ x: x, t: 0, s: 1.6 }); F.rings.push({ x: x, t: -0.16, s: 1.1 });
+      if (k > 0.5) { F.jets.push({ x: x, j: 0, v: 0, t: -0.14, v0: (380 + 50 * Math.random()) * Math.sqrt(k), k: k * Math.min(1.4, R / 7), rb: Math.max(2.6, R * 0.38), pinched: false }); }
     };
     F.pour = function (x) { if (x == null) { if (F.stream) { F.stream.off = true; } return; } if (!F.stream || F.stream.off) { F.stream = { x: x, top: 0, bot: 0, v: 0, off: false, t: 0 }; } else { F.stream.x = x; } };
     F.step = function (dt) {
@@ -172,15 +173,22 @@
           J.t += dt; if (J.t < 0) { return true; }
           if (!J.go) { J.go = 1; J.v = J.v0; F.push(J.x, -380 * J.k, 7); }
           J.v -= G * dt; J.j += J.v * dt;
-          if (!J.pinched && J.v < 90) { J.pinched = true; var top = F.sy(J.x) - J.j; F.parts.push({ x: J.x, y: top - 3, vx: (Math.random() - 0.5) * 20, vy: -(J.v + 70), r: 3.1 * Math.min(1.15, J.k), tip: 1 }); J.j -= 5; }
+          if (!J.pinched && J.v < 110 && J.j > 8) {
+            /* the tip pinches off: a round droplet and a smaller satellite under it, both thrown up and falling back */
+            J.pinched = true; var top = F.sy(J.x) - J.j, rb = J.rb || 3.4;
+            F.parts.push({ x: J.x, y: top + rb, vx: (Math.random() - 0.5) * 16, vy: -(J.v + 110), r: rb });
+            F.parts.push({ x: J.x, y: top + rb * 3.2, vx: (Math.random() - 0.5) * 10, vy: -(J.v + 40), r: rb * 0.5 });
+            J.j -= rb * 3.6;
+          }
           if (J.j <= 0 && J.v < 0) { F.push(J.x, 260 * J.k, 7); return false; }
           return true;
         });
+        F.rings = F.rings.filter(function (Q) { Q.t += dt; return Q.t < 0.75; });
         /* droplets fly under gravity and ripple where they fall back */
         F.parts = F.parts.filter(function (P) {
           P.vy += G * dt; P.x += P.vx * dt; P.y += P.vy * dt;
           if (P.x < P.r) { P.x = P.r; P.vx = Math.abs(P.vx) * 0.4; } else if (P.x > F.W - P.r) { P.x = F.W - P.r; P.vx = -Math.abs(P.vx) * 0.4; }
-          if (P.vy > 0 && P.y >= F.sy(P.x)) { F.push(P.x, 70 + 55 * P.r, 6); return false; }
+          if (P.vy > 0 && P.y >= F.sy(P.x)) { F.push(P.x, 70 + 55 * P.r, 6); F.rings.push({ x: P.x, t: 0, s: 0.6 + P.r * 0.22 }); return false; }
           return P.y < F.CH + 20;
         });
         /* a poured stream (hold to approve): falls from the top to the surface and stirs it */
@@ -211,16 +219,24 @@
       c.fillStyle = o.color;
       F.jets.forEach(function (J) {
         if (J.t < 0 || J.j < 1) { return; }
-        var x = J.x, s0 = F.sy(x), j = J.j, rt = Math.min(3.6, 1.2 + j * 0.1) * Math.min(1.15, J.k), wb = 8 * Math.min(1.2, J.k), wn = rt * 0.75;
+        /* a tapered column: wide where the crater closes, a thin neck, a round bulb on top */
+        var x = J.x, s0 = F.sy(x), j = J.j, rb = (J.rb || 3.4) * (J.pinched ? 0.62 : Math.min(1, 0.45 + j / 30)), wb = 9 * Math.min(1.2, J.k), wn = Math.max(0.9, rb * 0.42), ty = s0 - j + rb;
         c.beginPath(); c.moveTo(x - wb, s0 + 3);
-        c.bezierCurveTo(x - wb * 0.35, s0, x - wn, s0 - j * 0.45, x - rt, s0 - j + rt);
-        c.arc(x, s0 - j + rt, rt, Math.PI, 0);
-        c.bezierCurveTo(x + wn, s0 - j * 0.45, x + wb * 0.35, s0, x + wb, s0 + 3); c.closePath(); c.fill();
+        c.bezierCurveTo(x - wb * 0.25, s0 + 1, x - wn, s0 - j * 0.35, x - wn, ty + rb * 1.4);
+        c.bezierCurveTo(x - wn, ty + rb * 0.6, x - rb, ty + rb * 0.5, x - rb, ty);
+        c.arc(x, ty, rb, Math.PI, 0);
+        c.bezierCurveTo(x + rb, ty + rb * 0.5, x + wn, ty + rb * 0.6, x + wn, ty + rb * 1.4);
+        c.bezierCurveTo(x + wn, s0 - j * 0.35, x + wb * 0.25, s0 + 1, x + wb, s0 + 3); c.closePath(); c.fill();
       });
-      F.parts.forEach(function (P) {
-        var sp = Math.sqrt(P.vx * P.vx + P.vy * P.vy), st = 1 + Math.min(0.5, sp / 1800);
-        c.save(); c.translate(P.x, P.y); c.rotate(Math.atan2(P.vy, P.vx) - Math.PI / 2); c.beginPath(); c.ellipse(0, 0, P.r / Math.sqrt(st), P.r * st, 0, 0, 2 * Math.PI); c.fill(); c.restore();
-      });
+      F.parts.forEach(function (P) { c.beginPath(); c.arc(P.x, P.y, P.r, 0, 2 * Math.PI); c.fill(); });
+      if (F.rings.length) {
+        c.save(); c.strokeStyle = o.ring || o.line || 'rgba(255,255,255,.6)';
+        F.rings.forEach(function (Q) {
+          if (Q.t < 0) { return; } var u = Q.t / 0.75, rx = (3 + 26 * Math.sqrt(u)) * Q.s, y = F.sy(Q.x) + 1.5;
+          c.globalAlpha = (1 - u) * 0.9; c.lineWidth = 1.3; c.beginPath(); c.ellipse(Q.x, y, rx, rx * 0.22, 0, 0, 2 * Math.PI); c.stroke();
+        });
+        c.restore();
+      }
       var S = F.stream;
       if (S && S.bot > S.top) {
         var w = o.streamW || 3.2; c.beginPath(); rrect(c, S.x - w / 2, S.top, w, S.bot - S.top + 4, w / 2); c.fill();

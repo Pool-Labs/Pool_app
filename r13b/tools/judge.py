@@ -70,7 +70,7 @@ def hold(S, ms, snap=False, at=0.5):
     S.run(ms, snap)
 
 
-def throw(S, key='drippy', dx=-4, dy=-12, snap=False):
+def throw(S, key='peace', dx=-4, dy=-12, snap=False):
     s = S.pg.locator('#btray [data-k="%s"]' % key).bounding_box(); x, y = s['x'] + s['width'] / 2, s['y'] + s['height'] / 2
     S.pg.mouse.move(x, y); S.pg.mouse.down(); S.run(240, snap)
     for i in range(1, 9):
@@ -100,7 +100,7 @@ def stills(b, opt):
     if not ONLY or 'drippy' in ONLY:
         S = Session(b, opt); S.run(2400); S.pg.click('.b-dri'); S.run(700); S.shot(o('drippy')); S.close('opt%s-drippy' % opt)
     if not ONLY or 'approve' in ONLY:
-        S = Session(b, opt, '&r13=approve'); S.run(2800); hold(S, 330); S.shot(o('approve')); S.pg.mouse.up(); S.close('opt%s-approve' % opt)
+        S = Session(b, opt, '&r13=approve'); S.run(2800); hold(S, 560); S.shot(o('approve')); S.pg.mouse.up(); S.close('opt%s-approve' % opt)
     if not ONLY or 'sticker' in ONLY:
         S = Session(b, opt, '&r13=stickers'); S.run(2800); throw(S); S.run(2200); S.shot(o('sticker'))
         print('  stuck:', S.pg.evaluate("[].map.call(document.querySelectorAll('[data-m=m1] .b-stk.is-mine'),function(e){return e.getAttribute('data-k')+'@'+e.style.left+','+e.style.top}).join(' | ')"))
