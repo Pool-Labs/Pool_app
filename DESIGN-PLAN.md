@@ -42,3 +42,9 @@ He can reorder any time; when he does, change this table first.
 
 ## Where things are
 Prototypes on this branch: `r6/`–`r13/` (latest app shell: `r13/`, see `r13/STRUCTURE.md`; its `r12.js` exposes the liquid engine as `R12.kit`), `lab/`. Board generator for the latest round: `project/src/r13_board.py.txt` on the canvas artifact (stills uploaded as assets). Live: https://pool-app-prototypes.vercel.app/ (Safari). Canvas pages per round on the artifact above.
+
+## The system (from 9 Dec)
+- `DESIGN.md` (repo root) is the single source of truth: colours with roles, three body sizes, spacing, radii, every locked part, familiar-vs-Pool's-own, the bar and the gate. Lint: `npx -y @google/design.md lint DESIGN.md` (0 errors, 0 warnings on 9 Dec).
+- Rounds stay the playground (`r##/`). A rated winner joins DESIGN.md only through the gate's three questions (use a part as is → stretch a part → add a new part).
+- Every builder reads DESIGN.md and pool-taste first, takes familiar patterns from real apps (Mobbin, named), checks at 390x844, runs `npx -y modern-web-guidance@latest search "<pattern>"` for web UI patterns and the design.md lint, then blind judges score it (cap two loops) before Hussam sees it.
+- Known drift to fix when R13c locks: r13c uses ten text sizes; DESIGN.md allows three (16/14/13) plus display and money.

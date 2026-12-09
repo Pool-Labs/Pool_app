@@ -1,0 +1,302 @@
+---
+version: alpha
+name: Pool
+description: "Pool, the social layer of money. One Pool and one card for every group you're in. Light, calm, premium; the Pool's water is the signature."
+colors:
+  primary: "#FFD83A"
+  on-primary: "#172B47"
+  primary-pressed: "#F2C80F"
+  ink: "#172B47"
+  ink-2: "#4E5B6E"
+  ink-3: "#56627A"
+  bg: "#FFFFFF"
+  soft: "#F4F6F8"
+  line: "#E9ECF0"
+  sky: "#86CBEB"
+  sky-2: "#A9E4FF"
+  sky-3: "#DDF4FF"
+  sky-link: "#1F6B94"
+  red: "#D93042"
+  red-2: "#A3101F"
+  red-3: "#730816"
+  ok: "#17784A"
+  on-red: "#FFFFFF"
+  pool-red: "#D93042"
+  pool-red-tint: "#FCE7E9"
+  pool-sky: "#86CBEB"
+  pool-sky-tint: "#E4F5FC"
+  pool-ink: "#172B47"
+  pool-ink-tint: "#E6EAF0"
+  pool-sun: "#FFD83A"
+  pool-sun-tint: "#FFF6CF"
+typography:
+  display:
+    fontFamily: Fraunces
+    fontSize: 34px
+    fontWeight: 900
+    lineHeight: 0.95
+    letterSpacing: -0.02em
+  display-pool:
+    fontFamily: Fraunces
+    fontSize: 26px
+    fontWeight: 900
+    lineHeight: 0.98
+    letterSpacing: -0.02em
+  money-hero:
+    fontFamily: Titan One
+    fontSize: 34px
+    fontWeight: 400
+    lineHeight: 1
+  money-row:
+    fontFamily: Titan One
+    fontSize: 20px
+    fontWeight: 400
+    lineHeight: 1
+  body:
+    fontFamily: Figtree
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 1.35
+  body-strong:
+    fontFamily: Figtree
+    fontSize: 16px
+    fontWeight: 700
+    lineHeight: 1.35
+  secondary:
+    fontFamily: Figtree
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 1.3
+  caption:
+    fontFamily: Figtree
+    fontSize: 13px
+    fontWeight: 500
+    lineHeight: 1.25
+rounded:
+  sm: 12px
+  bubble: 20px
+  card: 22px
+  photo: 24px
+  sheet: 30px
+  full: 9999px
+spacing:
+  xs: 4px
+  sm: 8px
+  md: 12px
+  lg: 16px
+  page: 20px
+  xl: 24px
+  xxl: 32px
+  touch: 44px
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.full}"
+    height: 52px
+    padding: 24px
+  button-primary-pressed:
+    backgroundColor: "{colors.primary-pressed}"
+    textColor: "{colors.on-primary}"
+  button-ink:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.bg}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.full}"
+    height: 52px
+  button-quiet:
+    backgroundColor: "{colors.soft}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.full}"
+    height: 44px
+  icon-button:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+    size: 44px
+  composer:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.full}"
+    height: 48px
+  bubble:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.bubble}"
+    padding: 12px
+  receipt-row:
+    textColor: "{colors.ink}"
+    typography: "{typography.secondary}"
+    height: 56px
+  money-moment:
+    textColor: "{colors.ink}"
+    typography: "{typography.money-hero}"
+  photo-moment:
+    rounded: "{rounded.photo}"
+  drippy-popover:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.sm}"
+    width: 254px
+  hold-glass:
+    backgroundColor: "{colors.pool-red-tint}"
+    textColor: "{colors.ink}"
+    size: 56px
+    rounded: "{rounded.full}"
+  water:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.on-red}"
+  sticker:
+    size: 56px
+  sheet:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.sheet}"
+  tab-bar:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink}"
+    height: 64px
+  text-secondary:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink-2}"
+    typography: "{typography.secondary}"
+  text-caption:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink-3}"
+    typography: "{typography.caption}"
+  text-caption-on-sky:
+    backgroundColor: "{colors.sky-3}"
+    textColor: "{colors.ink-3}"
+    typography: "{typography.caption}"
+  drippy-name:
+    backgroundColor: "{colors.sky-3}"
+    textColor: "{colors.sky-link}"
+    typography: "{typography.caption}"
+  hairline:
+    backgroundColor: "{colors.line}"
+    height: 1px
+  highlight-sky:
+    backgroundColor: "{colors.sky-2}"
+    textColor: "{colors.ink}"
+  page-sky:
+    backgroundColor: "{colors.sky}"
+    textColor: "{colors.ink}"
+  glossy-card:
+    backgroundColor: "{colors.red-2}"
+    textColor: "{colors.on-red}"
+    rounded: "{rounded.card}"
+  glossy-card-deep:
+    backgroundColor: "{colors.red-3}"
+    textColor: "{colors.on-red}"
+  status-ok:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ok}"
+  water-sky:
+    backgroundColor: "{colors.pool-sky}"
+    textColor: "{colors.ink}"
+  water-sky-glass:
+    backgroundColor: "{colors.pool-sky-tint}"
+    textColor: "{colors.ink}"
+  water-ink:
+    backgroundColor: "{colors.pool-ink}"
+    textColor: "{colors.bg}"
+  water-ink-glass:
+    backgroundColor: "{colors.pool-ink-tint}"
+    textColor: "{colors.ink}"
+  water-sun:
+    backgroundColor: "{colors.pool-sun}"
+    textColor: "{colors.ink}"
+  water-sun-glass:
+    backgroundColor: "{colors.pool-sun-tint}"
+    textColor: "{colors.ink}"
+---
+
+# Pool design system
+
+This file is the single source of truth for how Pool looks and moves. Every screen, prototype round and builder (person or agent) reads it first and checks its work against it. Values here win over values in any prototype's CSS. It changes only through the gate at the end, after Hussam has rated a round.
+
+## Overview
+
+Calm, guided, premium screens that a first-timer understands without thinking, with one or two moments of real surprise. Light and open, never dark. Real, candid photos of people. Everyday screens are quiet and familiar; the signature moments carry Pool's uniqueness: the Pool's water, the drop when a friend adds, Fill the card, the peel, holding the glass to approve, the stickers you make. Money is always instantly readable. One look across every screen.
+
+The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", money and the card, Figtree for everything else; ink, sky, sun and glossy red. Each Pool has its own colour, and that colour shows only inside its Pool, mostly as its water.
+
+## Colors
+
+- **Ink** (#172B47) is all primary text, ink buttons and icons. **Ink 2** (#4E5B6E) is secondary text. **Ink 3** (#56627A) is the lightest text allowed; it passes 4.5:1 on white and on sky-3. Nothing lighter carries words.
+- **Sun** (#FFD83A) is the one action colour: at most one sun button per screen. Pressed: #F2C80F.
+- **White** (#FFFFFF) is every surface: bubbles, cards, sheets, the composer. **Soft** (#F4F6F8) is the only grey surface, used rarely (quiet buttons). **Line** (#E9ECF0) is every hairline.
+- **Sky** (#86CBEB, #A9E4FF, #DDF4FF) is Pool's day palette: highlights, the sky page option, Drippy's name colour (#1F6B94).
+- **Glossy red** (#D93042 → #A3101F → #730816) is the glossy card and a red Pool's water, always as a vertical deepening, never as a glow.
+- **Pool colours** (red, sky, ink, sun, each with a light tint) belong to one Pool and appear only inside it: its water, its hold glass, its tint.
+- **Never**: dark screens, gradient washes, glows, beige or cream, neon purple, decorative colour. Red is never used for a money amount (it reads as a loss); amounts are ink.
+- Open (R13c, waiting for his rating): the Pool page background, Sky vs the Pool's tint vs Photo-led.
+
+## Typography
+
+- Three families only, all from the website: **Fraunces 900** (soft, wonky, opsz 144) for screen and Pool titles; **Titan One** for "Pool", money and the card; **Figtree** for every other word.
+- Body text uses exactly three sizes: **16** (body, buttons at weight 700), **14** (secondary), **13** (caption, the minimum anywhere). Hierarchy inside body text comes from weight and colour, never from new in-between sizes.
+- Display and money sizes sit outside the three: display 34, Pool title 26, money hero 34, money row 20.
+- Money uses tabular figures. Minus is the true minus sign (−$86). Sentence case everywhere; no all-caps labels, no tracked-out micro text.
+
+## Layout
+
+- 4px grid. Steps: 4, 8, 12, 16, 20, 24, 32. Page side padding is 20 on every screen. Touch targets are at least 44×44.
+- One obvious action per screen, low and in the thumb zone. Eye path designed in three steps: what do I have, what just happened, what can I do.
+- Navigation (locked R8): tabs Pools · Moments · + · Discover · You. Back is top-left, always "‹ Pools" style text or a 44pt round button.
+- Group with whitespace and single hairlines, never boxes inside boxes. At most one primary button per section.
+
+## Elevation & Depth
+
+- Mostly flat. Bubbles and cards: a hairline-soft shadow at most (0 1px 1.5px ink at 7%).
+- Floating things (composer on the water, popovers, sheets, a lifted sticker): the float shadow (0 10px 30px -12px ink at 28%).
+- Headers that content scrolls under are frosted (translucent white with blur) with a hairline once scrolled.
+
+## Shapes
+
+- Radii: 12 small (popovers, chips that are controls), 20 bubbles, 22 cards, 24 photos, 30 sheets, full for pills, avatars and round buttons.
+- Avatars are circles. Stickers are die-cut shapes with an even white edge and a soft shadow.
+- No ink outlines on UI chrome (rejected R13). Outlines only where they mean something (the hold glass rim at 24% ink).
+
+## Components
+
+- **Primary button**: sun pill, ink text, 52 tall, one per screen. **Ink button**: for the one action on photo or coloured backgrounds. **Quiet button**: soft grey, 44 tall. **Icon button**: 44 round, white.
+- **Composer** (locked R13b–c): white pill, 48 tall, floating inside the Pool's water: a bare **+** on the left (the only way to add money on the Pool page), the field, **Drippy's button** on the right. Drippy's button opens **Drippy's popover** (anchored, 254 wide, 12 radius, float shadow, no scrim, three plain rows).
+- **Chat** (locked R13b–c): white bubbles with ink text, names in ink 3 above a run, Drippy's messages marked by its name (sky link) and avatar, never boxed differently. **Money moments**: receipt rows (avatar, who, what, amount in Titan One at the right, hairlines above and below); a friend's add can be a big money moment (+$40 in Titan One). **Photo moments** are the big objects: full-width photo, 24 radius, caption below.
+- **The water** (locked R12, R13b): the Pool's colour at the bottom of the Pool page, 0.3pt of depth per dollar, the composer floating in it, a slow swell, tilt with the phone. A friend's add is a teardrop falling from their face (crater, crown, jet). A spend lowers it.
+- **Hold to approve** (locked R13b): a 56 round glass with a little water as a hint; hold and it fills with the Pool's colour, label beside it never crossed, "You approved · 2 of 3", then the payment lands as a receipt row.
+- **Stickers** (locked R13b–c): die-cut, 56; make your own from a photo (cut out on the phone); drag lifts to 1.15 with a growing shadow and slaps on; a flick throws it in an arc; outside a photo it springs back.
+- **Fill the card** (locked R11–12) is how you add money; the unlock is the **peel** (locked R12).
+- Not yet designed: the landing (R14), the card screen (R15), rewards (R16), Moments tab (R17), Discover (R18), new Pool (R19), joining (R20), onboarding (R21), the rest (R22). Each round adds its parts here through the gate.
+
+## Do's and Don'ts
+
+**Familiar, never reinvented** (people's brains predict these; changing them feels broken): tab bar, back and swipe-back, chat bubbles and the composer at the bottom, the keyboard, sheets that slide up, long-press for a menu, pull to refresh, Face ID, standard switches, segmented controls, numeric keypad for amounts.
+
+**Pool's own** (where uniqueness lives; never copied from another app): the water and the drop, Fill the card, the peel, the hold glass, stickers you make, Drippy, the Pool's colour, the website type.
+
+- Do take a familiar pattern from a real shipped app (Mobbin: Messages, Cash App, Apple Wallet, Instagram, Partiful, Locket) and name the source. Don't invent a gesture where a standard one exists.
+- Do keep each screen to the fewest choices that work (Hick's law); hide what most people never use.
+- Do give every money moment a haptic and a sound-quality detail (cross-modal: small details read as quality); the haptic crescendo near a line.
+- Do narrate waits: any wait over a second says what is happening, step by step.
+- Do keep the app fresh with content (moments, looks, drops), not with redesigns of familiar parts.
+- Motion: interface transitions 140–240ms, ease-out cubic-bezier(.2,.9,.25,1); physics (water, drop, sticker) uses real springs and gravity; no idle bobbing except the water's slow swell; honor reduced motion.
+- Don't: eyebrow labels above titles, decorative chips or badges, stat strips, fake "live" dots, numbered headings, nested cards, gradient text, glows, emoji as icons, posed stock photos, filler words (seamless, elevate), em-dashes in UI copy.
+- Words never used: crew, split, owes, instant(ly), fronting, chasing. Pool always has a capital P. No interest, earn, yield. Examples are labelled.
+
+## The bar
+
+The quality bar is a few finished screens that every new screen must sit beside without looking out of place: Home with the Wallet card and its water (R12 A), Fill the card (R11–12), and the Pool page (R13c, once rated). New screens borrow their colours, type and parts.
+
+## The gate
+
+Prototype rounds (`r##/` folders) are the playground: anything goes there. Nothing joins this file until Hussam has rated it, and then it passes three questions:
+1. Can a part we already have do this job exactly as it is? Use it.
+2. If not, can one stretch to cover it (a new size or state)? Add the variant to that part.
+3. If neither, does it earn a place as a new part? Add it with its own spec.
+After any change: `npx -y @google/design.md lint DESIGN.md`, then update `DESIGN-PLAN.md`.
