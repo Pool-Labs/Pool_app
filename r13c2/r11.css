@@ -1,0 +1,105 @@
+/* Round 11: Home final (Wallet + each back card's latest moment) and the swipe that adds money (0 nudge, 1 drop it in, 2 fill the card). */
+
+/* ---------- Home final: the Wallet, each back card's top shows its latest moment ---------- */
+.p11-wallet { padding-top: calc(var(--n) * 78px); }
+.p11-wallet .p10-wcard { top: calc(var(--i) * 78px); }
+.p11-wallet .p10-wtop { height: 78px; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 8px; padding: 15px 20px 0; }
+.p11-wrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.p11-wrow b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p11-wm { display: flex; align-items: center; gap: 7px; min-width: 0; font: 500 14px/1.2 Figtree, sans-serif; opacity: .92; }
+.p11-wm > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p8 .p11-wm .p10-bf { flex: none; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .9); }
+
+/* ---------- Shared: the nudge that says "swipe me" (a hop right, one overshoot, every 3.2 s until first touch) ---------- */
+@keyframes p11-nudge {
+  0% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  7% { transform: translateX(18px); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
+  15% { transform: translateX(-3px); }
+  21% { transform: translateX(1px); }
+  26%, 100% { transform: none; }
+}
+@keyframes p11-lift {
+  0% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
+  7% { transform: translateY(-16px); animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
+  15% { transform: translateY(3px); }
+  21% { transform: translateY(-1px); }
+  26%, 100% { transform: none; }
+}
+@keyframes p11-glint { 0%, 100% { opacity: .3; } 6% { opacity: .95; } 16% { opacity: .3; } }
+
+/* ---------- 0 · Swipe 1, with a nudge and slight arrows ---------- */
+.p11-s0:not(.is-touched) .p10-s1__k { animation: p11-nudge 3.2s .7s infinite; }
+.p11-s0 .p10-s1__l { padding-right: 58px; }
+.p11-chev { position: absolute; right: 22px; top: 50%; display: flex; transform: translateY(-50%); pointer-events: none; transition: opacity .2s; }
+.p11-chev i { display: block; width: 9px; height: 9px; margin-left: -1px; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(-45deg); opacity: .3; }
+.p11-s0:not(.is-touched) .p11-chev i { animation: p11-glint 3.2s .76s infinite; }
+.p11-s0:not(.is-touched) .p11-chev i:nth-child(2) { animation-delay: .84s; }
+.p11-s0:not(.is-touched) .p11-chev i:nth-child(3) { animation-delay: .92s; }
+.p11-s0.is-drag .p11-chev, .p11-s0.is-done .p11-chev { opacity: 0; }
+
+/* ---------- 1 · Drop it into the pool: the knob is the money, the pool waits at the end of the track ---------- */
+.p11-in { position: relative; height: 72px; border-radius: 36px; background: var(--p8-on); touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab; }
+.p11-in__l { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 84px 0 86px; pointer-events: none; }
+.p11-in__l small { font: 600 13px/1.1 Figtree, sans-serif; opacity: .85; }
+.p11-in__l b { font: 700 17px/1.15 Figtree, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p11-in__go { position: absolute; left: 24px; top: 0; bottom: 0; display: flex; align-items: center; font: 700 16px/1 Figtree, sans-serif; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.p11-in.is-past .p11-in__go { opacity: 1; }
+.p11-in.is-done .p11-in__go { opacity: 0; }
+.p11-in__pool { position: absolute; z-index: 1; right: 6px; top: 6px; width: 60px; height: 60px; border-radius: 30px; overflow: hidden; background: var(--p8-btn);
+  box-shadow: 0 0 0 3px var(--p8-btn); }
+.p11-in:not(.is-drag) .p11-in__pool:not(.is-bob) { transition: transform .45s var(--k-spring); }
+.p11-in__pool > img { width: 100%; height: 100%; object-fit: cover; }
+.p11-pring { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .85); opacity: 0; transform: scale(.1); pointer-events: none; }
+.p11-pring.is-on { animation: p11-ring .62s cubic-bezier(.2, .7, .3, 1) both; }
+.p11-pring + .p11-pring.is-on { animation-delay: .14s; }
+@keyframes p11-ring { 0% { opacity: .9; transform: scale(.12); } 100% { opacity: 0; transform: scale(1.05); } }
+.p11-in__k { position: absolute; z-index: 3; left: 6px; top: 6px; width: 60px; height: 60px; border-radius: 30px; display: grid; place-items: center;
+  background: var(--p11-deep); color: var(--t-pool-ink); box-shadow: 0 0 0 2.5px var(--t-pool-ink), 0 8px 16px -8px rgba(0, 0, 0, .45); }
+.p11-in:not(.is-touched) .p11-in__k { animation: p11-nudge 3.2s .7s infinite; }
+.p11-in__k.is-back { transition: transform .5s var(--k-spring); }
+.p11-in__k.is-go { transition: transform .15s var(--k-ease); }
+.p11-in__k.is-sink { transition: transform .16s cubic-bezier(.5, 0, .9, .6), opacity .1s linear .06s; }
+.p11-ok { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: var(--p8-btn); color: var(--p8-btn-ink); opacity: 0; transition: opacity .18s; pointer-events: none; }
+.p11-ok svg { width: 28px; height: 28px; stroke-width: 2.6; }
+.p11-in.is-done .p11-ok { opacity: 1; }
+
+/* The splash: a few flat drops in the pool's deep tone, outlined like the logo's flat shapes */
+.p11-fx { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.p11-drop { position: absolute; left: 0; top: 0; width: 12px; height: 17px; transform-origin: 50% 50%; will-change: transform; }
+.p11-drop svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.p11-drop path { fill: var(--p11-deep); stroke: var(--t-pool-ink); stroke-width: 2.2; stroke-linejoin: round; }
+
+/* ---------- 2 · Fill the card: Swipe 3's card holds the pool's liquid; drag up to fill it ---------- */
+.p11-f2 { position: relative; touch-action: none; -webkit-user-select: none; user-select: none; }
+.p11-tank { position: relative; height: 260px; border-radius: 26px; overflow: hidden; isolation: isolate; cursor: grab; color: #fff; background: var(--p8-on);
+  box-shadow: 0 0 0 3px var(--p8-rule), 0 22px 40px -22px rgba(0, 0, 0, .55); }
+.p11-f2.is-past .p11-tank { box-shadow: 0 0 0 3px var(--p8-btn), 0 22px 40px -22px rgba(0, 0, 0, .55); }
+.p11-tank__ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.p11-tank__scrim { position: absolute; left: 0; right: 0; top: 0; height: 96px; z-index: -1; background: linear-gradient(180deg, rgba(10, 20, 36, .44), rgba(10, 20, 36, 0)); }
+.p11-tank--flat { color: var(--t-pool-ink); }
+.p11-tank__faces { position: absolute; left: 0; right: 0; top: 76px; display: flex; justify-content: center; }
+.p11-tank__top { position: absolute; left: 0; right: 0; top: 0; height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 20px;
+  font: 700 18px/1.1 Figtree, sans-serif; }
+.p11-tank__top b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p11-tank__top .k-money { font-size: 21px; }
+.p11-lq { position: absolute; inset: 0; pointer-events: none; }
+.p11-f2:not(.is-touched) .p11-lq { animation: p11-lift 3.2s .7s infinite; }
+.p11-lq__svg { position: absolute; left: 0; top: 0; width: 100%; height: 260px; overflow: visible; }
+.p11-lq__svg path { fill: var(--p11-deep); }
+.p11-tank__amt { position: absolute; left: 20px; right: 18px; bottom: 13px; height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--t-pool-ink); will-change: transform; }
+.p11-tank__amt > .k-money { font-size: 26px; }
+.p11-tank__how { position: relative; display: flex; align-items: center; gap: 8px; font: 700 15px/1 Figtree, sans-serif; }
+.p11-up { display: flex; flex-direction: column; align-items: center; }
+.p11-up i { display: block; width: 9px; height: 9px; margin-bottom: -3px; border-left: 2.5px solid currentColor; border-top: 2.5px solid currentColor; transform: rotate(45deg); opacity: .55; }
+.p11-f2.is-drag .p11-up, .p11-f2.is-past .p11-up, .p11-f2.is-done .p11-up { opacity: 0; }
+.p11-f2.is-past .p11-tank__say { opacity: 0 !important; }
+.p11-tank__go { position: absolute; right: 0; white-space: nowrap; opacity: 0; transition: opacity .15s; }
+.p11-f2.is-past .p11-tank__go { opacity: 1; }
+.p11-f2.is-done .p11-tank__go { opacity: 0; }
+.p11-tank .p11-ok { inset: auto; top: 77px; right: 16px; width: 44px; height: 44px; border-radius: 22px; }
+.p11-f2.is-done .p11-ok { opacity: 1; }
+
+/* ---------- Kept last: reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .p11-s0 .p10-s1__k, .p11-chev i, .p11-in__k, .p11-lq, .p11-pring { animation: none !important; }
+}
