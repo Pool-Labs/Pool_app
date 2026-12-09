@@ -159,7 +159,7 @@ def stills(b):
         if want('opt%s-land' % opt) or want('opt%s' % opt):
             S = Session(b, review_url(opt)); S.run(1400); fill_past(S)
             if opt == '1':  # the card mid-lift: the water lagging behind it
-                wait_for(S, "document.querySelector('#s-review.is-land')"); S.run(290)
+                wait_for(S, "document.querySelector('#s-review.is-land')"); S.run(130)
             elif opt == '2':  # the drop at the water: crater, crown, jet
                 wait_for(S, "!!R13B.dropAt", 5000)
                 wait_for(S, "!R13B.dropAt", 3000); S.run(300)
@@ -330,12 +330,19 @@ def checks(b):
         # past the line
         S = Session(b, review_url(opt)); S.run(1400)
         note('opt%s rest: text >= 13' % opt, not S.ev(SMALL), S.ev(SIZES))
+        g = S.ev("(function(C){var H=C.el.offsetHeight;return {travel:C.LL-C.L0,eyes:(H-C.LL)-(C.ph.top+%d*C.ph.s)}})(R14.card())" % 258)
+        note('opt%s travel to the marks about 120pt; front-row eyes 24pt+ above the marks' % opt, abs(g['travel'] - 120) < 1 and g['eyes'] >= 24, '%dpt, eyes %.0fpt above' % (g['travel'], g['eyes']))
         fill_past(S); S.run(400)
         note('opt%s past the line commits' % opt, S.ev('P8.x().S.pend.fd') == 40 and S.ev("P8.x().S.bal.fd") == 240)
         if opt == '1':
-            S.run(1200); note('one colour in the card (no second layer)', S.ev('R14.card().two') == 0 and S.ev("!document.querySelector('.r14-line')") and S.ev("document.querySelectorAll('.r14-mark').length") == 2)
+            S.run(2400)
+            pr = S.ev("(function(C){var r=C.el.getBoundingClientRect(),eyes=C.ph.top+258*C.ph.s,surf=C.F.sy(C.F.W/2);return {w:r.width,h:r.height,dry:surf-eyes}})(R14.card())")
+            note('opt1 presented at Home\'s proportion, water below the faces', abs(pr['w'] - 350) < 1 and abs(pr['h'] - 300) < 2 and pr['dry'] > 40, '%dx%d, surface %.0fpt under the eyes' % (pr['w'], pr['h'], pr['dry']))
+            note('one colour in the card (no second layer)', S.ev('R14.card().two') == 0 and S.ev("!document.querySelector('.r14-line')") and S.ev("document.querySelectorAll('.r14-mark').length") == 2)
         if opt == '3':
-            S.run(1200); d = S.ev('R14.card().F.o.deep').lower(); note('flood water flat #d93042 behind the ink Done (3.02:1)', d == '#d93042', d)
+            S.run(2400); d = S.ev('R14.card().F.o.deep').lower(); note('flood water flat #d93042 behind the ink Done (3.02:1)', d == '#d93042', d)
+            f3 = S.ev("(function(){var C=R14.card(),t=document.querySelector('.r14-l3').getBoundingClientRect(),b=document.querySelector('[data-r14=done3]').getBoundingClientRect();return {gap:b.top-t.bottom,block:C.F.CH-C.L}})()")
+            note('opt3 words 32 above Done, photo block 300 at most', abs(f3['gap'] - 32) < 1.5 and f3['block'] <= 301, 'gap %.0f, photo %.0f' % (f3['gap'], f3['block']))
         if opt == '2':
             J = []
             for _ in range(70):
@@ -349,6 +356,8 @@ def checks(b):
             S.run(1000)
             ang = abs(S.ev("(function(){var m=/rotate\\((-?[\\d.]+)deg/.exec(document.querySelector('#bcomp').style.transform);return m?+m[1]:0})()"))
             note('the bar is level (<1 deg) a second after the drop', ang < 1, '%.2f deg' % ang)
+            bb = S.ev("(function(){var b=document.querySelector('#cstream .r14-mb'),c=getComputedStyle(b),f=document.querySelector('#cstream .r14-mb__f');return {r:c.borderTopLeftRadius,p:c.paddingTop,gone:f.classList.contains('is-gone')}})()")
+            note('opt2 bubble: radius 20, padding 12; your face gone after the drop', bb['r'] == '20px' and bb['p'] == '12px' and bb['gone'], bb)
         S.run(3200)
         note('opt%s landing: text >= 13' % opt, not S.ev(SMALL), S.ev(SIZES))
         if opt != '2':
@@ -360,6 +369,10 @@ def checks(b):
              'lv %.1f boundary %.1f' % (S.ev("document.querySelector('#bsea')._F.lv"), S.ev("R13B.layerB('fd')")))
         note('opt%s Pool page: text >= 13' % opt, not S.ev(SMALL))
         note('opt%s Pool page: the header edge falls between messages' % opt, not S.ev(EDGE), S.ev(EDGE))
+        ANG = "(function(){var m=/rotate\\((-?[\\d.]+)deg/.exec(document.querySelector('#bcomp').style.transform);return m?+m[1]:0})()"
+        S.run(1500); a1 = abs(S.ev(ANG)); S.ev("document.querySelector('#bin').focus()"); S.ev('R12.kit.T.on=true;R12.kit.T.g=.3'); S.run(1200); a2 = abs(S.ev(ANG))
+        S.ev('R12.kit.T.on=false;R12.kit.T.g=0'); S.ev("document.querySelector('#bin').blur()")
+        note('opt%s composer level at rest, and while it has focus (even tilted)' % opt, a1 == 0 and a2 == 0, '%.2f / %.2f deg' % (a1, a2))
         note('opt%s no errors/overflow' % opt, S.close('opt%s past' % opt))
         if opt == '2':  # the sheet: one Example on screen; its top drags it down to cancel
             S = Session(b, review_url(opt)); S.run(1400)
@@ -375,7 +388,7 @@ def checks(b):
         # short
         S = Session(b, review_url(opt)); S.run(1400); x, y = grab(S, 0.5); S.run(100)
         path(S, x, y, [(0, 0, 0), (0.5, 60, 0)]); S.pg.mouse.up(); S.run(2400)
-        note('opt%s short drains back' % opt, S.ev('P8.x().S.pend.fd') == 0 and abs(S.ev('R14.card().L') - S.ev('R14.card().L0')) < 0.5 and S.ev('R14.card().amt') == 0 and abs(float(S.ev("document.querySelector('.r14-amt__n').style.opacity")) - 0.55) < 0.01 and not S.ev("document.querySelector('.r14-amt__h').classList.contains('is-off')"))
+        note('opt%s short drains back' % opt, S.ev('P8.x().S.pend.fd') == 0 and abs(S.ev('R14.card().L') - S.ev('R14.card().L0')) < 0.5 and S.ev('R14.card().amt') == 0 and float(S.ev("getComputedStyle(document.querySelector('.r14-amt__n')).getPropertyValue('--p')") or 0) == 0 and not S.ev("document.querySelector('.r14-amt__h').classList.contains('is-off')"))
         S.close('opt%s short' % opt)
         # a fast flick from 66%: the velocity carries it past the line
         S = Session(b, review_url(opt)); S.run(1400); x, y = grab(S, 0.5); S.run(100)

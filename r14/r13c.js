@@ -153,6 +153,10 @@
       var xl = 44, xr = F.W - 44, rest = F.CH - F.lv, n = 15, sum = 0, sx = 0, sxy = 0, sxx = 0, mx = (xl + xr) / 2;
       for (var i = 0; i < n; i++) { var xx = xl + (xr - xl) * i / (n - 1), hh = rest - F.sy(xx); sum += hh; sx += xx - mx; sxy += (xx - mx) * hh; sxx += (xx - mx) * (xx - mx); }
       var tY = 0.5 * sum / n, tA = cl(Math.atan(sxy / sxx) * 57.3 * 0.45, -2, 2);
+      /* level whenever the water is at rest (the swell, the hand sway and a settling slosh stay under 3.5pt) and always while you type */
+      var ex = 0; if (F.h) { var mh = 0; for (var j = 0; j < F.N; j++) { mh += F.h[j]; } mh /= F.N; for (j = 0; j < F.N; j++) { ex = Math.max(ex, Math.abs(F.h[j] - mh)); } }
+      var focus = document.activeElement && document.activeElement.id === 'bin';
+      tA *= focus ? 0 : cl((ex - 3.5) / 4, 0, 1);
       if (calm) { y = 0; a = 0; } else if (dt) { v += (110 * (tY - y) - 15 * v) * dt; y += v * dt; va += (90 * (tA - a) - 19 * va) * dt; a += va * dt; }
       var b = BAR_B + safeB() + y, yr = Math.round(b * 2) / 2, ar = Math.round(-a * 20) / 20;
       if (yr !== lastY) { lastY = yr; bar.style.bottom = yr + 'px'; }
@@ -343,10 +347,10 @@
     } });
   }
   /* Round 14: after the landing the chat ends at the bar and the header's edge falls between messages, never through a line of text */
-  function tidy() {
+  function tidy(smooth) {
     var run = function () {
       var s = sec(), sc = $('#bscroll', s), st = $('#cstream', s), h = $('#bhead', s); if (!sc || !st || !h) { return; }
-      st.style.paddingBottom = ''; sc.scrollTop = sc.scrollHeight;
+      var old = sc.scrollTop; st.style.paddingBottom = ''; sc.scrollTop = sc.scrollHeight;
       var hb = h.getBoundingClientRect().bottom, extra = 0;
       for (var it = 0; it < 4; it++) {
         var hit = null;
@@ -355,6 +359,7 @@
         var down = hb - hit.top + 6, up = hit.bottom - hb + 6;
         if (up <= 48 || down > 48) { extra += up; st.style.paddingBottom = extra + 'px'; sc.scrollTop = sc.scrollHeight; } else { sc.scrollTop -= down; }
       }
+      if (smooth && !calm && Math.abs(sc.scrollTop - old) > 0.5) { var to = sc.scrollTop; sc.scrollTop = old; glide(sc, to); }
     };
     requestAnimationFrame(function () { requestAnimationFrame(run); });
   }

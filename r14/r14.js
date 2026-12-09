@@ -229,14 +229,28 @@
      damped spring (about 80ms behind) and the water enters under the thumb. Past the line, let go: the surge overshoots, throws a small
      crown, thumps, settles. Short: the source reverses, the water drains back and sloshes.
      ===================================================================================================================================== */
+  /* the cover's own landmarks, in source pixels (the hot pot photo, 480 square): the table line under the front row's chins, the top of the
+     standing friends' heads, the front row's eyes */
+  var PHOTO = { n: 480, table: 320, heads: 100, eyes: 258, sit: 345 };
   var LOCAL = 0.17; /* the share of each pour that mounds under the thumb (the rest spreads at once); waves carry the mound to the walls */
   function Card(el, opt) {
-    var sea = $('.r14-card__sea', el), grab = $('.r14-grab', el), amtEl = $('.r14-amt', el), nEl = $('.r14-amt__n', el), hEl = $('.r14-amt__h', el);
-    var H = el.offsetHeight || 300, W = el.offsetWidth || 350, L0 = Math.round(H * 0.3), LL = Math.round(H * 0.62), AMT = opt.amt, col = colours(opt.pid);
+    var sea = $('.r14-card__sea', el), grab = $('.r14-grab', el), amtEl = $('.r14-amt', el), nEl = $('.r14-amt__n', el), hEl = $('.r14-amt__h', el), marksEl = $$('.r14-mark', el);
+    var H = el.offsetHeight || 300, W = el.offsetWidth || 350, AMT = opt.amt, col = colours(opt.pid);
+    /* rest deep enough for the amount under the surface; 120pt of thumb travel from rest to the marks */
+    var L0 = Math.max(96, Math.round(H * 0.22)), LL = L0 + 120;
     var C = { el: el, mode: 'rest', L: L0, v: 0, Lt: L0, x: W / 2, amt: 0, best: 0, two: 0, twoTo: 0, Lb: L0, lag: 0, lagV: 0, t: 0, held: false, done: false, surgeT: 0, peaked: false, onTop: null, still: false, local: LOCAL };
-    el.style.setProperty('--r14-rest', L0 + 'px'); el.style.setProperty('--r14-line', LL + 'px');
-    /* the photo keeps its size and place from the top: when the card grows taller, more of it shows above the water, never less */
-    el.style.setProperty('--r14-ph', (H - L0 + 72) + 'px');
+    el.style.setProperty('--r14-line', LL + 'px');
+    /* faces stay dry: the photo is placed so its table line (under the front row's chins) sits at the marks; the front row's eyes are then
+       about 50pt above them, and the water at the line covers the table, not faces. It never scales below covering the card's width. */
+    var phs = $$('.r14-card__ph img', el), mark = H - LL;
+    C.place = function (g) {
+      if (!phs.length) { return; }
+      var w = PHOTO.n * g.s, l = ((el.offsetWidth || W) - w) / 2, css = 'left:' + l.toFixed(2) + 'px;width:' + w.toFixed(2) + 'px;height:' + w.toFixed(2) + 'px;top:';
+      phs[0].style.cssText = css + g.top.toFixed(2) + 'px'; if (phs[1]) { phs[1].style.cssText = css + (g.top + w).toFixed(2) + 'px'; }
+      C.ph = g;
+    };
+    C.photoAt = function (Wc, line) { var s = Math.max(Wc / PHOTO.n, line / PHOTO.table); return { s: s, top: line - PHOTO.table * s }; };
+    C.place(C.photoAt(W, mark));
     var F = C.F = Fluid(sea, { manual: true, cls: 'r14-fl', color: col.top, deep: col.deep, deeper: col.deeper, line: 'rgba(255,255,255,.62)', lineW: 1.2, c: 430, damp: 0.85,
       tiltK: 0.5, depth: L0, men: 0, swell: 2.2, swellS: 0.55, fold: true, layer: function () { return C.two > 0.001 ? { b: C.Lb, k: C.two } : null; } });
     C.L0 = L0; C.LL = LL;
@@ -244,18 +258,20 @@
     /* ticks: one per $10 crossed; from 85% they close in (every $2) and get a little stronger: the haptic crescendo near the line */
     function marks(a) { return a >= AMT * 0.85 ? 100 + Math.floor((a - Math.ceil(AMT * 0.85)) / 2) : Math.floor(a / 10); }
     var lastMark = 0;
-    /* no digits counting: "+$40" is there from the start at 55% white and firms up to 100% by the line; the ticks carry the count */
-    var lastO = -1, hint = true;
+    /* no digits counting: "+$40" is there from the start in white at 80% (3.5:1 on the water), and a solid white copy fills it from the
+       bottom as the water rises (the number fills with the water); the ticks carry the count; within $4 the marks brighten */
+    var lastO = -1, hint = true, near = false;
     function setAmt(a, lv) {
-      var p = cl((lv - L0) / (LL - L0), 0, 1), o = Math.round((0.55 + 0.45 * p) * 100) / 100;
-      if (o !== lastO) { nEl.style.opacity = o; lastO = o; }
+      var p = cl((lv - L0) / (LL - L0), 0, 1), o = Math.round(p * 200) / 200;
+      if (o !== lastO) { nEl.style.setProperty('--p', o); lastO = o; }
+      var nr = a >= AMT - 4; if (nr !== near) { near = nr; marksEl.forEach(function (m) { m.classList.toggle('is-near', nr); }); }
       if (hint && p > 0.2) { hint = false; hEl.classList.add('is-off'); } else if (!hint && p < 0.02 && C.mode !== 'drag' && !C.done) { hint = true; hEl.classList.remove('is-off'); }
       if (a === C.amt) { return; }
       var m = marks(a);
       if (a > C.amt && m > lastMark && a > 0) { tick(a >= AMT * 0.85); }
       lastMark = m; C.amt = a;
     }
-    nEl.textContent = '+' + fmt(AMT); nEl.style.opacity = 0.55;
+    nEl.style.setProperty('--p', 0);
     var SK = 150, SC = 10.5; /* the surge spring: settles in under a second */
     function peakFor(L, v, c) { var x = L, u = v, pk = -1e9, up = v > 0, h = 1 / 600; for (var i = 0; i < 900; i++) { u += (-SK * (x - LL) - c * u) * h; x += u * h; if (u > 0) { up = true; } if (up && x > pk) { pk = x; } if (up && u < 0) { break; } } return pk; }
     /* the thumb's velocity carries on; the spring's damping is chosen so the level runs 6–10pt past the line (a faster release runs
@@ -406,11 +422,11 @@
   function cardHTML(p, id) {
     var c = cover(p);
     return '<div class="r14-card" id="r14card">' +
-      (c ? '<span class="r14-card__ph" aria-hidden="true"><img src="' + c + '" alt="" draggable="false"></span><span class="r14-card__scrim" aria-hidden="true"></span>' : '') +
+      (c ? '<span class="r14-card__ph" aria-hidden="true"><img src="' + c + '" alt="" draggable="false"><img class="r14-ph-m" src="' + c + '" alt="" draggable="false"></span><span class="r14-card__scrim" aria-hidden="true"></span>' : '') +
       '<span class="r14-card__top"><span class="r14-card__n"><b>' + esc(p.name) + '</b><span class="r14-card__ex">Example</span></span><span class="k-money" aria-label="Balance ' + fmt(S.bal[id]) + '">' + fmt(S.bal[id]) + '</span></span>' +
       '<i class="r14-mark" aria-hidden="true"></i><i class="r14-mark r14-mark--r" aria-hidden="true"></i><span class="r14-card__sea" aria-hidden="true"></span>' +
       '<i class="r14-grab" aria-hidden="true"></i>' +
-      '<span class="r14-amt" aria-hidden="true"><span class="k-money r14-amt__n">+' + fmt(num(S.add.amt)) + '</span><span class="r14-amt__h">Drag up to add</span></span></div>';
+      '<span class="r14-amt" aria-hidden="true"><span class="k-money r14-amt__n"><span>+' + fmt(num(S.add.amt)) + '</span><span class="r14-amt__fill">+' + fmt(num(S.add.amt)) + '</span></span><span class="r14-amt__h">Drag up to add</span></span></div>';
   }
   function confirmHTML(p, v) {
     return '<button type="button" class="p8-sr" data-confirm>Add ' + fmt(v) + ' to ' + esc(p.name) + '</button><p class="p8-sr" aria-live="polite" id="r14live"></p>';
@@ -540,37 +556,46 @@
 
   /* ---------- 1 · In the card (Apple Wallet presenting a card; Cash App's receipt with one Done) ---------- */
   function present(C) {
-    var s = sec('review'), el = C.el, L = S.land, p = P(L.pid);
+    var s = sec('review'), el = C.el, L = S.land, p = P(L.pid), F = C.F;
     s.classList.add('is-land'); el.classList.add('is-in', 'is-lifted');
-    var safeT = num(getComputedStyle(html).getPropertyValue('--k-safe-t')) || 0, safeB = num(getComputedStyle(html).getPropertyValue('--k-safe-b')) || 0;
+    var safeB = num(getComputedStyle(html).getPropertyValue('--k-safe-b')) || 0;
     s.insertAdjacentHTML('beforeend', '<div class="r14-l1" role="status">' +
       '<p class="r14-l1__amt r14-in"><span class="k-money">+' + fmt(L.amt) + '</span><span>on its way</span></p>' +
       '<p class="r14-l1__s r14-in">Lands when your bank sends it</p>' +
       '<div class="r14-see r14-in"><span class="r14-faces">' + others(p).slice(0, 5).map(function (id) { return '<img src="' + D.people[id].face + '" alt="">'; }).join('') + '</span><span>' + esc(seeLine(p)) + '</span></div></div>' +
       '<div class="r14-dock"><button type="button" class="r14-quiet r14-in" data-r14="photo">' + K.icon('camera') + 'Add a photo</button>' +
       '<button type="button" class="r14-btn r14-in" data-r14="done">Done</button></div>');
-    /* laid out from the bottom: Done and Add a photo low, the words 24 above them, the card 24 above the words. The card keeps its shape:
-       one uniform scale (at most 1.06, the Wallet lift), its water in proportion. */
-    var l1 = $('.r14-l1', s), dock = $('.r14-dock', s), H = s.offsetHeight;
-    var dockTop = H - safeB - 32 - dock.offsetHeight, textTop = dockTop - 24 - l1.offsetHeight, bot = textTop - 24, top0 = Math.max(safeT, 8) + 44 + 8;
+    /* laid out from the bottom: Done and Add a photo low, the words 24 above them, the card 24 above the words. The card goes back to its
+       Wallet size (Home's front card, full width × 300): it never stretches; its bottom edge rises, and the photo moves up to the faces with
+       the water riding on the table line, so the friends stay dry and the water settles below them */
+    var l1 = $('.r14-l1', s), dock = $('.r14-dock', s), Hs = s.offsetHeight;
+    var dockTop = Hs - safeB - 32 - dock.offsetHeight, textTop = dockTop - 24 - l1.offsetHeight, h1 = 300, y1 = textTop - 24 - h1;
     l1.style.top = textTop + 'px';
-    var h0 = el.offsetHeight, y0 = el.offsetTop, sc = cl((bot - top0) / h0, 0.8, 1.06), ty1 = bot - h0 * sc - y0;
-    el.style.transformOrigin = '50% 0';
+    var h0 = el.offsetHeight, y0 = el.offsetTop, ph0 = C.ph || { s: 1, top: 0 }, Wc = el.offsetWidth;
+    /* the photo's end crop: the standing friends' heads near the top; the water's end line: just under the seated row (the table) */
+    var ph1s = Math.max(Wc / PHOTO.n, ph0.s), ph1 = { s: ph1s, top: -PHOTO.heads * ph1s + 24 };
+    var surf0 = h0 - C.L, surf1 = ph1.top + PHOTO.sit * ph1s;
+    el.style.bottom = 'auto'; el.style.top = y0 + 'px';
     var ins = $$('.r14-in', s);
     /* the words are there from the first frame of the lift (a 200ms fade); the faces and the buttons follow by a beat */
-    var show = function () { ins.forEach(function (e, i) { var d = i < 2 ? 0 : 80 + 40 * (i - 2); if (calm || !d) { e.classList.add('is-on'); } else { setTimeout(function () { e.classList.add('is-on'); }, d); } }); };
-    show();
-    C.present = { ty: ty1, s: sc };
-    if (calm) { el.style.transform = 'translateY(' + ty1 + 'px) scale(' + sc + ')'; return; }
-    /* the lift: a spring with a small overshoot (ζ 0.8): ~95% there by 240ms, then it settles; the water lags behind the card */
-    var y = 0, v = 0, k = 1, kv = 0, t = 0, w = 21, z = 0.8, pv = 0;
+    ins.forEach(function (e, i) { var d = i < 2 ? 0 : 80 + 40 * (i - 2); if (calm || !d) { e.classList.add('is-on'); } else { setTimeout(function () { e.classList.add('is-on'); }, d); } });
+    var at = function (k) {
+      var h = h0 + (h1 - h0) * k;
+      el.style.top = (y0 + (y1 - y0) * k).toFixed(2) + 'px'; el.style.height = h.toFixed(2) + 'px';
+      C.place({ s: ph0.s + (ph1.s - ph0.s) * k, top: ph0.top + (ph1.top - ph0.top) * k });
+      C.L = h - (surf0 + (surf1 - surf0) * k);
+    };
+    C.local = 0; C.mode = 'present'; C.present = { y: y1, h: h1 };
+    if (calm) { at(1); return; }
+    /* the lift: one spring with a small overshoot (ζ 0.8): about 95% there by 240ms, then it settles; the water lags behind the card */
+    var k = 0, kv = 0, t = 0, w = 21, z = 0.8, pv = 0;
     C.onBefore = function (dt) {
       if (!dt) { return; }
-      t += dt; pv = v;
-      for (var i = 0, s2 = dt / 4; i < 4; i++) { var a = w * w * (ty1 - y) - 2 * z * w * v; v += a * s2; y += v * s2; var ak = w * w * (sc - k) - 2 * z * w * kv; kv += ak * s2; k += kv * s2; }
-      C.acc = -(v - pv) / dt; /* upward acceleration of the card, pt/s² */
-      el.style.transform = 'translateY(' + y.toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
-      if (t > 1.2 && Math.abs(y - ty1) < 0.2 && Math.abs(v) < 1) { el.style.transform = 'translateY(' + ty1 + 'px) scale(' + sc + ')'; C.onBefore = null; }
+      t += dt; pv = kv;
+      for (var i = 0, s2 = dt / 4; i < 4; i++) { var a = w * w * (1 - k) - 2 * z * w * kv; kv += a * s2; k += kv * s2; }
+      C.acc = ((kv - pv) / dt) * (y0 - y1); /* the card's upward acceleration, pt/s² */
+      at(k);
+      if (t > 1.2 && Math.abs(1 - k) < 0.002 && Math.abs(kv) < 0.01) { at(1); C.onBefore = null; }
     };
   }
   /* Done (option 1): the card slides down into the Pool page, which comes in under it; the Pool's water rises 12pt as it lands */
@@ -584,11 +609,11 @@
     s.classList.add('is-clear');
     var fin = function () { X.show('pool', ''); s.innerHTML = ''; s.className = 'k-screen p8-scr p8-over p8-review'; if (window.R13B) { window.R13B.holdPend(id, false, 3); } tick(); };
     if (calm) { fin(); return; }
-    var pr = C.present || { ty: 0, s: 1 }, y = pr.ty, end = s.offsetHeight - el.offsetTop + 24, t = 0;
+    var y = el.offsetTop, end = s.offsetHeight + 24 - y, t = 0;
     C.onBefore = function (dt) {
       if (!dt) { return; }
       t += dt; var u = cl(t / 0.24, 0, 1), e = 1 - Math.pow(1 - u, 3); /* 240ms ease-out, like a sheet going down */
-      el.style.transform = 'translateY(' + (pr.ty + (end - pr.ty) * e).toFixed(2) + 'px) scale(' + pr.s + ')';
+      el.style.transform = 'translateY(' + (end * e).toFixed(2) + 'px)';
       C.acc = 0;
       if (u >= 1) { C.onBefore = null; fin(); }
     };
@@ -607,6 +632,7 @@
         var f = $('.r14-mb__f', row) || $('.b-av', row);
         window.R13B.drip(f, L.amt, function () {
           window.R13B.holdPend(id, false, 3);
+          setTimeout(function () { if (f) { f.classList.add('is-gone'); } setTimeout(function () { if (window.R13B.tidy) { window.R13B.tidy(true); } }, calm ? 0 : 260); }, calm ? 0 : 600);
           if (say && !say.value) { say.placeholder = 'Say something about it…'; setTimeout(function () { if (say.placeholder !== 'Message' && document.activeElement !== say) { say.placeholder = 'Message'; } }, calm ? 4000 : 6000); }
         });
       });
@@ -621,11 +647,14 @@
     var g0 = { l: r.left - sr.left, t: r.top - sr.top, w: r.width, h: r.height, r: 22 }, g1 = { l: 0, t: 0, w: W, h: H, r: 0 };
     el.classList.add('is-open');
     el.style.left = g0.l + 'px'; el.style.top = g0.t + 'px'; el.style.width = g0.w + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.height = g0.h + 'px';
-    var Lend = Math.round(H * 0.56), bottom0 = g0.t + g0.h, t = 0, D0 = 0.28, gone = false;
+    /* the photo block ends at most 300 down, cropped to the faces (the standing friends' heads to the table); the water fills the rest */
+    var safeB = num(getComputedStyle(html).getPropertyValue('--k-safe-b')) || 0;
+    var Lend = Math.round(H - Math.min(300, H * 0.4)), bottom0 = g0.t + g0.h, t = 0, D0 = 0.28, gone = false;
+    var ph0 = C.ph || { s: 1, top: 0 }, ph1s = Math.max(W / PHOTO.n, (H - Lend) / (PHOTO.sit + 25 - 50)), A0 = (g0.h - C.L - ph0.top) / ph0.s, A1 = PHOTO.sit + 25;
     var ease = function (u) { return 1 - Math.pow(1 - u, 3); };
     var fin = { amt: '+' + fmt(L.amt) };
-    var ph = $('.r14-card__ph', el);
-    s.insertAdjacentHTML('beforeend', '<div class="r14-l3" role="status" style="top:' + Math.round(H - Lend + 56) + 'px">' +
+    /* the words sit 32 above Done */
+    s.insertAdjacentHTML('beforeend', '<div class="r14-l3" role="status" style="bottom:' + Math.round(safeB + 32 + 52 + 32) + 'px">' +
       '<p class="k-money r14-l3__amt r14-in">' + fin.amt + '</p>' +
       '<p class="r14-l3__to r14-in">heading to ' + esc(p.name) + '</p>' +
       '<p class="r14-l3__s r14-in">Lands when your bank sends it</p>' +
@@ -639,7 +668,7 @@
     var ex = $('.r14-bar .r14-ex', s); if (ex) { ex.classList.add('r14-fadeout'); }
     if (calm) {
       el.style.left = '0px'; el.style.top = '0px'; el.style.width = W + 'px'; el.style.height = H + 'px'; el.style.setProperty('--r', '0px');
-      if (ph) { ph.style.height = (H - Lend + 32) + 'px'; }
+      C.place({ s: ph1s, top: (H - Lend) - A1 * ph1s });
       C.F.o.deep = deep1; C.L = Lend; s.classList.add('is-clear'); show(); return;
     }
     /* the level: the surge keeps pouring at the thumb's x; one big wave runs up to about 60%, reflects off the walls, settles */
@@ -649,11 +678,13 @@
       t += dt;
       var u = cl(t / D0, 0, 1), e = ease(u), l = g0.l + (g1.l - g0.l) * e, tp = g0.t + (g1.t - g0.t) * e, w = g0.w + (g1.w - g0.w) * e, h = g0.h + (g1.h - g0.h) * e, rr = g0.r * (1 - e);
       el.style.left = l.toFixed(2) + 'px'; el.style.top = tp.toFixed(2) + 'px'; el.style.width = w.toFixed(2) + 'px'; el.style.height = h.toFixed(2) + 'px'; el.style.setProperty('--r', rr.toFixed(2) + 'px');
-      /* the photo always reaches under the water's lowest point, so nothing shows between them */
-      if (ph && F.N) { var lo = 0; for (var q = 0; q <= F.W; q += 6) { lo = Math.max(lo, F.sy(q)); } ph.style.height = Math.ceil(Math.min(h, Math.max(h - Lend + 32, lo + 28))) + 'px'; }
       /* the level is held where it is on screen while the card's bottom moves down to the screen's, then the surge carries it up */
       for (var i = 0, s2 = dt / 4; i < 4; i++) { lvV += (-k * (lv - Lend) - c * lvV) * s2; lv += lvV * s2; }
       var bottom = tp + h; C.L = lv - (H - bottom);
+      /* the photo rides on the water: its table line stays at the surface, it never comes away from the card's top edge, and it zooms
+         from the card's crop to the faces' crop as the card opens */
+      var sc = ph0.s + (ph1s - ph0.s) * e, an = A0 + (A1 - A0) * e;
+      C.place({ s: sc, top: Math.min(0, (h - C.L) - an * sc) });
       C.F.o.deep = mix(deep0, deep1, e);
       if (!shown && t > 0.62) { shown = true; show(); }
       if (u >= 1 && !gone) { gone = true; s.classList.add('is-clear'); }

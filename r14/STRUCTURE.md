@@ -8,6 +8,35 @@ Deep links:
 - Add `&still=1` for no motion and no switcher. With `&r14=land`, it shows the settled landing.
 - `?opt=N&s=home` starts from Home: + → pick → amount → Review.
 
+## Final polish (after the second and last judging, `FIXES-2.md`; this wins over the sections below)
+**Fill the card**
+1. "+$40" rests in white at 80%: 3.5:1 on #D93042, passing 3:1 for large text. A solid white copy over it is clipped from the bottom by the fill fraction, so the number fills with the water. Ticks and crescendo are as before.
+2. Faces stay dry: the photo is placed from its own landmarks, never scaled below the card's width.
+   - The table line under the front row's chins sits at the marks. The front row's eyes are 45–51pt above them (checked).
+   - A mirrored copy continues the photo under the water, so a far tilt never shows an empty band.
+3. The drag to the marks is 120pt. Rest is the larger of 96pt and 22% of the card.
+   - Within $4 of the marks, the edge marks go from white at 70% to full white with the crescendo.
+   - The card in option 2's sheet is 400 tall, so the crop has room.
+
+**1 · In the card**
+4. The card goes back to Home's proportion: 350 × 300 on screen, with no stretch.
+   - Its bottom edge rises on one spring, and the photo moves up to the faces (the standing friends' heads near the top).
+   - The water rides the table line, so it settles below the faces: the surface is 72pt under the eyes (checked).
+
+**2 · In the Pool**
+5. The bubble takes the `bubble` part's radius (20) and padding (12). Its colour stays the water's red.
+6. The drop is the locked teardrop at full size (bead, neck, tear, crater, crown, jet; 22pt for $40). Your moment has 56pt of room under it so the fall reads.
+7. Your face fades about 600ms after the drop and its column closes (200ms), so the bubble glides to the edge as your own messages do. The chat then glides so the header's edge falls between messages.
+8. The page behind the sheet dims with ink at 10% and scales to 0.94.
+
+**3 · The whole screen**
+9. The words sit 32 above Done (checked). The photo block is 300 at most, cropped to the faces (the standing heads to the table).
+   - The photo rides on the water as it surges: its table line stays at the surface, and it never comes away from the card's top edge.
+   - "+$40" stays 64.
+
+**All landings**
+10. The composer is level whenever the water is at rest (no wave above 3.5pt besides the swell and the hand sway) and always while its field has focus, even tilted. Checked after every landing.
+
 ## Fix pass 1 (after three blind judges, `FIXES-1.md`)
 **Fill the card**
 1. At rest the card shows "+$40" (34, white at 55%) with "Drag up to add" under it. No "+$0", no counting digits.
@@ -151,6 +180,7 @@ Each one continues from the settled card, with no restart. Each one ends on the 
 - `flood`: option 3, the card opens into the screen and the water surges.
 
 ## Proposed tokens (gate questions; DESIGN.md is unchanged and lint-clean)
+0. **`components.bubble-money`** (option 2): a variant of `bubble`, with the same radius 20 and padding 12, filled with the water's red (`{colors.red}` → `{colors.red-2}`) and holding only the amount in `money-hero` white. A caption in `text-caption` sits under it.
 1. **`typography.money-display`**: Titan One 64, line height 1, tabular. Option 3's "+$40" only. In `r14.css` as `--text-money-display`.
 2. **`components.water-on-its-way`** (now the Pool page's water only, not the card's): the two layers.
    - The top layer is `{colors.red}` flat. The settled layer runs `{colors.red-2}` → `{colors.red-3}`.
@@ -161,7 +191,7 @@ Each one continues from the settled card, with no restart. Each one ends on the 
    - The hairline shadow at rest and the float shadow while held.
    - The photo scrim is ink 64% → 30% → 0 over the top 88pt (120 when it opens into the screen).
    - A grabber 36 × 5 at white 70%. Two 14 × 2 white marks with a `--rim` edge at the target.
-   - Rest at 30% and the marks at 62% of its height. The amount shows at 55% → 100% white.
+   - Rest at max(96, 22%) and the marks 120pt above it. The amount rests at 80% white and fills solid from the bottom.
 4. **Motion**: a 280ms morph duration (option 3's open) outside the 140–240 interface range, named for that one use.
 5. **Tab bar labels**: 11 → 13 (`caption`). They were the last text under 13 on the add flow's path (Home). Applied in `r14.css`, scoped to `html.r14`.
 
@@ -188,7 +218,8 @@ Each one continues from the settled card, with no restart. Each one ends on the 
   - Uses the paused fake clock in 1/24s steps. CSS transitions are held and stepped with the clock, so every frame is reproducible.
   - Output goes to `/home/claude/judge/r14/`.
 
-## Checked (Playwright, Chromium, 390x844 @2x, routes, no server): 56 of 56 (fix pass 1)
+## Checked (Playwright, Chromium, 390x844 @2x, routes, no server): 65 of 65 (final polish)
+- Added in the final polish: 120pt travel and dry eyes, option 1 at 350 × 300 with the water below the faces, option 3's words 32 above Done with a ≤ 300 photo block, the option 2 bubble's radius, padding and face, and the composer level at rest and with focus.
 - Added in fix pass 1:
   - One colour in the card, and the two marks with no full-width line.
   - The flood is flat #D93042 behind the ink Done.
@@ -221,7 +252,10 @@ Each one continues from the settled card, with no restart. Each one ends on the 
   - Option 3's water grows to fill the screen: the card "opens into the Pool". That volume is not conserved, on purpose.
   - The card's layers are a gauge. $40 is 102pt against $240's 120pt, so the add reads at gesture scale, not to scale.
 - **The grabber**: white at 70% over the red reads slightly pink (the brief's value, kept).
-- **The resting "+$40" at 55% white**: 2.3:1 on #D93042, under 3:1 for large text. It is a target, not information (the title above says "Add $40" in ink), and it reaches 4.7:1 by the marks. It reads a little pink at rest.
+- **The resting "+$40"**: now white at 80% (3.5:1). It still reads a touch pink at rest.
+- **Option 2's room under your moment**: the 56pt that lets the drop fall stays as space above the water after it lands. It does not collapse, because the chat never slides down.
+- **Option 1's presented card** sits in the middle, with open tint above it (laid out from Done upward, so there is no gap above the buttons).
+- **The cover's landmarks** (table line, heads, eyes) are measured for the hot pot photo. Another Pool's cover would need its own, which a real build would get from a face detector.
 - **Thumb travel**: the taller card means 157pt from rest to the marks at 390 × 844 (about 133 on an iPhone 15). It is calmer, but a longer drag.
 - **Single pointer without dragging**: a tap only hints. The non-drag path is the hidden keyboard button, so a sighted user who cannot drag has none. Open question: a visible "Add $40" fallback?
 - **Option 2's sheet**: a non-modal `<dialog>` with an inert page instead of `showModal()`, so the prototype panel stays usable. In the real app it would be `showModal()`.
