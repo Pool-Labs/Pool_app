@@ -12,8 +12,8 @@
   var SEE = [['review', '1 · The review (Fill the card)'], ['fill', '2 · A fill (drag up, let go short: it drains back)'], ['land', '3 · The landing (fill past the line, let go)']];
   var RATE = [['OPT-1', 'In the card'], ['OPT-2', 'In the Pool'], ['OPT-3', 'The whole screen']];
   var KEEPS = ['follow', 'count', 'line', 'drain', 'twotone', 'tilt', 'present', 'sheet', 'moment', 'flood'];
-  var KN = { follow: 'the water follows your thumb, waves run off it', count: 'the amount counts on the surface, ticks near the line', line: 'reach the line, let go: surge, crown, thump', drain: 'let go early: it drains back and sloshes',
-             twotone: 'two flat layers while it’s on its way', tilt: 'the card’s water tilts with the phone', present: 'option 1: the card lifts and grows, the water lags',
+  var KN = { follow: 'the water follows your thumb, waves run off it', count: '+$40 on the surface firms up as you fill, ticks near the marks', line: 'reach the marks, let go: surge, crown, thump', drain: 'let go early: it drains back and sloshes',
+             twotone: 'on the Pool page: your $40 as a layer on top while it’s on its way', tilt: 'the card’s water tilts with the phone', present: 'option 1: the card lifts (same shape), the water lags; Done slides it into the Pool',
              sheet: 'option 2: the sheet over the Pool drops away', moment: 'option 2: your bubble glides in, the drop falls, the water rises', flood: 'option 3: the card opens into the screen, the water surges' };
   var KEY = 'r14-ratings', R = {};
   try { R = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { R = {}; }
@@ -79,7 +79,7 @@
     var nums = '<option value="">1–10</option>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option>' + n + '</option>'; }).join('');
     var kc = R.KC || {};
     panel.innerHTML = '<div class="t"><h2>Round 14 · the landing</h2><button type="button" class="x" data-x aria-label="Close">×</button></div>' +
-      '<p class="n">Fill the card, redone on the system (the Pool’s tint, the card low under your thumb, the Pool’s own water inside it), then three places the money lands, calm to loud. Put your thumb anywhere on the card and drag up to the line; let go past it. Let go early and it drains back. On iPhone the first tap asks for motion: tilt the phone and the card’s water moves. Sound follows the silent switch.</p>' +
+      '<p class="n">Fill the card, redone on the system (the Pool’s tint, the card low under your thumb, the Pool’s own water inside it), then three places the money lands, calm to loud. Put your thumb anywhere on the card and drag up to the two marks at its edges; let go past them. Let go early and it drains back. On iPhone the first tap asks for motion: tilt the phone and the card’s water moves. Sound follows the silent switch.</p>' +
       '<h3>Options</h3>' + OPTS.map(function (d) {
         return '<div class="w"><button type="button" class="o' + (op === d[0] ? ' on' : '') + '" data-opt="' + d[0] + '"><b>' + d[0] + '</b><span><strong>' + esc(d[1]) + '</strong><em>' + esc(d[2]) + '</em></span></button></div>';
       }).join('') +

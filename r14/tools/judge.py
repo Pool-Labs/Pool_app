@@ -103,6 +103,8 @@ def cardbox(S):
 def grab(S, fx=0.55, fy=0.8, sel='#r14card'):
     b = S.ev("(function(){var r=document.querySelector('%s').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}})()" % sel)
     x, y = b['x'] + b['w'] * fx, b['y'] + b['h'] * fy
+    # thumb travel is written for a 102pt fill (rest to the line on a 300pt card); scale it to this card's travel
+    S.k = S.ev("window.R14 && R14.card() ? (R14.card().LL - R14.card().L0) / 102 : 1") if sel == '#r14card' else 1
     S.pg.mouse.move(x, y); S.pg.mouse.down()
     return x, y
 
@@ -118,7 +120,8 @@ def path(S, x, y, pts, snap=False, lin=False):
         u = min(1, max(0, (t - a[0]) / max(1e-6, b[0] - a[0])))
         if not lin:
             u = u * u * (3 - 2 * u)
-        S.pg.mouse.move(x + a[2] + (b[2] - a[2]) * u, y - (a[1] + (b[1] - a[1]) * u))
+        k = getattr(S, 'k', 1)
+        S.pg.mouse.move(x + a[2] + (b[2] - a[2]) * u, y - k * (a[1] + (b[1] - a[1]) * u))
         S.frame(snap)
 
 
@@ -151,12 +154,12 @@ def stills(b):
             S = Session(b, review_url(opt)); S.run(1400)
             x, y = grab(S); S.run(100)
             path(S, x, y, [(0, 0, 0), (0.3, 40, 4), (0.62, 64, 8)])
-            S.run(60); print('  fill reads', S.ev("document.querySelector('.r14-amt__n').textContent"))
+            S.run(60); print('  fill reads +$%d (inside)' % S.ev('R14.card().amt'))
             S.shot(o('2-fill')); S.pg.mouse.up(); S.close('opt%s-2-fill' % opt)
         if want('opt%s-land' % opt) or want('opt%s' % opt):
             S = Session(b, review_url(opt)); S.run(1400); fill_past(S)
             if opt == '1':  # the card mid-lift: the water lagging behind it
-                wait_for(S, "document.querySelector('#s-review.is-land')"); S.run(120)
+                wait_for(S, "document.querySelector('#s-review.is-land')"); S.run(290)
             elif opt == '2':  # the drop at the water: crater, crown, jet
                 wait_for(S, "!!R13B.dropAt", 5000)
                 wait_for(S, "!R13B.dropAt", 3000); S.run(300)
@@ -191,7 +194,7 @@ def pairs(b):
     if want('fill'):
         for rnd, sel, tag in (('r13c2/?slide=2&s=review&p=fd&amt=40', '#knob', 'before'), (review_url('1'), '#r14card', 'after')):
             S = Session(b, rnd); S.run(1400)
-            x, y = grab(S, 0.55, 0.8, sel); S.run(100)
+            x, y = grab(S, 0.55, 0.8, sel); S.run(100); S.k = 1  # the same thumb travel in both
             path(S, x, y, [(0, 0, 0), (0.3, 40, 4), (0.62, 64, 8)]); S.run(60)
             S.shot(OUT / ('%s-fill.png' % tag)); S.pg.mouse.up(); S.close(tag + '-fill')
 
@@ -270,7 +273,9 @@ def act_tilt(S):
 def act_present(S):
     rec = S.rec; S.rec = None; fill_past(S); wait_for(S, 'R14.card().surgeT > 0.5', 3000)
     S.rec = rec; wait_for(S, "document.querySelector('#s-review.is-land')", 2000, True); k = S.n
-    S.run(2000, True); S.keys = [0, k + 1, k + 3, k + 5, k + 9, S.n - 1]
+    S.run(1500, True); d = S.n
+    S.pg.click('[data-r14=done]'); S.run(1100, True)  # Done: the card slides down into the Pool page
+    S.keys = [0, k + 2, k + 9, d + 2, d + 4, S.n - 1]
 
 
 def act_sheet(S):
@@ -295,11 +300,10 @@ def clips(b):
     clip(b, 'count', '1', act_count, 'card', dots=True, hold=True)
     clip(b, 'line', '1', act_line, 'card', hold=True)
     clip(b, 'drain', '1', act_drain, 'card', hold=True)
-    if want('twotone'):  # close up on the card after the money is on its way (rocked, so the two layers move)
-        S = Session(b, review_url('1')); S.run(1400); S.ev('R14.hold(true)')
-        cb = cardbox(S); S.clip = {'x': 20, 'y': cb['y'] + cb['h'] * 0.3, 'width': 350, 'height': cb['h'] * 0.7}
-        fill_past(S); S.run(700)
-        S.record('ex-twotone', S.clip); S.ev(ROCK); S.run(3300, True); S.close('twotone'); encode('ex-twotone', S)
+    if want('twotone'):  # the Pool page's water after the landing: your $40 as the 12pt layer on top while it's on its way, rocked
+        S = Session(b, review_url('1')); S.run(1400); fill_past(S); S.run(2600)
+        S.pg.click('[data-r14=done]'); S.run(2600)
+        S.record('ex-twotone', {'x': 0, 'y': 584, 'width': 390, 'height': 260}); S.ev(ROCK); S.run(3300, True); S.close('twotone'); encode('ex-twotone', S)
     clip(b, 'tilt', '1', act_tilt, 'card', hold=True)
     clip(b, 'present', '1', act_present)
     clip(b, 'sheet', '2', act_sheet)
@@ -315,6 +319,9 @@ SIZES = """(function(){var s={};document.querySelectorAll('body *').forEach(func
  var t=[].some.call(e.childNodes,function(n){return n.nodeType===3&&n.textContent.trim()});if(!t)return;s[getComputedStyle(e).fontSize]=1;});return Object.keys(s).sort();})()"""
 
 
+EDGE = """(function(){var h=document.querySelector('#bhead').getBoundingClientRect().bottom,o=[];document.querySelectorAll('#cstream .b-bub,#cstream .b-rc__r,#cstream .b-pm__f,#cstream .b-day,#cstream .b-nm,#cstream .b-opt,#cstream .r14-mb,#cstream .r14-mb__c').forEach(function(e){var r=e.getBoundingClientRect();if(r.height&&r.top<h-1&&r.bottom>h+1)o.push(e.className+' '+Math.round(r.top)+'-'+Math.round(r.bottom)+' / '+Math.round(h));});return o.length?o:null;})()"""
+
+
 def checks(b):
     res = []
     def note(label, ok, extra=''):
@@ -325,6 +332,23 @@ def checks(b):
         note('opt%s rest: text >= 13' % opt, not S.ev(SMALL), S.ev(SIZES))
         fill_past(S); S.run(400)
         note('opt%s past the line commits' % opt, S.ev('P8.x().S.pend.fd') == 40 and S.ev("P8.x().S.bal.fd") == 240)
+        if opt == '1':
+            S.run(1200); note('one colour in the card (no second layer)', S.ev('R14.card().two') == 0 and S.ev("!document.querySelector('.r14-line')") and S.ev("document.querySelectorAll('.r14-mark').length") == 2)
+        if opt == '3':
+            S.run(1200); d = S.ev('R14.card().F.o.deep').lower(); note('flood water flat #d93042 behind the ink Done (3.02:1)', d == '#d93042', d)
+        if opt == '2':
+            J = []
+            for _ in range(70):
+                S.frame()
+                if S.ev('!!R13B.dropAt'):
+                    break
+            for _ in range(90):
+                S.frame()
+                if not S.ev('!!R13B.dropAt'):
+                    break
+            S.run(1000)
+            ang = abs(S.ev("(function(){var m=/rotate\\((-?[\\d.]+)deg/.exec(document.querySelector('#bcomp').style.transform);return m?+m[1]:0})()"))
+            note('the bar is level (<1 deg) a second after the drop', ang < 1, '%.2f deg' % ang)
         S.run(3200)
         note('opt%s landing: text >= 13' % opt, not S.ev(SMALL), S.ev(SIZES))
         if opt != '2':
@@ -335,11 +359,23 @@ def checks(b):
         note('opt%s Pool water +12pt with the layer' % opt, abs(S.ev("document.querySelector('#bsea')._F.lv") - S.ev("R13B.layerB('fd')") - 12) < 1.5,
              'lv %.1f boundary %.1f' % (S.ev("document.querySelector('#bsea')._F.lv"), S.ev("R13B.layerB('fd')")))
         note('opt%s Pool page: text >= 13' % opt, not S.ev(SMALL))
+        note('opt%s Pool page: the header edge falls between messages' % opt, not S.ev(EDGE), S.ev(EDGE))
         note('opt%s no errors/overflow' % opt, S.close('opt%s past' % opt))
+        if opt == '2':  # the sheet: one Example on screen; its top drags it down to cancel
+            S = Session(b, review_url(opt)); S.run(1400)
+            n = S.ev("(function(){var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),n=0,t;while((t=w.nextNode())){var e=t.parentElement;if(/Example/.test(t.textContent)&&e.offsetParent&&!e.closest('#r9p,script,style')&&getComputedStyle(e).visibility!=='hidden')n++;}return n;})()")
+            note('opt2 one Example on the sheet screen', n == 1, n)
+            bb = S.pg.locator('#r14st').bounding_box(); x0, y0 = bb['x'] + 40, bb['y'] + 10
+            S.pg.mouse.move(x0, y0); S.pg.mouse.down()
+            for i in range(10):
+                S.pg.mouse.move(x0, y0 + 26 * (i + 1)); S.frame()
+            S.pg.mouse.up(); S.run(600)
+            note('opt2 drag the sheet down to cancel', not S.ev('!!R14.sheet()') and S.ev('P8.x().S.pend.fd') == 0 and S.ev('P8.screen()') == 'pool')
+            S.close('opt2 sheet')
         # short
         S = Session(b, review_url(opt)); S.run(1400); x, y = grab(S, 0.5); S.run(100)
         path(S, x, y, [(0, 0, 0), (0.5, 60, 0)]); S.pg.mouse.up(); S.run(2400)
-        note('opt%s short drains back' % opt, S.ev('P8.x().S.pend.fd') == 0 and abs(S.ev('R14.card().L') - S.ev('R14.card().L0')) < 0.5 and S.ev("document.querySelector('.r14-amt__n').textContent") == '+$0')
+        note('opt%s short drains back' % opt, S.ev('P8.x().S.pend.fd') == 0 and abs(S.ev('R14.card().L') - S.ev('R14.card().L0')) < 0.5 and S.ev('R14.card().amt') == 0 and abs(float(S.ev("document.querySelector('.r14-amt__n').style.opacity")) - 0.55) < 0.01 and not S.ev("document.querySelector('.r14-amt__h').classList.contains('is-off')"))
         S.close('opt%s short' % opt)
         # a fast flick from 66%: the velocity carries it past the line
         S = Session(b, review_url(opt)); S.run(1400); x, y = grab(S, 0.5); S.run(100)

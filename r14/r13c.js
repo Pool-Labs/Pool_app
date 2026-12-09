@@ -148,10 +148,12 @@
     KT.anim(function (dt) {
       if (!s.isConnected || !bar.isConnected || !F.host.isConnected) { return false; }
       if (!F.W || F.lv < 0) { return true; }
-      var xl = 44, xr = F.W - 44, rest = F.CH - F.lv, n = 7, sum = 0;
-      for (var i = 0; i < n; i++) { sum += rest - F.sy(xl + (xr - xl) * i / (n - 1)); }
-      var tY = 0.5 * sum / n, tA = cl(Math.atan((F.sy(xl) - F.sy(xr)) / (xr - xl)) * 57.3 * 0.7, -4, 4);
-      if (calm) { y = 0; a = 0; } else if (dt) { v += (110 * (tY - y) - 15 * v) * dt; y += v * dt; va += (110 * (tA - a) - 15 * va) * dt; a += va * dt; }
+      /* Round 14: the bar is a long float, so it follows the best-fit line under its whole length (short ripples cancel out), tilts at
+         most 2° and is critically damped: after a drop it is level again within about a second */
+      var xl = 44, xr = F.W - 44, rest = F.CH - F.lv, n = 15, sum = 0, sx = 0, sxy = 0, sxx = 0, mx = (xl + xr) / 2;
+      for (var i = 0; i < n; i++) { var xx = xl + (xr - xl) * i / (n - 1), hh = rest - F.sy(xx); sum += hh; sx += xx - mx; sxy += (xx - mx) * hh; sxx += (xx - mx) * (xx - mx); }
+      var tY = 0.5 * sum / n, tA = cl(Math.atan(sxy / sxx) * 57.3 * 0.45, -2, 2);
+      if (calm) { y = 0; a = 0; } else if (dt) { v += (110 * (tY - y) - 15 * v) * dt; y += v * dt; va += (90 * (tA - a) - 19 * va) * dt; a += va * dt; }
       var b = BAR_B + safeB() + y, yr = Math.round(b * 2) / 2, ar = Math.round(-a * 20) / 20;
       if (yr !== lastY) { lastY = yr; bar.style.bottom = yr + 'px'; }
       if (ar !== lastA) { lastA = ar; bar.style.transform = ar ? 'rotate(' + ar + 'deg)' : ''; }
@@ -231,7 +233,7 @@
     /* Round 14 option 2: your add as a full-colour moment on your side: the glossy card part as a bubble, your face at its foot */
     if (r.k === 'mb') {
       return '<div class="b-row b-mb is-me is-first is-last" data-who="you" data-g="0" data-m="' + m.id + '"><div class="b-col"><div class="r14-mb" role="group" aria-label="You added ' + fmt(m.amount) + ', on its way">' +
-        '<span class="k-money">+' + fmt(m.amount) + '</span><p><b>On its way</b><br>Lands when your bank sends it</p></div></div>' + face('you', 'b-av r14-mb__f') + '</div>';
+        '<span class="k-money">+' + fmt(m.amount) + '</span></div><p class="r14-mb__c">On its way · lands when your bank sends it</p></div>' + face('you', 'b-av r14-mb__f') + '</div>';
     }
     /* a photo moment, the big object: the receipt line, the photo across the chat, the caption and who stuck a sticker on */
     if (r.k === 'pm') {
@@ -309,7 +311,7 @@
     var el = null;
     rows(it).forEach(function (r) { st.insertAdjacentHTML('beforeend', rowHTML(r)); el = el || st.lastElementChild; });
     regroup(); toEnd(!!anim);
-    if (anim && !calm) { var n = el; while (n) { if (n.classList.contains('b-mb')) { riseUp(n); } else { rise(n); } n = n.nextElementSibling; } }
+    if (anim && !calm) { var n = el; while (n) { if (!n.classList.contains('b-mb')) { rise(n); } n = n.nextElementSibling; } }
     $$('.b-hold', st).forEach(wireHold);
     return el;
   }
@@ -317,10 +319,44 @@
     var y = 14; el.style.transform = 'translateY(' + y + 'px)'; el.style.opacity = '0';
     KT.spring({ x0: y, x1: 0, k: 260, c: 24, eps: 0.3, veps: 6, set: function (v) { el.style.transform = Math.abs(v) < 0.05 ? '' : 'translateY(' + v.toFixed(2) + 'px)'; el.style.opacity = String(cl(1 - v / y * 1.4, 0, 1)); }, done: function () { el.style.transform = ''; el.style.opacity = ''; } });
   }
-  /* Round 14: your full-colour moment glides up out of the bar into the chat (Messages' send), no fade: a glossy red never goes pink */
-  function riseUp(el) {
-    var y = 30; el.style.transform = 'translateY(' + y + 'px)';
-    KT.spring({ x0: y, x1: 0, k: 240, c: 26, eps: 0.3, veps: 6, set: function (v) { el.style.transform = Math.abs(v) < 0.05 ? '' : 'translateY(' + v.toFixed(2) + 'px)'; }, done: function () { el.style.transform = ''; } });
+  /* Round 14: your money moment is sent like a message (iMessage): the bubble leaves the bar, the chat glides up to make room and it
+     flies to its place, never out of the water. Then the caption and your face come in, and the drop can fall. No fade on the red. */
+  function sent(row, done) {
+    var s = sec(), bub = $('.r14-mb', row), comp = $('#bcomp', s);
+    var parts = [$('.r14-mb__c', row), $('.r14-mb__f', row)];
+    var reveal = function () { parts.forEach(function (e) { if (e) { e.style.opacity = ''; } }); };
+    if (calm || !bub || !comp) { if (done) { done(); } return; }
+    parts.forEach(function (e) { if (e) { e.style.transition = 'none'; e.style.opacity = '0'; } });
+    var fly = bub.cloneNode(true); fly.classList.add('r14-fly'); fly.setAttribute('aria-hidden', 'true'); s.appendChild(fly);
+    bub.style.visibility = 'hidden';
+    var sr = s.getBoundingClientRect(), cr = comp.getBoundingClientRect(), w = bub.offsetWidth, h = bub.offsetHeight;
+    var x0 = cr.right - sr.left - 8 - w, y0 = cr.top - sr.top + (cr.height - h) / 2;
+    var place = function (u) {
+      var r = bub.getBoundingClientRect(), x1 = r.left - sr.left, y1 = r.top - sr.top, k = 0.84 + 0.16 * u;
+      fly.style.transform = 'translate3d(' + (x0 + (x1 - x0) * u).toFixed(2) + 'px,' + (y0 + (y1 - y0) * u).toFixed(2) + 'px,0) scale(' + k.toFixed(4) + ')';
+    };
+    place(0);
+    KT.spring({ x0: 0, x1: 1, k: 170, c: 26, eps: 0.002, veps: 0.02, set: function (u) { place(u); }, done: function () {
+      bub.style.visibility = ''; fly.remove();
+      parts.forEach(function (e) { if (e) { e.style.transition = 'opacity var(--duration) var(--ease)'; } }); reveal();
+      if (done) { setTimeout(done, 200); }
+    } });
+  }
+  /* Round 14: after the landing the chat ends at the bar and the header's edge falls between messages, never through a line of text */
+  function tidy() {
+    var run = function () {
+      var s = sec(), sc = $('#bscroll', s), st = $('#cstream', s), h = $('#bhead', s); if (!sc || !st || !h) { return; }
+      st.style.paddingBottom = ''; sc.scrollTop = sc.scrollHeight;
+      var hb = h.getBoundingClientRect().bottom, extra = 0;
+      for (var it = 0; it < 4; it++) {
+        var hit = null;
+        $$('.b-bub, .b-rc__r, .b-pm__f, .b-day, .b-nm, .b-opt, .r14-mb, .r14-mb__c', st).forEach(function (e) { var r = e.getBoundingClientRect(); if (r.height && r.top < hb - 1 && r.bottom > hb + 1 && !hit) { hit = r; } });
+        if (!hit) { break; }
+        var down = hb - hit.top + 6, up = hit.bottom - hb + 6;
+        if (up <= 48 || down > 48) { extra += up; st.style.paddingBottom = extra + 'px'; sc.scrollTop = sc.scrollHeight; } else { sc.scrollTop -= down; }
+      }
+    };
+    requestAnimationFrame(function () { requestAnimationFrame(run); });
   }
   function refreshPoll() { $$('.b-poll').forEach(function (el) { el.outerHTML = pollHTML(); }); if (AP.open || AP.paid) { $$('.b-dtx').forEach(function (e) { if (/Tap one to vote/.test(e.textContent)) { e.innerHTML = rich(e.textContent.replace(/\s*Tap one to vote\.?/, '')); } }); } }
   function setPlan() { var e = $('#bplan'); if (e) { e.textContent = plan(); } }
@@ -961,7 +997,8 @@
   }, true);
 
   /* ---------- Wiring ---------- */
-  window.R13B = window.R13C = { L14: L14, drip: drip, level: depthFor, layerB: layerB,
+  window.R13B = window.R13C = { L14: L14, drip: drip, level: depthFor, layerB: layerB, sent: sent, tidy: tidy,
+    layerNow: function (p) { TWOS[p] = { k: shownPend(p) > 0 ? 1 : 0, t: performance.now() }; },
     holdPend: function (p, on, rate) { HOLD[p] = !!on; if (!on && pid() === p && liquid()) { relevel(rate || 3); slosh(1); } },
     opt: OPT, render: function (s, p) { render(s, p); }, push: push, drippy: drippy, friend: friend, spend: spend, approve: approve, stickers: stickers, make: makeSticker, tray: tray, closeTray: closeTray, closeAsks: closeAsks, segmenter: segmenter, dropAt: null, made: null };
   window.R13 = window.R13B; /* the switcher's See it buttons */

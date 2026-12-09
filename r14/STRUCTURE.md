@@ -8,7 +8,47 @@ Deep links:
 - Add `&still=1` for no motion and no switcher. With `&r14=land`, it shows the settled landing.
 - `?opt=N&s=home` starts from Home: + → pick → amount → Review.
 
-## Shared: Fill the card, on the system
+## Fix pass 1 (after three blind judges, `FIXES-1.md`)
+**Fill the card**
+1. At rest the card shows "+$40" (34, white at 55%) with "Drag up to add" under it. No "+$0", no counting digits.
+   - The amount firms up to 100% white by the marks. The ticks carry the count: one per $10, then every $2 from $34.
+   - "Drag up to add" stays until 20% of the travel, then fades in 140ms. It comes back after a drain.
+2. The full-width line is cut. Two 14 × 2 white marks with a 1px ink-24% edge (`--rim`) sit at the card's edges at the $40 level. They are under the water, so the surface swallows them, and they go after the peak.
+3. One colour in the card: the Pool's glossy water only (#D93042 → #A3101F). The two layers live only on the Pool page's water (the 12pt layer on top). Option 1's end and option 3's flood have no stripes.
+4. The card fills the room under the rows, 24 below them: 300 to 500 tall, its bottom 32 above the safe area.
+   - It is 491 at 390 × 844 with no safe areas, and about 415 on an iPhone 15.
+   - Rest is 30% and the marks 62% of its height, so the faces stay above the water longer.
+   - The photo is cropped from the top (bottom-anchored, 124% tall).
+   - In the sheet (option 2) the card is 360.
+5. One people line everywhere: "5 friends will see it" (the review row, and next to the faces in options 1 and 3).
+
+**1 · In the card**
+6. The card keeps its shape. It gets one uniform scale with its water in proportion, laid out from the bottom (Done, then the words, then the card, 24 apart). The scale is capped at 1.06; it is 1.0 at 390 × 844.
+7. "+$40 on its way" and "Lands when your bank sends it" fade in (200ms) from the first frame of the lift. The faces and the buttons follow 80–200ms later.
+8. "Add a photo" is DESIGN.md's quiet button (soft, 44, full width), right above Done, with no gap above it.
+9. Done: the card slides down (240ms ease-out) into the Pool page, which is already drawn under it. The page's tint clears, then the water rises 12pt.
+
+**2 · In the Pool**
+10. The bubble is the water's own red (#D93042 → #A3101F), radius 22, holding only "+$40" (Titan One 34 white, 4.7:1).
+    - Under it, outside, one caption in 13 ink 3: "On its way · lands when your bank sends it".
+    - Your face is at its foot.
+11. It is sent like a message: it leaves the bar (right end, scale 0.84 → 1) and flies to its place while the chat glides up to make room. It never comes out of the water and never fades on red. Then the caption and face fade in, and the drop falls.
+12. The bar follows the best-fit line under its whole length (15 points, so short ripples cancel). It tilts at most 2° and is critically damped. Measured: 0.3° a second after the drop, never more than 0.6°.
+13. The sheet:
+    - The page behind dims with ink at 20%.
+    - Its top (grabber, title, rows) drags it down: past a third, or a flick, closes it; otherwise it springs back.
+    - `user-select: none`. One "Example" on screen (the Pool page's header line).
+
+**3 · The whole screen**
+14. One layer: #D93042 flat to the bottom edge. Ink on #D93042 is 3.02:1, and any deepening (even toward #C42438) drops the ink Done under 3:1, so the water does not deepen.
+15. A 120pt soft ink scrim (64% → 30% → clear) sits behind "Friday dinners" and "$240", which now sit 36pt down (below the status bar: safe area + 12, at least 24 + 12).
+16. "Example" sits under "Friday dinners" from the first flood frame. The second one in the text block is gone.
+17. "+$40" stays at the proposed 64 (the gate question). Against the screen: 64 over 16/14 text and 32pt faces, centred in the clear red under the photo. No other element is above 16.
+
+**Pool page after the landing (all options)**
+18. `R13B.tidy()` keeps the chat at its end on the bar. If the header's bottom edge would cut through a line of text, it adds the smallest bottom spacer (at most 48) so the edge falls between messages. A check on every option finds no text crossing the edge.
+
+## Shared: Fill the card, on the system (as first built; where fix pass 1 above differs, it wins)
 - **Page** (options 1 and 3):
   - The Pool's light tint (`--t-pool-tint`, so a sky or sun Pool gets its own).
   - A 44 round white back button with the hairline shadow (the Pool page's), and "Example" in caption ink 3.
@@ -50,7 +90,7 @@ Deep links:
 - **Reduced motion**: no waves, no crown, no swell. The level eases to its target with a 50ms time constant (about 200ms), and the ticks still fire. Interface steps become cuts or wipes.
 - **`data-confirm`**: the visually hidden "Add $40 to Friday dinners" button (keyboard, screen readers) plays the same fill for you. A polite live region says "$40 is on its way to Friday dinners."
 
-## The three landings
+## The three landings (as first built; fix pass 1 above wins)
 Each one continues from the settled card, with no restart. Each one ends on the Pool page: your add is "You added to the Pool · On its way +$40" (a receipt row; option 2 shows its bubble), and the water rises 12pt (0.3pt per dollar, 116 → 128) with the new layer on top.
 
 **1 · In the card** ([Apple Wallet presenting a card](https://mobbin.com/screens/a0767397-5473-4536-944a-d4d3bdc48958), [Cash App's receipt with one Done](https://mobbin.com/screens/105f3eb7-28e8-48b2-9d8b-e38be152fce7))
@@ -112,15 +152,16 @@ Each one continues from the settled card, with no restart. Each one ends on the 
 
 ## Proposed tokens (gate questions; DESIGN.md is unchanged and lint-clean)
 1. **`typography.money-display`**: Titan One 64, line height 1, tabular. Option 3's "+$40" only. In `r14.css` as `--text-money-display`.
-2. **`components.water-on-its-way`**: the two layers.
+2. **`components.water-on-its-way`** (now the Pool page's water only, not the card's): the two layers.
    - The top layer is `{colors.red}` flat. The settled layer runs `{colors.red-2}` → `{colors.red-3}`.
    - One 3pt soft edge between them.
    - A stretch of the existing `water` part: a new state, not a new part.
 3. **`components.fill-card`**:
-   - `rounded.card`, 350 × 300, the hairline shadow at rest and the float shadow while held.
-   - The photo scrim is ink 64% → 30% → 0 over the top 88pt.
-   - A grabber 36 × 5 at white 70%, and the line 1.5pt at white 50%.
-   - Rest at 40% and the line at 74% of the card's height.
+   - `rounded.card`, full content width, filling the room under the review's rows (300–500 tall; 360 in a sheet).
+   - The hairline shadow at rest and the float shadow while held.
+   - The photo scrim is ink 64% → 30% → 0 over the top 88pt (120 when it opens into the screen).
+   - A grabber 36 × 5 at white 70%. Two 14 × 2 white marks with a `--rim` edge at the target.
+   - Rest at 30% and the marks at 62% of its height. The amount shows at 55% → 100% white.
 4. **Motion**: a 280ms morph duration (option 3's open) outside the 140–240 interface range, named for that one use.
 5. **Tab bar labels**: 11 → 13 (`caption`). They were the last text under 13 on the add flow's path (Home). Applied in `r14.css`, scoped to `html.r14`.
 
@@ -147,7 +188,13 @@ Each one continues from the settled card, with no restart. Each one ends on the 
   - Uses the paused fake clock in 1/24s steps. CSS transitions are held and stepped with the clock, so every frame is reproducible.
   - Output goes to `/home/claude/judge/r14/`.
 
-## Checked (Playwright, Chromium, 390x844 @2x, routes, no server): 48 of 48
+## Checked (Playwright, Chromium, 390x844 @2x, routes, no server): 56 of 56 (fix pass 1)
+- Added in fix pass 1:
+  - One colour in the card, and the two marks with no full-width line.
+  - The flood is flat #D93042 behind the ink Done.
+  - The bar is level a second after the drop.
+  - One Example on the sheet screen, and dragging the sheet down cancels.
+  - The header edge falls between messages on the Pool page after every landing.
 - Each option:
   - Past the line commits. The money is on its way and the balance stays $240.
   - It ends on the Pool page with the receipt, and the water is 128pt with the layer boundary at 116.
@@ -174,6 +221,8 @@ Each one continues from the settled card, with no restart. Each one ends on the 
   - Option 3's water grows to fill the screen: the card "opens into the Pool". That volume is not conserved, on purpose.
   - The card's layers are a gauge. $40 is 102pt against $240's 120pt, so the add reads at gesture scale, not to scale.
 - **The grabber**: white at 70% over the red reads slightly pink (the brief's value, kept).
+- **The resting "+$40" at 55% white**: 2.3:1 on #D93042, under 3:1 for large text. It is a target, not information (the title above says "Add $40" in ink), and it reaches 4.7:1 by the marks. It reads a little pink at rest.
+- **Thumb travel**: the taller card means 157pt from rest to the marks at 390 × 844 (about 133 on an iPhone 15). It is calmer, but a longer drag.
 - **Single pointer without dragging**: a tap only hints. The non-drag path is the hidden keyboard button, so a sighted user who cannot drag has none. Open question: a visible "Add $40" fallback?
 - **Option 2's sheet**: a non-modal `<dialog>` with an inert page instead of `showModal()`, so the prototype panel stays usable. In the real app it would be `showModal()`.
 - **The photo**: the cover is 480 × 480, so in option 3's full-width top it is upscaled about 1.6× (as on Home's card).

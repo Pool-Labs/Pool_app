@@ -231,8 +231,8 @@
      ===================================================================================================================================== */
   var LOCAL = 0.17; /* the share of each pour that mounds under the thumb (the rest spreads at once); waves carry the mound to the walls */
   function Card(el, opt) {
-    var sea = $('.r14-card__sea', el), grab = $('.r14-grab', el), amtEl = $('.r14-amt', el), nEl = $('.r14-amt__n', el), lineEl = $('.r14-line', el);
-    var H = el.offsetHeight || 300, W = el.offsetWidth || 350, L0 = Math.round(H * 0.4), LL = Math.round(H * 0.74), AMT = opt.amt, col = colours(opt.pid);
+    var sea = $('.r14-card__sea', el), grab = $('.r14-grab', el), amtEl = $('.r14-amt', el), nEl = $('.r14-amt__n', el), hEl = $('.r14-amt__h', el);
+    var H = el.offsetHeight || 300, W = el.offsetWidth || 350, L0 = Math.round(H * 0.3), LL = Math.round(H * 0.62), AMT = opt.amt, col = colours(opt.pid);
     var C = { el: el, mode: 'rest', L: L0, v: 0, Lt: L0, x: W / 2, amt: 0, best: 0, two: 0, twoTo: 0, Lb: L0, lag: 0, lagV: 0, t: 0, held: false, done: false, surgeT: 0, peaked: false, onTop: null, still: false, local: LOCAL };
     el.style.setProperty('--r14-rest', L0 + 'px'); el.style.setProperty('--r14-line', LL + 'px');
     /* the photo keeps its size and place from the top: when the card grows taller, more of it shows above the water, never less */
@@ -244,12 +244,18 @@
     /* ticks: one per $10 crossed; from 85% they close in (every $2) and get a little stronger: the haptic crescendo near the line */
     function marks(a) { return a >= AMT * 0.85 ? 100 + Math.floor((a - Math.ceil(AMT * 0.85)) / 2) : Math.floor(a / 10); }
     var lastMark = 0;
-    function setAmt(a) {
+    /* no digits counting: "+$40" is there from the start at 55% white and firms up to 100% by the line; the ticks carry the count */
+    var lastO = -1, hint = true;
+    function setAmt(a, lv) {
+      var p = cl((lv - L0) / (LL - L0), 0, 1), o = Math.round((0.55 + 0.45 * p) * 100) / 100;
+      if (o !== lastO) { nEl.style.opacity = o; lastO = o; }
+      if (hint && p > 0.2) { hint = false; hEl.classList.add('is-off'); } else if (!hint && p < 0.02 && C.mode !== 'drag' && !C.done) { hint = true; hEl.classList.remove('is-off'); }
       if (a === C.amt) { return; }
       var m = marks(a);
       if (a > C.amt && m > lastMark && a > 0) { tick(a >= AMT * 0.85); }
-      lastMark = m; C.amt = a; nEl.textContent = '+' + fmt(a);
+      lastMark = m; C.amt = a;
     }
+    nEl.textContent = '+' + fmt(AMT); nEl.style.opacity = 0.55;
     var SK = 150, SC = 10.5; /* the surge spring: settles in under a second */
     function peakFor(L, v, c) { var x = L, u = v, pk = -1e9, up = v > 0, h = 1 / 600; for (var i = 0; i < 900; i++) { u += (-SK * (x - LL) - c * u) * h; x += u * h; if (u > 0) { up = true; } if (up && x > pk) { pk = x; } if (up && u < 0) { break; } } return pk; }
     /* the thumb's velocity carries on; the spring's damping is chosen so the level runs 6–10pt past the line (a faster release runs
@@ -301,7 +307,7 @@
       }
       C.apply(dt);
       F.step(dt);
-      if (!C.done) { setAmt(amountAt(C.L)); }
+      if (!C.done) { setAmt(amountAt(C.L), C.L); }
       place();
       if (C.onAfter) { C.onAfter(dt); }
       return true;
@@ -318,10 +324,10 @@
       if (t !== lastA) { amtEl.style.transform = t; lastA = t; }
     }
     function onPeak() {
-      C.peaked = true; C.done = true; setAmt(AMT);
+      C.peaked = true; C.done = true; setAmt(AMT, LL);
       thump(); plop(true);
       if (!calm) { F.crown(C.x, 4, 330); }
-      C.Lb = L0; C.twoTo = 1; /* on its way: the new $40 shows as its own flat layer on top, the settled water deepens */
+      /* one colour in the card: the two layers live on the Pool page's water only */
       el.classList.add('is-done'); /* the grabber goes; the amount stays on the surface until the landing takes over */
       if (opt.onPeak) { opt.onPeak(C); }
     }
@@ -389,13 +395,11 @@
      ===================================================================================================================================== */
   function P(id) { return D.pool(id); }
   function others(p) { return X.others(p); }
-  function seeLine(p) {
-    var o = others(p), n = o.slice(0, 2).map(function (id) { return D.people[id].name; }), rest = o.length - 2;
-    return n.join(', ') + (rest > 0 ? ' and ' + rest + ' others' : '') + ' will see it';
-  }
+  /* one people line everywhere: the friends in the Pool (not you), with their faces where there is room */
+  function seeLine(p) { var n = others(p).length; return n + (n === 1 ? ' friend' : ' friends') + ' will see it'; }
   function cover(p) { return p.cover ? D.photos[p.cover] : null; }
   function rowsHTML(p) {
-    return '<ul class="r14-rows">' + [['people', p.members.length + ' members will see it'], ['bank', 'From your bank •• ' + R.bank], ['clock', 'Lands when your bank sends it']].map(function (r) {
+    return '<ul class="r14-rows">' + [['people', seeLine(p)], ['bank', 'From your bank •• ' + R.bank], ['clock', 'Lands when your bank sends it']].map(function (r) {
       return '<li>' + K.icon(r[0]) + '<span>' + esc(r[1]) + '</span></li>';
     }).join('') + '</ul>';
   }
@@ -403,10 +407,10 @@
     var c = cover(p);
     return '<div class="r14-card" id="r14card">' +
       (c ? '<span class="r14-card__ph" aria-hidden="true"><img src="' + c + '" alt="" draggable="false"></span><span class="r14-card__scrim" aria-hidden="true"></span>' : '') +
-      '<span class="r14-card__top"><b>' + esc(p.name) + '</b><span class="k-money" aria-label="Balance ' + fmt(S.bal[id]) + '">' + fmt(S.bal[id]) + '</span></span>' +
-      '<i class="r14-line" aria-hidden="true"></i><span class="r14-card__sea" aria-hidden="true"></span>' +
+      '<span class="r14-card__top"><span class="r14-card__n"><b>' + esc(p.name) + '</b><span class="r14-card__ex">Example</span></span><span class="k-money" aria-label="Balance ' + fmt(S.bal[id]) + '">' + fmt(S.bal[id]) + '</span></span>' +
+      '<i class="r14-mark" aria-hidden="true"></i><i class="r14-mark r14-mark--r" aria-hidden="true"></i><span class="r14-card__sea" aria-hidden="true"></span>' +
       '<i class="r14-grab" aria-hidden="true"></i>' +
-      '<span class="r14-amt" aria-hidden="true"><span class="k-money r14-amt__n">+$0</span><span class="r14-amt__h">Drag up to add</span></span></div>';
+      '<span class="r14-amt" aria-hidden="true"><span class="k-money r14-amt__n">+' + fmt(num(S.add.amt)) + '</span><span class="r14-amt__h">Drag up to add</span></span></div>';
   }
   function confirmHTML(p, v) {
     return '<button type="button" class="p8-sr" data-confirm>Add ' + fmt(v) + ' to ' + esc(p.name) + '</button><p class="p8-sr" aria-live="polite" id="r14live"></p>';
@@ -420,8 +424,14 @@
     s.innerHTML = '<div class="r14-bar"><button class="b-circ" data-back aria-label="Back">' + K.icon('back') + '</button><span class="r14-ex">Example</span></div>' +
       '<div class="r14-head"><h1 class="r14-t">Add ' + fmt(v) + ' to ' + esc(p.name) + '</h1>' + rowsHTML(p) + '</div>' +
       cardHTML(p, id) + confirmHTML(p, v);
-    requestAnimationFrame(function () { mountCard($('#r14card', s), id, v); });
-    mountCard($('#r14card', s), id, v);
+    var go = function () { fitCard(s); mountCard($('#r14card', s), id, v); };
+    if (document.fonts && document.fonts.status !== 'loaded') { document.fonts.ready.then(go); } else { go(); requestAnimationFrame(go); }
+  }
+  /* the card fills the room under the rows (24 below them) down to its place in the thumb zone: 300 to 500 tall */
+  function fitCard(s) {
+    var el = $('#r14card', s), head = $('.r14-head', s); if (!el || el._c || !head || !s.offsetHeight) { return; }
+    var sr = s.getBoundingClientRect(), hb = head.getBoundingClientRect().bottom - sr.top, sb = num(getComputedStyle(el).bottom);
+    el.style.height = Math.round(cl(sr.height - sb - hb - 24, 300, 500)) + 'px';
   }
   function mountCard(el, id, v) {
     if (!el || el._c || !el.offsetHeight) { return; }
@@ -440,7 +450,7 @@
     var ps = sec('pool'); ps.classList.add('r14-back');
     if (SH) { SH.remove(); }
     SH = document.createElement('dialog'); SH.className = 'r14-sheet'; SH.setAttribute('aria-labelledby', 'r14st');
-    SH.innerHTML = '<span class="r14-sheet__grab" aria-hidden="true"></span><div class="r14-sheet__h"><span class="r14-ex">Example</span><h1 class="r14-t" id="r14st">Add ' + fmt(v) + ' to ' + esc(p.name) + '</h1></div>' +
+    SH.innerHTML = '<span class="r14-sheet__grab" aria-hidden="true"></span><div class="r14-sheet__h"><h1 class="r14-t" id="r14st">Add ' + fmt(v) + ' to ' + esc(p.name) + '</h1></div>' +
       rowsHTML(p) + cardHTML(p, id) + confirmHTML(p, v);
     X.paint(SH, id);
     var app = document.getElementById('app'), veil = document.createElement('div');
@@ -457,12 +467,35 @@
     if (calm || !how) { SH.style.transition = 'none'; up(); requestAnimationFrame(function () { if (SH) { SH.style.transition = ''; } }); } else { requestAnimationFrame(function () { requestAnimationFrame(up); }); }
     var card = $('#r14card', SH);
     mountCard(card, id, v); requestAnimationFrame(function () { mountCard(card, id, v); });
+    dragSheet(SH);
     K.at('review');
+  }
+  /* the sheet's top (grabber, title, rows) drags it down; let go past a third, or flick down, and it closes; otherwise it springs back */
+  function dragSheet(sh) {
+    var d = null, y = 0;
+    var set = function (v) { y = Math.max(0, v); sh.style.transform = y ? 'translateY(' + y.toFixed(1) + 'px)' : ''; };
+    sh.addEventListener('pointerdown', function (e) {
+      if (e.target.closest('#r14card, button') || (e.pointerType === 'mouse' && e.button !== 0)) { return; }
+      d = { id: e.pointerId, y0: e.clientY, t: performance.now(), h: [[performance.now(), e.clientY]] };
+      sh.style.transition = 'none'; try { sh.setPointerCapture(e.pointerId); } catch (er) {}
+    });
+    sh.addEventListener('pointermove', function (e) {
+      if (!d || e.pointerId !== d.id) { return; }
+      var dy = e.clientY - d.y0; set(dy < 0 ? dy * 0.2 : dy); /* up is resisted */
+      var now = performance.now(); d.h.push([now, e.clientY]); while (d.h.length > 2 && now - d.h[0][0] > 90) { d.h.shift(); }
+    });
+    var up = function (e) {
+      if (!d || e.pointerId !== d.id) { return; }
+      var a = d.h[0], b = d.h[d.h.length - 1], v = (b[1] - a[1]) / Math.max(0.016, (b[0] - a[0]) / 1000); d = null;
+      if (y > sh.offsetHeight / 3 || (v > 600 && y > 12)) { sh.style.transition = ''; set(0); sheetClose(); return; }
+      var y0 = y; KT.spring({ x0: y0, x1: 0, k: 420, c: 38, eps: 0.3, veps: 4, set: function (x) { set(x); }, done: function () { sh.style.transition = ''; } });
+    };
+    sh.addEventListener('pointerup', up); sh.addEventListener('pointercancel', up);
   }
   function sheetClose(after) {
     if (!SH) { return; }
     var sh = SH, ps = sec('pool'); SH = null;
-    sh.classList.remove('is-up'); ps.classList.remove('is-back');
+    sh.style.transform = ''; sh.classList.remove('is-up'); ps.classList.remove('is-back');
     document.removeEventListener('keydown', sh._esc); if (sh._veil) { sh._veil.remove(); }
     [ps, document.getElementById('tabbar')].forEach(function (e) { if (e) { e.inert = false; } });
     if (ps.id === 's-pool' && !after) { var b = $('.b-plus', ps); if (b) { b.focus({ preventScroll: true }); } }
@@ -508,34 +541,56 @@
   /* ---------- 1 · In the card (Apple Wallet presenting a card; Cash App's receipt with one Done) ---------- */
   function present(C) {
     var s = sec('review'), el = C.el, L = S.land, p = P(L.pid);
-    s.classList.add('is-land'); el.classList.add('is-in');
-    var safeT = num(getComputedStyle(html).getPropertyValue('--k-safe-t')) || 0;
-    var sr = s.getBoundingClientRect(), r = el.getBoundingClientRect();
-    var safeB = num(getComputedStyle(html).getPropertyValue('--k-safe-b')) || 0;
-    /* it grows as tall as the screen allows (at most a third taller): the text under it and the dock keep their room */
-    var y0 = r.top - sr.top, h0 = el.offsetHeight, y1 = Math.max(safeT, 8) + 44 + 20, dockTop = sr.height - safeB - 32 - 52 - 8 - 44;
-    var h1 = Math.round(cl(dockTop - 24 - 140 - 28 - y1, h0, h0 * 4 / 3));
-    el.style.bottom = 'auto'; el.style.top = y0 + 'px'; el.classList.add('is-lifted');
-    var below = y1 + h1 + 28;
-    s.insertAdjacentHTML('beforeend', '<div class="r14-l1" role="status" style="top:' + below + 'px">' +
+    s.classList.add('is-land'); el.classList.add('is-in', 'is-lifted');
+    var safeT = num(getComputedStyle(html).getPropertyValue('--k-safe-t')) || 0, safeB = num(getComputedStyle(html).getPropertyValue('--k-safe-b')) || 0;
+    s.insertAdjacentHTML('beforeend', '<div class="r14-l1" role="status">' +
       '<p class="r14-l1__amt r14-in"><span class="k-money">+' + fmt(L.amt) + '</span><span>on its way</span></p>' +
       '<p class="r14-l1__s r14-in">Lands when your bank sends it</p>' +
       '<div class="r14-see r14-in"><span class="r14-faces">' + others(p).slice(0, 5).map(function (id) { return '<img src="' + D.people[id].face + '" alt="">'; }).join('') + '</span><span>' + esc(seeLine(p)) + '</span></div></div>' +
       '<div class="r14-dock"><button type="button" class="r14-quiet r14-in" data-r14="photo">' + K.icon('camera') + 'Add a photo</button>' +
       '<button type="button" class="r14-btn r14-in" data-r14="done">Done</button></div>');
+    /* laid out from the bottom: Done and Add a photo low, the words 24 above them, the card 24 above the words. The card keeps its shape:
+       one uniform scale (at most 1.06, the Wallet lift), its water in proportion. */
+    var l1 = $('.r14-l1', s), dock = $('.r14-dock', s), H = s.offsetHeight;
+    var dockTop = H - safeB - 32 - dock.offsetHeight, textTop = dockTop - 24 - l1.offsetHeight, bot = textTop - 24, top0 = Math.max(safeT, 8) + 44 + 8;
+    l1.style.top = textTop + 'px';
+    var h0 = el.offsetHeight, y0 = el.offsetTop, sc = cl((bot - top0) / h0, 0.8, 1.06), ty1 = bot - h0 * sc - y0;
+    el.style.transformOrigin = '50% 0';
     var ins = $$('.r14-in', s);
-    var show = function () { ins.forEach(function (e, i) { setTimeout(function () { e.classList.add('is-on'); }, calm ? 0 : 60 * i); }); };
-    if (calm) { el.style.top = y1 + 'px'; el.style.height = h1 + 'px'; show(); return; }
-    /* the lift: a critically damped spring that ends in a small overshoot (ζ 0.8): ~95% there by 240ms, then it settles */
-    var y = y0, v = 0, hh = h0, hv = 0, t = 0, shown = false, w = 21, z = 0.8, pv = 0;
+    /* the words are there from the first frame of the lift (a 200ms fade); the faces and the buttons follow by a beat */
+    var show = function () { ins.forEach(function (e, i) { var d = i < 2 ? 0 : 80 + 40 * (i - 2); if (calm || !d) { e.classList.add('is-on'); } else { setTimeout(function () { e.classList.add('is-on'); }, d); } }); };
+    show();
+    C.present = { ty: ty1, s: sc };
+    if (calm) { el.style.transform = 'translateY(' + ty1 + 'px) scale(' + sc + ')'; return; }
+    /* the lift: a spring with a small overshoot (ζ 0.8): ~95% there by 240ms, then it settles; the water lags behind the card */
+    var y = 0, v = 0, k = 1, kv = 0, t = 0, w = 21, z = 0.8, pv = 0;
     C.onBefore = function (dt) {
       if (!dt) { return; }
       t += dt; pv = v;
-      for (var i = 0, s2 = dt / 4; i < 4; i++) { var a = w * w * (y1 - y) - 2 * z * w * v; v += a * s2; y += v * s2; var ah = w * w * (h1 - hh) - 2 * z * w * hv; hv += ah * s2; hh += hv * s2; }
+      for (var i = 0, s2 = dt / 4; i < 4; i++) { var a = w * w * (ty1 - y) - 2 * z * w * v; v += a * s2; y += v * s2; var ak = w * w * (sc - k) - 2 * z * w * kv; kv += ak * s2; k += kv * s2; }
       C.acc = -(v - pv) / dt; /* upward acceleration of the card, pt/s² */
-      el.style.top = y.toFixed(2) + 'px'; el.style.height = hh.toFixed(2) + 'px';
-      if (!shown && t > 0.16) { shown = true; show(); }
-      if (t > 1.2 && Math.abs(y - y1) < 0.2 && Math.abs(v) < 1) { el.style.top = y1 + 'px'; el.style.height = h1 + 'px'; C.onBefore = null; }
+      el.style.transform = 'translateY(' + y.toFixed(2) + 'px) scale(' + k.toFixed(4) + ')';
+      if (t > 1.2 && Math.abs(y - ty1) < 0.2 && Math.abs(v) < 1) { el.style.transform = 'translateY(' + ty1 + 'px) scale(' + sc + ')'; C.onBefore = null; }
+    };
+  }
+  /* Done (option 1): the card slides down into the Pool page, which comes in under it; the Pool's water rises 12pt as it lands */
+  function slideDone() {
+    var s = sec('review'), L = S.land, el = $('#r14card', s), C = el && el._c; if (!C || !L) { toPool(); return; }
+    var id = L.pid, ps = sec('pool');
+    if (window.R13B && window.R13B.holdPend) { window.R13B.holdPend(id, true); }
+    S.pool = id; S.poolFrom = S.tab || 'home'; X.renderPool(); ps.hidden = false;
+    if (window.R13B && window.R13B.tidy) { window.R13B.tidy(); }
+    $$('.r14-l1, .r14-dock, .r14-bar', s).forEach(function (e) { e.classList.add('r14-fadeout'); });
+    s.classList.add('is-clear');
+    var fin = function () { X.show('pool', ''); s.innerHTML = ''; s.className = 'k-screen p8-scr p8-over p8-review'; if (window.R13B) { window.R13B.holdPend(id, false, 3); } tick(); };
+    if (calm) { fin(); return; }
+    var pr = C.present || { ty: 0, s: 1 }, y = pr.ty, end = s.offsetHeight - el.offsetTop + 24, t = 0;
+    C.onBefore = function (dt) {
+      if (!dt) { return; }
+      t += dt; var u = cl(t / 0.24, 0, 1), e = 1 - Math.pow(1 - u, 3); /* 240ms ease-out, like a sheet going down */
+      el.style.transform = 'translateY(' + (pr.ty + (end - pr.ty) * e).toFixed(2) + 'px) scale(' + pr.s + ')';
+      C.acc = 0;
+      if (u >= 1) { C.onBefore = null; fin(); }
     };
   }
 
@@ -546,14 +601,15 @@
     sheetClose(function () {
       var row = window.R13B && window.R13B.push(id, { k: 'mine', m: L.m }, true);
       if (!row) { if (window.R13B) { window.R13B.holdPend(id, false); } return; }
-      var f = $('.r14-mb__f', row) || $('.b-av', row);
       var say = $('#bin');
-      setTimeout(function () {
+      /* sent like a message from the bar; then a bead swells under your face and falls into the water */
+      window.R13B.sent(row, function () {
+        var f = $('.r14-mb__f', row) || $('.b-av', row);
         window.R13B.drip(f, L.amt, function () {
           window.R13B.holdPend(id, false, 3);
           if (say && !say.value) { say.placeholder = 'Say something about it…'; setTimeout(function () { if (say.placeholder !== 'Message' && document.activeElement !== say) { say.placeholder = 'Message'; } }, calm ? 4000 : 6000); }
         });
-      }, calm ? 60 : 640);
+      });
     });
   }
 
@@ -573,17 +629,18 @@
       '<p class="k-money r14-l3__amt r14-in">' + fin.amt + '</p>' +
       '<p class="r14-l3__to r14-in">heading to ' + esc(p.name) + '</p>' +
       '<p class="r14-l3__s r14-in">Lands when your bank sends it</p>' +
-      '<div class="r14-see r14-in"><span class="r14-faces">' + others(p).slice(0, 5).map(function (id) { return '<img src="' + D.people[id].face + '" alt="">'; }).join('') + '</span><span>' + esc(seeLine(p)) + '</span></div>' +
-      '<p class="r14-l3__ex r14-in">Example</p></div>' +
+      '<div class="r14-see r14-in"><span class="r14-faces">' + others(p).slice(0, 5).map(function (id) { return '<img src="' + D.people[id].face + '" alt="">'; }).join('') + '</span><span>' + esc(seeLine(p)) + '</span></div></div>' +
       '<div class="r14-dock r14-dock--l3"><button type="button" class="r14-btn r14-btn--ink r14-in" data-r14="done3">Done</button></div>');
     var ins = $$('.r14-in', s), shown = false;
     var show = function () { ins.forEach(function (e, i) { setTimeout(function () { e.classList.add('is-on'); }, calm ? 0 : 70 * i); }); };
     C.local = 0.13; C.mode = 'flood'; C.v = Math.max(C.v, 0);
+    /* one layer: the Pool's colour, flat to the bottom edge, so the ink Done keeps 3:1 against it (any deepening drops it below) */
+    var deep0 = C.F.o.deep, deep1 = C.F.o.color;
     var ex = $('.r14-bar .r14-ex', s); if (ex) { ex.classList.add('r14-fadeout'); }
     if (calm) {
       el.style.left = '0px'; el.style.top = '0px'; el.style.width = W + 'px'; el.style.height = H + 'px'; el.style.setProperty('--r', '0px');
       if (ph) { ph.style.height = (H - Lend + 32) + 'px'; }
-      C.L = Lend; C.Lb = Math.round(Lend * 0.38); s.classList.add('is-clear'); show(); return;
+      C.F.o.deep = deep1; C.L = Lend; s.classList.add('is-clear'); show(); return;
     }
     /* the level: the surge keeps pouring at the thumb's x; one big wave runs up to about 60%, reflects off the walls, settles */
     var Lpk = Math.round(H * 0.6), Lstart = C.L + (H - bottom0), lv = Lstart, lvV = 260, k = 60, c = 9.5;
@@ -597,11 +654,10 @@
       /* the level is held where it is on screen while the card's bottom moves down to the screen's, then the surge carries it up */
       for (var i = 0, s2 = dt / 4; i < 4; i++) { lvV += (-k * (lv - Lend) - c * lvV) * s2; lv += lvV * s2; }
       var bottom = tp + h; C.L = lv - (H - bottom);
-      /* the new layer grows into the moment: its share of the water goes from the card's to 62% */
-      C.Lb = Math.max(0, C.L * (C.L0 / C.LL + (0.38 - C.L0 / C.LL) * e));
+      C.F.o.deep = mix(deep0, deep1, e);
       if (!shown && t > 0.62) { shown = true; show(); }
       if (u >= 1 && !gone) { gone = true; s.classList.add('is-clear'); }
-      if (t > 2.6 && Math.abs(lv - Lend) < 0.3 && Math.abs(lvV) < 1) { C.L = Lend; C.Lb = Math.round(Lend * 0.38); C.onBefore = null; }
+      if (t > 2.6 && Math.abs(lv - Lend) < 0.3 && Math.abs(lvV) < 1) { C.L = Lend; C.onBefore = null; }
     };
     C.mode = 'flood';
   }
@@ -612,22 +668,25 @@
     $$('.r14-l3, .r14-dock', s).forEach(function (e) { e.classList.add('r14-fadeout'); });
     /* the Pool page is drawn underneath; its own water and bar wait until ours hands over */
     S.pool = id; X.renderPool(); var ps = sec('pool'); ps.hidden = false; ps.classList.add('r14-hide-sea');
+    if (window.R13B && window.R13B.tidy) { window.R13B.tidy(); }
     var ph = $('.r14-card__ph', el), top = $('.r14-card__top', el), scrim = $('.r14-card__scrim', el);
     [ph, top, scrim].forEach(function (e) { if (e) { e.classList.add('r14-fadeout'); e.style.transition = 'opacity ' + (calm ? 0 : 240) + 'ms var(--ease)'; } });
     el.style.background = 'transparent';
     var target = window.R13B && window.R13B.level ? window.R13B.level(id) : 128, bTarget = window.R13B && window.R13B.layerB ? window.R13B.layerB(id) : 116;
-    var L0 = C.L, B0 = C.Lb, lv = C.L, v = 0, t = 0;
+    var L0 = C.L, lv = C.L, v = 0, t = 0, col = colours(id), o = C.F.o;
     var end = function () {
-      C.onBefore = null; ps.classList.remove('r14-hide-sea');
+      C.onBefore = null; if (window.R13B && window.R13B.layerNow) { window.R13B.layerNow(id); } ps.classList.remove('r14-hide-sea');
       var comp = $('#bcomp', ps); if (comp && !calm) { comp.classList.add('r14-comp-in'); }
       X.show('pool', ''); s.innerHTML = ''; s.className = 'k-screen p8-scr p8-over p8-review'; s.hidden = true;
     };
-    if (calm) { C.L = target; C.Lb = bTarget; setTimeout(end, 30); return; }
+    if (calm) { C.L = target; C.Lb = bTarget; C.two = 1; o.deep = col.deep; o.deeper = col.deeper; setTimeout(end, 30); return; }
     C.onBefore = function (dt) {
       if (!dt) { return; }
       t += dt;
       for (var i = 0, s2 = dt / 4; i < 4; i++) { v += (-64 * (lv - target) - 13.5 * v) * s2; lv += v * s2; }
-      C.L = lv; var u = cl((L0 - lv) / Math.max(1, L0 - target), 0, 1); C.Lb = B0 + (bTarget - B0) * u; C.local = 0;
+      /* the Pool page's water comes in as it drains: the deep tone, and your $40 as the 12pt layer on top */
+      C.L = lv; var u = cl((L0 - lv) / Math.max(1, L0 - target), 0, 1); C.Lb = lv - (target - bTarget); C.two = u; C.twoTo = u; C.local = 0;
+      o.deep = mix(o.color, col.deep, u); o.deeper = mix(o.color, col.deeper, u);
       /* the swell grows to the Pool page's (same speed, so its phase already matches) for a seamless hand-over */
       C.F.o.swell = 2.2 + 2 * u;
       if (t > 0.8 && Math.abs(lv - target) < 1 && Math.abs(v) < 8) { C.L = target; C.Lb = bTarget; end(); }
@@ -649,7 +708,7 @@
     var t = e.target.closest && e.target.closest('button[data-r14]'); if (!t || !init()) { return; }
     e.preventDefault(); e.stopPropagation();
     var k = t.getAttribute('data-r14');
-    if (k === 'done') { toPool(); }
+    if (k === 'done') { slideDone(); }
     else if (k === 'done3') { floodDone(); }
     else if (k === 'photo') { K.toast('Photos are coming'); }
   }, true);
@@ -688,7 +747,7 @@
   });
   /* &still=1&r14=land: the settled landing without motion */
   function stillLand(c) {
-    commit(S.add.pid, num(S.add.amt)); c.twoTo = c.two = 1; c.Lb = c.L0; c.el.classList.add('is-done', 'is-in');
+    commit(S.add.pid, num(S.add.amt)); c.el.classList.add('is-done', 'is-in');
     if (OPT === '1') { present(c); } else if (OPT === '2') { inPool(c); } else { flood(c); }
   }
 })();
