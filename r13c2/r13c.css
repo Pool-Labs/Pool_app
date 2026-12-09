@@ -12,7 +12,7 @@
   display: block; background: var(--b-bg); color: var(--color-ink); overflow: hidden;
   font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body);
 }
-#s-pool.b-page[data-bopt="2"] { --b-bg: var(--t-pool-tint, var(--color-pool-red-tint)); }
+#s-pool.b-page[data-bopt="2"] { --b-bg: var(--t-pool-tint, var(--color-pool-red-tint)); --b-hair: var(--color-line-tint); }
 #s-pool.b-page[hidden] { display: none; }
 .b-page ::selection { background: var(--color-sky-2); }
 /* focus: a 2px ink ring for keyboard focus only (Modern Web Guidance · natural-interactions: 3:1 against the page; sky on sky 3 failed) */
@@ -27,7 +27,7 @@
 /* ---------- The header: frosted (translucent white with blur), a hairline once scrolled; round buttons, the Pool's name, the balance,
    one quiet line ---------- */
 .b-head { position: absolute; z-index: 5; left: 0; right: 0; top: 0; padding: max(var(--k-safe-t), var(--spacing-sm)) 0 var(--spacing-md);
-  background: var(--frost); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); }
+  background: color-mix(in srgb, var(--b-bg) 82%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); }
 .b-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--color-line); opacity: 1; }
 /* the hairline shows once the chat is scrolled: a scroll-driven fade over the first 8px (Modern Web Guidance · shrinking-header-on-scroll);
    r13c.js toggles .is-top where scroll-driven animations are missing */
@@ -123,7 +123,7 @@
 .b-rc__a { flex: none; font-size: var(--text-money-row); line-height: var(--leading-money); color: var(--color-ink); font-variant-numeric: tabular-nums; }
 /* the sign is drawn in Figtree at the same size (Titan One's minus has its hyphen's shape); the text is still U+2212 */
 .b-sg { display: inline-block; margin-right: .02em; font: var(--font-weight-body-strong) 1em / 1 var(--font-body); vertical-align: .04em; }
-.b-rc .b-rc__r::before, .b-rc .b-rc__r::after { content: ""; position: absolute; left: 44px; right: 0; height: 1px; background: var(--color-line); }
+.b-rc .b-rc__r::before, .b-rc .b-rc__r::after { content: ""; position: absolute; left: 44px; right: 0; height: 1px; background: var(--b-hair, var(--color-line)); }
 .b-rc .b-rc__r::before { top: 0; } .b-rc .b-rc__r::after { bottom: 0; }
 .b-day + .b-rc { margin-top: var(--spacing-xl); }
 

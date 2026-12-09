@@ -12,6 +12,7 @@ colors:
   bg: "#FFFFFF"
   soft: "#F4F6F8"
   line: "#E9ECF0"
+  line-tint: "rgba(23, 43, 71, 0.12)"
   sky: "#86CBEB"
   sky-2: "#A9E4FF"
   sky-3: "#DDF4FF"
@@ -180,6 +181,9 @@ components:
   hairline:
     backgroundColor: "{colors.line}"
     height: 1px
+  hairline-on-tint:
+    backgroundColor: "{colors.line-tint}"
+    height: 1px
   highlight-sky:
     backgroundColor: "{colors.sky-2}"
     textColor: "{colors.ink}"
@@ -235,7 +239,7 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 - **Glossy red** (#D93042 → #A3101F → #730816) is the glossy card and a red Pool's water, always as a vertical deepening, never as a glow.
 - **Pool colours** (red, sky, ink, sun, each with a light tint) belong to one Pool and appear only inside it: its water, its hold glass, its tint.
 - **Never**: dark screens, gradient washes, glows, beige or cream, neon purple, decorative colour. Red is never used for a money amount (it reads as a loss); amounts are ink.
-- Open (R13c, waiting for his rating): the Pool page background, Sky vs the Pool's tint vs Photo-led.
+- **The Pool page background is the Pool's own light tint** (locked 9 Dec, R13c option 2 after the system: "slightly darker colors … sharper and cleaner", yes 8). Sky and Photo-led pages were rejected. On a tinted page, hairlines use line-tint (ink at 12%) so receipt rows stay visible.
 
 ## Typography
 
@@ -255,7 +259,7 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 
 - Mostly flat. Bubbles and cards: a hairline-soft shadow at most (0 1px 1.5px ink at 7%).
 - Floating things (composer on the water, popovers, sheets, a lifted sticker): the float shadow (0 10px 30px -12px ink at 28%).
-- Headers that content scrolls under are frosted (translucent white with blur) with a hairline once scrolled.
+- Headers that content scrolls under take the page's own colour, blurred (82% page colour plus blur), with a hairline once scrolled. Never a white or differently coloured band (cut 9 Dec: "the blur to match the color of the background").
 
 ## Shapes
 
@@ -291,7 +295,7 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 
 ## The bar
 
-The quality bar is a few finished screens that every new screen must sit beside without looking out of place: Home with the Wallet card and its water (R12 A), Fill the card (R11–12), and the Pool page (R13c, once rated). New screens borrow their colours, type and parts.
+The quality bar is a few finished screens that every new screen must sit beside without looking out of place: Home with the Wallet card and its water (R12 A), Fill the card (R11–12), and the Pool page (R13c after the system, option 2, locked 9 Dec: `/r13c2/?opt=2`). New screens borrow their colours, type and parts.
 
 ## The gate
 

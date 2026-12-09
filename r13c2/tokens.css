@@ -79,7 +79,8 @@
   --shadow-hairline: 0 1px 1.5px color-mix(in srgb, var(--color-ink) 7%, transparent);
   --shadow-float: 0 10px 30px -12px color-mix(in srgb, var(--color-ink) 28%, transparent);
   --shadow-ink-float: color-mix(in srgb, var(--color-ink) 28%, transparent); /* the float shadow's colour, for drop-shadow() on die-cut shapes */
-  --frost: color-mix(in srgb, var(--color-bg) 84%, transparent);        /* headers content scrolls under: translucent white */
+  --color-line-tint: rgba(23, 43, 71, .12); /* hairlines on tinted pages (locked 9 Dec) */
+  --frost: color-mix(in srgb, var(--b-bg, var(--color-bg)) 82%, transparent); /* headers take the page colour, blurred (locked 9 Dec; the white band was cut) */
   --rim: color-mix(in srgb, var(--color-ink) 24%, transparent);          /* the hold glass rim at 24% ink, the one meaningful outline */
   --scrim: color-mix(in srgb, var(--color-ink) 34%, transparent);        /* the page dims (never whites out) while a sticker is cut */
 
