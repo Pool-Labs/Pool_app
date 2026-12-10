@@ -129,6 +129,12 @@ components:
     typography: "{typography.body}"
     rounded: "{rounded.bubble}"
     padding: 12px
+  bubble-money-mine:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.on-red}"
+    typography: "{typography.money-hero}"
+    rounded: "{rounded.bubble}"
+    padding: 12px
   receipt-row:
     textColor: "{colors.ink}"
     typography: "{typography.secondary}"
@@ -152,6 +158,18 @@ components:
   water:
     backgroundColor: "{colors.red}"
     textColor: "{colors.on-red}"
+  water-on-its-way:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.on-red}"
+  fill-card:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.on-red}"
+    typography: "{typography.money-hero}"
+    rounded: "{rounded.card}"
+  fill-card-mark:
+    backgroundColor: "{colors.bg}"
+    width: 14px
+    height: 2px
   sticker:
     size: 56px
   sheet:
@@ -275,8 +293,11 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 - **The water** (locked R12, R13b): the Pool's colour at the bottom of the Pool page, 0.3pt of depth per dollar, the composer floating in it, a slow swell, tilt with the phone. A friend's add is a teardrop falling from their face (crater, crown, jet). A spend lowers it.
 - **Hold to approve** (locked R13b): a 56 round glass with a little water as a hint; hold and it fills with the Pool's colour, label beside it never crossed, "You approved · 2 of 3", then the payment lands as a receipt row.
 - **Stickers** (locked R13b–c): die-cut, 56; make your own from a photo (cut out on the phone); drag lifts to 1.15 with a growing shadow and slaps on; a flick throws it in an arc; outside a photo it springs back.
-- **Fill the card** (locked R11–12) is how you add money; the unlock is the **peel** (locked R12).
-- Not yet designed: the landing (R14), the card screen (R15), rewards (R16), Moments tab (R17), Discover (R18), new Pool (R19), joining (R20), onboarding (R21), the rest (R22). Each round adds its parts here through the gate.
+- **Fill the card** (locked R11–12, rebuilt and locked R14 on 10 Dec) is how you add money; the unlock is the **peel** (locked R12). The card shows the Pool's cover as a plain centred crop (any photo, faces or not). The Pool's water rests at the bottom with the amount in solid white under its surface ("+$40", money 34, with "Drag up to add" under it); no digits counting and no number filling in (cut R14). The thumb moves the water 1:1 under it (the surface mounds under the thumb and the waves run to the edges) up to two 14×2 white marks on the card's edges: at the brim, 12pt under the top, on a phone-height card, and never more than 160pt of travel (on a taller card the marks sit lower). Haptic ticks every $10, closing in to every $2 from 85%; within $4 the marks go to full white. Let go past them (or flick from past half way) and the water surges over the top and **covers the whole card** (his call: "the liquid can just cover the whole card"); the amount rides up with the surface and stops at the card's middle, so no waterline is left across the card's name or balance. Short of the marks, the water drains back and sloshes. The water tilts with the phone. One colour in the card.
+- **The landing** (locked R14, option 2, yes 8): you fill the card in a **sheet** over the Pool's chat (the sheet part as is; the Pool page behind steps back to 0.94 with rounded corners and an ink 10% dim, as an iOS page sheet). Let go past the marks and the sheet drops away: your amount rises from the composer as your own message, a **money bubble** (`bubble-money-mine`: the water's red, deepening to red 2, radius 20, padding 12, the amount in Titan One 34, the caption "On its way · lands when your bank sends it" under it in 13 ink 3, outside the bubble). Your face sits at its foot, drops the locked teardrop into the water (as a friend's drop does), and fades about 600ms later (your own messages carry no face, as in Messages). The water rises 0.3pt per dollar, and your amount rides on top as a flat lighter layer (`water-on-its-way`: the Pool's colour flat, over the settled water's deepening, one soft 3pt edge, no line or glow) until the bank sends it, then merges. Nothing to tap: you are already in the Pool. The balance does not change while it is on its way.
+- **Card present** (kept R14 from option 1, to use in R15): a card lifts and grows to Home's proportion (350×300) on one spring (ζ 0.8, about 95% by 240ms), like Apple Wallet presenting a card, its water lagging behind the move.
+- Cut in R14: the whole-screen landing (option 3 and its 64 money size), the card opening into the screen, the number filling with the water.
+- Not yet designed: the card screen (R15), rewards (R16), Moments tab (R17), Discover (R18), new Pool (R19), joining (R20), onboarding (R21), the rest (R22). Each round adds its parts here through the gate.
 
 ## Do's and Don'ts
 
@@ -295,7 +316,7 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 
 ## The bar
 
-The quality bar is a few finished screens that every new screen must sit beside without looking out of place: Home with the Wallet card and its water (R12 A), Fill the card (R11–12), and the Pool page (R13c after the system, option 2, locked 9 Dec: `/r13c2/?opt=2`). New screens borrow their colours, type and parts.
+The quality bar is a few finished screens that every new screen must sit beside without looking out of place: Home with the Wallet card and its water (R12 A), Fill the card and its landing in the Pool (R14 option 2, locked 10 Dec: `/r14/?opt=2&s=review&p=fd&amt=40`), and the Pool page (R13c after the system, option 2, locked 9 Dec: `/r13c2/?opt=2`). New screens borrow their colours, type and parts.
 
 ## The gate
 

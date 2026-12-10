@@ -322,6 +322,9 @@ SIZES = """(function(){var s={};document.querySelectorAll('body *').forEach(func
 EDGE = """(function(){var h=document.querySelector('#bhead').getBoundingClientRect().bottom,o=[];document.querySelectorAll('#cstream .b-bub,#cstream .b-rc__r,#cstream .b-pm__f,#cstream .b-day,#cstream .b-nm,#cstream .b-opt,#cstream .r14-mb,#cstream .r14-mb__c').forEach(function(e){var r=e.getBoundingClientRect();if(r.height&&r.top<h-1&&r.bottom>h+1)o.push(e.className+' '+Math.round(r.top)+'-'+Math.round(r.bottom)+' / '+Math.round(h));});return o.length?o:null;})()"""
 
 
+COV = '(function(C){var F=C.F,m=-1e9;for(var x=0;x<=F.W;x+=6){m=Math.max(m,F.sy(x));}return m})(R14.card())'
+
+
 def checks(b):
     res = []
     def note(label, ok, extra=''):
@@ -330,14 +333,15 @@ def checks(b):
         # past the line
         S = Session(b, review_url(opt)); S.run(1400)
         note('opt%s rest: text >= 13' % opt, not S.ev(SMALL), S.ev(SIZES))
-        g = S.ev("(function(C){var H=C.el.offsetHeight;return {travel:C.LL-C.L0,eyes:(H-C.LL)-(C.ph.top+%d*C.ph.s)}})(R14.card())" % 258)
-        note('opt%s travel to the marks about 120pt; front-row eyes 24pt+ above the marks' % opt, abs(g['travel'] - 120) < 1 and g['eyes'] >= 24, '%dpt, eyes %.0fpt above' % (g['travel'], g['eyes']))
+        # locked 10 Dec: the water fills the whole card; the marks are at the brim (12 under the top) or 160pt up on a tall card
+        g = S.ev("(function(C){var H=C.el.offsetHeight;return {travel:C.LL-C.L0,brim:H-12-C.LL,full:C.FULL-H,cover:C.ph.s*480>=C.el.offsetWidth-0.5&&C.ph.s*480>=H-0.5}})(R14.card())")
+        note('opt%s marks at the brim or 160pt up (1:1 drag), water over the top when full, cover crop' % opt, g['travel'] <= 160.5 and (g['brim'] == 0 or abs(g['travel'] - 160) < 0.5) and g['full'] == 28 and g['cover'], '%dpt travel, %dpt under the brim' % (g['travel'], g['brim']))
         fill_past(S); S.run(400)
         note('opt%s past the line commits' % opt, S.ev('P8.x().S.pend.fd') == 40 and S.ev("P8.x().S.bal.fd") == 240)
         if opt == '1':
             S.run(2400)
-            pr = S.ev("(function(C){var r=C.el.getBoundingClientRect(),eyes=C.ph.top+258*C.ph.s,surf=C.F.sy(C.F.W/2);return {w:r.width,h:r.height,dry:surf-eyes}})(R14.card())")
-            note('opt1 presented at Home\'s proportion, water below the faces', abs(pr['w'] - 350) < 1 and abs(pr['h'] - 300) < 2 and pr['dry'] > 40, '%dx%d, surface %.0fpt under the eyes' % (pr['w'], pr['h'], pr['dry']))
+            pr = S.ev("(function(C){var r=C.el.getBoundingClientRect();return {w:r.width,h:r.height,cov:%s}})(R14.card())" % COV)
+            note('opt1 presented at Home\'s proportion, the card covered', abs(pr['w'] - 350) < 1 and abs(pr['h'] - 300) < 2 and pr['cov'] < 0, '%dx%d, surface %.0fpt (above the top < 0)' % (pr['w'], pr['h'], pr['cov']))
             note('one colour in the card (no second layer)', S.ev('R14.card().two') == 0 and S.ev("!document.querySelector('.r14-line')") and S.ev("document.querySelectorAll('.r14-mark').length") == 2)
         if opt == '3':
             S.run(2400); d = S.ev('R14.card().F.o.deep').lower(); note('flood water flat #d93042 behind the ink Done (3.02:1)', d == '#d93042', d)
@@ -388,17 +392,17 @@ def checks(b):
         # short
         S = Session(b, review_url(opt)); S.run(1400); x, y = grab(S, 0.5); S.run(100)
         path(S, x, y, [(0, 0, 0), (0.5, 60, 0)]); S.pg.mouse.up(); S.run(2400)
-        note('opt%s short drains back' % opt, S.ev('P8.x().S.pend.fd') == 0 and abs(S.ev('R14.card().L') - S.ev('R14.card().L0')) < 0.5 and S.ev('R14.card().amt') == 0 and float(S.ev("getComputedStyle(document.querySelector('.r14-amt__n')).getPropertyValue('--p')") or 0) == 0 and not S.ev("document.querySelector('.r14-amt__h').classList.contains('is-off')"))
+        note('opt%s short drains back' % opt, S.ev('P8.x().S.pend.fd') == 0 and abs(S.ev('R14.card().L') - S.ev('R14.card().L0')) < 0.5 and S.ev('R14.card().amt') == 0 and not S.ev("document.querySelector('.r14-amt__h').classList.contains('is-off')"))
         S.close('opt%s short' % opt)
         # a fast flick from 66%: the velocity carries it past the line
         S = Session(b, review_url(opt)); S.run(1400); x, y = grab(S, 0.5); S.run(100)
         path(S, x, y, [(0, 0, 0), (0.125, 68, 0)], lin=True); S.pg.mouse.up(); pk = 0
-        for _ in range(14):
-            S.frame(); pk = max(pk, S.ev('R14.card().L') - S.ev('R14.card().LL'))
+        for _ in range(24):
+            S.frame(); pk = max(pk, S.ev('R14.card().L') - S.ev('R14.card().FULL'))
         S.run(300)
         note('opt%s fast flick commits' % opt, S.ev('P8.x().S.pend.fd') == 40)
         if opt == '1':
-            note('flick surge runs 6-10pt past the line', 5.5 <= pk <= 10.5, '%.1fpt' % pk)
+            note('flick surge carries the water over the top (6-10pt past full)', 5.5 <= pk <= 10.5, '%.1fpt' % pk)
         S.close('opt%s flick' % opt)
         if opt == '1':  # the surge after an ordinary fill, and after a slow fill let go at rest on the line
             for label, pts in (('a fill', None), ('a slow fill, let go still', [(0, 0, 0), (1.2, 104, 0), (1.6, 104, 0)])):
@@ -409,9 +413,9 @@ def checks(b):
                     fill_past(S)
                 pk, t0 = 0, None
                 for i in range(30):
-                    S.frame(); pk = max(pk, S.ev('R14.card().L') - S.ev('R14.card().LL'))
-                S.run(800); settled = abs(S.ev('R14.card().L') - S.ev('R14.card().LL')) < 0.6
-                note('surge after %s runs 6-10pt past, settles within a second' % label, 5.5 <= pk <= 10.5 and settled, '%.1fpt' % pk)
+                    S.frame(); pk = max(pk, S.ev('R14.card().L') - S.ev('R14.card().FULL'))
+                S.run(800); settled = abs(S.ev('R14.card().L') - S.ev('R14.card().FULL')) < 0.6; cov = S.ev(COV)
+                note('surge after %s covers the card (6-10pt past full), settles within a second' % label, 5.5 <= pk <= 10.5 and settled and cov < 0, '%.1fpt, surface %.0f' % (pk, cov))
                 S.close('surge')
         # keyboard: the hidden data-confirm button
         S = Session(b, review_url(opt)); S.run(1400)

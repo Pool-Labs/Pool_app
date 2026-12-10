@@ -65,8 +65,7 @@
 .r14-amt { position: absolute; z-index: 3; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-xs); pointer-events: none; will-change: transform; color: var(--color-on-red);
   transition: opacity var(--duration-fast) var(--ease); }
 .r14-amt__n { position: relative; display: block; font-size: var(--text-money-hero); line-height: var(--leading-money); letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap;
-  color: color-mix(in srgb, var(--color-on-red) 80%, transparent); }
-.r14-amt__fill { position: absolute; inset: 0; color: var(--color-on-red); clip-path: inset(calc((1 - var(--p, 0)) * 100%) 0 0 0); }
+  color: var(--color-on-red); } /* solid from the start: the fill-in was cut 10 Dec */
 .r14-amt__h { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); white-space: nowrap; transition: opacity var(--duration-fast) var(--ease); }
 .r14-amt__h.is-off { opacity: 0; }
 .r14-card.is-done .r14-grab, .r14-card.is-in .r14-amt { opacity: 0; }

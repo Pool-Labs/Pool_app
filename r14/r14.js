@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var qs = new URLSearchParams(location.search), html = document.documentElement;
-  var OPT = ['1', '2', '3'].indexOf(qs.get('opt')) >= 0 ? qs.get('opt') : '1';
+  var OPT = ['1', '2', '3'].indexOf(qs.get('opt')) >= 0 ? qs.get('opt') : '2'; /* option 2 locked 10 Dec */
   var KT = window.R12 && window.R12.kit, T = KT.T, G = 2600;
   var X, S, D, K, R, fmt, calm = false, still = false, ready = false;
   var KEY = 'p8-last-add';
@@ -236,34 +236,36 @@
   function Card(el, opt) {
     var sea = $('.r14-card__sea', el), grab = $('.r14-grab', el), amtEl = $('.r14-amt', el), nEl = $('.r14-amt__n', el), hEl = $('.r14-amt__h', el), marksEl = $$('.r14-mark', el);
     var H = el.offsetHeight || 300, W = el.offsetWidth || 350, AMT = opt.amt, col = colours(opt.pid);
-    /* rest deep enough for the amount under the surface; 120pt of thumb travel from rest to the marks */
-    var L0 = Math.max(96, Math.round(H * 0.22)), LL = L0 + Math.min(120, Math.round(H * 0.36)); /* a short card (a short phone screen) gets a shorter travel so the faces stay dry */
+    /* locked 10 Dec (his note: "not all pool pics will have faces … the liquid can just cover the whole card"): the water fills the whole
+       card. Rest is deep enough for the amount under the surface. The thumb moves the water 1:1 to the marks, at most 160pt; on a phone-height
+       card (an iPhone 15's 264) the marks are at the brim, 12pt under the top. Let go past them and the surge carries the water over the top
+       (FULL, 28pt above it), so the card is covered and no waterline is left across the card's name and balance. */
+    var TOP = H - 12, FULL = H + 28, L0 = Math.max(96, Math.round(H * 0.22)), LL = Math.min(TOP, L0 + 160);
+    if (TOP - LL < 20) { LL = TOP; }
     var C = { el: el, mode: 'rest', L: L0, v: 0, Lt: L0, x: W / 2, amt: 0, best: 0, two: 0, twoTo: 0, Lb: L0, lag: 0, lagV: 0, t: 0, held: false, done: false, surgeT: 0, peaked: false, onTop: null, still: false, local: LOCAL };
     el.style.setProperty('--r14-line', LL + 'px');
-    /* faces stay dry: the photo is placed so its table line (under the front row's chins) sits at the marks; the front row's eyes are then
-       about 50pt above them, and the water at the line covers the table, not faces. It never scales below covering the card's width. */
-    var phs = $$('.r14-card__ph img', el), mark = H - LL;
+    /* the cover is a plain centred crop (cover), with no faces to keep dry: any Pool's photo works, with or without people */
+    var phs = $$('.r14-card__ph img', el);
     C.place = function (g) {
       if (!phs.length) { return; }
       var w = PHOTO.n * g.s, l = ((el.offsetWidth || W) - w) / 2, css = 'left:' + l.toFixed(2) + 'px;width:' + w.toFixed(2) + 'px;height:' + w.toFixed(2) + 'px;top:';
       phs[0].style.cssText = css + g.top.toFixed(2) + 'px'; if (phs[1]) { phs[1].style.cssText = css + (g.top + w).toFixed(2) + 'px'; }
       C.ph = g;
     };
-    C.photoAt = function (Wc, line) { var s = Math.max(Wc / PHOTO.n, line / PHOTO.table); return { s: s, top: line - PHOTO.table * s }; };
-    C.place(C.photoAt(W, mark));
+    C.cover = function (Wc, Hc) { var s = Math.max(Wc / PHOTO.n, Hc / PHOTO.n); return { s: s, top: (Hc - PHOTO.n * s) / 2 }; };
+    C.place(C.cover(W, H));
     var F = C.F = Fluid(sea, { manual: true, cls: 'r14-fl', color: col.top, deep: col.deep, deeper: col.deeper, line: 'rgba(255,255,255,.62)', lineW: 1.2, c: 430, damp: 0.85,
       tiltK: 0.5, depth: L0, men: 0, swell: 2.2, swellS: 0.55, fold: true, layer: function () { return C.two > 0.001 ? { b: C.Lb, k: C.two } : null; } });
-    C.L0 = L0; C.LL = LL;
+    C.L0 = L0; C.LL = LL; C.FULL = FULL;
     function amountAt(L) { return cl(Math.round((L - L0) / (LL - L0) * AMT), 0, AMT); }
     /* ticks: one per $10 crossed; from 85% they close in (every $2) and get a little stronger: the haptic crescendo near the line */
     function marks(a) { return a >= AMT * 0.85 ? 100 + Math.floor((a - Math.ceil(AMT * 0.85)) / 2) : Math.floor(a / 10); }
     var lastMark = 0;
-    /* no digits counting: "+$40" is there from the start in white at 80% (3.5:1 on the water), and a solid white copy fills it from the
-       bottom as the water rises (the number fills with the water); the ticks carry the count; within $4 the marks brighten */
-    var lastO = -1, hint = true, near = false;
+    /* "+$40" is there from the start, solid white on the water (4.7:1 on #D93042). The number filling with the water was cut (10 Dec,
+       count=cut); the ticks still carry the count, closing in near the marks, and within $4 the marks brighten */
+    var hint = true, near = false;
     function setAmt(a, lv) {
-      var p = cl((lv - L0) / (LL - L0), 0, 1), o = Math.round(p * 200) / 200;
-      if (o !== lastO) { nEl.style.setProperty('--p', o); lastO = o; }
+      var p = cl((lv - L0) / (LL - L0), 0, 1);
       var nr = a >= AMT - 4; if (nr !== near) { near = nr; marksEl.forEach(function (m) { m.classList.toggle('is-near', nr); }); }
       if (hint && p > 0.2) { hint = false; hEl.classList.add('is-off'); } else if (!hint && p < 0.02 && C.mode !== 'drag' && !C.done) { hint = true; hEl.classList.remove('is-off'); }
       if (a === C.amt) { return; }
@@ -271,18 +273,17 @@
       if (a > C.amt && m > lastMark && a > 0) { tick(a >= AMT * 0.85); }
       lastMark = m; C.amt = a;
     }
-    nEl.style.setProperty('--p', 0);
     var SK = 150, SC = 10.5; /* the surge spring: settles in under a second */
-    function peakFor(L, v, c) { var x = L, u = v, pk = -1e9, up = v > 0, h = 1 / 600; for (var i = 0; i < 900; i++) { u += (-SK * (x - LL) - c * u) * h; x += u * h; if (u > 0) { up = true; } if (up && x > pk) { pk = x; } if (up && u < 0) { break; } } return pk; }
+    function peakFor(L, v, c) { var x = L, u = v, pk = -1e9, up = v > 0, h = 1 / 600; for (var i = 0; i < 900; i++) { u += (-SK * (x - FULL) - c * u) * h; x += u * h; if (u > 0) { up = true; } if (up && x > pk) { pk = x; } if (up && u < 0) { break; } } return pk; }
     /* the thumb's velocity carries on; the spring's damping is chosen so the level runs 6–10pt past the line (a faster release runs
        further), then settles. A release with almost no speed at the line still gets the smallest surge. */
     function surge(L, v) {
       var want = cl(6.5 + (Math.max(0, v) - 150) / 160, 6.5, 10), v0 = Math.max(0, v), lo, hi, i, mid;
-      if (peakFor(L, v0, 4) - LL >= want) {
-        lo = 4; hi = 80; for (i = 0; i < 24; i++) { mid = (lo + hi) / 2; if (peakFor(L, v0, mid) - LL > want) { lo = mid; } else { hi = mid; } }
+      if (peakFor(L, v0, 4) - FULL >= want) {
+        lo = 4; hi = 80; for (i = 0; i < 24; i++) { mid = (lo + hi) / 2; if (peakFor(L, v0, mid) - FULL > want) { lo = mid; } else { hi = mid; } }
         return { v: v0, c: (lo + hi) / 2 };
       }
-      lo = v0; hi = 4000; for (i = 0; i < 24; i++) { mid = (lo + hi) / 2; if (peakFor(L, mid, SC) - LL < want) { lo = mid; } else { hi = mid; } }
+      lo = v0; hi = 4000; for (i = 0; i < 24; i++) { mid = (lo + hi) / 2; if (peakFor(L, mid, SC) - FULL < want) { lo = mid; } else { hi = mid; } }
       return { v: (lo + hi) / 2, c: SC };
     }
     C.apply = function (dt) {
@@ -303,13 +304,13 @@
           if (calm) { C.L += (C.Lt - C.L) * (1 - Math.exp(-dt / 0.05)); C.v = 0; }
           else { var w = 25, n = 4, h = dt / n; for (var i = 0; i < n; i++) { var a = w * w * (C.Lt - C.L) - 2 * w * C.v; C.v += a * h; C.L += C.v * h; } }
         } else if (C.mode === 'surge') {
-          if (calm) { C.L += (LL - C.L) * (1 - Math.exp(-dt / 0.05)); C.v = 0; if (!C.peaked && Math.abs(C.L - LL) < 2) { onPeak(); } }
+          if (calm) { C.L += (FULL - C.L) * (1 - Math.exp(-dt / 0.05)); C.v = 0; if (!C.peaked && Math.abs(C.L - FULL) < 2) { onPeak(); } }
           else {
-            var pv = C.v, sc = C.peaked ? SC : C.sc; for (var j = 0, hh = dt / 4; j < 4; j++) { C.v += (-SK * (C.L - LL) - sc * C.v) * hh; C.L += C.v * hh; }
+            var pv = C.v, sc = C.peaked ? SC : C.sc; for (var j = 0, hh = dt / 4; j < 4; j++) { C.v += (-SK * (C.L - FULL) - sc * C.v) * hh; C.L += C.v * hh; }
             if (!C.peaked && pv > 0 && C.v <= 0) { onPeak(); }
           }
           C.surgeT += dt;
-          if (C.peaked && !C.settled && (C.surgeT > 0.8 || (Math.abs(C.L - LL) < 0.25 && Math.abs(C.v) < 3))) { C.settled = true; if (opt.onSettle) { opt.onSettle(C); } }
+          if (C.peaked && !C.settled && (C.surgeT > 0.8 || (Math.abs(C.L - FULL) < 0.25 && Math.abs(C.v) < 3))) { C.settled = true; if (opt.onSettle) { opt.onSettle(C); } }
         } else if (C.mode === 'drain') {
           if (calm) { C.L += (L0 - C.L) * (1 - Math.exp(-dt / 0.05)); C.v = 0; }
           else { for (var k = 0, h2 = dt / 4; k < 4; k++) { C.v += (-95 * (C.L - L0) - 12.5 * C.v) * h2; C.L += C.v * h2; } }
@@ -336,7 +337,9 @@
       var g = 'translate3d(' + (mx - 18).toFixed(1) + 'px,' + (y + 7).toFixed(1) + 'px,0) rotate(' + ang.toFixed(2) + 'deg)';
       if (g !== lastG) { grab.style.transform = g; lastG = g; }
       var aw = amtEl.offsetWidth || 120, lo = y; for (var x = mx - aw / 2 - 8; x <= mx + aw / 2 + 8; x += 8) { lo = Math.max(lo, F.sy(x)); }
-      var t = 'translate3d(' + (mx - aw / 2).toFixed(1) + 'px,' + (lo + 22).toFixed(1) + 'px,0)';
+      /* it rides under the surface up to the card's middle and stays there as the water covers the card */
+      var ay = Math.max(lo + 22, ((el.offsetHeight || H) - (amtEl.offsetHeight || 56)) / 2);
+      var t = 'translate3d(' + (mx - aw / 2).toFixed(1) + 'px,' + ay.toFixed(1) + 'px,0)';
       if (t !== lastA) { amtEl.style.transform = t; lastA = t; }
     }
     function onPeak() {
@@ -426,7 +429,7 @@
       '<span class="r14-card__top"><span class="r14-card__n"><b>' + esc(p.name) + '</b><span class="r14-card__ex">Example</span></span><span class="k-money" aria-label="Balance ' + fmt(S.bal[id]) + '">' + fmt(S.bal[id]) + '</span></span>' +
       '<i class="r14-mark" aria-hidden="true"></i><i class="r14-mark r14-mark--r" aria-hidden="true"></i><span class="r14-card__sea" aria-hidden="true"></span>' +
       '<i class="r14-grab" aria-hidden="true"></i>' +
-      '<span class="r14-amt" aria-hidden="true"><span class="k-money r14-amt__n"><span>+' + fmt(num(S.add.amt)) + '</span><span class="r14-amt__fill">+' + fmt(num(S.add.amt)) + '</span></span><span class="r14-amt__h">Drag up to add</span></span></div>';
+      '<span class="r14-amt" aria-hidden="true"><span class="k-money r14-amt__n"><span>+' + fmt(num(S.add.amt)) + '</span></span><span class="r14-amt__h">Drag up to add</span></span></div>';
   }
   function confirmHTML(p, v) {
     return '<button type="button" class="p8-sr" data-confirm>Add ' + fmt(v) + ' to ' + esc(p.name) + '</button><p class="p8-sr" aria-live="polite" id="r14live"></p>';
@@ -566,15 +569,14 @@
       '<div class="r14-dock"><button type="button" class="r14-quiet r14-in" data-r14="photo">' + K.icon('camera') + 'Add a photo</button>' +
       '<button type="button" class="r14-btn r14-in" data-r14="done">Done</button></div>');
     /* laid out from the bottom: Done and Add a photo low, the words 24 above them, the card 24 above the words. The card goes back to its
-       Wallet size (Home's front card, full width × 300): it never stretches; its bottom edge rises, and the photo moves up to the faces with
-       the water riding on the table line, so the friends stay dry and the water settles below them */
+       Wallet size (Home's front card, full width × 300): it never stretches; its bottom edge rises with the card covered in the Pool's water */
     var l1 = $('.r14-l1', s), dock = $('.r14-dock', s), Hs = s.offsetHeight;
     var dockTop = Hs - safeB - 32 - dock.offsetHeight, textTop = dockTop - 24 - l1.offsetHeight, h1 = 300, y1 = textTop - 24 - h1;
     l1.style.top = textTop + 'px';
     var h0 = el.offsetHeight, y0 = el.offsetTop, ph0 = C.ph || { s: 1, top: 0 }, Wc = el.offsetWidth;
-    /* the photo's end crop: the standing friends' heads near the top; the water's end line: just under the seated row (the table) */
-    var ph1s = Math.max(Wc / PHOTO.n, ph0.s), ph1 = { s: ph1s, top: -PHOTO.heads * ph1s + 24 };
-    var surf0 = h0 - C.L, surf1 = ph1.top + PHOTO.sit * ph1s;
+    /* the photo re-crops to cover the new size; the card stays covered (locked 10 Dec) */
+    var ph1 = C.cover(Wc, h1);
+    var surf0 = h0 - C.L, surf1 = -28; /* the card stays covered: the surface rides above its top */
     el.style.bottom = 'auto'; el.style.top = y0 + 'px';
     var ins = $$('.r14-in', s);
     /* the words are there from the first frame of the lift (a 200ms fade); the faces and the buttons follow by a beat */
@@ -770,7 +772,7 @@
       var tries = 0;
       var go = function () {
         var c = CUR; if (!c) { if (tries++ < 60) { requestAnimationFrame(go); } return; }
-        if (still) { c.L = c.LL; c.done = true; stillLand(c); return; }
+        if (still) { c.L = c.FULL; c.done = true; stillLand(c); return; }
         setTimeout(function () { play('land'); }, 400);
       };
       go();

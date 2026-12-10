@@ -6,9 +6,9 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
 
-  var OPTS = [['1', 'In the card', 'Calm. The card lifts and grows, the water sloshes; under it what happened and who sees it; one Done'],
-              ['2', 'In the Pool', 'The review is a sheet over the Pool; it drops away, your moment glides into the chat and a drop falls into the water'],
-              ['3', 'The whole screen', 'Loud. The card opens into the screen and the surge floods it; Done drains it back to the Pool page']];
+  var OPTS = [['1', 'In the card', 'Yes 7, kept as a motion: the card lifts and grows. Now covered in water when full'],
+              ['2', 'In the Pool · locked', 'Locked 10 Dec (yes 8). The water now covers the whole card; the sheet drops away, your bubble rises, your drop falls'],
+              ['3', 'The whole screen · cut', 'Cut 10 Dec (no 6): "the whole screen turned red and lacked detail"']];
   var SEE = [['review', '1 · The review (Fill the card)'], ['fill', '2 · A fill (drag up, let go short: it drains back)'], ['land', '3 · The landing (fill past the line, let go)']];
   var RATE = [['OPT-1', 'In the card'], ['OPT-2', 'In the Pool'], ['OPT-3', 'The whole screen']];
   var KEEPS = ['follow', 'count', 'line', 'drain', 'twotone', 'tilt', 'present', 'sheet', 'moment', 'flood'];
