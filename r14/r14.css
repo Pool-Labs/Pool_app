@@ -113,7 +113,7 @@
 .r14-sheet__h .r14-ex { position: absolute; right: var(--spacing-page); top: calc(-1 * var(--spacing-xs)); padding: 0; }
 .r14-sheet .r14-t { font-size: var(--text-display-pool); line-height: var(--leading-display-pool); padding-right: var(--spacing-xxl); }
 .r14-sheet .r14-rows { margin: var(--spacing-md) var(--spacing-page) 0; }
-.r14-sheet .r14-card { position: relative; inset: auto; height: 400px; margin: var(--spacing-xl) var(--spacing-page) 0; }
+.r14-sheet .r14-card { position: relative; inset: auto; height: clamp(260px, calc(100dvh - 400px), 400px); /* the Pool stays in view above the sheet on a short screen */ margin: var(--spacing-xl) var(--spacing-page) 0; }
 /* the Pool page behind steps back as iOS does: 0.94, its corners rounded; the area around it stays the page colour */
 #s-pool.r14-back { transform-origin: 50% 100%; transition: transform var(--duration-slow) var(--ease), border-radius var(--duration-slow) var(--ease); }
 #s-pool.r14-back.is-back { transform: scale(.94); border-radius: var(--rounded-card); overflow: hidden; }

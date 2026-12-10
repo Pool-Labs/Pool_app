@@ -8,6 +8,11 @@ Deep links:
 - Add `&still=1` for no motion and no switcher. With `&r14=land`, it shows the settled landing.
 - `?opt=N&s=home` starts from Home: + → pick → amount → Review.
 
+## After the real-iPhone check (9 Dec)
+- On iPhone 15 Safari the visible screen is about 390x664 with the toolbar, and option 2's sheet covered the whole Pool. The sheet's card is now `clamp(260px, 100dvh - 400px, 400px)` (400 at 844 tall, 260 on a short screen), so the Pool's header stays in view above the sheet.
+- A short card gets a shorter travel to the marks (`min(120, 36% of the card)`), so less of the photo goes under water. At 260 the front row is still partly covered when full: the cost of a short screen.
+- Checked on a real iPhone 15 (iOS 17.3, Safari, BrowserStack): option 1's review, all three landings, option 2's sheet.
+
 ## Final polish (after the second and last judging, `FIXES-2.md`; this wins over the sections below)
 **Fill the card**
 1. "+$40" rests in white at 80%: 3.5:1 on #D93042, passing 3:1 for large text. A solid white copy over it is clipped from the bottom by the fill fraction, so the number fills with the water. Ticks and crescendo are as before.

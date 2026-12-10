@@ -237,7 +237,7 @@
     var sea = $('.r14-card__sea', el), grab = $('.r14-grab', el), amtEl = $('.r14-amt', el), nEl = $('.r14-amt__n', el), hEl = $('.r14-amt__h', el), marksEl = $$('.r14-mark', el);
     var H = el.offsetHeight || 300, W = el.offsetWidth || 350, AMT = opt.amt, col = colours(opt.pid);
     /* rest deep enough for the amount under the surface; 120pt of thumb travel from rest to the marks */
-    var L0 = Math.max(96, Math.round(H * 0.22)), LL = L0 + 120;
+    var L0 = Math.max(96, Math.round(H * 0.22)), LL = L0 + Math.min(120, Math.round(H * 0.36)); /* a short card (a short phone screen) gets a shorter travel so the faces stay dry */
     var C = { el: el, mode: 'rest', L: L0, v: 0, Lt: L0, x: W / 2, amt: 0, best: 0, two: 0, twoTo: 0, Lb: L0, lag: 0, lagV: 0, t: 0, held: false, done: false, surgeT: 0, peaked: false, onTop: null, still: false, local: LOCAL };
     el.style.setProperty('--r14-line', LL + 'px');
     /* faces stay dry: the photo is placed so its table line (under the front row's chins) sits at the marks; the front row's eyes are then
