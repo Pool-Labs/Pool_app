@@ -12,7 +12,7 @@
   'use strict';
   var html = document.documentElement, qs = new URLSearchParams(location.search);
   /* Round 14: the Pool page is the locked one (R13c option 2, the Pool's own light tint); ?opt= now picks the landing (r14.js) */
-  var OPT = '2', L14 = ['1', '2', '3'].indexOf(qs.get('opt')) >= 0 ? qs.get('opt') : '1';
+  var OPT = '2', L14 = ['1', '2', '3'].indexOf(qs.get('opt')) >= 0 ? qs.get('opt') : '2'; /* option 2 locked 10 Dec */
   var X, S, D, K, KT, fmt, calm = false, still = false, reduced = false, ready = false;
   var BAR_H = 48, BAR_B = 32, BASE = 44, PER = 0.3, SLACK = 14;
   /* the bar rests 32pt above the bottom edge whatever the balance (the thumb's spot) and rides the surface above it; the water is
