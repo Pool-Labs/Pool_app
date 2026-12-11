@@ -1,0 +1,243 @@
+/* Round 15 · the card. Every colour, size, radius, spacing step, shadow and duration is a token from tokens.css (named after DESIGN.md).
+   Text: 16 body / 14 secondary / 13 caption (Figtree), display-pool 26 (Fraunces 900), money 34 / 20 (Titan One).
+   Parts reused as they are: the sheet (R14 option 2), the covered card (fill-card, R14), bubble-money-mine (R14), receipt rows, photo
+   moments, Drippy's popover part, the quiet and primary buttons. Names, photos, places, card numbers and amounts are examples. */
+:root { --r15-top: calc(var(--k-safe-t) + var(--spacing-xl)); --r15-strip: 52px; }
+
+/* ---------- The sheet (R14 option 2, locked): white, radius 30, grabber; the Pool page behind steps back to 0.94 with rounded corners and an
+   ink 10% dim (r14.css: #s-pool.r14-back.is-back), the frame around it the Pool's light tint, never iOS black ---------- */
+.r15-veil { position: absolute; z-index: 79; inset: 0; }
+.r15-sheet { position: fixed; z-index: 80; top: var(--r15-top); bottom: 0; left: 0; right: 0; width: min(100%, 430px); max-width: none; height: auto; max-height: none;
+  margin: 0 auto; padding: 0; border: 0; border-radius: var(--rounded-sheet) var(--rounded-sheet) 0 0; background: var(--color-bg); color: var(--color-ink); overflow: visible;
+  font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); -webkit-user-select: none; user-select: none; overscroll-behavior: contain;
+  transform: translateY(100%); will-change: transform; }
+.r15-sheet[open] { display: flex; flex-direction: column; }
+.r15-sheet.is-up { transform: none; }
+/* stepping back under a second sheet, and forward again, on the interface curve; never while a finger drags it */
+.r15-sheet.is-up:not(.is-drag) { transition: transform var(--duration-slow) var(--ease); }
+/* content-height sheets (the snap, who can use it) sit at the bottom like r14's add sheet */
+.r15-sheet--fit { top: auto; max-height: calc(100dvh - var(--k-safe-t) - var(--spacing-xxl)); }
+.r15-grab { position: absolute; z-index: 2; left: 50%; top: var(--spacing-sm); width: 36px; height: 5px; margin-left: -18px; border-radius: var(--rounded-full); background: color-mix(in srgb, var(--color-ink) 18%, transparent); pointer-events: none; }
+/* a second sheet over this one: this one dims with ink at 10% and steps back a little, as the Pool page does */
+.r15-dim { position: absolute; z-index: 9; inset: 0; border-radius: inherit; background: color-mix(in srgb, var(--color-ink) 10%, transparent); opacity: 0; pointer-events: none;
+  transition: opacity var(--duration-slow) var(--ease); }
+.r15-sheet.is-under > .r15-dim { opacity: 1; }
+.r15-sheet.is-under { transform-origin: 50% 0; transform: scale(.94); }
+.r15-sheet :is(button, [tabindex]):focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.r15-sheet:focus, .r15-sheet [tabindex="-1"]:focus { outline: none; }
+
+/* the top row: a 44 round close button (soft, the quiet button's colour on the white sheet), and per option a title or controls */
+.r15-top { flex: none; position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; height: var(--spacing-touch); margin-top: var(--spacing-lg); padding: 0 var(--spacing-lg); touch-action: none; }
+.r15-circ { flex: none; display: grid; place-items: center; width: var(--spacing-touch); height: var(--spacing-touch); border: 0; padding: 0; border-radius: var(--rounded-full); background: var(--color-soft); color: var(--color-ink);
+  transition: transform var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease); }
+.r15-circ:active { transform: scale(.92); }
+.r15-sheet svg.r15-i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.r15-circ[aria-expanded="true"] { background: var(--color-line); }
+.r15-title { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin: 0; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+/* option 2: one pill holding show details (eye) and freeze (a line snowflake), where Cash App puts copy and lock */
+.r15-pill { display: flex; border-radius: var(--rounded-full); background: var(--color-soft); }
+.r15-pill .r15-circ { background: transparent; }
+.r15-pill .r15-circ[aria-pressed="true"] { background: var(--color-ink); color: var(--color-bg); }
+
+.r15-body { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none;
+  padding: var(--spacing-lg) var(--spacing-page) var(--spacing-xl); }
+.r15-body::-webkit-scrollbar { display: none; }
+.r15-sheet.is-moving .r15-body { overflow: visible; z-index: 4; } /* the card rides ahead of the sheet, over its top row */
+.r15-dock { flex: none; position: relative; z-index: 2; display: flex; align-items: center; gap: var(--spacing-md); padding: var(--spacing-lg) var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-xxl)); }
+
+/* ---------- The covered card (fill-card, locked R14): the Pool's water covers the whole card, its surface 28pt above the top; glossy
+   #D93042 → #A3101F (drawn by the water engine; the CSS gradient is the same water before it mounts); radius 22; hairline shadow at rest.
+   On the card screen it is Home's proportion, 350 × 221 (a real card's 1.586). ---------- */
+.r15-card { position: relative; width: 100%; aspect-ratio: 350 / 221; border-radius: var(--rounded-card); overflow: hidden; isolation: isolate;
+  background: linear-gradient(to bottom, var(--color-red), var(--color-red-2)); box-shadow: var(--shadow-hairline); color: var(--color-on-red);
+  transform-origin: 50% 50%; transition: box-shadow var(--duration) var(--ease); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.r15-card.is-lifted { box-shadow: var(--shadow-float); }
+/* the Pool's photo lies under the water; it shows only where a hard tilt lets the surface dip past the top corner */
+.r15-card__ph { position: absolute; inset: 0; visibility: hidden; }
+.r15-card.is-live .r15-card__ph { visibility: visible; }
+.r15-card__ph img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.r15-card__sea { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
+.r15-card__sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.r15-frost { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.r15-frost.is-cut { opacity: 0; }
+/* the face: white words only, one colour in the card; no outlines, no chips, no network logo, no bank name */
+.r15-card__t, .r15-card__b { position: absolute; z-index: 3; left: var(--spacing-page); right: var(--spacing-page); display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); pointer-events: none; }
+.r15-card__t { top: var(--spacing-lg); min-height: 28px; }
+.r15-card__b { bottom: var(--spacing-lg); font: 600 var(--text-secondary) / var(--leading-secondary) var(--font-body); }
+.r15-card__t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); white-space: nowrap; }
+.r15-wm { font: var(--font-weight-money) var(--text-money-row) / var(--leading-money) var(--font-money); letter-spacing: 0; }
+.r15-l4 { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* words on red arrive and leave with a wipe, never an opacity fade (white over red passes through pink) */
+.r15-card__b { clip-path: inset(-4px); transition: clip-path var(--duration) var(--ease); }
+.r15-card__b.is-off { clip-path: inset(-4px -4px -4px 100%); }
+.r15-det { position: absolute; z-index: 4; left: var(--spacing-page); right: var(--spacing-xs); bottom: var(--spacing-md); display: flex; flex-direction: column; align-items: stretch;
+  visibility: hidden; clip-path: inset(-4px 100% -4px -4px); transition: clip-path var(--duration) var(--ease), visibility 0s linear var(--duration); }
+.r15-det.is-on { visibility: visible; clip-path: inset(-4px -4px -4px -4px); transition: clip-path var(--duration) var(--ease), visibility 0s; }
+/* tap the number (or its copy icon: one 44 target across the row) to copy it */
+.r15-num { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-sm); min-height: var(--spacing-touch); margin: 0; padding: 0; border: 0; background: transparent; color: var(--color-on-red); text-align: left;
+  font: var(--font-weight-money) var(--text-money-row) / var(--leading-money) var(--font-money); letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; border-radius: var(--rounded-sm); }
+.r15-num .r15-i { width: 20px; height: 20px; margin-right: var(--spacing-md); }
+.r15-card .r15-num:focus-visible { outline-color: var(--color-on-red); }
+.r15-exp { display: flex; gap: var(--spacing-lg); margin-top: calc(-1 * var(--spacing-xs)); font: 600 var(--text-secondary) / var(--leading-secondary) var(--font-body); font-variant-numeric: tabular-nums; }
+/* Face ID (the iOS glyph: four corner brackets and a simple face that resolves into a check), 64, white, centred on the card */
+.r15-fid { position: absolute; z-index: 5; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; color: var(--color-on-red); visibility: hidden; pointer-events: none; overflow: visible; }
+.r15-fid.is-on { visibility: visible; }
+.r15-fid path { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- The balance on the screen: money-hero 34 ink with "in Friday dinners" (14 ink 2) on its baseline; one Example (caption ink 3) ---------- */
+.r15-bal { display: flex; align-items: baseline; gap: var(--spacing-sm); margin: var(--spacing-xl) 0 0; }
+.r15-bal .k-money { font-size: var(--text-money-hero); line-height: var(--leading-money); letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.r15-bal__in { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r15-ex { margin-left: auto; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r15-frz { margin: var(--spacing-sm) 0 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); text-wrap: pretty; }
+.r15-frz[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) { .r15-frz { animation: r15-in var(--duration) var(--ease) both; } }
+@keyframes r15-in { from { opacity: 0; translate: 0 var(--spacing-xs); } to { opacity: 1; translate: 0 0; } }
+
+/* ---------- Buttons: the sun (primary, 52, one per screen), quiet (soft, 44), a 44 quiet round ---------- */
+.r15-sun { flex: 1; display: flex; align-items: center; justify-content: center; gap: var(--spacing-sm); height: 52px; padding: 0 var(--spacing-xl); border: 0; border-radius: var(--rounded-full);
+  background: var(--color-primary); color: var(--color-on-primary); font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body);
+  transition: transform var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease); }
+.r15-sun:active { transform: scale(.97); background: var(--color-primary-pressed); }
+.r15-quiet { display: flex; align-items: center; justify-content: center; gap: var(--spacing-sm); width: 100%; height: var(--spacing-touch); border: 0; border-radius: var(--rounded-full); background: var(--color-soft); color: var(--color-ink);
+  font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); transition: transform var(--duration-fast) var(--ease); }
+.r15-quiet:active { transform: scale(.97); }
+.r15-dock [hidden] { display: none; }
+
+/* ---------- Option 1 · Wallet: the ••• popover menu (Drippy's popover part: 254, radius 12, float shadow, no scrim, plain rows) ---------- */
+#r15more { anchor-name: --r15-more; }
+.r15-menu { position: fixed; margin: 0; inset: auto; width: 254px; padding: var(--spacing-xs) 0; border: 0; border-radius: var(--rounded-sm); background: var(--color-bg); color: var(--color-ink);
+  box-shadow: var(--shadow-float); overflow: visible; position-anchor: --r15-more; position-area: block-end span-inline-start; margin-block-start: var(--spacing-sm); position-try-fallbacks: flip-block;
+  transform-origin: calc(100% - 22px) 0; }
+.r15-menu[hidden] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .r15-menu { opacity: 0; translate: 0 calc(-1 * var(--spacing-xs)); scale: .97;
+    transition: opacity var(--duration-fast) var(--ease), translate var(--duration-fast) var(--ease), scale var(--duration-fast) var(--ease), display var(--duration-fast), overlay var(--duration-fast);
+    transition-behavior: allow-discrete; }
+  .r15-menu.is-open { opacity: 1; translate: 0 0; scale: 1; }
+  .r15-menu:popover-open { opacity: 1; translate: 0 0; scale: 1;
+    @starting-style { opacity: 0; translate: 0 calc(-1 * var(--spacing-xs)); scale: .97; } }
+}
+.r15-menu [focusgroup] { display: flex; flex-direction: column; }
+.r15-mi { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: var(--spacing-touch); padding: 0 var(--spacing-lg); border: 0; background: transparent; text-align: left;
+  font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); transition: background-color var(--duration-fast) var(--ease); }
+.r15-mi + .r15-mi { border-top: 1px solid var(--color-line); }
+.r15-mi:active, .r15-mi:hover { background: var(--color-soft); }
+.r15-mi:focus-visible { outline: 2px solid var(--color-ink); outline-offset: -2px; }
+.r15-mi .r15-i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* your spends: receipt rows (the locked part), the place's photo or a line icon as the 40 round image */
+.r15-h { margin: var(--spacing-xxl) 0 var(--spacing-xs); font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r15-rcs { margin: 0; padding: 0; list-style: none; }
+.r15-rc { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 56px; padding: 0; border: 0; background: transparent; color: var(--color-ink); text-align: left; }
+.r15-rcs li + li .r15-rc::before { content: ""; position: absolute; left: 52px; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r15-rc__i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--rounded-full); overflow: hidden; background: var(--color-soft); color: var(--color-ink-2); }
+.r15-rc__i img { width: 100%; height: 100%; object-fit: cover; }
+.r15-rc__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.r15-rc__l { font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); }
+.r15-rc__s { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r15-rc .k-money { flex: none; font-size: var(--text-money-row); line-height: var(--leading-money); letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--color-ink); }
+
+/* ---------- Option 2 · Cash App: the card with the upper half breathing around it, then three settings rows ---------- */
+.r15-sheet--o2 .r15-body { display: flex; flex-direction: column; padding-bottom: calc(var(--k-safe-b) + var(--spacing-xxl)); }
+.r15-hero { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; min-height: 0; padding: var(--spacing-xl) 0; }
+.r15-set { margin: var(--spacing-lg) 0 0; padding: 0; list-style: none; }
+.r15-set li, .r15-set .r15-row { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 56px; padding: 0; border: 0; background: transparent; color: var(--color-ink); text-align: left;
+  font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); }
+.r15-set li + li::before { content: ""; position: absolute; left: 32px; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r15-set .r15-i { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.r15-set__l { flex: 1; min-width: 0; }
+.r15-ok { color: var(--color-ok); }
+.r15-faces { display: flex; }
+.r15-faces img { width: 24px; height: 24px; border-radius: var(--rounded-full); object-fit: cover; box-shadow: 0 0 0 2px var(--color-bg); }
+.r15-faces img + img { margin-left: calc(-1 * var(--spacing-sm)); }
+.r15-set .r15-ex { margin-left: 0; }
+
+/* ---------- Option 3 · Everyone's cards: the six cards of the Pool as a Wallet stack (Pool's own Home stack, locked R11) ---------- */
+.r15-stack { position: relative; margin-top: 0; }
+.r15-stack .r15-card { position: absolute; left: 0; right: 0; top: 0; will-change: transform; box-shadow: var(--shadow-hairline), 0 -2px 8px -3px color-mix(in srgb, var(--color-ink) 34%, transparent); }
+.r15-stack .r15-card:first-child { box-shadow: var(--shadow-hairline); }
+.r15-hit { position: absolute; z-index: 6; left: 0; right: 0; top: 0; height: var(--r15-strip); padding: 0; border: 0; background: transparent; border-radius: var(--rounded-card) var(--rounded-card) 0 0; }
+.r15-card.is-front .r15-hit { display: none; }
+.r15-stack .r15-card:focus-within { outline: none; }
+.r15-hit:focus-visible { outline: 2px solid var(--color-on-red); outline-offset: -4px; }
+.r15-fr { display: flex; align-items: center; gap: var(--spacing-sm); min-width: 0; }
+.r15-fr img { flex: none; width: 28px; height: 28px; border-radius: var(--rounded-full); object-fit: cover; }
+.r15-fr b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); white-space: nowrap; }
+.r15-last { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.r15-stack .r15-card__t { top: calc((var(--r15-strip) - 28px) / 2); min-height: 28px; }
+.r15-cap { margin: var(--spacing-md) 0 0; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); text-wrap: pretty; }
+.r15-under { position: relative; }
+.r15-under > [hidden] { display: none; }
+.r15-fm { margin-top: var(--spacing-xs); }
+.r15-fmh b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+/* a short screen (Safari with its toolbar): the sheet's own margins close in */
+.r15-sheet.is-short .r15-top { margin-top: var(--spacing-md); }
+.r15-sheet.is-short .r15-body { padding-top: var(--spacing-sm); padding-bottom: var(--spacing-sm); }
+.r15-sheet.is-short .r15-dock { padding-top: var(--spacing-md); padding-bottom: calc(var(--k-safe-b) + var(--spacing-page)); }
+.r15-sheet.is-short .r15-bal { margin-top: var(--spacing-lg); }
+.r15-fm .r15-rc { cursor: default; }
+.r15-fm .r15-rc::before, .r15-fm .r15-rc::after { content: ""; position: absolute; left: 52px; right: 0; height: 1px; background: var(--color-line); }
+.r15-fm .r15-rc::before { top: 0; } .r15-fm .r15-rc::after { bottom: 0; }
+@media (prefers-reduced-motion: no-preference) { .r15-under > :not([hidden]) { animation: r15-in var(--duration) var(--ease) both; } }
+
+/* ---------- Who can use it: a small sheet over the card sheet (iOS stacked sheets) ---------- */
+.r15-who__h { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); padding: var(--spacing-xl) var(--spacing-lg) 0 var(--spacing-page); }
+.r15-st { margin: 0; font: var(--font-weight-display) var(--text-display-pool) / var(--leading-display-pool) var(--font-display); font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; letter-spacing: var(--tracking-display); color: var(--color-ink); text-wrap: balance; }
+.r15-who__sub { margin: var(--spacing-sm) var(--spacing-page) 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r15-ppl { margin: var(--spacing-md) var(--spacing-page) 0; padding: 0; list-style: none; }
+.r15-ppl li { position: relative; display: flex; align-items: center; gap: var(--spacing-md); min-height: 56px; }
+.r15-ppl li + li::before { content: ""; position: absolute; left: 52px; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r15-ppl img { flex: none; width: 40px; height: 40px; border-radius: var(--rounded-full); object-fit: cover; }
+.r15-ppl .is-dri img { object-fit: contain; border-radius: 0; }
+.r15-ppl__n { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: var(--spacing-sm); }
+.r15-ppl__n b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r15-ppl__n span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r15-ppl__l { flex: none; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+.r15-ppl .is-dri span { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r15-rule { margin: var(--spacing-md) var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-xxl)); font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r15-rule .r15-ex { margin-left: var(--spacing-xs); }
+
+/* ---------- The toast ("Card number copied", Revolut): an ink pill at the top of the sheet; it is also the polite live region ---------- */
+.r15-toast { position: absolute; z-index: 12; left: 50%; top: var(--spacing-md); display: flex; align-items: center; gap: var(--spacing-sm); height: var(--spacing-touch); padding: 0 var(--spacing-page) 0 var(--spacing-lg);
+  border-radius: var(--rounded-full); background: var(--color-ink); color: var(--color-bg); font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); white-space: nowrap;
+  box-shadow: var(--shadow-float); pointer-events: none; opacity: 0; transform: translate(-50%, calc(-1 * var(--spacing-sm))); transition: opacity var(--duration) var(--ease), transform var(--duration) var(--ease); }
+.r15-toast:empty { padding: 0; }
+.r15-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.r15-toast .r15-i { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: reduce) { .r15-toast { transform: translate(-50%, 0); } }
+
+/* ---------- A tap becomes a moment: the iOS notification banner (light material, radius 24, the app icon on a 38 rounded tile) ---------- */
+.r15-ban { position: absolute; z-index: 96; left: var(--spacing-sm); right: var(--spacing-sm); top: calc(var(--k-safe-t) + var(--spacing-sm)); display: flex; align-items: center; gap: var(--spacing-md);
+  padding: var(--spacing-md) var(--spacing-lg) var(--spacing-md) var(--spacing-md); border: 0; border-radius: var(--rounded-photo); text-align: left; color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-bg) 84%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); box-shadow: var(--shadow-float);
+  will-change: transform; transition: scale var(--duration-fast) var(--ease); }
+.r15-ban.is-press { scale: .97; }
+.r15-ban:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+.r15-ban__i { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--color-sky-3); overflow: hidden; }
+.r15-ban__i img { width: 30px; height: 30px; }
+.r15-ban__t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.r15-ban__h { display: flex; justify-content: space-between; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r15-ban__t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r15-ban__s { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); }
+
+/* the snap: the sheet over the Pool page; a camera viewfinder (photo-moment radius 24, cover crop), the iOS shutter, a quiet way out */
+.r15-snap__h { padding: var(--spacing-xxl) var(--spacing-page) 0; }
+.r15-snap__s { margin: var(--spacing-sm) 0 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r15-vf { position: relative; height: clamp(260px, calc(100dvh - 330px), 470px); margin: var(--spacing-lg) var(--spacing-page) 0; border-radius: var(--rounded-photo); overflow: hidden; background: var(--color-ink); }
+.r15-vf img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.r15-blink { position: absolute; z-index: 1; inset: 0; background: var(--color-ink); opacity: 0; pointer-events: none; }
+.r15-shutter { position: absolute; z-index: 2; left: 50%; bottom: var(--spacing-page); display: grid; place-items: center; width: 84px; height: 84px; margin-left: -42px; padding: 0;
+  border: 4px solid var(--color-bg); border-radius: var(--rounded-full); background: transparent; }
+.r15-shutter i { display: block; width: 68px; height: 68px; border-radius: var(--rounded-full); background: var(--color-bg); transition: transform var(--duration-fast) var(--ease); }
+.r15-shutter:active i, .r15-shutter.is-press i { transform: scale(.9); }
+.r15-shutter:focus-visible { outline: 2px solid var(--color-bg); outline-offset: 3px; }
+.r15-snap .r15-quiet { width: auto; margin: var(--spacing-lg) var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-xxl)); }
+
+/* your moment in the chat: the photo first (photo-moment, 24 radius, your side, 240 wide), then bubble-money-mine, its caption, your face */
+.b-mb.b-ms .b-col { max-width: none; }
+.b-mb.b-ms:last-child { margin-bottom: var(--spacing-lg); }
+.r15-ms__ph { width: 240px; height: 300px; margin-bottom: var(--spacing-xs); border-radius: var(--rounded-photo); overflow: hidden; }
+.r15-ms__ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.r14-fly.r15-fly { transform-origin: 100% 100%; }
+.r14-fly.r15-fly .b-col { max-width: none; }

@@ -1,0 +1,209 @@
+/* Pool app · Round 7 kit: ONE look for all three structures, so only the structure differs.
+   Built from what he liked: Camera roll's white + candid photos + one yellow action,
+   Liquid light's calm, Poster club's simple layout, the website's type and colours.
+   Every class starts with k- so structure pages can add their own without clashes. */
+
+:root {
+  /* r13c2: the kit's names now point at DESIGN.md's tokens (tokens.css), so every screen shares one source */
+  --k-ink: var(--color-ink);          /* text, ink buttons */
+  --k-ink-2: var(--color-ink-2);      /* secondary text */
+  --k-ink-3: var(--color-ink-3);      /* the lightest text allowed: 4.5:1 on white and on sky 3 (was #6B7686) */
+  --k-line: var(--color-line);        /* hairlines */
+  --k-soft: var(--color-soft);        /* the only grey surface, used rarely */
+  --k-bg: var(--color-bg);
+  --k-sun: var(--color-primary);      /* THE action colour: one sun pill per screen */
+  --k-sun-press: var(--color-primary-pressed);
+  --k-sky: var(--color-sky);
+  --k-sky-2: var(--color-sky-2);
+  --k-sky-3: var(--color-sky-3);
+  --k-red: var(--color-red);
+  --k-red-2: var(--color-red-2);
+  --k-red-3: var(--color-red-3);
+  --k-ok: var(--color-ok);
+  --k-r-photo: var(--rounded-photo);
+  --k-r-sheet: var(--rounded-sheet);
+  --k-r-card: var(--rounded-card);
+  --k-pad: var(--spacing-page);       /* page side padding */
+  --k-tab-h: 64px;                    /* the tab-bar part */
+  --k-safe-b: env(safe-area-inset-bottom, 0px);
+  --k-safe-t: env(safe-area-inset-top, 0px);
+  --k-ease: var(--ease);
+  --k-spring: cubic-bezier(.34, 1.4, .5, 1);
+  --k-shadow-float: var(--shadow-float);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: #EEF1F4; color: var(--k-ink); font: 400 16px/1.4 Figtree, system-ui, -apple-system, sans-serif; touch-action: manipulation; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+img { display: block; max-width: 100%; }
+p, h1, h2, h3, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+
+/* ---------- App frame: the whole phone on a phone, a centred column on a wide window ---------- */
+.k-app { position: relative; max-width: 430px; height: 100dvh; margin: 0 auto; background: var(--k-bg); overflow: hidden; }
+@media (min-width: 600px) { .k-app { box-shadow: 0 0 0 1px rgba(23, 43, 71, .06), 0 30px 80px -30px rgba(23, 43, 71, .35); } }
+.k-screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--k-bg); }
+.k-screen[hidden] { display: none; }
+.k-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding-top: calc(var(--k-safe-t) + 52px); padding-bottom: calc(var(--k-tab-h) + var(--k-safe-b) + 40px); }
+.k-scroll--notab { padding-bottom: calc(var(--k-safe-b) + 32px); }
+.k-page { padding: 0 var(--k-pad); }
+
+/* ---------- Type: the website mix ---------- */
+.k-title { font: 900 34px/.95 Fraunces, serif; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; letter-spacing: -.02em; }
+.k-title--xl { font-size: 44px; }
+.k-h2 { font: 900 22px/1 Fraunces, serif; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; letter-spacing: -.01em; }
+.k-money { font-family: "Titan One", Figtree, sans-serif; font-weight: 400; letter-spacing: .005em; line-height: 1; }
+.k-money--hero { font-size: 64px; }
+.k-money--l { font-size: 40px; }
+.k-money--m { font-size: 22px; }
+.k-money--s { font-size: 17px; }
+.k-body { font-size: 16px; line-height: 1.4; }
+.k-sub { font-size: 14.5px; line-height: 1.35; color: var(--k-ink-2); }
+.k-tiny { font-size: 13px; line-height: 1.3; color: var(--k-ink-3); }
+.k-strong { font-weight: 700; }
+
+/* Section heading, optionally with the soft sky block behind the word (the Scrapbook idea, done clean) */
+.k-sec { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 30px 0 12px; }
+.k-sec__t { position: relative; z-index: 0; font: 700 17px/1.2 Figtree, sans-serif; }
+.k-sec--mark .k-sec__t::before { content: ""; position: absolute; z-index: -1; left: -6px; right: -8px; top: 42%; bottom: -3px; border-radius: 6px; background: var(--k-sky-2); opacity: .55; }
+.k-sec__more { font-size: 14.5px; font-weight: 600; color: var(--k-ink-2); min-height: 44px; display: inline-flex; align-items: center; }
+
+/* ---------- Top bar ---------- */
+.k-top { position: absolute; z-index: 20; left: 0; right: 0; top: 0; height: calc(var(--k-safe-t) + 52px); padding: var(--k-safe-t) 12px 0 var(--k-pad);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; background: rgba(255, 255, 255, .86);
+  -webkit-backdrop-filter: saturate(170%) blur(18px); backdrop-filter: saturate(170%) blur(18px); }
+.k-top--clear { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.k-top__t { font: 700 17px/1 Figtree, sans-serif; }
+.k-top__r { display: flex; align-items: center; gap: 4px; }
+
+/* ---------- Buttons ---------- */
+.k-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 56px; padding: 0 26px; border-radius: 28px;
+  background: var(--k-sun); color: var(--k-ink); font: 700 17px/1 Figtree, sans-serif; letter-spacing: .005em; transition: transform .14s var(--k-ease), background-color .14s; }
+.k-btn:active { transform: scale(.97); background: var(--k-sun-press); }
+.k-btn--block { display: flex; width: 100%; }
+.k-btn--ink { background: var(--k-ink); color: #fff; }
+.k-btn--ink:active { background: #0E1E34; }
+.k-btn--soft { background: var(--k-soft); color: var(--k-ink); }
+.k-btn--soft:active { background: #E8EBEF; }
+.k-btn--s { height: 44px; padding: 0 18px; border-radius: 22px; font-size: 15.5px; }
+.k-btn svg { width: 20px; height: 20px; }
+.k-ibtn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; color: var(--k-ink); transition: background-color .14s; }
+.k-ibtn:active { background: var(--k-soft); }
+.k-ibtn--soft { background: var(--k-soft); }
+.k-ibtn--glass { background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.k-ibtn svg { width: 22px; height: 22px; }
+.k-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 72px; height: 48px; padding: 0 18px; border-radius: 24px;
+  background: var(--k-soft); font: 700 17px/1 Figtree, sans-serif; transition: background-color .14s, color .14s, transform .14s; }
+.k-chip[aria-pressed="true"] { background: var(--k-ink); color: #fff; }
+.k-chip:active { transform: scale(.96); }
+.k-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-weight: 600; color: var(--k-ink); }
+
+/* ---------- Faces ---------- */
+.k-av { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: var(--k-soft); }
+.k-av--s { width: 28px; height: 28px; }
+.k-av--m { width: 48px; height: 48px; }
+.k-av--l { width: 64px; height: 64px; }
+.k-av--new { box-shadow: 0 0 0 2.5px #fff, 0 0 0 5px var(--k-sun); }
+.k-faces { display: flex; align-items: center; }
+.k-faces > .k-av { box-shadow: 0 0 0 2px #fff; }
+.k-faces > .k-av + .k-av { margin-left: -9px; }
+.k-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--k-red); }
+
+/* ---------- Rows ---------- */
+.k-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 0; text-align: left; }
+.k-row + .k-row { border-top: 1px solid var(--k-line); }
+.k-row__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.k-row__t { font-weight: 700; font-size: 16.5px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-row__s { font-size: 14px; color: var(--k-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-row__end { flex: none; text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.k-thumb { flex: none; width: 52px; height: 52px; border-radius: 16px; object-fit: cover; background: var(--k-soft); }
+
+/* ---------- Pool card (each person's virtual card for a pool) ---------- */
+.k-card { position: relative; width: 100%; aspect-ratio: 1.586; border-radius: var(--k-r-card); overflow: hidden; color: #fff; background: var(--k-ink);
+  box-shadow: var(--k-shadow-float); isolation: isolate; }
+.k-card > img.k-card__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.k-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(10, 20, 36, .05) 30%, rgba(10, 20, 36, .62) 100%); }
+.k-card--red { background: linear-gradient(160deg, var(--k-red) 0%, var(--k-red-2) 62%, var(--k-red-3) 100%); }
+.k-card--sky { background: var(--k-sky); color: var(--k-ink); }
+.k-card--sun { background: var(--k-sun); color: var(--k-ink); }
+.k-card--navy { background: var(--k-ink); }
+.k-card--red::after, .k-card--sky::after, .k-card--sun::after, .k-card--navy::after { background: none; }
+.k-card__in { position: absolute; inset: 0; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; }
+.k-card__top { display: flex; align-items: center; justify-content: space-between; }
+.k-card__name { font: 700 17px/1.15 Figtree, sans-serif; text-shadow: 0 1px 10px rgba(0, 0, 0, .25); }
+.k-card--sky .k-card__name, .k-card--sun .k-card__name { text-shadow: none; }
+.k-card__amt { font-family: "Titan One", sans-serif; font-size: 34px; line-height: 1; text-shadow: 0 2px 14px rgba(0, 0, 0, .22); }
+.k-card--sky .k-card__amt, .k-card--sun .k-card__amt { text-shadow: none; }
+.k-card__meta { font-size: 13.5px; font-weight: 600; opacity: .92; }
+.k-card__brand { font-family: "Titan One", sans-serif; font-size: 16px; letter-spacing: .01em; opacity: .95; }
+
+/* ---------- Moment (an add or a spend, with or without a photo) ---------- */
+.k-moment { display: flex; flex-direction: column; gap: 10px; }
+.k-moment__head { display: flex; align-items: center; gap: 10px; }
+.k-moment__who { flex: 1; min-width: 0; }
+.k-moment__line { font-size: 15.5px; line-height: 1.3; }
+.k-moment__line b { font-weight: 700; }
+.k-moment__meta { font-size: 13px; color: var(--k-ink-3); margin-top: 2px; }
+.k-moment__photo { position: relative; border-radius: var(--k-r-photo); overflow: hidden; background: var(--k-soft); }
+.k-moment__photo img { width: 100%; aspect-ratio: 4/5; object-fit: cover; }
+.k-moment__photo--wide img { aspect-ratio: 4/3; }
+.k-sticker { position: absolute; left: 14px; bottom: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 12px; background: #fff;
+  color: var(--k-ink); font: 700 15px/1 Figtree, sans-serif; box-shadow: 0 4px 14px -4px rgba(0, 0, 0, .35); transform: rotate(-3deg); }
+.k-sticker .k-money { font-size: 18px; }
+.k-reacts { display: flex; gap: 8px; flex-wrap: wrap; }
+.k-react { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 18px; background: var(--k-soft); font-size: 15px; font-weight: 600; transition: transform .12s, background-color .12s; }
+.k-react[aria-pressed="true"] { background: var(--k-sky-3); box-shadow: inset 0 0 0 1.5px var(--k-sky); }
+.k-react:active { transform: scale(.94); }
+.k-react--add { width: 36px; padding: 0; justify-content: center; color: var(--k-ink-2); }
+
+/* ---------- Progress ---------- */
+.k-bar { position: relative; height: 8px; border-radius: 4px; background: var(--k-line); overflow: hidden; }
+.k-bar > i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--k-ink); transform-origin: left; }
+
+/* ---------- Tab bar: floating frosted pill ---------- */
+.k-tabbar { position: absolute; z-index: 30; left: 14px; right: 14px; bottom: calc(var(--k-safe-b) + 10px); height: var(--k-tab-h); border-radius: 32px;
+  display: flex; align-items: center; justify-content: space-around; padding: 0 6px; background: rgba(255, 255, 255, .84);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: var(--k-shadow-float), inset 0 0 0 1px rgba(23, 43, 71, .05); }
+.k-tab { flex: 1; height: 56px; border-radius: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--k-ink-3);
+  font: 600 11px/1 Figtree, sans-serif; letter-spacing: .01em; transition: color .15s, background-color .15s; }
+.k-tab svg { width: 24px; height: 24px; }
+.k-tab[aria-current="page"] { color: var(--k-ink); }
+.k-tab[aria-current="page"] svg { stroke-width: 2.2; }
+.k-tab:active { background: rgba(23, 43, 71, .05); }
+.k-tab__fab { flex: none; width: 52px; height: 52px; margin: 0 4px; border-radius: 26px; display: grid; place-items: center; background: var(--k-sun); color: var(--k-ink); transition: transform .14s var(--k-ease); }
+.k-tab__fab:active { transform: scale(.92); }
+.k-tab__fab svg { width: 26px; height: 26px; stroke-width: 2.4; }
+.k-fade-b { pointer-events: none; position: absolute; z-index: 25; left: 0; right: 0; bottom: 0; height: calc(var(--k-tab-h) + var(--k-safe-b) + 40px); background: linear-gradient(180deg, rgba(255, 255, 255, 0), #fff 70%); }
+
+/* ---------- Sheet ---------- */
+.k-scrim { position: absolute; z-index: 60; inset: 0; background: rgba(15, 25, 42, .32); opacity: 0; pointer-events: none; transition: opacity .25s var(--k-ease); }
+.k-scrim.is-on { opacity: 1; pointer-events: auto; }
+.k-sheet { position: absolute; z-index: 61; left: 0; right: 0; bottom: 0; max-height: 92%; overflow: auto; background: #fff; border-radius: var(--k-r-sheet) var(--k-r-sheet) 0 0;
+  padding: 10px var(--k-pad) calc(var(--k-safe-b) + 20px); transform: translateY(105%); transition: transform .38s var(--k-ease); box-shadow: 0 -10px 40px -20px rgba(23, 43, 71, .35); }
+.k-sheet.is-on { transform: translateY(0); }
+.k-grab { width: 40px; height: 5px; border-radius: 3px; background: #D7DCE2; margin: 0 auto 14px; }
+
+/* ---------- Toast ---------- */
+.k-toast { position: absolute; z-index: 90; left: 50%; top: calc(var(--k-safe-t) + 60px); transform: translate(-50%, -16px); opacity: 0; max-width: calc(100% - 40px);
+  padding: 12px 18px; border-radius: 16px; background: var(--k-ink); color: #fff; font-size: 15px; font-weight: 600; text-align: center; pointer-events: none;
+  transition: opacity .2s, transform .25s var(--k-ease); }
+.k-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Example marker ---------- */
+.k-ex { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 11px; background: var(--k-soft); color: var(--k-ink-3); font-size: 11.5px; font-weight: 700; letter-spacing: .02em; }
+
+/* ---------- Motion ---------- */
+@keyframes k-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes k-pop { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.06); } 100% { transform: scale(1); } }
+.k-rise { animation: k-rise .45s var(--k-ease) both; }
+.k-pop { animation: k-pop .5s var(--k-spring) both; }
+
+/* Stills mode and reduced motion: everything at rest.
+   r13c2: the Pool page handles reduced motion rule by rule (Modern Web Guidance · motion: never a global 0.01ms), so the blanket rule
+   below now leaves it out; the other screens (Round 12 A) keep it until their own pass. */
+html.r6-still *, html.r6-still *::before, html.r6-still *::after { animation-delay: 0s !important; animation-duration: 0s !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :not(#s-pool, #s-pool *), :not(#s-pool, #s-pool *)::before, :not(#s-pool, #s-pool *)::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
