@@ -127,17 +127,46 @@
      FREEZE: the water slows and stops mid-wave, frost crystals grow in from the edges and corners and meet in the middle, the water behind them
      turns to a frosted pane, the words turn ink as the ice reaches them. Frozen, nothing moves: a tilted card stays slanted. */
   var OVER = 28, LAGK = 0.2, SPR = 0.0016, SLOSH = 0.55, TILTK = 0.24, DAMP = 3.2, HARD = 0.436; /* HARD: 25° in radians */
+  /* the card's word boxes (card points): the Pool's name, "Pool", the holder, the last four. The water's line never crosses them (lock fix 9),
+     the crystals keep 12pt clear of them (lock fix 3), and each one switches colour whole when it freezes (lock fix 4) */
+  function wordBoxes(el) {
+    var r = el.getBoundingClientRect(), k = (r.width / (el.offsetWidth || r.width)) || 1;
+    return [el.querySelector(':scope > .r15-face b'), el.querySelector(':scope > .r15-face .r15-wm'), el.querySelector(':scope > .r15-card__b > span:first-child'), el.querySelector(':scope > .r15-card__b > .r15-l4')].map(function (e) {
+      var q = e.getBoundingClientRect(); return { el: e, l: (q.left - r.left) / k, t: (q.top - r.top) / k, r: (q.right - r.left) / k, b: (q.bottom - r.top) / k };
+    });
+  }
   function Covered(el) {
     var sea = $('.r15-card__sea', el), W = el.offsetWidth || 350, H = el.offsetHeight || 221;
     var red = cssv('--color-red') || '#d93042', red3 = cssv('--color-red-3') || '#730816';
-    var C = { el: el, W: W, H: H, lag: 0, lagV: 0, acc: 0, frozen: false, ice: false, drop: 0, dropV: 0, dip: 0, dipV: 0, spent: 0 };
+    var C = { el: el, W: W, H: H, lag: 0, lagV: 0, acc: 0, frozen: false, ice: false, drop: 0, dropV: 0, dip: 0, dipV: 0, spent: 0, refill: 0, lvPrev: null, holdY: null };
     var F = C.F = window.R14.Fluid(sea, { manual: true, cls: 'r15-fl', color: red, deep: red3, line: 'rgba(255,255,255,.62)', lineW: 1.2, c: 430, damp: DAMP,
       tiltK: TILTK, depth: H + OVER, swell: 2.2, swellS: 0.55, amb: 1 });
     var o = F.o, base = { swell: 2.2, tiltK: TILTK, amb: 1, damp: DAMP };
     el.classList.add('is-live'); el._c = C;
-    var ice = C.ice3 = Ice(el, W, H);
+    C.words = wordBoxes(el);
+    var ice = C.ice3 = Ice(el, W, H, C);
     /* the gap the tilt asks for: 0 level, a third of the card at 25° and past it */
     C.want = function () { var T = KT.T; if (!T.on || calm) { return 0; } var k = cl(Math.abs(T.g) / HARD, 0, 1); return k * (OVER + H / 3); };
+    /* lock fix 9: the line never crosses a word. For each word, the levels that would put the surface line inside its box (with a 1.2pt margin)
+       form an interval; the water holds just outside it and crosses it in a single frame once it is meant to be past it */
+    function forbidden(lv) {
+      var out = [], m = 1.2;
+      C.words.forEach(function (w) {
+        var lo = 1e9, hi = -1e9; for (var x = w.l; x <= w.r; x += 3) { var dv = H - lv - F.sy(x); lo = Math.min(lo, dv); hi = Math.max(hi, dv); }
+        out.push([H - w.b - hi - m, H - w.t - lo + m]);
+      });
+      out.sort(function (a, b) { return a[0] - b[0]; });
+      var mg = []; out.forEach(function (iv) { var l = mg[mg.length - 1]; if (l && iv[0] <= l[1]) { l[1] = Math.max(l[1], iv[1]); } else { mg.push(iv.slice()); } });
+      return mg;
+    }
+    function guard(lvWant) {
+      var prev = C.lvPrev == null ? lvWant : C.lvPrev, lv = lvWant;
+      forbidden(lvWant).forEach(function (iv) {
+        var a = iv[0], b = iv[1];
+        if (lv > a && lv < b) { lv = prev >= b - 0.01 ? b : prev <= a + 0.01 ? a : (prev - a < b - prev ? a : b); }
+      });
+      return lv;
+    }
     C.frame = function (dt) {
       if (!el.isConnected) { return false; }
       /* ice doesn't move: frozen, the water is not stepped at all, so it holds the shape it froze in (a slant included) */
@@ -146,48 +175,77 @@
         /* the card accelerating: the water lags (a damped offset driven by the acceleration), then catches up and sloshes */
         if (C.acc) { C.lagV += (-260 * C.lag - 14 * C.lagV - C.acc * LAGK) * dt; F.spread(C.acc * SPR * dt); C.lag += C.lagV * dt; C.acc = 0; }
         else if (C.lag || C.lagV) { C.lagV += (-260 * C.lag - 14 * C.lagV) * dt; C.lag += C.lagV * dt; if (Math.abs(C.lag) < 0.02 && Math.abs(C.lagV) < 0.2) { C.lag = C.lagV = 0; } }
-        /* the tilt's level: a spring with one slosh when it comes back (ω 8, ζ 0.55); the press dip on freeze: a quicker one */
         var tg = C.want(), w = 8, z = 0.55;
+        /* lock fix 9: as the phone levels, the slope flattens first (the tilt's pull off and the waves relaxed, about 150ms), then the level rises,
+           fast across the top row of words */
+        /* a refill starts when the phone is levelling: the gap asked for falls well under the most it asked for in this tilt */
+        C.wPeak = Math.max(C.wPeak || 0, tg);
+        if (!C.refill && tg < C.wPeak - 8 && C.drop > 8) { C.refill = 1e-6; }
+        if (C.refill) {
+          if (tg > C.wLast + 0.5 && tg > 8) { C.refill = 0; o.tiltK = base.tiltK; C.wPeak = tg; } /* tilting again */
+        }
+        if (C.refill) {
+          C.refill += dt;
+          var fl = Math.exp(-dt / 0.045);
+          if (C.drop > 6) { for (var q = 0; q < F.N; q++) { F.h[q] *= fl; } for (q = 0; q <= F.N; q++) { F.q[q] *= fl; } }
+          o.tiltK = base.tiltK * Math.max(0, 1 - C.refill / 0.15);
+          if (C.refill < 0.15) { tg = C.drop; C.dropV = 0; } else { w = 13; z = 0.6; }
+          if (C.drop < 0.5 && C.want() < 0.5) { C.refill = 0; o.tiltK = base.tiltK; C.wPeak = 0; }
+        }
+        C.wLast = C.want();
+        if (C.calmH) { var fh = Math.exp(-dt / 0.3); for (var q2 = 0; q2 < F.N; q2++) { F.h[q2] *= fh; } for (q2 = 0; q2 <= F.N; q2++) { F.q[q2] *= fh; } }
         for (var i = 0, h = dt / 4; i < 4; i++) { C.dropV += (w * w * (tg - C.drop) - 2 * z * w * C.dropV) * h; C.drop += C.dropV * h; C.dipV += (-170 * C.dip - C.dipK * C.dipV) * h; C.dip += C.dipV * h; }
         if (calm) { C.drop = tg; C.dropV = 0; C.dip = 0; C.dipV = 0; }
       }
-      F.lv = F.tg = H + OVER + C.lag - C.drop - C.dip - C.spent;
+      var lvWant = H + OVER + C.lag - C.drop - C.dip - C.spent;
+      F.lv = F.tg = lvWant;
       F.step(dt);
+      var lv = guard(lvWant);
+      if (Math.abs(lv - lvWant) > 1e-3) { F.lv = F.tg = lv; F.draw(); }
+      C.lvPrev = lv;
       return true;
     };
     C.dipK = 9;
     /* the highest point of the surface, in card points (negative: above the top, so the card is covered); and over a span */
     C.surface = function () { var m = -1e9; for (var x = 0; x <= F.W; x += 5) { m = Math.max(m, F.sy(x)); } return m; };
     C.surfaceIn = function (a, b) { var m = -1e9; for (var x = a; x <= b; x += 2) { m = Math.max(m, F.sy(x)); } return m; };
+    /* is the line across a word box now? (for the checks) */
+    C.crossing = function () { return C.words.some(function (w) { for (var x = w.l; x <= w.r; x += 2) { var y = F.sy(x); if (y >= w.t && y <= w.b) { return true; } } return false; }); };
     /* the gap: how far the surface sits under the card's top, the mean across the card and the least */
     C.gap = function () { var s = 0, n = 0, lo = 1e9; for (var x = 2; x <= F.W - 2; x += 4) { var y = Math.max(0, F.sy(x)); s += y; n++; lo = Math.min(lo, y); } return { mean: s / n, min: lo }; };
-    /* money left the card (the Pay presentment): the level drops by 0.3pt a dollar with one slosh */
-    C.spend = function (pt) { C.spent += pt; if (!calm) { C.dipV += 420; F.shove(-170); } };
+    /* lock fix 6: Pay's Done shows the money leaving: the level drops so the surface holds about 19pt under the card's top (the scrimmed cover
+       above it), the swell all but still so it never reaches the words; then the presentment drops away */
+    C.hold = function (y) {
+      var s0 = C.spent, s1 = OVER + y; o.swell = 0.12; C.calmH = true; /* the waves settle as it dips, so the held line is even */
+      if (calm) { C.spent = s1; return; }
+      var k = 0, kv = 0, wv = 15; /* critically damped: it dips into view and stops, never overshooting toward the words */
+      KT.anim(function (dt) { if (!el.isConnected) { return false; } for (var i = 0, h = dt / 4; i < 4; i++) { var a = wv * wv * (1 - k) - 2 * wv * kv; kv += a * h; k += kv * h; } C.spent = s0 + (s1 - s0) * k; return Math.abs(1 - k) > 0.001 || Math.abs(kv) > 0.01; });
+    };
     C.freeze = function (on, done, instant) {
       if (C.frozen === on) { if (done) { done(); } return; }
       C.frozen = on;
-      if (instant) { C.ice = on; ice.set(on ? 1 : 0); if (done) { done(); } return; }
+      if (instant) { C.ice = on; ice.prepare(); ice.set(on ? 1 : 0, true); if (done) { done(); } return; }
       if (calm) {
         /* reduced motion: frozen appears in place, a 200ms crossfade of the ice; no fronts, no slosh */
-        C.ice = on; ice.cut(on, done); if (on) { thump(); } else { tick(); }
+        C.ice = on; ice.prepare(); ice.cut(on, done); if (on) { thump(); } else { tick(); }
         return;
       }
       if (on) {
-        /* 1 · the water slows and stops: a small slosh from the press (the surface moves, a small gap opens like the tilt), then the motion
-           damps out fast and the surface stops mid-wave, holding that shape */
+        /* 1 · the water slows and stops: a small slosh from the press (the surface moves, a small gap opens like the tilt, never past the
+           words), then the motion damps out fast and the surface stops mid-wave, holding that shape */
         C.dipV += 1050; F.shove(-260); C.dipK = 9;
-        tween(0.26, function (k) { o.swell = base.swell * (1 - k); F.damp = base.damp + 14 * k * k; C.dipK = 9 + 30 * k; }, function () { C.ice = true; }, function (u) { return u; });
-        /* 2–4 · crystals grow in from the edges and corners and meet in the middle; behind them the water turns to a frosted pane and the
-           words turn ink as the ice reaches them; ticks as the ice advances, one firm haptic when it closes (about 1.4s in all) */
+        tween(0.26, function (k) { o.swell = base.swell * (1 - k); F.damp = base.damp + 14 * k * k; C.dipK = 9 + 30 * k; }, function () { C.ice = true; ice.prepare(); }, function (u) { return u; });
+        /* 2–4 · frost grows in from the edges in organic fronts (faster from the corners) and meets unevenly; behind it the water turns to a
+           uniform icy pane; each word switches to ink whole once the ice covers it; ticks as the ice advances, a firm haptic when it closes */
         var lastT = 0;
         wait(300, function () {
-          tween(1.05, function (k) { ice.set(k); if (k - lastT > 0.12 && k < 0.98) { lastT = k; tick(); } }, function () { thump(); if (done) { done(); } }, function (u) { return 1 - Math.pow(1 - u, 1.6); });
+          tween(1.05, function (k) { ice.set(k); if (k - lastT > 0.12 && k < 0.98) { lastT = k; tick(); } }, function () { thump(); ice.settle(); if (done) { done(); } }, function (u) { return 1 - Math.pow(1 - u, 1.6); });
         });
       } else {
-        /* unfreeze: the ice melts from the middle out (the pane and the crystals recede to the edges and vanish), the words go back to white,
-           then the water moves again with one slosh; a soft haptic */
+        /* unfreeze: the ice melts from the middle out (the pane and the crystals recede to the edges and vanish), each word goes back to white
+           as the melt uncovers it, then the water moves again with one slosh; a soft haptic */
         tween(0.7, function (k) { ice.set(1 - k); }, function () {
-          C.ice = false; o.swell = base.swell; F.damp = base.damp; C.dipK = 9; tick();
+          C.ice = false; o.swell = base.swell; F.damp = base.damp; C.dipK = 9; C.lvPrev = null; tick();
           var tb = 0; KT.anim(function (dt) { tb += dt; var u = tb / 0.32; o.bias = u < 1 ? SLOSH * Math.sin(Math.PI * u) : 0; return u < 1; });
           if (done) { done(); }
         }, function (u) { return u * u * (3 - 2 * u); });
@@ -197,149 +255,185 @@
     return C;
   }
 
-  /* The ice. Three layers over the water, all driven by one front f (pt in from the card's edge; 0 = no ice, FMAX = closed in the middle):
-     - frost crystals (a canvas at 2x): fine, branching fronts, feathery like frost on a window, grown procedurally from a fixed seed (the same
-       every time) along all four edges and thicker at the corners. A stem grows inward from the edge with a slight curve; side branches leave it
-       at about 60° and branch once more, each shorter. A stroke appears when the front passes its distance from the edge: white 65% at the front,
-       settling to 26% behind it, so the pattern stays faintly visible on the frosted pane;
-     - the frosted pane (.r15-ice): a 6px backdrop blur and a pale icy veil (white cooled a little toward the Pool's tint), with a faint fine grain,
-       masked to the region the front has passed (feathered 14pt). Like frost on glass it is thicker near the edges (55%) than in the middle (32%);
-     - the words: an ink copy of the card face, revealed with the front (a wipe from the top edge down over the top row, from the bottom edge up
-       over the bottom row), never a fade. Measured: white can't keep 4.5:1 on the pane; ink keeps 4.9:1 and more. */
-  var FMAX = 146;
-  function Ice(el, W, H) {
+  /* The ice (lock fixes 1–5). One arrival map T (pt) says when the ice reaches each point: frost nucleates in the corners (first, fastest)
+     and at seeded points along each edge (each a little sooner or later, faster or slower); each grows as a rounded lobe, the lobes merge and
+     meet unevenly, roughened by a fine seeded wobble. The front f runs from 0 to past the last point; a point is ice once f has passed it
+     (a 16pt feather).
+     - The pane (.r15-ice): over the water, the Pool's red frozen: the red under a white veil of 22% and a sky-3 wash of 14% (the cooling,
+       within 15%), one even colour edge to edge, so no box is left in the middle; over the photo (frozen after a tilt), a light veil and the
+       6px backdrop blur, the photo keeping its colour, never grey. A faint fine grain. Masked by the front.
+     - The crystals (a canvas at 2x): short fronds (at most 60pt), thin (1 and 0.75pt), short side branches, dense along the edges and
+       corners, the middle left sparse (only the longer fronds reach in), none within 12pt of a word; white 45% as they grow, settling to
+       25% once the ice closes.
+     - The words: each switches white to ink once, whole, in a 120ms left-to-right wipe across its own box, after the ice has covered the
+       box. A word over the photo (frozen after a tilt) stays white: there white keeps 4.5:1 and ink can't. */
+  var FE = 16, ICE = { veil: 0.22, sky: 0.14, gap: 0.10 }, XA = { grow: 0.45, rest: 0.25 };
+  function Ice(el, W, H, C) {
     var R = 22, w = Math.round(W), h = Math.round(H), dpr = Math.min(2, window.devicePixelRatio || 1);
     var seed = 20261212; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
     var pane = $('.r15-ice', el), xc = $('.r15-xtal', el), mc = $('.r15-frost', el), ink = $('.r15-inkface', el);
-    var tops = $$('.r15-face', el).filter(function (e) { return !e.closest('.r15-inkface'); })[0], bots = $$('.r15-card__b', el).filter(function (e) { return !e.closest('.r15-inkface'); })[0];
-    var inkTop = $('.r15-face', ink), inkBot = $('.r15-card__b', ink);
     mc.width = w; mc.height = h; xc.width = Math.round(w * dpr); xc.height = Math.round(h * dpr);
-    var mx = mc.getContext('2d'), img = mx.createImageData(w, h), px = img.data, N = w * h, d = new Float32Array(N), prof = new Float32Array(N), i, x, y;
-    for (y = 0; y < h; y++) {
-      for (x = 0; x < w; x++) {
-        i = y * w + x; var X0 = x + 0.5, Y0 = y + 0.5;
-        var qx = Math.max(R - X0, X0 - (W - R), 0), qy = Math.max(R - Y0, Y0 - (H - R), 0);
-        d[i] = qx > 0 && qy > 0 ? R - Math.hypot(qx, qy) : Math.min(X0, W - X0, Y0, H - Y0);
-        var t = cl((d[i] - 30) / 70, 0, 1); t = t * t * (3 - 2 * t);
-        prof[i] = (0.40 + 0.15 * (1 - t)) / 0.55; /* the pane's whiteness, relative to its 55% colour: a little thicker at the edges */
-        px[i * 4] = 255; px[i * 4 + 1] = 255; px[i * 4 + 2] = 255; px[i * 4 + 3] = 0;
-      }
+    var mx = mc.getContext('2d'), img = mx.createImageData(w, h), px = img.data, N = w * h, T = new Float32Array(N), i, x, y;
+    var G = function (cell) { var gw = Math.ceil(w / cell) + 2, gh = Math.ceil(h / cell) + 2, g = new Float32Array(gw * gh); for (var k2 = 0; k2 < g.length; k2++) { g[k2] = rnd() * 2 - 1; } return { g: g, gw: gw, c: cell }; };
+    var smp = function (Gr, X1, Y1) { var u = X1 / Gr.c, v = Y1 / Gr.c, i0 = Math.floor(u), j0 = Math.floor(v), fu = u - i0, fv = v - j0; fu = fu * fu * (3 - 2 * fu); fv = fv * fv * (3 - 2 * fv);
+      var a1 = Gr.g[j0 * Gr.gw + i0], b1 = Gr.g[j0 * Gr.gw + i0 + 1], c1 = Gr.g[(j0 + 1) * Gr.gw + i0], d1 = Gr.g[(j0 + 1) * Gr.gw + i0 + 1]; return a1 + (b1 - a1) * fu + (c1 - a1) * fv + (a1 - b1 - c1 + d1) * fu * fv; };
+    var g1 = G(96), g2 = G(40), g3 = G(22), TMAX = 0;
+    var corners = [[0, 0], [W, 0], [0, H], [W, H]];
+    /* frost nucleates at points along the edges (every 30–50pt, each starting a little later or sooner, each growing a little faster or
+       slower) and in the corners (first, and fastest); each grows as a rounded lobe and the lobes merge and meet unevenly. Arrival at a point
+       is the soonest any nucleus reaches it, roughened by a fine seeded wobble */
+    var NUC = [];
+    corners.forEach(function (c) { NUC.push([c[0], c[1], 0, 1.4]); });
+    [[0, 0, W, 0], [0, H, W, H], [0, 0, 0, H], [W, 0, W, H]].forEach(function (ed) {
+      var L = Math.hypot(ed[2] - ed[0], ed[3] - ed[1]), q = 18 + rnd() * 20;
+      while (q < L - 18) { var u = q / L; NUC.push([ed[0] + (ed[2] - ed[0]) * u, ed[1] + (ed[3] - ed[1]) * u, 4 + rnd() * 26, 0.72 + rnd() * 0.5]); q += 30 + rnd() * 20; }
+    });
+    function arrive(X0, Y0) {
+      var t = 1e9; for (var n = 0; n < NUC.length; n++) { var c = NUC[n], v = (Math.hypot(X0 - c[0], Y0 - c[1])) / c[3] + c[2]; if (v < t) { t = v; } }
+      return Math.max(0, t + 6 * (0.6 * smp(g2, X0, Y0) + 0.4 * smp(g3, X0, Y0)) + 10 * smp(g1, X0, Y0) * cl(t / 30, 0, 1));
     }
-    /* the crystals, from a fixed seed */
-    var SEG = []; /* [x0, y0, x1, y1, arc distance from the edge at the start, at the end, width] */
-    /* a feather of frost: a stem that curves a little, with short side branches every 2.5–4pt on alternating sides, leaning forward (50–60°)
-       and shortening toward the tip; the longer side branches carry a few tiny ones of their own */
-    function grow(x0, y0, ang, len, a0, lvl, wid) {
-      var step = lvl ? 2.6 : 3.2, n = Math.max(1, Math.round(len / step)), cx = x0, cy = y0, a = a0, curve = (rnd() - 0.5) * (lvl ? 0.03 : 0.045);
-      var nextB = 1.5 + rnd() * 2.5, side = rnd() < 0.5 ? -1 : 1;
+    for (y = 0; y < h; y++) { for (x = 0; x < w; x++) { i = y * w + x; T[i] = arrive(x + 0.5, y + 0.5); TMAX = Math.max(TMAX, T[i]); px[i * 4] = 255; px[i * 4 + 1] = 255; px[i * 4 + 2] = 255; px[i * 4 + 3] = 0; } }
+    var FMAX = TMAX + FE;
+    /* the words: their boxes, when the ice has covered each one (its latest point, plus half the feather), and the white and ink copies */
+    var inkEls = [$('.r15-face b', ink), $('.r15-face .r15-wm', ink), $('.r15-card__b > span:first-child', ink), $('.r15-card__b > .r15-l4', ink)];
+    var WD = C.words.map(function (b, n) {
+      var tm = 0; for (var yy = Math.floor(b.t); yy <= Math.ceil(b.b); yy++) { for (var xx = Math.floor(b.l); xx <= Math.ceil(b.r); xx++) { if (xx >= 0 && yy >= 0 && xx < w && yy < h) { tm = Math.max(tm, T[yy * w + xx]); } } }
+      return { box: b, white: b.el, ink: inkEls[n], at: tm + FE / 2, p: 0, to: 0, run: false, keep: false };
+    });
+    function paintWord(d) {
+      var bw = d.box.r - d.box.l, cut = d.p * (bw + 8) - 4;
+      d.ink.style.clipPath = 'inset(-4px ' + (bw - cut).toFixed(2) + 'px -4px -4px)';
+      d.white.style.clipPath = d.p > 0 ? 'inset(-4px -4px -4px ' + cut.toFixed(2) + 'px)' : '';
+      d.white.toggleAttribute('data-ink', d.p >= 1);
+    }
+    function wipeWord(d, to, now) {
+      if (d.keep) { to = 0; }
+      if (d.to === to && (d.run || d.p === to)) { return; }
+      d.to = to;
+      if (now || calm || still) { d.p = to; paintWord(d); return; }
+      if (d.run) { return; }
+      d.run = true;
+      KT.anim(function (dt) { d.p = cl(d.p + (d.to > d.p ? 1 : -1) * dt / 0.12, 0, 1); paintWord(d); if (d.p === d.to) { d.run = false; return false; } return true; });
+    }
+    WD.forEach(paintWord); /* the ink copies start hidden */
+    /* the crystals: short fronds, from a fixed seed; nothing grows within 12pt of a word */
+    var KM = 13.5; /* 12pt, plus the half width, the round cap and a step's chord, so no pixel lands inside 12pt */
+    var KEEP = WD.map(function (d) { return { l: d.box.l - KM, t: d.box.t - KM, r: d.box.r + KM, b: d.box.b + KM }; });
+    function clear(X0, Y0) { for (var k = 0; k < KEEP.length; k++) { var b = KEEP[k]; if (X0 > b.l && X0 < b.r && Y0 > b.t && Y0 < b.b) { return false; } } return X0 > 1 && Y0 > 1 && X0 < W - 1 && Y0 < H - 1; }
+    var SEG = []; /* [x0, y0, x1, y1, arrival at the start, at the end, width] */
+    function at(X0, Y0) { var xi = cl(Math.floor(X0), 0, w - 1), yi = cl(Math.floor(Y0), 0, h - 1); return T[yi * w + xi]; }
+    function frond(x0, y0, ang, len, lvl) {
+      var step = lvl ? 1.8 : 2.4, n = Math.max(1, Math.round(len / step)), cx = x0, cy = y0, curve = (rnd() - 0.5) * 0.06, nextB = 1.5 + rnd() * 2, side = rnd() < 0.5 ? -1 : 1;
+      if (!clear(cx, cy)) { return; }
       for (var k = 0; k < n; k++) {
-        ang += curve + (rnd() - 0.5) * (lvl ? 0.1 : 0.12);
+        ang += curve + (rnd() - 0.5) * 0.12;
         var nx = cx + Math.cos(ang) * step, ny = cy + Math.sin(ang) * step;
-        if (nx < 1 || ny < 1 || nx > W - 1 || ny > H - 1) { break; }
-        SEG.push([cx, cy, nx, ny, a, a + step, wid]); cx = nx; cy = ny; a += step;
-        if (lvl < 2) {
+        if (!clear(nx, ny)) { break; }
+        SEG.push([cx, cy, nx, ny, at(cx, cy), at(nx, ny), lvl ? 0.75 : 1]); cx = nx; cy = ny;
+        if (!lvl) {
           nextB -= step;
           if (nextB <= 0) {
-            nextB = (lvl ? 2.6 : 2.4) + rnd() * (lvl ? 2.4 : 1.8); side = -side;
-            var rest = 1 - k / n, bl = len * (lvl ? 0.32 : 0.26) * (0.25 + 0.75 * rest) * (0.6 + rnd() * 0.5);
-            if (bl > 2.2) { grow(cx, cy, ang + side * (0.88 + rnd() * 0.18), bl, a, lvl + 1, wid * 0.7); }
+            nextB = 2.2 + rnd() * 1.8; side = -side;
+            var bl = Math.min(7, len * 0.22) * (0.35 + 0.65 * (1 - k / n)) * (0.6 + rnd() * 0.5);
+            if (bl > 1.6) { frond(cx, cy, ang + side * (0.9 + rnd() * 0.2), bl, 1); }
           }
         }
       }
     }
-    var e, n2, pos;
-    /* along each edge: stems every 13–24pt, growing inward ±25°; deeper ones reach the middle */
+    var e, p0;
+    /* along each edge, dense: a frond every 6–13pt, growing inward, mostly short (8–60pt) */
     [[0, 0, W, 0, Math.PI / 2], [0, H, W, H, -Math.PI / 2], [0, 0, 0, H, 0], [W, 0, W, H, Math.PI]].forEach(function (ed) {
-      var L = Math.hypot(ed[2] - ed[0], ed[3] - ed[1]), p = 6 + rnd() * 10;
-      while (p < L - 6) {
-        var u = p / L, sx = ed[0] + (ed[2] - ed[0]) * u, sy = ed[1] + (ed[3] - ed[1]) * u;
-        var near = Math.min(Math.hypot(sx, sy), Math.hypot(W - sx, sy), Math.hypot(sx, H - sy), Math.hypot(W - sx, H - sy));
-        var horiz = Math.abs(Math.sin(ed[4])) > 0.5; /* stems from the top and bottom edges reach further: they meet in the middle */
-        if (near > R * 1.4) { grow(sx + Math.cos(ed[4]) * 1.5, sy + Math.sin(ed[4]) * 1.5, ed[4] + (rnd() - 0.5) * 1.1, horiz ? 40 + rnd() * 80 : 26 + rnd() * rnd() * 100, 0, 0, 0.75 + rnd() * 0.25); }
-        p += 16 + rnd() * 16;
+      var L = Math.hypot(ed[2] - ed[0], ed[3] - ed[1]); p0 = 4 + rnd() * 6;
+      while (p0 < L - 4) {
+        var u = p0 / L, sx = ed[0] + (ed[2] - ed[0]) * u, sy = ed[1] + (ed[3] - ed[1]) * u;
+        var near = Math.min.apply(null, corners.map(function (c) { return Math.hypot(sx - c[0], sy - c[1]); }));
+        if (near > R * 1.1) { frond(sx + Math.cos(ed[4]) * 1.5, sy + Math.sin(ed[4]) * 1.5, ed[4] + (rnd() - 0.5) * 1.1, 10 + rnd() * rnd() * 50, 0); }
+        p0 += 4.5 + rnd() * 5;
       }
     });
-    /* the corners: denser, fanning inward */
-    [[R * 0.45, R * 0.45, Math.PI / 4], [W - R * 0.45, R * 0.45, 3 * Math.PI / 4], [R * 0.45, H - R * 0.45, -Math.PI / 4], [W - R * 0.45, H - R * 0.45, -3 * Math.PI / 4]].forEach(function (c) {
-      for (e = 0; e < 4; e++) { grow(c[0], c[1], c[2] + (e - 1.5) * 0.38 + (rnd() - 0.5) * 0.2, 46 + rnd() * 60, 0, 0, 0.85); }
+    /* the corners: a fan of longer fronds, inward */
+    [[R * 0.4, R * 0.4, Math.PI / 4], [W - R * 0.4, R * 0.4, 3 * Math.PI / 4], [R * 0.4, H - R * 0.4, -Math.PI / 4], [W - R * 0.4, H - R * 0.4, -3 * Math.PI / 4]].forEach(function (c) {
+      for (e = 0; e < 5; e++) { frond(c[0], c[1], c[2] + (e - 2) * 0.32 + (rnd() - 0.5) * 0.2, 22 + rnd() * 38, 0); }
     });
+    /* the middle stays sparse: only the longer fronds from the edges reach in (no stars, no snowflake art) */
     var xx = xc.getContext('2d'); xx.setTransform(dpr, 0, 0, dpr, 0, 0); xx.lineCap = 'round';
-    /* the pane's front follows the crystals: the distance it compares is displaced by a slow seeded noise (±9pt, 70pt cells), so it comes in
-       as frost does, not as a rectangle; feathered over 22pt */
-    var G = function (cell) { var gw = Math.ceil(w / cell) + 2, gh = Math.ceil(h / cell) + 2, g = new Float32Array(gw * gh); for (var k2 = 0; k2 < g.length; k2++) { g[k2] = rnd() * 2 - 1; } return { g: g, gw: gw, c: cell }; };
-    var smp = function (Gr, X1, Y1) { var u = X1 / Gr.c, v = Y1 / Gr.c, i0 = Math.floor(u), j0 = Math.floor(v), fu = u - i0, fv = v - j0; fu = fu * fu * (3 - 2 * fu); fv = fv * fv * (3 - 2 * fv);
-      var a1 = Gr.g[j0 * Gr.gw + i0], b1 = Gr.g[j0 * Gr.gw + i0 + 1], c1 = Gr.g[(j0 + 1) * Gr.gw + i0], d1 = Gr.g[(j0 + 1) * Gr.gw + i0 + 1]; return a1 + (b1 - a1) * fu + (c1 - a1) * fv + (a1 - b1 - c1 + d1) * fu * fv; };
-    var gN = G(70); for (i = 0; i < N; i++) { d[i] = Math.max(0, d[i] + 9 * smp(gN, (i % w) + 0.5, Math.floor(i / w) + 0.5) * cl(d[i] / 12, 0, 1)); }
-    var cur = -1;
+    var XAL = XA.grow;
+    function crystals(f) {
+      xx.clearRect(0, 0, w, h); if (f <= 0) { return; }
+      xx.strokeStyle = 'rgba(255,255,255,' + XAL.toFixed(3) + ')';
+      [1, 0.75].forEach(function (wd) {
+        xx.lineWidth = wd; xx.beginPath();
+        SEG.forEach(function (sg) {
+          if (sg[6] !== wd || sg[4] >= f) { return; }
+          var t2 = sg[5] > f ? (f - sg[4]) / Math.max(1e-3, sg[5] - sg[4]) : 1;
+          xx.moveTo(sg[0], sg[1]); xx.lineTo(sg[0] + (sg[2] - sg[0]) * t2, sg[1] + (sg[3] - sg[1]) * t2);
+        });
+        xx.stroke();
+      });
+    }
     function maskAt(f) {
-      for (var j = 0; j < N; j++) {
-        var dj = d[j], a = 0;
-        if (f > 0) { var u2 = cl((f - dj) / 22, 0, 1); a = u2 * u2 * (3 - 2 * u2) * prof[j]; }
-        px[j * 4 + 3] = Math.round(a * 255);
-      }
+      for (var j = 0; j < N; j++) { var u2 = cl((f - T[j]) / FE + 0.5, 0, 1); px[j * 4 + 3] = f > 0 ? Math.round(u2 * u2 * (3 - 2 * u2) * 255) : 0; }
       mx.putImageData(img, 0, 0);
       var url = 'url(' + mc.toDataURL('image/png') + ')';
       pane.style.webkitMaskImage = url; pane.style.maskImage = url;
     }
-    function crystals(f) {
-      xx.clearRect(0, 0, w, h); if (f <= 0) { return; }
-      /* three passes by age: the newest strokes (at the front) brightest */
-      var B = [[], [], []], k;
-      for (k = 0; k < SEG.length; k++) {
-        var sg = SEG[k]; if (sg[4] >= f) { continue; }
-        var age = f - sg[5], b = age < 6 ? 0 : age < 18 ? 1 : 2; B[b].push(sg);
-      }
-      [[0.7, 1], [0.46, 0.95], [0.24, 0.9]].forEach(function (st, bi) {
-        if (!B[bi].length) { return; }
-        xx.strokeStyle = 'rgba(255,255,255,' + st[0] + ')';
-        var byW = {};
-        B[bi].forEach(function (sg) { var key = Math.round(sg[6] * st[1] * 10); (byW[key] = byW[key] || []).push(sg); });
-        Object.keys(byW).forEach(function (key) {
-          xx.lineWidth = key / 10; xx.beginPath();
-          byW[key].forEach(function (sg) {
-            var t2 = sg[5] > f ? (f - sg[4]) / (sg[5] - sg[4]) : 1;
-            xx.moveTo(sg[0], sg[1]); xx.lineTo(sg[0] + (sg[2] - sg[0]) * t2, sg[1] + (sg[3] - sg[1]) * t2);
-          });
-          xx.stroke();
-        });
-      });
-    }
-    /* the words: ink as the front passes them (the top row from the top edge down, the bottom row from the bottom edge up) */
-    function words(f) {
-      var on = f > 0;
-      ink.style.visibility = on ? 'visible' : 'hidden';
-      if (!on) { tops.style.clipPath = ''; bots.style.clipPath = ''; return; }
-      var tr = { t: tops.offsetTop, h: tops.offsetHeight }, br = { t: bots.offsetTop, h: bots.offsetHeight };
-      var tIn = cl(f - tr.t, 0, tr.h), bIn = cl(f - (H - br.t - br.h), 0, br.h);
-      inkTop.style.clipPath = 'inset(-4px -4px ' + (tr.h - tIn + (tIn >= tr.h ? -4 : 0)) + 'px -4px)';
-      tops.style.clipPath = 'inset(' + (tIn >= tr.h ? tr.h + 4 : tIn) + 'px -4px -4px -4px)';
-      inkBot.style.clipPath = 'inset(' + (br.h - bIn + (bIn >= br.h ? -4 : 0)) + 'px -4px -4px -4px)';
-      bots.style.clipPath = 'inset(-4px -4px ' + (bIn >= br.h ? br.h + 4 : bIn) + 'px -4px)';
+    /* the pane's colour, once the water has stopped: the Pool's red frozen over the water, a light veil over the photo above the surface */
+    var cc = document.createElement('canvas'); cc.width = w; cc.height = h;
+    function rgb(hex) { var n = parseInt(String(hex).replace('#', ''), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+    function iceColour() {
+      var r0 = rgb(cssv('--color-red') || '#d93042'), sky = rgb(cssv('--color-sky-3') || '#ddf4ff');
+      var a = r0.map(function (v) { return v + (255 - v) * ICE.veil; });
+      return a.map(function (v, n) { return Math.round(v + (sky[n] - v) * ICE.sky); });
     }
     var I = {
-      f: 0,
-      /* k: 0 → 1, the front from the edges to the middle */
-      set: function (k) {
-        k = cl(k, 0, 1); if (Math.abs(k - cur) < 1e-4) { return; } cur = k; var f = k * FMAX; I.f = f;
-        pane.style.opacity = ''; xc.style.opacity = ''; ink.style.opacity = '';
-        pane.style.visibility = f > 0 ? 'visible' : 'hidden'; el.classList.toggle('is-frozen', k >= 1); el.classList.toggle('is-icing', f > 0);
-        maskAt(f); crystals(f); words(f);
+      f: 0, FMAX: FMAX, words: WD, seg: function () { return SEG.length; },
+      /* the colour layer and which words sit over the photo, from the surface as it froze */
+      prepare: function () {
+        var c2 = cc.getContext('2d'), im = c2.createImageData(w, h), q = im.data, ic = iceColour(), sky = rgb(cssv('--color-sky-3') || '#ddf4ff');
+        var veil = [255, 255, 255].map(function (v, n) { return Math.round(v + (sky[n] - v) * (ICE.sky / (ICE.sky + ICE.veil))); });
+        var sy = []; for (var xq = 0; xq < w; xq++) { sy.push(C.F.sy(xq + 0.5)); }
+        for (var yq = 0; yq < h; yq++) {
+          for (xq = 0; xq < w; xq++) {
+            /* above the frozen surface: the photo (blended over a point, so the frozen line is smooth) */
+            var j = (yq * w + xq) * 4, ov = cl(sy[xq] - yq, 0, 1), ag = ICE.gap * ov + (1 - ov), A = Math.max(1e-3, ag);
+            for (var ch = 0; ch < 3; ch++) { q[j + ch] = Math.round((veil[ch] * ICE.gap * ov + ic[ch] * (1 - ov)) / A); }
+            q[j + 3] = Math.round(ag * 255);
+          }
+        }
+        c2.putImageData(im, 0, 0);
+        pane.style.setProperty('--r15-icecol', 'url(' + cc.toDataURL('image/png') + ')');
+        WD.forEach(function (d) { var b = d.box, o2 = false; for (var xw = b.l; xw <= b.r; xw += 2) { if (C.F.sy(xw) > b.b) { o2 = true; } } d.keep = o2; });
       },
-      /* reduced motion: the whole ice as a 200ms crossfade; the words switch at the midpoint (a cut, never a fade on red) */
+      /* k: 0 → 1, the front from the edges to the last point */
+      set: function (k, now) {
+        k = cl(k, 0, 1); var f = k * FMAX; I.f = f;
+        pane.style.opacity = ''; xc.style.opacity = '';
+        pane.style.visibility = f > 0 ? 'visible' : 'hidden'; ink.style.visibility = f > 0 ? 'visible' : 'hidden';
+        el.classList.toggle('is-frozen', k >= 1); el.classList.toggle('is-icing', f > 0);
+        if (now) { XAL = k >= 1 ? XA.rest : XA.grow; }
+        maskAt(f); crystals(f);
+        WD.forEach(function (d) { wipeWord(d, f >= d.at ? 1 : 0, now); });
+      },
+      /* once the ice closes, the fronts settle from 45% to 25% white */
+      settle: function () {
+        var a0 = XAL; tween(0.3, function (k) { XAL = a0 + (XA.rest - a0) * k; crystals(I.f); });
+      },
+      /* reduced motion: the whole ice as a 200ms crossfade; each word switches at the midpoint (a cut, never a fade on red) */
       cut: function (on, done) {
-        I.set(1); var t = 0, layers = [pane, xc]; layers.forEach(function (l) { l.style.opacity = on ? '0' : '1'; });
-        if (on) { ink.style.visibility = 'hidden'; tops.style.clipPath = ''; bots.style.clipPath = ''; }
-        var fin = function () { if (!on) { I.set(0); } else { words(FMAX); } if (done) { done(); } };
+        XAL = XA.rest; I.set(1, false); var t = 0, layers = [pane, xc];
+        WD.forEach(function (d) { wipeWord(d, on ? 0 : 1, true); });
+        layers.forEach(function (l) { l.style.opacity = on ? '0' : '1'; });
+        var fin = function () { if (!on) { I.set(0, true); } else { WD.forEach(function (d) { wipeWord(d, 1, true); }); } if (done) { done(); } };
         if (still) { layers.forEach(function (l) { l.style.opacity = on ? '1' : '0'; }); fin(); return; }
+        var sw = false;
         KT.anim(function (dt) {
           t += dt; var u = Math.min(1, t / 0.2), v = on ? u : 1 - u;
           layers.forEach(function (l) { l.style.opacity = v.toFixed(3); });
-          if (u >= 0.5 && !I._sw) { I._sw = 1; if (on) { words(FMAX); } else { ink.style.visibility = 'hidden'; tops.style.clipPath = ''; bots.style.clipPath = ''; } }
-          if (u >= 1) { I._sw = 0; fin(); return false; }
+          if (u >= 0.5 && !sw) { sw = true; WD.forEach(function (d) { wipeWord(d, on ? 1 : 0, true); }); }
+          if (u >= 1) { fin(); return false; }
           return true;
         });
-      },
-      segments: function () { return SEG.length; }
+      }
     };
     return I;
   }
@@ -533,7 +627,7 @@
      (cut) keeps its sun "Show card details" with the round Freeze beside it, for the record */
   function dockHTML() {
     if (OPT === '2') { return ''; }
-    if (OPT === '1') { return '<div class="r15-dock"><button type="button" class="r15-sun" data-r15="pay" id="r15sun">Pay</button></div>'; }
+    if (OPT === '1') { return '<div class="r15-dock"><button type="button" class="r15-sun" data-r15="pay" id="r15sun">Tap to pay</button></div>'; } /* lock fix 8: "Tap to pay", how people say it at a till */
     return '<div class="r15-dock"><button type="button" class="r15-sun" data-r15="sun" id="r15sun">Show card details</button>' +
       '<button type="button" class="r15-circ" data-r15="freeze" id="r15snow" aria-label="Freeze card">' + ic('snow') + '</button>' +
       (OPT === '3' ? '<button type="button" class="r15-quiet" data-r15="mine" id="r15mineb" hidden>Your card</button>' : '') + '</div>';
@@ -717,7 +811,7 @@
     var friend = OPT === '3' && ST.front !== 'you';
     if (sun && OPT === '1') {
       /* frozen, Pay reads "Unfreeze to pay": one tap unfreezes (the melt plays), then Pay goes on. No dead button, no hard no */
-      var tp = FZ.on ? 'Unfreeze to pay' : 'Pay';
+      var tp = FZ.on ? 'Unfreeze to pay' : 'Tap to pay';
       if (sun.textContent !== tp) { sun.textContent = tp; }
     } else if (sun) {
       sun.hidden = friend;
@@ -819,13 +913,14 @@
      the Pool page (the locked tap moment from there, no banner, because you paid from inside Pool). Frozen, Pay reads "Unfreeze to pay".
      ===================================================================================================================================== */
   var PAY = { on: false, el: null, auto: false, stage: '' };
+  var HOLD_Y = 18; /* $64 × 0.3 = 19.2pt; held at 18, its waves settling, so the line stays clear of the words' boxes (they start 19.2 down) */
   var GLYPH = {
     waves: '<svg class="r15-pg r15-pg--w" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M9.5 9.2a7 7 0 0 1 0 9.6M13.6 6.4a11 11 0 0 1 0 15.2M17.7 3.6a15 15 0 0 1 0 20.8"/><path d="M5.4 12a3 3 0 0 1 0 4"/></svg>',
     done: '<svg class="r15-pg r15-pg--d" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="28" pathLength="1"/><path pathLength="1" d="M20 33.5l8.5 8.5L45 25"/></svg>'
   };
   function payHTML() {
     return '<div class="r15-pay" id="r15pay"><div class="r15-pay__mid"><span class="r15-pay__g">' + fidHTML('r15-pg r15-pg--f') + GLYPH.waves + GLYPH.done + '</span>' +
-      '<p class="r15-pay__t" id="r15payt" role="status" aria-live="polite"></p><p class="r15-pay__s" id="r15pays"></p></div>' +
+      '<p class="r15-pay__t" id="r15payt" role="status" aria-live="polite"></p><p class="r15-pay__s" id="r15pays"></p><p class="r15-pay__ex" id="r15payx">Example</p></div>' +
       '<button type="button" class="r15-quiet r15-pay__x" data-r15="paycancel">Cancel</button></div>';
   }
   function safeTop() { return parseFloat(getComputedStyle(html).getPropertyValue('--k-safe-t')) || 0; }
@@ -859,7 +954,9 @@
     var pe = PAY.el = $('#r15pay', el), mid = $('.r15-pay__mid', pe), t = $('#r15payt', pe), sub = $('#r15pays', pe);
     el.classList.add('is-paying'); /* the content steps back (CSS: 180ms fade and a 12pt drop); the body lets the card ride over the screen */
     var now = card.getBoundingClientRect(), topT = safeTop() + 56, y0 = before - now.top, y1 = topT - now.top;
-    mid.style.top = (topT + now.height + 40) + 'px';
+    /* lock fix 7: the glyph-and-words block sits centred between the card and Cancel, so the empty space is split, not stacked low */
+    var cx = $('.r15-pay__x', pe).getBoundingClientRect(), cb = topT + now.height;
+    mid.style.top = Math.round((cb + cx.top) / 2 - mid.offsetHeight / 2) + 'px';
     PAY.y1 = y1;
     card.classList.add('is-lifted');
     requestAnimationFrame(function () { pe.classList.add('is-on'); });
@@ -900,8 +997,9 @@
     var parts = $$('circle, path', d), set = function (q, v) { q.style.strokeDasharray = '1 1'; q.style.strokeDashoffset = String(v); q.style.opacity = v >= 0.999 ? '0' : ''; };
     parts.forEach(function (q) { set(q, calm ? 0 : 1); });
     if (!calm) { tween(0.36, function (k) { set(parts[0], 1 - k); set(parts[1], 1 - cl(k * 1.6 - 0.6, 0, 1)); }); }
-    /* the money left the Pool: the card's water drops by the spend, 0.3pt a dollar, with one slosh */
-    if (MY) { MY.spend(SPEND.amt * 0.3); }
+    /* lock fix 6: the money left the Pool: the card's water drops and holds the spend (0.3pt a dollar, 19pt) under the card's top for the
+       Done beat, the scrimmed cover above it; the Pool page's water lowers when your moment posts, as locked */
+    if (MY) { MY.hold(HOLD_Y); }
     wait(900, payAway);
   }
   /* the presentment drops away (the screen fades, the card slides down, 240ms ease-out), then the snap sheet comes up over the Pool page */

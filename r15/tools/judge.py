@@ -293,23 +293,54 @@ EDGE = """(function(){var h=document.querySelector('#bhead').getBoundingClientRe
 FROSTA = "(function(d){var c=document.querySelector('.r15-frost'),x=c.getContext('2d');return x.getImageData(Math.round(d),c.height/2|0,1,1).data[3]})"
 
 
+XTAL = "(function(){var c=document.querySelector('.r15-card.is-me .r15-xtal'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=3;i<d.length;i+=4){if(d[i]>0)n++;}return n})()"
+# crystal pixels (any alpha) within 12pt of a word box, read from the 2x canvas
+XNEAR = """(function(){var C=R15.card(),c=document.querySelector('.r15-card.is-me .r15-xtal'),s=c.width/C.F.W,d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;
+  C.words.forEach(function(w){for(var y=Math.max(0,Math.floor((w.t-12)*s));y<Math.min(c.height,Math.ceil((w.b+12)*s));y++){for(var x=Math.max(0,Math.floor((w.l-12)*s));x<Math.min(c.width,Math.ceil((w.r+12)*s));x++){if(d[(y*c.width+x)*4+3]>0)n++;}}});return n})()"""
+EXAMPLE_PAY = """(function(){var e=document.querySelector('#r15payx'),s=document.querySelector('#r15pays'),m=document.querySelector('.r15-pay__mid'),c=document.querySelector('.r15-card.is-me'),x=document.querySelector('.r15-pay__x');
+  if(!e||!m||!c||!x)return {ok:false};var cs=getComputedStyle(e),er=e.getBoundingClientRect(),sr=s.getBoundingClientRect(),mr=m.getBoundingClientRect(),cr=c.getBoundingClientRect(),xr=x.getBoundingClientRect();
+  var off=(mr.top+mr.bottom)/2-(cr.bottom+xr.top)/2,pr=document.createElement('i');pr.style.color='var(--color-ink-3)';document.body.appendChild(pr);var i3=getComputedStyle(pr).color;pr.remove();
+  var o={t:e.textContent,fs:cs.fontSize,col:cs.color,vis:cs.visibility,op:cs.opacity,below:er.top>=sr.bottom-1,off:Math.round(off*10)/10};
+  o.ok=o.t==='Example'&&o.fs==='13px'&&o.col===i3&&o.vis==='visible'&&+o.op>0.99&&o.below&&Math.abs(off)<=2;return o;})()"""
+
+
+def pane_even(S):
+    """lock fixes 1, 2: the frozen pane alone (words and crystals hidden), its luminance in the middle and near each edge, a 2x screenshot"""
+    r = S.ev("""(function(){var c=document.querySelector('.r15-card.is-me'),r=c.getBoundingClientRect(),st=document.createElement('style');st.id='r15hide';
+      st.textContent='.r15-card.is-me > .r15-card__t,.r15-card.is-me > .r15-card__b,.r15-card.is-me > .r15-inkface,.r15-card.is-me .r15-xtal{visibility:hidden!important}';document.head.appendChild(st);return [r.left,r.top,r.width,r.height]})()""")
+    S.pg.screenshot(path='/tmp/r15-pane.png'); S.ev("document.getElementById('r15hide').remove()")
+    im = Image.open('/tmp/r15-pane.png').convert('RGB')
+    lin = lambda v: v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+    x, y, w, h = r
+
+    def L(cx, cy):
+        px = list(im.crop((int((x + cx - 5) * 2), int((y + cy - 5) * 2), int((x + cx + 5) * 2), int((y + cy + 5) * 2))).getdata())
+        m = [sum(p[k] for p in px) / len(px) for k in range(3)]
+        return 0.2126 * lin(m[0] / 255) + 0.7152 * lin(m[1] / 255) + 0.0722 * lin(m[2] / 255)
+    c = L(w / 2, h / 2)
+    edges = {'top': L(w / 2, 8), 'bottom': L(w / 2, h - 8), 'left': L(8, h / 2), 'right': L(w - 8, h / 2), 'mid-left': L(w / 4, h / 2), 'mid-right': L(3 * w / 4, h / 2)}
+    worst = max(abs(v - c) / c for v in edges.values())
+    return worst, 'centre %.4f, %s, worst %.1f%%' % (c, ', '.join('%s %.4f' % kv for kv in edges.items()), 100 * worst)
+
+
 def word_contrast(S, sel='.r15-card.is-me'):
-    """the worst contrast of each word on a card against what is behind it: the words hidden, a 2x screenshot. White words (the water) are
-    measured against the brightest pixel under each word's box; ink words (a frozen card) against the darkest"""
-    data = S.ev("""(function(sel){var c=document.querySelector(sel),ink=c.classList.contains('is-frozen'),o=[];
+    """the worst contrast of each word on a card against what is behind it: the words hidden, a 2x screenshot. A white word (the water, or the
+    photo) is measured against the brightest pixel under its box; an ink word (switched by the ice) against the darkest"""
+    data = S.ev("""(function(sel){var c=document.querySelector(sel),o=[];
       c.querySelectorAll(':scope > .r15-face b,:scope > .r15-face .r15-wm,:scope > .r15-card__b > span:not(.p8-sr)').forEach(function(e){var r=e.getBoundingClientRect();
-      if(r.width&&getComputedStyle(e.parentElement).display!=='none')o.push([e.textContent.trim().slice(0,14),r.left,r.top,r.width,r.height]);});
-      var st=document.createElement('style');st.id='r15hide';st.textContent=sel+' > .r15-card__t,'+sel+' > .r15-card__b,'+sel+' > .r15-inkface{visibility:hidden!important}';document.head.appendChild(st);return [ink,o];})""" + "('%s')" % sel)
+      if(r.width&&getComputedStyle(e.parentElement).display!=='none')o.push([e.textContent.trim().slice(0,14),r.left,r.top,r.width,r.height,e.hasAttribute('data-ink')]);});
+      var st=document.createElement('style');st.id='r15hide';st.textContent=sel+' > .r15-card__t,'+sel+' > .r15-card__b,'+sel+' > .r15-inkface{visibility:hidden!important}';document.head.appendChild(st);return o;})""" + "('%s')" % sel)
     S.pg.screenshot(path='/tmp/r15-contrast.png')
     S.ev("document.getElementById('r15hide').remove()")
     im = Image.open('/tmp/r15-contrast.png').convert('RGB')
     lin = lambda v: v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
     lum = lambda r, g, bb: 0.2126 * lin(r / 255) + 0.7152 * lin(g / 255) + 0.0722 * lin(bb / 255)
-    ink, rects = data; LI = lum(23, 43, 71); out = []
-    for name, x, y, w, h in rects:
+    LI = lum(23, 43, 71); out = []; inks = 0
+    for name, x, y, w, h, ink in data:
         L = [lum(*px) for px in im.crop((int(x * 2), int(y * 2), int((x + w) * 2), int((y + h) * 2))).getdata()]
-        out.append((name, round((min(L) + 0.05) / (LI + 0.05), 2) if ink else round(1.05 / (max(L) + 0.05), 2)))
-    return min(o[1] for o in out), out, 'ink' if ink else 'white'
+        inks += 1 if ink else 0
+        out.append((name, 'ink' if ink else 'white', round((min(L) + 0.05) / (LI + 0.05), 2) if ink else round(1.05 / (max(L) + 0.05), 2)))
+    return min(o[2] for o in out), out, 'ink' if inks == len(out) else ('white' if not inks else 'mixed')
 
 
 def checks(b):
@@ -351,7 +382,7 @@ def checks(b):
             note('opt1 header: X, "Card", and the labelled Details and Freeze (44 round, captions 13 ink 2) inside the 20pt margin',
                  hc['labels'] == ['Details:13px:rgb(78, 91, 110)', 'Freeze:13px:rgb(78, 91, 110)'] and hc['right'] <= 370 and hc['circ'] == ['44x44', '44x44'] and hc['title'] == 'Card' and hc['x'], hc)
             sn = S.ev("(function(){var s=[].filter.call(document.querySelectorAll('dialog.r15-sheet .r15-sun'),function(e){return e.offsetParent&&!e.hidden});var b=s[0]&&s[0].getBoundingClientRect();return {n:s.length,t:s[0]&&s[0].textContent,w:b&&b.width,h:b&&b.height,bottom:b&&innerHeight-b.bottom,round:!!document.querySelector('.r15-dock .r15-circ')}})()")
-            note('opt1 one sun on the screen: Pay, low and full width; the old Show card details and round Freeze are gone', sn['n'] == 1 and sn['t'] == 'Pay' and sn['w'] == 350 and sn['h'] == 52 and not sn['round'], sn)
+            note('opt1 one sun on the screen: Tap to pay, low and full width; the old Show card details and round Freeze are gone', sn['n'] == 1 and sn['t'] == 'Tap to pay' and sn['w'] == 350 and sn['h'] == 52 and not sn['round'], sn)
             note('opt1 Who can use it is a 56 row with the six faces and a chevron', S.ev("(function(){var r=document.querySelector('.r15-set--who .r15-row').getBoundingClientRect();return r.height>=56&&!!document.querySelector('.r15-set--who .r15-chev')&&document.querySelectorAll('.r15-set--who .r15-faces img').length===6})()"))
         if opt == '2':
             gp = S.ev("(function(){var t=document.querySelector('.r15-top').getBoundingClientRect(),c=document.querySelector('.r15-card.is-me').getBoundingClientRect(),b=document.querySelector('.r15-bal').getBoundingClientRect(),r=document.querySelector('.r15-set--o2').getBoundingClientRect(),l=[].map.call(document.querySelectorAll('.r15-ctl__l'),function(e){return e.textContent+':'+getComputedStyle(e).fontSize});return {card:Math.round(c.top-t.bottom),rows:Math.round(r.top-b.bottom),labels:l,chev:!!document.querySelector('.r15-set--o2 [data-r15=people] .r15-chev')}})()")
@@ -381,9 +412,9 @@ def checks(b):
         note('opt%s text >= 13 on the card screen' % opt, not S.ev(SMALL), S.ev(SIZES))
         # Lock: the tilt drops the level. A scripted hard tilt (25°, 600ms, held): the gap at least 30% of the card's height, the photo under it,
         # the words >= 4.5:1 on the photo; level the phone and the water covers the card again
-        S.ev('R15.tilt(Infinity)'); gmax = None
+        S.ev('R15.tilt(Infinity)'); gmax = None; xing = 0
         for _ in range(60):
-            S.frame(); gq = S.ev('R15.card().gap()'); gmax = gq if gmax is None or gq['mean'] > gmax['mean'] else gmax
+            S.frame(); gq = S.ev('R15.card().gap()'); gmax = gq if gmax is None or gq['mean'] > gmax['mean'] else gmax; xing += 1 if S.ev('R15.card().crossing()') else 0
         gq = S.ev('R15.card().gap()'); tc = word_contrast(S)
         ph = S.ev("(function(){var p=document.querySelector('.r15-card.is-me .r15-card__ph'),i=p.querySelector('img');return [getComputedStyle(p).visibility,getComputedStyle(i).opacity,!!p.querySelector('.r15-scrim')]})()")
         note('opt%s tilt: at a hard tilt (25°) the level drops, a gap of at least 30%% of the card opens, the photo shows at full strength under the scrim' % opt,
@@ -392,8 +423,9 @@ def checks(b):
         S.ev("(function(){var T=R12.kit.T,t0=performance.now(),g0=T.g;(function f(){var u=Math.min(1,(performance.now()-t0)/600);T.g=g0*(1-u*u*(3-2*u));if(u<1)requestAnimationFrame(f);else{T.on=false;T.sim=false;}})();})()")
         over, mins = 0, []
         for _ in range(72):
-            S.frame(); mins.append(S.ev(SURF))
+            S.frame(); mins.append(S.ev(SURF)); xing += 1 if S.ev('R15.card().crossing()') else 0
         note('opt%s level again: the water flows back up and covers the card (one slosh)' % opt, S.ev(SURF) < 0 and S.ev('R15.card().drop') < 1, 'surface %.1fpt, lowest on the way back %.1f' % (S.ev(SURF), max(mins)))
+        note('opt%s tilt (lock fix 9): no frame, tilting or refilling, with the surface line across a word box' % opt, xing == 0, '%d frames' % xing)
         # show details: Face ID, then the details printed on the card; copy
         S.click(details_sel(opt)); S.run(300)
         mid = S.ev("document.querySelector('.r15-fid').classList.contains('is-on')")
@@ -413,23 +445,43 @@ def checks(b):
         freeze(S, opt); moved = 0; s0 = S.ev(SURF)
         for _ in range(6):
             S.frame(); moved = max(moved, abs(S.ev(SURF) - s0))
-        S.run(250)
+        xs = []
+        for _ in range(6):
+            S.frame(); xs.append(S.ev(XTAL))
         stop = S.ev('R15.card().ice'); held = S.ev("R15.card().F.sy(40)")
-        xt = S.ev("(function(){var c=document.querySelector('.r15-xtal'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=3;i<d.length;i+=4){if(d[i]>20)n++;}return n})()")
-        S.run(500); held2 = S.ev("R15.card().F.sy(40)")
-        S.run(900)
-        xt2 = S.ev("(function(){var c=document.querySelector('.r15-xtal'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var i=3;i<d.length;i+=4){if(d[i]>20)n++;}return n})()")
+        xt = next((v for v in xs if v > 0), 0) # the first frame the crystals show
+        # lock fix 4: frame by frame, each word switches once, whole, in a wipe of at most 120ms (4 frames at 24fps), only once the ice covers its box
+        wsplit, wruns, wback, prevp = [], [0, 0, 0, 0], False, None
+        for fi in range(int(1400 / STEP)):
+            S.frame(); wd = S.ev("(function(){var I=R15.card().ice3;return I.words.map(function(d){return [d.p,I.f>=d.at-0.01]})})()")
+            for k, (pp, cov) in enumerate(wd):
+                if pp > 0 and not cov:
+                    wsplit.append((fi, k, pp))
+                if 0 < pp < 1:
+                    wruns[k] += 1
+                if prevp and pp < prevp[k][0] - 1e-6:
+                    wback = True
+            prevp = wd
+        held2 = S.ev("R15.card().F.sy(40)")
+        S.run(500)
+        xt2 = S.ev(XTAL)
+        xnear = S.ev(XNEAR)
+        pane = pane_even(S)
         fr = S.ev("""(function(){var c=document.querySelector('.r15-frost'),x=c.getContext('2d'),A=function(px,py){return x.getImageData(px,py==null?c.height/2|0:py,1,1).data[3]},ice=getComputedStyle(document.querySelector('.r15-ice'));
           var l=document.querySelector('#r15frz');return {mid:A(c.width/2|0),edge:A(2),bf:ice.backdropFilter,vis:ice.visibility,frozen:document.querySelector('.r15-card.is-me').classList.contains('is-frozen'),line:!l.hidden&&l.textContent}})()""")
         fwc = word_contrast(S)
         ctl = S.ev("(function(){var b=document.querySelector('%s');return b.getAttribute('aria-label')||b.textContent})()" % {'1': '#r15snow', '2': '#r15snow', '3': '#r15sun'}[opt])
         note('opt%s freeze 1: the water moves from the press, then stops mid-wave and holds its shape' % opt, moved > 8 and stop and abs(held - held2) < 0.01, 'moved %.1fpt, held %.2f/%.2f' % (moved, held, held2))
-        note('opt%s freeze 2: frost crystals grow in from the edges (more by the end)' % opt, 2000 < xt < xt2, '%d → %d crystal pixels' % (xt, xt2))
+        note('opt%s freeze 2: frost crystals grow in from the edges (more by the end)' % opt, 0 < xt < xt2 / 4, '%d → %d crystal pixels' % (xt, xt2))
+        note('opt%s freeze (lock fix 3): no crystal pixel within 12pt of any word box' % opt, xnear == 0, '%d pixels' % xnear)
+        note('opt%s freeze (lock fixes 1, 2): a uniform pane, the centre and the edges within 5%% in luminance, no darker box' % opt, pane[0] <= 0.05, pane[1])
+        note('opt%s freeze (lock fix 4): each word switches whole, after the ice covers its box, in at most 120ms, once' % opt,
+             not wsplit and max(wruns) <= 4 and not wback and all(w > 0 for w in wruns), 'partial frames per word %s, split %s' % (wruns, wsplit[:3]))
         note('opt%s freeze 3: a frosted pane over the whole card (6px backdrop blur, closed in the middle), the frozen line, Unfreeze' % opt,
              fr['bf'] == 'blur(6px)' and fr['vis'] == 'visible' and fr['mid'] > 150 and fr['edge'] > 200 and fr['frozen'] and fr['line'] and 'Frozen.' in fr['line'] and ctl == 'Unfreeze card', '%s · %s' % (fr, ctl))
-        note('opt%s freeze 4: the words turn ink and keep >= 4.5:1 on the pane' % opt, fwc[2] == 'ink' and fwc[0] >= 4.5, fwc[1])
+        note('opt%s freeze 4: the words turn ink and keep >= 4.5:1 on the pane (each word)' % opt, fwc[2] == 'ink' and fwc[0] >= 4.5, fwc[1])
         if opt == '1':
-            note('opt1 frozen: Pay reads "Unfreeze to pay"', S.ev("document.querySelector('#r15sun').textContent") == 'Unfreeze to pay')
+            note('opt1 frozen: Tap to pay reads "Unfreeze to pay"', S.ev("document.querySelector('#r15sun').textContent") == 'Unfreeze to pay')
         unfreeze(S, opt); S.run(330)
         midm = [S.ev(FROSTA + '(175)'), S.ev(FROSTA + '(2)')]
         S.run(1000)
@@ -560,7 +612,7 @@ def checks(b):
 
     # ---- Lock (12 Dec): the default option, Pay to $176, Unfreeze to pay, the frozen tilt, and Pay at 390x664
     S = Session(b, 'r15/?s=card&p=fd'); S.run(2000)
-    note('/r15/ opens option 1 (the locked card screen) by default', S.ev('R15.opt') == '1' and S.ev("!!document.querySelector('dialog.r15-sheet--o1 #r15eye')") and S.ev("document.querySelector('#r15sun').textContent") == 'Pay')
+    note('/r15/ opens option 1 (the locked card screen) by default', S.ev('R15.opt') == '1' and S.ev("!!document.querySelector('dialog.r15-sheet--o1 #r15eye')") and S.ev("document.querySelector('#r15sun').textContent") == 'Tap to pay')
     S.close('default')
     S = Session(b, card_url('1', '&r15=pay')); S.run(1400); stages, lift = [], 0
     for _ in range(int(6000 / STEP)):
@@ -568,15 +620,24 @@ def checks(b):
         if not stages or stages[-1] != st:
             stages.append(st)
             if st == 'ready':
+                S.run(400); exr = S.ev(EXAMPLE_PAY)
                 rd = S.ev("(function(){var c=document.querySelector('.r15-card.is-me').getBoundingClientRect(),p=document.querySelector('#r15pay');return {top:c.top,t:document.querySelector('#r15payt').textContent,s:document.querySelector('#r15pays').textContent,bg:getComputedStyle(p).backgroundColor,op:getComputedStyle(p).opacity,w:getComputedStyle(document.querySelector('.r15-pg--w')).visibility,cancel:document.querySelector('.r15-pay__x').textContent}})()")
             if st == 'done':
-                S.run(300)
-                dn = S.ev("(function(){return {t:document.querySelector('#r15payt').textContent,s:document.querySelector('#r15pays').textContent,d:getComputedStyle(document.querySelector('.r15-pg--d')).visibility,spent:R15.card().spent}})()")
+                hold, hx = [], 0
+                for _ in range(int(800 / STEP)):
+                    S.frame()
+                    if S.ev('!!R15.card()'):
+                        hold.append(S.ev('R15.card().gap().mean')); hx += 1 if S.ev('R15.card().crossing()') else 0
+                exd = S.ev(EXAMPLE_PAY)
+                dn = S.ev("(function(){return {t:document.querySelector('#r15payt').textContent,s:document.querySelector('#r15pays').textContent,d:getComputedStyle(document.querySelector('.r15-pg--d')).visibility}})()")
         if S.ev("!!document.querySelector('.r15-snap.is-up')"):
             break
     note('Pay: the content steps back, a plain light screen, the card lifted to the top; Face ID, then "Hold near reader" with the breathing glyph and Cancel',
          stages[:3] == ['face', 'ready', 'done'] and rd['t'] == 'Hold near reader' and rd['s'] == 'Pay with your Pool card •• 2048' and rd['bg'] == 'rgb(255, 255, 255)' and rd['w'] == 'visible' and rd['cancel'] == 'Cancel' and rd['top'] < 80, rd)
-    note('Pay: the reader answers: a check in a circle, "Done", "$64 at Seoul Garden", the card\'s water drops 19.2pt', dn['t'] == 'Done' and dn['s'] == '$64 at Seoul Garden' and dn['d'] == 'visible' and abs(dn['spent'] - 19.2) < 0.01, dn)
+    note('Pay: the reader answers: a check in a circle, "Done", "$64 at Seoul Garden"', dn['t'] == 'Done' and dn['s'] == '$64 at Seoul Garden' and dn['d'] == 'visible', dn)
+    note('Pay (lock fix 6): on Done the surface dips into view and holds 19 ± 2pt below the card\'s top, never across a word', len(hold) > 8 and 17 <= max(hold) <= 21 and 17 <= hold[-1] <= 21 and hx == 0, 'held %.1fpt (last %.1f), %d crossing frames' % (max(hold), hold[-1], hx))
+    note('Pay (lock fix 7): "Example" (13, ink 3) under the subline on Hold near reader and on Done; the glyph and words centred between the card and Cancel',
+         exr['ok'] and exd['ok'], '%s · %s' % (exr, exd))
     lv0 = S.ev("document.querySelector('#bsea')._F.tg")
     note('Pay: the presentment drops away and the snap sheet comes up over the Pool page, no banner; Seoul Garden picked in the vote',
          S.ev("!!document.querySelector('.r15-snap.is-up')") and not S.ev("document.querySelector('.r15-ban')") and not S.ev("document.querySelector('#r15pay')") and S.ev('P8.screen()') == 'pool'
@@ -587,7 +648,7 @@ def checks(b):
     note('no errors/overflow (Pay)', S.close('pay'))
     # Pay cancels back to the card screen
     S = Session(b, pool_url('1')); open_btn(S); S.run(1500); S.click('#r15sun'); S.run(1400); S.click('.r15-pay__x'); S.run(900)
-    note('Pay: Cancel brings the card screen back', not S.ev('R15.pay_().on') and not S.ev("document.querySelector('#r15pay')") and not S.ev("document.querySelector('dialog.r15-sheet').classList.contains('is-paying')") and S.ev("document.querySelector('#r15sun').textContent") == 'Pay')
+    note('Pay: Cancel brings the card screen back', not S.ev('R15.pay_().on') and not S.ev("document.querySelector('#r15pay')") and not S.ev("document.querySelector('dialog.r15-sheet').classList.contains('is-paying')") and S.ev("document.querySelector('#r15sun').textContent") == 'Tap to pay')
     # Unfreeze to pay: one tap unfreezes (the melt plays), then Pay goes on
     S.click('#r15snow'); S.run(2200)
     t1 = S.ev("document.querySelector('#r15sun').textContent"); S.click('#r15sun'); S.run(400)

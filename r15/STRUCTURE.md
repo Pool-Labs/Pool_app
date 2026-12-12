@@ -2,6 +2,30 @@
 
 A copy of `r14/` (the locked R14 app: Fill the card landing as option 2, the R13c2 Pool page), with the card screen added in `r15.js` and `r15.css`. `r14/` is untouched. Brief: `BRIEF.md`. References: `REFS.md`. Names, photos, places, card numbers and amounts are examples ("Example" is on every screen, once).
 
+## Lock fixes (12 Dec, after the three judges): this section wins over everything below, the Lock section included
+Brief: `FIXES-LOCK.md`; verdicts: `verdicts/*-lock.md`. Before and after in `/home/claude/judge/r15b/` (after re-rendered; before unchanged, from 0d55013). Checks: 85 of 85 (`tools/judge.py`).
+
+**The freeze** (`Ice()` in `r15.js`, `.r15-ice` and `.r15-xtal` in `r15.css`)
+- **Fronts (fix 1).** One seeded arrival map: frost nucleates in the four corners (first, 1.4× faster) and at points every 30–50pt along each edge (each starting 4–30 later, growing 0.72–1.22×). Each grows as a rounded lobe; the lobes merge and meet unevenly, with a fine seeded wobble; the last water is a small irregular pool off centre. The mask feathers 16pt. When it closes there is no box: the pane is one colour edge to edge (checked: centre and six edge points within 0.4% luminance).
+- **Colour (fix 2).** The pane is one even colour over the water: Pool red (#D93042) under a 22% white veil, then a 14% sky-3 (#DDF4FF) wash, opaque, with the faint grain and a 6px backdrop blur. The red is cooled 14% (within 15%).
+  - **Sky 14%, not ~10%**: with 22% white and 10% sky over the card's red gradient, the top band lands where neither white (about 3.6:1) nor ink (about 4.3:1) passes 4.5:1. An even colour at 14% puts every ink word at 4.73:1.
+- **Crystals (fix 3).** A 2x canvas of short fronds (10–60pt from the edges, 22–60pt fans in the corners), 1pt stems and 0.75pt side branches every 2.2–4pt, at most 7pt long. Dense along the edges and corners; nothing grows in the middle except the longer fronds reaching in; no stars. White 45% as they grow, settling to 25% when the ice closes. None within 12pt of a word box (kept 13.5pt from each box so no antialiased pixel lands inside 12; checked: 0 pixels).
+- **Words (fix 4).** Each word is a white copy and an ink copy. A word switches once, as a whole word, in a 120ms left-to-right wipe across its own box, starting only when the ice has covered all of the box (its latest point plus half the feather). Checked frame by frame: never partly switched under open water, 2–3 frames each, never back. Unfreeze reverses it. Reduced motion: a 200ms crossfade, every word cuts at the midpoint.
+- **Frozen after a tilt (fix 5).** Over the photo gap the pane is a light veil (white with a touch of sky) at 10% and the 6px blur, so the photo keeps its colour, never grey, never desaturated; the water below is the even ice colour. The words over the photo stay white (5.06 and 4.71:1); the words on the ice turn ink (4.73:1).
+  - **Veil 10%, not ~20%**: white "Friday dinners" on the blurred photo gets 4.53:1 at 12% and fails at 20%; 10% gives 4.71.
+
+**Pay**
+- **Done shows the drop (fix 6).** On Done the slosh dips the surface into view and it holds 18pt below the card's top (the scrimmed photo above it) for the 900ms Done beat, its waves settling so the line is even; then the presentment drops to the snap and the locked tap moment follows. Checked: held 18.0pt, no frame across a word.
+  - **18, not 19.2**: the top words' boxes start 19.2pt down, so a line at 19.2 would touch them. 18 is within the brief's 19 ± 2.
+- **"Example" (fix 7)** (13, ink 3) under the subline on "Hold near reader" and on "Done". The glyph-and-words block is centred between the card and Cancel (checked within 0.5pt).
+- **"Tap to pay" (fix 8)** replaces "Pay" on the sun; frozen, it still reads "Unfreeze to pay".
+
+**The tilt (fix 9)**
+- The surface line never sits across a word. For each word, the levels that would put the line inside its box (1.2pt margin, using the surface's real shape over the box) are forbidden; the water holds at the edge and crosses in one frame once it is meant to be past.
+- As the phone levels, the slope flattens first (the tilt's pull off and the waves relaxed, about 150ms) with the level held, then the level rises fast across the top row. Checked: 0 frames with the line across a word box, tilting, holding or refilling.
+
+**Not taken** (per the brief): moving money at Done on the Pool page; one pill for Details and Freeze.
+
 ## Lock (12 Dec): his ratings in; this section wins over everything below
 Ratings: option 1 yes 8 (locked), option 2 yes 7 (folded into 1), option 3 no 4 (cut), the tap yes 8. Keep or cut: stack cut, the rest kept. Brief: `LOCK.md`.
 Before and after (from 0d55013 by `git worktree`, never by hand), clips and strips: `/home/claude/judge/r15b/`. Renderer: `tools/lock.py`.
