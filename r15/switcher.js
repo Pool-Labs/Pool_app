@@ -7,7 +7,7 @@
   var qs = new URLSearchParams(location.search);
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
-  var V = '?v=15c';
+  var V = '?v=15d';
 
   /* ---- this round's content ---- */
   var ROUND = { title: 'Round 15 · the card', status: 'Locked 12 Dec · your yes 8, with Tap to pay, the tilt and the freeze' };
@@ -210,7 +210,7 @@
   panel.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) { return; }
     if (t.hasAttribute('data-x')) { open(false); return; }
-    if (t.hasAttribute('data-opt')) { location.href = location.pathname + '?opt=' + t.getAttribute('data-opt') + '&s=card&p=fd&v=15c'; return; }
+    if (t.hasAttribute('data-opt')) { location.href = location.pathname + '?opt=' + t.getAttribute('data-opt') + '&s=card&p=fd&v=15d'; return; }
     if (t.hasAttribute('data-replay')) {
       var ch = t.closest('.ch'); ch.querySelectorAll('img[data-clip]').forEach(function (im) { var n = im.getAttribute('data-clip'); im.src = src(n) + '&r=' + Date.now(); });
       return;
@@ -218,7 +218,7 @@
     if (t.hasAttribute('data-see')) {
       var d = t.getAttribute('data-see'); open(false);
       if (!window.P8 || !window.R15) { return; }
-      if (d === 'pay' && window.R15.opt !== '1') { location.href = location.pathname + '?opt=1&s=card&p=fd&r15=pay&v=15c'; return; }
+      if (d === 'pay' && window.R15.opt !== '1') { location.href = location.pathname + '?opt=1&s=card&p=fd&r15=pay&v=15d'; return; }
       window.R15.close(); setTimeout(function () { window.R15.play(d); }, 260);
       return;
     }
