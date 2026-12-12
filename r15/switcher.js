@@ -14,8 +14,8 @@
   var KEEPS = ['present', 'covered', 'details', 'freeze', 'stack', 'banner', 'snap', 'spend', 'addlift'];
   var KN = { present: 'Card present: the card rides ahead of the sheet, its water lags and dips into view', covered: 'the covered card: tilt hard and the surface peeks in at the high corner',
              details: 'Face ID, then the number on the card; tap it to copy', freeze: 'freeze: the water stills, frost grows in from the edges; unfreeze melts it, one slosh',
-             stack: 'option 3: tap a friend’s card and it comes forward with their latest', banner: 'the iOS banner after a tap: “You paid $86 at Seoul Garden”',
-             snap: 'the snap sheet: the viewfinder, the shutter, the blink', spend: 'your photo and the \u2212\u2060$86 rise from the bar, your face fades, the water lowers',
+             stack: 'option 3: tap a friend’s card and it comes forward with their latest', banner: 'the iOS banner after a tap: “You paid $64 at Seoul Garden”',
+             snap: 'the snap sheet: the viewfinder, the shutter, the blink', spend: 'your photo and the \u2212\u2060$64 rise from the bar, your face fades, the water lowers',
              addlift: 'Card present when you add from Home or + (the same motion as present, for the add flow)' };
   /* each piece's See button plays it in the prototype (he never rates a piece he can't see) */
   var PLAY = { present: 'open', covered: 'covered', details: 'details', freeze: 'freeze', stack: 'stack', banner: 'tap', snap: 'tap', spend: 'tap', addlift: 'open' };

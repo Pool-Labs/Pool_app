@@ -2,6 +2,57 @@
 
 A copy of `r14/` (the locked R14 app: Fill the card landing as option 2, the R13c2 Pool page), with the card screen added in `r15.js` and `r15.css`. `r14/` is untouched. Brief: `BRIEF.md`. References: `REFS.md`. Names, photos, places, card numbers and amounts are examples ("Example" is on every screen, once).
 
+## Fix pass 1 (from the three blind judges, `FIXES-1.md`; this section wins over everything below)
+**All options**
+1. **Freeze, rebuilt.**
+   - The ice is a frosted rim, not a wash: white 30% at the card's rounded edge, fading to nothing 40pt in (`(1 − d/40)^1.8`).
+   - It grows in from the four edges on a smooth front feathered over 16pt, with no noise. It closes at 650ms with the thump and melts back the same way (500ms).
+   - The water stills over 300ms. The red stays saturated: the whole-face cooling is gone.
+   - Measured, frozen: "Friday dinners" 5.0:1, "Pool" 5.4:1, "Jordan" 9.1:1, "•• 2048" 8.9:1 (unfrozen: 5.7 / 6.1 / 10.5 / 10.6).
+   - Reduced motion: the rim as a 200ms crossfade.
+2. **The tilt peek is capped**: heavier water (damping 3.2) and a lower tilt gain (0.46).
+   - At a hard tilt (0.45 rad, by hand over 600ms, or the clip's ±0.45 rock) the high corner shows 15–19pt.
+   - The surface stays 3–6pt above "Friday dinners" and "Pool", measured every frame.
+   - The unfreeze slosh shows about 9pt in the corner and stays 12pt clear of the words.
+3. **A physical card**: on the card screen your card takes DESIGN.md's float shadow, plus a 1px inner top edge at white 16% (drawn above the water).
+   - The water deepens to red 3 at the bottom, as on Home's front card.
+   - The Pool's photo shows faintly through it (multiply, 10%). In the screenshots it reads as the photo under the water, not mud, so it stays. Every white word measures ≥ 4.5:1 with it.
+4. **The minus in Titan One** amounts is still U+2212. It is drawn as one bar at the figures' weight (0.16em) and kerned shut (−0.04em), so "−$64" reads as one word on the bubble, the receipt rows (the Pool page's too), and the friends' moments. Option 3's strips set their amounts in Figtree 14, where the minus already reads.
+5. **Your tap is $64**: the banner, the snap line, the bubble, option 1's row, the water down 19.2pt (measured 19.2), and the header $176.
+
+**The tap**
+6. **The rise**: the photo and the bubble rise as one group, right-aligned at the 20pt margin from the first frame (the right edge measured constant at 370).
+   - They come up from behind the water: a clip at the surface's highest point under the group, so they never pass through the water or over the bar.
+   - Your face sits in the right gutter over the bubble's bottom-right corner and fades in place. It never pushes the group, so nothing slides sideways.
+7. **The Pool header**: its computed style is the locked one, the same as r13c2 and r14 (`#FCE7E9` at 82%, blur 24 with saturate 1.5). Side by side with r14 at the same scroll it renders identically.
+   - What judge B saw was text straddling the header's edge after the landing. A bounded tidy now puts the edge between lines of text: it pushes a line under (at most 48pt of room at the end) or brings it out below. Checked after every tap.
+
+**Option 1 · Wallet**
+8. The ••• menu is gone.
+   - Freeze is a 44 quiet round button beside the sun "Show card details" (as in option 3). Frozen, the sun reads "Unfreeze card" and the round button goes.
+   - Who can use it is one 56 row under the balance, the six faces trailing and a chevron. It opens the same small sheet.
+9. At 390 × 664 the list ends cleanly: the dock is white, with a 24pt white scroll edge at its top, and the spends scroll under it.
+
+**Option 2 · Cash App**
+10. The card is 24 under the header, the balance under it, and the rows 32 under the balance. The rest of the sheet is plain white below the rows; nothing floats in the middle.
+11. The two controls carry their names: a 44 round button each with "Details" / "Hide" and "Freeze" / "Unfreeze" under it (13, ink 2), as in Apple Wallet's round card buttons ([0e2e86c6](https://mobbin.com/screens/0e2e86c6-9a79-4c9f-8197-6c59fba6bdb2)). Each control is a fixed 64 wide, so a longer label never moves the circles. "Who can use it" has a chevron.
+12. Still no sun button. The idea of this option is that the card's own controls are the actions; it is the comparison against options 1 and 3.
+
+**Option 3 · Everyone's cards**
+13. The friends' cards are the Pool's tint (`#FCE7E9`) with ink names and ink amounts, in 44pt strips. They are separated by a line-tint hairline above each top edge and the hairline-soft shadow, with no dark band. Only your card is the red water.
+14. One face layout on every card. A friend's card forward shows "Friday dinners" top left, "Pool" top right, their name bottom left and their last 4 bottom right, in ink on the tint. When a friend's card is forward, your strip (red) reads "You" with your face.
+15. A friend's latest under the stack:
+    - With a photo: a photo moment (240 × 140, radius 24), then the amount (Titan One 20, ink), the place and when. Nia: her existing hot pot, m1, −$86, today 7:42 pm.
+    - Without a photo: the amount and the place only (Kayla −$62 Smoke & Co, Jules −$24 Dessert run). Owen "hasn't tapped yet".
+    - Never your spend or amount.
+16. "Example" now sits in the top row at the right, so it shows in every state and at 390 × 664. The balance line and the caption no longer carry it.
+    - At 664 the strips close in to 36–42 so your card and the balance stay clear of the dock's scroll edge. The caption scrolls.
+
+**Not done or doubtful in this pass**
+- **Nia's photo and your snap are the same file** (`img/hotpot.webp`). m1's photo is the hot pot table, and the brief's snap is too. No other table photo is in the repo, and the network is closed, so there was no new photo. Her amount ($86) and words differ from yours ($64, Seoul Garden).
+- The header's 18% see-through is the locked design. Ghost text under it still shows faintly in Chromium, exactly as in r14.
+- The ••• menu's Mobbin source (4c236223) is no longer used; option 1's references are now a0767397 and 717476ca.
+
 ## Deep links
 - `?opt=1|2|3&s=card&p=fd`: the Pool page, then the card screen with Card present.
 - `&still=1`: the same, settled, no motion and no switcher. With `&r15=details|freeze|people|friend` it opens in that state.
@@ -100,7 +151,15 @@ A copy of `r14/` (the locked R14 app: Fill the card landing as option 2, the R13
 4. **A toast**: an ink pill, 44 tall, 16 bold white, at the top of the sheet; it is also the live region. kit.css's older toast (15px) was not used.
 5. **`bubble-money-mine` after a spend**: the same part, with a photo moment (240 wide, radius 24) stacked above it.
 
-## Checked (Playwright, Chromium, 390x844 @2x, routes, no server, paused clock): 112 of 112
+## Checked (Playwright, Chromium, 390x844 @2x, routes, no server, paused clock): 132 of 132 after fix pass 1 (112 of 112 before)
+- Added in fix pass 1, per option:
+  - Every white word ≥ 4.5:1 at rest and frozen (measured from pixels with the words hidden).
+  - The peek ≤ 22pt and never across the top words (hand tilt and the clip's rock).
+  - The ice is a rim (edge 66–78 of 255, none 40pt in, none in the middle), and it melts inner side first.
+  - Option 1: no •••; Freeze beside the sun; Who can use it as a 56 row with a chevron; the list scrolls under a 24pt white edge at 664.
+  - Option 2: card 24 under the header, rows 32 under the balance, labelled controls, a chevron.
+  - Option 3: tint strips (44) with ink names and amounts; a friend forward in your face layout; their photo moment (240, radius 24, −$86); "You" with your face; one Example at 664.
+  - The tap: the group's right edge constant at 370 and never over the bar; $64, 19.2pt, $176; the header's locked style; and its edge between lines of text.
 - Each option, from the card button:
   - Card present: the card leads the sheet by up to 335pt, the water dips about 14pt into view, then the card is covered at 350 × 221.
   - One Example on screen. Text never under 13 (sizes 13, 14, 16, 20, 34).

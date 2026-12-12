@@ -40,7 +40,7 @@
   function mix(hex, base, k) { var a = rgb(hex), b = rgb(base); if (!a || !b) { return base; } return 'rgb(' + a.map(function (v, i) { return Math.round(b[i] + (v - b[i]) * k); }).join(',') + ')'; }
   function lighter(hex, k) { return mix(hex, '#FFFFFF', 1 - k); }
   /* the sign is drawn in Figtree: Titan One's minus has the same shape as its hyphen. The text is still U+2212. */
-  function money(n, sign) { return (sign ? '<span class="b-sg">' + (sign > 0 ? '+' : '\u2212') + '</span>' : '') + fmt(n); }
+  function money(n, sign) { return (sign ? '<span class="b-sg' + (sign < 0 ? ' is-minus' : '') + '">' + (sign > 0 ? '+' : '\u2212') + '</span>' : '') + fmt(n); } /* R15: is-minus, drawn and kerned in r15.css */
 
   /* ---------- Example data for this round ---------- */
   var DAY = { Yesterday: '6:10 pm', Today: '7:42 pm' };
