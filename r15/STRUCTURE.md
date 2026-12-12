@@ -2,6 +2,9 @@
 
 A copy of `r14/` (the locked R14 app: Fill the card landing as option 2, the R13c2 Pool page), with the card screen added in `r15.js` and `r15.css`. `r14/` is untouched. Brief: `BRIEF.md`. References: `REFS.md`. Names, photos, places, card numbers and amounts are examples ("Example" is on every screen, once).
 
+## Real iPhone check (11 Dec, BrowserStack iPhone 15, iOS 17, Safari)
+- All three options, details, freeze and the tap ran on a real iPhone 15. One bug found and fixed: with the multiply layer in the card, Safari stopped clipping the card's layers to its 22 radius (square corners). Each painted layer now clips itself (`clip-path: inset(0 round 22px)`; option 3's water `round 23px`). Checks: 149 of 149.
+
 ## Final polish (after the second judging, `FIXES-2.md`; this section wins over everything below, fix pass 1 included)
 1. **Option 3: the card in front is always the covered water card**, in your face layout: "Friday dinners" top left, "Pool" top right, the friend's 28 face and name bottom left, their last 4 bottom right, in white.
    - The tint is only for strips in the stack. A friend's card fills with the water as it comes forward (a 240ms wipe up). Your card drains to a tint strip reading "You" with your face (a wipe down).

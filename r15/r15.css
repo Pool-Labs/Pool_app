@@ -80,6 +80,9 @@
 .r15-card__ph img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .r15-card__sea { position: absolute; z-index: 1; inset: 0; pointer-events: none; }
 .r15-card__sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* iPhone Safari check (11 Dec): with the multiply layer inside, Safari stopped clipping the card's layers to its radius (square corners on a
+   real iPhone 15). Each painted layer clips itself to the card's rounded rect, so the corners hold in every engine and the shadow stays outside. */
+.r15-card__sea, .r15-card__mul, .r15-card__ph, .r15-ice { clip-path: inset(0 round var(--rounded-card)); }
 .r15-frost { display: none; } /* the ice's mask is drawn here, never shown */
 /* the ice (final polish): frosted glass on the rim, a 4px backdrop blur over the water and white at 22%, masked to the rim by r15.js */
 .r15-ice { position: absolute; z-index: 3; inset: 0; border-radius: inherit; visibility: hidden; pointer-events: none;
@@ -194,9 +197,9 @@
    A friend's card fills with the water as it comes forward (a wipe up); yours drains to a tint strip reading "You" (a wipe down). Words on
    red arrive with a wipe, never an opacity fade. */
 .r15-water { position: absolute; z-index: 6; inset: -1px; overflow: hidden; color: var(--color-on-red);
-  background: linear-gradient(to bottom, var(--color-red), var(--color-red-3)); clip-path: inset(100% 0 0 0); transition: clip-path var(--duration-slow) var(--ease); }
+  background: linear-gradient(to bottom, var(--color-red), var(--color-red-3)); clip-path: inset(100% 0 0 0 round 23px); transition: clip-path var(--duration-slow) var(--ease); }
 .r15-water::after { content: ""; position: absolute; z-index: 5; inset: 1px; border-radius: 21px; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-bg) 16%, transparent); }
-.r15-stack .r15-card.is-front .r15-water { clip-path: inset(0); }
+.r15-stack .r15-card.is-front .r15-water { clip-path: inset(0 round 23px); }
 .r15-stack .r15-card.is-tint.is-front { box-shadow: var(--shadow-float); }
 .r15-cov { position: absolute; z-index: 7; inset: -1px; background: var(--t-pool-tint, var(--color-pool-red-tint)); color: var(--color-ink);
   clip-path: inset(0 0 100% 0); transition: clip-path var(--duration-slow) var(--ease); pointer-events: none; }

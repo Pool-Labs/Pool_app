@@ -368,7 +368,7 @@ def checks(b):
                   return {who:f.getAttribute('data-who'),clip:c.clipPath,bg:c.backgroundImage.indexOf('gradient')>=0,col:c.color,top:w.querySelector('.r15-face').textContent,bot:w.querySelector('.r15-card__b').textContent,face:!!w.querySelector('.r15-card__b img'),
                   you:getComputedStyle(y).clipPath+'|'+y.textContent}})()""")
                 ct = word_contrast(S, '.r15-card.is-front .r15-water')
-                ok = f['who'] == who and f['clip'] in ('inset(0px)', 'none') and f['bg'] and f['col'] == 'rgb(255, 255, 255)' and f['top'] == 'Friday dinnersPool' and f['bot'].startswith(name) and l4 in f['bot'] and f['face'] and f['you'] in ('inset(0px)|You', 'none|You') and ct[0] >= 4.5
+                ok = f['who'] == who and f['clip'] in ('inset(0px)', 'inset(0px round 23px)', 'none') and f['bg'] and f['col'] == 'rgb(255, 255, 255)' and f['top'] == 'Friday dinnersPool' and f['bot'].startswith(name) and l4 in f['bot'] and f['face'] and f['you'] in ('inset(0px)|You', 'none|You') and ct[0] >= 4.5
                 if not ok:
                     bad.append((who, f, ct))
             note('opt3 every friend forward is the covered water card in your face layout (face and name, last 4), words >= 4.5:1; yours a tint strip reading You', not bad, bad or 'Kayla, Nia, Jules, Owen, Tess')
