@@ -6,20 +6,21 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
 
-  var OPTS = [['1', 'Wallet', 'The card and your spends: ••• menu, spends as receipt rows, Show card details low'],
-              ['2', 'Cash App', 'The card and its controls: eye and freeze top right, three plain rows, no big button'],
-              ['3', 'Everyone’s cards', 'Who can use it is the screen: the Pool’s six cards as a Wallet stack']];
-  var SEE = [['open', '1 · Open the card (from the Pool’s card button)'], ['details', '2 · Show card details (Face ID, then copy the number)'], ['freeze', '3 · Freeze, then unfreeze'], ['tap', '4 · A tap at Seoul Garden (banner, snap, the moment, the water lowers)']];
-  var RATE = [['OPT-1', 'Wallet'], ['OPT-2', 'Cash App'], ['OPT-3', 'Everyone’s cards']];
-  var KEEPS = ['present', 'covered', 'details', 'freeze', 'stack', 'banner', 'snap', 'spend', 'addlift'];
-  var KN = { present: 'Card present: the card rides ahead of the sheet, its water lags and dips into view', covered: 'the covered card: tilt hard and the surface peeks in at the high corner',
-             details: 'Face ID, then the number on the card; tap it to copy', freeze: 'freeze: the water stills, frost grows in from the edges; unfreeze melts it, one slosh',
-             stack: 'option 3: tap a friend’s card and it comes forward with their latest', banner: 'the iOS banner after a tap: “You paid $64 at Seoul Garden”',
-             snap: 'the snap sheet: the viewfinder, the shutter, the blink', spend: 'your photo and the \u2212\u2060$64 rise from the bar, your face fades, the water lowers',
-             addlift: 'Card present when you add from Home or + (the same motion as present, for the add flow)' };
+  /* Lock (12 Dec): option 1 is the card screen (yes 8); option 2 folded into it (its labelled Details and Freeze), option 3 cut (no 4) */
+  var OPTS = [['1', 'Wallet · locked', 'Yes 8. Now with Details and Freeze top right and one sun Pay button'],
+              ['2', 'Cash App · folded into 1', 'Yes 7. Its labelled controls live on in option 1; shown for the record'],
+              ['3', 'Everyone’s cards · cut', 'No 4: “doesn’t make sense to see all that info.” For the record']];
+  var SEE = [['open', '1 · Open the card (from the Pool’s card button)'], ['pay', '2 · Pay at Seoul Garden (the reader, then the snap)'], ['tilt', '3 · Tilt the phone hard (the level drops)'],
+             ['freeze', '4 · Freeze, then unfreeze'], ['details', '5 · Show card details (Face ID, then copy the number)'], ['tap', '6 · A tap at Seoul Garden (the banner path)']];
+  var RATE = [['LOCK', 'The card screen, locked (option 1)']];
+  var KEEPS = ['pay', 'tilt', 'freeze', 'present', 'details', 'snap', 'spend', 'banner'];
+  var KN = { pay: 'Pay: the card at the top, Face ID, “Hold near reader”, Done, then the snap', tilt: 'tilt: the level drops, a gap opens and the Pool’s photo shows; level and it covers again',
+             freeze: 'freeze: the water stops, frost crystals grow in, a frosted pane, ink words; unfreeze melts it', present: 'Card present: the card rides ahead of the sheet, its water lags',
+             details: 'Face ID, then the number on the card; tap it to copy', snap: 'the snap sheet: the viewfinder, the shutter, the blink',
+             spend: 'your photo and the −⁠$64 rise from the bar, your face fades, the water lowers', banner: 'the iOS banner after a tap outside Pool: “You paid $64 at Seoul Garden”' };
   /* each piece's See button plays it in the prototype (he never rates a piece he can't see) */
-  var PLAY = { present: 'open', covered: 'covered', details: 'details', freeze: 'freeze', stack: 'stack', banner: 'tap', snap: 'tap', spend: 'tap', addlift: 'open' };
-  var KEY = 'r15-ratings', R = {};
+  var PLAY = { pay: 'pay', tilt: 'tilt', freeze: 'freeze', present: 'open', details: 'details', snap: 'tap', spend: 'tap', banner: 'tap' };
+  var KEY = 'r15-lock-ratings', R = {}; /* a fresh board for the lock pass (the first board stays under r15-ratings) */
   try { R = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { R = {}; }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(R)); } catch (e) {} }
 
@@ -82,8 +83,8 @@
     handle.setAttribute('aria-label', 'Prototype options');
     var nums = '<option value="">1–10</option>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option>' + n + '</option>'; }).join('');
     var kc = R.KC || {};
-    panel.innerHTML = '<div class="t"><h2>Round 15 · the card</h2><button type="button" class="x" data-x aria-label="Close">×</button></div>' +
-      '<p class="n">Your card in Friday dinners. On the Pool page tap the card button (top right): the card rides up ahead of a sheet, covered in the Pool’s water. Three ways to build the card screen. On iPhone the first tap asks for motion: tilt the phone hard and the water peeks in at the high corner.</p>' +
+    panel.innerHTML = '<div class="t"><h2>Round 15 · the card, locked</h2><button type="button" class="x" data-x aria-label="Close">×</button></div>' +
+      '<p class="n">Option 1 locked, with your notes in: Details and Freeze top right, one sun Pay button, a tilt that drops the level, a freeze you can see. On iPhone the first tap asks for motion: tilt the phone and the water runs off the top of the card.</p>' +
       '<h3>Options</h3>' + OPTS.map(function (d) {
         return '<div class="w"><button type="button" class="o' + (op === d[0] ? ' on' : '') + '" data-opt="' + d[0] + '"><b>' + d[0] + '</b><span><strong>' + esc(d[1]) + '</strong><em>' + esc(d[2]) + '</em></span></button></div>';
       }).join('') +
@@ -113,6 +114,7 @@
     if (t.hasAttribute('data-see') || t.hasAttribute('data-play')) {
       var d = t.getAttribute('data-see') || t.getAttribute('data-play'); open(false);
       if (!window.P8 || !window.R15) { return; }
+      if (d === 'pay' && window.R15.opt !== '1') { location.href = location.pathname + '?opt=1&s=card&p=fd&r15=pay'; return; }
       if (d === 'stack' && window.R15.opt !== '3') { location.href = location.pathname + '?opt=3&s=card&p=fd&r15=friend'; return; }
       if (d === 'stack') { if (window.R15.sheet()) { window.R15.front(window.R15.state().front === 'ana' ? 'you' : 'ana'); } else { window.R15.play('open'); setTimeout(function () { window.R15.front('ana'); }, 1400); } return; }
       window.R15.close(); setTimeout(function () { window.R15.play(d); }, 260);

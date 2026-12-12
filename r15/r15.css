@@ -82,12 +82,29 @@
 .r15-card__sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* iPhone Safari check (11 Dec): with the multiply layer inside, Safari stopped clipping the card's layers to its radius (square corners on a
    real iPhone 15). Each painted layer clips itself to the card's rounded rect, so the corners hold in every engine and the shadow stays outside. */
-.r15-card__sea, .r15-card__mul, .r15-card__ph, .r15-ice { clip-path: inset(0 round var(--rounded-card)); }
+.r15-card__sea, .r15-card__mul, .r15-card__ph, .r15-ice, .r15-xtal { clip-path: inset(0 round var(--rounded-card)); }
+/* Lock (12 Dec): the tilt's gap shows the Pool's cover photo at full strength under Home's top scrim (ink 64% → 30% → clear over the top 88pt),
+   so "Friday dinners" and "Pool" keep 4.5:1 on the photo */
+.r15-scrim { position: absolute; left: 0; right: 0; top: 0; height: 100px; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-ink) 66%, transparent), color-mix(in srgb, var(--color-ink) 62%, transparent) 50%, transparent); }
+/* measured on the hot pot photo at a hard tilt: Home's scrim (64% → 30% by 48pt) left "Friday dinners" at 3.9:1 against the photo's brightest
+   pixel, so this one holds 62–66% through the word band (to 50pt) and clears by 100 */
 .r15-frost { display: none; } /* the ice's mask is drawn here, never shown */
-/* the ice (final polish): frosted glass on the rim, a 4px backdrop blur over the water and white at 22%, masked to the rim by r15.js */
+/* Lock (12 Dec): the ice. The frosted pane: a 6px backdrop blur and a pale icy veil (white cooled a little toward the Pool's tint) with a faint
+   fine grain, masked by r15.js to the region the front has passed and thicker near the edges (55%) than in the middle (32%). The crystals are a
+   canvas over it. The face's ink copy is revealed with the front. */
 .r15-ice { position: absolute; z-index: 3; inset: 0; border-radius: inherit; visibility: hidden; pointer-events: none;
-  background: color-mix(in srgb, var(--color-bg) 22%, transparent); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  background-color: color-mix(in srgb, color-mix(in srgb, var(--color-bg) 85%, var(--color-pool-red-tint)) 55%, transparent);
+  background-image: var(--r15-grain); background-size: 96px 96px;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.r15-xtal { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.r15-inkface { position: absolute; z-index: 4; inset: 0; color: var(--color-ink); visibility: hidden; pointer-events: none; }
+.r15-inkface > *, .r15-card.is-icing > .r15-card__t, .r15-card.is-icing > .r15-card__b { transition: none; }
+.r15-inkface .r15-card__b.is-off { visibility: hidden; }
+/* details on a frozen card print in ink (white can't keep 4.5:1 on the pane) */
+.r15-card.is-frozen .r15-num, .r15-card.is-frozen .r15-exp, .r15-card.is-frozen .r15-fid { color: var(--color-ink); }
+.r15-card.is-frozen .r15-num:focus-visible { outline-color: var(--color-ink); }
 /* the face: white words only, one colour in the card; no outlines, no chips, no network logo, no bank name */
 .r15-card__t, .r15-card__b { position: absolute; z-index: 4; left: var(--spacing-page); right: var(--spacing-page); display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); pointer-events: none; }
 .r15-card__t { top: var(--spacing-lg); min-height: 28px; }
@@ -168,6 +185,7 @@
 
 /* ---------- Option 2 · Cash App: the card with the upper half breathing around it, then three settings rows ---------- */
 .r15-sheet--o2 .r15-body { padding-top: var(--spacing-xl); padding-bottom: calc(var(--k-safe-b) + var(--spacing-xxl)); } /* the card 24 under the header */
+.r15-sheet--o1 .r15-body { padding-top: var(--spacing-xl); } /* Lock: option 1 takes option 2's header, the card 24 under it */
 .r15-set.r15-set--o2 { margin-top: var(--spacing-xxl); } /* the rows 32 under the balance */
 .r15-set.r15-set--who { margin-top: var(--spacing-xl); }
 /* final polish: one row with a hairline above and below; "Your spends" 24 under it, like the rest of the column */
@@ -306,3 +324,29 @@ html.r15 .k-money .b-sg.is-minus::after { content: ""; position: absolute; left:
    stays the locked one (the page colour at 82%, blur 24). In Chromium the chat's text drew through the header's backdrop blur at any radius,
    so a larger blur could not do it; this mask is the fix, and its 8pt fade is a value DESIGN.md does not set. */
 #s-pool .b-scroll { -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--b-top) - 8px), #000 var(--b-top)); mask-image: linear-gradient(to bottom, transparent calc(var(--b-top) - 8px), #000 var(--b-top)); }
+
+/* ---------- Lock (12 Dec) · Pay: your card, ready at the reader (Apple Pay's presentment in Apple Wallet) ---------- */
+/* the sheet's content steps back (fades and drops 12pt, 180ms); a plain light screen comes up; the card rides over it to the top */
+.r15-sheet > .r15-top, .r15-sheet > .r15-dock, .r15-sheet .r15-body > :not(.r15-card) { transition: opacity 180ms var(--ease), translate 180ms var(--ease); }
+.r15-sheet.is-paying { will-change: auto; }
+.r15-sheet.is-paying .r15-body { overflow: visible; z-index: 6; pointer-events: none; }
+.r15-sheet.is-paying > .r15-top, .r15-sheet.is-paying > .r15-dock, .r15-sheet.is-paying .r15-body > :not(.r15-card) { opacity: 0; translate: 0 var(--spacing-md); pointer-events: none; }
+.r15-pay { position: fixed; z-index: 5; inset: 0; background: var(--color-bg); opacity: 0; transition: opacity 180ms var(--ease); }
+.r15-pay.is-on { opacity: 1; }
+.r15-pay.is-off { opacity: 0; transition-duration: var(--duration-slow); pointer-events: none; }
+.r15-pay__mid { position: absolute; left: var(--spacing-page); right: var(--spacing-page); display: flex; flex-direction: column; align-items: center; text-align: center; }
+.r15-pay__g { position: relative; width: 64px; height: 64px; color: var(--color-ink); }
+.r15-pg { position: absolute; inset: 0; width: 64px; height: 64px; visibility: hidden; overflow: visible; fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+.r15-pg--f.is-on { visibility: visible; }
+.r15-pay.is-ready .r15-pg--f { visibility: hidden; }
+/* while it waits: one calm cue that the phone is ready, a contactless glyph (28, ink line) breathing in opacity, 70–100% every 1.6s */
+.r15-pg--w { inset: 18px; width: 28px; height: 28px; stroke-width: 1.9; }
+.r15-pay.is-ready:not(.is-done) .r15-pg--w { visibility: visible; }
+@media (prefers-reduced-motion: no-preference) { .r15-pay.is-ready:not(.is-done) .r15-pg--w { animation: r15-breathe 1.6s ease-in-out infinite; } }
+@keyframes r15-breathe { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+.r15-pay.is-done .r15-pg--d { visibility: visible; }
+.r15-pay__t { min-height: calc(var(--text-body) * var(--leading-body)); margin: var(--spacing-lg) 0 0; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r15-pay__s { min-height: calc(var(--text-secondary) * var(--leading-secondary)); margin: var(--spacing-xs) 0 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+.r15-pay .r15-pay__x { position: absolute; left: var(--spacing-page); right: var(--spacing-page); bottom: calc(var(--k-safe-b) + var(--spacing-xxl)); width: auto; transition: opacity var(--duration-fast) var(--ease); }
+.r15-pay.is-done .r15-pay__x { opacity: 0; pointer-events: none; }
+.r15-pay :is(button):focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }

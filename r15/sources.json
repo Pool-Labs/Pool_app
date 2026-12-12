@@ -430,6 +430,30 @@
       "ref": "R15-tap-03",
       "app": "Messages",
       "took": "your moment rises from the bar like a sent message; your own messages carry no face (as in R14's landing)"
+    },
+    {
+      "ref": "R15-lock-01",
+      "app": "Apple Wallet",
+      "took": "Pay: the card presented on top, Face ID, 'Hold Near Reader', then 'Done' with a check",
+      "mobbin": "https://mobbin.com/screens/f6094101-de0a-445d-bb32-19b0f938bdc3"
+    },
+    {
+      "ref": "R15-lock-02",
+      "app": "Apple Pay",
+      "took": "Pay: the 'You paid' confirmation, the amount and the place",
+      "mobbin": "https://mobbin.com/screens/25fc692d-19a1-4de4-a63f-b0a6ecca0bd6"
+    },
+    {
+      "ref": "R15-lock-03",
+      "app": "Revolut",
+      "took": "Freeze: frost over the whole frozen card (ours: the water stops, crystals grow in, a frosted pane)",
+      "mobbin": "https://mobbin.com/screens/0566b7f8-5da1-4e91-a6b8-74c9f2c48ab1"
+    },
+    {
+      "ref": "R15-lock-04",
+      "app": "Cash App",
+      "took": "the card's two controls (copy, lock) top right; in Pool: Details and Freeze, labelled",
+      "mobbin": "https://mobbin.com/screens/c9368d84-07c0-481e-b049-b21287a34558"
     }
   ]
 }

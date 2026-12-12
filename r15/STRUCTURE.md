@@ -2,6 +2,96 @@
 
 A copy of `r14/` (the locked R14 app: Fill the card landing as option 2, the R13c2 Pool page), with the card screen added in `r15.js` and `r15.css`. `r14/` is untouched. Brief: `BRIEF.md`. References: `REFS.md`. Names, photos, places, card numbers and amounts are examples ("Example" is on every screen, once).
 
+## Lock (12 Dec): his ratings in; this section wins over everything below
+Ratings: option 1 yes 8 (locked), option 2 yes 7 (folded into 1), option 3 no 4 (cut), the tap yes 8. Keep or cut: stack cut, the rest kept. Brief: `LOCK.md`.
+Before and after (from 0d55013 by `git worktree`, never by hand), clips and strips: `/home/claude/judge/r15b/`. Renderer: `tools/lock.py`.
+
+**1 · Option 1 is the card screen**
+- `/r15/` opens option 1. Options 2 and 3 stay reachable by `?opt=2|3` for the record only. The switcher marks 1 locked, 2 folded into 1, 3 cut, and has a fresh board (`r15-lock-ratings`).
+- The header is option 2's, as he rated it: X (44, round) left, "Card" centred, and on the right the two labelled 44 round controls, Details (eye) and Freeze (line snowflake). Captions are 13 ink 2, inside the 20pt margin (measured 365). The labels change to "Hide" and "Unfreeze"; pressed, the circle turns ink.
+  - They are two soft circles, not one pill, as in option 2 when he rated it.
+- The body as before: the card, the balance with "Example", the Who can use it row, Your spends. The old sun "Show card details" and the round Freeze beside it are gone.
+- One sun, Pay, low and full width (350 × 52). Frozen, it reads "Unfreeze to pay": one tap melts the ice, then Pay goes on (checked).
+  - **52 tall, not the brief's 56**: 52 is DESIGN.md's primary button and every other sun in the app. Say if you want 56.
+
+**2 · Pay: your card, ready at the reader** (Apple Pay's presentment in Apple Wallet, [f6094101](https://mobbin.com/screens/f6094101-de0a-445d-bb32-19b0f938bdc3); the "You paid" sheet, [25fc692d](https://mobbin.com/screens/25fc692d-19a1-4de4-a63f-b0a6ecca0bd6))
+- The sequence:
+  1. Tap Pay. The sheet's content steps back (fades and drops 12pt, 180ms) as a plain white screen comes up (the page bg, not grey, not dark). Card present lifts the card to the top (56 under the safe area) on its spring, its water lagging.
+  2. Under it, the Face ID glyph (the one Details uses, in ink, 64) draws and resolves to a check.
+  3. Then "Hold near reader" (16 bold) and "Pay with your Pool card •• 2048" (14 ink 2), with a quiet ink contactless glyph (28) breathing in opacity, 70–100% every 1.6s. A quiet Cancel (44) sits low.
+  4. The demo reader answers after 1.6s: a success haptic, an ink check in a circle that draws in, "Done" and "$64 at Seoul Garden". The card's water drops 19.2pt (0.3pt a dollar) with one slosh.
+  5. After 900ms the presentment drops away (the screen fades, the card slides down, 240ms). The snap sheet comes up over the Pool page with no banner, because you paid inside Pool. From there it is the locked tap moment: the shutter, your photo and −$64 rise, the water lowers 19.2pt, $176.
+- Before the snap, the Pool page is drawn again with your vote on Seoul Garden: you voted, you went, you paid.
+- Cancel and Esc bring the card screen back.
+- Deep link `?opt=1&s=card&p=fd&r15=pay`. Switcher: "Pay at Seoul Garden".
+- **The 19.2pt drop on a covered card**: the covered card's surface rests 28pt above the top, so after the drop it still rests 8.8pt above it. The money leaving shows only as the slosh, which dips the surface into the card for a moment. A visible resting gap of 19.2pt would put the waterline across "Friday dinners", which the locked card never allows.
+- **How it works for real**:
+  - On iPhone, Pay opens Apple Wallet with the Pool card ready (an issuer app can present its own card in Wallet), and Apple's own sheet looks like this.
+  - A presentment drawn fully by Pool needs Apple's NFC & SE Platform entitlement: iOS 18.1 or later, the United States is an eligible territory, and it requires an agreement with Apple that "includes commercial terms and any applicable fees" (checked on [Apple's NFC & SE Platform page](https://developer.apple.com/support/nfc-se-platform), 12 Dec).
+  - On Android: Google Wallet, or Pool in-app through host card emulation (HCE).
+  - If the card isn't in Apple Wallet yet, the sun reads "Add to Apple Wallet" first. Not built: the prototype assumes the card is added, as its "In Apple Wallet ✓" row said in option 2.
+
+**3 · Tilt: a real gap** (his note: "have the level go lower when the phone tilts")
+- At rest the card stays covered (locked). Tilting now drops the level as well as sloping it.
+  - The gap grows with the tilt to a third of the card at 25° (measured: mean 74pt, 33%; least 56pt).
+  - In the gap is the Pool's cover photo at full strength, under a top scrim. The surface line is the Pool page's (white 62%, 1.2pt).
+- The slope is gentler than before (tilt gain 0.24): about ±20pt across the card at 25°, so the line stays under the top words.
+- Level the phone and the water flows back up and covers the card, on a spring with one slosh (ω 8, ζ 0.55). The same rule runs in Card present and the Pay presentment.
+- `&r15=tilt` and the switcher drive a scripted tilt (25° over 600ms, held), so it shows on a desktop with no motion permission.
+- **The scrim is darker than Home's**. With Home's (64% → 30% by 48pt), "Friday dinners" measured 3.9:1 against the photo's brightest pixel. It now holds ink 62–66% through the word band (to 50pt) and clears by 100: "Friday dinners" 6.0:1, "Pool" 6.8:1.
+- Reduced motion: no tilt motion, as before (the card stays covered).
+
+**4 · Freeze: the liquid visibly freezes** (about 1.4s; ticks as the ice advances, a thump when it closes)
+1. **The water slows and stops.** The press gives a small slosh: the surface drops about 20pt into the card, a small gap like the tilt.
+   - The motion then damps out fast, and at 260ms the water stops: it is no longer stepped at all, so it holds the exact shape it had.
+   - Frozen, tilting moves nothing. Freeze it while tilted, level the phone, and the surface stays slanted (checked: the gap and the slant unchanged to 0.01pt).
+2. **Frost crystals grow in from the edges and corners.**
+   - They are feathery fronts like frost on a window: about 3,800 thin strokes from a fixed seed (the same every time).
+   - A slightly curving stem grows from each edge every 16–32pt, with short side branches on alternate sides every 2.5–4pt that lean forward and shorten toward the tip. The corners fan in denser.
+   - Strokes are white 70% at the front, 46% just behind it, and 24% once the pane has passed, so the pattern stays faintly visible. The stems from the top and bottom edges reach the middle.
+3. **The water turns to ice.** Behind the fronts there is a frosted pane: a 6px backdrop blur and a pale veil (white cooled 15% toward the Pool's tint) with a faint fine grain.
+   - It is a little thicker at the edges (55%) than in the middle (40%), as frost is. Its front follows the crystals: a slow seeded wobble of ±9pt, feathered 22pt, so it never comes in as a rectangle.
+   - The card ends as a frosted pane, with the crystals faintly visible.
+4. **The words turn ink as the ice reaches them**: a wipe with the front, from the top edge down over the top row and from the bottom edge up over the bottom row.
+   - Measured: white could not keep 4.5:1 on the pane. Ink keeps 6.2 on "Friday dinners" and "Pool", 5.1 on "Jordan" and "•• 2048". Frozen after a tilt: 5.0 and more.
+   - Details on a frozen card print in ink.
+5. The Freeze control turns ink with a white snowflake, reading "Unfreeze". The frozen line shows under the balance, and Pay reads "Unfreeze to pay".
+- **Unfreeze**: the ice melts from the middle out (700ms; the pane and the crystals recede to the edges and vanish). The words go back to white with the same wipe, then the water moves again with one slosh and a soft haptic.
+- Reduced motion: frozen appears in place (a 200ms crossfade of the pane and the crystals, the words switching at the midpoint), with no fronts and no slosh.
+- Reference: Revolut's frozen card ([0566b7f8](https://mobbin.com/screens/0566b7f8-5da1-4e91-a6b8-74c9f2c48ab1)), frost over the whole card.
+
+**5 · Cut**: option 3 and its stack, and option 2 as an option. Their code stays for the record; nothing links to them by default.
+
+**Checked (Playwright, Chromium, paused clock, 390x844 @2x and 390x664): 79 of 79**
+- Option 1:
+  - Card present; one Example; text ≥ 13; every word ≥ 4.5:1 at rest.
+  - The header controls labelled, 44, inside the margin. One sun, Pay (350 × 52). The Who row's hairlines and the 24pt gaps.
+  - The tilt gap ≥ 30% (74pt) with the photo and scrim, words ≥ 4.5:1 on it, and the water covers the card again once level.
+  - Details and copy, and the 60s hide.
+  - The freeze, stage by stage:
+    - The press moves the surface about 20pt, then it stops and holds.
+    - Crystals grow (26k → 38k pixels).
+    - The pane closes in the middle, with a 6px blur.
+    - The words go ink at ≥ 4.5:1.
+    - Pay reads "Unfreeze to pay".
+    - Unfreezing melts it from the middle out, and the words go back to white.
+  - Who can use it; Esc, X and drag close; `&still=1`; reduced motion (frozen in place, no fronts).
+  - At 664: the card, the balance, Pay and Freeze in view, and the list under the dock's edge.
+  - The tap path to $176, Post without a photo, the add flow, and DESIGN.md lint 0/0.
+- Lock:
+  - `/r15/` defaults to option 1.
+  - Pay: face → ready → done → snap with no banner, Seoul Garden picked, then −$64, 19.2pt and $176. Cancel.
+  - "Unfreeze to pay" melts the ice, then Pay goes on. The frozen tilt holds its slant, with words ≥ 4.5:1.
+  - Pay at 390x664: the card, "Hold near reader" and Cancel in view.
+  - Options 2 and 3 open cleanly (smoke checks).
+- No console errors or overflow on any path. The older checks for options 2 and 3 (their stack, their gaps) no longer apply and were dropped.
+
+**Doubtful**
+- No real iPhone in this pass: the 6px backdrop blur on Safari, the per-frame mask on the pane, and real tilt are all unchecked.
+- The crystals are drawn every frame for about a second (3,800 strokes at 2x). It is smooth in Chromium; a real iPhone should be checked.
+- The frozen card is pale (the pane over red), closer to Revolut's frozen card than to a red card with frost on it. A lighter veil would put the words in the 4.5:1 dead zone, where neither white nor ink passes.
+- The press slosh before the freeze is short (about 0.25s). In the clip it reads as a twitch, then the ice.
+
 ## Real iPhone check (11 Dec, BrowserStack iPhone 15, iOS 17, Safari)
 - All three options, details, freeze and the tap ran on a real iPhone 15. One bug found and fixed: with the multiply layer in the card, Safari stopped clipping the card's layers to its 22 radius (square corners). Each painted layer now clips itself (`clip-path: inset(0 round 22px)`; option 3's water `round 23px`). Checks: 149 of 149.
 

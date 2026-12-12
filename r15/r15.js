@@ -26,9 +26,19 @@
     if (!window.P8 || !window.P8.x || !window.R12 || !window.R14 || !window.R13B) { return false; }
     X = window.P8.x(); S = X.S; D = X.D; K = X.K; fmt = X.fmt; calm = X.calm; KT = window.R12.kit; still = !!K.still; reduced = calm && !still; ready = true;
     html.classList.add('r15'); html.setAttribute('data-card', OPT);
+    grain();
     return true;
   }
   function sec(n) { return document.getElementById('s-' + n); }
+  /* the ice's faint fine grain: sparse white specks on a 96pt tile (seeded, the same every time), drawn once */
+  function grain() {
+    try {
+      var c = document.createElement('canvas'); c.width = c.height = 192; var x = c.getContext('2d'), sd = 77;
+      var r = function () { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+      for (var i = 0; i < 900; i++) { x.fillStyle = 'rgba(255,255,255,' + (0.05 + r() * 0.14).toFixed(3) + ')'; var z = r() < 0.85 ? 1 : 2; x.fillRect(Math.floor(r() * 192), Math.floor(r() * 192), z, z); }
+      html.style.setProperty('--r15-grain', 'url(' + c.toDataURL('image/png') + ')');
+    } catch (e) {}
+  }
   /* haptics: R12's tick (the iOS switch trick) and thump. The trick clicks a hidden switch, which can take focus; focus is put back where it
      was, so a keyboard or screen reader user never loses their place */
   function keepFocus(fn) {
@@ -108,50 +118,76 @@
   /* Fix pass 1: the card is a physical card (the float shadow, a 1px inner top edge at white 16%, the water deepening to red 3 at the
      bottom as on Home's front card, the Pool's photo faintly through it); the tilt peek is capped at about 20pt so it stays in the corner,
      clear of the words (heavier water and a lower tilt gain, so a hard tilt barely overshoots its level) */
-  var OVER = 28, LAGK = 0.16, SPR = 0.0016, SLOSH = 0.55, TILTK = 0.46, DAMP = 3.2; /* LAGK: pt of lag per pt/s² of the card's upward acceleration */
+  /* Lock (12 Dec): his notes, "have the level go lower when the phone tilts because only the edges is too little of a gap" and "make it more
+     obvious that the liquid is being frozen".
+     TILT: at rest the card stays covered (locked). Tilting drops the level as well as sloping the surface: a real gap opens at the top, growing
+     with the tilt to a third of the card's height at a hard tilt (25°), and the Pool's cover photo shows in it at full strength under Home's top
+     scrim. The slope is kept gentle (about ±20pt across the card at 25°), so the line stays clear of the words. Level the phone and the water
+     flows back up and covers the card with one slosh (a spring, ζ 0.55). The same rule runs in Card present and in the Pay presentment.
+     FREEZE: the water slows and stops mid-wave, frost crystals grow in from the edges and corners and meet in the middle, the water behind them
+     turns to a frosted pane, the words turn ink as the ice reaches them. Frozen, nothing moves: a tilted card stays slanted. */
+  var OVER = 28, LAGK = 0.2, SPR = 0.0016, SLOSH = 0.55, TILTK = 0.24, DAMP = 3.2, HARD = 0.436; /* HARD: 25° in radians */
   function Covered(el) {
     var sea = $('.r15-card__sea', el), W = el.offsetWidth || 350, H = el.offsetHeight || 221;
     var red = cssv('--color-red') || '#d93042', red3 = cssv('--color-red-3') || '#730816';
-    var C = { el: el, W: W, H: H, lag: 0, lagV: 0, acc: 0, frozen: false };
+    var C = { el: el, W: W, H: H, lag: 0, lagV: 0, acc: 0, frozen: false, ice: false, drop: 0, dropV: 0, dip: 0, dipV: 0, spent: 0 };
     var F = C.F = window.R14.Fluid(sea, { manual: true, cls: 'r15-fl', color: red, deep: red3, line: 'rgba(255,255,255,.62)', lineW: 1.2, c: 430, damp: DAMP,
       tiltK: TILTK, depth: H + OVER, swell: 2.2, swellS: 0.55, amb: 1 });
     var o = F.o, base = { swell: 2.2, tiltK: TILTK, amb: 1, damp: DAMP };
     el.classList.add('is-live'); el._c = C;
-    var frost = Frost($('.r15-frost', el), W, H);
+    var ice = C.ice3 = Ice(el, W, H);
+    /* the gap the tilt asks for: 0 level, a third of the card at 25° and past it */
+    C.want = function () { var T = KT.T; if (!T.on || calm) { return 0; } var k = cl(Math.abs(T.g) / HARD, 0, 1); return k * (OVER + H / 3); };
     C.frame = function (dt) {
       if (!el.isConnected) { return false; }
+      /* ice doesn't move: frozen, the water is not stepped at all, so it holds the shape it froze in (a slant included) */
+      if (C.ice) { if (!F.N) { F.step(0); } return true; }
       if (dt) {
         /* the card accelerating: the water lags (a damped offset driven by the acceleration), then catches up and sloshes */
         if (C.acc) { C.lagV += (-260 * C.lag - 14 * C.lagV - C.acc * LAGK) * dt; F.spread(C.acc * SPR * dt); C.lag += C.lagV * dt; C.acc = 0; }
         else if (C.lag || C.lagV) { C.lagV += (-260 * C.lag - 14 * C.lagV) * dt; C.lag += C.lagV * dt; if (Math.abs(C.lag) < 0.02 && Math.abs(C.lagV) < 0.2) { C.lag = C.lagV = 0; } }
+        /* the tilt's level: a spring with one slosh when it comes back (ω 8, ζ 0.55); the press dip on freeze: a quicker one */
+        var tg = C.want(), w = 8, z = 0.55;
+        for (var i = 0, h = dt / 4; i < 4; i++) { C.dropV += (w * w * (tg - C.drop) - 2 * z * w * C.dropV) * h; C.drop += C.dropV * h; C.dipV += (-170 * C.dip - C.dipK * C.dipV) * h; C.dip += C.dipV * h; }
+        if (calm) { C.drop = tg; C.dropV = 0; C.dip = 0; C.dipV = 0; }
       }
-      F.lv = F.tg = H + OVER + C.lag;
+      F.lv = F.tg = H + OVER + C.lag - C.drop - C.dip - C.spent;
       F.step(dt);
       return true;
     };
-    /* the highest point of the surface, in card points (negative: above the top, so the card is covered); and the lowest over a span */
+    C.dipK = 9;
+    /* the highest point of the surface, in card points (negative: above the top, so the card is covered); and over a span */
     C.surface = function () { var m = -1e9; for (var x = 0; x <= F.W; x += 5) { m = Math.max(m, F.sy(x)); } return m; };
     C.surfaceIn = function (a, b) { var m = -1e9; for (var x = a; x <= b; x += 2) { m = Math.max(m, F.sy(x)); } return m; };
-    /* freeze: the swell and tilt stop over ~300ms (ice doesn't slosh), then the ice grows in from the four edges on a smooth, feathered front
-       (~650ms) and rests as a frosted rim; the red stays saturated, so every white word keeps 4.5:1. One firm haptic when the ice closes.
-       Unfreeze: it melts back to the edges (~500ms) and the water moves again with one small slosh. Reduced motion: a 200ms crossfade. */
+    /* the gap: how far the surface sits under the card's top, the mean across the card and the least */
+    C.gap = function () { var s = 0, n = 0, lo = 1e9; for (var x = 2; x <= F.W - 2; x += 4) { var y = Math.max(0, F.sy(x)); s += y; n++; lo = Math.min(lo, y); } return { mean: s / n, min: lo }; };
+    /* money left the card (the Pay presentment): the level drops by 0.3pt a dollar with one slosh */
+    C.spend = function (pt) { C.spent += pt; if (!calm) { C.dipV += 420; F.shove(-170); } };
     C.freeze = function (on, done, instant) {
       if (C.frozen === on) { if (done) { done(); } return; }
       C.frozen = on;
-      if (instant) { o.still = on; frost.draw(on ? 1 : 0); if (done) { done(); } return; }
+      if (instant) { C.ice = on; ice.set(on ? 1 : 0); if (done) { done(); } return; }
       if (calm) {
-        o.still = on; frost.flat(on);
-        if (on) { thump(); }
-        if (done) { done(); } return;
+        /* reduced motion: frozen appears in place, a 200ms crossfade of the ice; no fronts, no slosh */
+        C.ice = on; ice.cut(on, done); if (on) { thump(); } else { tick(); }
+        return;
       }
       if (on) {
-        tween(0.3, function (k) { o.swell = base.swell * (1 - k); o.tiltK = base.tiltK * (1 - k); o.amb = base.amb * (1 - k); F.damp = base.damp + 6 * k; }, function () { o.still = true; }, function (u) { return u; });
-        tween(0.65, function (k) { frost.draw(k); }, function () { thump(); if (done) { done(); } }, function (u) { return 1 - Math.pow(1 - u, 2); });
+        /* 1 · the water slows and stops: a small slosh from the press (the surface moves, a small gap opens like the tilt), then the motion
+           damps out fast and the surface stops mid-wave, holding that shape */
+        C.dipV += 1050; F.shove(-260); C.dipK = 9;
+        tween(0.26, function (k) { o.swell = base.swell * (1 - k); F.damp = base.damp + 14 * k * k; C.dipK = 9 + 30 * k; }, function () { C.ice = true; }, function (u) { return u; });
+        /* 2–4 · crystals grow in from the edges and corners and meet in the middle; behind them the water turns to a frosted pane and the
+           words turn ink as the ice reaches them; ticks as the ice advances, one firm haptic when it closes (about 1.4s in all) */
+        var lastT = 0;
+        wait(300, function () {
+          tween(1.05, function (k) { ice.set(k); if (k - lastT > 0.12 && k < 0.98) { lastT = k; tick(); } }, function () { thump(); if (done) { done(); } }, function (u) { return 1 - Math.pow(1 - u, 1.6); });
+        });
       } else {
-        tween(0.5, function (k) { frost.draw(1 - k); }, function () {
-          o.still = false; F.damp = base.damp;
-          tween(0.3, function (k) { o.swell = base.swell * k; o.tiltK = base.tiltK * k; o.amb = base.amb * k; }, null, function (u) { return u; });
-          /* one small slosh: a brief push runs the water to one side and back, so its surface shows in the high top corner for a moment */
+        /* unfreeze: the ice melts from the middle out (the pane and the crystals recede to the edges and vanish), the words go back to white,
+           then the water moves again with one slosh; a soft haptic */
+        tween(0.7, function (k) { ice.set(1 - k); }, function () {
+          C.ice = false; o.swell = base.swell; F.damp = base.damp; C.dipK = 9; tick();
           var tb = 0; KT.anim(function (dt) { tb += dt; var u = tb / 0.32; o.bias = u < 1 ? SLOSH * Math.sin(Math.PI * u) : 0; return u < 1; });
           if (done) { done(); }
         }, function (u) { return u * u * (3 - 2 * u); });
@@ -160,55 +196,160 @@
     KT.anim(C.frame);
     return C;
   }
-  /* the ice (final polish): frosted glass on the rim. An element over the water with a 4px backdrop blur and white at 22%, masked to a rim
-     18pt deep whose inner edge is feathered over 8pt (solid to 10, nothing past 18), so it reads as frosted glass, not an inner glow, and
-     never reaches the words (16–20pt in). It closes in from the four edges on freeze (the rim grows 0 → 18) and melts back on unfreeze. The
-     mask is drawn on a hidden canvas (1px per point) from each pixel's distance inside the card's rounded edge. No texture, no glow, no flakes. */
-  var RIM = { depth: 18, feather: 8 };
-  function Frost(cv, W, H) {
-    var R = 22, w = Math.round(W), h = Math.round(H), ice = cv.parentNode.querySelector('.r15-ice');
-    cv.width = w; cv.height = h;
-    var c = cv.getContext('2d'), img = c.createImageData(w, h), px = img.data, N = w * h, d = new Float32Array(N), i, x, y;
+
+  /* The ice. Three layers over the water, all driven by one front f (pt in from the card's edge; 0 = no ice, FMAX = closed in the middle):
+     - frost crystals (a canvas at 2x): fine, branching fronts, feathery like frost on a window, grown procedurally from a fixed seed (the same
+       every time) along all four edges and thicker at the corners. A stem grows inward from the edge with a slight curve; side branches leave it
+       at about 60° and branch once more, each shorter. A stroke appears when the front passes its distance from the edge: white 65% at the front,
+       settling to 26% behind it, so the pattern stays faintly visible on the frosted pane;
+     - the frosted pane (.r15-ice): a 6px backdrop blur and a pale icy veil (white cooled a little toward the Pool's tint), with a faint fine grain,
+       masked to the region the front has passed (feathered 14pt). Like frost on glass it is thicker near the edges (55%) than in the middle (32%);
+     - the words: an ink copy of the card face, revealed with the front (a wipe from the top edge down over the top row, from the bottom edge up
+       over the bottom row), never a fade. Measured: white can't keep 4.5:1 on the pane; ink keeps 4.9:1 and more. */
+  var FMAX = 146;
+  function Ice(el, W, H) {
+    var R = 22, w = Math.round(W), h = Math.round(H), dpr = Math.min(2, window.devicePixelRatio || 1);
+    var seed = 20261212; function rnd() { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+    var pane = $('.r15-ice', el), xc = $('.r15-xtal', el), mc = $('.r15-frost', el), ink = $('.r15-inkface', el);
+    var tops = $$('.r15-face', el).filter(function (e) { return !e.closest('.r15-inkface'); })[0], bots = $$('.r15-card__b', el).filter(function (e) { return !e.closest('.r15-inkface'); })[0];
+    var inkTop = $('.r15-face', ink), inkBot = $('.r15-card__b', ink);
+    mc.width = w; mc.height = h; xc.width = Math.round(w * dpr); xc.height = Math.round(h * dpr);
+    var mx = mc.getContext('2d'), img = mx.createImageData(w, h), px = img.data, N = w * h, d = new Float32Array(N), prof = new Float32Array(N), i, x, y;
     for (y = 0; y < h; y++) {
       for (x = 0; x < w; x++) {
         i = y * w + x; var X0 = x + 0.5, Y0 = y + 0.5;
         var qx = Math.max(R - X0, X0 - (W - R), 0), qy = Math.max(R - Y0, Y0 - (H - R), 0);
         d[i] = qx > 0 && qy > 0 ? R - Math.hypot(qx, qy) : Math.min(X0, W - X0, Y0, H - Y0);
+        var t = cl((d[i] - 30) / 70, 0, 1); t = t * t * (3 - 2 * t);
+        prof[i] = (0.40 + 0.15 * (1 - t)) / 0.55; /* the pane's whiteness, relative to its 55% colour: a little thicker at the edges */
         px[i * 4] = 255; px[i * 4 + 1] = 255; px[i * 4 + 2] = 255; px[i * 4 + 3] = 0;
       }
     }
+    /* the crystals, from a fixed seed */
+    var SEG = []; /* [x0, y0, x1, y1, arc distance from the edge at the start, at the end, width] */
+    /* a feather of frost: a stem that curves a little, with short side branches every 2.5–4pt on alternating sides, leaning forward (50–60°)
+       and shortening toward the tip; the longer side branches carry a few tiny ones of their own */
+    function grow(x0, y0, ang, len, a0, lvl, wid) {
+      var step = lvl ? 2.6 : 3.2, n = Math.max(1, Math.round(len / step)), cx = x0, cy = y0, a = a0, curve = (rnd() - 0.5) * (lvl ? 0.03 : 0.045);
+      var nextB = 1.5 + rnd() * 2.5, side = rnd() < 0.5 ? -1 : 1;
+      for (var k = 0; k < n; k++) {
+        ang += curve + (rnd() - 0.5) * (lvl ? 0.1 : 0.12);
+        var nx = cx + Math.cos(ang) * step, ny = cy + Math.sin(ang) * step;
+        if (nx < 1 || ny < 1 || nx > W - 1 || ny > H - 1) { break; }
+        SEG.push([cx, cy, nx, ny, a, a + step, wid]); cx = nx; cy = ny; a += step;
+        if (lvl < 2) {
+          nextB -= step;
+          if (nextB <= 0) {
+            nextB = (lvl ? 2.6 : 2.4) + rnd() * (lvl ? 2.4 : 1.8); side = -side;
+            var rest = 1 - k / n, bl = len * (lvl ? 0.32 : 0.26) * (0.25 + 0.75 * rest) * (0.6 + rnd() * 0.5);
+            if (bl > 2.2) { grow(cx, cy, ang + side * (0.88 + rnd() * 0.18), bl, a, lvl + 1, wid * 0.7); }
+          }
+        }
+      }
+    }
+    var e, n2, pos;
+    /* along each edge: stems every 13–24pt, growing inward ±25°; deeper ones reach the middle */
+    [[0, 0, W, 0, Math.PI / 2], [0, H, W, H, -Math.PI / 2], [0, 0, 0, H, 0], [W, 0, W, H, Math.PI]].forEach(function (ed) {
+      var L = Math.hypot(ed[2] - ed[0], ed[3] - ed[1]), p = 6 + rnd() * 10;
+      while (p < L - 6) {
+        var u = p / L, sx = ed[0] + (ed[2] - ed[0]) * u, sy = ed[1] + (ed[3] - ed[1]) * u;
+        var near = Math.min(Math.hypot(sx, sy), Math.hypot(W - sx, sy), Math.hypot(sx, H - sy), Math.hypot(W - sx, H - sy));
+        var horiz = Math.abs(Math.sin(ed[4])) > 0.5; /* stems from the top and bottom edges reach further: they meet in the middle */
+        if (near > R * 1.4) { grow(sx + Math.cos(ed[4]) * 1.5, sy + Math.sin(ed[4]) * 1.5, ed[4] + (rnd() - 0.5) * 1.1, horiz ? 40 + rnd() * 80 : 26 + rnd() * rnd() * 100, 0, 0, 0.75 + rnd() * 0.25); }
+        p += 16 + rnd() * 16;
+      }
+    });
+    /* the corners: denser, fanning inward */
+    [[R * 0.45, R * 0.45, Math.PI / 4], [W - R * 0.45, R * 0.45, 3 * Math.PI / 4], [R * 0.45, H - R * 0.45, -Math.PI / 4], [W - R * 0.45, H - R * 0.45, -3 * Math.PI / 4]].forEach(function (c) {
+      for (e = 0; e < 4; e++) { grow(c[0], c[1], c[2] + (e - 1.5) * 0.38 + (rnd() - 0.5) * 0.2, 46 + rnd() * 60, 0, 0, 0.85); }
+    });
+    var xx = xc.getContext('2d'); xx.setTransform(dpr, 0, 0, dpr, 0, 0); xx.lineCap = 'round';
+    /* the pane's front follows the crystals: the distance it compares is displaced by a slow seeded noise (±9pt, 70pt cells), so it comes in
+       as frost does, not as a rectangle; feathered over 22pt */
+    var G = function (cell) { var gw = Math.ceil(w / cell) + 2, gh = Math.ceil(h / cell) + 2, g = new Float32Array(gw * gh); for (var k2 = 0; k2 < g.length; k2++) { g[k2] = rnd() * 2 - 1; } return { g: g, gw: gw, c: cell }; };
+    var smp = function (Gr, X1, Y1) { var u = X1 / Gr.c, v = Y1 / Gr.c, i0 = Math.floor(u), j0 = Math.floor(v), fu = u - i0, fv = v - j0; fu = fu * fu * (3 - 2 * fu); fv = fv * fv * (3 - 2 * fv);
+      var a1 = Gr.g[j0 * Gr.gw + i0], b1 = Gr.g[j0 * Gr.gw + i0 + 1], c1 = Gr.g[(j0 + 1) * Gr.gw + i0], d1 = Gr.g[(j0 + 1) * Gr.gw + i0 + 1]; return a1 + (b1 - a1) * fu + (c1 - a1) * fv + (a1 - b1 - c1 + d1) * fu * fv; };
+    var gN = G(70); for (i = 0; i < N; i++) { d[i] = Math.max(0, d[i] + 9 * smp(gN, (i % w) + 0.5, Math.floor(i / w) + 0.5) * cl(d[i] / 12, 0, 1)); }
     var cur = -1;
-    function paint(depth) {
-      var FE = RIM.feather, in0 = depth - FE;
+    function maskAt(f) {
       for (var j = 0; j < N; j++) {
-        var a = 0, dj = d[j];
-        if (depth > 0 && dj < depth) { var u = cl((depth - dj) / FE, 0, 1); a = in0 > 0 ? u * u * (3 - 2 * u) : u * u * (3 - 2 * u) * (depth / FE); }
+        var dj = d[j], a = 0;
+        if (f > 0) { var u2 = cl((f - dj) / 22, 0, 1); a = u2 * u2 * (3 - 2 * u2) * prof[j]; }
         px[j * 4 + 3] = Math.round(a * 255);
       }
-      c.putImageData(img, 0, 0);
-      if (depth <= 0) { ice.style.visibility = 'hidden'; return; }
-      var url = 'url(' + cv.toDataURL('image/png') + ')';
-      ice.style.webkitMaskImage = url; ice.style.maskImage = url; ice.style.visibility = 'visible';
+      mx.putImageData(img, 0, 0);
+      var url = 'url(' + mc.toDataURL('image/png') + ')';
+      pane.style.webkitMaskImage = url; pane.style.maskImage = url;
     }
-    return {
-      /* k: 0 → 1, the rim's depth grows from the edges */
-      draw: function (k) { k = cl(k, 0, 1); if (Math.abs(k - cur) < 1e-4) { return; } cur = k; ice.style.opacity = ''; paint(RIM.depth * k); },
-      /* reduced motion: the resting rim as a 200ms crossfade, nothing moves */
-      flat: function (on) {
-        cur = -1; paint(RIM.depth);
-        if (still) { ice.style.opacity = on ? '1' : '0'; return; }
-        var a0 = parseFloat(ice.style.opacity || (on ? '0' : '1')), t = 0;
-        KT.anim(function (dt) { t += dt; var u2 = Math.min(1, t / 0.2); ice.style.opacity = (a0 + ((on ? 1 : 0) - a0) * u2).toFixed(3); return u2 < 1; });
+    function crystals(f) {
+      xx.clearRect(0, 0, w, h); if (f <= 0) { return; }
+      /* three passes by age: the newest strokes (at the front) brightest */
+      var B = [[], [], []], k;
+      for (k = 0; k < SEG.length; k++) {
+        var sg = SEG[k]; if (sg[4] >= f) { continue; }
+        var age = f - sg[5], b = age < 6 ? 0 : age < 18 ? 1 : 2; B[b].push(sg);
       }
+      [[0.7, 1], [0.46, 0.95], [0.24, 0.9]].forEach(function (st, bi) {
+        if (!B[bi].length) { return; }
+        xx.strokeStyle = 'rgba(255,255,255,' + st[0] + ')';
+        var byW = {};
+        B[bi].forEach(function (sg) { var key = Math.round(sg[6] * st[1] * 10); (byW[key] = byW[key] || []).push(sg); });
+        Object.keys(byW).forEach(function (key) {
+          xx.lineWidth = key / 10; xx.beginPath();
+          byW[key].forEach(function (sg) {
+            var t2 = sg[5] > f ? (f - sg[4]) / (sg[5] - sg[4]) : 1;
+            xx.moveTo(sg[0], sg[1]); xx.lineTo(sg[0] + (sg[2] - sg[0]) * t2, sg[1] + (sg[3] - sg[1]) * t2);
+          });
+          xx.stroke();
+        });
+      });
+    }
+    /* the words: ink as the front passes them (the top row from the top edge down, the bottom row from the bottom edge up) */
+    function words(f) {
+      var on = f > 0;
+      ink.style.visibility = on ? 'visible' : 'hidden';
+      if (!on) { tops.style.clipPath = ''; bots.style.clipPath = ''; return; }
+      var tr = { t: tops.offsetTop, h: tops.offsetHeight }, br = { t: bots.offsetTop, h: bots.offsetHeight };
+      var tIn = cl(f - tr.t, 0, tr.h), bIn = cl(f - (H - br.t - br.h), 0, br.h);
+      inkTop.style.clipPath = 'inset(-4px -4px ' + (tr.h - tIn + (tIn >= tr.h ? -4 : 0)) + 'px -4px)';
+      tops.style.clipPath = 'inset(' + (tIn >= tr.h ? tr.h + 4 : tIn) + 'px -4px -4px -4px)';
+      inkBot.style.clipPath = 'inset(' + (br.h - bIn + (bIn >= br.h ? -4 : 0)) + 'px -4px -4px -4px)';
+      bots.style.clipPath = 'inset(-4px -4px ' + (bIn >= br.h ? br.h + 4 : bIn) + 'px -4px)';
+    }
+    var I = {
+      f: 0,
+      /* k: 0 → 1, the front from the edges to the middle */
+      set: function (k) {
+        k = cl(k, 0, 1); if (Math.abs(k - cur) < 1e-4) { return; } cur = k; var f = k * FMAX; I.f = f;
+        pane.style.opacity = ''; xc.style.opacity = ''; ink.style.opacity = '';
+        pane.style.visibility = f > 0 ? 'visible' : 'hidden'; el.classList.toggle('is-frozen', k >= 1); el.classList.toggle('is-icing', f > 0);
+        maskAt(f); crystals(f); words(f);
+      },
+      /* reduced motion: the whole ice as a 200ms crossfade; the words switch at the midpoint (a cut, never a fade on red) */
+      cut: function (on, done) {
+        I.set(1); var t = 0, layers = [pane, xc]; layers.forEach(function (l) { l.style.opacity = on ? '0' : '1'; });
+        if (on) { ink.style.visibility = 'hidden'; tops.style.clipPath = ''; bots.style.clipPath = ''; }
+        var fin = function () { if (!on) { I.set(0); } else { words(FMAX); } if (done) { done(); } };
+        if (still) { layers.forEach(function (l) { l.style.opacity = on ? '1' : '0'; }); fin(); return; }
+        KT.anim(function (dt) {
+          t += dt; var u = Math.min(1, t / 0.2), v = on ? u : 1 - u;
+          layers.forEach(function (l) { l.style.opacity = v.toFixed(3); });
+          if (u >= 0.5 && !I._sw) { I._sw = 1; if (on) { words(FMAX); } else { ink.style.visibility = 'hidden'; tops.style.clipPath = ''; bots.style.clipPath = ''; } }
+          if (u >= 1) { I._sw = 0; fin(); return false; }
+          return true;
+        });
+      },
+      segments: function () { return SEG.length; }
     };
+    return I;
   }
 
   /* ---------- The card face (fix pass 1: one layout on every card): the Pool's name top left, "Pool" top right (Titan One, the card
      wordmark; the logo itself is never redrawn), the holder bottom left, the last four bottom right. Your card is the Pool's water with white
      words; a friend's card (option 3) is the Pool's tint with ink words. In the stack, a card behind shows its strip instead: the face, the
      name and (friends) the latest spend. The balance is on the screen, not the card. ---------- */
-  function fidHTML() {
-    return '<svg class="r15-fid" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+  function fidHTML(cls) {
+    return '<svg class="' + (cls || 'r15-fid') + '" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
       '<path class="r15-fid__c" pathLength="1" d="M4 20V12a8 8 0 0 1 8-8h8"/><path class="r15-fid__c" pathLength="1" d="M44 4h8a8 8 0 0 1 8 8v8"/>' +
       '<path class="r15-fid__c" pathLength="1" d="M60 44v8a8 8 0 0 1-8 8h-8"/><path class="r15-fid__c" pathLength="1" d="M20 60h-8a8 8 0 0 1-8-8v-8"/>' +
       '<path class="r15-fid__f" pathLength="1" d="M22 23v5"/><path class="r15-fid__f" pathLength="1" d="M42 23v5"/><path class="r15-fid__f" pathLength="1" d="M33 23v11h-2.6"/>' +
@@ -237,10 +378,12 @@
   function cardHTML(who, hit) {
     var me = who === 'you', l4 = me ? ME.l4 : L4[who];
     if (me) {
+      /* the photo under the water carries Home's top scrim (it shows in the tilt's gap); over the water: the frosted pane, the crystals, and an
+         ink copy of the face that the ice reveals */
       return '<div class="r15-card is-me" data-who="you">' +
-        '<span class="r15-card__ph" aria-hidden="true"><img src="' + D.photos.hotpot + '" alt="" draggable="false"></span><span class="r15-card__sea" aria-hidden="true"></span>' +
-        mulHTML() + '<span class="r15-ice" aria-hidden="true"></span><canvas class="r15-frost" aria-hidden="true"></canvas>' +
-        waterFace('you') + detHTML() + fidHTML() +
+        '<span class="r15-card__ph" aria-hidden="true"><img src="' + D.photos.hotpot + '" alt="" draggable="false"><span class="r15-scrim"></span></span><span class="r15-card__sea" aria-hidden="true"></span>' +
+        mulHTML() + '<span class="r15-ice" aria-hidden="true"></span><canvas class="r15-xtal" aria-hidden="true"></canvas><canvas class="r15-frost" aria-hidden="true"></canvas>' +
+        waterFace('you') + '<span class="r15-inkface" aria-hidden="true">' + waterFace('you').replace(/<span class="p8-sr">[^<]*<\/span>/g, '') + '</span>' + detHTML() + fidHTML() +
         (hit ? '<span class="r15-cov" aria-hidden="true">' + stripHTML('you') + '</span><button type="button" class="r15-hit" data-r15="front" data-who="you" aria-label="Bring your card back to the front"></button>' : '') +
         '</div>';
     }
@@ -293,22 +436,22 @@
     requestAnimationFrame(back);
     tween(0.24, function (k) { el.style.transform = 'translateY(' + (h * (1 - k)).toFixed(2) + 'px)'; }, function () { el.classList.add('is-up'); el.style.transform = 'none'; if (done) { done(); } });
   }
-  function closeSheet(SH, after, quick) {
+  function closeSheet(SH, after, quick, keepBack) {
     var i = STACK.indexOf(SH); if (i < 0) { return; }
     STACK.splice(i, 1);
     var el = SH.el, ps = sec('pool'), tb = document.getElementById('tabbar'), app = document.getElementById('app');
     if (SH.o.onClose) { SH.o.onClose(); }
     SH.veil.remove(); el.inert = true;
     if (SH.under) { SH.under.el.inert = false; SH.under.el.classList.remove('is-under'); }
-    else { ps.classList.remove('is-back'); [ps, tb].forEach(function (e) { if (e) { e.inert = false; } }); }
+    else if (!keepBack) { ps.classList.remove('is-back'); [ps, tb].forEach(function (e) { if (e) { e.inert = false; } }); }
     var fin = function () {
       try { el.close(); } catch (e) {} el.remove();
-      if (!SH.under) { ps.classList.remove('r14-back'); app.classList.remove('r14-behind'); ps.style.transition = ''; ps.style.transformOrigin = ''; }
+      if (!SH.under && !keepBack) { ps.classList.remove('r14-back'); app.classList.remove('r14-behind'); ps.style.transition = ''; ps.style.transformOrigin = ''; }
       if (after) { after(); }
     };
     /* focus goes back where it came from (the card button, the ••• button, a row) */
     var back = SH.o.returnTo ? SH.o.returnTo() : SH.was;
-    if (back && back.isConnected && !after) { back.focus({ preventScroll: true }); }
+    if (back && back.isConnected && !after && !keepBack) { back.focus({ preventScroll: true }); }
     if (calm || quick) { el.style.transform = 'translateY(100%)'; fin(); return; }
     var h = el.offsetHeight, m = /translateY\((-?[\d.]+)px\)/.exec(el.style.transform || ''), y0 = m ? +m[1] : 0;
     el.classList.remove('is-up');
@@ -341,7 +484,9 @@
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || !STACK.length) { return; }
     if (menuOpen()) { return; } /* the popover closes itself first */
-    e.preventDefault(); closeSheet(top());
+    e.preventDefault();
+    if (PAY.on && top() === CARD) { payCancel(); return; }
+    closeSheet(top());
   });
 
   /* =====================================================================================================================================
@@ -351,8 +496,9 @@
   function cardButton() { return $('#s-pool [data-t="card"]'); }
   function topRow() {
     var x = '<button type="button" class="r15-circ" data-r15="close" aria-label="Close">' + ic('close') + '</button>';
-    if (OPT === '2') {
-      /* fix pass 1: the two controls carry their names, as Apple Wallet's round card buttons do [0e2e86c6]; 44 targets */
+    if (OPT === '1' || OPT === '2') {
+      /* fix pass 1: the two controls carry their names, as Apple Wallet's round card buttons do [0e2e86c6]; 44 targets. Lock (12 Dec): option 1
+         takes them (his note: "add the cash app elements of freeze and details") */
       return '<div class="r15-top r15-top--o2">' + x + '<h1 class="r15-title" id="r15t" tabindex="-1">Card</h1>' +
         '<div class="r15-ctls"><button type="button" class="r15-ctl" data-r15="details" id="r15eye" aria-pressed="false" aria-label="Show card details"><span class="r15-circ">' + ic('eye') + '</span><span class="r15-ctl__l">Details</span></button>' +
         '<button type="button" class="r15-ctl" data-r15="freeze" id="r15snow" aria-pressed="false" aria-label="Freeze card"><span class="r15-circ">' + ic('snow') + '</span><span class="r15-ctl__l">Freeze</span></button></div></div>';
@@ -383,9 +529,11 @@
     return '<div class="r15-stack" id="r15stack">' + CARDS.map(function (c) { return cardHTML(c[0], true); }).join('') + '</div>' +
       '<div class="r15-under" id="r15under"><div id="r15mine">' + balHTML(true) + '<p class="r15-cap">' + DRIPPY_LINE + ' ' + RULE + '</p></div><div id="r15fm" hidden></div></div>';
   }
-  /* options 1 and 3: the sun "Show card details" low and wide, a 44 quiet round Freeze beside it */
+  /* Lock (12 Dec): option 1's one main action is the sun Pay, low and wide ("the main yellow button is if they want to use it to pay"); option 3
+     (cut) keeps its sun "Show card details" with the round Freeze beside it, for the record */
   function dockHTML() {
     if (OPT === '2') { return ''; }
+    if (OPT === '1') { return '<div class="r15-dock"><button type="button" class="r15-sun" data-r15="pay" id="r15sun">Pay</button></div>'; }
     return '<div class="r15-dock"><button type="button" class="r15-sun" data-r15="sun" id="r15sun">Show card details</button>' +
       '<button type="button" class="r15-circ" data-r15="freeze" id="r15snow" aria-label="Freeze card">' + ic('snow') + '</button>' +
       (OPT === '3' ? '<button type="button" class="r15-quiet" data-r15="mine" id="r15mineb" hidden>Your card</button>' : '') + '</div>';
@@ -400,7 +548,7 @@
     if (!init() || CARD) { return; }
     if (S.screen !== 'pool' || !$('#s-pool.b-page #cstream')) { S.pool = 'fd'; if (!S.poolFrom) { S.poolFrom = 'home'; } X.renderPool(); X.show('pool', ''); }
     DET = { on: false, busy: false, t: null }; ST.front = 'you';
-    var SH = CARD = openSheet({ cls: 'r15-sheet--card r15-sheet--o' + OPT, tall: true, html: sheetHTML(), labelledby: OPT === '2' ? 'r15t' : null, label: 'Your Friday dinners card',
+    var SH = CARD = openSheet({ cls: 'r15-sheet--card r15-sheet--o' + OPT, tall: true, html: sheetHTML(), labelledby: OPT !== '3' ? 'r15t' : null, label: 'Your Friday dinners card',
       from: from || cardButton(), returnTo: function () { return cardButton(); }, onClose: function () { cardClosed(); } });
     var el = SH.el, card = $('.r15-card.is-me', el);
     if (OPT === '3') { fitStack(el); layoutStack(false); }
@@ -567,19 +715,23 @@
     if (!CARD) { return; }
     var el = CARD.el, sun = $('#r15sun', el), snow = $('#r15snow', el), eye = $('#r15eye', el), frz = $('#r15frz', el), mineB = $('#r15mineb', el);
     var friend = OPT === '3' && ST.front !== 'you';
-    if (sun) {
+    if (sun && OPT === '1') {
+      /* frozen, Pay reads "Unfreeze to pay": one tap unfreezes (the melt plays), then Pay goes on. No dead button, no hard no */
+      var tp = FZ.on ? 'Unfreeze to pay' : 'Pay';
+      if (sun.textContent !== tp) { sun.textContent = tp; }
+    } else if (sun) {
       sun.hidden = friend;
       var t = FZ.on ? 'Unfreeze card' : (DET.on ? 'Hide details' : 'Show card details');
       if (sun.textContent !== t) { sun.textContent = t; }
       sun.setAttribute('data-r15', FZ.on ? 'freeze' : 'sun');
     }
-    if (snow && OPT !== '2') { snow.hidden = friend || FZ.on; }
+    if (snow && OPT === '3') { snow.hidden = friend || FZ.on; }
     if (mineB) { mineB.hidden = !friend; }
     var ctl = function (b, on, icon, label, aria) {
       b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', aria);
       var c = $('.r15-circ', b), l = $('.r15-ctl__l', b); if (c && c.getAttribute('data-i') !== icon) { c.innerHTML = ic(icon); c.setAttribute('data-i', icon); } if (l && l.textContent !== label) { l.textContent = label; }
     };
-    if (snow && OPT === '2') { ctl(snow, FZ.on, 'snow', FZ.on ? 'Unfreeze' : 'Freeze', FZ.on ? 'Unfreeze card' : 'Freeze card'); }
+    if (snow && OPT !== '3') { ctl(snow, FZ.on, 'snow', FZ.on ? 'Unfreeze' : 'Freeze', FZ.on ? 'Unfreeze card' : 'Freeze card'); }
     if (eye) { ctl(eye, DET.on, DET.on ? 'eyeoff' : 'eye', DET.on ? 'Hide' : 'Details', DET.on ? 'Hide card details' : 'Show card details'); }
     if (frz) { frz.hidden = !FZ.on; }
   }
@@ -589,10 +741,10 @@
     if (!MY || DET.on || DET.busy) { return; }
     if (OPT === '3' && ST.front !== 'you') { return; }
     DET.busy = true;
-    var el = MY.el, bot = $('.r15-card__b', el), det = $('.r15-det', el), g = $('.r15-fid', el);
+    var el = MY.el, bots = $$('.r15-card__b', el), det = $('.r15-det', el), g = $('.r15-fid', el);
     var parts = function (cls) { return $$(cls, g); }, C = parts('.r15-fid__c'), Fc = parts('.r15-fid__f'), Kc = parts('.r15-fid__k');
-    var dash = function (list, v) { list.forEach(function (p) { p.style.strokeDasharray = '1 1'; p.style.strokeDashoffset = String(v); }); };
-    bot.classList.add('is-off');
+    var dash = function (list, v) { list.forEach(function (p) { p.style.strokeDasharray = '1 1'; p.style.strokeDashoffset = String(v); p.style.opacity = Math.abs(v) >= 0.999 ? '0' : ''; }); };
+    bots.forEach(function (b) { b.classList.add('is-off'); });
     var finish = function () {
       g.classList.remove('is-on'); g.style.clipPath = '';
       det.classList.add('is-on'); DET.on = true; DET.busy = false; paintControls(); tick(); announce('Card details shown. They hide after a minute');
@@ -617,8 +769,8 @@
   function hideDetails(quick) {
     clearTimeout(DET.t); DET.t = null;
     if (!MY) { DET.on = false; DET.busy = false; return; }
-    var el = MY.el, det = $('.r15-det', el), bot = $('.r15-card__b', el), g = $('.r15-fid', el);
-    det.classList.remove('is-on'); bot.classList.remove('is-off'); if (g) { g.classList.remove('is-on'); }
+    var el = MY.el, det = $('.r15-det', el), g = $('.r15-fid', el);
+    det.classList.remove('is-on'); $$('.r15-card__b', el).forEach(function (b) { b.classList.remove('is-off'); }); if (g) { g.classList.remove('is-on'); }
     DET.on = false; DET.busy = false; paintControls(); if (!quick) { announce('Card details hidden'); }
   }
   function toggleDetails() { closeMenu(); if (DET.on) { hideDetails(); } else { showDetails(); } }
@@ -655,6 +807,128 @@
     MY.freeze(on, function () { FZ.busy = false; });
     paintControls();
     announce(on ? 'Card frozen. ' + FROZEN_LINE.replace('Frozen. ', '') : 'Card unfrozen');
+  }
+
+  /* =====================================================================================================================================
+     Pay (Lock, 12 Dec; his note: "the main yellow button is if they want to use it to pay for something"). Your card, ready at the reader:
+     Apple Pay's presentment in Apple Wallet (the card on top, Face ID, "Hold Near Reader", then "Done" with a check; Mobbin f6094101, and
+     the "You paid" sheet 25fc692d). Tap Pay → the sheet's content steps back (fades, drops 12pt, 180ms) as a plain light screen comes up and
+     Card present lifts the card to the top, its water lagging → Face ID resolves to a check → "Hold near reader" with a quiet breathing
+     contactless glyph → the demo reader answers after 1.6s: a success haptic, an ink check in a circle, "Done", "$64 at Seoul Garden", and the
+     card's water drops by the spend (0.3pt a dollar) with one slosh → after 900ms the presentment drops away and the snap sheet comes up over
+     the Pool page (the locked tap moment from there, no banner, because you paid from inside Pool). Frozen, Pay reads "Unfreeze to pay".
+     ===================================================================================================================================== */
+  var PAY = { on: false, el: null, auto: false, stage: '' };
+  var GLYPH = {
+    waves: '<svg class="r15-pg r15-pg--w" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M9.5 9.2a7 7 0 0 1 0 9.6M13.6 6.4a11 11 0 0 1 0 15.2M17.7 3.6a15 15 0 0 1 0 20.8"/><path d="M5.4 12a3 3 0 0 1 0 4"/></svg>',
+    done: '<svg class="r15-pg r15-pg--d" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="28" pathLength="1"/><path pathLength="1" d="M20 33.5l8.5 8.5L45 25"/></svg>'
+  };
+  function payHTML() {
+    return '<div class="r15-pay" id="r15pay"><div class="r15-pay__mid"><span class="r15-pay__g">' + fidHTML('r15-pg r15-pg--f') + GLYPH.waves + GLYPH.done + '</span>' +
+      '<p class="r15-pay__t" id="r15payt" role="status" aria-live="polite"></p><p class="r15-pay__s" id="r15pays"></p></div>' +
+      '<button type="button" class="r15-quiet r15-pay__x" data-r15="paycancel">Cancel</button></div>';
+  }
+  function safeTop() { return parseFloat(getComputedStyle(html).getPropertyValue('--k-safe-t')) || 0; }
+  /* the card rides to a place on the presentment spring (Card present: ω 21, ζ 0.8), its water lagging behind its acceleration */
+  function ride(card, C, y0, y1, done) {
+    if (calm) { card.style.transform = 'translateY(' + y1.toFixed(2) + 'px)'; if (done) { done(); } return; }
+    var k = 0, kv = 0, w = PRESENT.w, z = PRESENT.z, py = null, pv = null;
+    card.style.transform = 'translateY(' + y0.toFixed(2) + 'px)';
+    KT.anim(function (dt) {
+      if (!card.isConnected) { return false; } if (!dt) { return true; }
+      for (var i = 0, h = dt / 4; i < 4; i++) { var a = w * w * (1 - k) - 2 * z * w * kv; kv += a * h; k += kv * h; }
+      var y = y0 + (y1 - y0) * k; card.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
+      if (C) { if (py !== null) { var v = (y - py) / dt; if (pv !== null) { C.acc = -(v - pv) / dt; } pv = v; } py = y; }
+      if (Math.abs(1 - k) < 0.002 && Math.abs(kv) < 0.02) { card.style.transform = 'translateY(' + y1.toFixed(2) + 'px)'; if (done) { done(); } return false; }
+      return true;
+    });
+  }
+  function pay(auto) {
+    if (!init() || !CARD || !MY || PAY.on || OPT !== '1') { return; }
+    if (FZ.on) {
+      /* "Unfreeze to pay": one tap unfreezes (the melt plays), then Pay goes on */
+      if (FZ.busy) { return; }
+      setFrozen(false);
+      var tries = 0; KT.anim(function () { if (FZ.busy && tries++ < 200) { return true; } wait(120, function () { pay(auto); }); return false; });
+      return;
+    }
+    if (DET.on || DET.busy) { hideDetails(true); }
+    PAY.on = true; PAY.auto = !!auto; PAY.stage = 'face';
+    var el = CARD.el, card = MY.el, body = $('.r15-body', el), before = card.getBoundingClientRect().top;
+    el.insertAdjacentHTML('beforeend', payHTML());
+    var pe = PAY.el = $('#r15pay', el), mid = $('.r15-pay__mid', pe), t = $('#r15payt', pe), sub = $('#r15pays', pe);
+    el.classList.add('is-paying'); /* the content steps back (CSS: 180ms fade and a 12pt drop); the body lets the card ride over the screen */
+    var now = card.getBoundingClientRect(), topT = safeTop() + 56, y0 = before - now.top, y1 = topT - now.top;
+    mid.style.top = (topT + now.height + 40) + 'px';
+    PAY.y1 = y1;
+    card.classList.add('is-lifted');
+    requestAnimationFrame(function () { pe.classList.add('is-on'); });
+    if (calm) { pe.classList.add('is-on'); }
+    tick();
+    ride(card, MY, y0, y1);
+    /* Face ID under the card (the same glyph as Details, in ink), resolving to a check */
+    var g = $('.r15-pg--f', pe), C2 = $$('.r15-fid__c', g), Fc = $$('.r15-fid__f', g), Kc = $$('.r15-fid__k', g);
+    var dash = function (list, v) { list.forEach(function (q) { q.style.strokeDasharray = '1 1'; q.style.strokeDashoffset = String(v); q.style.opacity = Math.abs(v) >= 0.999 ? '0' : ''; }); };
+    var ready = function () {
+      if (!PAY.on) { return; }
+      PAY.stage = 'ready';
+      pe.classList.add('is-ready'); t.textContent = 'Hold near reader'; sub.textContent = 'Pay with your Pool card •• ' + ME.l4;
+      tick();
+      /* the demo reader answers after 1.6s */
+      wait(1600, function () { if (PAY.on && PAY.stage === 'ready') { paid(); } });
+    };
+    g.classList.add('is-on');
+    if (calm) { dash(C2, 0); dash(Fc, 1); dash(Kc, 0); wait(400, ready); return; }
+    dash(C2, 1); dash(Fc, 1); dash(Kc, 1);
+    wait(230, function () {
+      var T = 0;
+      KT.anim(function (dt) {
+        if (!PAY.on || !g.isConnected) { return false; }
+        T += dt * 1000;
+        var u = function (a, b) { return cl((T - a) / (b - a), 0, 1); }, e = function (x) { return 1 - Math.pow(1 - x, 3); };
+        dash(C2, 1 - e(u(0, 150))); dash(Fc, T < 440 ? 1 - e(u(70, 230)) : -e(u(440, 560))); dash(Kc, 1 - e(u(470, 610)));
+        if (T >= 760) { ready(); return false; }
+        return true;
+      });
+    });
+  }
+  function paid() {
+    var pe = PAY.el, t = $('#r15payt', pe), sub = $('#r15pays', pe), d = $('.r15-pg--d', pe);
+    PAY.stage = 'done'; pe.classList.add('is-done'); thump();
+    t.textContent = 'Done'; sub.textContent = fmt(SPEND.amt) + ' at ' + SPEND.at;
+    /* the check in a circle draws in (the same family as the Face ID check) */
+    var parts = $$('circle, path', d), set = function (q, v) { q.style.strokeDasharray = '1 1'; q.style.strokeDashoffset = String(v); q.style.opacity = v >= 0.999 ? '0' : ''; };
+    parts.forEach(function (q) { set(q, calm ? 0 : 1); });
+    if (!calm) { tween(0.36, function (k) { set(parts[0], 1 - k); set(parts[1], 1 - cl(k * 1.6 - 0.6, 0, 1)); }); }
+    /* the money left the Pool: the card's water drops by the spend, 0.3pt a dollar, with one slosh */
+    if (MY) { MY.spend(SPEND.amt * 0.3); }
+    wait(900, payAway);
+  }
+  /* the presentment drops away (the screen fades, the card slides down, 240ms ease-out), then the snap sheet comes up over the Pool page */
+  function payAway() {
+    if (!PAY.on || !CARD) { return; }
+    var el = CARD.el, pe = PAY.el, card = MY && MY.el, y1 = PAY.y1, H2 = window.innerHeight;
+    pe.classList.remove('is-on'); pe.classList.add('is-off');
+    var fin = function () {
+      PAY.on = false;
+      /* you voted for Seoul Garden in Drippy's poll; the Pool page is drawn again with your vote before the snap comes up */
+      S.vote.fd = 0; X.renderPool();
+      closeSheet(CARD, null, true, true);
+      TAP.busy = true; TAP.auto = PAY.auto; TAP.done = false; TAP.posting = false;
+      openSnap(null, true);
+    };
+    if (calm || !card) { fin(); return; }
+    tween(0.24, function (k) { card.style.transform = 'translateY(' + (y1 + (H2 - y1) * k).toFixed(2) + 'px)'; }, fin);
+  }
+  function payCancel() {
+    if (!PAY.on || !CARD) { return; }
+    var el = CARD.el, pe = PAY.el, card = MY.el;
+    PAY.on = false; PAY.stage = '';
+    pe.classList.remove('is-on'); pe.classList.add('is-off');
+    var cur = /translateY\((-?[\d.]+)px\)/.exec(card.style.transform || ''), y0 = cur ? +cur[1] : 0;
+    ride(card, MY, y0, 0, function () { card.style.transform = ''; card.classList.remove('is-lifted'); });
+    el.classList.remove('is-paying');
+    wait(calm ? 0 : 240, function () { if (pe.isConnected) { pe.remove(); } var b = $('#r15sun', el); if (b) { b.focus({ preventScroll: true }); } });
   }
 
   /* ---------- Who can use it: a small sheet over this one (options 1 and 2) ---------- */
@@ -723,8 +997,10 @@
     if (auto) { wait(1400, function () { if (b.isConnected && !b._t) { b.classList.add('is-press'); wait(140, function () { b.click(); }); } }); }
   }
   function openSnap(b, photo) {
-    var h = b.offsetHeight + b.offsetTop + 8;
-    tween(0.2, function (k) { b.style.transform = 'translateY(' + (-h * k).toFixed(2) + 'px)'; b.classList.remove('is-press'); }, function () { b.remove(); });
+    if (b) {
+      var h = b.offsetHeight + b.offsetTop + 8;
+      tween(0.2, function (k) { b.style.transform = 'translateY(' + (-h * k).toFixed(2) + 'px)'; b.classList.remove('is-press'); }, function () { b.remove(); });
+    }
     if (S.screen !== 'pool' || !$('#s-pool.b-page #cstream')) { S.vote.fd = 0; S.pool = 'fd'; S.poolFrom = 'home'; X.renderPool(); X.show('pool', ''); }
     var SH = TAP.snap = openSheet({ cls: 'r15-sheet--fit r15-snap', labelledby: 'r15snapt', from: $('#s-pool .b-plus'),
       html: '<div class="r15-snap__h"><h1 class="r15-st" id="r15snapt" tabindex="-1">Snap the table</h1><p class="r15-snap__s">You paid ' + fmt(SPEND.amt) + ' at ' + SPEND.at + ' · ' + X.others(D.pool('fd')).length + ' friends will see it</p></div>' +
@@ -834,6 +1110,8 @@
     if (k === 'close') { var SH = top(); if (SH) { closeSheet(SH); } }
     else if (k === 'details') { toggleDetails(); }
     else if (k === 'sun') { toggleDetails(); }
+    else if (k === 'pay') { pay(false); }
+    else if (k === 'paycancel') { payCancel(); }
     else if (k === 'freeze') { setFrozen(!FZ.on); }
     else if (k === 'people') { openPeople(t.closest('.r15-menu') ? $('#r15more') : t); }
     else if (k === 'copy') { copyNumber(); }
@@ -851,7 +1129,8 @@
     if (!init()) { return; }
     if (kind === 'tap' || kind === 'nophoto') { TAP.auto = true; tapFlow(true, kind === 'tap'); return; }
     var after = function () {
-      if (kind === 'covered') { wait(500, rock); }
+      if (kind === 'covered' || kind === 'tilt') { wait(500, tiltDemo); }
+      else if (kind === 'pay') { wait(calm ? 0 : 600, function () { pay(true); }); }
       else if (kind === 'details') { wait(calm ? 0 : 500, function () { showDetails(); wait(1600, function () { if (DET.on) { copyNumber(); } }); }); }
       else if (kind === 'freeze') { wait(calm ? 0 : 500, function () { setFrozen(true); wait(calm ? 0 : 2200, function () { setFrozen(false); }); }); }
     };
@@ -860,7 +1139,19 @@
       wait(calm ? 0 : 450, function () { var b = cardButton(); if (b) { b.click(); } wait(calm ? 0 : 400, after); });
     } else { after(); }
   }
-  /* See it on a desktop: the phone rocked hard and levelled (on an iPhone, tilt it yourself after the first tap) */
+  /* See it on a desktop (no motion permission): a scripted hard tilt. The phone tilts to 25° over 600ms, holds 1.8s, levels over 600ms (on an
+     iPhone, tilt it yourself after the first tap) */
+  function tiltDemo(hold) {
+    var T = KT.T; if (T.on && !T.sim) { return; }
+    var t = 0, H2 = hold == null ? 1.8 : hold; T.on = true; T.sim = true;
+    KT.anim(function (dt) {
+      t += dt; var up = cl(t / 0.6, 0, 1), dn = cl((t - 0.6 - H2) / 0.6, 0, 1), e = function (u) { return u * u * (3 - 2 * u); };
+      T.g = HARD * (e(up) - e(dn));
+      if (dn < 1 || H2 === Infinity) { return true; }
+      T.g = 0; T.on = false; T.sim = false; return false;
+    });
+  }
+  /* the older See it: the phone rocked hard and levelled */
   function rock() {
     var T = KT.T; if (T.on && !T.sim) { return; }
     var t = 0; T.on = true; T.sim = true;
@@ -868,7 +1159,7 @@
   }
   window.R15 = {
     opt: OPT, open: openCard, close: function () { while (STACK.length) { closeSheet(top(), null, true); } }, play: play, details: showDetails, hide: hideDetails,
-    freeze: setFrozen, people: openPeople, front: bringForward, tap: tapFlow, card: function () { return MY; }, sheet: function () { return CARD; }, stack: function () { return STACK.slice(); },
+    freeze: setFrozen, people: openPeople, front: bringForward, tap: tapFlow, pay: pay, payCancel: payCancel, tilt: tiltDemo, pay_: function () { return { on: PAY.on, stage: PAY.stage }; }, HARD: HARD, card: function () { return MY; }, sheet: function () { return CARD; }, stack: function () { return STACK.slice(); },
     state: function () { return { det: DET.on, busy: DET.busy, frozen: FZ.on, front: ST.front, tap: { busy: TAP.busy, done: !!TAP.done } }; }, ticks: function () { return TICKS; }, PRESENT: PRESENT
   };
   document.addEventListener('DOMContentLoaded', function () {
@@ -883,6 +1174,8 @@
           else if (r === 'freeze') { if (still) { FZ.on = true; MY.freeze(true); paintControls(); } else { wait(calm ? 0 : 600, function () { setFrozen(true); }); } }
           else if (r === 'people') { if (OPT === '3') { bringForward('ana'); } else { openPeople(); } }
           else if (r === 'friend') { bringForward('ana'); }
+          else if (r === 'pay') { wait(calm ? 0 : 900, function () { pay(true); }); }
+          else if (r === 'tilt') { if (still) { KT.T.on = true; KT.T.sim = true; KT.T.g = HARD; } else { wait(calm ? 0 : 700, function () { tiltDemo(Infinity); }); } }
         };
         if (still) { open(); } else { wait(400, open); }
       }
@@ -891,5 +1184,5 @@
     if (document.fonts && document.fonts.status !== 'loaded') { document.fonts.ready.then(go); } else { go(); }
   });
   /* &still=1&r15=details: the details on the card, settled */
-  function finishDetailsNow() { if (!MY) { return; } $('.r15-card__b', MY.el).classList.add('is-off'); $('.r15-det', MY.el).classList.add('is-on'); DET.on = true; paintControls(); }
+  function finishDetailsNow() { if (!MY) { return; } $$('.r15-card__b', MY.el).forEach(function (b) { b.classList.add('is-off'); }); $('.r15-det', MY.el).classList.add('is-on'); DET.on = true; paintControls(); }
 })();
