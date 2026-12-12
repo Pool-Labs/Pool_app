@@ -176,6 +176,12 @@
       var inp = box.querySelector('input');
       setX(box, parseFloat(inp.value));
       inp.addEventListener('input', function () { setX(box, parseFloat(inp.value)); });
+      /* iOS Safari only drags a range from its thumb: let a press or drag anywhere on the picture move the divider */
+      var down = false;
+      var at = function (e) { var r = box.getBoundingClientRect(), x = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); inp.value = x; setX(box, x); };
+      box.addEventListener('pointerdown', function (e) { down = true; at(e); try { box.setPointerCapture(e.pointerId); } catch (er) {} });
+      box.addEventListener('pointermove', function (e) { if (down) { at(e); } });
+      ['pointerup', 'pointercancel'].forEach(function (n) { box.addEventListener(n, function () { down = false; }); });
     });
     if (reduce || !('IntersectionObserver' in window)) { return; }
     var io = new IntersectionObserver(function (es) {
