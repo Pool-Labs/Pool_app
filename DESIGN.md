@@ -117,6 +117,17 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.full}"
     size: 44px
+  icon-button-soft:
+    backgroundColor: "{colors.soft}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+    size: 44px
+  toast:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.bg}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.full}"
+    height: 44px
   composer:
     backgroundColor: "{colors.bg}"
     textColor: "{colors.ink}"
@@ -287,7 +298,7 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 
 ## Components
 
-- **Primary button**: sun pill, ink text, 52 tall, one per screen. **Ink button**: for the one action on photo or coloured backgrounds. **Quiet button**: soft grey, 44 tall. **Icon button**: 44 round, white.
+- **Primary button**: sun pill, ink text, 52 tall, one per screen. **Ink button**: for the one action on photo or coloured backgrounds. **Quiet button**: soft grey, 44 tall. **Icon button**: 44 round, white; on a white sheet it sits on soft (`icon-button-soft`), with a 13 ink 2 label under it when the icon alone isn't obvious (R15: Details, Freeze).
 - **Composer** (locked R13b–c): white pill, 48 tall, floating inside the Pool's water: a bare **+** on the left (the only way to add money on the Pool page), the field, **Drippy's button** on the right. Drippy's button opens **Drippy's popover** (anchored, 254 wide, 12 radius, float shadow, no scrim, three plain rows).
 - **Chat** (locked R13b–c): white bubbles with ink text, names in ink 3 above a run, Drippy's messages marked by its name (sky link) and avatar, never boxed differently. **Money moments**: receipt rows (avatar, who, what, amount in Titan One at the right, hairlines above and below); a friend's add can be a big money moment (+$40 in Titan One). **Photo moments** are the big objects: full-width photo, 24 radius, caption below.
 - **The water** (locked R12, R13b): the Pool's colour at the bottom of the Pool page, 0.3pt of depth per dollar, the composer floating in it, a slow swell, tilt with the phone. A friend's add is a teardrop falling from their face (crater, crown, jet). A spend lowers it.
@@ -295,9 +306,16 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 - **Stickers** (locked R13b–c): die-cut, 56; make your own from a photo (cut out on the phone); drag lifts to 1.15 with a growing shadow and slaps on; a flick throws it in an arc; outside a photo it springs back.
 - **Fill the card** (locked R11–12, rebuilt and locked R14 on 10 Dec) is how you add money; the unlock is the **peel** (locked R12). The card shows the Pool's cover as a plain centred crop (any photo, faces or not). The Pool's water rests at the bottom with the amount in solid white under its surface ("+$40", money 34, with "Drag up to add" under it); no digits counting and no number filling in (cut R14). The thumb moves the water 1:1 under it (the surface mounds under the thumb and the waves run to the edges) up to two 14×2 white marks on the card's edges: at the brim, 12pt under the top, on a phone-height card, and never more than 160pt of travel (on a taller card the marks sit lower). Haptic ticks every $10, closing in to every $2 from 85%; within $4 the marks go to full white. Let go past them (or flick from past half way) and the water surges over the top and **covers the whole card** (his call: "the liquid can just cover the whole card"); the amount rides up with the surface and stops at the card's middle, so no waterline is left across the card's name or balance. Short of the marks, the water drains back and sloshes. The water tilts with the phone. One colour in the card.
 - **The landing** (locked R14, option 2, yes 8): you fill the card in a **sheet** over the Pool's chat (the sheet part as is; the Pool page behind steps back to 0.94 with rounded corners and an ink 10% dim, as an iOS page sheet). Let go past the marks and the sheet drops away: your amount rises from the composer as your own message, a **money bubble** (`bubble-money-mine`: the water's red, deepening to red 2, radius 20, padding 12, the amount in Titan One 34, the caption "On its way · lands when your bank sends it" under it in 13 ink 3, outside the bubble). Your face sits at its foot, drops the locked teardrop into the water (as a friend's drop does), and fades about 600ms later (your own messages carry no face, as in Messages). The water rises 0.3pt per dollar, and your amount rides on top as a flat lighter layer (`water-on-its-way`: the Pool's colour flat, over the settled water's deepening, one soft 3pt edge, no line or glow) until the bank sends it, then merges. Nothing to tap: you are already in the Pool. The balance does not change while it is on its way.
-- **Card present** (kept R14 from option 1, to use in R15): a card lifts and grows to Home's proportion (350×300) on one spring (ζ 0.8, about 95% by 240ms), like Apple Wallet presenting a card, its water lagging behind the move.
+- **Card present** (kept R14 from option 1; used in R15 as the way into the card screen): a card lifts and grows to Home's proportion, **350×221** (Home's front card, a real card's 1.586; corrected 12 Dec from "350×300", which was never Home's size), on one spring (ζ 0.8, about 95% by 240ms), like Apple Wallet presenting a card, its water lagging behind the move. **Also when you add from Home or +** (his call 12 Dec, `addlift` keep): the card presents, then slides into the Pool, where the landing's bubble and drop play (to build with those flows).
+- **The card screen** (locked R15 option 1, yes 8, 12 Dec; from Apple Wallet's Apple Card screen, with Cash App's card-tab controls): the Pool page's header card button opens it as the **sheet** (as is), and the card comes in by Card present. Top: X left, "Card" centred (body-strong 16), and on the right one soft pill with two `icon-button-soft` buttons labelled in 13 ink 2 under them: **Details** and **Freeze** (Cash App puts copy and lock there). Then the card, the balance line ("$240" money-hero with "in Friday dinners", 14 ink 2), a **Who can use it** row (56, line icon, the members' faces trailing, chevron; it opens a small sheet: each person's card, "Drippy pays with a one-time card when you all approve", the tap limit), and "Your spends" as receipt rows. The one sun button, low: **Pay** (his idea; its presentment is in R15b, waiting for his look).
+- **The card face** (`fill-card`, covered state, locked R15): the whole card is the Pool's water; the Pool's name (body-strong 16) top left, "Pool" in Titan One 20 top right, the holder (14, 600) bottom left, "•• 2048" bottom right, all white ≥ 4.5:1; the cover photo shows through the water at 6% (2px blur); on the card screen it takes the float shadow and a 1px white 16% top edge. No network logo, no bank name, no chip. At rest it is still; tilt shows the water (R15b redoes the tilt: the level drops on tilt to show the cover, his call 12 Dec).
+- **Card details** (kept R15): Face ID first (the iOS glyph resolving to a check), then the number in Titan One 20 with expiry and CVC (14) printed on the card in place of its bottom row, by a wipe, never a fade; tap the number to copy; a **toast** (ink pill, 44 tall, 16 bold white, top of the sheet, also the live region) says "Card number copied". Hidden again after 60s and when the sheet closes.
+- **Freeze** (kept R15, his idea "nice touch", execution redone in R15b to make the freezing obvious): only your card freezes; the water stops, ice forms from the edges, words stay ≥ 4.5:1; the line "Frozen. Your card won't work until you unfreeze it. Friends' cards still work." (14 ink 2). Unfreeze melts it and the water moves again.
+- **A card tap becomes a moment** (kept R15, yes 8; he will decide after release whether users like it): after you pay, an iOS banner ("You paid $64 at Seoul Garden", "Snap the table for Friday dinners"); it opens the **sheet** with "Snap the table" (display-pool 26), a viewfinder (24 radius) and the iOS shutter (68 white disc in a 4pt white ring), or "Post without a photo". The sheet drops away and your photo moment (240 wide, 24 radius) and your `bubble-money-mine` ("−$64", caption "Seoul Garden · your card •• 2048") rise from the composer as one right-aligned group, like a sent message; the water lowers 0.3pt per dollar with one slosh; the balance updates without rolling digits.
+- **Headers over chat** also fade the chat out over 8pt under their bottom edge (R15), so no text reads through the blur.
 - Cut in R14: the whole-screen landing (option 3 and its 64 money size), the card opening into the screen, the number filling with the water.
-- Not yet designed: the card screen (R15), rewards (R16), Moments tab (R17), Discover (R18), new Pool (R19), joining (R20), onboarding (R21), the rest (R22). Each round adds its parts here through the gate.
+- Cut in R15: everyone's cards as a stack (option 3, no 4: "doesn't make sense to see all that info"), a card screen with no main action (option 2 as a structure; its controls live on in option 1), the ••• menu, the cover at 10% under the water.
+- Not yet designed: rewards (R16), Moments tab (R17), Discover (R18), new Pool (R19), joining (R20), onboarding (R21), the rest (R22). Each round adds its parts here through the gate.
 
 ## Do's and Don'ts
 
@@ -316,7 +334,7 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 
 ## The bar
 
-The quality bar is a few finished screens that every new screen must sit beside without looking out of place: Home with the Wallet card and its water (R12 A), Fill the card and its landing in the Pool (R14 option 2, locked 10 Dec: `/r14/?opt=2&s=review&p=fd&amt=40`), and the Pool page (R13c after the system, option 2, locked 9 Dec: `/r13c2/?opt=2`). New screens borrow their colours, type and parts.
+The quality bar is a few finished screens that every new screen must sit beside without looking out of place: Home with the Wallet card and its water (R12 A), Fill the card and its landing in the Pool (R14 option 2, locked 10 Dec: `/r14/?opt=2&s=review&p=fd&amt=40`), the Pool page (R13c after the system, option 2, locked 9 Dec: `/r13c2/?opt=2`), and the card screen (R15 option 1, locked 12 Dec: `/r15/?opt=1&s=card&p=fd`). New screens borrow their colours, type and parts.
 
 ## The gate
 
