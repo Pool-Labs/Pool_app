@@ -173,12 +173,13 @@ A copy of `r14/` (the locked R14 app: Fill the card landing as option 2, the R13
 - `banner`, `snap`, `spend`: the tap at Seoul Garden.
 - `addlift`: "Card present when you add from Home or +", the same motion as `present` for the add flow. It has no clip of its own; its See button plays `present`.
 
-## Proposed for the gate (DESIGN.md is unchanged and lint-clean)
-1. **Card present size**: 350 × 221, not 350 × 300 (see above).
-2. **`fill-card`, a frozen state**: frost at 20% white from the edges in, the red 8% toward the Pool's tint, the water still. It stretches an existing part, so it is not a new part.
-3. **The card face**: the Pool's name, "Pool" in Titan One 20, the holder and the last four; details printed in place of the bottom row.
-4. **A toast**: an ink pill, 44 tall, 16 bold white, at the top of the sheet; it is also the live region. kit.css's older toast (15px) was not used.
-5. **`bubble-money-mine` after a spend**: the same part, with a photo moment (240 wide, radius 24) stacked above it.
+## Proposed for the gate (DESIGN.md is unchanged and lint-clean; brought up to date after the final polish)
+1. **Card present size**: 350 × 221 (Home's front card), not the 350 × 300 DESIGN.md says.
+2. **`fill-card`, a frozen state**: the water still; a frosted rim about 16–20pt deep (backdrop blur 4px plus white 22%, an 8pt feathered inner edge) that closes in from the edges; every word ≥ 4.5:1. A state of an existing part, not a new part.
+3. **The card face**: the Pool's name, "Pool" in Titan One 20, the holder and the last four; details printed in place of the bottom row; the cover photo at 6% (2px blur) under the water; the float shadow and a 1px white 16% top edge on the card screen.
+4. **A toast**: an ink pill, 44 tall, 16 bold white, at the top of the sheet; it is also the live region.
+5. **`bubble-money-mine` after a spend**: the same part, with a photo moment (240 wide, radius 24) stacked above it, rising as one right-aligned group.
+6. **The Pool header**: the chat fades out over 8pt under it (a value DESIGN.md doesn't set), because the locked 82% plus blur still let text read through in Chromium.
 
 ## Checked (Playwright, Chromium, 390x844 @2x, routes, no server, paused clock): 149 of 149 after the final polish (132 after fix pass 1, 112 before)
 - Added in the final polish:
@@ -220,17 +221,14 @@ A copy of `r14/` (the locked R14 app: Fill the card landing as option 2, the R13
 - No console errors and no horizontal overflow on any path.
 - `npx -y @google/design.md lint DESIGN.md`: 0 errors, 0 warnings (DESIGN.md not edited).
 
-## Not checked, or doubtful
-- **No real iPhone** (no deploy, no BrowserStack): the tilt permission and real tilt, the haptic switch trick, Safari's popover, command and anchor fallbacks, `dialog.show()` with `inert`, and the clipboard over https.
-- **Frozen contrast**: white words on the frosted red are about 3.6:1 at the top of the card (4.7:1 unfrozen). That passes 3:1 for "Pool" (large) but not 4.5:1 for "Friday dinners" and "Jordan". A frozen card is an inactive component, and the frozen line says it in ink. The judges may still flag it.
-- **"6 friends will see it"** (brief) vs **"5 friends"** (built): the Pool has six members including you, so five friends see it. This matches R14's people line.
-- **The peek covers words**: a hard tilt shows the photo behind "Friday dinners" or "Pool" for a moment. That is the brief's idle life, but it is the one time a waterline crosses the words.
-- **Seoul Garden −$86** is already in option 1's spends (as the brief lists it), and the tap posts it again. Nia's earlier hot pot spend in the chat is also $86 with the same photo. The examples overlap.
-- **Option 2 has no sun button** (see above). Its card sits low on a tall screen, with about 120pt of white above it.
-- **Option 3's strips** are told apart by a shadow only (one Pool, one colour). On a short screen they go down to 42.
-- **The haptic switch trick takes focus**. Round 15 puts focus back after each tick; other rounds' ticks do not.
-- **A non-modal `<dialog>`** with an inert page, not `showModal()`, as in r14. The toast lives inside the sheet (the only part that isn't inert).
-- **The Pool page after the spend**: the chat never slides down, so 25.8pt of tint stays between your moment and the lowered water.
+## Not checked, or doubtful (after the final polish and the real iPhone check)
+- **Checked on a real iPhone 15** (iOS 17, Safari, BrowserStack): the three card screens, the freeze, the tap. Not checked there: real tilt and the motion permission, the haptic switch trick, the clipboard.
+- **One dinner photo**: the snap, your Seoul Garden moment, Nia's hot pot and the Pool's cover share `hotpot.webp`. The repo has no other table photo and this session's network can't fetch one.
+- **"5 friends will see it"** (the brief said 6): the Pool has six members including you, so five friends see it, as in R14.
+- **Option 2 has no sun button**: its labelled controls are the actions. All three judges scored it lowest for that.
+- **Option 3's strips** go down to 36–42pt on a 664-tall screen so the balance stays above the dock.
+- **A non-modal `<dialog>`** with an inert page, not `showModal()`, as in r14, so the prototype's rating panel stays reachable.
+- **The haptic switch trick takes focus**; Round 15 puts focus back after each tick.
 
 ## Files
 - **`r15.js`**: the covered card (`Covered`, `Frost`), the sheets (open, rise, close, drag, Esc, stacking), the three option screens, Card present, the menu, the stack, details and copy, freeze, who can use it, the tap flow, deep links, and `window.R15` for the switcher and the judge.
