@@ -316,7 +316,7 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 - **Headers over chat** also fade the chat out over 8pt under their bottom edge (R15), so no text reads through the blur.
 - Cut in R14: the whole-screen landing (option 3 and its 64 money size), the card opening into the screen, the number filling with the water.
 - Cut in R15: everyone's cards as a stack (option 3, no 4: "doesn't make sense to see all that info"), a card screen with no main action (option 2 as a structure; its controls live on in option 1), the ••• menu, the cover at 10% under the water.
-- Not yet designed: rewards (R16), Moments tab (R17), Discover (R18), new Pool (R19), joining (R20), onboarding (R21), the rest (R22). Each round adds its parts here through the gate.
+- Not yet designed: rewards (R16), Moments tab and Discover (R17, light review), new Pool and joining (R18), onboarding (R19), the rest (R20); whole-app pass R21. Each round adds its parts here through the gate.
 
 ## Do's and Don'ts
 
