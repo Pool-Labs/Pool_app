@@ -13,7 +13,7 @@ checks: every option opens from the card button and the deep link, Card present,
 Everything runs on Playwright's paused fake clock, stepped 1/24s at a time. Names, photos, card numbers and amounts are examples."""
 import sys, shutil, subprocess, mimetypes, pathlib
 from playwright.sync_api import sync_playwright
-from PIL import Image
+from PIL import Image, ImageStat
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ARGS = sys.argv[1:]
@@ -293,12 +293,12 @@ EDGE = """(function(){var h=document.querySelector('#bhead').getBoundingClientRe
 FROSTA = "(function(d){var c=document.querySelector('.r15-frost'),x=c.getContext('2d');return x.getImageData(Math.round(d),c.height/2|0,1,1).data[3]})"
 
 
-def word_contrast(S):
-    """the worst contrast of each white word on your card against what is behind it (the words hidden, a 2x screenshot, the brightest pixel
+def word_contrast(S, sel='.r15-card.is-me'):
+    """the worst contrast of each white word on a card against what is behind it (the words hidden, a 2x screenshot, the brightest pixel
     under each word's box)"""
-    rects = S.ev("""(function(){var c=document.querySelector('.r15-card.is-me'),o=[];c.querySelectorAll('.r15-face b,.r15-face .r15-wm,.r15-card__b > span').forEach(function(e){var r=e.getBoundingClientRect();
+    rects = S.ev("""(function(sel){var c=document.querySelector(sel),o=[];c.querySelectorAll(':scope > .r15-face b,:scope > .r15-face .r15-wm,:scope > .r15-card__b > span').forEach(function(e){var r=e.getBoundingClientRect();
       if(r.width&&getComputedStyle(e.parentElement).display!=='none')o.push([e.textContent.trim().slice(0,14),r.left,r.top,r.width,r.height]);});
-      var st=document.createElement('style');st.id='r15hide';st.textContent='.r15-card.is-me .r15-card__t,.r15-card.is-me .r15-card__b{visibility:hidden!important}';document.head.appendChild(st);return o;})()""")
+      var st=document.createElement('style');st.id='r15hide';st.textContent=sel+' > .r15-card__t,'+sel+' > .r15-card__b{visibility:hidden!important}';document.head.appendChild(st);return o;})""" + "('%s')" % sel)
     S.pg.screenshot(path='/tmp/r15-contrast.png')
     S.ev("document.getElementById('r15hide').remove()")
     im = Image.open('/tmp/r15-contrast.png').convert('RGB')
@@ -341,15 +341,38 @@ def checks(b):
         note('opt%s one Example on the card screen' % opt, S.ev(EXAMPLES) == 1, S.ev(EXAMPLES))
         wc = word_contrast(S)
         note('opt%s every white word on the card >= 4.5:1' % opt, wc[0] >= 4.5, wc[1])
+        gh = S.ev("(function(){var m=document.querySelector('.r15-card.is-me .r15-card__mul');return [getComputedStyle(m).opacity,getComputedStyle(m.querySelector('img')).filter,getComputedStyle(m).mixBlendMode]})()")
+        note('opt%s the cover photo in the water at 6%% with a 2px blur (multiply)' % opt, gh == ['0.06', 'blur(2px)', 'multiply'], gh)
         if opt == '1':
+            hw = S.ev("(function(){var li=document.querySelector('.r15-set--who li'),r=li.getBoundingClientRect(),h=document.querySelector('.r15-h').getBoundingClientRect(),b=getComputedStyle(li,'::before'),a=getComputedStyle(li,'::after');return {gap:Math.round(h.top-r.bottom),lines:[b.height,a.height,b.backgroundColor]}})()")
+            note('opt1 the Who can use it row has hairlines above and below; Your spends 24 under it', hw['gap'] == 24 and hw['lines'][:2] == ['1px', '1px'] and hw['lines'][2] == 'rgb(233, 236, 240)', hw)
             note('opt1 no ••• menu; Freeze is a 44 round button beside the sun; Who can use it is a 56 row with faces and a chevron',
                  S.ev("!document.querySelector('#r15more,#r15menu')") and S.ev("(function(){var f=document.querySelector('#r15snow').getBoundingClientRect(),s=document.querySelector('#r15sun').getBoundingClientRect(),r=document.querySelector('.r15-set--who .r15-row').getBoundingClientRect();return f.width===44&&f.height===44&&Math.abs((f.top+f.height/2)-(s.top+s.height/2))<1&&r.height>=56&&!!document.querySelector('.r15-set--who .r15-chev')&&document.querySelectorAll('.r15-set--who .r15-faces img').length===6})()"))
         if opt == '2':
             gp = S.ev("(function(){var t=document.querySelector('.r15-top').getBoundingClientRect(),c=document.querySelector('.r15-card.is-me').getBoundingClientRect(),b=document.querySelector('.r15-bal').getBoundingClientRect(),r=document.querySelector('.r15-set--o2').getBoundingClientRect(),l=[].map.call(document.querySelectorAll('.r15-ctl__l'),function(e){return e.textContent+':'+getComputedStyle(e).fontSize});return {card:Math.round(c.top-t.bottom),rows:Math.round(r.top-b.bottom),labels:l,chev:!!document.querySelector('.r15-set--o2 [data-r15=people] .r15-chev')}})()")
             note('opt2 the card 24 under the header, the rows 32 under the balance; Details and Freeze labelled (13); a chevron on Who can use it', gp['card'] == 24 and gp['rows'] == 32 and gp['labels'] == ['Details:13px', 'Freeze:13px'] and gp['chev'], gp)
+            S.click('#r15snow'); S.run(1400)
+            cr = S.ev("Math.max.apply(null,[].map.call(document.querySelectorAll('.r15-ctl__l,.r15-ctl .r15-circ'),function(e){return e.getBoundingClientRect().right}))")
+            lab = S.ev("[].map.call(document.querySelectorAll('.r15-ctl__l'),function(e){return e.textContent}).join(' ')")
+            S.click('#r15snow'); S.run(1400)
+            note('opt2 both control captions inside the 20pt margin, also as "Unfreeze"', cr <= 370 and lab == 'Details Unfreeze', '%s right %.1f' % (lab, cr))
         if opt == '3':
             sp = S.ev("(function(){var c=document.querySelector('.r15-card[data-who=maya]'),l=c.querySelector('.r15-last'),st=document.querySelector('#r15stack');return {bg:getComputedStyle(c).backgroundColor,ink:getComputedStyle(l).color,name:getComputedStyle(c.querySelector('.r15-strip b')).color,strip:getComputedStyle(st).getPropertyValue('--r15-strip').trim(),red:getComputedStyle(document.querySelector('.r15-card.is-me')).backgroundImage.indexOf('gradient')>=0}})()")
             note('opt3 friends\' strips in the Pool\'s tint with ink names and amounts, 44pt; only your card is the red water', sp['bg'] == 'rgb(252, 231, 233)' and sp['ink'] == 'rgb(23, 43, 71)' and sp['name'] == 'rgb(23, 43, 71)' and sp['strip'] == '44px' and sp['red'], sp)
+            note('opt3 "Example" on the balance line', S.ev("(function(){var e=document.querySelector('#r15mine .r15-bal .r15-ex');return !!e&&e.getBoundingClientRect().height>0})()") and S.ev(EXAMPLES) == 1)
+            # every friend forward: the covered water card in your face layout, white words >= 4.5:1; your card a tint strip reading You
+            bad = []
+            for who, name, l4 in (('maya', 'Kayla', '7319'), ('ana', 'Nia', '5502'), ('jo', 'Jules', '8846'), ('sam', 'Owen', '1190'), ('leo', 'Tess', '3627')):
+                S.click('.r15-card[data-who="%s"] .r15-hit' % who); S.run(900)
+                f = S.ev("""(function(){var f=document.querySelector('.r15-card.is-front'),w=f.querySelector('.r15-water'),c=getComputedStyle(w),y=document.querySelector('.r15-card.is-me .r15-cov');
+                  return {who:f.getAttribute('data-who'),clip:c.clipPath,bg:c.backgroundImage.indexOf('gradient')>=0,col:c.color,top:w.querySelector('.r15-face').textContent,bot:w.querySelector('.r15-card__b').textContent,face:!!w.querySelector('.r15-card__b img'),
+                  you:getComputedStyle(y).clipPath+'|'+y.textContent}})()""")
+                ct = word_contrast(S, '.r15-card.is-front .r15-water')
+                ok = f['who'] == who and f['clip'] in ('inset(0px)', 'none') and f['bg'] and f['col'] == 'rgb(255, 255, 255)' and f['top'] == 'Friday dinnersPool' and f['bot'].startswith(name) and l4 in f['bot'] and f['face'] and f['you'] in ('inset(0px)|You', 'none|You') and ct[0] >= 4.5
+                if not ok:
+                    bad.append((who, f, ct))
+            note('opt3 every friend forward is the covered water card in your face layout (face and name, last 4), words >= 4.5:1; yours a tint strip reading You', not bad, bad or 'Kayla, Nia, Jules, Owen, Tess')
+            S.click('#r15mineb'); S.run(900)
         note('opt%s text >= 13 on the card screen' % opt, not S.ev(SMALL), S.ev(SIZES))
         # tilt hard: the surface peeks in at the high corner (about 20pt at most), never across the top words, then hides as you level it;
         # a hand tilt (600ms, held), then the clip's rock (±0.45 rad, 2.2s)
@@ -384,12 +407,13 @@ def checks(b):
         freeze(S, opt); S.run(350)
         still = S.ev("R15.card().F.o.still === true || R15.card().F.o.swell < 0.2")
         S.run(900)
-        fr = S.ev("""(function(){var c=document.querySelector('.r15-frost'),x=c.getContext('2d'),a=x.getImageData(c.width/2|0,c.height/2|0,1,1).data[3],e=x.getImageData(0,c.height/2|0,1,1).data[3],r=x.getImageData(44,c.height/2|0,1,1).data[3];
-          var l=document.querySelector('#r15frz');return {mid:a,edge:e,rim40:r,line:!l.hidden&&l.textContent,st:R15.state().frozen}})()""")
+        fr = S.ev("""(function(){var c=document.querySelector('.r15-frost'),x=c.getContext('2d'),A=function(px){return x.getImageData(px,c.height/2|0,1,1).data[3]},ice=getComputedStyle(document.querySelector('.r15-ice'));
+          var l=document.querySelector('#r15frz');return {mid:A(c.width/2|0),edge:A(0),at9:A(9),at14:A(14),at18:A(18),bg:ice.backgroundColor,bf:ice.backdropFilter,vis:ice.visibility,line:!l.hidden&&l.textContent,st:R15.state().frozen}})()""")
         fwc = word_contrast(S)
         ctl = S.ev("(function(){var b=document.querySelector('%s');return b.getAttribute('aria-label')||b.textContent})()" % {'1': '#r15sun', '2': '#r15snow', '3': '#r15sun'}[opt])
-        note('opt%s freeze: the water stills; ice as a rim (about 30%% white at the edge, none 40pt in); the frozen line; Unfreeze card' % opt,
-             still and 66 <= fr['edge'] <= 78 and fr['rim40'] == 0 and fr['mid'] == 0 and fr['line'] and 'Frozen.' in fr['line'] and ctl == 'Unfreeze card', '%s · %s' % (fr, ctl))
+        note('opt%s freeze: the water stills; frosted glass on an 18pt rim (white 22%%, a 4px backdrop blur, solid to 10, an 8pt feathered inner edge); the frozen line; Unfreeze card' % opt,
+             still and fr['edge'] >= 250 and fr['at9'] >= 250 and 0 < fr['at14'] < 250 and fr['at18'] == 0 and fr['mid'] == 0 and fr['bg'].replace(' ', '') in ('color(srgb111/0.22)', 'rgba(255,255,255,0.22)')
+             and fr['bf'] == 'blur(4px)' and fr['vis'] == 'visible' and fr['line'] and 'Frozen.' in fr['line'] and ctl == 'Unfreeze card', '%s · %s' % (fr, ctl))
         note('opt%s frozen: every white word on the card >= 4.5:1' % opt, fwc[0] >= 4.5, fwc[1])
         unfreeze(S, opt); S.run(250)
         midm = [S.ev(FROSTA + '(22)'), S.ev(FROSTA + '(1)')]
@@ -403,8 +427,8 @@ def checks(b):
             p = S.ev("""(function(){var f=document.querySelector('.r15-card.is-front'),ph=document.querySelector('#r15fm .r15-fm__ph'),me=document.querySelector('.r15-card.is-me .r15-strip');
               return {who:f.getAttribute('data-who'),top:f.querySelector('.r15-face').textContent,bot:f.querySelector('.r15-card__b').textContent,fm:document.querySelector('#r15fm').textContent,
               ph:ph?[ph.getBoundingClientRect().width,getComputedStyle(ph).borderTopLeftRadius]:null,sun:document.querySelector('#r15sun').hidden,mine:!document.querySelector('#r15mineb').hidden,
-              you:me&&getComputedStyle(me).display!=='none'?me.textContent:'',youFace:!!(me&&me.querySelector('img')),ink:getComputedStyle(f).color}})()""")
-            note('opt3 a friend\'s card forward uses your face layout (Pool name, Pool, their name, their last 4), in ink on the tint', p['who'] == 'ana' and p['top'] == 'Friday dinnersPool' and p['bot'].startswith('Nia') and '5502' in p['bot'] and p['ink'] == 'rgb(23, 43, 71)', p)
+              you:me&&getComputedStyle(me).display!=='none'?me.textContent:'',youFace:!!(me&&me.querySelector('img')),ink:getComputedStyle(f.querySelector('.r15-water')).color}})()""")
+            note('opt3 a friend\'s card forward uses your face layout (Pool name, Pool, their name, their last 4), in white on the water', p['who'] == 'ana' and p['top'] == 'Friday dinnersPool' and p['bot'].startswith('Nia') and '5502' in p['bot'] and p['ink'] == 'rgb(255, 255, 255)', p)
             note('opt3 their latest as a photo moment (240, radius 24, −$86 hot pot); your controls hide; your strip reads You with your face',
                  p['ph'] == [240, '24px'] and '−$86' in p['fm'] and 'Hot pot' in p['fm'] and '64' not in p['fm'] and p['sun'] and p['mine'] and p['you'] == 'You' and p['youFace'], p)
             note('opt3 one Example with a friend in front', S.ev(EXAMPLES) == 1, S.ev(EXAMPLES))
@@ -444,8 +468,8 @@ def checks(b):
         # ---- reduced motion: the card appears in place, the frost a 200ms cut, no slosh
         S = Session(b, pool_url(opt), reduced=True); S.run(1200); S.click('#s-pool [data-t="card"]'); S.run(100)
         inplace = S.ev("(function(){var d=document.querySelector('dialog.r15-sheet'),m=document.querySelector('%s');return d.classList.contains('is-up')&&!m.style.transform})()" % ('#r15stack' if opt == '3' else '.r15-card.is-me'))
-        freeze(S, opt); S.run(120); a1 = S.ev("+getComputedStyle(document.querySelector('.r15-frost')).opacity"); S.run(300)
-        a2 = S.ev("+getComputedStyle(document.querySelector('.r15-frost')).opacity")
+        freeze(S, opt); S.run(120); a1 = S.ev("+getComputedStyle(document.querySelector('.r15-ice')).opacity"); S.run(300)
+        a2 = S.ev("+getComputedStyle(document.querySelector('.r15-ice')).opacity")
         note('opt%s reduced motion: the card in place; frost as a 200ms cut, frozen' % opt, inplace and 0 < a1 < 1 and a2 == 1 and S.ev('R15.state().frozen'), 'opacity %.2f → %.2f' % (a1, a2))
         unfreeze(S, opt); S.run(300)
         S.click(details_sel(opt)); S.run(600)
@@ -460,6 +484,8 @@ def checks(b):
         v = S.ev("[%s('.r15-card.is-me'),%s('#r15bal'),%s('%s'),%s('#r15snow')]" % (INVIEW, INVIEW, INVIEW, main, INVIEW))
         note('opt%s 390x664: the card, the balance and the main action in view' % opt, all(v), v)
         note('opt%s 390x664: one Example in view' % opt, S.ev(EXAMPLES) == 1, S.ev(EXAMPLES))
+        if opt == '3':
+            note('opt3 390x664: "Example" on the balance line, in view; the caption ends under a 24pt white edge at the dock', S.ev("%s('#r15mine .r15-bal .r15-ex')" % INVIEW) and S.ev("getComputedStyle(document.querySelector('.r15-dock'),'::before').height") == '24px')
         if opt == '1':
             fd = S.ev("(function(){var b=document.querySelector('.r15-body'),d=document.querySelector('.r15-dock');return {over:b.scrollHeight>b.clientHeight,fade:getComputedStyle(d,'::before').height,bg:getComputedStyle(d).backgroundColor}})()")
             note('opt1 390x664: the list scrolls under the dock behind a 24pt white edge', fd['over'] and fd['fade'] == '24px' and fd['bg'] == 'rgb(255, 255, 255)', fd)
@@ -474,32 +500,46 @@ def checks(b):
         S = Session(b, 'r15/?opt=%s&r15=tap' % opt); S.run(600)
         ban = wait_for(S, "!!document.querySelector('.r15-ban')", 3000); S.run(600)
         bt = S.ev("(function(){var b=document.querySelector('.r15-ban');return b?b.textContent:''})()")
+        note('opt%s tap: the banner arrives over the Pool page, with one "Example" in view' % opt, S.ev('P8.screen()') == 'pool' and S.ev(EXAMPLES) == 1, S.ev(EXAMPLES))
         snap = wait_for(S, "!!document.querySelector('.r15-snap.is-up')", 4000)
         sn = S.ev("(function(){var s=document.querySelector('.r15-snap');return {t:s.textContent,photo:!!s.querySelector('.r15-vf img'),sh:s.querySelector('.r15-shutter').getBoundingClientRect().width}})()")
         note('opt%s tap: the banner, then the snap sheet over the Pool page' % opt, ban and 'You paid $64 at Seoul Garden' in bt and 'Snap the table for Friday dinners' in bt and snap and 'Snap the table' in sn['t'] and sn['photo'] and abs(sn['sh'] - 84) < 1 and S.ev('P8.screen()') == 'pool', sn['sh'])
         note('opt%s snap sheet: text >= 13, one Example in view' % opt, not S.ev(SMALL) and S.ev(EXAMPLES) == 1, S.ev(EXAMPLES))
+        note('opt%s tap: Seoul Garden is picked in Drippy\'s vote before your moment lands' % opt, S.ev("(function(){var b=document.querySelector('#cstream .b-opt[data-i=\"0\"]');return !!b&&b.getAttribute('aria-pressed')==='true'&&!document.querySelector('#cstream .b-ms')})()"))
         lv0 = S.ev("document.querySelector('#bsea')._F.tg")
         blink = 0
         wait_for(S, "!!document.querySelector('.r15-shutter.is-press')", 3000)
         for _ in range(8):
             S.frame(); blink = max(blink, S.ev("+(document.querySelector('.r15-blink')||{style:{opacity:0}}).style.opacity||0"))
         fly = wait_for(S, "!!document.querySelector('.r15-fly')", 3000)
-        rights, over = [], []
+        rights, over, sc0, clipped = [], [], None, False
         while S.ev("!!document.querySelector('.r15-fly')"):
-            g = S.ev("(function(){var f=document.querySelector('.r15-fly').getBoundingClientRect(),c=document.querySelector('.r15-flyclip').getBoundingClientRect(),b=document.querySelector('#bcomp').getBoundingClientRect();return [f.right,Math.min(f.bottom,c.bottom)-b.top]})()")
-            rights.append(g[0]); over.append(g[1]); S.frame()
-        note('opt%s tap: the photo and the bubble rise as one right-aligned group (right edge constant), never over the bar' % opt,
-             len(rights) > 4 and max(rights) - min(rights) <= 1 and abs(rights[-1] - 370) <= 1 and max(over) <= 0, 'right %.1f-%.1f, over the bar by %.1f' % (min(rights), max(rights), max(over)))
+            g = S.ev("""(function(){var e=document.querySelector('.r15-fly'),f=e.getBoundingClientRect(),b=document.querySelector('#bcomp').getBoundingClientRect(),m=/scale\\(([\\d.]+)\\)/.exec(e.style.transform),c=false,p=e.parentElement;
+              while(p&&p.id!=='s-pool'){var s=getComputedStyle(p);if(s.overflow!=='visible'||s.clipPath!=='none')c=true;p=p.parentElement;}
+              return [f.right,f.bottom-b.top,m?+m[1]:0,c||!!document.querySelector('.r15-flyclip')||getComputedStyle(e).clipPath!=='none']})()""")
+            rights.append(g[0]); over.append(g[1]); clipped = clipped or g[3]
+            if sc0 is None:
+                sc0 = g[2]
+            S.frame()
+        note('opt%s tap: the photo and the bubble rise as one right-aligned group (right edge constant) from 0.92, never clipped, never over the bar' % opt,
+             len(rights) > 4 and max(rights) - min(rights) <= 1 and abs(rights[-1] - 370) <= 1 and max(over) <= 0 and not clipped and abs(sc0 - 0.92) < 0.01,
+             'right %.1f-%.1f, over the bar by %.1f, first scale %.3f, clipped %s' % (min(rights), max(rights), max(over), sc0 or 0, clipped))
         S.run(3500)
         m = S.ev("""(function(){var r=document.querySelector('#cstream .b-ms');if(!r)return null;var p=r.querySelector('.r15-ms__ph'),b=r.querySelector('.r14-mb'),c=getComputedStyle(b);
           return {photo:!!p,pw:p?p.getBoundingClientRect().width:0,pr:p?getComputedStyle(p).borderTopLeftRadius:'',amt:b.textContent,cap:r.querySelector('.r14-mb__c').textContent,br:c.borderTopLeftRadius,me:r.classList.contains('is-me'),
           face:r.querySelector('.r14-mb__f').classList.contains('is-gone')}})()""")
         lv1 = S.ev("document.querySelector('#bsea')._F.tg"); bal = S.ev("document.querySelector('#pbal').textContent")
-        note('opt%s tap: the blink, your moment rises (photo 240, radius 24, then −$86, its caption, your face gone)' % opt,
+        note('opt%s tap: the blink, your moment rises (photo 240, radius 24, then −$64, its caption, your face gone)' % opt,
              blink > 0.5 and fly and m and m['photo'] and abs(m['pw'] - 240) < 1 and m['pr'] == '24px' and '−$64' in m['amt'] and m['cap'] == 'Seoul Garden · your card •• 2048' and m['br'] == '20px' and m['face'], m)
         note('opt%s tap: the water lowers 19.2pt and the balance reads $176' % opt, abs((lv0 - lv1) - 19.2) < 0.3 and bal == '$176', 'Δ %.1fpt, %s' % (lv0 - lv1, bal))
         note('opt%s tap: the Pool header is the locked 82%% page colour and blur, and its edge falls between messages' % opt,
              S.ev("(function(){var c=getComputedStyle(document.querySelector('#bhead'));return c.backgroundColor.indexOf('/ 0.82')>0&&c.backdropFilter.indexOf('blur(24px)')>=0})()") and not S.ev(EDGE), S.ev(EDGE))
+        hb = S.ev("document.querySelector('#bhead').getBoundingClientRect().bottom")
+        S.pg.add_style_tag(content='#bhead > *{visibility:hidden!important}'); S.run(50)
+        S.pg.screenshot(path='/tmp/r15-head.png', clip={'x': 0, 'y': 0, 'width': 390, 'height': int(hb) - 10})
+        hs = ImageStat.Stat(Image.open('/tmp/r15-head.png').convert('L')).stddev[0]
+        S.ev("document.querySelectorAll('style').forEach(function(s){if(/#bhead > \\*/.test(s.textContent))s.remove();})")
+        note('opt%s tap: nothing behind the Pool header reads (the chat fades out under it; the header\'s own words hidden, its area is flat)' % opt, hs < 1.5 and 'gradient' in S.ev("getComputedStyle(document.querySelector('#bscroll')).maskImage"), 'stddev %.2f' % hs)
         note('opt%s tap: text >= 13 on the Pool page after' % opt, not S.ev(SMALL))
         note('opt%s no errors/overflow (tap)' % opt, S.close('opt%s tap' % opt))
 

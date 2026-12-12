@@ -160,47 +160,45 @@
     KT.anim(C.frame);
     return C;
   }
-  /* the ice (fix pass 1): a frosted rim, white 30% at the card's rounded edge fading to nothing about 40pt in, so it reads as ice on a still
-     card, not a wash. It grows in from the four edges on a smooth front feathered over 16pt (no noise) and melts back the same way. No texture,
-     no glow, no flakes. Drawn at the card's own size (1 canvas px per point). */
-  var RIM = { a: 0.30, depth: 40, pow: 1.8, feather: 16 };
+  /* the ice (final polish): frosted glass on the rim. An element over the water with a 4px backdrop blur and white at 22%, masked to a rim
+     18pt deep whose inner edge is feathered over 8pt (solid to 10, nothing past 18), so it reads as frosted glass, not an inner glow, and
+     never reaches the words (16–20pt in). It closes in from the four edges on freeze (the rim grows 0 → 18) and melts back on unfreeze. The
+     mask is drawn on a hidden canvas (1px per point) from each pixel's distance inside the card's rounded edge. No texture, no glow, no flakes. */
+  var RIM = { depth: 18, feather: 8 };
   function Frost(cv, W, H) {
-    var R = 22, w = Math.round(W), h = Math.round(H);
+    var R = 22, w = Math.round(W), h = Math.round(H), ice = cv.parentNode.querySelector('.r15-ice');
     cv.width = w; cv.height = h;
-    var c = cv.getContext('2d'), img = c.createImageData(w, h), px = img.data, N = w * h, rest = new Float32Array(N), d = new Float32Array(N), i, x, y;
+    var c = cv.getContext('2d'), img = c.createImageData(w, h), px = img.data, N = w * h, d = new Float32Array(N), i, x, y;
     for (y = 0; y < h; y++) {
       for (x = 0; x < w; x++) {
         i = y * w + x; var X0 = x + 0.5, Y0 = y + 0.5;
-        /* distance inside the rounded rectangle */
         var qx = Math.max(R - X0, X0 - (W - R), 0), qy = Math.max(R - Y0, Y0 - (H - R), 0);
         d[i] = qx > 0 && qy > 0 ? R - Math.hypot(qx, qy) : Math.min(X0, W - X0, Y0, H - Y0);
-        var s = cl(d[i] / RIM.depth, 0, 1); rest[i] = RIM.a * Math.pow(1 - s, RIM.pow);
         px[i * 4] = 255; px[i * 4 + 1] = 255; px[i * 4 + 2] = 255; px[i * 4 + 3] = 0;
       }
     }
-    var cur = -1, FE = RIM.feather;
-    /* the front runs from just outside the edge to past the rim's inner end */
-    function front(k) { return -FE / 2 + k * (RIM.depth + FE); }
+    var cur = -1;
+    function paint(depth) {
+      var FE = RIM.feather, in0 = depth - FE;
+      for (var j = 0; j < N; j++) {
+        var a = 0, dj = d[j];
+        if (depth > 0 && dj < depth) { var u = cl((depth - dj) / FE, 0, 1); a = in0 > 0 ? u * u * (3 - 2 * u) : u * u * (3 - 2 * u) * (depth / FE); }
+        px[j * 4 + 3] = Math.round(a * 255);
+      }
+      c.putImageData(img, 0, 0);
+      if (depth <= 0) { ice.style.visibility = 'hidden'; return; }
+      var url = 'url(' + cv.toDataURL('image/png') + ')';
+      ice.style.webkitMaskImage = url; ice.style.maskImage = url; ice.style.visibility = 'visible';
+    }
     return {
-      draw: function (k) {
-        k = cl(k, 0, 1); if (Math.abs(k - cur) < 1e-4) { return; } cur = k;
-        cv.classList.remove('is-cut'); cv.style.opacity = '';
-        if (k <= 0) { c.clearRect(0, 0, w, h); return; }
-        var f = front(k);
-        for (var j = 0; j < N; j++) {
-          var r = rest[j]; if (!r) { px[j * 4 + 3] = 0; continue; }
-          var u = cl((f - d[j]) / FE + 0.5, 0, 1); u = u * u * (3 - 2 * u);
-          px[j * 4 + 3] = Math.round(r * u * 255);
-        }
-        c.putImageData(img, 0, 0);
-      },
+      /* k: 0 → 1, the rim's depth grows from the edges */
+      draw: function (k) { k = cl(k, 0, 1); if (Math.abs(k - cur) < 1e-4) { return; } cur = k; ice.style.opacity = ''; paint(RIM.depth * k); },
       /* reduced motion: the resting rim as a 200ms crossfade, nothing moves */
       flat: function (on) {
-        cur = -1; for (var j = 0; j < N; j++) { px[j * 4 + 3] = Math.round(rest[j] * 255); } c.putImageData(img, 0, 0);
-        cv.classList.add('is-cut');
-        if (still) { cv.style.opacity = on ? '1' : '0'; return; }
-        var a0 = parseFloat(cv.style.opacity || (on ? '0' : '1')), t = 0;
-        KT.anim(function (dt) { t += dt; var u2 = Math.min(1, t / 0.2); cv.style.opacity = (a0 + ((on ? 1 : 0) - a0) * u2).toFixed(3); return u2 < 1; });
+        cur = -1; paint(RIM.depth);
+        if (still) { ice.style.opacity = on ? '1' : '0'; return; }
+        var a0 = parseFloat(ice.style.opacity || (on ? '0' : '1')), t = 0;
+        KT.anim(function (dt) { t += dt; var u2 = Math.min(1, t / 0.2); ice.style.opacity = (a0 + ((on ? 1 : 0) - a0) * u2).toFixed(3); return u2 < 1; });
       }
     };
   }
@@ -220,19 +218,36 @@
     return '<span class="r15-det" id="r15det"><button type="button" class="r15-num" data-r15="copy" aria-label="Copy card number, ' + ME.num + '"><span>' + ME.num + '</span>' + ic('copy') + '</button>' +
       '<span class="r15-exp"><span>Exp ' + ME.exp + '</span><span>CVC ' + ME.cvc + '</span></span></span>';
   }
+  /* the covered water (as it rests: the Pool's red deepening to red 3, the cover photo faintly through it) and the card face in white words */
+  function waterFace(who) {
+    var P = D.pool('fd'), me = who === 'you', l4 = me ? ME.l4 : L4[who];
+    var holder = me ? '<span>' + ME.name + '</span>' : '<span class="r15-fr r15-fr--b"><img src="' + face(who) + '" alt="" draggable="false"><span>' + esc(nm(who)) + '</span></span>';
+    return '<span class="r15-card__t r15-face"><b>' + esc(P.name) + '</b><span class="r15-wm">Pool</span></span>' +
+      '<span class="r15-card__b">' + holder + '<span class="r15-l4"><span aria-hidden="true">•• ' + l4 + '</span><span class="p8-sr">card ending ' + l4 + '</span></span></span>';
+  }
+  function mulHTML() { return '<span class="r15-card__mul" aria-hidden="true"><img src="' + D.photos.hotpot + '" alt="" draggable="false"></span>'; }
+  /* a strip (a card behind in option 3's stack): on the Pool's tint, ink words: the face, the name, the latest spend */
+  function stripHTML(who) {
+    return '<span class="r15-card__t r15-strip"><span class="r15-fr"><img src="' + face(who) + '" alt="" draggable="false"><b>' + esc(nm(who)) + '</b></span>' +
+      (who === 'you' ? '' : '<span class="r15-last">' + esc(lastLine(who)) + '</span>') + '</span>';
+  }
+  /* final polish: the card in front is always the covered water card in your face layout (one Pool, one colour); the tint is only for the
+     strips behind. Your card drops into a tint strip reading "You" (the tint wipes down over it, the water draining); a friend's card fills
+     with the water as it comes forward (the water wipes up). */
   function cardHTML(who, hit) {
-    var me = who === 'you', P = D.pool('fd'), l4 = me ? ME.l4 : L4[who];
-    var topFace = '<span class="r15-card__t r15-face"><b>' + esc(P.name) + '</b><span class="r15-wm">Pool</span></span>';
-    var topStrip = hit ? '<span class="r15-card__t r15-strip"><span class="r15-fr"><img src="' + face(who) + '" alt="" draggable="false"><b>' + esc(nm(who)) + '</b></span>' +
-      (me ? '' : '<span class="r15-last">' + esc(lastLine(who)) + '</span>') + '</span>' : '';
-    var bot = '<span class="r15-card__b"><span>' + esc(me ? ME.name : nm(who)) + '</span><span class="r15-l4"><span aria-hidden="true">•• ' + l4 + '</span><span class="p8-sr">card ending ' + l4 + '</span></span></span>';
-    return '<div class="r15-card' + (me ? ' is-me' : ' is-tint') + '" data-who="' + who + '">' +
-      (me ? '<span class="r15-card__ph" aria-hidden="true"><img src="' + D.photos.hotpot + '" alt="" draggable="false"></span><span class="r15-card__sea" aria-hidden="true"></span>' +
-            '<span class="r15-card__mul" aria-hidden="true"><img src="' + D.photos.hotpot + '" alt="" draggable="false"></span><canvas class="r15-frost" aria-hidden="true"></canvas>' : '') +
-      topFace + topStrip + bot +
-      (me ? detHTML() + fidHTML() : '') +
-      (hit ? '<button type="button" class="r15-hit" data-r15="front" data-who="' + who + '" aria-label="' + (me ? 'Bring your card back to the front' : 'Bring ' + esc(nm(who)) + '’s card forward. ' + esc(lastLine(who).replace('−', 'Spent ')) ) + '"></button>' : '') +
-      '</div>';
+    var me = who === 'you', l4 = me ? ME.l4 : L4[who];
+    if (me) {
+      return '<div class="r15-card is-me" data-who="you">' +
+        '<span class="r15-card__ph" aria-hidden="true"><img src="' + D.photos.hotpot + '" alt="" draggable="false"></span><span class="r15-card__sea" aria-hidden="true"></span>' +
+        mulHTML() + '<span class="r15-ice" aria-hidden="true"></span><canvas class="r15-frost" aria-hidden="true"></canvas>' +
+        waterFace('you') + detHTML() + fidHTML() +
+        (hit ? '<span class="r15-cov" aria-hidden="true">' + stripHTML('you') + '</span><button type="button" class="r15-hit" data-r15="front" data-who="you" aria-label="Bring your card back to the front"></button>' : '') +
+        '</div>';
+    }
+    return '<div class="r15-card is-tint" data-who="' + who + '"><span class="p8-sr">' + esc(nm(who)) + '’s card, ending ' + l4 + '</span>' +
+      '<span aria-hidden="true">' + stripHTML(who) + '</span>' +
+      '<span class="r15-water" aria-hidden="true">' + mulHTML() + waterFace(who) + '</span>' +
+      '<button type="button" class="r15-hit" data-r15="front" data-who="' + who + '" aria-label="Bring ' + esc(nm(who)) + '’s card forward. ' + esc(lastLine(who).replace('−', 'Spent ')) + '"></button></div>';
   }
   function balHTML(ex) {
     return '<p class="r15-bal"><span class="k-money" id="r15bal">' + fmt(S.bal.fd) + '</span><span class="r15-bal__in">in ' + esc(D.pool('fd').name) + '</span>' + (ex ? '<span class="r15-ex">Example</span>' : '') + '</p>' +
@@ -343,7 +358,7 @@
         '<button type="button" class="r15-ctl" data-r15="freeze" id="r15snow" aria-pressed="false" aria-label="Freeze card"><span class="r15-circ">' + ic('snow') + '</span><span class="r15-ctl__l">Freeze</span></button></div></div>';
     }
     /* option 3: one Example on screen in every state and at every height; option 1's ••• menu is gone (fix pass 1) */
-    return '<div class="r15-top">' + x + (OPT === '3' ? '<span class="r15-ex">Example</span>' : '') + '</div>';
+    return '<div class="r15-top">' + x + '</div>'; /* option 3's Example sits on its balance line (final polish) */
   }
   function menuRows() { return ''; }
   function spendsHTML() {
@@ -366,7 +381,7 @@
   }
   function stackHTML() {
     return '<div class="r15-stack" id="r15stack">' + CARDS.map(function (c) { return cardHTML(c[0], true); }).join('') + '</div>' +
-      '<div class="r15-under" id="r15under"><div id="r15mine">' + balHTML(false) + '<p class="r15-cap">' + DRIPPY_LINE + ' ' + RULE + '</p></div><div id="r15fm" hidden></div></div>';
+      '<div class="r15-under" id="r15under"><div id="r15mine">' + balHTML(true) + '<p class="r15-cap">' + DRIPPY_LINE + ' ' + RULE + '</p></div><div id="r15fm" hidden></div></div>';
   }
   /* options 1 and 3: the sun "Show card details" low and wide, a 44 quiet round Freeze beside it */
   function dockHTML() {
@@ -529,11 +544,11 @@
      snapped one; otherwise the amount and the place only. Never your spend. */
   function fmHTML(id) {
     var l = LATEST[id];
-    if (!l) { return '<div class="r15-fm"><p class="r15-fm__l"><span>' + esc(nm(id)) + ' hasn’t tapped yet</span></p></div>'; }
+    if (!l) { return '<div class="r15-fm"><p class="r15-fm__l"><span>' + esc(nm(id)) + ' hasn’t tapped yet</span><span class="r15-ex">Example</span></p></div>'; }
     var place = l.at.charAt(0).toUpperCase() + l.at.slice(1);
     return '<div class="r15-fm" role="group" aria-label="' + esc(nm(id)) + '’s latest">' +
       (l.photo ? '<div class="r15-fm__ph"><img src="' + D.photos[l.photo] + '" alt="' + esc(nm(id)) + '’s photo at ' + esc(l.at) + '" draggable="false"></div>' : '') +
-      '<p class="r15-fm__l"><span class="k-money">' + money(l.amt, -1) + '</span><span>' + esc(place) + (l.photo ? ' · ' + esc(l.when) : '') + '</span></p></div>';
+      '<p class="r15-fm__l"><span class="k-money">' + money(l.amt, -1) + '</span><span>' + esc(place) + (l.photo ? ' · ' + esc(l.when) : '') + '</span><span class="r15-ex">Example</span></p></div>';
   }
   function bringForward(id) {
     if (OPT !== '3' || !CARD || id === ST.front) { return; }
@@ -683,7 +698,9 @@
     if (TAP.ban && TAP.ban.isConnected) { TAP.ban.remove(); }
     TAP.busy = true; TAP.auto = !!auto; TAP.done = false;
     while (STACK.length) { closeSheet(top(), null, true); }
-    if (S.screen !== 'home') { X.renderHome(); X.show('home', ''); }
+    /* final polish: the demo starts on the Pool page (its header carries "Example"), and you have voted for Seoul Garden in Drippy's poll:
+       you voted, you went, you paid */
+    S.vote.fd = 0; S.pool = 'fd'; S.poolFrom = 'home'; X.renderPool(); X.show('pool', '');
     banner(auto, photo);
   }
   /* the app icon is ../favicon.ico as is, on a 38 rounded tile; "?app" only gives the image its own cache entry apart from the tab's icon */
@@ -708,7 +725,7 @@
   function openSnap(b, photo) {
     var h = b.offsetHeight + b.offsetTop + 8;
     tween(0.2, function (k) { b.style.transform = 'translateY(' + (-h * k).toFixed(2) + 'px)'; b.classList.remove('is-press'); }, function () { b.remove(); });
-    S.pool = 'fd'; S.poolFrom = 'home'; X.renderPool(); X.show('pool', '');
+    if (S.screen !== 'pool' || !$('#s-pool.b-page #cstream')) { S.vote.fd = 0; S.pool = 'fd'; S.poolFrom = 'home'; X.renderPool(); X.show('pool', ''); }
     var SH = TAP.snap = openSheet({ cls: 'r15-sheet--fit r15-snap', labelledby: 'r15snapt', from: $('#s-pool .b-plus'),
       html: '<div class="r15-snap__h"><h1 class="r15-st" id="r15snapt" tabindex="-1">Snap the table</h1><p class="r15-snap__s">You paid ' + fmt(SPEND.amt) + ' at ' + SPEND.at + ' · ' + X.others(D.pool('fd')).length + ' friends will see it</p></div>' +
         '<div class="r15-vf"><img src="' + D.photos.hotpot + '" alt="The camera, pointed at the table" draggable="false"><span class="r15-blink" aria-hidden="true"></span>' +
@@ -759,30 +776,29 @@
     if (calm) { lower(); return; }
     flyCol(row, lower);
   }
-  /* the rise (fix pass 1): the photo and the bubble rise as one group, right-aligned at the 20pt margin from the first frame, out from behind
-     the water's surface: a clip at the surface means they never pass through the water or over the bar's field */
+  /* the rise (final polish; Messages' send): the photo and the bubble appear whole just above the bar's top edge at 0.92 and rise to their place
+     at 1.0 as one group, right-aligned at the 20pt margin from the first frame (scaled about its bottom-right corner). Never clipped, never
+     over the bar's field. */
   function flyCol(row, done) {
-    var s = sec('pool'), col = $('.b-col', row), comp = $('#bcomp', s), sea = $('#bsea', s), F = sea && sea._F;
+    var s = sec('pool'), col = $('.b-col', row), comp = $('#bcomp', s);
     var parts = [$('.r14-mb__c', row), $('.r14-mb__f', row)];
     parts.forEach(function (e) { if (e) { e.style.transition = 'none'; e.style.opacity = '0'; } });
-    var sr = s.getBoundingClientRect(), cr = comp.getBoundingClientRect(), r0 = col.getBoundingClientRect(), w = r0.width;
-    /* the clip: the highest point of the water's surface under the group (and never below the bar's top) */
-    var clipY = cr.top - sr.top;
-    if (F && F.W) { var fr = F.cv.getBoundingClientRect(); for (var x = r0.left - fr.left; x <= r0.right - fr.left; x += 4) { clipY = Math.min(clipY, fr.top - sr.top + F.sy(x)); } }
-    clipY = Math.floor(clipY) - 1;
-    var clip = document.createElement('div'); clip.className = 'r15-flyclip'; clip.style.height = clipY + 'px'; clip.setAttribute('aria-hidden', 'true');
-    var fly = document.createElement('div'); fly.className = 'r15-fly';
+    var sr = s.getBoundingClientRect(), cr = comp.getBoundingClientRect(), w = col.getBoundingClientRect().width;
+    var fly = document.createElement('div'); fly.className = 'r15-fly'; fly.setAttribute('aria-hidden', 'true');
     var inner = col.cloneNode(true); var cap = $('.r14-mb__c', inner); if (cap) { cap.remove(); }
-    fly.appendChild(inner); fly.style.width = w + 'px'; clip.appendChild(fly); s.appendChild(clip);
+    fly.appendChild(inner); fly.style.width = w + 'px'; s.appendChild(fly);
     col.style.visibility = 'hidden';
-    var hh = fly.offsetHeight, y0 = clipY; /* it starts just under the surface, out of sight */
+    var hh = fly.offsetHeight, y0 = cr.top - sr.top - 8 - hh; /* its bottom 8pt above the bar */
+    var sc = $('#bscroll', s);
     var place = function (u) {
-      var r = col.getBoundingClientRect(), x1 = r.left - sr.left, y1 = r.top - sr.top, k = 0.96 + 0.04 * Math.min(1, u);
+      /* its place once the chat has glided up to make room (the chat glides to its end on its own spring), so the group rises straight there */
+      var r = col.getBoundingClientRect(), x1 = r.left - sr.left, rest = sc ? Math.max(0, sc.scrollHeight - sc.clientHeight - sc.scrollTop) : 0;
+      var y1 = Math.min(y0, r.top - sr.top - rest), k = 0.92 + 0.08 * Math.min(1, u);
       fly.style.transform = 'translate3d(' + x1.toFixed(2) + 'px,' + (y0 + (y1 - y0) * u).toFixed(2) + 'px,0) scale(' + k.toFixed(4) + ')';
     };
     place(0);
     KT.spring({ x0: 0, x1: 1, k: 170, c: 26, eps: 0.002, veps: 0.02, set: function (u) { place(u); }, done: function () {
-      col.style.visibility = ''; clip.remove();
+      col.style.visibility = ''; fly.remove();
       parts.forEach(function (e) { if (e) { e.style.transition = 'opacity var(--duration) var(--ease)'; e.style.opacity = ''; } });
       wait(200, done);
     } });

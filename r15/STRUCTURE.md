@@ -2,6 +2,32 @@
 
 A copy of `r14/` (the locked R14 app: Fill the card landing as option 2, the R13c2 Pool page), with the card screen added in `r15.js` and `r15.css`. `r14/` is untouched. Brief: `BRIEF.md`. References: `REFS.md`. Names, photos, places, card numbers and amounts are examples ("Example" is on every screen, once).
 
+## Final polish (after the second judging, `FIXES-2.md`; this section wins over everything below, fix pass 1 included)
+1. **Option 3: the card in front is always the covered water card**, in your face layout: "Friday dinners" top left, "Pool" top right, the friend's 28 face and name bottom left, their last 4 bottom right, in white.
+   - The tint is only for strips in the stack. A friend's card fills with the water as it comes forward (a 240ms wipe up). Your card drains to a tint strip reading "You" with your face (a wipe down).
+   - Words on red arrive with a wipe, never an opacity fade.
+   - Checked for Kayla, Nia, Jules, Owen and Tess: the water is shown, the layout is right and every word is ≥ 4.5:1.
+2. **The Pool header in the tap path** computes the same as the Pool page's own, and as r13c2/r14: `#FCE7E9` at 82%, blur 24 with saturate 1.5. The blur was already above the asked 20px.
+   - In Chromium the scrolling chat's text draws through the header's backdrop blur at any radius. Tested: 24px, 60px and none look the same, while a plain test page blurs fully. So raising the radius could not fix it.
+   - The fix is an iOS scroll edge: the chat fades out under the header (a mask on the scroller, transparent above 8pt from the header's edge). Nothing behind the header reads; measured flat with the header's own words hidden, stddev 0.05.
+   - The header itself is unchanged (82% plus blur 24, the locked part). The 8pt fade is a value DESIGN.md does not set. It applies to every Pool page in r15.
+3. **The freeze is frosted glass on the rim**, not a glow: an element over the water with a 4px backdrop blur and white at 22%, masked to an 18pt rim (solid to 10, an 8pt feathered inner edge).
+   - It closes in from the edges as the rim grows 0 → 18 (650ms, thump), and melts back on unfreeze (500ms).
+   - The words sit 16–20pt in, so the rim never reaches them: frozen "Friday dinners" 5.7:1, "Pool" 6.0:1.
+   - Reduced motion: the rim as a 200ms crossfade.
+4. **The cover photo in the water**: 6% with a 2px blur. In the screenshots it reads as a soft texture under the water, not faces, so it stays.
+5. **The spend rise** (Messages' send): the group appears whole, its bottom 8pt above the bar's top edge, at 0.92, and rises to its place at 1.0. It is aimed at its final place once the chat has glided up, so it never dips.
+   - It is never clipped, never over the field, and right-aligned at 370 the whole way (measured).
+   - It sits over the water and the fade, under the header and the bar.
+6. **Drippy's vote**: the tap demo starts with your vote on Seoul Garden (checked, 3 votes), so the story reads: you voted, you went, you paid. Checked before your moment lands.
+7. **Option 1**: the Who can use it row has hairlines above and below. It is 24 under the balance, and "Your spends" is 24 under it.
+8. **Option 2**: the control row ends at the 20pt margin. The two columns are 64 wide with no gap, so "Unfreeze" ends at 365 (measured ≤ 370). The structure is unchanged.
+9. **Option 3**: "Example" sits at the right end of the balance line, as in option 1. With a friend in front, it sits at the end of their latest line.
+   - At 390 × 664 the caption under the stack ends under the dock's 24pt white scroll edge. The balance and its "Example" stay in view.
+10. **The tap starts on the Pool page**, whose header carries "Example". The banner arrives over it.
+
+**Not doable here**: a second candid table photo. The repo has one dinner photo (`img/hotpot.webp`) and the network is closed, so the snap, your Seoul Garden moment, Nia's hot pot and the card's faint cover share it. A real build would use the photo you take.
+
 ## Fix pass 1 (from the three blind judges, `FIXES-1.md`; this section wins over everything below)
 **All options**
 1. **Freeze, rebuilt.**
@@ -151,7 +177,16 @@ A copy of `r14/` (the locked R14 app: Fill the card landing as option 2, the R13
 4. **A toast**: an ink pill, 44 tall, 16 bold white, at the top of the sheet; it is also the live region. kit.css's older toast (15px) was not used.
 5. **`bubble-money-mine` after a spend**: the same part, with a photo moment (240 wide, radius 24) stacked above it.
 
-## Checked (Playwright, Chromium, 390x844 @2x, routes, no server, paused clock): 132 of 132 after fix pass 1 (112 of 112 before)
+## Checked (Playwright, Chromium, 390x844 @2x, routes, no server, paused clock): 149 of 149 after the final polish (132 after fix pass 1, 112 before)
+- Added in the final polish:
+  - Every friend forward is the water card in your face layout with words ≥ 4.5:1, and yours is a "You" strip.
+  - Nothing reads behind the Pool header after the tap (stddev 0.05).
+  - The ice's rim depth: full at 0 and 9, partial at 14, none at 18 and in the middle; white 22% with a 4px blur.
+  - The cover at 6% with a 2px blur.
+  - The rise: never clipped, starts at 0.92, never over the bar, right edge constant.
+  - Seoul Garden picked before the moment.
+  - Option 2's captions inside 20pt, also as "Unfreeze". Option 1's row hairlines and 24 gap.
+  - "Example" on tap-1, and on option 3's balance line at 844 and 664.
 - Added in fix pass 1, per option:
   - Every white word ≥ 4.5:1 at rest and frozen (measured from pixels with the words hidden).
   - The peek ≤ 22pt and never across the top words (hand tilt and the clip's rock).

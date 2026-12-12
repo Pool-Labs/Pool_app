@@ -1,0 +1,18 @@
+# R15 · final polish (after the second and last judging, `verdicts/judge-A-2|B-2|C-2.md`)
+
+Pass 2 scores: option 1 · 7 / 6.5 / 7 (all Yes) · option 2 · 5.5 / 5.5 / 6 (all No) · option 3 · 6 / 6 / 6 · the tap 7.5 / 7 / 7. Every option is clearly better than pass 1 by all three judges. No third judging: these are the agreed fixes, then the round goes to Hussam.
+
+1. **Option 3, a friend's card forward (all three).** The card that comes forward is always the covered red water card (one Pool, one colour) in your face layout: Pool name top left, "Pool" top right, the friend's 28 face then their name bottom left, their last 4 bottom right. The tint is only for strips in the stack; your card drops into a tint strip reading "You" with your face. No blank pink slab.
+2. **The Pool header in the tap path (all three).** Chat text ("Three spots for 6…", "Kayla") is still readable behind "$176" and the stats line in tap-3/4. Check the header's computed background and backdrop-filter in the tap path against the Pool page's own; if they match, raise the blur until nothing behind it reads (about 20px) while keeping the locked 82% page colour, and say in STRUCTURE.md that the blur radius was raised (a value DESIGN.md doesn't set). Same header everywhere in r15.
+3. **Freeze rim reads as an inner glow (all three).** Make it frosted glass: a rim about 16–20pt deep, a backdrop blur of about 4px over the water plus white about 22%, with an 8pt feathered inner edge (firmer than now). It still closes in from the edges on freeze and melts back on unfreeze. Every word ≥ 4.5:1, measured.
+4. **The cover photo in the water** reads as dark ghost faces at 10%: take it to 6% with a 2px blur. If it still reads as faces, cut it and say so.
+5. **The spend rise (C).** The bubble is cut by the water's surface mid-rise. The right-aligned group appears whole just above the composer's top edge at 0.92 scale and rises to its place at 1.0 (Messages' send), never clipped, never over the field.
+6. **Drippy's vote (C).** In the tap path Seoul Garden shows as picked in Drippy's poll before your moment lands, so the story reads: you voted, you went, you paid.
+7. **Option 1 spacing.** The Who can use it row gets hairlines above and below, and the gap to "Your spends" is 24pt, like the rest of the column.
+8. **Option 2.** "Unfreeze" runs past the 20pt right margin: keep both control captions inside it (tighten the two columns). Its structure stays as is.
+9. **Option 3's "Example"** floats alone top right where a control would sit: move it to the right end of the balance line, as in option 1. At 390 × 664 the caption under the stack is clipped by the dock: end it cleanly (the 24pt scroll-edge fade, as option 1's list).
+10. **"Example" on the tap's first screen.** tap-1 shows the banner over Home with no "Example" in view. Start the tap demo on the Pool page (its header carries "Example"), the banner arriving over it.
+
+Not doable here: a second candid table photo. The repo has one dinner photo (hotpot.webp) and the network is closed, so the snap, your Seoul Garden moment and Nia's hot pot share it. Leave it and say so in STRUCTURE.md.
+
+Then: re-run judge.py (all checks plus: forward card is the water card in every friend case, header blur in the tap path, rim depth, ghost at 6%, rise never clipped, Seoul Garden picked, option 2 captions inside 20pt, "Example" on tap-1 and on option 3's balance line at 844 and 664). Regenerate every still, clip and strip. Add a "Final polish" section at the top of STRUCTURE.md. Commit (do not push). Reply under 120 words: checks n of n, anything not done, commit hash.
