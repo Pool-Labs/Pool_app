@@ -35,6 +35,9 @@ html.r17 { --r17-page: #A9E4FF; }
 /* the tab bar's frost a little whiter (88%, was 72%), so its labels keep 4.5:1 over the feed's photos (a contrast fix, same look) */
 html.r17[data-look="1"] .p8 .p8-tabbar { background: color-mix(in srgb, var(--color-bg) 88%, transparent); --k-ink-3: var(--color-ink-3); } /* and its labels in ink 3 (DESIGN.md's lightest text; was #6B7686) */
 
+/* fix 1-10: on the sky, the top 15pt is sky 2, where ink 3 is 4.4:1; the Moments feed's 13pt lines that scroll through it are ink 2 */
+#s-moments .r17-l2, #s-moments .b-pm__n { color: var(--color-ink-2); }
+
 /* faces (avatars) */
 .r17-av { flex: none; display: block; width: 40px; height: 40px; border-radius: var(--rounded-full); object-fit: cover; background: var(--color-soft); }
 
@@ -58,7 +61,12 @@ html.r17[data-look="1"] .p8 .p8-tabbar { background: color-mix(in srgb, var(--co
 .r17-feed { margin-top: var(--spacing-xl); }
 .r17-feed > .b-pm { margin: 0; }
 .r17-feed > * + *, .r17-feed > .b-pm + * , .r17-feed > * + .b-pm { margin-top: var(--spacing-xl); }
-.r17-feed > .r17-row + .r17-row { margin-top: 0; }
+.r17-feed > .r17-row + .r17-row, .r17-feed > .r17-tbslot, .r17-feed > .r17-tbslot + * { margin-top: 0; }
+/* a new row's slot opens from 0 (the rows under it move down with it; nothing draws over them) */
+.r17-slot { overflow: hidden; }
+/* the tapback under the row, when the space above it holds words */
+.r17-tbslot { display: flex; justify-content: flex-end; align-items: center; overflow: hidden; }
+.r17-tbslot .r17-tb { position: relative; flex: none; }
 /* the receipt-row header (56): avatar 40, who and what (16), the mini card and the Pool · when (13 ink 3), the amount (money row, ink) */
 .r17-rr, .r17-row { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 56px; text-align: left; color: var(--color-ink);
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -80,15 +88,14 @@ html.r17[data-look="1"] .p8 .p8-tabbar { background: color-mix(in srgb, var(--co
   background: linear-gradient(115deg, transparent calc(var(--shx, 50%) - 15%), color-mix(in srgb, var(--color-bg) 18%, transparent) var(--shx, 50%), transparent calc(var(--shx, 50%) + 15%)); }
 
 /* the sealed look moment (R16): the Pool's covered card under the white peel cover, 240 wide, its corner turned up */
-.r17-sl .r17-sl__o { display: inline-block; padding: 0; border-radius: var(--rounded-card); }
-.r17-sl .b-pm__f { margin-top: var(--spacing-sm); }
+.r17-sl .r17-sl__o { display: block; margin-top: var(--spacing-sm); padding: 0; border-radius: var(--rounded-card); }
 
 /* a sticker stuck on a money row (tapback): a 28 die-cut at the avatar's bottom-right */
 .r17-tbk { position: absolute; right: -6px; bottom: -7px; width: 28px; height: 28px; pointer-events: none; transform: rotate(var(--r, 0deg));
   filter: drop-shadow(0 1px 1.5px var(--shadow-ink-float)); }
 .r17-tbk img { display: block; width: 100%; height: 100%; object-fit: contain; }
 /* the tapback tray (Messages tapback, d5f6630c): the sticker set in a white pill floating above the row, the float shadow, radius full */
-.r17-tb { position: absolute; z-index: 6; left: 0; display: flex; align-items: center; height: 56px; padding: 0 var(--spacing-xs); border-radius: var(--rounded-full);
+.r17-tb { position: absolute; z-index: 6; display: flex; align-items: center; height: 56px; padding: 0 var(--spacing-xs); border-radius: var(--rounded-full);
   background: var(--color-bg); box-shadow: var(--shadow-float); transform-origin: 40px 100%; }
 .r17-tb .b-ts { touch-action: auto; cursor: pointer; }
 .r17-row.is-held { z-index: 5; }
@@ -133,7 +140,14 @@ html.r17[data-look="1"] .p8 .p8-tabbar { background: color-mix(in srgb, var(--co
 /* Pools you share: rows (64) */
 .r17-prow { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 64px; text-align: left; color: var(--color-ink); }
 .r17-prows li + li .r17-prow::before { content: ""; position: absolute; left: 56px; right: 0; top: 0; height: 1px; background: var(--color-line); }
-.r17-prow .r16-mc { width: 44px; height: 28px; border-radius: 6px; clip-path: inset(0 round 6px); box-shadow: var(--shadow-hairline); }
+/* the covered card face at 44 × 28: the Pool's water with its deepening, a 1px white 16% top edge (friends' Pools, the ranks) */
+.r17-cf { flex: none; display: block; width: 44px; height: 28px; border-radius: 6px; background: linear-gradient(var(--mc-a), var(--mc-b));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-bg) 16%, transparent), var(--shadow-hairline); }
+/* the streak mark as DESIGN.md has it: the drop, the number in Titan One 13, one space, "weeks" in 13 ink 3 */
+.r17-prow .r16-mk--meta .r16-mk__v { gap: 0; }
+.r17-prow .r16-mk--meta .r16-drop { margin-right: 4px; }
+.r17-prow .r16-mk--meta .r16-mk__n { font: var(--font-weight-money) var(--text-caption) / 1 var(--font-money); color: var(--color-ink); }
+.r17-prow .r16-mk--meta .r16-mk__w { font: var(--font-weight-caption) var(--text-caption) / 1 var(--font-body); color: var(--color-ink-3); }
 .r17-prow .r17-t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
 .r17-prow .r17-mkl { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
 .r17-prow .r16-mk--meta { color: var(--color-ink-3); }
@@ -151,13 +165,14 @@ html.r17[data-look="1"] .p8 .p8-tabbar { background: color-mix(in srgb, var(--co
 .r17-dock .r17-cap { margin-top: var(--spacing-sm); text-align: center; }
 
 /* ---------- 3 · Discover: one hero, the light radar ---------- */
+.r17-dxb { will-change: transform; }
 .r17-dx .r17-dxsc { padding-bottom: calc(var(--k-tab-h) + var(--k-safe-b) + 48px); }
 .r17-radar { position: relative; height: 340px; margin-top: var(--spacing-lg); }
 /* the field: white at the centre to sky 3 at the edges, feathered into the page top and bottom (no box) */
 .r17-field { position: absolute; inset: 0; background: radial-gradient(farthest-side at 50% 50%, var(--color-bg) 0%, color-mix(in srgb, var(--color-bg) 50%, var(--color-sky-3)) 55%, var(--color-sky-3) 100%);
   -webkit-mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 32px), transparent); }
 .r17-ring { position: absolute; left: 50%; top: 50%; border-radius: var(--rounded-full); box-shadow: inset 0 0 0 1px var(--color-line-tint); pointer-events: none; transform: translate(-50%, -50%); }
-.r17-rl { position: absolute; top: 50%; transform: translateY(-50%); font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); pointer-events: none; white-space: nowrap; }
+.r17-rl { position: absolute; left: 50%; transform: translateX(-50%); font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); pointer-events: none; white-space: nowrap; }
 .r17-rcv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .r17-me { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: var(--rounded-full); box-shadow: 0 0 0 3px var(--color-bg), var(--shadow-float); }
 .r17-me img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
@@ -238,7 +253,7 @@ html.r17[data-look="1"] .p8 .p8-tabbar { background: color-mix(in srgb, var(--co
 .r17-fact__i { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--color-ink-2); stroke-width: 1.9; }
 .r17-fact .r17-t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
 .r17-fact .r17-t > span { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
-.r17-map { flex: none; width: 64px; height: 48px; border-radius: var(--rounded-sm); overflow: hidden; position: relative; }
+.r17-map { flex: none; width: 64px; height: 48px; border-radius: var(--rounded-sm); overflow: hidden; position: relative; box-shadow: var(--shadow-hairline); }
 .r17-map svg { display: block; width: 100%; height: 100%; }
 .r17-map i { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: var(--rounded-full); background: var(--color-ink); box-shadow: 0 0 0 2px var(--color-bg); }
 /* who is going: the faces overlapping (28) on the line under (Partiful, f67fc557); people you haven't met show as initials */
@@ -247,13 +262,19 @@ html.r17[data-look="1"] .p8 .p8-tabbar { background: color-mix(in srgb, var(--co
   background: var(--color-bg); box-shadow: 0 0 0 2px var(--op-tint); font: var(--font-weight-body-strong) var(--text-caption) / 1 var(--font-body); color: var(--color-ink-2); will-change: transform; }
 .r17-gf img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .r17-opdock { --dock: var(--op-tint); }
-.r17-opdock .r17-quiet { height: 52px; background: color-mix(in srgb, var(--color-ink) 7%, var(--op-tint)); }
+.r17-opdock .r17-quiet { height: 52px; background: var(--color-bg); box-shadow: var(--shadow-hairline); } /* on a tinted page, quiet is white */
+/* your face on its way into the going row: inside the open Pool's layer, above everything on it */
+.r17-joinf { position: absolute; z-index: 20; left: 0; top: 0; width: 28px; height: 28px; border-radius: var(--rounded-full); pointer-events: none; will-change: transform; --lift: 0;
+  box-shadow: 0 0 0 2px var(--color-bg), 0 calc(10px * var(--lift)) calc(30px * var(--lift)) calc(-12px * var(--lift)) color-mix(in srgb, var(--color-ink) 28%, transparent); }
+.r17-joinf img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.r17-gmore { margin-left: 14px; font: var(--font-weight-caption) var(--text-caption) / 1 var(--font-body); color: var(--color-ink-2); }
 
 /* ---------- The existing start and ranks screens, conformed (sizes only; the ranks' boxed card and bar become the rank row) ---------- */
 html.r17 .dx-layer--ranks, html.r17 .dx-layer--start { background: var(--color-bg); }
 html.r17 .dx-ltop__t { font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
 html.r17 .dx-back { font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
-html.r17 .dx-exchip { height: 28px; padding: 0 var(--spacing-md); border-radius: var(--rounded-full); font: 600 var(--text-caption) / 1 var(--font-body); letter-spacing: 0; color: var(--color-ink-2); }
+html.r17 .dx-exchip { height: auto; padding: 0 var(--spacing-sm); border-radius: 0; background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important;
+  font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); letter-spacing: 0; color: var(--color-ink-3); } /* "Example" as plain 13 ink 3 text */
 html.r17 .dx-layer--ranks .r17-rank { margin-top: 0; }
 html.r17 .dx-layer--ranks .r17-rank::before { display: none; }
 html.r17 .dx-layer .dx-sec { margin: var(--spacing-xl) 0 var(--spacing-xs); }
@@ -282,6 +303,17 @@ html.r17 .dx-layer .dx-act { background: linear-gradient(180deg, transparent 0, 
 html.r17 .dx-layer .dx-ex { display: none; }
 /* 44 to touch without changing the look: the visible pill stays, a transparent border reaches 44 */
 html.r17 .dx-layer :is(.dx-chip, .dx-seg button, .dx-sort, .dx-info, .dx-step button) { min-height: 44px; border: 4px solid transparent; background-clip: padding-box; box-sizing: border-box; }
+
+/* the ranks list (fix 1-8): rank, the covered card, name and who's in it, the count with its unit; aligned, a hairline between each */
+html.r17 .dx-layer--ranks .dx-lscroll { padding-top: calc(var(--k-safe-t) + 64px); }
+.r17-rk { margin: var(--spacing-sm) 0 0; padding: 0; list-style: none; }
+.r17-rkrow { position: relative; display: flex; align-items: center; gap: var(--spacing-md); min-height: 64px; padding: var(--spacing-sm) 0; }
+.r17-rkrow::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r17-rkn { flex: none; width: 24px; font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.r17-rkrow .r17-t { gap: 2px; }
+.r17-rkrow .r17-t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r17-rkrow .r17-t span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r17-rkv { flex: none; min-width: 64px; text-align: right; font: var(--font-weight-secondary) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
 
 /* reduced motion: 200ms crossfades, no ripples (the canvas stays still) */
 @media (prefers-reduced-motion: reduce) {

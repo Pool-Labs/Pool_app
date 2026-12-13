@@ -1,45 +1,26 @@
-# Round 16 · judge A
+# Round 17 · judge A
 
-## 1 · Options
-- **1 · In the Pool: 6 · Yes.** The most Pool idea: the group unlocks together and anyone opens it for everyone. Progress shows every day. But the header stacks four lines, and the sealed moment is a blank white box.
-- **2 · In your Wallet: 4 · No.** It adds a blank band to locked Home, and a drop with a number on every label reads as points. It peels onto Friday dinners and only then asks "Which card?": backwards.
-- **3 · On You: 5.5 · No.** The calmest, but rewards are invisible day to day and the social side is lost. The only signal is a faint sun dot.
+## 1 · Screens
+- **MOM: 6.5 · Yes.** Calm and feed-like: the header row, the mini card and the caption under the photo. Emoji pills and word stickers are gone. The live drop is an 8pt bead that crosses "Kayla added", and the tapback tray covers the caption above. **Beats Before: clearly.**
+- **FRIEND: 7 · Yes.** The cleanest screen, and it looks like Apple's own. Three tiles leave a blank lower third, two footnotes are stacked, and "7  weeks" has a double gap. **Beats Before: yes.**
+- **DX: 6 · Yes.** Light, and the water radar is the right hero, but it's busy. Seven named pins, rings through "Card game night" and "Finals study session", crowded "0.5 mi / 1 mi", and a map tile as Pickup soccer's photo. **Beats Before: clearly.**
+- **JOIN: 6 · Yes.** A clean Partiful-style page with one sun button. The join drop is broken: your face never shows. Only a sun bead on the sun tint, crossing "7 going". The going row is mostly letters, not faces. **Beats Before: yes, statically.**
 
-## 2 · Pieces
-- Thaw **6**: kind, but at row size the ice is a pale pill, not ice.
-- Melt **4.5**: the ice clears to a full red drop (looks thawed), then drains.
-- Path **6**: right signature. But the numbers have no unit, unlocks at one count sit at different heights, and the sealed nodes are empty white boxes.
-- Set **5**: clean, but Fizz, Tide, Deep and Ripple (at rest) look like the plain card.
-- Peel **7**: clean cover, honest fold. Faint edge on the white sheet.
-- **Name: Drip.** Slang for style fits looks and a clothing drop, and ties to Drippy. Drops reads as a count beside 💧7; Floaties reads childish.
+## 2 · Keep or cut
+faces Keep · mini Keep · stickers Keep · dbl Keep · tapback Keep (move it) · live Keep (rebuild) · sealed Keep · friend Keep · grid Keep · radar Keep (thin it) · bob Keep · drift Keep · vibes Keep · tint Keep (check sun on a phone) · joindrop Keep (fix) · rankrow Keep
 
-## 3 · Keep / Cut
-- peel **Keep**.
-- set **Keep**: fair. Fix the odds line.
-- looks **Keep** Caustics, Clear, Ripple; redo Fizz, Tide, Deep.
-- streakmark **Keep**: always show "weeks".
-- frozen **Keep the idea, redo**: now a chip.
-- warn **Keep**: one quiet line.
-- buildup **Keep**: he must feel it.
-- path **Keep**: fix the numbers and nodes.
-- rise **Keep**.
-- moment (opt 1) **Keep**: most social. Redraw the sealed card.
-- wallet (opt 2) **Cut**: clutters Home, wrong order.
-- dot (opt 3) **Keep**, in ink so it reads on white.
+## 3 · Top fixes
+1. **JOIN.** In `r17.js` (around line 801), `.r17-fly` sits on `#app` at z-index 40, under `.dx-layer.r17-op` at 50, so the lift plays behind the page. Append it inside the layer, or give it z-index 51 or more. Give the bead a 1px deep-sun rim, and start its fall below "Owen, your friend, is going".
+2. **MOM live.** Drop from the new row's own avatar into the mini card beside it, not from the faces row about 150pt up. Use the Pool page's size (R about 7, not 4.2), fall straight down, and never cross the name.
+3. **DX.** Give Pickup soccer a real photo; its pin and row show map art.
+4. **DX radar.** Move pins so no name sits on a ring line. Put the ring labels at each ring's lower right, clear of the pins. Stop "Pools." wrapping alone.
+5. **Ranks.** Rows with photos shift about 12pt off the other rows; align them. Restore the missing hairlines (3–4, 6–7, 7–8), cut the info button, and use sentence case ("Ranked by plans done").
+6. **JOIN row.** Use real 28 faces, not letter discs. Inset the map crop 20pt (it's clipped at the right). Use a white "Requested" pill, not beige.
+7. **MOM tapback.** Anchor the tray over the pressed row's right half, not over the previous caption.
+8. **FRIEND.** Merge the two footnotes into one line, show at least 6 tiles, and fix "7  weeks".
 
-## 4 · Top fixes
-1. **Card screen.** `opt=2` and `opt=3` open R15's cut card screens (no action; the everyone's-cards stack), and `looks-1..6` were shot on that stack. Decouple R16's `opt` from R15's switch so every option opens the locked Tap to pay screen. Reshoot the looks.
-2. **Path numbers.** 150/100/75 read as point prices. Remove the column. Put "At 100 moments" (13 ink 3) under each node.
-3. **Path counts.** New Drip and Full Drippy are both at 50, as are New Drip and the app icon at 60, yet each pair sits at two heights. Merge each pair into one row.
-4. **Frozen mark.** The ice is a filled sky-3 pill past the 20pt margin, and mid-freeze it hides the number. Grow lobes over the drop and number only, inside the padding, and wipe the number to ink.
-5. **Melt.** Crack and fade the ice while the drop empties under it, then show "Melted". Default to thaw.
-6. **Set.** With 4 owned it still says "One of these six"; count the unopened. Fizz needs visible bubbles, Deep must be darker, and Tide must show no photo strip at rest.
-7. **Opt 1 header.** Put the streak and progress on one line under the meta: "💧 7 weeks · 1 moment to a new look" (13 ink 3). The balance stays second.
-8. **Sealed visuals.** The blank boxes read as missing images. Show the covered card under the cover with a curled corner. On the path, use the set's outline card.
-
-## 5 · Hard-rule breaks
-- Cut R15 card screens return in options 2 and 3, breaking the locked-parts rule.
-- The frozen streak is a chip (banned).
-- Numbers with no unit read as reward prices.
-- The balance rolls through $267, and rolling digits were cut in R14.
-- Sun and sky drops and the sun dot are under 3:1 on white.
+## 4 · Hard rules
+No breaks: no banned words, no emoji, no money on ranks or in open Pools, amounts are ink with a true −, examples are labelled, nothing is under 13. Near misses:
+- Drops and ring lines cross text.
+- The radar ripples and bobs every 3.2s forever, and DESIGN.md allows idle motion only as the water's swell. Stop after three ripples.
+- A full `pool-sun-tint` page reads cream ("never beige or cream"). Confirm it on an iPhone.

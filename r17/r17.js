@@ -33,6 +33,9 @@
     if (!window.P8 || !window.P8.x || !window.R12 || !window.R13B || !window.R16) { return false; }
     X = window.P8.x(); S = X.S; D = X.D; K = X.K; KT = window.R12.kit; R13 = window.R13B; R16 = window.R16;
     calm = X.calm; still = !!K.still; reduced = calm && !still; ready = true;
+    /* fix 1-6: Pickup soccer is gone from the examples (it had no photo; its map tile read as missing) */
+    if (D.dx && D.dx.open) { D.dx.open = D.dx.open.filter(function (o) { return o.id !== 'soccer'; }); }
+    if (D.dx) { D.dx.line = 'Plans only. Money stays in private Pools.'; } /* the same line on the start screen as on an open Pool */
     html.classList.add('r17');
     return true;
   }
@@ -96,11 +99,14 @@
     var me = m.who === 'you';
     return '<button type="button" class="r17-row" data-r17="' + (me ? 'pool' : 'friend') + '" data-pid="' + m.pool + '" data-who="' + m.who + '" data-m="' + m.id + '" aria-label="' + esc(label(m)) + '" aria-haspopup="menu">' + headInner(m) + '</button>';
   }
-  /* the one group moment from R16: the sealed look (the Pool's covered card under the white peel cover, 240 wide, its corner turned up) */
+  /* the one group moment from R16 (fix 1-5): the receipt-row header (the Pool's own photo as its avatar, "Friday dinners unlocked a new look", the
+     mini card and "Anyone in it can open it" 13 ink 3), then the Pool's covered card under the white peel cover, 240 wide, its corner up 15% */
   function sealedHTML() {
-    return '<article class="r17-sl" data-m="sealed"><button type="button" class="r17-sl__o" data-r17="sealed" aria-label="Friday dinners unlocked a new look. Open it in Friday dinners">' +
-      R16.sealedCard('fd', 'r16-pw--moment') + '</button>' +
-      '<div class="b-pm__f"><div class="b-pm__t"><p class="b-pm__c">Friday dinners unlocked a new look</p><p class="b-pm__n">Anyone in Friday dinners can open it</p></div></div></article>';
+    var p = P('fd');
+    return '<article class="r17-sl" data-m="sealed"><button type="button" class="r17-rr" data-r17="sealed" aria-label="Friday dinners unlocked a new look. Anyone in it can open it. Open it in Friday dinners">' +
+      '<span class="r17-avw"><img class="r17-av" src="' + D.photos[p.cover] + '" alt=""></span>' +
+      '<span class="r17-t"><span class="r17-l1"><b>Friday dinners</b> unlocked a new look</span><span class="r17-l2">' + mini('fd', lvOf('fd')) + '<span>Anyone in it can open it</span></span></span></button>' +
+      '<button type="button" class="r17-sl__o" data-r17="sealed" tabindex="-1" aria-hidden="true">' + R16.sealedCard('fd', 'r16-pw--moment') + '</button></article>';
   }
   function feedHTML() {
     var out = '', ph = 0;
@@ -138,6 +144,10 @@
       '<input class="b-file" id="r17file" type="file" accept="image/*" tabindex="-1" aria-hidden="true">';
     wireMoments(s);
   }
+  /* the white cover at rest, its corner turned up 15% of its width (the R16 cover at rest), once it has a size */
+  function restSealed(s) {
+    var n = 0; (function go() { var w = $('.r17-sl .r16-pw--still', s); if (!w) { return; } if (!w.offsetWidth) { if (n++ < 60) { requestAnimationFrame(go); } return; } R16.restCovers(w.parentNode); })();
+  }
   function scopeMoments() {
     R13.scope({
       stream: function () { var m = sec('moments'), f = sec('friend'); return m && !m.hidden && !(f && !f.hidden) ? $('#r17feed') : null; },
@@ -152,8 +162,9 @@
     Object.keys(SPOTS17).forEach(function (k) { if (!R13.SPOTS[k]) { R13.SPOTS[k] = SPOTS17[k]; } });
     var f = $('#r17file', s); if (f) { f.addEventListener('change', function (e) { var file = e.target.files && e.target.files[0]; e.target.value = ''; if (file) { R13.makeFile(file); } }); }
     decorateStickers(s);
-    var sm = $('.r17-sl', s); if (sm) { requestAnimationFrame(function () { R16.restCovers(sm); }); }
-    wirePull(s); wireHolds(s); wireDouble(s);
+    restSealed(s);
+    M.pullC = wirePullOn($('#r17msc', s), $('#r17mb', s), $('#r17ptr', s), function (back) { wait(calm ? 300 : 800, function () { back(live); }); });
+    wireHolds(s); wireDouble(s);
     tiltLoop();
   }
 
@@ -223,7 +234,8 @@
     }, done: function () { el.style.transform = ''; el.style.removeProperty('--lift'); } });
   }
 
-  /* ---------- long-press a money row (Messages tapback, 450ms, a tick): the sticker set floats above the row in a white pill; pick one and it
+  /* ---------- long-press a money row (Messages tapback, 450ms, a tick): the sticker set in a white pill over the pressed row's right half; it
+     floats above the row when that space holds no text, otherwise it opens under the row (fix 1-4: it never covers text); pick one and it
      slaps onto the row as a 28 die-cut at the avatar's bottom-right, thump. A tap outside closes it. ---------- */
   function wireHolds(s) {
     var H = null;
@@ -243,29 +255,53 @@
       if (e.key === 'Escape' && M.tbOpen) { closeTapback(); }
     });
   }
+  function textHits(rect, root, skip) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), t;
+    while ((t = w.nextNode())) {
+      if (!t.textContent.trim() || (skip && skip.contains(t))) { continue; }
+      var rg = document.createRange(); rg.selectNodeContents(t);
+      var rs = rg.getClientRects();
+      for (var i = 0; i < rs.length; i++) { var q = rs[i]; if (q.width && q.right > rect.left && q.left < rect.right && q.bottom > rect.top && q.top < rect.bottom) { return true; } }
+    }
+    return false;
+  }
   function openTapback(row, kb) {
     if (M.tbOpen) { closeTapback(true); }
     var page = $('#r17m'), id = row.getAttribute('data-m'), keys = R13.trayFor(id) || [];
     if (!page || !keys.length) { return; }
     tick(true); log('tapback:' + id);
     row.classList.add('is-held'); row.setAttribute('aria-expanded', 'true');
-    var pr = page.getBoundingClientRect(), rr = row.getBoundingClientRect(), mb = $('#r17mb').getBoundingClientRect();
-    page.insertAdjacentHTML('beforeend', '<div class="r17-tb" id="r17tb" role="menu" aria-label="Stick one on ' + esc(nm(row.getAttribute('data-who'))) + '’s moment">' +
-      keys.map(function (k) { return '<button type="button" class="b-ts" role="menuitem" data-r17="tb" data-k="' + k + '" style="--r:' + (R13.TILT[k] || 0) + 'deg" aria-label="' + esc(R13.STK[k].name) + ' sticker"><img src="' + R13.STK[k].src + '" alt="" draggable="false"></button>'; }).join('') + '</div>');
-    var tb = $('#r17tb'); M.tbOpen = { row: row, el: tb };
-    var top = rr.top - mb.top - 56 - 8; tb.style.top = top + 'px';
-    tb.style.left = '16px';
+    var html = '<div class="r17-tb" id="r17tb" role="menu" aria-label="Stick one on ' + esc(nm(row.getAttribute('data-who'))) + '’s moment">' +
+      keys.map(function (k) { return '<button type="button" class="b-ts" role="menuitem" data-r17="tb" data-k="' + k + '" style="--r:' + (R13.TILT[k] || 0) + 'deg" aria-label="' + esc(R13.STK[k].name) + ' sticker"><img src="' + R13.STK[k].src + '" alt="" draggable="false"></button>'; }).join('') + '</div>';
+    /* above, right-aligned to the row, if nothing written is there */
+    page.insertAdjacentHTML('beforeend', html);
+    var tb = $('#r17tb'), rr = row.getBoundingClientRect(), pr = page.getBoundingClientRect(), mb = $('#r17mb').getBoundingClientRect(), w = tb.offsetWidth;
+    var above = { left: rr.right - w, right: rr.right, top: rr.top - 8 - 56, bottom: rr.top - 4 };
+    var inline = textHits(above, $('#r17mb'), row) || above.top < (($('#r17msc') || page).getBoundingClientRect().top + 8);
+    if (inline) {
+      tb.remove();
+      row.insertAdjacentHTML('afterend', '<div class="r17-tbslot" id="r17tbs">' + html + '</div>');
+      tb = $('#r17tb'); var slot = $('#r17tbs');
+      M.tbOpen = { row: row, el: tb, slot: slot };
+      if (calm) { slot.style.height = '64px'; } else { slot.style.height = '0px'; KT.spring({ x0: 0, x1: 64, k: 360, c: 2 * 0.9 * Math.sqrt(360), eps: 0.2, veps: 2, set: function (v) { slot.style.height = Math.max(0, v).toFixed(2) + 'px'; } }); }
+    } else {
+      tb.style.top = (rr.top - mb.top - 64) + 'px'; tb.style.right = (pr.right - rr.right) + 'px';
+      M.tbOpen = { row: row, el: tb };
+    }
+    tb.style.transformOrigin = '85% ' + (inline ? '0%' : '100%');
     if (kb) { var b0 = $('button', tb); if (b0) { b0.focus(); } }
     if (calm) { return; }
-    tb.style.opacity = '0'; tb.style.transform = 'translateY(8px) scale(.9)';
-    KT.spring({ x0: 0, x1: 1, k: 420, c: 2 * 0.8 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { tb.style.opacity = String(cl(v * 1.6, 0, 1)); tb.style.transform = v > 0.999 ? '' : 'translateY(' + (8 * (1 - v)).toFixed(2) + 'px) scale(' + (0.9 + 0.1 * v).toFixed(4) + ')'; } });
+    tb.style.opacity = '0'; tb.style.transform = 'translateY(' + (inline ? -6 : 8) + 'px) scale(.9)';
+    KT.spring({ x0: 0, x1: 1, k: 420, c: 2 * 0.8 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { tb.style.opacity = String(cl(v * 1.6, 0, 1)); tb.style.transform = v > 0.999 ? '' : 'translateY(' + ((inline ? -6 : 8) * (1 - v)).toFixed(2) + 'px) scale(' + (0.9 + 0.1 * v).toFixed(4) + ')'; } });
     $$('.b-ts', tb).forEach(function (b, i) { b.style.transform = 'scale(.4)'; setTimeout(function () { KT.spring({ x0: 0, x1: 1, k: 380, c: 17, eps: 0.003, veps: 0.03, set: function (v) { b.style.transform = v > 0.999 ? '' : 'scale(' + (0.4 + 0.6 * v).toFixed(4) + ')'; } }); }, 30 + i * 26); });
   }
   function closeTapback(now) {
     var o = M.tbOpen; if (!o) { return; } M.tbOpen = null;
     o.row.classList.remove('is-held'); o.row.removeAttribute('aria-expanded');
-    if (now || calm) { o.el.remove(); return; }
-    tween(0.14, function (v) { o.el.style.opacity = String(1 - v); }, function () { o.el.remove(); });
+    var gone = function () { o.el.remove(); if (o.slot) { o.slot.remove(); } };
+    if (now || calm) { gone(); return; }
+    var h0 = o.slot ? o.slot.offsetHeight : 0;
+    tween(0.18, function (v) { o.el.style.opacity = String(1 - v); if (o.slot) { o.slot.style.height = (h0 * (1 - v)).toFixed(2) + 'px'; } }, gone);
   }
   function pickTapback(btn) {
     var o = M.tbOpen; if (!o) { return; }
@@ -298,81 +334,98 @@
   }
 
   /* ---------- pull to refresh (the familiar iOS spinner): pull past 64pt at the top and let go; the spinner turns, then a friend's add arrives ---------- */
-  function wirePull(s) {
-    var sc = $('#r17msc', s), body = $('#r17mb', s), sp = $('#r17ptr', s); if (!sc || !body || !sp) { return; }
-    var P0 = null;
-    var setPull = function (d) {
-      M.pull = d; body.style.transform = d ? 'translateY(' + d.toFixed(1) + 'px)' : '';
+  function wirePullOn(sc, body, sp, act) {
+    if (!sc || !body || !sp) { return null; }
+    var C = { pull: 0, busy: false }, P0 = null;
+    C.setPull = function (d) {
+      C.pull = d; body.style.transform = d ? 'translateY(' + d.toFixed(1) + 'px)' : '';
       var u = cl(d / 64, 0, 1); sp.style.opacity = String(u); sp.style.transform = 'translateY(' + Math.max(0, d / 2 - 22).toFixed(1) + 'px) rotate(' + (u * 180).toFixed(0) + 'deg)';
     };
-    M.setPull = setPull;
-    var start = function (y) { if (sc.scrollTop > 0 || M.busy || M.tbOpen) { return; } P0 = { y: y, d: 0, armed: false }; };
+    C.settle = function (from, to, done) { if (calm) { C.setPull(to); if (done) { done(); } return; } KT.spring({ x0: from, x1: to, k: 300, c: 2 * 0.9 * Math.sqrt(300), eps: 0.3, veps: 3, set: function (v) { C.setPull(Math.max(0, v)); }, done: done }); };
+    C.refresh = function (from) {
+      C.busy = true; log('refresh');
+      var hold = function () {
+        sp.classList.add('is-spin'); sp.style.opacity = '1';
+        act(function (after) { C.settle(C.pull || 56, 0, function () { sp.classList.remove('is-spin'); sp.style.opacity = '0'; C.busy = false; if (after) { after(); } }); });
+      };
+      if (calm) { C.setPull(56); hold(); return; }
+      C.settle(from, 56, hold);
+    };
+    var start = function (y) { if (sc.scrollTop > 0 || C.busy || M.tbOpen) { return; } P0 = { y: y, d: 0, armed: false }; };
     var move = function (y, e) {
       if (!P0) { return false; }
-      var dy = y - P0.y; if (dy <= 0) { if (P0.d) { setPull(0); } P0.d = 0; return false; }
-      if (sc.scrollTop > 0) { P0 = null; setPull(0); return false; }
-      var d = 120 * (1 - Math.exp(-dy / 200)); P0.d = d; setPull(d);
+      var dy = y - P0.y; if (dy <= 0) { if (P0.d) { C.setPull(0); } P0.d = 0; return false; }
+      if (sc.scrollTop > 0) { P0 = null; C.setPull(0); return false; }
+      var d = 120 * (1 - Math.exp(-dy / 200)); P0.d = d; C.setPull(d);
       if (!P0.armed && d >= 64) { P0.armed = true; tick(); }
       if (P0.armed && d < 56) { P0.armed = false; }
       if (e && e.cancelable) { e.preventDefault(); }
       return true;
     };
-    var end = function () { if (!P0) { return; } var go = P0.armed, d0 = P0.d; P0 = null; if (go) { refresh(d0); } else if (d0) { settle(d0, 0); } };
-    var settle = function (from, to, done) { if (calm) { setPull(to); if (done) { done(); } return; } KT.spring({ x0: from, x1: to, k: 300, c: 2 * 0.9 * Math.sqrt(300), eps: 0.3, veps: 3, set: function (v) { setPull(Math.max(0, v)); }, done: done }); };
-    M.settle = settle;
+    var end = function () { if (!P0) { return; } var go = P0.armed, d0 = P0.d; P0 = null; if (go) { C.refresh(d0); } else if (d0) { C.settle(d0, 0); } };
     sc.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { start(e.touches[0].clientY); } }, { passive: true });
     sc.addEventListener('touchmove', function (e) { if (P0 && e.touches.length === 1) { move(e.touches[0].clientY, e); } }, { passive: false });
     sc.addEventListener('touchend', end); sc.addEventListener('touchcancel', end);
-    sc.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button === 0 && !(e.target.closest && e.target.closest('.b-tray, .r17-tb'))) { start(e.clientY); } });
+    sc.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button === 0 && !(e.target.closest && e.target.closest('.b-tray, .r17-tb, .r17-vb, .r17-pin'))) { start(e.clientY); } });
     window.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' && P0) { move(e.clientY); } });
     window.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse') { end(); } });
-  }
-  function refresh(from) {
-    var sp = $('#r17ptr'); M.busy = true; log('refresh');
-    var hold = function () {
-      sp.classList.add('is-spin'); sp.style.opacity = '1';
-      wait(calm ? 300 : 800, function () {
-        M.settle(M.pull || 56, 0, function () { sp.classList.remove('is-spin'); sp.style.opacity = '0'; M.busy = false; live(); });
-      });
-    };
-    if (calm) { M.setPull(56); hold(); return; }
-    M.settle(from, 56, hold);
+    return C;
   }
 
-  /* ---------- a friend's add arrives (&r17=live, or pull to refresh): a new row slides in at the top of the feed (240ms; the rows under it move
-     down on a spring), then the locked drop falls from Kayla's face into the row's mini Pool card: the bead swells under her face, necks, lets go
-     as a teardrop and falls; a tiny crown and ripple at the card's surface, and its water rises a hair. A tick as it falls, a soft thump as it lands. ---------- */
+  /* ---------- a friend's add arrives (&r17=live, or pull to refresh), fix 1-3: the slot at the top of the feed opens from 0 to the row's height
+     as the row fades in (the rows under it move down with it, nothing draws over them); in the faces row the faces ahead of Kayla spring aside
+     and her face comes in at the front once there's room. Then the locked drop (the Pool page's, 11pt) swells on the new row's own avatar,
+     lets go on a short arc under the name into the row's mini Pool card: a tiny crown and a white ripple at its surface, and its water rises
+     0.80 → 0.92. A tick as it lets go, a soft thump as it lands. ---------- */
   function live() {
     var feed = $('#r17feed'), sc = $('#r17msc'); if (!feed || M.living) { return; }
     M.living = true; M.n += 1;
     var m = { id: 'r17l' + M.n, who: 'maya', kind: 'add', amount: 20, pool: 'fd', ago: 'Just now', photo: null };
-    var lv0 = lvOf('fd'), lv1 = Math.min(0.92, lv0 + 0.06);
+    var lv0 = lvOf('fd'), lv1 = Math.min(0.92, lv0 + 0.12);
     M.live.unshift(m); S.seen.maya = false;
     if (sc && sc.scrollTop > 0 && !calm) { sc.scrollTop = 0; }
-    /* the faces row: Kayla's face comes to the front with its new ring (newest first); each face glides from where it was */
+    var say = $('#r17mlive'); if (say) { say.textContent = 'Kayla added $20 to Friday dinners'; }
     var fr = $('#r17faces'), old = {};
     if (fr) { fr.scrollLeft = 0; $$('.r17-face', fr).forEach(function (f) { old[f.getAttribute('data-who')] = f.getBoundingClientRect().left; }); fr.innerHTML = freshOrder().map(faceHTML).join(''); }
-    var items = $$(':scope > *', feed);
-    feed.insertAdjacentHTML('afterbegin', rowHTML(m));
-    var row = feed.firstElementChild, h = row.getBoundingClientRect().height + 24;
-    var lvEl = $('.r17-mini > i', row); if (lvEl) { lvEl.parentNode.style.setProperty('--lv', lv0); }
-    var say = $('#r17mlive'); if (say) { say.textContent = 'Kayla added $20 to Friday dinners'; }
-    if (calm) { M.lv.fd = lv1; if (lvEl) { lvEl.parentNode.style.setProperty('--lv', lv1); } M.living = false; log('live:calm'); if (reduced) { row.style.opacity = '0'; tween(0.2, function (v) { row.style.opacity = String(v); }, null, function (u) { return u; }); } return; }
-    if (fr) { $$('.r17-face', fr).forEach(function (f) { var w = f.getAttribute('data-who'), x0 = old[w]; if (x0 == null) { return; } var dx = x0 - f.getBoundingClientRect().left; if (Math.abs(dx) < 1) { return; } f.style.transform = 'translateX(' + dx + 'px)'; KT.spring({ x0: dx, x1: 0, k: 260, c: 2 * 0.86 * Math.sqrt(260), eps: 0.3, veps: 3, set: function (v) { f.style.transform = Math.abs(v) < 0.3 ? '' : 'translateX(' + v.toFixed(2) + 'px)'; } }); }); }
-    /* the new row slides in (240ms), the rows under it move down on a spring */
-    row.style.opacity = '0'; row.style.transform = 'translateY(-12px)';
-    tween(0.24, function (v) { row.style.opacity = String(v); row.style.transform = v >= 1 ? '' : 'translateY(' + (-12 * (1 - v)).toFixed(2) + 'px)'; });
-    items.forEach(function (e) { e.style.transform = 'translateY(' + (-h).toFixed(1) + 'px)'; });
-    KT.spring({ x0: -h, x1: 0, k: 240, c: 2 * 0.78 * Math.sqrt(240), eps: 0.3, veps: 3, set: function (v) { items.forEach(function (e) { e.style.transform = Math.abs(v) < 0.3 ? '' : 'translateY(' + v.toFixed(2) + 'px)'; }); } });
+    feed.insertAdjacentHTML('afterbegin', '<div class="r17-slot">' + rowHTML(m) + '</div>');
+    var slot = feed.firstElementChild, row = slot.firstElementChild, h = row.offsetHeight, card = $('.r17-mini', row);
+    if (card) { card.style.setProperty('--lv', lv0); }
+    var unslot = function () { if (slot.parentNode) { slot.parentNode.replaceChild(row, slot); } row.style.opacity = ''; };
+    if (calm) {
+      unslot(); M.lv.fd = lv1; if (card) { card.style.setProperty('--lv', lv1); } M.living = false; log('live:calm');
+      if (reduced) { row.style.opacity = '0'; tween(0.2, function (v) { row.style.opacity = String(v); }, null, function (u) { return u; }); }
+      return;
+    }
+    if (fr) {
+      var kf = $('.r17-face[data-who="maya"]', fr);
+      $$('.r17-face', fr).forEach(function (f) {
+        var x0 = old[f.getAttribute('data-who')]; if (f === kf || x0 == null) { return; }
+        var dx = x0 - f.getBoundingClientRect().left; if (Math.abs(dx) < 1) { return; }
+        f.style.transform = 'translateX(' + dx + 'px)';
+        KT.spring({ x0: dx, x1: 0, k: 300, c: 2 * 0.9 * Math.sqrt(300), eps: 0.3, veps: 3, set: function (v) { f.style.transform = Math.abs(v) < 0.3 ? '' : 'translateX(' + v.toFixed(2) + 'px)'; } });
+      });
+      if (kf && old.maya != null && Math.abs(old.maya - kf.getBoundingClientRect().left) > 1) {
+        kf.style.opacity = '0'; kf.style.transform = 'scale(.6)';
+        wait(170, function () {
+          tween(0.2, function (v) { kf.style.opacity = String(v); }, function () { kf.style.opacity = ''; });
+          KT.spring({ x0: 0.6, x1: 1, k: 420, c: 2 * 0.7 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { kf.style.transform = 'scale(' + v.toFixed(4) + ')'; }, done: function () { kf.style.transform = ''; } });
+        });
+      }
+    }
+    slot.style.height = '0px'; slot.style.marginBottom = '-24px'; row.style.opacity = '0';
+    tween(0.24, function (v) { row.style.opacity = String(v); });
+    KT.spring({ x0: 0, x1: 1, k: 260, c: 2 * 0.9 * Math.sqrt(260), eps: 0.002, veps: 0.02, set: function (v) {
+      var u = Math.max(0, v); slot.style.height = (h * u).toFixed(2) + 'px'; slot.style.marginBottom = (-24 * (1 - Math.min(1, u))).toFixed(2) + 'px';
+    }, done: unslot });
     log('live:row');
-    wait(380, function () {
-      var f = fr && $('.r17-face[data-who="maya"] img', fr), card = $('.r17-mini', row);
-      if (!f || !card) { M.lv.fd = lv1; M.living = false; return; }
-      dropInto(f, card, pc('fd'), function () { M.lv.fd = lv1; riseMini(card, lv0, lv1); M.living = false; log('live:landed'); });
+    wait(420, function () {
+      var av = $('.r17-av', row);
+      if (!av || !card) { M.lv.fd = lv1; M.living = false; return; }
+      dropInto(av, card, pc('fd'), function () { M.lv.fd = lv1; riseMini(card, lv0, lv1); M.living = false; log('live:landed'); });
     });
   }
-  function riseMini(card, a, b) { tween(0.5, function (v) { card.style.setProperty('--lv', (a + (b - a) * v).toFixed(4)); }); }
-  /* the locked drop (the Pool page's: a bead swells and necks, a teardrop falls under gravity), at the mini card's scale */
+  function riseMini(card, a, b) { tween(0.6, function (v) { card.style.setProperty('--lv', (a + (b - a) * v).toFixed(4)); }); }
+  /* the locked drop (the Pool page's: a bead swells and necks, a teardrop falls under gravity, about 11pt) */
   function tear(c, x, y, r, L) {
     var tip = y - r - L;
     c.beginPath(); c.moveTo(x, tip);
@@ -386,48 +439,48 @@
     if (cv.width !== Math.round(r.width * d) || cv.height !== Math.round(r.height * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); }
     var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return { c: c, W: r.width, H: r.height, r: r };
   }
-  function dropInto(fromEl, card, col, done) {
+  function dropInto(av, card, col, done) {
     var cv = $('#r17mfx'); if (!cv) { done(); return; }
-    var fx = fxCanvas(cv), fr = fromEl.getBoundingClientRect(), cr = card.getBoundingClientRect(), R = 4.2, G = 1900;
-    /* from the face's lower right, where it overhangs the row, so the fall never crosses the name under it */
-    var x0 = fr.left + fr.width * 0.86 - fx.r.left, top = fr.top + fr.height * 0.84 - fx.r.top, xs = cr.left + cr.width / 2 - fx.r.left, surf = cr.top + cr.height * (1 - lvOf('fd')) - fx.r.top;
-    var t = 0, tf = 0, phase = 0, y = top, vy = 0, vx = 0, x = x0, sat = null, crown = null, ring = null;
+    var fx = fxCanvas(cv), ar = av.getBoundingClientRect(), cr = card.getBoundingClientRect(), R = 5.5, G = 1900, ox = fx.r.left, oy = fx.r.top;
+    /* the bead swells on the avatar's right rim, a little under its middle (under the name's baseline), and lets go on a short arc that lands
+       at the middle of the card's surface: it passes under the name, so it crosses no word */
+    var rad = ar.width / 2, bx = ar.left + ar.width / 2 + Math.sqrt(rad * rad - 64) - ox, by = ar.top + ar.height / 2 + 8 - oy;
+    var xs = cr.left + cr.width / 2 - ox, surf = cr.top + cr.height * (1 - lvOf('fd')) - oy;
+    var t = 0, phase = 0, x = 0, y = 0, vx = 0, vy = 0, crown = null, ring = null;
     KT.anim(function (dt) {
       t += dt; var c = fx.c; c.clearRect(0, 0, fx.W, fx.H); c.fillStyle = col.top;
       if (phase === 0) {
-        var k = Math.min(1, t / 0.5), r = R * (0.3 + 0.7 * (1 - Math.pow(1 - k, 2))), sag = t > 0.45 ? (t - 0.45) * 50 : 0, neck = Math.max(0, 2.2 * (1 - Math.max(0, t - 0.45) / 0.16));
-        var cy = top + r * 0.95 + sag + 1;
-        c.beginPath(); c.moveTo(x - neck - (neck > 0 ? r * 0.22 : 0), top);
-        c.bezierCurveTo(x - neck, cy - r * 0.8, x - r, cy - r * 0.7, x - r, cy); c.arc(x, cy, r, Math.PI, 0, true);
-        c.bezierCurveTo(x + r, cy - r * 0.7, x + neck, cy - r * 0.8, x + neck + (neck > 0 ? r * 0.22 : 0), top); c.closePath(); c.fill();
-        if (t >= 0.62) {
-          phase = 1; y = cy; vy = 40; tf = 0; tick(); log('drop:fall');
-          var Tf = Math.sqrt(2 * Math.max(8, surf - y) / G); vx = (xs - x) / Math.max(0.12, Tf);
-          sat = { y: top + 2, vy: 0, r: 1.2, x: x };
+        var k = Math.min(1, t / 0.45), r = R * (0.3 + 0.7 * (1 - Math.pow(1 - k, 2))), neck = Math.max(0, 3 * (1 - Math.max(0, t - 0.42) / 0.14)), cx0 = bx + r * 0.9;
+        c.beginPath(); c.moveTo(bx - 1, by - neck - (neck > 0 ? r * 0.3 : 0));
+        c.bezierCurveTo(cx0 - r * 0.8, by - neck, cx0 - r * 0.7, by - r, cx0, by - r);
+        c.arc(cx0, by, r, -Math.PI / 2, Math.PI / 2, false);
+        c.bezierCurveTo(cx0 - r * 0.7, by + r, cx0 - r * 0.8, by + neck, bx - 1, by + neck + (neck > 0 ? r * 0.3 : 0));
+        c.closePath(); c.fill();
+        if (t >= 0.56) {
+          phase = 1; x = cx0; y = by; tick(); log('drop:fall');
+          var T = 0.15; vx = (xs - x) / T; vy = ((surf - R * 0.4 - y) - 0.5 * G * T * T) / T;
         }
         return true;
       }
       if (phase === 1) {
-        tf += dt; vy += G * dt; y += vy * dt; x += vx * dt;
-        tear(c, x, y, R, R * (1.25 * Math.exp(-tf * 7) + 0.18 + Math.min(0.35, vy / 2400)));
-        if (sat) { sat.vy += G * dt * 0.93; sat.y += sat.vy * dt; sat.x += vx * dt * 0.9; if (sat.y < y - R * 2.2) { c.beginPath(); c.arc(sat.x, sat.y, sat.r, 0, 2 * Math.PI); c.fill(); } else { sat = null; } }
-        if (y + R * 0.4 >= surf) {
-          phase = 2; tf = 0; thump(); log('drop:land'); done();
-          crown = [-1, -0.3, 0.4, 1].map(function (s) { return { x: xs + s * 3, y: surf, vx: s * 26, vy: -90 - Math.abs(s) * 20, r: 1.1 }; });
+        vy += G * dt; x += vx * dt; y += vy * dt; t += 0;
+        c.save(); c.translate(x, y); c.rotate(Math.atan2(vy, vx) - Math.PI / 2); tear(c, 0, 0, R, R * (0.45 + Math.min(0.4, Math.hypot(vx, vy) / 1400))); c.restore();
+        if (x >= xs - 0.5 || (vy > 0 && y + R * 0.4 >= surf)) {
+          phase = 2; t = 0; thump(); log('drop:land'); done();
+          crown = [-1, -0.35, 0.35, 1].map(function (q) { return { x: xs + q * 3.5, y: surf, vx: q * 30, vy: -95 - (1 - Math.abs(q)) * 25, r: 1.3 }; });
           ring = { t: 0 };
         }
         return true;
       }
-      /* the crown (a few flat droplets thrown up from the surface, falling back) and the ripple, inside the card's width */
-      tf += dt; var any = false;
+      /* the crown (a few flat droplets thrown up from the surface, falling back) and a white ripple, inside the card's width */
+      var any = false;
       crown.forEach(function (d) { d.vy += G * 0.8 * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.y < surf + 1) { any = true; c.beginPath(); c.arc(d.x, d.y, d.r, 0, 2 * Math.PI); c.fill(); } });
-      ring.t += dt; var u = cl(ring.t / 0.45, 0, 1);
-      if (u < 1) { any = true; c.save(); c.globalAlpha = 0.85 * (1 - u); c.strokeStyle = '#FFFFFF'; c.lineWidth = 1; c.beginPath(); c.ellipse(xs, surf + 1, 2 + 9 * u, 0.8 + 1.4 * u, 0, 0, 2 * Math.PI); c.stroke(); c.restore(); }
+      ring.t += dt; var u = cl(ring.t / 0.5, 0, 1);
+      if (u < 1) { any = true; c.save(); c.globalAlpha = 0.9 * (1 - u); c.strokeStyle = '#FFFFFF'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(xs, surf + 1.5, 2 + 8 * u, 0.8 + 1.6 * u, 0, 0, 2 * Math.PI); c.stroke(); c.restore(); }
       if (!any) { c.clearRect(0, 0, fx.W, fx.H); return false; }
       return true;
     });
   }
-
   /* =====================================================================================================================================
      2 · A friend's page (pushed from Moments: a face, an avatar or a name in the feed)
      ===================================================================================================================================== */
@@ -435,6 +488,16 @@
   function shared(id) { return D.pools.filter(function (p) { return p.members.indexOf(id) >= 0 && p.members.indexOf('you') >= 0; }); }
   /* square crops of a 350 × 296 frame: where a sticker stuck on the feed's photo sits on the square tile (object-fit: cover both ways) */
   var AR = { hotpot: 1, flash: 1, peace: 1, laugh: 640 / 427 };
+  /* older photo moments from the same Pools (examples), so the grid shows two rows (fix 1-9); they live only on friends' pages */
+  var OLDER = [
+    { id: 'g1', who: 'jo', pool: 'fd', src: 'r8/games', cap: 'loser buys dessert' },
+    { id: 'g2', who: 'kai', pool: 'st', src: 'r8/trail', cap: 'training for march' },
+    { id: 'g3', who: 'ana', pool: 'fd', src: 'r8/openmic', cap: 'after dinner, open mic' },
+    { id: 'g4', who: 'leo', pool: 'ap', src: 'r8/study', cap: 'quiet hours' },
+    { id: 'g5', who: 'maya', pool: 'bd', src: 'r8/court', cap: 'birthday shootaround' }];
+  function tileSrc(m) { return m.src ? String(D.photos.hotpot).replace(/hotpot\.webp$/, '') + m.src + '.webp' : D.photos[m.photo]; }
+  /* the covered card face at 44 × 28 (radius 6): the Pool's water with its deepening and a 1px white 16% top edge, no words */
+  function cardFace(top, deep, cls) { return '<span class="r17-cf' + (cls ? ' ' + cls : '') + '" style="--mc-a:' + top + ';--mc-b:' + deep + '" aria-hidden="true"></span>'; }
   function toTile(photo, px, py) {
     var a = AR[photo] || 1, fa = 350 / 296;
     var fw = a > fa ? fa / a : 1, fh = a > fa ? 1 : a / fa; /* the frame's visible part of the image (fractions) */
@@ -443,27 +506,28 @@
     return [((ix - (1 - tw) / 2) / tw) * 100, ((iy - (1 - th) / 2) / th) * 100];
   }
   function tileHTML(m) {
-    var st = (R13.PLACED[m.id] || []).map(function (s) {
+    var st = m.src ? '' : (R13.PLACED[m.id] || []).map(function (s) {
       var k = R13.STK[s[1]] ? s[1] : 'drippy', q = toTile(m.photo, s[2], s[3]); if (q[0] < 4 || q[0] > 96 || q[1] < 4 || q[1] > 96) { return ''; }
       return '<span class="r17-ts" style="left:' + q[0].toFixed(1) + '%;top:' + q[1].toFixed(1) + '%;--r:' + s[4] + 'deg"><img src="' + R13.STK[k].src + '" alt="" draggable="false"></span>';
     }).join('');
     var p = P(m.pool);
     return '<button type="button" class="r17-tile" data-r17="tile" data-pid="' + m.pool + '" data-mid="' + m.id + '" aria-label="' + esc(nm(m.who) + '’s photo in ' + (p ? p.name : '') + (m.cap ? ', ' + m.cap : '')) + '">' +
-      '<img src="' + D.photos[m.photo] + '" alt="" draggable="false">' + st + '</button>';
+      '<img src="' + tileSrc(m) + '" alt="" draggable="false">' + st + '</button>';
   }
   function friendHTML(id) {
     var pools = shared(id), ids = pools.map(function (p) { return p.id; }), name = nm(id);
-    var ms = allMoments().filter(function (m) { return m.photo && D.photos[m.photo] && ids.indexOf(m.pool) >= 0; });
+    var ms = allMoments().filter(function (m) { return m.photo && D.photos[m.photo] && ids.indexOf(m.pool) >= 0; })
+      .concat(OLDER.filter(function (m) { return ids.indexOf(m.pool) >= 0; })).slice(0, 6);
     return '<header class="r17-ftop"><button type="button" class="r17-back" data-r17="back" aria-label="Back to Moments">' + ico('back') + '<span>Moments</span></button></header>' +
       '<div class="r17-fsc" id="r17fsc"><div class="k-page">' +
       '<div class="r17-fhead"><img src="' + faceSrc(id) + '" alt=""><h1 class="r17-fname">' + esc(name) + '</h1><p>In ' + pools.length + ' Pool' + (pools.length === 1 ? '' : 's') + ' with you</p></div>' +
       '<section class="r17-fsec"><h2 class="r17-h">Pools you share</h2><ul class="r17-prows">' + pools.map(function (p) {
-        return '<li><button type="button" class="r17-prow" data-r17="pool" data-pid="' + p.id + '">' + R16._mini(p.id, '') +
+        var c = pc(p.id);
+        return '<li><button type="button" class="r17-prow" data-r17="pool" data-pid="' + p.id + '">' + cardFace(c.top, c.deep) +
           '<span class="r17-t"><b>' + esc(p.name) + '</b><span class="r17-mkl">' + R16.mark(p.id, 'meta') + '</span></span>' + ico('chev', 'r17-chev') + '</button></li>';
       }).join('') + '</ul></section>' +
       '<section class="r17-fsec"><h2 class="r17-h">Moments together</h2><div class="r17-grid">' + ms.map(tileHTML).join('') + '</div>' +
-      '<p class="r17-cap">Only moments from Pools you’re both in.</p></section>' +
-      '<p class="r17-ex">Names, photos and Pools are examples.</p></div></div>' +
+      '<p class="r17-cap">Only moments from Pools you’re both in · Example</p></section></div></div>' +
       '<div class="r17-dock"><button type="button" class="r17-sun" data-r17="startwith">Start a Pool with ' + esc(name) + '</button></div>';
   }
   function pushFriend(id, now) {
@@ -536,16 +600,21 @@
   /* =====================================================================================================================================
      3 · Discover: the light radar, one filter, the list, one rank row
      ===================================================================================================================================== */
-  /* example positions on the radar: pt from you at the centre (1 mi = 120pt); the distance in the list is read from the same numbers.
-     Each open Pool has one of the four Pool colours, shown only inside its page. */
-  var MI = 120;
-  var RAD = { court: [-134, -54, 'sun'], food: [-25, 115, 'red'], mic: [118, 41, 'ink'], games: [-46, -140, 'sky'], trail: [-115, 57, 'sky'], study: [47, -82, 'ink'], soccer: [143, -62, 'red'] };
+  /* example positions on the radar: pt from you at the centre (1 mi = 100pt); the distance in the list is read from the same numbers. Laid out
+     (fix 1-6) so no name sits on or within 8pt of a ring, the ring labels at 6 o'clock stay clear, and at All vibes only the nearest five
+     show (Morning trail loop, the farthest, shows when you pick Outdoors). Pickup soccer is gone from the examples (no photo).
+     Each open Pool has one of the Pool colours, shown only inside its page; Pickup basketball is sky this round (the sun tint reads cream). */
+  var MI = 100;
+  var RAD = { court: [-67, 102, 'sky'], study: [53, 114, 'sky'], games: [133, 46, 'red'], mic: [1, -102, 'ink'], food: [-147, 22, 'red'], trail: [-135, -134, 'sky'] };
+  var NEAR = 5;
   var TINT = { red: '--color-pool-red-tint', sky: '--color-pool-sky-tint', ink: '--color-pool-ink-tint', sun: '--color-pool-sun-tint' };
   var WCOL = { red: '#D93042', sky: '#86CBEB', ink: '#172B47', sun: '#FFD83A' };
   var DX = { vibe: '', R: null, opts: null, asked: {} };
   function dxData() { return D.dx; }
   function miOf(id) { var r = RAD[id]; return r ? Math.round(Math.hypot(r[0], r[1]) / MI * 10) / 10 : 1; }
   function openList() { return (dxData().open || []).filter(function (o) { return RAD[o.id]; }); }
+  /* the nearest five, shown at All vibes */
+  function nearest() { return openList().map(function (o) { return [o.id, Math.hypot(RAD[o.id][0], RAD[o.id][1])]; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, NEAR).map(function (x) { return x[0]; }); }
   function vibeName(v) { var l = dxData().vibes.filter(function (x) { return x[0] === v; })[0]; return l ? l[1] : 'All vibes'; }
   function photoOf(o, cls) {
     if (o.photo && dxData().photos[o.photo]) { return '<img src="' + dxData().photos[o.photo] + '" alt="" draggable="false"' + (cls ? ' class="' + cls + '"' : '') + '>'; }
@@ -576,11 +645,12 @@
   }
   function dxHTML() {
     var list = openList(), n = list.filter(function (o) { return !DX.vibe || o.vibe === DX.vibe; }).length;
-    return '<div class="dx-scroll dx-scroll--root r17-dxsc" id="r17dxsc"><div class="dx-page"><div class="p8-head"><h1 class="k-title">Discover</h1></div>' +
-      '<p class="r17-lede">Open Pools near you. Plans only, money stays in private Pools.</p></div>' +
+    return '<div class="r17-ptr" id="r17dptr" aria-hidden="true">' + SPIN + '</div>' +
+      '<div class="dx-scroll dx-scroll--root r17-dxsc" id="r17dxsc"><div class="r17-dxb" id="r17dxb"><div class="dx-page"><div class="p8-head"><h1 class="k-title">Discover</h1></div>' +
+      '<p class="r17-lede">Plans near you. Money stays in private Pools.</p></div>' +
       '<div class="r17-radar" id="r17radar" role="group" aria-label="Open Pools around you">' +
         '<div class="r17-field" aria-hidden="true"><span class="r17-ring" style="width:' + (MI) + 'px;height:' + (MI) + 'px"></span><span class="r17-ring" style="width:' + (2 * MI) + 'px;height:' + (2 * MI) + 'px"></span></div>' +
-        '<span class="r17-rl" style="left:calc(50% + ' + (MI / 2 + 6) + 'px)" aria-hidden="true">0.5 mi</span><span class="r17-rl" style="left:calc(50% + ' + (MI + 6) + 'px)" aria-hidden="true">1 mi</span>' +
+        '<span class="r17-rl" style="top:calc(50% + ' + (MI / 2 + 3) + 'px)" aria-hidden="true">0.5 mi</span><span class="r17-rl" style="top:calc(50% + ' + (MI + 3) + 'px)" aria-hidden="true">1 mi</span>' +
         '<canvas class="r17-rcv" id="r17rcv" aria-hidden="true"></canvas>' +
         '<span class="r17-me"><img src="' + faceSrc('you') + '" alt="You"></span>' +
         list.map(pinHTML).join('') +
@@ -589,12 +659,13 @@
       '<div class="dx-page"><div class="r17-sech"><h2 class="r17-h">This week near you</h2><span id="r17cnt">' + n + ' open Pool' + (n === 1 ? '' : 's') + '</span></div>' +
       '<ul class="r17-olist" id="r17ol">' + list.map(orowHTML).join('') + '</ul>' +
       '<button type="button" class="r17-quiet" data-dx-start>Start an open Pool</button>' + rankRowHTML(true) +
-      '<p class="r17-ex">Names, photos, places and plans are examples.</p></div></div>';
+      '<p class="r17-ex">Names, photos, places and plans are examples.</p></div></div></div>';
   }
   function paintDx(root) {
     if (!root) { return; }
     root.classList.add('r17-dx'); root.innerHTML = dxHTML();
     applyVibe(true); Radar($('#r17radar', root));
+    DX.pullC = wirePullOn($('#r17dxsc', root), $('#r17dxb', root), $('#r17dptr', root), function (back) { ripple(); log('dx:refresh'); wait(calm ? 300 : 800, function () { back(); }); });
   }
   function menuHTML() {
     var items = [['', 'All vibes']].concat(dxData().vibes);
@@ -628,12 +699,12 @@
     DX.vibe = v || ''; var b = $('#r17vbl'); if (b) { b.textContent = vibeName(DX.vibe); }
     var m = $('#r17menu'); if (m) { $$('[data-vibe-pick]', m).forEach(function (x) { x.setAttribute('aria-checked', String(x.getAttribute('data-vibe-pick') === DX.vibe)); }); }
     setTimeout(closeMenu, calm ? 0 : 120);
-    applyVibe(false); tick(); log('vibe:' + (DX.vibe || 'all'));
+    applyVibe(false); tick(); log('vibe:' + (DX.vibe || 'all')); wait(calm ? 0 : 180, ripple);
   }
   /* choosing fades the other pins and rows out (160ms) */
   function applyVibe(now) {
-    var v = DX.vibe, n = 0;
-    $$('#r17radar .r17-pin').forEach(function (p) { var on = !v || p.getAttribute('data-vibe') === v; p.classList.toggle('is-out', !on); p.tabIndex = on ? 0 : -1; p.setAttribute('aria-hidden', String(!on)); });
+    var v = DX.vibe, n = 0, near = nearest();
+    $$('#r17radar .r17-pin').forEach(function (p) { var id = p.getAttribute('data-id'), on = v ? p.getAttribute('data-vibe') === v : near.indexOf(id) >= 0; p.classList.toggle('is-out', !on); p.tabIndex = on ? 0 : -1; p.setAttribute('aria-hidden', String(!on)); });
     $$('#r17ol > li').forEach(function (li) {
       var on = !v || li.getAttribute('data-vibe') === v, row = $('.r17-orow', li); if (on) { n += 1; }
       clearTimeout(li._h);
@@ -642,34 +713,35 @@
     });
     var c = $('#r17cnt'); if (c) { c.textContent = n + ' open Pool' + (n === 1 ? '' : 's'); }
   }
-
-  /* ---------- the radar: it is water. On mount the locked drop falls onto your face and the first ripple leaves it; then a ripple every 3.2s
-     (a 1.5pt sky ring at 45% fading to 0 as it grows to the field's edge, 2.4s, ease-out). A ripple passing a pin bobs it like a buoy (down 3pt
-     and back on a spring, ζ 0.5) with a tick (at most one per 400ms). Tilt: pins drift up to 6pt toward the low side, each a little differently;
-     you stay put. Reduced motion: no ripples, no drift. ---------- */
+  /* ---------- the radar: it is water (fix 1-7: no idle loop). On arrival the locked drop falls onto your face and three ripples leave it; after
+     that it is still. A filter change or a pull to refresh sends one ripple. Each ripple is a 2pt sky ring at 70%, fading to 0 as it grows to
+     the field's corners (2.4s, ease-out). A ripple passing a pin bobs it like a buoy (down about 3pt and back on a spring, ζ 0.5) with a tick (at
+     most one per 400ms); pins only bob then. Tilt: pins drift up to 6pt toward the low side, each a little differently (it answers the phone, so
+     it isn't idle); you stay put. Reduced motion: no drop, no ripples, no drift. ---------- */
+  function ripple() { var R = DX.R; if (!R || calm || !R.el.isConnected) { return; } R.ripples.push({ t: 0 }); R.sent += 1; log('ripple'); }
   function Radar(el) {
     if (!el) { return; }
     var cv = $('#r17rcv', el), pins = $$('.r17-pin', el).map(function (p, i) {
       var id = p.getAttribute('data-id'), r = RAD[id];
       return { el: p, in: $('.r17-pin__in', p), id: id, d: Math.hypot(r[0], r[1]), y: 0, v: 0, dx: 0, dy: 0, w: 0.62 + 0.38 * ((i * 37) % 10) / 10, k: 2.2 + ((i * 53) % 10) / 10 * 1.6 };
     });
-    var R = DX.R = { el: el, cv: cv, pins: pins, ripples: [], t: 0, next: 0, lastTick: -1, drop: null, alive: true, ticks: 0, bobs: 0 };
+    var R = DX.R = { el: el, cv: cv, pins: pins, ripples: [], t: 0, queue: [], lastTick: -1, drop: null, alive: true, ticks: 0, bobs: 0, sent: 0 };
     if (calm) { return; }
     var W = 0, H = 0, c = null, dpr = Math.min(2, window.devicePixelRatio || 1);
     var size = function () { var r = el.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) { W = Math.round(r.width); H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr; } c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); };
     size();
     var Rmax = function () { return Math.hypot(W / 2, H / 2); };
-    /* the locked drop falls onto your face: a teardrop from above the field, a small crown at the face's top, and the first ripple leaves */
     R.drop = { y: -20, vy: 0, t: 0, hit: false, crown: null };
     var G = 1900, face = 28;
     var kick = function (p) {
       if (p.el.classList.contains('is-out')) { return; }
-      p.v += 70; R.bobs += 1; /* down 3pt and back: a nudge on a spring with ζ 0.5 */
+      p.v += 70; R.bobs += 1;
       if (R.t - R.lastTick >= 0.4) { R.lastTick = R.t; R.ticks += 1; tick(); log('bob:' + p.id); }
     };
     KT.anim(function (dt) {
       if (!el.isConnected) { R.alive = false; return false; }
-      var scr = el.closest('.k-screen'); if (scr && scr.hidden) { return true; }
+      /* paused (no ripples, no ticks) while it isn't showing: another tab, or a page pushed over it */
+      var scr = el.closest('.k-screen'); if ((scr && scr.hidden) || OP.el || $('.dx-layer.is-in')) { return true; }
       dt = dt || 0; R.t += dt; size(); c.clearRect(0, 0, W, H);
       var cx = W / 2, cy = H / 2;
       if (R.drop) {
@@ -677,23 +749,24 @@
         if (!d.hit) {
           d.vy += G * dt; d.y += d.vy * dt; var rr = 7;
           c.fillStyle = '#86CBEB'; tear(c, cx, d.y, rr, rr * (0.6 + Math.min(0.5, d.vy / 2000)));
-          if (d.y + rr * 0.4 >= cy - face) { d.hit = true; d.t = 0; thump(); log('radar:drop'); R.ripples.push({ t: 0 }); R.next = R.t + 3.2;
-            d.crown = [-1, -0.45, 0.45, 1].map(function (s) { return { x: cx + s * 6, y: cy - face, vx: s * 60, vy: -150 - (1 - Math.abs(s)) * 60 }; }); }
+          if (d.y + rr * 0.4 >= cy - face) {
+            d.hit = true; d.t = 0; thump(); log('radar:drop'); ripple(); R.queue = [R.t + 0.8, R.t + 1.6];
+            d.crown = [-1, -0.45, 0.45, 1].map(function (s) { return { x: cx + s * 6, y: cy - face, vx: s * 60, vy: -150 - (1 - Math.abs(s)) * 60 }; });
+          }
         } else {
           var any = false; c.fillStyle = '#86CBEB';
           d.crown.forEach(function (q) { q.vy += G * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.y < cy - face + 6) { any = true; c.beginPath(); c.arc(q.x, q.y, 2, 0, 2 * Math.PI); c.fill(); } });
           if (!any) { R.drop = null; }
         }
-      } else if (R.t >= R.next && R.next > 0) { R.ripples.push({ t: 0 }); R.next = R.t + 3.2; }
-      /* the ripples: a 1.5pt sky ring at 45% to 0 as it grows from your face to the field's edge, 2.4s, ease-out */
+      }
+      while (R.queue.length && R.t >= R.queue[0]) { R.queue.shift(); ripple(); }
       R.ripples = R.ripples.filter(function (q) {
         var u0 = cl(q.t / 2.4, 0, 1); q.t += dt; var u = cl(q.t / 2.4, 0, 1), e = 1 - Math.pow(1 - u, 3), e0 = 1 - Math.pow(1 - u0, 3), rad = face + (Rmax() - face) * e, rad0 = face + (Rmax() - face) * e0;
         if (u >= 1) { return false; }
-        c.save(); c.globalAlpha = 0.45 * (1 - u); c.strokeStyle = '#86CBEB'; c.lineWidth = 1.5; c.beginPath(); c.arc(cx, cy, rad, 0, 2 * Math.PI); c.stroke(); c.restore();
+        c.save(); c.globalAlpha = 0.7 * (1 - u); c.strokeStyle = '#86CBEB'; c.lineWidth = 2; c.beginPath(); c.arc(cx, cy, rad, 0, 2 * Math.PI); c.stroke(); c.restore();
         pins.forEach(function (p) { if (p.d > rad0 && p.d <= rad) { kick(p); } });
         return true;
       });
-      /* each pin: its buoy spring (k 190, ζ 0.5) and its drift toward the low side (up to 6pt, each a little differently) */
       var T = KT.T, gx = T.on ? cl(T.g / 0.45, -1, 1) : 0, gy = T.on ? cl(T.b / 0.5, -1, 1) : 0;
       pins.forEach(function (p) {
         if (dt) { var k = 190, cc = 2 * 0.5 * Math.sqrt(k), h = dt / 4; for (var i = 0; i < 4; i++) { p.v += (-k * p.y - cc * p.v) * h; p.y += p.v * h; } }
@@ -703,23 +776,25 @@
       return true;
     });
   }
-
   /* =====================================================================================================================================
      4 · An open Pool (its own light tint) and joining it
      ===================================================================================================================================== */
   var OP = { el: null, id: null };
   function findOpen(id) { return (dxData().open || []).filter(function (o) { return o.id === id; })[0]; }
+  /* who's going, as real faces (fix 1-2): friends first, then you once you've asked, then everyone else; people you haven't met show their
+     photos too (example photos in img/go-*.webp, cut from the example open-Pool photos). At most five faces, then "+3" (13 ink 2) */
+  var GO = ['img/go-dani.webp', 'img/go-marcus.webp', 'img/go-ama.webp', 'img/go-rio.webp'], SHOWN = 5;
   function goingFaces(o) {
-    var a = [];
-    (o.friends || []).forEach(function (id) { a.push({ f: id }); });
-    if (DX.asked[o.id]) { a.push({ f: 'you', me: true }); }
-    if (o.host) { a.push({ m: o.host[0] }); }
-    (o.others || []).forEach(function (n) { a.push({ m: n }); });
+    var a = [], i = 0;
+    (o.friends || []).forEach(function (id) { a.push({ f: id, src: faceSrc(id), n: nm(id) }); });
+    if (DX.asked[o.id]) { a.push({ f: 'you', me: true, src: faceSrc('you'), n: 'You' }); }
+    (o.host ? [o.host[0]] : []).concat(o.others || []).forEach(function (n) { a.push({ m: n, src: GO[i % GO.length], n: n }); i += 1; });
     return a;
   }
-  function gfHTML(x) { return x.f ? '<span class="r17-gf' + (x.me ? ' is-me' : '') + '"><img src="' + faceSrc(x.f) + '" alt="' + esc(x.f === 'you' ? 'You' : nm(x.f)) + '"></span>' : '<span class="r17-gf" role="img" aria-label="' + esc(x.m) + '">' + esc(x.m.charAt(0)) + '</span>'; }
+  function gfHTML(x) { return '<span class="r17-gf' + (x.me ? ' is-me' : '') + '" data-n="' + esc(x.n) + '"><img src="' + x.src + '" alt="' + esc(x.n) + '"></span>'; }
+  function goingRow(o) { var a = goingFaces(o), more = a.length - SHOWN; return a.slice(0, SHOWN).map(gfHTML).join('') + (more > 0 ? '<span class="r17-gmore" aria-label="and ' + more + ' more">+' + more + '</span>' : ''); }
   function goingLine(o) { var n = going(o), left = Math.max(0, o.max - n); return n + ' going · ' + left + ' spot' + (left === 1 ? '' : 's') + ' left'; }
-  function friendLine(o) { var f = (o.friends || []).map(function (id) { return nm(id); }); return f.length ? f.join(' and ') + (f.length === 1 ? ', your friend, is going' : ', your friends, are going') : 'People you haven’t met show as initials'; }
+  function friendLine(o) { var f = (o.friends || []).map(function (id) { return nm(id); }); return f.length ? f.join(' and ') + (f.length === 1 ? ', your friend, is going' : ', your friends, are going') : 'None of your friends yet'; }
   function opDockHTML(o) {
     var st = DX.asked[o.id] || 0, host = o.host ? o.host[0] : 'The host';
     if (st === 2) { return '<button type="button" class="r17-sun" data-r17="cal">Add to calendar</button>'; }
@@ -731,13 +806,13 @@
     return '<div class="r17-optop"><button type="button" class="b-circ" data-r17="opback" aria-label="Back to Discover">' + ico('back') + '</button><span class="r17-exl">Example</span></div>' +
       '<div class="r17-opsc" id="r17opsc"><div class="r17-cover">' + (o.photo && dxData().photos[o.photo] ? '<img src="' + dxData().photos[o.photo] + '" alt="">' : mapCrop({ x: o.x, y: o.y + 30 }, 'xMidYMid slice')) + '</div>' +
       '<div class="r17-opb"><h1 class="r17-opt">' + esc(o.title) + '</h1><p class="r17-cap">' + esc(vibe) + ' · 18+</p>' +
-      '<p class="r17-lock">' + ico('lock') + '<span>Open Pools are for plans. Money stays in private Pools.</span></p>' +
+      '<p class="r17-lock">' + ico('lock') + '<span>Plans only. Money stays in private Pools.</span></p>' +
       '<p class="r17-desc">' + esc(o.plan) + '</p>' +
       '<ul class="r17-facts">' +
         '<li class="r17-fact">' + dxi('cal', 'r17-fact__i') + '<span class="r17-t"><b>' + esc(o.day + ' · ' + o.time) + '</b><span>' + esc(o.length) + '</span></span></li>' +
         '<li class="r17-fact">' + dxi('pin', 'r17-fact__i') + '<span class="r17-t"><b>' + esc(o.place) + '</b><span>Exact spot once you’re in</span></span><span class="r17-map" aria-hidden="true">' + mapCrop(o, 'xMidYMid slice') + '<i></i></span></li>' +
         '<li class="r17-fact" id="r17going">' + dxi('people', 'r17-fact__i') + '<span class="r17-t"><b id="r17gl">' + esc(goingLine(o)) + '</b><span>' + esc(friendLine(o)) + '</span>' +
-          '<span class="r17-going" id="r17gf">' + goingFaces(o).map(gfHTML).join('') + '</span></span></li>' +
+          '<span class="r17-going" id="r17gf">' + goingRow(o) + '</span></span></li>' +
         '<li class="r17-fact">' + ico('you', 'r17-fact__i') + '<span class="r17-t"><b>Hosted by ' + esc(host) + '</b><span>' + esc(host) + ' approves everyone who joins</span></span></li>' +
       '</ul></div></div>' +
       '<div class="r17-dock r17-opdock" id="r17opdock">' + opDockHTML(o) + '</div>';
@@ -767,19 +842,19 @@
   }
   function urlOpen(id) { try { var u = new URL(location.href); u.searchParams.set('s', 'dx-open'); u.searchParams.set('id', id); ['p', 'who'].forEach(function (k) { u.searchParams.delete(k); }); history.replaceState(null, '', u.pathname + u.search); } catch (e) {} if (window.R6SW) { window.R6SW.at('dx-open'); } }
   function urlDx() { try { var u = new URL(location.href); u.searchParams.set('s', 'discover'); u.searchParams.delete('id'); history.replaceState(null, '', u.pathname + u.search); } catch (e) {} if (window.R6SW) { window.R6SW.at('discover'); } }
-  /* Ask to join: your face (28) lifts from the button and falls as the locked drop into the going faces, which open a gap on a spring; it lands
-     with a small crown and becomes your face in the row ("8 going · 2 spots left"); a tick as it falls, a thump as it lands. The button turns
-     quiet ("Requested", "Dani approves everyone who joins"). About 1.6s later (example) Dani lets you in: a toast, and Add to calendar (sun). */
+  /* Ask to join (fix 1-1): your face (28) lifts from the button (to 1.1, the float shadow; a tick), arcs up the left gutter clear of every word
+     and comes down into the gap that opens in the going row (the faces after your friend spring aside). It stays a face the whole way, inside
+     the open Pool's layer, and lands with a small crown in the Pool's deep colour (a thump), as your face in the row: "8 going · 2 spots left".
+     The button turns quiet and white ("Requested", "Dani approves everyone who joins"). About 1.6s later (example) Dani lets you in: a toast,
+     and Add to calendar (sun). */
   function join(btn) {
     var el = OP.el, o = findOpen(OP.id); if (!el || !o || DX.asked[o.id]) { return; }
     var sc = $('#r17opsc', el), row = $('#r17going', el), gf = $('#r17gf', el), dock = $('#r17opdock', el); if (!sc || !row || !gf) { return; }
-    log('join:tap'); tick(true);
-    /* bring the going faces into view above the button */
-    var dr = dock.getBoundingClientRect(), rr = row.getBoundingClientRect(), need = rr.bottom - (dr.top - 16);
-    if (need > 0) { if (calm) { sc.scrollTop += need; } else { var s0 = sc.scrollTop; tween(0.24, function (v) { sc.scrollTop = s0 + need * v; }); } }
+    log('join:tap');
+    var deep = { sky: '#3F86A9', red: '#730816', ink: '#0B1626', sun: '#D9A900' }[OP.c] || '#3F86A9';
     var finish = function () {
       DX.asked[o.id] = 1;
-      $('#r17gl', el).textContent = goingLine(o);
+      gf.innerHTML = goingRow(o); $('#r17gl', el).textContent = goingLine(o);
       dock.innerHTML = opDockHTML(o);
       var ol = $('#r17ol [data-id="' + o.id + '"] .r17-orow__top span'); if (ol) { ol.textContent = going(o) + ' going'; }
       log('join:requested');
@@ -789,67 +864,65 @@
         if (OP.el === el) { dock.innerHTML = opDockHTML(o); tick(true); }
       });
     };
-    if (calm) {
-      DX.asked[o.id] = 1; gf.innerHTML = goingFaces(o).map(gfHTML).join(''); DX.asked[o.id] = 0; finish(); return;
-    }
+    if (calm) { tick(true); finish(); return; }
+    /* bring the going faces into view above the button */
+    var dr = dock.getBoundingClientRect(), rr = row.getBoundingClientRect(), need = rr.bottom - (dr.top - 12);
+    if (need > 0) { var s0 = sc.scrollTop; tween(0.24, function (v) { sc.scrollTop = s0 + need * v; }); }
     wait(need > 0 ? 260 : 0, function () {
-      var ar = appRect(), br = btn.getBoundingClientRect(), faces = $$('.r17-gf', gf), at = (o.friends || []).length, after = faces.slice(at);
-      var ref = faces[at] || faces[faces.length - 1], fr0 = ref.getBoundingClientRect(), gx = fr0.left - ar.left + 14, gy = fr0.top - ar.top + 14;
-      /* the gap: the faces after the insertion point slide 22pt right on a spring */
-      after.forEach(function (f) { KT.spring({ x0: 0, x1: 22, k: 300, c: 2 * 0.62 * Math.sqrt(300), eps: 0.2, veps: 2, set: function (v) { f.style.transform = 'translateX(' + v.toFixed(2) + 'px)'; } }); });
-      /* your face lifts from the button */
-      var fly = document.createElement('div'); fly.className = 'r17-fly r17-joinf'; fly.style.width = '28px'; fly.style.height = '28px';
-      fly.innerHTML = '<img src="' + faceSrc('you') + '" alt="" style="border-radius:50%;box-shadow:0 0 0 2px #fff">'; $('#app').appendChild(fly);
-      var x0 = br.left - ar.left + br.width / 2, y0 = br.top - ar.top + br.height / 2, xa = gx, ya = gy - 64, t = 0, phase = 0, y = 0, vy = 0, x = 0;
-      var cv = document.createElement('canvas'); cv.className = 'r17-fx'; el.appendChild(cv); var fx = fxCanvas(cv), col = WCOL[OP.c] || '#FFD83A', deep = (pc({ sun: 'bd', red: 'fd', sky: 'st', ink: 'ap' }[OP.c]) || {}).deep || col;
+      var lr = el.getBoundingClientRect(), br = btn.getBoundingClientRect(), faces = $$('.r17-gf', gf), at = (o.friends || []).length;
+      var ref = faces[at] || faces[faces.length - 1], fr0 = ref.getBoundingClientRect();
+      var gx = fr0.left - lr.left + 14, gy = fr0.top - lr.top + 14;
+      var after = faces.slice(at), last = faces.length >= SHOWN ? faces[SHOWN - 1] : null, more = $('.r17-gmore', gf);
+      /* the gap opens on a spring (the faces after your friend move 22pt aside; the fifth fades, it goes into the count) */
+      after.concat(more ? [more] : []).forEach(function (f) { KT.spring({ x0: 0, x1: 22, k: 300, c: 2 * 0.62 * Math.sqrt(300), eps: 0.2, veps: 2, set: function (v) { f.style.transform = 'translateX(' + v.toFixed(2) + 'px)'; } }); });
+      if (last) { tween(0.3, function (v) { last.style.opacity = String(1 - v); }); }
+      var fly = document.createElement('div'); fly.className = 'r17-joinf'; fly.innerHTML = '<img src="' + faceSrc('you') + '" alt="">'; el.appendChild(fly);
+      var x0 = br.left - lr.left + 30, y0 = br.top - lr.top + br.height / 2, t = 0, phase = 0;
+      /* the path: left along the button, up the left gutter (left of every row's icon and words), then across at the going row's height into the
+         gap; it never crosses a word */
+      var P0 = [x0, y0], C1 = [4, y0 - 10], C2 = [4, gy], P3 = [gx, gy];
+      var bez = function (u) { var a = 1 - u; return [a * a * a * P0[0] + 3 * a * a * u * C1[0] + 3 * a * u * u * C2[0] + u * u * u * P3[0], a * a * a * P0[1] + 3 * a * a * u * C1[1] + 3 * a * u * u * C2[1] + u * u * u * P3[1]]; };
+      var put = function (x, y, sc1, lift) { fly.style.transform = 'translate(' + (x - 14).toFixed(2) + 'px,' + (y - 14).toFixed(2) + 'px) scale(' + sc1.toFixed(4) + ')'; fly.style.setProperty('--lift', lift.toFixed(3)); };
+      put(x0, y0, 1, 0); tick(true); log('join:lift');
+      var cv = document.createElement('canvas'); cv.className = 'r17-fx'; el.appendChild(cv); var fx = fxCanvas(cv), crown = null;
       KT.anim(function (dt) {
-        t += dt; var c = fx.c; c.clearRect(0, 0, fx.W, fx.H);
-        if (phase === 0) {
-          /* lift: up along an arc to just above the gap, the shadow growing (about 0.42s) */
-          var u = cl(t / 0.42, 0, 1), e = 1 - Math.pow(1 - u, 3), px = x0 + (xa - x0) * e, py = y0 + (ya - y0) * e - 40 * Math.sin(Math.PI * u), s = 1 + 0.15 * Math.sin(Math.PI * Math.min(1, u * 1.4));
-          fly.style.transform = 'translate(' + (px - 14).toFixed(2) + 'px,' + (py - 14).toFixed(2) + 'px) scale(' + s.toFixed(4) + ')'; fly.style.setProperty('--lift', Math.min(1, u * 2).toFixed(3));
-          if (u >= 1) { phase = 1; t = 0; }
-          return true;
-        }
+        t += dt;
+        if (phase === 0) { var u = cl(t / 0.16, 0, 1); put(x0, y0 - 10 * u, 1 + 0.1 * u, u); if (u >= 1) { phase = 1; t = 0; log('join:fall'); } return true; }
         if (phase === 1) {
-          /* it gathers into a drop: the face shrinks into a bead of the open Pool's colour (0.16s), then lets go as the teardrop */
-          var u1 = cl(t / 0.16, 0, 1), sc1 = 1.15 * (1 - u1) + 0.01;
-          fly.style.transform = 'translate(' + (xa - 14).toFixed(2) + 'px,' + (ya - 14).toFixed(2) + 'px) scale(' + sc1.toFixed(4) + ')'; fly.style.opacity = String(1 - u1);
-          var lr = fx.r, bx = xa - (lr.left - ar.left), by = ya - (lr.top - ar.top);
-          c.fillStyle = col; c.beginPath(); c.arc(bx, by, 6 * u1, 0, 2 * Math.PI); c.fill(); c.lineWidth = 1; c.strokeStyle = deep; c.stroke();
-          if (u1 >= 1) { phase = 2; t = 0; y = by; x = bx; vy = 40; tick(); log('join:fall'); fly.remove(); }
-          return true;
-        }
-        if (phase === 2) {
-          vy += 1900 * dt; y += vy * dt; var surf = gy - (fx.r.top - ar.top) - 8;
-          c.fillStyle = col; tear(c, x, y, 6, 6 * (0.5 + Math.min(0.4, vy / 2000))); c.lineWidth = 1; c.strokeStyle = deep; c.stroke();
-          if (y >= surf) {
-            phase = 3; t = 0; thump(); log('join:land');
-            DX.asked[o.id] = 1; var html2 = goingFaces(o).map(gfHTML).join(''); DX.asked[o.id] = 0;
-            after.forEach(function (f) { f.style.transform = ''; }); gf.innerHTML = html2;
-            var me = $('.r17-gf.is-me', gf); if (me) { me.style.transform = 'scale(.55)'; KT.spring({ x0: 0.55, x1: 1, k: 420, c: 2 * 0.5 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { me.style.transform = 'scale(' + v.toFixed(4) + ')'; }, done: function () { me.style.transform = ''; } }); }
-            fly.crown = [-1, -0.4, 0.4, 1].map(function (s) { return { x: x + s * 4, y: surf, vx: s * 46, vy: -120 - (1 - Math.abs(s)) * 50 }; });
+          var u1 = cl(t / 0.62, 0, 1), e = u1 < 0.5 ? 2 * u1 * u1 : 1 - Math.pow(-2 * u1 + 2, 2) / 2, q = bez(e);
+          put(q[0], q[1] - 10 * (1 - e), 1.1 - 0.1 * Math.max(0, (e - 0.7) / 0.3), 1 - 0.6 * Math.max(0, (e - 0.6) / 0.4));
+          if (u1 >= 1) {
+            phase = 2; t = 0; thump(); log('join:land'); fly.remove();
+            crown = [-1, -0.4, 0.4, 1].map(function (k) { return { x: gx + k * 6, y: gy - 12, vx: k * 50, vy: -120 - (1 - Math.abs(k)) * 50 }; });
+            after.concat(more ? [more] : []).forEach(function (f) { f.style.transform = ''; }); if (last) { last.style.opacity = ''; }
             finish();
+            var me = $('.r17-gf.is-me', gf); if (me) { me.style.transform = 'scale(1.1)'; KT.spring({ x0: 1.1, x1: 1, k: 420, c: 2 * 0.5 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { me.style.transform = 'scale(' + v.toFixed(4) + ')'; }, done: function () { me.style.transform = ''; } }); }
           }
           return true;
         }
-        var any = false; c.fillStyle = col;
-        fly.crown.forEach(function (q) { q.vy += 1900 * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.y < gy - (fx.r.top - ar.top) - 2) { any = true; c.beginPath(); c.arc(q.x, q.y, 1.8, 0, 2 * Math.PI); c.fill(); } });
+        var c = fx.c, any = false, ox = fx.r.left - lr.left, oy = fx.r.top - lr.top; c.clearRect(0, 0, fx.W, fx.H); c.fillStyle = deep;
+        crown.forEach(function (d) { d.vy += 1900 * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.y < gy - 8) { any = true; c.beginPath(); c.arc(d.x - ox, d.y - oy, 1.8, 0, 2 * Math.PI); c.fill(); } });
         if (!any) { cv.remove(); return false; }
         return true;
       });
     });
   }
-
   /* =====================================================================================================================================
      The start and ranks screens (existing, conformed): the ranks' boxed card and bar become the rank row
      ===================================================================================================================================== */
   function decoLayers() {
+    /* ranks (fix 1-8): the rank row, then one aligned list: the rank (16 bold, a fixed column), the Pool's covered card 44 × 28, the name and
+       who's in it, the count with its unit at the right; a hairline between each. No segment, no "Ranked by", no info button, no icon tiles. */
     $$('.dx-layer--ranks').forEach(function (L) {
-      var card = $('.dx-rank', L); if (card) { card.outerHTML = rankRowHTML(false); }
+      if (L._r17) { return; } var sc = $('.dx-lscroll', L); if (!sc) { return; } L._r17 = 1;
+      var b = dxData().board.friends.plans, COL = { sky: ['#86CBEB', '#3F86A9'], navy: ['#172B47', '#0B1626'], sun: ['#FFD83A', '#D9A900'], red: ['#D93042', '#730816'] };
+      sc.innerHTML = '<div class="dx-page">' + rankRowHTML(false) + '<ol class="r17-rk" aria-label="Friends’ Pools by plans done this month">' + b.map(function (r, i) {
+        var P8p = dxData().pools[r[0]], c = P8p.mine ? [pc(r[0]).top, pc(r[0]).deep] : (COL[P8p.colour] || COL.sky);
+        return '<li class="r17-rkrow' + (P8p.mine ? ' is-mine' : '') + '"><span class="r17-rkn">' + (i + 1) + '</span>' + cardFace(c[0], c[1]) +
+          '<span class="r17-t"><b>' + esc(P8p.name) + '</b><span>' + esc(P8p.sub) + '</span></span><span class="r17-rkv">' + r[1] + ' ' + (r[1] === 1 ? 'plan' : 'plans') + '</span></li>';
+      }).join('') + '</ol></div>';
     });
   }
-
   /* =====================================================================================================================================
      Wiring: the app renders its screens; Round 17 replaces Moments and Discover as they appear
      ===================================================================================================================================== */
@@ -929,7 +1002,7 @@
     if (!init()) { return; }
     log('play:' + kind);
     if (kind === 'live') { on('moments', function () { var sc = $('#r17msc'); if (sc) { sc.scrollTop = 0; } wait(calm ? 0 : 400, live); }); }
-    else if (kind === 'pull') { on('moments', function () { var sc = $('#r17msc'); if (sc) { sc.scrollTop = 0; } wait(300, function () { if (M.settle) { M.settle(0, 80, function () { tick(); refresh(80); }); } }); }); }
+    else if (kind === 'pull') { on('moments', function () { var sc = $('#r17msc'); if (sc) { sc.scrollTop = 0; } wait(300, function () { var C = M.pullC; if (C) { C.settle(0, 80, function () { tick(); C.refresh(80); }); } }); }); }
     else if (kind === 'dbl') { on('moments', function () { toMoment('#r17feed [data-m="m1"]'); wait(calm ? 0 : 500, function () { var ph = $('#r17feed .b-ph[data-ph="m1"]'); if (ph) { stickAt(ph, 30, 22); } }); }); }
     else if (kind === 'stickers' || kind === 'drag' || kind === 'flick') { on('moments', function () { toMoment('#r17feed [data-m="m1"]'); wait(calm ? 0 : 300, function () { R13.tray('m1'); }); }); }
     else if (kind === 'tapback') { on('moments', function () { toMoment('#r17feed .r17-row'); wait(calm ? 0 : 500, function () { var r = $('#r17feed .r17-row[data-m="m5"]') || $('#r17feed .r17-row'); if (r) { openTapback(r); wait(calm ? 0 : 1000, function () { var b = $('#r17tb .b-ts[data-k="drippy"]') || $('#r17tb .b-ts'); if (b) { pickTapback(b); } }); } }); }); }
@@ -947,7 +1020,7 @@
     get opt() { return ready ? cur() : '1'; },
     play: play, live: live, friend: pushFriend, back: popFriend, open: pushOpen, close: popOpen, join: function () { var b = OP.el && $('[data-r17="join"]', OP.el); if (b) { join(b); } },
     menu: openMenu, vibe: pickVibe, stick: stickAt, tapback: function (id) { var r = $('#r17feed .r17-row[data-m="' + (id || 'm5') + '"]'); if (r) { openTapback(r); } }, pick: function (k) { var b = $('#r17tb .b-ts[data-k="' + k + '"]') || $('#r17tb .b-ts'); if (b) { pickTapback(b); } },
-    refresh: function () { if (M.setPull) { M.setPull(80); refresh(80); } }, M: M, DX: DX, OP: OP, RAD: RAD, log: LOG, radar: function () { return DX.R; },
+    refresh: function () { var C = M.pullC; if (C) { C.setPull(80); C.refresh(80); } }, dxRefresh: function () { var C = DX.pullC; if (C) { C.setPull(80); C.refresh(80); } }, ripple: ripple, M: M, DX: DX, OP: OP, RAD: RAD, log: LOG, radar: function () { return DX.R; },
     feel: function () { var i = 0; var go = function () { tick(true); if (++i < 4) { setTimeout(go, 400); } }; go(); }
   };
 

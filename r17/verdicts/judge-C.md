@@ -1,43 +1,42 @@
-# Judge C · Round 16 · rewards and unlocks
+# Judge C · Round 17 · Moments and Discover
 
-## 1. Options
-- **1 · In the Pool: 5.5 · Yes.** The sealed look arriving as a chat moment that anyone opens for everyone is the most Pool idea of the round: social, shared, a real event. But the header now stacks five lines (name, streak, money, meta, progress), which is R12 C's "stacked rows in a header" again.
-- **2 · In your Wallet: 4 · No.** The sealed card at the back reads as a white notice bar that pushes locked Home down, and a bare drop with "3" beside each name, next to a dollar figure, reads like a points count. The picker adds a second sheet.
-- **3 · On You: 6 · Yes.** The calmest: the rest of the app is untouched, there's one sun dot, and the path does the job. Socially it is too quiet.
+## 1. Scores
+- **MOM 7 · Yes · beats Before clearly.** Calm and photo-first: no emoji pills or word stickers, the amount at the right, plain receipt rows. The live drop (about 6pt) is invisible at arm's length.
+- **FRIEND 6.5 · Yes · beats Before (only a scroll).** Clean, and obvious in two seconds. It is plain, though: the Pools show as swatches, the streak reads "7  weeks" with a double gap, and there is a big empty band above the button.
+- **DX 6 · Yes (weak) · beats Before clearly.** The boxed card, segment and bar are gone. But the radar is crowded: 7 names, ring labels jammed between pins, labels on the rings. The ripple and bob are too faint to read as water: a generic orbit diagram.
+- **JOIN 6 · Yes (weak) · beats Before modestly.** The rows are clean, with no boxed icons or chips. But the sun tint reads cream, Requested is a beige slab, the going faces are letter discs, and the yellow drop barely shows on cream.
 
-Counter-proposal: option 3's calm base plus option 1's sealed moment in the chat, without option 1's header lines.
+## 2. Keep or Cut
+- faces Keep
+- mini Keep
+- stickers Keep
+- dbl Keep
+- tapback Keep
+- live Keep (fix 3)
+- sealed Keep: say "new look" once, not on the cover and the caption
+- friend Keep
+- grid Keep
+- radar Keep (fix 1)
+- bob Cut as a loop (fix 5)
+- drift Keep
+- vibes Keep
+- tint Keep (fix 6)
+- joindrop Keep (fix 4)
+- rankrow Keep the row; fix the ranks screen (fix 7)
 
-## 2. Pieces
-- Thaw **5.5** · Melt **4.5** · Path **6** · Look set **5.5** · Peel **6.5**
-- Name: **Drops**. It counts cleanly ("New drop", "your next drop") and means drop culture and water at once (the tee is literally "the first clothing drop"). "New Drip" reads odd as a count, Floaties is childish and Waves is vague.
+## 3. Top fixes
+1. **DX radar.** Four labels sit on ring lines, and "0.5 mi" and "1 mi" are squeezed between Pickup soccer and Open mic. Keep labels at least 8pt off rings or hide them, move the ring labels to 6 o'clock, and show at most 5 pins at All vibes.
+2. **DX, Pickup soccer.** Its pin and list photo are a flat map tile that reads as missing. Use a candid photo.
+3. **MOM live drop.** It falls from the faces row over "Kayla added". Drop it from the row's own avatar into the mini card on a short arc that clears the name, at 10–12pt, with a visible rise (0.80 → 0.92).
+4. **JOIN drop.** Your face rises over "7 going", becomes a yellow bead mid-air, then falls. Keep it a face: arc it from the button straight into the gap, below the title. Land it with a crown in the Pool's deep colour.
+5. **DX ripples.** A ripple every 3.2s forever is the idle motion DESIGN.md bans, and at 45% / 1.5pt it is invisible. Ripple only on arrival, refresh and a filter change, at sky 70% / 2pt, and bob only then.
+6. **JOIN page.** Real faces for at least four going circles, labelled as examples. On a tinted page, quiet buttons go white with the hairline-soft shadow.
+7. **Ranks screen.** Drop the segment, the "Ranked by" pill, the info button and the icons in coloured squares. Align rows 3 and 7 and their "plans" column, and put a hairline between every row.
+8. **FRIEND streak.** "7 weeks" with one space, the number in Titan One 13. Give the 44×28 cards the 1px white 16% top edge.
 
-## 3. Keep / Cut
-- peel: **Keep.** The cleanest surface of the round, and the curl looks real.
-- set: **Keep.** Fair, visible, one line. The outlines read as Apple Fitness.
-- looks: **Keep, rework.** Caustics and Fizz read. Ripple, Tide and Deep look like the plain card.
-- streakmark: **Keep.** Drop, Titan number and "weeks". Never drop "weeks".
-- frozen: **Cut as built.** A sky pill behind the mark is the banned streak chip. Keep the idea.
-- warn: **Keep.** Make it shorter and show it on one row at a time.
-- buildup: **Keep.** The spec is right. It can't be judged from stills.
-- path: **Keep.** It shows the visible progress he asked for, and the water fill reads.
-- rise: **Keep, fix.** The surface crosses "Full Drippy · 4 moments to go", and the copy goes stale at 50.
-- moment (opt 1): **Keep.** The best idea here. The blank white slab needs "Peel from the corner" and a visible curl.
-- wallet (opt 2): **Cut.** It reads as a banner, not a pass, and it crowds locked Home.
-- dot (opt 3): **Keep.** The one quiet signal.
-
-## 4. Top fixes
-1. **Card screen regression, options 2 and 3.** `?opt=2|3&s=card` loads R15's cut card screens: option 2 has no main action, option 3 shows everyone's cards with "Show card details". The `looks-1..6` stills were shot on that cut stack. Use R15 option 1 (Tap to pay) in every R16 option and retake the looks stills.
-2. **Frozen streak (You rows).** Remove the sky pill and its padding, which also pokes past the 20pt margin. Grow the R15b ice over the glyph and number only. Keep the drop in the Pool's colour under the ice, not washed pink.
-3. **Option 1 header.** Cut "N moments to a new look" from the header and fold the streak into the meta line ("7 weeks · 5 of 6 added · Friday 8 pm"). That gets back to three lines. Fill the card's line and the moment already carry the progress.
-4. **Rise (You).** Stop the surface between rows, never across a title. Put "46 moments" in a gutter at the line, not over row text. Count down "4 → 1 moments to go", then switch to "Yours" at 50.
-5. **Path nodes.** Future-look nodes are blank white rectangles that read as missing images. Draw them as the set's quiet outline (1px ink 12%) with a small folded corner. Use one row per milestone: merge Full Drippy with New Drip at 50, and the two rows at 60. Equal numbers in an arbitrary order read as a bug.
-6. **Looks.** Each look must be recognisable as a still 104×66 tile. Deep needs visibly more depth, since it now matches the default. Ripple needs a ring at rest. Tide's tile shows a photo strip with a hard pink line, which reads as a glitch. Thin Caustics (fewer, wider cells, about 10%) so it reads as light, not cracked glass.
-7. **Unlock cover.** The white cover on the white sheet has no edge, and the corner hint is about 4pt. Rest it with a curl of about 24pt at the bottom-right, so the corner and the Pool's colour under it are seen in the first second.
-8. **Warnings.** "Ends tonight · add anything to keep 7 weeks" wraps, repeats the number right beside it and shows on two rows at once. Use "Ends tonight · add anything to keep it" on one line. On option 2's Home, never replace the activity line with it.
-
-## 5. Hard rules
-- The brief bans a streak chip. The frozen state is a tinted pill.
-- Options 2 and 3 bring back R15's cut card screens in place of the locked one.
-- A shape crosses text: the rise's surface runs across "Full Drippy · 4 moments to go".
-- The review panel labels option 1 "Earned together" (`switcher.js` line 24). "Earn" is banned, and he sees that label.
-- In the app: no cash, points or gambling wording found. "Drip has no cash value." and the fairness line are both present.
+## 4. Hard rules
+- No breaks: words, money, emoji, sizes, contrast and the Example labels all pass.
+- Near-breaches:
+  - The endless ripple and bob are idle motion.
+  - Text is crossed by shapes (radar labels on rings, drops over names).
+  - The sun tint reads as cream.

@@ -27,6 +27,7 @@ CSS_SYNC = "document.getAnimations().forEach(function(a){if(a.timeline!==documen
 A = 'r17/?'
 B = 'r16/?opt=4&'
 RES = []
+SRC = (ROOT / 'r17' / 'r17.js').read_text()
 # the Before states: R16's <html data-r16> swallowed every tap in the app (fixed in r17/r16.js); a Before tap runs with that attribute lifted for
 # the tap only, so it shows what R16 meant to do
 R16TAP = "(function(){var h=document.documentElement,v=h.getAttribute('data-r16');h.removeAttribute('data-r16');try{%s}finally{h.setAttribute('data-r16',v)}})()"
@@ -380,8 +381,9 @@ TEXT = r"""(function(root){var out=[];root=root||document.getElementById('app');
  var st=document.createElement('style');st.textContent='#app *, #r17menu *{pointer-events:auto!important} #app canvas, .r12-hz{pointer-events:none!important}';document.head.appendChild(st);
  var vis=function(e){var r=e.getBoundingClientRect();if(!r.width||!r.height)return false;if(r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth)return false;
   for(var n=e;n&&n.nodeType===1;n=n.parentElement){var s=getComputedStyle(n);if(s.visibility==='hidden'||s.display==='none'||+s.opacity<0.05||n.inert)return false;}
-  var x=Math.min(innerWidth-1,Math.max(0,r.left+Math.min(r.width/2,12))),y=Math.min(innerHeight-1,Math.max(0,r.top+r.height/2)),h=document.elementFromPoint(x,y);
-  return !!h&&(h===e||e.contains(h)||h.contains(e));};
+  /* the word's middle, top and bottom must all be its own (a word half under the action bar's fade or the tab bar is scrolling away, not read) */
+  var x=Math.min(innerWidth-1,Math.max(0,r.left+Math.min(r.width/2,12)));
+  return [r.top+r.height/2,r.top+2,r.bottom-2].every(function(y0){var y=Math.min(innerHeight-1,Math.max(0,y0)),h=document.elementFromPoint(x,y);return !!h&&(h===e||e.contains(h)||h.contains(e));});};
  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null);var t;while((t=w.nextNode())){var s=t.textContent.trim();if(!s)continue;var e=t.parentElement;
   if(e.closest('.p8-sr,.r17-sr,#r9p,#r9h,script,style,[aria-hidden=true],svg'))continue;if(!vis(e))continue;var cs=getComputedStyle(e),rg=document.createRange();rg.selectNodeContents(t);var r=rg.getBoundingClientRect();if(!r.width)r=e.getBoundingClientRect();
   out.push({t:s.slice(0,60),fs:parseFloat(cs.fontSize),ff:cs.fontFamily.split(',')[0].replace(/"/g,''),fw:cs.fontWeight,c:cs.color,money:!!e.closest('.k-money'),box:[r.left,r.top,r.right,r.bottom],
@@ -393,7 +395,7 @@ TARGETS = r"""(function(){var bad=[];[].forEach.call(document.querySelectorAll('
   for(var n=b;n&&n.nodeType===1;n=n.parentElement){var s=getComputedStyle(n);if(s.visibility==='hidden'||s.display==='none'||+s.opacity<0.05||n.inert)return;}
   if(b.closest('#r9p,#r9h,.r12-hz,[aria-hidden=true]'))return;
   if(r.width<43.5||r.height<43.5)bad.push((b.getAttribute('aria-label')||b.textContent.trim()||b.className).slice(0,30)+' '+Math.round(r.width)+'x'+Math.round(r.height));});return bad;})()"""
-SIZES = {('Figtree', 13), ('Figtree', 14), ('Figtree', 16), ('Fraunces', 26), ('Fraunces', 34), ('Titan One', 20), ('Titan One', 34)}
+SIZES = {('Figtree', 13), ('Figtree', 14), ('Figtree', 16), ('Fraunces', 26), ('Fraunces', 34), ('Titan One', 13), ('Titan One', 20), ('Titan One', 34)}  # Titan One 13: the streak mark's number on a meta line (DESIGN.md)
 BANNED = ('crew', 'split', 'owes', 'instant', 'fronting', 'chasing', 'interest', 'earn', 'yield')
 EMOJI = re.compile('[\U0001F300-\U0001FAFF☀-➿\U0001F000-\U0001F2FF]')
 
@@ -426,9 +428,7 @@ def contrast(S, items):
         if a < 0.99:
             continue
         l, t, r, b_ = [int(round(v)) for v in it['box']]
-        if b_ <= 44:
-            continue  # under the status bar on an iPhone (59pt on a 15; content scrolls behind the clock there)
-        l, t = max(0, l), max(44, t); r, b_ = min(im.width - 1, r), min(im.height - 1, b_)
+        l, t = max(0, l), max(0, t); r, b_ = min(im.width - 1, r), min(im.height - 1, b_)  # fix 1-10: no skip at the top of the sky
         if r <= l or b_ <= t:
             continue
         px = sorted(cr(col, x) for x in list(im.crop((l, t, r, b_)).getdata()))
@@ -491,6 +491,18 @@ def check(b):
             ok('%s: "Example" said once' % label, ex == 1, ex)
         S.close()
 
+    # ---- fix 1-10: the top of the sky, swept (every word that scrolls through the top 60pt, at 12pt steps) ----
+    for label, link, scs in (('Moments', A + 's=moments', '#r17msc'), ('Discover', A + 's=discover', '#r17dxsc')):
+        S = Session(b, link, scale=1); S.run(2400); worst = []
+        H = S.ev("document.querySelector('%s').scrollHeight" % scs)
+        for y in range(0, int(H), 12):
+            S.ev("document.querySelector('%s').scrollTop=%d" % (scs, y)); S.run(42)
+            items = [i for i in S.ev(TEXT) if i['box'][1] < 60 and not i['tab']]
+            if items:
+                worst += contrast(S, items)
+        ok('%s: every word ≥ 4.5:1 as it scrolls through the top of the sky (swept at 12pt)' % label, not worst, sorted(set((w[0], w[1]) for w in worst))[:5])
+        S.close()
+
     # ---- the gestures, by Playwright pointer events ----
     S = Session(b, A + 's=moments', scale=1); S.run(2000)
     to(S, '#r17feed [data-m="m1"]', 30); n0 = S.ev("document.querySelectorAll('#r17feed .b-ph[data-ph=m1] .b-stk').length")
@@ -500,6 +512,7 @@ def check(b):
        (sc0[:60], S.ev("JSON.stringify(R13B.PLACED.m1)")))
     ok('double-tap: the caption row says who stuck one on', 'you stuck one on' in S.ev("document.querySelector('#r17feed [data-acts=m1] .b-pm__n').textContent"))
     S.ev("R13B.PLACED.m1=R13B.PLACED.m1.filter(function(s){return s[0]!=='you'})")
+    ok('fix 1-5: the sealed moment has the receipt-row header (mini card, “Friday dinners unlocked a new look”, “Anyone in it can open it”), no lines under the card, its corner up 15%', S.ev("""(function(){var m=document.querySelector('#r17feed .r17-sl'),h=m.querySelector('.r17-rr'),w=m.querySelector('.r16-pw--still');return !!h&&!!h.querySelector('.r17-mini')&&/Friday dinners unlocked a new look/.test(h.textContent)&&/Anyone in it can open it/.test(h.textContent)&&!m.querySelector('.b-pm__f')&&!!w._pk&&m.textContent.split('unlocked a new look').length===2})()"""))
     tray(S); ok('the sticker button opens the Pool page tray in the caption\'s place: "+" first, then the set', S.ev("(function(){var t=document.querySelector('#r17feed [data-acts=m1] #btray');return !!t&&t.querySelector('.b-mk')===t.querySelector('button')&&t.querySelectorAll('.b-ts').length>=4})()"))
     im = S.box('#btray .b-ts[data-k="drippy"] img'); x0, y0 = im[0] + 22, im[1] + 22
     S.pg.mouse.move(x0, y0); S.pg.mouse.down(); S.run(150)
@@ -528,7 +541,10 @@ def check(b):
     S.ev("R12.kit.T.on=false;R12.kit.T.g=0;R12.kit.T.b=0")
     # long-press tapback
     hold(S)
-    ok('long-press a money row (450ms, a tick): the sticker set floats above it in a white pill', S.ev("(function(){var t=document.getElementById('r17tb'),r=document.querySelector('#r17feed .r17-row[data-m=m5]');if(!t||!r)return false;var a=t.getBoundingClientRect(),b=r.getBoundingClientRect();return a.bottom<=b.top+2&&getComputedStyle(t).borderRadius.indexOf('9999')>=0})()"))
+    S.run(400)
+    ok('long-press a money row (450ms, a tick): the sticker set in a white pill at the row\'s right, covering no text (under the row here: a caption is above it)', S.ev("""(function(){var t=document.getElementById('r17tb'),r=document.querySelector('#r17feed .r17-row[data-m=m5]');if(!t||!r)return false;var a=t.getBoundingClientRect(),b=r.getBoundingClientRect();
+      var w=document.createTreeWalker(document.getElementById('r17mb'),NodeFilter.SHOW_TEXT,null),x,hit=false;while((x=w.nextNode())){if(!x.textContent.trim()||t.contains(x))continue;var g=document.createRange();g.selectNodeContents(x);[].forEach.call(g.getClientRects(),function(q){if(q.width&&q.right>a.left&&q.left<a.right&&q.bottom>a.top&&q.top<a.bottom)hit=true;});}
+      return !hit&&Math.abs(a.right-b.right)<1&&a.top>=b.bottom-1&&getComputedStyle(t).borderRadius.indexOf('9999')>=0})()"""))
     pick(S); S.run(1000)
     ok('pick one: it slaps onto the row as a 28 die-cut at the avatar\'s bottom-right, thump; the pill closes', S.ev("(function(){var k=document.querySelector('#r17feed .r17-row[data-m=m5] .r17-tbk'),a=document.querySelector('#r17feed .r17-row[data-m=m5] .r17-av');if(!k||!a)return false;var x=k.getBoundingClientRect(),y=a.getBoundingClientRect();return k.offsetWidth===28&&x.right>y.right&&x.bottom>y.bottom&&!document.getElementById('r17tb')})()"))
     hold(S, 'm6'); S.tap(195, 60); S.run(400)
@@ -543,7 +559,20 @@ def check(b):
     ok('the live add: the row slides in, the drop falls from Kayla\'s face (a tick), lands in the mini card (a thump), the water rises a hair',
        S.ev("(function(){var l=R17.log.map(function(x){return x[0]});return l.indexOf('live:row')>=0&&l.indexOf('drop:fall')>l.indexOf('live:row')&&l.indexOf('drop:land')>l.indexOf('drop:fall')})()") and S.ev("R17.M.lv.fd>0.8"),
        S.ev("JSON.stringify(R17.log.slice(-5))"))
+    ok('fix 1-3: the water in the new row\'s mini card rose to 0.92', abs(float(S.ev("getComputedStyle(document.querySelector('#r17feed > .r17-row .r17-mini')).getPropertyValue('--lv')")) - 0.92) < 0.005)
     ok('Kayla comes to the front of the faces row with a new ring', S.ev("(function(){var f=document.querySelector('#r17faces .r17-face');return f.getAttribute('data-who')==='maya'&&f.classList.contains('is-new')})()"))
+    S.close()
+    S = Session(b, A + 's=moments', scale=1); S.run(2000); S.ev("R17.live()"); over = []; drop = None
+    for k in range(40):
+        S.frame()
+        o = S.ev("""(function(){var out=[],fs=[].filter.call(document.querySelectorAll('#r17faces .r17-face'),function(f){return +getComputedStyle(f).opacity>0.05}).map(function(f){return [f.getAttribute('data-who'),f.querySelector('img').getBoundingClientRect(),f.querySelector('span').getBoundingClientRect()]});
+          for(var i=0;i<fs.length;i++)for(var j=i+1;j<fs.length;j++){[1,2].forEach(function(q){var a=fs[i][q],b=fs[j][q];if(a.right>b.left+0.5&&b.right>a.left+0.5&&a.bottom>b.top&&b.bottom>a.top)out.push(fs[i][0]+'/'+fs[j][0])})}
+          var sl=document.querySelector('#r17feed > .r17-slot');if(sl){var nx=sl.nextElementSibling.getBoundingClientRect(),sb=sl.getBoundingClientRect();if(sb.bottom>nx.top+0.5)out.push('slot over row');}
+          return out})()""")
+        over += o
+    ok('fix 1-3: the slot opens from 0 (never over the row under it) and the faces spring aside without overlapping', not over, sorted(set(over))[:4])
+    S.run(400); drop = S.ev("R17.log.filter(function(l){return /^drop:/.test(l[0])}).length")
+    ok('fix 1-3: the drop (11pt) swells on the new row\'s own avatar and lands in its mini card (fall, then land)', drop == 2 and 'R = 5.5' in SRC and "dropInto(av, card" in SRC, drop)
     # a face opens the friend's page; back and swipe-back
     b0 = S.box('#r17faces .r17-face[data-who="ana"]'); S.tap(b0[0] + 36, b0[1] + 30); S.run(600)
     ok("a face opens their page (pushed, the tab bar hidden, ‹ Moments)", S.ev("(function(){var f=document.getElementById('s-friend');return !!f&&!f.hidden&&document.getElementById('tabbar').classList.contains('is-hidden')&&/Moments/.test(f.querySelector('.r17-back').textContent)&&/s=friend&who=nia/.test(location.search)})()"))
@@ -558,6 +587,8 @@ def check(b):
     ok("the friend's page: face 88, name in display-pool 26, In N Pools with you, rows (64) with the streak mark, the grid 3 × 4pt, one sun action",
        S.ev("(function(){var f=document.getElementById('s-friend');var im=f.querySelector('.r17-fhead img').getBoundingClientRect(),n=getComputedStyle(f.querySelector('.r17-fname')),rows=f.querySelectorAll('.r17-prow'),g=getComputedStyle(f.querySelector('.r17-grid'));return Math.round(im.width)===88&&n.fontSize==='26px'&&/In 2 Pools with you/.test(f.textContent)&&rows.length===2&&Math.round(rows[0].getBoundingClientRect().height)>=64&&rows[0].querySelector('.r16-mk')&&/7.*weeks/.test(rows[0].textContent)&&g.gridTemplateColumns.split(' ').length===3&&g.columnGap==='4px'&&f.querySelectorAll('.r17-sun').length===1})()"))
     ok("no money totals, no counts of what she added, no rings on the friend's page", S.ev("!/\\$/.test(document.getElementById('s-friend').textContent)"))
+    ok("fix 1-9: the streak mark reads the number in Titan One 13, one space, weeks in 13 ink 3; the cards are the card face (deepening, a white top edge); 6 tiles; one footnote", S.ev("""(function(){var f=document.getElementById('s-friend'),n=f.querySelector('.r17-prow .r16-mk__n'),w=f.querySelector('.r17-prow .r16-mk__w'),cf=f.querySelector('.r17-prow .r17-cf'),cs=getComputedStyle(cf),cap=f.querySelectorAll('.r17-cap');
+      return getComputedStyle(n).fontFamily.indexOf('Titan One')>=0&&getComputedStyle(n).fontSize==='13px'&&w.textContent===' weeks'&&getComputedStyle(w).color==='rgb(86, 98, 122)'&&/linear-gradient/.test(cs.backgroundImage)&&/inset/.test(cs.boxShadow)&&cf.offsetWidth===44&&cf.offsetHeight===28&&f.querySelectorAll('.r17-tile').length===6&&cap.length===1&&cap[0].textContent==='Only moments from Pools you’re both in · Example'&&!f.querySelector('.r17-ex')})()"""))
     b2 = S.box('#s-friend .r17-sun'); S.tap(b2[0] + 100, b2[1] + 20); S.run(300)
     ok('Start a Pool with Nia → toast "Example · starting a Pool comes in the next round"', 'starting a Pool comes in the next round' in S.ev("(document.querySelector('.r16-toast')||{}).textContent||''"))
     t1 = S.box('#s-friend .r17-tile'); S.tap(t1[0] + 30, t1[1] + 30); S.run(1400)
@@ -570,9 +601,20 @@ def check(b):
     S.run(4200)
     R = S.ev("(function(){var r=R17.radar();return {rip:r.ripples.length,bobs:r.bobs,ticks:r.ticks,t:r.t}})()")
     log = S.ev("R17.log.map(function(l){return l[0]})")
-    ok('the radar: on mount the drop falls onto your face (a thump) and the first ripple leaves; a ripple every 3.2s', 'radar:drop' in log and R['bobs'] >= 7, R)
+    R = S.ev("(function(){var r=R17.radar();return {rip:r.ripples.length,bobs:r.bobs,ticks:r.ticks,t:r.t,sent:r.sent}})()")
+    ok('the radar: on arrival the drop falls onto your face (a thump) and three ripples leave it', 'radar:drop' in log and R['sent'] == 3 and R['bobs'] >= 10, R)
+    S.run(6000); R2 = S.ev("(function(){var r=R17.radar();return {rip:r.ripples.length,sent:r.sent,bobs:r.bobs}})()")
+    ok('no idle loop: after the three, nothing ripples or bobs on its own (6s later)', R2['sent'] == 3 and R2['rip'] == 0 and R2['bobs'] == R['bobs'], R2)
+    ok('at All vibes, at most five pins (the nearest); every open Pool is still in the list', S.ev("[].filter.call(document.querySelectorAll('.r17-pin'),function(p){return !p.classList.contains('is-out')}).length===5&&document.querySelectorAll('#r17ol li:not(.is-gone)').length===6&&!document.querySelector('[data-id=soccer]')"))
+    ok('no name on or within 8pt of a ring line; the ring labels at 6 o\'clock under each ring, clear of every pin', S.ev("""(function(){var R=document.getElementById('r17radar').getBoundingClientRect(),cx=R.left+R.width/2,cy=R.top+R.height/2,rings=[].map.call(document.querySelectorAll('.r17-ring'),function(r){return r.offsetWidth/2}),bad=[];
+      var span=function(q){var dx=Math.max(q.left-cx,0,cx-q.right),dy=Math.max(q.top-cy,0,cy-q.bottom),mn=Math.hypot(dx,dy),mx=0;[[q.left,q.top],[q.right,q.top],[q.left,q.bottom],[q.right,q.bottom]].forEach(function(p){mx=Math.max(mx,Math.hypot(p[0]-cx,p[1]-cy))});return [mn,mx]};
+      [].forEach.call(document.querySelectorAll('.r17-pin:not(.is-out) .r17-pin__n'),function(n){var g=document.createRange();g.selectNodeContents(n);var s=span(g.getBoundingClientRect());rings.forEach(function(r){if(s[0]<=r+8&&s[1]>=r-8)bad.push(n.textContent)})});
+      var ls=[].map.call(document.querySelectorAll('.r17-rl'),function(l){return l.getBoundingClientRect()}),pins=[].map.call(document.querySelectorAll('.r17-pin:not(.is-out) .r17-pin__c, .r17-pin:not(.is-out) .r17-pin__n'),function(e){return e.getBoundingClientRect()});
+      ls.forEach(function(l,i){if(Math.abs(l.left+l.width/2-cx)>1||l.top<cy+rings[i])bad.push('label '+i);pins.forEach(function(q){if(q.right>l.left&&q.left<l.right&&q.bottom>l.top&&q.top<l.bottom)bad.push('label over pin')})});
+      return bad.length?bad.join(','):true})()""") is True)
     ok('a ripple passing a pin bobs it like a buoy, with a tick at most every 400ms', R['ticks'] >= 2 and R['ticks'] <= R['t'] / 0.4 + 1, R)
-    S.ev("R17.radar().ripples.push({t:0})"); bob = []
+    ok('each ripple is visible: a 2pt sky ring at 70%, fading as it grows', '0.7 * (1 - u)' in SRC and 'c.lineWidth = 2;' in SRC)
+    S.ev("R17.ripple()"); bob = []
     for _ in range(36):
         S.frame(); bob.append(S.ev("(function(){var t=document.querySelector('.r17-pin[data-id=court] .r17-pin__in').style.transform;var m=/,\\s*(-?[\\d.]+)px/.exec(t);return m?+m[1]:0})()"))
     ok('the bob: down about 3pt and back on a spring (ζ 0.5)', 1.5 <= max(bob) <= 4.5 and min(bob) > -2, [round(x, 2) for x in bob[::4]])
@@ -583,31 +625,41 @@ def check(b):
     S.ev("R12.kit.T.on=false;R12.kit.T.g=0"); S.run(300)
     menu(S, None); S.run(300)
     ok('the filter is an iOS pull-down menu (All, Food, Music, Sports, Outdoors, Games, Study), the chosen one checked', S.ev("(function(){var m=document.getElementById('r17menu');return m.matches(':popover-open')&&[].map.call(m.querySelectorAll('button'),function(b){return b.textContent}).join(',')==='All vibes,Food,Music,Sports,Outdoors,Games,Study'&&m.querySelector('[aria-checked=true]').textContent==='All vibes'})()"))
-    m = S.box('#r17menu [data-vibe-pick="sports"]'); S.tap(m[0] + 40, m[1] + 20); S.run(120)
+    sent0 = S.ev("R17.radar().sent"); m = S.box('#r17menu [data-vibe-pick="sports"]'); S.tap(m[0] + 40, m[1] + 20); S.run(120)
     op = S.ev("getComputedStyle(document.querySelector('.r17-pin[data-id=mic]')).transitionDuration")
     S.run(500)
-    ok('choosing Sports fades the other pins and rows out (160ms), a tick; the count follows', S.ev("(function(){var on=[].filter.call(document.querySelectorAll('.r17-pin'),function(p){return !p.classList.contains('is-out')}).map(function(p){return p.getAttribute('data-id')}).sort().join(),rows=[].filter.call(document.querySelectorAll('#r17ol > li'),function(l){return !l.classList.contains('is-gone')}).length;return on==='court,soccer'&&rows===2&&document.getElementById('r17cnt').textContent==='2 open Pools'&&!document.getElementById('r17menu').matches(':popover-open')})()") and '0.16s' in op, op)
+    ok('choosing Sports fades the other pins and rows out (160ms), a tick; the count follows', S.ev("(function(){var on=[].filter.call(document.querySelectorAll('.r17-pin'),function(p){return !p.classList.contains('is-out')}).map(function(p){return p.getAttribute('data-id')}).sort().join(),rows=[].filter.call(document.querySelectorAll('#r17ol > li'),function(l){return !l.classList.contains('is-gone')}).length;return on==='court'&&rows===1&&document.getElementById('r17cnt').textContent==='1 open Pool'&&!document.getElementById('r17menu').matches(':popover-open')})()") and '0.16s' in op, op)
+    ok('a filter change sends one ripple', S.ev("R17.radar().sent") == sent0 + 1, (sent0, S.ev("R17.radar().sent")))
     menu(S, ''); S.run(500)
     b3 = S.box('.r17-pin[data-id="court"]'); S.tap(b3[0] + 64, b3[1] + 22); S.run(800)
-    ok('a pin opens its open Pool (pushed, on its own light tint: Pickup basketball is sun)', S.ev("(function(){var l=document.querySelector('.r17-op');return !!l&&getComputedStyle(l).backgroundColor==='rgb(255, 246, 207)'&&/Pickup basketball/.test(l.textContent)})()"))
+    ok('a pin opens its open Pool (pushed, on its own light tint: Pickup basketball is sky this round)', S.ev("(function(){var l=document.querySelector('.r17-op');return !!l&&getComputedStyle(l).backgroundColor==='rgb(228, 245, 252)'&&/Pickup basketball/.test(l.textContent)})()"))
     S.ev("document.querySelector('.r17-op [data-r17=opback]').click()"); S.run(600)
     S.ev("document.querySelector('#r17dxsc').scrollTop=99999"); S.run(200)
     b4 = S.box('.r17-rank'); S.tap(b4[0] + 100, b4[1] + 20); S.run(800)
     ok('the rank row opens the ranks screen: no boxed card, no progress bar, never money', S.ev("(function(){var l=document.querySelector('.dx-layer--ranks');return !!l&&!l.querySelector('.dx-rank,.dx-bar,.dx-prog')&&!!l.querySelector('.r17-rank')&&!/\\$/.test(l.textContent)})()"))
+    ok('fix 1-8: ranks drops the segment, Ranked by, the info button and the icon tiles; each row: rank, the covered card 44×28, name and who, "7 plans"; aligned, a hairline between each; Example as plain text', S.ev("""(function(){var l=document.querySelector('.dx-layer--ranks'),rows=l.querySelectorAll('.r17-rkrow');if(l.querySelector('.dx-seg,.dx-sort,.dx-info,.dx-tile')||rows.length!==8)return false;
+      var x=null,r=null,ok=true;[].forEach.call(rows,function(w){var n=w.querySelector('.r17-rkn').getBoundingClientRect(),v=w.querySelector('.r17-rkv').getBoundingClientRect();if(x===null){x=n.left;r=v.right;}if(Math.abs(n.left-x)>0.5||Math.abs(v.right-r)>0.5)ok=false;if(!w.querySelector('.r17-cf')||getComputedStyle(w,'::before').height!=='1px')ok=false;});
+      var ex=l.querySelector('.dx-exchip'),cs=getComputedStyle(ex);return ok&&rows[0].querySelector('.r17-rkv').textContent==='7 plans'&&cs.backgroundColor==='rgba(0, 0, 0, 0)'&&cs.fontSize==='13px'})()"""))
     S.close()
     S = Session(b, A + 's=discover', scale=1); S.run(2400)
     ok('gone from the root: the #3 card and bar, the segment, the sort and info buttons, the boxed lists, the mini map, the ink button',
        S.ev("(function(){var r=document.querySelector('#s-discover .dx-root');return !r.querySelector('.dx-rank,.dx-bar,.dx-seg,.dx-sort,.dx-info,.dx-card,.dx-map,.dx-btn--ink')})()"))
-    ok('Discover says "plans only" once (the lede), and nothing on it shows money', S.ev("(function(){var t=document.querySelector('#s-discover').textContent;return (t.match(/Plans only/g)||[]).length===1&&!/\\$/.test(t)})()"))
+    ok('Discover says it once (the lede: "Plans near you. Money stays in private Pools."), and nothing on it shows money', S.ev("(function(){var t=document.querySelector('#s-discover').textContent;return (t.match(/Money stays in private Pools/g)||[]).length===1&&/Plans near you\\. Money stays in private Pools\\./.test(t)&&!/\\$/.test(t)})()"))
+    S.ev("document.querySelector('#r17dxsc').scrollTop=0"); S.run(100); s0 = S.ev("R17.radar().sent")
+    S.drag([(195, 60 + i * 9) for i in range(0, 26)]); S.run(600)
+    spn = S.ev("document.getElementById('r17dptr').classList.contains('is-spin')"); S.run(1500)
+    ok('pull to refresh on Discover: the iOS spinner, and one ripple', spn and S.ev("R17.radar().sent") == s0 + 1, (spn, s0, S.ev("R17.radar().sent")))
     S.close()
     # joining
     S = Session(b, A + 's=dx-open', scale=1); S.run(2000)
     ok('the open Pool: photo ~300, title 26, Sports · 18+, the lock line once, rows on line-tint hairlines, the map crop 64×48', S.ev("(function(){var l=document.querySelector('.r17-op'),c=l.querySelector('.r17-cover').getBoundingClientRect(),m=l.querySelector('.r17-map').getBoundingClientRect();return Math.abs(c.height-300)<2&&getComputedStyle(l.querySelector('.r17-opt')).fontSize==='26px'&&/Sports · 18\\+/.test(l.textContent)&&(l.textContent.match(/Money stays in private Pools/g)||[]).length===1&&Math.round(m.width)===64&&Math.round(m.height)===48&&l.querySelectorAll('.r17-fact').length===4})()"))
-    ask(S); S.run(300)
+    ask(S); S.run(330)
+    fl = S.ev("""(function(){var f=document.querySelector('.r17-op .r17-joinf');if(!f)return 'none';f.style.pointerEvents='auto';var r=f.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),out=[!!h&&f.contains(h),!!f.querySelector('img'),Math.round(r.width)];f.style.pointerEvents='';return out})()""")
+    ok('fix 1-1: your face is on top of the page all the way (inside the open Pool\'s layer), and stays a face', fl != 'none' and fl[0] and fl[1], fl)
     S.run(600); mid = S.ev("(function(){return [document.getElementById('r17gl').textContent,document.querySelector('#r17opdock').textContent]})()")
     ok('Ask to join: your face lifts and falls as the drop into the going faces (a tick, then a thump); 8 going · 2 spots left; Requested',
        S.ev("(function(){var l=R17.log.map(function(x){return x[0]});return l.indexOf('join:fall')>l.indexOf('join:tap')&&l.indexOf('join:land')>l.indexOf('join:fall')})()") and mid[0] == '8 going · 2 spots left' and 'Requested' in mid[1] and 'Dani approves everyone who joins' in mid[1], mid)
-    ok('…the faces opened a gap and your face is in the row, after your friend', S.ev("(function(){var f=document.querySelectorAll('#r17gf .r17-gf');return f[1]&&f[1].classList.contains('is-me')&&f.length===8})()"))
+    ok('…your face is in the row after your friend; real faces, at most five, then "+3"; Requested is white', S.ev("(function(){var f=document.querySelectorAll('#r17gf .r17-gf'),m=document.querySelector('#r17gf .r17-gmore'),q=document.querySelector('#r17opdock .r17-quiet');return f[1]&&f[1].classList.contains('is-me')&&f.length===5&&[].every.call(f,function(x){return !!x.querySelector('img')})&&m&&m.textContent==='+3'&&getComputedStyle(q).backgroundColor==='rgb(255, 255, 255)'})()"))
     S.run(2000)
     ok('about 1.6s later: a toast "Dani let you in", the button becomes sun "Add to calendar"', 'Dani let you in' in S.ev("document.querySelector('.r16-toast').textContent") and S.ev("!!document.querySelector('#r17opdock .r17-sun[data-r17=cal]')"))
     c0 = S.box('#r17opdock .r17-sun'); S.tap(c0[0] + 100, c0[1] + 20); S.run(200)

@@ -1,5 +1,72 @@
 # Round 17 · Moments and Discover, a light review
 
+## Fix pass 1 (17b, `FIXES-1.md`, after three blind judges: MOM 6.5 / 6 / 7 · FRIEND 7 / 6.5 / 6.5 · DX 6 / 5.5 / 6 · JOIN 6 / 6 / 6; this section wins over everything below)
+1. **Joining: your face shows the whole way.** It is a 28 face inside the open Pool's layer (`.r17-joinf`, above the dock), with no bead.
+   - It lifts from the button: 1.1, the float shadow, a tick.
+   - It goes left along the button, up the left gutter (left of every icon's words), then across at the going row's height into the gap that opens after your friend. It crosses no word.
+   - It lands with a small crown in the Pool's deep colour, with a thump.
+2. **The open Pool page.**
+   - Real faces in the going row, at 28: your friends, you once you've asked, then the others. At most five, then "+2" / "+3" in 13 ink 2.
+   - The faces of people you haven't met are example crops from the example open-Pool photos: `r17/img/go-*.webp`.
+   - On the tint, "Requested" is a white quiet button with the hairline-soft shadow. The map crop has the hairline-soft shadow.
+   - **Pickup basketball is sky this round** (`pool-sky-tint`); no open Pool uses sun, and the sun tint goes to the gate.
+   - The lock line is "Plans only. Money stays in private Pools." (one line). The start screen says the same.
+3. **The live add.**
+   - The slot at the top of the feed opens from 0 to the row's height as the row fades in (`.r17-slot`, overflow hidden), so nothing draws over the row under it.
+   - In the faces row, the faces ahead of Kayla spring aside first, then her face comes in at the front (no overlap, checked frame by frame).
+   - The drop (the Pool page's, 11pt) swells on the **new row's own avatar**, on its right rim under the name's baseline. It lets go on a short arc into the row's mini card, crossing no word: a tiny crown and a white ripple.
+   - The card's water rises 0.80 → 0.92.
+4. **The tapback** sits at the pressed row's right. It floats above the row when nothing written is there; otherwise it opens under the row in a slot that pushes the rows down (`.r17-tbslot`). It never covers text (checked against every text box).
+5. **The sealed moment** has the receipt-row header:
+   - the Pool's own photo as its avatar, "**Friday dinners** unlocked a new look", and the mini card with "Anyone in it can open it" (13 ink 3);
+   - the duplicate lines under the card are gone;
+   - the cover rests with its corner up 15% of its width (R16's `restCovers`, run once the card has a size).
+6. **The radar, calmer.**
+   - 1 mi is 100pt. At most five pins show at All vibes, the nearest. Morning trail loop (1.9 mi) shows when you pick Outdoors.
+   - Laid out by a search so that no name sits on or within 8pt of a ring line, and the ring labels ("0.5 mi", "1 mi") sit at 6 o'clock under each ring, clear of every pin.
+   - **Pickup soccer is gone** from the examples, so "6 open Pools".
+   - The subtitle is "Plans near you. Money stays in private Pools."
+7. **No idle loop.** On arrival the drop falls onto your face and three ripples leave it (at 0, 0.8 and 1.6s). After that the radar is still.
+   - A filter change sends one ripple, and so does a pull to refresh. Discover now has the iOS pull to refresh too.
+   - Each ripple is a 2pt sky ring at 70%, fading as it grows. Pins bob only then.
+   - The radar pauses while a page is pushed over it.
+   - Tilt drift stays: it answers the phone, so it isn't idle.
+8. **The ranks screen** is rebuilt as one aligned list after the rank row.
+   - Each row: the rank (16 bold, a 24pt column), the Pool's covered card 44 × 28, the name and who's in it, "7 plans" at the right.
+   - A hairline sits between each row.
+   - No segment, no "Ranked by", no info button, no icon tiles.
+   - "Example" is plain 13 ink 3 text, here and on Start.
+9. **The friend's page.**
+   - The streak mark reads the drop, the number in Titan One 13, one space, "weeks" in 13 ink 3.
+   - The 44 × 28 cards are the card face (`.r17-cf`: the water's deepening and a 1px white 16% top edge).
+   - The grid shows six tiles in two rows. The older example moments (`OLDER`) come from the shared Pools and use the example open-Pool photos.
+   - One footnote: "Only moments from Pools you're both in · Example".
+10. **Contrast at the top of the sky.** The 44pt skip in the checks is gone.
+    - A new sweep scrolls Moments and Discover 12pt at a time and reads every word in the top 60pt.
+    - Ink 3 fails there by a hair (4.40–4.47:1 on sky 2). The Moments feed's 13pt lines (the mini card's line and "… stuck one on") are now **ink 2**. Discover passes as it is.
+    - At 390 × 664 the sun buttons, the radar's filter and Post stay fully visible.
+
+- **Version** 17b: `index.html`, the panel's `V` and its links.
+- **The panel:** the seven before | afters and their markers are re-measured, and the notes say the above.
+- **Checks: 186 of 186.** New ones:
+  - the sweep at the top of the sky;
+  - the slot and the faces never overlapping, frame by frame;
+  - the drop from the row's own avatar, and the 0.92 rise;
+  - the tapback covering no text;
+  - the sealed header;
+  - three ripples then none for 6s, one per filter change and per refresh, the ripple's 2pt / 70%;
+  - five pins, names clear of the rings, the labels at 6 o'clock;
+  - the face on top all the way and still a face;
+  - five real faces with "+3", Requested white, the sky tint;
+  - ranks aligned, with hairlines, no tiles, Example as text;
+  - the friend's mark, card faces, six tiles and one footnote;
+  - Titan One 13 is allowed (DESIGN.md's streak mark on a meta line).
+  - A word counts as shown only if its middle, top and bottom all hit it. A word half under the action bar's fade is scrolling away and is not read; the start screen's "Tomorrow" chip sits there at rest.
+- **Doubts:**
+  - The stranger faces are crops from the example photos (candid, a little soft at 28 @3x).
+  - The sun tint question is open for the gate.
+
+
 `r17/` is a copy of `r16/` with the R16 lock pinned (`r16.js` OPT 4, `app.js` OPT 1). Everything new lives in `r17.js` and `r17.css`, loaded last (before `switcher.js`); `index.html` versions every file `?v=17a`. `r16/` is untouched. Brief: `BRIEF.md`. References: `REFS.md`. Names, photos, places, plans and amounts are examples, labelled once per screen.
 
 This is one version each, not three options: the Moments tab with a friend's page, and Discover with an open Pool and joining it, rebuilt on DESIGN.md with the locked physics folded in. The review panel shows Before (the R16 lock) | After of the same states.
@@ -204,7 +271,7 @@ New parts this round would add, if he keeps them:
    - That band sits under the status bar on an iPhone, so the checks skip the top 44pt.
    - Say so in the Colors section, or move the sky's first stop.
 
-## Checked (Playwright, Chromium, paused clock, routes, no server): 171 of 171
+## Checked (Playwright, Chromium, paused clock, routes, no server): 171 of 171 before fix pass 1 (186 of 186 after it, see the top)
 `r17/tools/judge.py checks` writes `/home/claude/judge/r17/checks.json`.
 - **17 screen states, each read as rendered:** Moments top, feed, rows, end, tray and tapback; the friend's page and the page scrolled; Discover top, list and menu; the open Pool, scrolled, requested and let in; ranks; start. For each:
   - text sizes only Figtree 13 / 14 / 16, Fraunces 26 / 34, Titan One 20 / 34 (the money sign's Figtree inside a money figure counts as money);
