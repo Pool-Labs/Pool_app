@@ -104,7 +104,9 @@
      - A faint glint in the pane moves with the tilt (R12's T).
      - The thaw: one feathered radial clearing from the middle of the page outward (the header's tint returns evenly), four drips running
        down the frost at the sides into the water, the skin breaking with a soft crack and a small wave. */
-  var XA = { grow: 0.45, rest: 0.25 }, BAND = 20, CORNER = 84;
+  /* 16e (his note: "exaggerate it", read at arm's length in a second): a band 40pt deep, white 55% at the edge, fronds as visible as on the
+     card's Freeze (white 70% settling to 45%), a clearly visible skin on the water */
+  var XA = { grow: 0.7, rest: 0.45 }, BAND = 40, CORNER = 104;
   function PageIce(page, o) {
     var KT = o.KT, head = page.querySelector('#bhead'), seaH = page.querySelector('#bsea'), F = seaH && seaH._F;
     if (!head || !seaH || !F || !F.W) { return null; }
@@ -127,7 +129,8 @@
     /* the masks: each edge a gradient that is full at the edge and gone at the band's width (feathered over all of it), the corners round;
        the thaw's clearing intersects them (CSS mask-composite) */
     /* full pane at the edge, eased out to nothing over the band's width (a smoothstep in five stops: no edge anywhere) */
-    function band(dir, w) { return 'linear-gradient(' + dir + ',#000 0,#000 ' + (w * 0.3).toFixed(1) + 'px,rgba(0,0,0,.78) ' + (w * 0.48).toFixed(1) + 'px,rgba(0,0,0,.42) ' + (w * 0.66).toFixed(1) + 'px,rgba(0,0,0,.12) ' + (w * 0.84).toFixed(1) + 'px,transparent ' + w.toFixed(1) + 'px)'; }
+    /* full at the edge, eased to nothing over the band's 40pt (most of it in the outer half: light by the first bubble at 20pt) */
+    function band(dir, w) { return 'linear-gradient(' + dir + ',#000 0,rgba(0,0,0,.8) ' + (w * 0.12).toFixed(1) + 'px,rgba(0,0,0,.5) ' + (w * 0.28).toFixed(1) + 'px,rgba(0,0,0,.24) ' + (w * 0.46).toFixed(1) + 'px,rgba(0,0,0,.08) ' + (w * 0.66).toFixed(1) + 'px,transparent ' + w.toFixed(1) + 'px)'; }
     function corner(at, c) { return 'radial-gradient(circle at ' + at + ',#000 0,#000 ' + (c * 0.2).toFixed(1) + 'px,rgba(0,0,0,.55) ' + (c * 0.5).toFixed(1) + 'px,rgba(0,0,0,.16) ' + (c * 0.78).toFixed(1) + 'px,transparent ' + c.toFixed(1) + 'px)'; }
     function clearing(cy) { return st.R === null ? 'linear-gradient(#000,#000)' : 'radial-gradient(circle at ' + (W / 2) + 'px ' + cy.toFixed(1) + 'px,transparent ' + Math.max(0, st.R).toFixed(1) + 'px,#000 ' + (Math.max(0, st.R) + 120).toFixed(1) + 'px)'; }
     function setMask(e, layers, n) {
@@ -138,7 +141,8 @@
     function paintPanes() {
       var fw = st.fw, fc = st.fc;
       /* the header: the top band and both sides, the top corners; nothing reaches the $240 */
-      setMask(PH, [clearing(H / 2), 'linear-gradient(#000,#000)', band('to bottom', Math.min(fw * 1.1, TT)), band('to right', fw), band('to left', fw), corner('0 0', fc), corner('100% 0', fc)], 7);
+      /* the header: its sides (the page's edges) and a soft wash in its top corners only; nothing reaches the title or the $240 */
+      setMask(PH, [clearing(H / 2), 'linear-gradient(#000,#000)', band('to right', fw), band('to left', fw), corner('0 0', fc), corner('100% 0', fc)], 6);
       /* the sides down to the water, fading out just above it */
       /* (no corners down here: the chat's last rows come close to the water) */
       setMask(PB, [clearing(H / 2 - Hh), 'linear-gradient(to top,transparent 0,#000 18px)', band('to right', fw), band('to left', fw)], 4);
@@ -208,7 +212,19 @@
     var sk = document.createElement('canvas'); sk.className = 'r16-skin'; sk.setAttribute('aria-hidden', 'true');
     seaH.appendChild(sk); var sx = sk.getContext('2d'), SW = 0, SH = 0;
     var sky3 = o.sky3 || [221, 244, 255], SA = 0.3292, SC = [0, 1, 2].map(function (i) { return Math.round((255 * 0.1892 + sky3[i] * 0.14) / SA); });
-    var skin = { g: 0, a: 1, gaps: null }, SKIN = 7;
+    var skin = { g: 0, a: 1, gaps: null }, SKIN = 10;
+    /* two or three fronds in the skin, riding the surface: segments as [x, depth under the surface] */
+    var SF = [];
+    /* each: a stem from the surface running down across the skin at 25–35°, branches at ±60° every 3.5pt (an ice crystal, not a comb) */
+    [0.27, 0.58, 0.83].forEach(function (fx, n) {
+      var x0 = W * fx + (r() - 0.5) * 24, dir = n % 2 ? 1 : -1, ang = 0.3 + r() * 0.12, px0 = x0, pd = 1.2, run = 0, side = 1;
+      while (pd < SKIN - 2.4 && run < 20) {
+        var nx = px0 + Math.cos(ang) * 1.6 * dir, nd = pd + Math.sin(ang) * 1.6;
+        SF.push([px0, pd, nx, nd, 1]); run += 1.6;
+        if (run > 3 && run % 4.8 < 1.6) { var ba = ang + side * 0.95, bl = 2.4 + r() * 1.4; SF.push([nx, nd, nx + Math.cos(ba) * bl * dir, Math.max(0.8, Math.min(SKIN - 1.5, nd + Math.sin(ba) * bl)), 0.75]); side = -side; } /* sparse, alternating */
+        px0 = nx; pd = nd; ang += (r() - 0.5) * 0.12;
+      }
+    });
     function drawSkin() {
       var w = F.W, h = F.CH; if (!w || !h) { return; }
       if (Math.abs(w - SW) > 0.5 || Math.abs(h - SH) > 0.5) { SW = w; SH = h; sk.width = Math.round(w * dpr); sk.height = Math.round(h * dpr); sk.style.width = w + 'px'; sk.style.height = h + 'px'; }
@@ -218,12 +234,12 @@
       /* coverage across x as one horizontal gradient (it grows in from the walls, and splits where it breaks) */
       var hz = function (a0, rgb) { var g = sx.createLinearGradient(0, 0, w, 0); for (var gx = 0; gx <= w; gx += 6) { g.addColorStop(gx / w, 'rgba(' + rgb + ',' + (a0 * cov(gx)).toFixed(3) + ')'); } return g; };
       var band2 = function (d0) { sx.beginPath(); sx.moveTo(0, F.sy(0)); for (var q = 0; q <= w; q += 3) { sx.lineTo(q, F.sy(q)); } sx.lineTo(w, F.sy(w)); for (q = w; q >= 0; q -= 3) { sx.lineTo(q, F.sy(q) + d0); } sx.lineTo(0, F.sy(0) + d0); sx.closePath(); };
-      var col = SC.join(',');
-      /* a 7pt skin of the pane, whiter toward its top (three layers), and a 1px white top edge */
-      band2(SKIN); sx.fillStyle = hz(SA * 0.75, col); sx.fill();
-      band2(SKIN * 0.66); sx.fillStyle = hz(SA * 0.2, col); sx.fill();
-      band2(SKIN * 0.34); sx.fillStyle = hz(SA * 0.2, col); sx.fill();
-      sx.beginPath(); for (var q2 = 0; q2 <= w; q2 += 2) { sx[q2 ? 'lineTo' : 'moveTo'](q2, F.sy(q2) + 0.5); } sx.lineWidth = 1; sx.strokeStyle = hz(0.9, '255,255,255'); sx.stroke();
+      /* a 10pt skin of white 30% (a breath of sky in it), softening in its lowest 3pt, a 1px white top edge, and its fronds */
+      band2(SKIN * 0.7); sx.fillStyle = hz(0.3, '250,253,255'); sx.fill();
+      band2(SKIN); sx.fillStyle = hz(0.12, '250,253,255'); sx.fill();
+      sx.beginPath(); for (var q2 = 0; q2 <= w; q2 += 2) { sx[q2 ? 'lineTo' : 'moveTo'](q2, F.sy(q2) + 0.5); } sx.lineWidth = 1; sx.strokeStyle = hz(0.95, '255,255,255'); sx.stroke();
+      sx.lineCap = 'round';
+      SF.forEach(function (f) { var c2 = cov(f[0]); if (c2 < 0.02) { return; } sx.lineWidth = f[4]; sx.strokeStyle = 'rgba(255,255,255,' + (0.75 * c2).toFixed(3) + ')'; sx.beginPath(); sx.moveTo(f[0], F.sy(f[0]) + f[1]); sx.lineTo(f[2], F.sy(f[2]) + f[3]); sx.stroke(); });
     }
     /* ---------- the glint: the pane catches the tilt (R12's T); on a desk it rests ---------- */
     function glintAt() { var Tt = KT.T || { on: false, g: 0, b: 0 }; return Tt.on ? 210 + Tt.g * 560 + Tt.b * 220 : 210; }

@@ -223,12 +223,12 @@ button.r16-row { cursor: pointer; }
 /* Clear and Your photo: the photo sharp through the Pool's colour (a print in the card's colour) */
 html[data-r16="4"] .r16-mc__mul.is-clear img, html[data-r16="4"] .r15-card__mul.is-clear img { filter: none; transform: none; }
 
-/* ---------- The iced Pool page (r16c.js, lock fixes 16d): the card's Freeze pane (white 22% over a 14% sky-3 wash, its grain, a 6px blur)
-   as a band feathered in from the page's edges, masked by r16c.js; in the header under its words, over the Pool's own tint; a glint at
+/* ---------- The iced Pool page (r16c.js, lock fixes 16d, louder in 16e): the card's Freeze pane at frost strength (white 55% at the edge
+   under a 25% sky-3 tint, its grain, a 6px blur) as a band feathered in from the page's edges over 40pt, masked by r16c.js; in the header under its words, over the Pool's own tint; a glint at
    --gx that moves with the tilt ---------- */
 .r16-fz { position: absolute; left: 0; right: 0; pointer-events: none; --gx: 210px;
   background-image: linear-gradient(115deg, transparent calc(var(--gx) - 70px), rgba(255, 255, 255, .3) var(--gx), transparent calc(var(--gx) + 70px)), var(--r15-grain, none),
-    linear-gradient(color-mix(in srgb, var(--color-sky-3) 14%, transparent), color-mix(in srgb, var(--color-sky-3) 14%, transparent)), linear-gradient(rgba(255, 255, 255, .22), rgba(255, 255, 255, .22));
+    linear-gradient(color-mix(in srgb, var(--color-sky-3) 25%, transparent), color-mix(in srgb, var(--color-sky-3) 25%, transparent)), linear-gradient(rgba(255, 255, 255, .55), rgba(255, 255, 255, .55));
   background-size: 100% 100%, 96px 96px, 100% 100%, 100% 100%; background-repeat: no-repeat, repeat, no-repeat, no-repeat;
   -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .r16-fz--head { z-index: 0; }
@@ -313,3 +313,10 @@ html .r16-mc__mul.is-photo img, html[data-r16] .r15-card__mul.is-photo.is-clear 
 .r16-wline { margin: var(--spacing-lg) 0 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); text-align: center; }
 /* the reminder and the frozen line on the meta line: 13 ink 2 (the rest of the line stays the locked 13 ink 3) */
 html[data-r16="4"] #r16meta { color: var(--color-ink-2); }
+/* 16e: in the lock a frozen streak's drop glyph turns to ice (sky 3, a 1px white rim with a sky line outside it so it reads on white, a tiny
+   frond); the number stays ink; no pane */
+.r16-drop__ice { pointer-events: none; }
+.r16-drop__ib { fill: none; stroke: var(--color-sky); stroke-width: 2.2; }
+.r16-drop__ic { fill: var(--color-sky-3); stroke: #fff; stroke-width: 1; }
+.r16-drop__ifr { fill: none; stroke: #fff; stroke-width: .8; stroke-linecap: round; }
+html[data-r16="4"] .r16-mk__x { display: none; }

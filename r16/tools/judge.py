@@ -349,7 +349,7 @@ def check_lock(b):
     ok('lock freeze: the water keeps its swell and its colour (never stopped, never iced through)', S.ev("(function(){var F=document.querySelector('#bsea')._F;return !F._r16hold&&F.o.swell>4})()"))
     sk = S.ev("""(function(){var c=document.querySelector('.r16-skin'),d=c.width/c.clientWidth,im=c.getContext('2d').getImageData(0,0,c.width,c.height).data,worst=0;
       for(var x=10;x<c.clientWidth-10;x+=20){var top=null,bot=null;for(var y=0;y<c.height;y++){if(im[(y*c.width+Math.round(x*d))*4+3]>3){if(top===null)top=y;bot=y;}}if(top!==null)worst=Math.max(worst,(bot-top+1)/d);}return worst})()""")
-    ok('lock freeze: only a thin ice skin on the water (≤ 8pt thick)', 0 < sk <= 8.5, sk)
+    ok('lock freeze: a clearly visible ice skin on the water, about 10pt (≤ 11)', 7 <= sk <= 11, sk)
     fr = S.ev("(function(){var r=document.querySelector('.r16-frow');return r&&r.innerText.replace(/\\s+/g,' ').trim()})()")
     ok('lock freeze: the chat\'s frozen row carries the trust line: … Share a moment to thaw it. / Your money and cards work as normal. (13 ink 3)', fr == 'Friday dinners froze at 7 weeks. Share a moment to thaw it. Your money and cards work as normal.' and S.ev("getComputedStyle(document.querySelector('.r16-frow .b-rc__s')).color") == 'rgb(86, 98, 122)', fr)
     ml2 = S.ev(VTXT + "('#bhead .b-cline')")
@@ -368,22 +368,23 @@ def check_lock(b):
             a1, a0 = p1[xx, yy], p0[xx, yy]
             if abs(a1[0] - a0[0]) + abs(a1[1] - a0[1]) + abs(a1[2] - a0[2]) > 3:
                 diff.add((xx, yy))
-    inner = [q for q in diff if 20 <= q[0] < W1 - 20 and q[1] > 26 and not (q[1] < 110 and (q[0] < 104 or q[0] > W1 - 104))]
+    inner = [q for q in diff if 40 <= q[0] < W1 - 40 and q[1] > 26 and not (q[1] < 110 and (q[0] < 104 or q[0] > W1 - 104))]
     def hits(rects):
         return sum(1 for (xx, yy) in diff for r_ in rects if r_[0] <= xx < r_[2] and r_[1] <= yy < r_[3])
     vis = [[r_[0], max(r_[1], rg['head']), r_[2], min(r_[3], rg['water'])] for r_ in rg['bubbles']]
-    hm, hw, hbb = hits(rg['money']), hits(rg['words']), hits(vis)
-    ok('lock frost: a band from the page\'s edges, gone by 20pt (the top corners a little further); none behind the $240, the title, the meta line or any bubble (under the round buttons only the corners\' pane) (%d ice pixels; inside: %d, money: %d, words: %d, bubbles: %d)' % (len(diff), len(inner), hm, hw, hbb),
+    hm, hw = hits(rg['money']), hits(rg['words'])
+    # the fronds (16e: as visible as the card's) never over a bubble, the title, the meta line or the $240
+    hbb = S.ev('''(function(R){var c=document.querySelector('.r16-pice'),d=c.width/c.clientWidth,im=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;
+      R.forEach(function(r){for(var y=Math.max(0,Math.floor(r[1]*d));y<Math.min(c.height,Math.ceil(r[3]*d));y++)for(var x=Math.max(0,Math.floor(r[0]*d));x<Math.min(c.width,Math.ceil(r[2]*d));x++){if(im[(y*c.width+x)*4+3]>2)n++;}});return n})(%s)''' % json.dumps(vis + rg['words'] + rg['money']))
+    ok('lock frost: a band feathered in from the page\'s edges over 40pt (the header\'s top corners a soft wash); nothing behind the $240, the title or the meta line; no frond over a bubble (%d ice pixels; inside 40pt: %d, money: %d, words: %d, frond pixels on bubbles and words: %d)' % (len(diff), len(inner), hm, hw, hbb),
        len(diff) > 2000 and not inner and hm == 0 and hbb == 0 and hw == 0)
     S.close()
     # settled: words ≥ 4.5:1 on the frost (the header) and the frost's colour, and the glint follows the tilt
     S = Session(b, L4, scale=2); S.run(1600); S.ev("R16.freeze('fd',true)"); S.run(900)
     wc = dark_contrast(S, ['.b-name', '.b-bal', '#r16meta', '.r16-mk--meta .r16-mk__w', '.r16-frow .b-rc__l', '.r16-frow .b-rc__s'], ['.b-name', '.b-bal', '.b-cline', '.r16-mk__x', '.r16-frow .b-rc__t'])
     ok('lock frozen: every word in the header and the frozen row ≥ 4.5:1 (worst %s)' % min(wc.values()), min(wc.values()) >= 4.5, wc)
-    mkc = S.ev("""(function(){var c=document.querySelector('#bhead .r16-mk__x'),x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data,minx=1e9,miny=1e9,maxx=-1,maxy=-1,n=0;
-      for(var y=0;y<c.height;y++)for(var i=0;i<c.width;i++){if(d[(y*c.width+i)*4+3]>8){n++;minx=Math.min(minx,i);maxx=Math.max(maxx,i);miny=Math.min(miny,y);maxy=Math.max(maxy,y);}}
-      return n/((maxx-minx+1)*(maxy-miny+1))})()""")
-    ok('lock frozen mark: a crisp small pane over the drop and the number (it fills its rounded box: %s)' % round(mkc, 3), mkc >= 0.93)
+    dm = S.ev("(function(){var m=document.querySelector('#bhead .r16-mk'),lv=m.querySelector('.r16-drop__ivl'),ic=m.querySelector('.r16-drop__ic');return [+lv.getAttribute('y'),getComputedStyle(ic).fill,getComputedStyle(ic).stroke,getComputedStyle(m.querySelector('.r16-mk__x')).display,!!m.querySelector('.r16-drop__ifr')]})()")
+    ok('lock frozen mark: the drop itself is ice (sky 3, a white rim, a frond), no pane or box, the number stays as it was', dm[0] <= 0 and dm[1] == 'rgb(221, 244, 255)' and dm[2] == 'rgb(255, 255, 255)' and dm[3] == 'none' and dm[4], dm)
     GSUM = "document.querySelector('.r16-fz--body').style.getPropertyValue('--gx')"
     a0 = S.ev(GSUM)
     S.ev("R12.kit.T.on=true;R12.kit.T.g=0.32;R12.kit.T.b=0.1"); S.run(200)
@@ -491,14 +492,14 @@ def check_lock(b):
     html = (ROOT / 'r16' / 'index.html').read_text()
     refs = re.findall(r'(?:href|src)="([^"]+\.(?:css|js)[^"]*)"', html)
     sw = (ROOT / 'r16' / 'switcher.js').read_text()
-    ok('lock version 16d everywhere (css and js, the panel\'s V and LINK)', refs and all(r.endswith('?v=16d') for r in refs if not r.startswith('..')) and "var V = '?v=16d'" in sw and "'&v=16d'" in sw and '?v=16c' not in html, [r for r in refs if not r.endswith('?v=16d')])
+    ok('lock version 16e everywhere (css and js, the panel\'s V and LINK)', refs and all(r.endswith('?v=16e') for r in refs if not r.startswith('..')) and "var V = '?v=16e'" in sw and "'&v=16e'" in sw and '?v=16d' not in html, [r for r in refs if not r.endswith('?v=16e')])
     S = Session(b, 'r16/?opt=4&s=pool&p=fd&review=1', scale=1); S.pg.add_style_tag(content='#r9h{display:block!important}'); S.run(1600)
     pn = S.ev("""(function(){var p=document.getElementById('r9p'),o=[].map.call(p.querySelectorAll('.op'),function(e){return [e.getAttribute('data-opt'),e.classList.contains('on'),e.classList.contains('cut'),e.querySelector('em').textContent]});
       var imgs=[].map.call(p.querySelectorAll('img'),function(i){return i.getAttribute('src')});return {o:o,ch:p.querySelectorAll('.ch').length,cmp:p.querySelectorAll('[data-cmp]').length,picks:p.querySelectorAll('[data-pick]').length,
-      note:/iOS 26\\.5/.test(p.innerText),imgs:imgs,v:imgs.every(function(s){return /\\?v=16d/.test(s)}),open:document.documentElement.classList.contains('r9open'),feel:p.querySelectorAll('[data-feel]').length,sw:!!p.querySelector('input[type=checkbox][switch]')}})()""")
+      note:/iOS 26\\.5/.test(p.innerText),imgs:imgs,v:imgs.every(function(s){return /\\?v=16e/.test(s)}),open:document.documentElement.classList.contains('r9open'),feel:p.querySelectorAll('[data-feel]').length,sw:!!p.querySelector('input[type=checkbox][switch]')}})()""")
     missing = [i for i in pn['imgs'] if not (ROOT / 'r16' / i.split('?')[0]).exists()]
     ok('lock panel: opens on the lock; options 1 and 3 faded as Before', pn['open'] and pn['o'] == [['4', True, False, '1 and 3 together'], ['1', False, True, 'Before'], ['3', False, True, 'Before']], pn['o'])
-    ok('lock panel: 8 changes, before | after of the same state, every picture there, versioned 16d', pn['ch'] == 8 and pn['cmp'] == 8 and pn['v'] and not missing, missing or (pn['ch'], pn['cmp']))
+    ok('lock panel: 8 changes, before | after of the same state, every picture there, versioned 16e', pn['ch'] == 8 and pn['cmp'] == 8 and pn['v'] and not missing, missing or (pn['ch'], pn['cmp']))
     ok('lock panel: no name picker; Feel it with the iPhone check note and the switch', pn['picks'] == 0 and pn['note'] and pn['feel'] == 2 and pn['sw'])
     S.close()
 

@@ -10,14 +10,14 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=16d';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var V = '?v=16e';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
   var KEY = 'r16c-ratings';                           /* where the ratings live in localStorage (the lock's own) */
   var APP = function () { return window.R16; };       /* the round's API: .opt, .play(kind) */
   var HOME = { '1': 's=pool&p=fd', '2': 's=home', '3': 's=you', '4': 's=pool&p=fd' };
   /* LINK(opt, extra): the prototype's own URL for an option (keeps &name) */
   var LINK = function (opt, extra) {
     var q = new URLSearchParams(location.search), keep = ['name'].filter(function (k) { return q.get(k); }).map(function (k) { return '&' + k + '=' + q.get(k); }).join('');
-    return location.pathname + '?opt=' + opt + '&' + HOME[opt] + keep + (extra || '') + '&v=16d';
+    return location.pathname + '?opt=' + opt + '&' + HOME[opt] + keep + (extra || '') + '&v=16e';
   };
   /* a play kind that only exists in one option opens that option instead of playing here */
   var NEEDS = { pathpeel: '4', yourlooks: '4', wear: '4', photo: '4', share: '4', wallet: '2' };
@@ -29,10 +29,10 @@
   /* each change: before | after of the same state. marks: [x, y, note] in the image's own points (w × h), on the After side */
   var CHANGES = [
     { title: 'The Pool page, frozen', w: 390, h: 844, before: 'c-frozen-before', after: 'c-frozen-after', play: 'skip', clips: ['k-freeze-before', 'k-freeze-after'],
-      marks: [[300, 18, 'The card’s Freeze pane (white 22% over a sky-3 wash, a 6px blur) as a band feathered in from the edges, fronds mostly in the corners, with cracking sounds and a tick on each crack. The header keeps its tint; nothing behind the $240'],
-              [380, 420, 'Down each side, gone by 20pt: never over a bubble'],
-              [300, 738, 'The water stays red and keeps its swell: only a thin ice skin forms on its surface'],
-              [240, 102, 'The header stays three lines: 7 weeks · frozen, the drop and number under one crisp small pane'],
+      marks: [[300, 18, 'The page edges frost over: white 55% at the edge under a sky-3 tint, feathered over 40pt; fronds as visible as on the card’s Freeze; a soft wash in the header’s top corners; cracking sounds and a tick on each crack. Nothing behind the $240'],
+              [380, 420, 'Down each side, light by the first bubble, gone by 40pt; no frond ever over a bubble'],
+              [300, 738, 'The water stays red and keeps its swell: a clearly visible ice skin (white 30%, about 10pt, a white top edge, a few fronds) forms on it'],
+              [240, 102, 'The header stays three lines: 7 weeks · frozen. The drop itself turns to ice; the number stays ink'],
               [250, 632, 'Friday dinners froze at 7 weeks. Share a moment to thaw it. Your money and cards work as normal.']] },
     { title: 'The thaw', w: 390, h: 844, before: 'c-thaw-before', after: 'c-thaw-after', play: 'thaw', clips: ['k-thaw-before', 'k-thaw-after'],
       marks: [[195, 60, 'Any moment from anyone thaws it: one feathered clearing from the middle of the page outward'], [380, 560, 'Drips run down the frost into the water'], [300, 738, 'The skin breaks with a soft crack and a small wave'], [240, 285, 'Tess shared a photo: that thaws it. Nothing ever melts away']] },

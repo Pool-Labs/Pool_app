@@ -581,11 +581,17 @@
      ===================================================================================================================================== */
   var DROP = 'M8 1.4C9.7 5.9 14.2 8.6 14.2 12.9A6.2 6.2 0 0 1 1.8 12.9C1.8 8.6 6.3 5.9 8 1.4Z';
   var MKN = 0;
-  function dropSVG(cls) {
+  /* ice: 0 none; 1 the lock's ice layer, clear; 2 the lock's ice layer, frozen through. 16e: in the lock the drop glyph itself turns to ice (sky 3,
+     a 1px white rim, a tiny frond) and the number stays ink: no pane, no box */
+  function dropSVG(cls, ice) {
     MKN += 1; var id = 'r16dc' + MKN;
-    return '<svg class="r16-drop ' + (cls || '') + '" viewBox="0 0 16 20" aria-hidden="true" focusable="false"><defs><clipPath id="' + id + '"><rect class="r16-drop__lv" x="0" y="0" width="16" height="20"/></clipPath></defs>' +
-      '<path class="r16-drop__o" d="' + DROP + '"/><path class="r16-drop__f" d="' + DROP + '" clip-path="url(#' + id + ')"/></svg>';
+    var ic = ice ? '<g class="r16-drop__ice" clip-path="url(#' + id + 'i)"><path class="r16-drop__ib" d="' + DROP + '"/><path class="r16-drop__ic" d="' + DROP + '"/><path class="r16-drop__ifr" d="M8 7.6v7M8 9.8l2.2-1.6M8 12.2l-2.1-1.5M8 14.3l1.6-1"/></g>' : '';
+    return '<svg class="r16-drop ' + (cls || '') + '" viewBox="0 0 16 20" aria-hidden="true" focusable="false"><defs><clipPath id="' + id + '"><rect class="r16-drop__lv" x="0" y="0" width="16" height="20"/></clipPath>' +
+      (ice ? '<clipPath id="' + id + 'i"><rect class="r16-drop__ivl" x="-2" y="' + (ice === 2 ? -2 : 21) + '" width="20" height="24"/></clipPath>' : '') + '</defs>' +
+      '<path class="r16-drop__o" d="' + DROP + '"/><path class="r16-drop__f" d="' + DROP + '" clip-path="url(#' + id + ')"/>' + ic + '</svg>';
   }
+  /* the lock: the drop freezes from the bottom up (k 0 → 1), or melts from the top down (1 → 0) */
+  function iceDrop(mk, k) { var lv = $('.r16-mk__v .r16-drop__ivl', mk); if (lv) { lv.setAttribute('y', (21 - 23 * cl(k, 0, 1)).toFixed(2)); } }
   function weeksWord(n) { return n === 1 ? 'week' : 'weeks'; }
   /* LOCK-COPY · the lock's streak copy, the only streak words option 4 shows (his rule, RATINGS.md: streaks are about doing things together,
      never money, "too extractive"). A week counts when anyone in the Pool does something with it: a photo moment, a plan made or done, a
@@ -631,9 +637,9 @@
       body = dropSVG() + '<span class="r16-mk__n r16-mk__t">' + (tail.split(' ')[0]) + '</span><span class="r16-mk__t">' + tail.slice(tail.indexOf(' ')) + '</span>';
     } else if (ctx === 'meta') {
       /* option 1's meta line leads with it (fix 3): the drop in the Pool's colour, "7 weeks"; a warning takes the unit's place */
-      body = dropSVG() + '<span class="r16-mk__n">' + n + '</span><span class="r16-mk__w">' + (on && s.state === 'risk' ? (L4 ? ' ' + weeksWord(n) : ' · ends tonight') : ' ' + weeksWord(n)) + '</span>';
+      body = dropSVG('', L4 ? (s.state === 'frozen' ? 2 : 1) : 0) + '<span class="r16-mk__n">' + n + '</span><span class="r16-mk__w">' + (on && s.state === 'risk' ? (L4 ? ' ' + weeksWord(n) : ' · ends tonight') : ' ' + weeksWord(n)) + '</span>';
     } else {
-      body = dropSVG() + '<b class="r16-mk__n">' + n + '</b><span class="r16-mk__w">' + weeksWord(n) + '</span>';
+      body = dropSVG('', L4 ? (s.state === 'frozen' ? 2 : 1) : 0) + '<b class="r16-mk__n">' + n + '</b><span class="r16-mk__w">' + weeksWord(n) + '</span>';
     }
     return '<span class="r16-mk r16-mk--' + ctx + (s.state === 'frozen' ? ' is-frozen' : '') + (s.state === 'melted' ? ' is-empty' : '') + '" data-pid="' + pid + '"' + (col ? ' style="--mk-c:' + col + '"' : '') + '>' +
       '<span class="r16-mk__v" aria-hidden="true">' + body + '</span><canvas class="r16-mk__x" aria-hidden="true"></canvas>' +
@@ -742,6 +748,7 @@
   }
   function marks(pid) { return $$('.r16-mk[data-pid="' + pid + '"]').filter(function (m) { return m.getClientRects().length; }); }
   function paintFrozen(root) {
+    if (L4) { return; } /* the lock's ice is the drop's own (16e) */
     $$('.r16-mk.is-frozen', root || document).forEach(function (mk) { if (mk._ice) { return; } var I = MiniIce(mk); if (I) { I.set(1, true); } });
   }
   function setLines() {
@@ -759,6 +766,7 @@
       var PI0 = L4 ? iceUp(pid, instant) : null; if (L4 && !PI0) { iceLater(); }
       var ms = marks(pid);
       ms.forEach(function (mk) {
+        if (L4) { if (instant || calm) { iceDrop(mk, 1); return; } iceDrop(mk, 0); tween(0.95, function (k) { iceDrop(mk, k); }, null, function (u) { return 1 - Math.pow(1 - u, 1.6); }); return; }
         mk.classList.remove('is-frozen'); var I = MiniIce(mk); if (!I) { mk.classList.add('is-frozen'); return; }
         if (instant || calm) { I.set(1, true); return; }
         var last = 0; tween(0.95, function (k) { I.set(k); if (!PI0 && k - last > 0.2 && k < 0.98) { last = k; tick(false, 'ice'); } }, function () { if (!PI0) { thump('frozen'); } I.settle(); }, function (u) { return 1 - Math.pow(1 - u, 1.6); });
@@ -800,7 +808,7 @@
      (7 becomes 8) and the Pool's chat says who thawed it. Never lost, never a melt to zero. */
   function thawLock(pid, who) {
     var s = STK[pid], P = pageIce(pid), ms = marks(pid), fired = false;
-    var meltMarks = function () { ms.forEach(function (mk) { var I = MiniIce(mk); if (I) { tween(calm ? 0 : 0.7, function (k) { I.set(1 - k); }, null, easeIO); } }); };
+    var meltMarks = function () { ms.forEach(function (mk) { tween(calm ? 0 : 0.7, function (k) { iceDrop(mk, 1 - k); }, null, easeIO); }); };
     var done = function () { if (fired) { return; } fired = true; s.state = 'ok'; s.n += 1; repaintMarks(pid); setLines(); chatBack(pid, who); if (!P) { tick(false, 'thawed'); } };
     if (P) { if (!calm) { wait(1500, meltMarks); } else { meltMarks(); } P.thaw(done); return; }
     meltMarks(); wait(calm ? 0 : 760, done);
@@ -835,7 +843,7 @@
   function chatFrozen(pid, instant) {
     if (!window.R13B) { return; }
     var P = D.pool(pid), l1 = L4 ? LK.froze(P.name, STK[pid].n) : P.name + ' froze at ' + STK[pid].n + ' ' + weeksWord(STK[pid].n) + '.', l2 = L4 ? LK.trust : 'Add anything to thaw it.';
-    var h = '<div class="b-row b-rc r16-frow" data-who="pool" data-g="0"><div class="b-rc__r"><span class="r16-frow__i" aria-hidden="true">' + dropSVG('is-iced') + '</span>' +
+    var h = '<div class="b-row b-rc r16-frow" data-who="pool" data-g="0"><div class="b-rc__r"><span class="r16-frow__i" aria-hidden="true">' + dropSVG('is-iced', L4 ? 2 : 0) + '</span>' +
       '<span class="b-rc__t"><span class="b-rc__l">' + esc(l1) + '</span><span class="b-rc__s">' + esc(l2) + '</span></span></div></div>';
     if (S.screen === 'pool' && S.pool === pid) { window.R13B.push(pid, { k: 'html', h: h }, !instant && !calm); }
     else { X.chatList(pid).push({ k: 'html', h: h }); }

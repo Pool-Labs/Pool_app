@@ -2,6 +2,15 @@
 
 A copy of `r15/` (the locked card screen, the R14 landing, the R13c2 Pool page) with rewards added in `r16.js` and `r16.css`. `r15/` is untouched. Brief: `BRIEF.md`. References: `REFS.md`. Names, photos, places, moments and amounts are examples ("Example" once per screen). Rewards have no cash value: no coins, points, credits or balances, nothing bought, nothing staked; progress counts moments you're part of and weeks together, never dollars.
 
+## The ice, louder (16e, after the iPhone check: "frozen" at arm's length in a second; this section wins over 16d below)
+- **The frost band**: white 55% at the very edge under a 25% sky-3 tint (with the grain and the 6px blur), feathered to nothing over 40pt.
+  - It is light by the first bubble at 20pt; no frond is ever over a bubble, the title or the $240 (checked on the frond canvas).
+  - Fronds are white 70% settling to 45%, still 1pt.
+  - The header has its sides and a soft wash in its top corners only (radius 104).
+- **The water's skin**: white 30%, about 10pt, a 1px white top edge, and three crystal fronds riding the moving surface. The red underneath stays saturated and swelling.
+- **The frozen mark (lock only)**: no pane or box. The drop glyph itself turns to ice, freezing from the bottom up and melting from the top down (`iceDrop`): sky 3, a 1px white rim over a sky line, a tiny frond. The number stays as it was.
+- Version 16e. The lock stills and the panel's before | after are re-rendered. DESIGN.md says the same; lint 0/0. Checks: 301 of 301.
+
 ## Lock fixes (16d, `FIXES-LOCK.md`, after three blind judges and an iPhone check; this section wins over everything below)
 1. **The ice is the R15b pane, nothing hand-drawn** (`r16c.js`, `PageIce` rewritten).
    - The frost is two CSS panes: white 22% over a 14% sky-3 wash, the R15 grain and a 6px backdrop blur, masked into a band feathered in from the page's edges over its whole width. It is gone by 20pt, before any bubble or face.
