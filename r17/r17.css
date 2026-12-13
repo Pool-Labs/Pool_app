@@ -446,3 +446,11 @@ button.r17-me { padding: 0; border: 0; background: none; cursor: pointer; }
 .r17-it__p--f { display: flex; align-items: center; padding: 0 var(--spacing-sm); }
 .r17-it--add.is-typing { grid-column: 1 / -1; }
 .r17-it__p--f input { height: 48px; padding: 0 var(--spacing-md); background: var(--color-bg); }
+
+/* 17f · the friend's dock: Message, the quiet second action, on the left of the sun (Instagram's profile: Follow, then Message) */
+.r17-dock--two { display: flex; align-items: center; gap: var(--spacing-md); }
+.r17-dock--two .r17-sun { flex: 1; min-width: 0; }
+.r17-msg { flex: none; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: var(--rounded-full); background: var(--color-bg); color: var(--color-ink);
+  box-shadow: var(--shadow-hairline), 0 0 0 1px var(--color-line); transition: transform var(--duration-fast) var(--ease); -webkit-tap-highlight-color: transparent; }
+.r17-msg:active { transform: scale(.94); }
+.r17-msg__i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }

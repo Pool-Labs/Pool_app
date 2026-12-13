@@ -66,7 +66,6 @@
     if (D.dx) { D.dx.line = 'Plans only. Money stays in private Pools.'; } /* the same line on the start screen as on an open Pool */
     /* the lock: Imani's line in the Spring trip chat is Kayla's now; Imani has no new moments in your Pools, so no ring */
     X.chatList('st').forEach(function (it) { if (it.who === 'kai') { it.who = 'maya'; } }); S.seen.kai = true;
-    FR.act = /^[123]$/.test(qs.get('act') || '') ? qs.get('act') : '1';
     html.classList.add('r17');
     return true;
   }
@@ -562,15 +561,15 @@
     return '<button type="button" class="r17-tile" data-r17="tile" data-pid="' + m.pool + '" data-mid="' + m.id + '" aria-label="' + esc(nm(m.who) + '’s photo in ' + (p ? p.name : '') + (m.cap ? ', ' + m.cap : '')) + '">' +
       '<img src="' + tileSrc(m) + '" alt="" draggable="false">' + st + '</button>';
   }
-  /* the friend's main action (the lock: three to try, ?act=1|2|3, default 1): 1 "Make a plan with Nia" opens a sheet of the Pools you share;
-     2 "Message Nia" opens a Pool of two (Instagram's profile Message, in Pool: no money needed); 3 "Start a Pool with Nia". The smart rule, in
-     all three (behaviour only): with no shared Pool it is always "Start a Pool with [name]" (Imani). */
-  function actOf(id) { return shared(id).length ? FR.act : '3'; }
+  /* 17f · the friend's actions, locked (his 17d ratings: Make a plan yes 8, Message yes 7, Start a Pool no, the no-shared-Pool rule no). The sun
+     "Make a plan with Nia" opens the sheet of the Pools you share; Message is the quiet second action on its left in the same dock, a 52 round
+     white button with a speech bubble (Instagram's profile: Follow, then Message), and opens the Pool of two. Everyone gets the same two;
+     with no shared Pool (Imani) the sheet lists only "A new Pool with Imani". */
+  var BUBBLE = '<svg class="r17-msg__i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.5c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-1.9-.1-2.8-.4L5 19.5l1.2-3.6C4.5 14.6 3.5 13.1 3.5 11.5c0-3.9 3.8-7 8.5-7z"/></svg>';
   function actHTML(id) {
-    var name = esc(nm(id)), a = actOf(id);
-    if (a === '1') { return '<button type="button" class="r17-sun" data-r17="plan" aria-haspopup="dialog">Make a plan with ' + name + '</button>'; }
-    if (a === '2') { return '<button type="button" class="r17-sun" data-r17="dm">Message ' + name + '</button>'; }
-    return '<button type="button" class="r17-sun" data-r17="startwith">Start a Pool with ' + name + '</button>';
+    var name = esc(nm(id));
+    return '<button type="button" class="r17-msg" data-r17="dm" aria-label="Message ' + name + '">' + BUBBLE + '</button>' +
+      '<button type="button" class="r17-sun" data-r17="plan" aria-haspopup="dialog">Make a plan with ' + name + '</button>';
   }
   function friendHTML(id) {
     var pools = shared(id), ids = pools.map(function (p) { return p.id; }), name = nm(id);
@@ -591,7 +590,7 @@
       '<div class="r17-fsc" id="r17fsc"><div class="k-page">' +
       '<div class="r17-fhead"><img src="' + faceSrc(id) + '" alt=""><h1 class="r17-fname">' + esc(name) + '</h1>' + (pools.length ? '<p>In ' + pools.length + ' Pool' + (pools.length === 1 ? '' : 's') + ' with you</p>' : '') + '</div>' +
       body + '</div></div>' +
-      '<div class="r17-dock">' + actHTML(id) + '</div>';
+      '<div class="r17-dock r17-dock--two">' + actHTML(id) + '</div>';
   }
   function pushFriend(id, now) {
     if (!init()) { return; }
@@ -684,7 +683,7 @@
   function tabs(on) { var tb = $('#tabbar'); if (!tb) { return; } tb.classList.toggle('is-hidden', !on); tb.setAttribute('aria-hidden', String(!on)); if ('inert' in tb) { tb.inert = !on; } }
   function urlFriend(id) {
     var key = Object.keys(WHO).filter(function (k) { return WHO[k] === id; })[0] || id;
-    try { history.replaceState(null, '', location.pathname + '?s=friend&who=' + key + (FR.act && FR.act !== '1' ? '&act=' + FR.act : '') + (qs.get('v') ? '&v=' + qs.get('v') : '') + (still ? '&still=1' : '')); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + '?s=friend&who=' + key + (qs.get('v') ? '&v=' + qs.get('v') : '') + (still ? '&still=1' : '')); } catch (e) {}
     if (window.R6SW) { window.R6SW.at('friend'); }
   }
   function urlBack() { if (FR.url) { try { history.replaceState(null, '', FR.url.replace(/s=friend(&who=[a-z]+)?/, 's=moments')); } catch (e) {} } FR.url = null; if (window.R6SW) { window.R6SW.at('moments'); } }
@@ -1265,7 +1264,7 @@
   function keepParams() {
     if (K._r17) { return; } K._r17 = 1; var at = K.at;
     K.at = function (s) {
-      try { if (FR.who && s === 'moments') { var k = Object.keys(WHO).filter(function (x) { return WHO[x] === FR.who; })[0]; history.replaceState(null, '', location.pathname + '?s=friend&who=' + k + (FR.act && FR.act !== '1' ? '&act=' + FR.act : '') + (qs.get('v') ? '&v=' + qs.get('v') : '')); }
+      try { if (FR.who && s === 'moments') { var k = Object.keys(WHO).filter(function (x) { return WHO[x] === FR.who; })[0]; history.replaceState(null, '', location.pathname + '?s=friend&who=' + k + (qs.get('v') ? '&v=' + qs.get('v') : '')); }
             if (OP.id && /discover|dx-open/.test(s)) { var u = new URL(location.href); u.searchParams.set('s', 'dx-open'); u.searchParams.set('id', OP.id); history.replaceState(null, '', u.pathname + u.search); }
             if (FL.opt !== '1' && !/[?&]flt=/.test(location.search)) { history.replaceState(null, '', location.pathname + location.search + (location.search ? '&' : '?') + 'flt=' + FL.opt); } } catch (e) {}
       return at.apply(this, arguments);
@@ -1311,7 +1310,6 @@
     else if (k === 'pool') { openPool(t.getAttribute('data-pid')); }
     else if (k === 'tile') { openPool(t.getAttribute('data-pid'), t.getAttribute('data-mid')); }
     else if (k === 'sealed') { openPool('fd', 'sealed'); }
-    else if (k === 'startwith') { tick(); toast('Example · starting a Pool comes in the next round'); log('startwith'); }
     else if (k === 'plan') { openPlan(t); }
     else if (k === 'planx') { closePlan(); }
     else if (k === 'planin') { tick(); closePlan(); toast('Example · plans open in that Pool’s chat'); log('plan:in:' + t.getAttribute('data-pid')); }
@@ -1341,7 +1339,7 @@
   /* ---------- the review panel and the judge ---------- */
   /* the screen showing, as the review panel numbers them: 1 Moments, 2 a friend's page, 3 Discover, 4 an open Pool */
   /* the lock's panel rates the friend's action: the option showing (1 plan, 2 message, 3 start; Imani's page is the smart rule) */
-  function cur() { return FR.who === 'kai' ? 'R' : (FR.act || '1'); }
+  function cur() { return FR.who === 'kai' ? 'R' : '1'; }
   function goTab(n) { var b = $('#tabbar [data-tab="' + n + '"]'); if (S.screen === n) { return; } if (b && !$('#tabbar').classList.contains('is-hidden')) { b.click(); } else { window.P8.go(n); } }
   function on(scr, fn) {
     if (scr === 'moments') { popOpen(true); if (S.screen !== 'moments') { goTab('moments'); wait(calm ? 0 : 300, fn); } else { popFriend(true); tabs(true); fn(); } return; }
@@ -1358,7 +1356,7 @@
     else if (kind === 'tapback') { on('moments', function () { toMoment('#r17feed .r17-row'); wait(calm ? 0 : 500, function () { var r = $('#r17feed .r17-row[data-m="m5"]') || $('#r17feed .r17-row'); if (r) { openStickers(r, false, 'hold'); wait(calm ? 0 : 1000, function () { var b = $('#btray .b-ts[data-k="drippy"]') || $('#btray .b-ts'); if (b) { pickTapback(b); } }); } }); }); }
     else if (kind === 'sealed') { on('moments', function () { toMoment('#r17feed .r17-sl'); }); }
     else if (kind === 'friend' || kind === 'grid') { on('moments', function () { pushFriend('ana'); if (kind === 'grid') { wait(calm ? 0 : 400, function () { var sc = $('#r17fsc'); if (sc) { sc.scrollTop = 260; } }); } }); }
-    else if (kind === 'plan' || kind === 'message' || kind === 'start') { on('moments', function () { FR.act = kind === 'plan' ? '1' : kind === 'message' ? '2' : '3'; pushFriend('ana'); wait(calm ? 0 : 500, function () { var b = $('#s-friend .r17-dock .r17-sun'); if (b) { b.click(); } }); }); }
+    else if (kind === 'plan' || kind === 'message') { on('moments', function () { pushFriend('ana'); wait(calm ? 0 : 500, function () { var b = $(kind === 'plan' ? '#s-friend .r17-dock .r17-sun' : '#s-friend .r17-dock .r17-msg'); if (b) { b.click(); } }); }); }
     else if (kind === 'imani') { on('moments', function () { pushFriend('kai'); }); }
     else if (kind === 'ripple' || kind === 'radar' || kind === 'bob') { on('discover', function () { var r = $('#s-discover .dx-root'); if (r) { paintDx(r); } }); }
     else if (kind === 'drift') { on('discover', function () { var T = KT.T, t = 0, g0 = T.g, on0 = T.on; T.on = true; KT.anim(function (dt) { t += dt; T.g = 0.4 * Math.sin(t * 1.6); T.b = 0.3 * Math.sin(t * 1.1 + 0.6); if (t > 5) { T.g = g0; T.b = 0; T.on = on0; return false; } return true; }); }); }
@@ -1381,7 +1379,7 @@
     play: play, live: live, friend: pushFriend, back: popFriend, open: pushOpen, close: popOpen, join: function () { var b = OP.el && $('[data-r17="join"]', OP.el); if (b) { join(b); } },
     stick: stickAt, pop: function (id) { var it = $('#r17feed [data-m="' + (id || 'm1') + '"]'); if (it) { openStickers(it, false, 'btn'); } }, unpop: function () { closeStickers(); },
     tapback: function (id) { var r = $('#r17feed .r17-row[data-m="' + (id || 'm5') + '"]'); if (r) { openStickers(r, false, 'hold'); } }, pick: function (k) { var b = $('#btray .b-ts[data-k="' + k + '"]') || $('#btray .b-ts'); if (b) { pickTapback(b); } },
-    act: function (a) { FR.act = String(a); if (FR.who) { pushFriend(FR.who, true); } }, plan: function () { openPlan(); }, dm: function () { pushDM(); }, FR: FR,
+    plan: function () { openPlan(); }, dm: function () { pushDM(); }, FR: FR,
     refresh: function () { var C = M.pullC; if (C) { C.setPull(80); C.refresh(80); } }, dxRefresh: function () { var C = DX.pullC; if (C) { C.setPull(80); C.refresh(80); } }, ripple: ripple, M: M, DX: DX, OP: OP, RAD: RAD, log: LOG, radar: function () { return DX.R; },
     feel: function () { var i = 0; var go = function () { tick(true); if (++i < 4) { setTimeout(go, 400); } }; go(); }
   };

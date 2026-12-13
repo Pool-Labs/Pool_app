@@ -1,5 +1,11 @@
 # Round 17 · Moments and Discover, a light review
 
+## 17f · the friend's action, locked (his 17d ratings at the end of `RATINGS.md`: Make a plan yes 8, Message yes 7, Start a Pool no, the rule no; this section wins over everything below)
+- **The dock:** the sun "Make a plan with Nia" opens the "Plan with Nia in…" sheet. Message, the quiet second action, sits on the sun's left in the same dock: a 52 round white button with the hairline shadow, a speech bubble, aria-label "Message Nia" (Instagram's profile: Follow, then Message). It opens "You and Nia", the Pool of two.
+- **Removed:** Start a Pool, `&act=` and the panel's options for the friend's action. The panel shows the locked result as five stills instead (`act-locked`, `act-1`, `act-2`, `act-r`, `act-rp`).
+- **The no-shared-Pool rule is gone:** Imani gets the same two actions, and her sheet lists only "A new Pool with Imani". "No Pools together yet" stays.
+- **Everything else from 17e is unchanged;** the filter options are untouched while the blind judges score them. Versions are `?v=17f`; the ratings key stays `r17e-ratings`, so ratings already given in the panel are kept. Checks: 368 of 368 pass (the Start a Pool and option checks were replaced).
+
 ## 17e · the filter (`FILTER.md`, his note of 13 Dec: "we would want to have one, just not in that way... and something a bit custom"; this section wins over everything below)
 The Before is 17d, pinned as it was at e435170 in `/r17d/` (its own panel hidden). Only Discover changed. Everything in LOCK.md still holds, and the "All vibes" pull-down stays cut.
 

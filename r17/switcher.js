@@ -12,28 +12,24 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=17e';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
-  var KEY = 'r17e-ratings';                           /* where the ratings live in localStorage (17e's own) */
+  var V = '?v=17f';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var KEY = 'r17e-ratings';                           /* where the ratings live in localStorage (17e's, kept in 17f: the same three filters to rate) */
   var APP = function () { return window.R17; };       /* the round's API: .flt (the filter showing), .opt (the friend's action), .play(kind), .feel() */
   /* 17e: the filter is the first thing to rate, as options (1 interest row, 2 one search, 3 set it on you) */
   var HOME = { '1': 's=discover&flt=1', '2': 's=discover&flt=2', '3': 's=discover&flt=3' };
-  var LINK = function (opt, extra) { return location.pathname + '?' + (HOME[opt] || HOME['1']) + (extra || '') + '&v=17e'; };
+  var LINK = function (opt, extra) { return location.pathname + '?' + (HOME[opt] || HOME['1']) + (extra || '') + '&v=17f'; };
   var CUR1 = function () { var A = APP(); return (A && A.flt) || '1'; };
-  /* the lock, still to rate: the friend's main action (1 plan, 2 message, 3 start); Imani's page shows the smart rule */
-  var HOME2 = { '1': 's=friend&who=nia', '2': 's=friend&who=nia&act=2', '3': 's=friend&who=nia&act=3', 'R': 's=friend&who=imani' };
-  var LINK2 = function (opt) { return location.pathname + '?' + (HOME2[opt] || HOME2['1']) + '&v=17e'; };
+  /* 17f: the friend's action is locked (Make a plan, with Message beside it), so the second options group is gone; a still shows the result */
+  var LINK2 = function () { return location.pathname + '?s=friend&who=nia&v=17f'; };
   var CUR2 = function () { var A = APP(); return (A && A.opt) || '1'; };
   var NEEDS = {};
-  var ROUND = { title: 'Round 17 · the filter (17e)', status: 'Your note: a filter after all, just a better one, with room for your own. Three ideas, each with a custom interest. Only Discover changed; the lock below still holds. Before is 17d.',
+  var ROUND = { title: 'Round 17 · the filter (17e, 17f)', status: 'Your note: a filter after all, just a better one, with room for your own. Three ideas, each with a custom interest. 17f locks the friend’s action from your ratings: Make a plan, with Message beside it. Before is 17d.',
                 optsTitle: 'The filter', optsSub: 'Three ideas, each with a custom interest. Tap one to open it; rate each below.',
-                changesTitle: 'What changed in the lock (17c | 17d)', opts2Title: 'The friend’s action (rated in the lock)', opts2Sub: 'Your ratings of 13 Dec: Make a plan, yes 8; Message, yes 7; Start a Pool and the no-shared-Pool rule, no. Kept here to look back at.' };
+                changesTitle: 'What changed in the lock (17c | 17d), and the friend’s action, locked (17f)' };
   var OPTS = [{ id: '1', name: 'Interest row', state: 'Google Maps’ row: For you, Sports… and + Add your own', img: 'flt-1' },
               { id: '2', name: 'One search', state: 'Apple Maps’ search: type anything, save it to what you’re into', img: 'flt-2' },
               { id: '3', name: 'Set it on you', state: 'One line under the radar; Edit opens interest tiles', img: 'flt-3' }];
-  var OPTS2 = [{ id: '1', name: 'Make a plan with Nia', state: 'Yes, 8', img: 'act-1' },
-               { id: '2', name: 'Message Nia', state: 'Yes, 7', img: 'act-2' },
-               { id: '3', name: 'Start a Pool with Nia', state: 'No', img: 'act-3', before: true },
-               { id: 'R', name: 'Imani’s page', state: 'No', img: 'act-r', before: true }];
+  var OPTS2 = null; /* 17f: locked; see the last change below */
   /* 17e: right after the filter's options: each one choosing a filter, then karaoke (nothing yet: be the first) and pickleball (a match);
      then Before (17d, no filter) | After for the option that is open */
   var FMARKS = {
@@ -60,10 +56,13 @@
       marks: [[164, 364, 'Sports · 18+ · Weekly (or One time, or Monthly)'], [242, 476, 'Every Saturday · 10 am, then Next: Sat, Dec 19 · about 2 hours'],
               [242, 615, 'A repeating Pool has regulars: 7 regulars · 3 spots left'], [300, 802, 'Joining: “Dani let you in · see you every Saturday”, then “Added every Saturday to your calendar”']] },
     { title: 'The list: Pools that repeat', w: 390, h: 844, before: 'c-list-before', after: 'c-list-after', play: 'open',
-      marks: [[366, 302, 'Repeating ones read “Every Sat · 10 am”, with the iOS repeat glyph; once ones keep their date'], [284, 282, 'Regulars on a repeating Pool, going on a one-time one']] }];
+      marks: [[366, 302, 'Repeating ones read “Every Sat · 10 am”, with the iOS repeat glyph; once ones keep their date'], [284, 282, 'Regulars on a repeating Pool, going on a one-time one']] },
+    { title: 'The friend’s action, locked (17f): Make a plan, with Message beside it', play: 'friend',
+      steps: [['act-locked', 'Nia’s page: Message (the round button) on the left, the sun Make a plan with Nia'], ['act-1', 'Make a plan: Plan with Nia in… (the Pools you share, then a new one)'],
+              ['act-2', 'Message: You and Nia, a Pool of two (money optional)'], ['act-r', 'Imani (no Pool together): the same two'], ['act-rp', 'Her sheet lists only A new Pool with Imani']] }];
   var SEE = [['f-pick', 'The filter: choose one'], ['f-karaoke', 'Add karaoke: nothing yet, be the first'], ['f-pickle', 'Add pickleball: a match'], ['pop', 'The sticker popover on a photo'], ['tapback', 'Long-press a money row: the popover'], ['dbl', 'Double-tap a photo: your sticker slaps on'],
-             ['live', 'A friend’s add arrives'], ['plan', 'Option 1 · Make a plan with Nia'], ['message', 'Option 2 · Message Nia'], ['start', 'Option 3 · Start a Pool with Nia'],
-             ['imani', 'Imani’s page (no Pool together)'], ['ripple', 'The radar'], ['open', 'An open Pool that repeats'], ['join', 'Join it: see you every Saturday']];
+             ['live', 'A friend’s add arrives'], ['plan', 'Make a plan with Nia'], ['message', 'Message Nia (the round button)'],
+             ['imani', 'Imani’s page: the same two actions'], ['ripple', 'The radar'], ['open', 'An open Pool that repeats'], ['join', 'Join it: see you every Saturday']];
   var RATE = [['FLT-1', 'Filter 1 · Interest row'], ['FLT-2', 'Filter 2 · One search'], ['FLT-3', 'Filter 3 · Set it on you']];
   var KEEPS = [['faces', 'Faces row: a tap opens their page', 'p-faces'], ['mini', 'The mini Pool card on every moment', 'p-mini'],
                ['stickers', 'Stickers: one button, then the popover', 'p-stickers'], ['dbl', 'Double-tap: your sticker slaps on', 'k-dbl'],

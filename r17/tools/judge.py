@@ -150,6 +150,10 @@ def ask(S, snap=False):
     b = S.box('[data-r17="join"]'); S.tap(b[0] + b[2] / 2, b[1] + b[3] / 2, snap=snap)
 
 
+def msg(S, snap=False):
+    b = S.box('#s-friend .r17-dock .r17-msg'); S.tap(b[0] + b[2] / 2, b[1] + b[3] / 2, snap=snap); S.run(700, snap)
+
+
 def act(S, snap=False):
     b = S.box('#s-friend .r17-dock .r17-sun'); S.tap(b[0] + b[2] / 2, b[1] + b[3] / 2, snap=snap); S.run(700, snap)
 
@@ -263,8 +267,8 @@ def stills(b):
     # 2 · a friend's page: the three actions, the smart rule
     still('after-friend', A + 's=friend&who=nia')
     still('after-friend-plan', A + 's=friend&who=nia', [act, 300])
-    still('after-friend-message', A + 's=friend&who=nia&act=2', [act, 300])
-    still('after-friend-start', A + 's=friend&who=nia&act=3', [act])
+    still('after-friend-message', A + 's=friend&who=nia', [msg, 300])
+    still('after-friend-imani-plan', A + 's=friend&who=imani', [act, 300])
     still('after-friend-imani', A + 's=friend&who=imani')
     still('after-friend-grid', A + 's=friend&who=nia', ["document.querySelector('#r17fsc').scrollTop=400", 300])
     still('after-friend-tess', A + 's=friend&who=tess')
@@ -406,7 +410,7 @@ def c_plan(S, rec):
 
 
 def c_message(S, rec):
-    rec(); S.run(300, True); act(S, True); S.run(900, True)
+    rec(); S.run(300, True); msg(S, True); S.run(900, True)
 
 
 def c_open(S, rec):
@@ -451,7 +455,7 @@ def clips(b):
     clip(b, 'join', A + 's=dx-open', c_join, (360, 484))
     clip(b, 'friend', A + 's=moments', c_friend, None)
     clip(b, 'plan', A + 's=friend&who=nia', c_plan, None)
-    clip(b, 'message', A + 's=friend&who=nia&act=2', c_message, None)
+    clip(b, 'message', A + 's=friend&who=nia', c_message, None)
     clip(b, 'open', A + 's=discover', c_open, None)
     clip(b, 'rank', A + 's=discover', c_rank, None)
     clip(b, 'flt1', A + 's=discover&flt=1', c_flt1, None)
@@ -475,7 +479,7 @@ def review(b):
         f.unlink()
     S = lambda n: OUT / (n + '.png')
     # the friend's action: the three options (each as what it opens) and Imani's page
-    webp(S('after-friend-plan'), 'act-1'); webp(S('after-friend-message'), 'act-2'); webp(S('after-friend-start'), 'act-3'); webp(S('after-friend-imani'), 'act-r')
+    webp(S('after-friend'), 'act-locked'); webp(S('after-friend-plan'), 'act-1'); webp(S('after-friend-message'), 'act-2'); webp(S('after-friend-imani'), 'act-r'); webp(S('after-friend-imani-plan'), 'act-rp')
     # what changed in the lock: 17c | 17d of the same state
     for k, bf, af in [('mom', 'before-mom', 'after-mom'), ('pop', 'before-pop', 'after-mom-pop'), ('dx', 'before-dx', 'before-f'), ('open', 'before-open', 'after-open'), ('list', 'before-dx-list', 'd17-dx-list')]:
         webp(S(bf), 'c-%s-before' % k); webp(S(af), 'c-%s-after' % k)
@@ -592,8 +596,8 @@ def check(b):
         ('Moments rows', A + 's=moments', [lambda S: to(S, '#r17feed .r17-row', 220)]), ('Moments end', A + 's=moments', ["document.querySelector('#r17msc').scrollTop=99999"]),
         ('Moments, the popover on a photo', A + 's=moments', [pop]), ('Moments, the popover on a row', A + 's=moments', [hold]),
         ("Friend's page (option 1)", A + 's=friend&who=nia', []), ("Friend's page, scrolled", A + 's=friend&who=nia', ["document.querySelector('#r17fsc').scrollTop=999"]),
-        ('Option 1 · Plan with Nia in…', A + 's=friend&who=nia', [act]), ('Option 2 · You and Nia', A + 's=friend&who=nia&act=2', [act]),
-        ('Option 3 · Start a Pool with Nia', A + 's=friend&who=nia&act=3', []), ("Imani's page (no Pool together)", A + 's=friend&who=imani', []),
+        ('Make a plan · Plan with Nia in…', A + 's=friend&who=nia', [act]), ('Message · You and Nia', A + 's=friend&who=nia', [msg]),
+        ("Imani's page (no Pool together)", A + 's=friend&who=imani', []), ('Imani · Plan with Imani in…', A + 's=friend&who=imani', [act]),
         ('Discover top', A + 's=discover', []), ('Discover list', A + 's=discover', ["document.querySelector('#r17dxsc').scrollTop=99999"]),
         ('Open Pool (weekly)', A + 's=dx-open', []), ('Open Pool (one time)', A + 's=open&id=mic', []), ('Open Pool (monthly)', A + 's=open&id=food', []), ('Open Pool, scrolled', A + 's=dx-open', ["document.querySelector('#r17opsc').scrollTop=99999"]),
         ('Open Pool, requested', A + 's=dx-open', [ask, 1200]), ('Open Pool, let in', A + 's=dx-open', [ask, 3600]),
@@ -615,7 +619,7 @@ def check(b):
                 S.ev(st)
         S.run(500)
         ex = screen(S, label)
-        if label in ('Moments end', "Friend's page, scrolled", 'Discover list', 'Open Pool (weekly)', 'Ranks', 'Start an open Pool', "Imani's page (no Pool together)", 'Option 2 · You and Nia'):
+        if label in ('Moments end', "Friend's page, scrolled", 'Discover list', 'Open Pool (weekly)', 'Ranks', 'Start an open Pool', "Imani's page (no Pool together)", 'Message · You and Nia'):
             ok('%s: "Example" said once' % label, ex == 1, ex)
         S.close()
 
@@ -747,31 +751,29 @@ def check(b):
     S.ev("document.querySelector('#s-pool [data-back]').click()"); S.run(800)
     ok("…and back from the Pool lands on Moments", S.ev("P8.screen()") == 'moments')
     S.close()
-    # the lock · the friend's main action: three options to try, and the smart rule
+    # 17f · the friend's actions, locked: the sun Make a plan, Message beside it on the left; everyone gets the same two
     S = Session(b, A + 's=friend&who=nia', scale=1); S.run(2000)
-    ok('option 1 (the default): the sun reads "Make a plan with Nia"', S.ev("document.querySelector('#s-friend .r17-dock .r17-sun').textContent") == 'Make a plan with Nia')
+    ok('17f: one dock: Message on the left (a 52 round white button, the hairline shadow, a speech bubble, "Message Nia"), then the sun "Make a plan with Nia"; no Start a Pool, no options', S.ev("""(function(){var d=document.querySelector('#s-friend .r17-dock'),k=d.children,m=d.querySelector('.r17-msg'),cs=getComputedStyle(m),r=m.getBoundingClientRect(),sn=d.querySelector('.r17-sun');
+      return k.length===2&&k[0]===m&&k[1]===sn&&Math.round(r.width)===52&&Math.round(r.height)===52&&cs.backgroundColor==='rgb(255, 255, 255)'&&parseFloat(cs.borderTopLeftRadius)>=26&&/rgba?\\(/.test(cs.boxShadow)&&!!m.querySelector('svg')&&m.getAttribute('aria-label')==='Message Nia'&&sn.textContent==='Make a plan with Nia'&&Math.abs(r.top+r.height/2-(sn.getBoundingClientRect().top+sn.getBoundingClientRect().height/2))<1&&document.querySelectorAll('#s-friend .r17-sun').length===1})()""") and 'startwith' not in SRC and "qs.get('act')" not in SRC)
     act(S)
-    ok('option 1: it opens the sheet "Plan with Nia in…": the Pools you share (the 44 × 28 card, the name), then "A new Pool with Nia"', S.ev("""(function(){var sh=document.querySelector('.r15-sheet.r17-sheet');if(!sh)return false;var rows=[].map.call(sh.querySelectorAll('.r17-prow'),function(r){return r.textContent.trim()}),cf=sh.querySelector('.r17-prow .r17-cf');
+    ok('Make a plan opens the sheet "Plan with Nia in…": the Pools you share (the 44 × 28 card, the name), then "A new Pool with Nia"', S.ev("""(function(){var sh=document.querySelector('.r15-sheet.r17-sheet');if(!sh)return false;var rows=[].map.call(sh.querySelectorAll('.r17-prow'),function(r){return r.textContent.trim()}),cf=sh.querySelector('.r17-prow .r17-cf');
       return sh.querySelector('#r17pt').textContent==='Plan with Nia in…'&&rows.join('|')==='Friday dinners|Spring trip|A new Pool with Nia'&&sh.querySelectorAll('.r17-cf').length===3&&cf.offsetWidth===44&&cf.offsetHeight===28})()"""), S.ev("[].map.call(document.querySelectorAll('.r17-sheet .r17-prow'),function(r){return r.textContent.trim()})"))
     r1 = S.box('.r17-sheet [data-r17="planin"]'); S.tap(r1[0] + 100, r1[1] + 30); S.run(900)
     ok('…picking a Pool closes it with the toast "Example · plans open in that Pool’s chat"', 'plans open in that Pool’s chat' in S.ev("(document.querySelector('.r16-toast')||{}).textContent||''") and S.ev("!document.querySelector('.r15-sheet.r17-sheet.is-up')"))
     S.close()
-    S = Session(b, A + 's=friend&who=nia&act=2', scale=1); S.run(2000)
-    ok('option 2: the sun reads "Message Nia"', S.ev("document.querySelector('#s-friend .r17-dock .r17-sun').textContent") == 'Message Nia')
-    act(S)
-    ok('option 2: it opens a Pool of two, "You and Nia": the Pool page header, the empty state, the composer with + and Drippy\'s button; no balance, no water', S.ev("""(function(){var d=document.getElementById('s-dm');if(!d||d.hidden)return false;
+    S = Session(b, A + 's=friend&who=nia', scale=1); S.run(2000); msg(S)
+    ok('Message opens the Pool of two, "You and Nia": the Pool page header, the empty state, the composer with + and Drippy\'s button; no balance, no water', S.ev("""(function(){var d=document.getElementById('s-dm');if(!d||d.hidden)return false;
       return d.querySelector('.b-name').textContent==='You and Nia'&&d.querySelector('.r17-dmempty').textContent==='Say hi, share a moment or plan something. Money is optional here.'&&!!d.querySelector('.b-comp .b-plus')&&!!d.querySelector('.b-comp .b-dri img')&&!d.querySelector('.b-bal,.b-sea,canvas')})()"""))
     bk = S.box('#s-dm [data-r17="dmback"]'); S.tap(bk[0] + 20, bk[1] + 20); S.run(600)
     ok("…its back returns to Nia's page", S.ev("document.getElementById('s-dm').hidden&&!document.getElementById('s-friend').hidden"))
     S.close()
-    S = Session(b, A + 's=friend&who=nia&act=3', scale=1); S.run(2000)
-    l3 = S.ev("document.querySelector('#s-friend .r17-dock .r17-sun').textContent"); act(S)
-    ok('option 3: "Start a Pool with Nia" → toast "Example · starting a Pool comes in the next round"', l3 == 'Start a Pool with Nia' and 'starting a Pool comes in the next round' in S.ev("(document.querySelector('.r16-toast')||{}).textContent||''"), l3)
+    S = Session(b, A + 's=friend&who=imani', scale=1); S.run(2000)
+    ok('17f · the rule is gone: Imani (no Pool together) gets the same two actions (Message Imani, Make a plan with Imani); still no "Pools you share", no grid, and "No Pools together yet" (14 ink 2)', S.ev("""(function(){var f=document.getElementById('s-friend'),n=f.querySelector('.r17-none');return !f.querySelector('.r17-prow,.r17-grid,.r17-tile,.r17-fhead p')&&!!n&&n.textContent==='No Pools together yet'&&getComputedStyle(n).fontSize==='14px'&&getComputedStyle(n).color===(function(e){var x=document.createElement('span');x.style.color='var(--color-ink-2)';e.appendChild(x);var c=getComputedStyle(x).color;x.remove();return c})(f)&&f.querySelector('.r17-dock .r17-msg').getAttribute('aria-label')==='Message Imani'&&f.querySelector('.r17-dock .r17-sun').textContent==='Make a plan with Imani'})()"""))
+    act(S)
+    ok('…her sheet "Plan with Imani in…" lists only "A new Pool with Imani"', S.ev("(function(){var sh=document.querySelector('.r15-sheet.r17-sheet');return !!sh&&sh.querySelector('#r17pt').textContent==='Plan with Imani in…'&&[].map.call(sh.querySelectorAll('.r17-prow'),function(r){return r.textContent.trim()}).join('|')==='A new Pool with Imani'})()"))
+    tapc(S, '.r17-sheet [data-r17="planx"]', ms=700); msg(S)
+    ok('…and Message opens "You and Imani"', S.ev("(function(){var d=document.getElementById('s-dm');return !!d&&!d.hidden&&d.querySelector('.b-name').textContent==='You and Imani'})()"))
     S.close()
-    for q in ('', '&act=2'):
-        S = Session(b, A + 's=friend&who=imani' + q, scale=1); S.run(2000)
-        ok('the smart rule (Imani%s): no shared Pool, so no "Pools you share", no grid, no "In N Pools"; "No Pools together yet" (14 ink 2); the sun is "Start a Pool with Imani"' % (q and ', option 2' or ', option 1'), S.ev("""(function(){var f=document.getElementById('s-friend'),n=f.querySelector('.r17-none');return !f.querySelector('.r17-prow,.r17-grid,.r17-tile,.r17-fhead p')&&!!n&&n.textContent==='No Pools together yet'&&getComputedStyle(n).fontSize==='14px'&&getComputedStyle(n).color===(function(e){var x=document.createElement('span');x.style.color='var(--color-ink-2)';e.appendChild(x);var c=getComputedStyle(x).color;x.remove();return c})(f)&&f.querySelectorAll('.r17-sun').length===1&&f.querySelector('.r17-dock .r17-sun').textContent==='Start a Pool with Imani'})()"""))
-        S.close()
     S = Session(b, A + 's=moments', scale=1); S.run(2000)
     ok("Imani is reachable from the faces row (last, no ring: no new moments from her)", S.ev("(function(){var f=document.querySelectorAll('#r17faces .r17-face'),l=f[f.length-1];return l.getAttribute('data-who')==='kai'&&!l.classList.contains('is-new')})()"))
     S.close()
@@ -964,7 +966,7 @@ def check(b):
     ok('fix 2-7: scrolled to the end, the dock never covers the host row (the page is padded by its height)', hr[0] <= hr[1], hr)
     S.close()
     # 390 x 664: the sun buttons stay visible
-    for link, sel in ((A + 's=friend&who=nia', '#s-friend .r17-sun'), (A + 's=dx-open', '#r17opdock .r17-sun'), (A + 's=friend&who=imani', '#s-friend .r17-sun'), (A + 's=friend&who=nia&act=2', '#s-friend .r17-sun'), (A + 's=discover&flt=2', '#r17q'), (A + 's=discover&flt=3', '#r17fy .r17-fy__e'), (A + 's=dx-start', '.dx-btn--sun')):
+    for link, sel in ((A + 's=friend&who=nia', '#s-friend .r17-sun'), (A + 's=dx-open', '#r17opdock .r17-sun'), (A + 's=friend&who=imani', '#s-friend .r17-sun'), (A + 's=friend&who=nia', '#s-friend .r17-msg'), (A + 's=discover&flt=2', '#r17q'), (A + 's=discover&flt=3', '#r17fy .r17-fy__e'), (A + 's=dx-start', '.dx-btn--sun')):
         S = Session(b, link, h=664, scale=1); S.run(2000); bx = S.box(sel)
         ok('390×664: %s is fully visible (%s)' % (sel, link.split('?')[1]), bx and bx[1] >= 0 and bx[1] + bx[3] <= 664, bx)
         S.close()
@@ -980,7 +982,7 @@ def check(b):
     ok('reduced motion: joining completes (requested, then let in), no drop', S.ev("!!document.querySelector('#r17opdock [data-r17=cal]')&&!R17.log.some(function(l){return l[0]==='join:fall'})"))
     S.close()
     # deep links and still
-    for link in ('s=moments&r17=live', 's=moments&r17=dbl', 's=moments&r17=tapback', 's=moments&r17=pop', 's=moments&r17=pull', 's=friend&who=tess', 's=friend&who=nia&act=2', 's=friend&who=nia&act=3',
+    for link in ('s=moments&r17=live', 's=moments&r17=dbl', 's=moments&r17=tapback', 's=moments&r17=pop', 's=moments&r17=pull', 's=friend&who=tess', 's=friend&who=nia&r17=message',
                  's=friend&who=imani', 's=discover&r17=ripple', 's=discover&r17=drift', 's=dx-open', 's=open&id=mic', 's=open&id=food', 's=dx-open&r17=join',
                  's=discover&flt=2', 's=discover&flt=3', 's=discover&flt=1&r17=f-karaoke', 's=discover&flt=2&r17=f-karaoke', 's=discover&flt=3&r17=f-pickle',
                  's=moments&still=1', 's=friend&who=nia&still=1', 's=friend&who=imani&still=1', 's=discover&still=1', 's=dx-open&still=1'):
