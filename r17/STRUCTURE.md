@@ -1,5 +1,57 @@
 # Round 17 · Moments and Discover, a light review
 
+## Fix pass 2, the last loop (17c, `FIXES-2.md`, after the pass 2 judges and a real iPhone 15 Safari check: MOM 7 / 6.5 / 7.5 · FRIEND 7.5 / 7 / 7 · DX 6.5 / 6.5 / 6.5 · JOIN 7 / 7 / 7; this section wins over everything below)
+1. **The radar's pins.** The layout is solved again by a search (`RAD`, now at 1 mi = 84pt):
+   - Nothing sits between 5 and 7 o'clock. Finals study session is in the top quarter (1 o'clock), Open mic night at 11, Hot pot night at 9, Pickup basketball at about 8, Card game night at 4.
+   - Every name is inside the page padding (20pt from the screen edge), 8pt off both rings and clear of the filter and the field's 40pt bottom blend.
+   - "0.5 mi" and "1 mi" stand alone under their rings, 24pt clear of every pin.
+   - Every pin is within the ripples' reach. Morning trail loop is the farthest (1.9 mi) and shows only under Outdoors.
+2. **The field's edge.**
+   - Each ripple now grows only to 6pt inside the shorter side, fading to 0 as it gets there, so no arc ends in a straight cut.
+   - The field and the ripple canvas blend into the page over 40pt at the bottom (32 at the top).
+3. **The filter.** A hairline shows only between two rows that both show, so no stray line is left under "This week near you".
+4. **The live drop.**
+   - It is 12pt. It forms on the avatar's right rim, just under the middle, and lets go within 150ms, so it never rests there.
+   - It falls on gravity (rising about 3pt first) into the middle of the mini card's surface, under the name, crossing no word, and crowns.
+   - The card's water rises 0.80 → 0.95 with a lighter surface line (the Pool's colour at 45% over white, 1.5pt) for 600ms.
+5. **The tapback is iOS's context-menu focus (Messages): nothing moves.**
+   - No slot opens and the feed can't scroll while it's open.
+   - The rest of the feed dims under a white 60% layer.
+   - The pressed row stays sharp on a white rounded plate.
+   - The sticker pill floats at the row's right on top of the feed with the full float shadow: above the row, or under it when words sit above.
+   - A tap anywhere closes it.
+6. **The friend's grid** shows only moments from the Pools you share. The open-Pool photos from Discover are gone.
+   - The repo has three such photos for Nia, plus a closer one from the Spring trip afternoon. That one is an example, cut from the sample photo of the same scene: `r17/img/st-close.webp`.
+   - So the grid is four, in a 2 × 2 (same 4pt gaps, radius 12). One tile carries a small stuck sticker.
+   - Tess shares three photos, so her grid shows three.
+7. **Joining on Safari's view** (about 390 × 664 with the toolbar):
+   - The photo is 240 when the viewport is under 700 tall.
+   - On tap, the going row first scrolls into view above the button (240ms), then your face lifts from the **button's centre**.
+   - The faces after your friend move one place. The fifth slides on under the count (it fades as it goes), and the count waits at "+2" and ticks to "+3" (a scale pulse) on the thump.
+   - The page is padded by the dock's height plus 16. "Requested" has no line under it, so "Dani approves everyone who joins" is said once (in the host row) and the dock never covers the host row.
+8. **Tints.** The example open Pools are sky or red only: Pickup basketball and Finals study session are sky; Open mic night, Card game night and Hot pot night are red.
+   - The ink tint (reads grey) and the sun tint (reads cream) as full pages go to the gate, below.
+9. **The minus.** Titan One has U+2212 (fontTools: the glyph `minus`, the same 493 × 177 bar as its hyphen, centred on its plus's middle, 278 of 1000 units, the digits' middle).
+   - Moments' amounts now use the font's own sign in Titan One (`.r17-sg`), for minus and plus alike. The Figtree sign and R15's drawn bar are no longer used on these screens.
+10. **Records.**
+    - Version 17c in `index.html` and in the panel's `V` and links.
+    - The panel's markers and notes are re-measured, and stills, strips and review assets are re-rendered.
+    - **Checks: 198 of 198.** New checks cover:
+      - the radar layout (5–7 o'clock, the top quarter, 8 o'clock, the 24pt label clearance, the 20pt padding), the ripple's reach and the 40pt blends;
+      - no stray hairline after a filter;
+      - the drop: 12pt, lets go by 150ms; the 0.95 rise; the lighter line on, then off after 600ms;
+      - Titan One's U+2212;
+      - the tapback: nothing moves (every feed item's top and the scroll position equal before and after), the dim, the row and the pill above it, the float shadow, no scrolling;
+      - the friend's grid: shared Pools only, 2 × 2, exactly one sticker;
+      - joining: the lift from the centre, "+2" while flying with the fifth under it, "said once", the sky or red tints;
+      - at 390 × 664: the 240 photo, the scroll-first step, the dock clear of the host row.
+    - Not committed: `r17/.final`, which marks the round final for the board. It is listed in `.git/info/exclude`.
+
+**For the gate** (with the four parts listed below): the open-Pool tints for ink and sun. As full pages, ink tint reads grey and sun tint reads cream (DESIGN.md: never cream). Options:
+- keep open Pools to sky and red; or
+- give ink and sun Pools a stronger tint step for full pages; or
+- show any Pool's tint only as its header band.
+
 ## Fix pass 1 (17b, `FIXES-1.md`, after three blind judges: MOM 6.5 / 6 / 7 · FRIEND 7 / 6.5 / 6.5 · DX 6 / 5.5 / 6 · JOIN 6 / 6 / 6; this section wins over everything below)
 1. **Joining: your face shows the whole way.** It is a 28 face inside the open Pool's layer (`.r17-joinf`, above the dock), with no bead.
    - It lifts from the button: 1.1, the float shadow, a tick.

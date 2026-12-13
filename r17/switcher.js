@@ -10,13 +10,13 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=17b';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var V = '?v=17c';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
   var KEY = 'r17-ratings';                            /* where the ratings live in localStorage */
   var APP = function () { return window.R17; };       /* the round's API: .opt (the screen showing), .play(kind), .feel() */
   /* a light review: no options, four screens to rate, each a phone preview that opens it */
   var HOME = { '1': 's=moments', '2': 's=friend&who=nia', '3': 's=discover', '4': 's=dx-open' };
   /* LINK(screen, extra): the prototype's own URL for a screen */
-  var LINK = function (opt, extra) { return location.pathname + '?' + (HOME[opt] || HOME['1']) + (extra || '') + '&v=17b'; };
+  var LINK = function (opt, extra) { return location.pathname + '?' + (HOME[opt] || HOME['1']) + (extra || '') + '&v=17c'; };
   /* every play kind works from any screen (R17.play goes there first) */
   var NEEDS = {};
   var ROUND = { title: 'Round 17 · Moments and Discover', status: 'A light review: one version each, on DESIGN.md. Before is the R16 lock.',
@@ -30,32 +30,32 @@
     { title: 'Moments, the top', w: 390, h: 844, before: 'c-mom-before', after: 'c-mom-after', play: 'live', clips: ['k-live-before', 'k-live'],
       marks: [[195, 152, 'Faces (Instagram stories): 64 circles, a 2.5pt sky ring while new. A tap opens their page. A new add brings that face to the front; the others spring aside'],
               [191, 244, 'The receipt-row header: avatar 40, “Nia spent on hot pot” (16), the amount as a money row (Titan One 20, ink)'],
-              [84, 267, 'The mini Pool card (24 × 15, the Pool’s water). A friend’s add drops from their avatar into it and its water rises (0.80 → 0.92)'],
+              [84, 267, 'The mini Pool card (24 × 15, the Pool’s water). A friend’s add: a 12pt drop leaves their avatar at once, falls into it, and its water rises 0.80 → 0.95 with a lighter line'],
               [171, 606, 'The caption under the photo, who stuck one on under it, the sticker button at its right: the Pool page’s caption row'],
               [304, 341, 'Stickers are the reactions (drag, flick, double-tap). The word sticker and the emoji pills are gone']] },
     { title: 'Moments, the money rows', w: 390, h: 844, before: 'c-rows-before', after: 'c-rows-after', play: 'tapback', clips: ['k-tapback'],
-      marks: [[195, 493, 'Plain receipt rows (56), hairlines between, no box. Long-press one: the stickers at its right, under it when there are words above (never over text)'],
+      marks: [[195, 493, 'Plain receipt rows (56), hairlines between, no box. Long-press one: iOS’s context-menu focus, nothing moves; the feed dims, the row stays sharp, the stickers float at its right'],
               [84, 564, 'Each row says its Pool with the mini card'], [347, 609, 'Amounts in ink, a true minus'],
               [195, 727, '“Names, photos and amounts are examples.” once, at the end']] },
     { title: 'A friend’s page (before: a face tap only scrolled the feed)', w: 390, h: 844, before: 'c-friend-before', after: 'c-friend-after', play: 'friend', clips: ['k-friend-before', 'k-friend'],
       marks: [[59, 26, '‹ Moments, swipe-back, no tab bar'], [195, 108, 'Their face 88, the name in 26, “In 2 Pools with you”'],
               [107, 317, 'Pools you share (64): the card face, the name, the streak mark (Titan One 13, then weeks). No money anywhere'],
-              [195, 579, 'Moments together: the Instagram grid, two rows, the stuck stickers small'], [195, 711, 'One line: Only moments from Pools you’re both in · Example'],
+              [195, 638, 'Moments together: only the Pools you share, four in a 2 × 2, one with a small sticker (the line under it: “Only moments from Pools you’re both in · Example”)'],
               [195, 802, 'One action, sun, low: Start a Pool with Nia']] },
     { title: 'Discover, the top', w: 390, h: 844, before: 'c-dx-before', after: 'c-dx-after', play: 'ripple', clips: ['k-radar', 'k-drift'], fresh: true,
       marks: [[195, 77, '“Plans near you. Money stays in private Pools.”'],
               [195, 272, 'The light radar: you at the centre. On arrival the drop falls on your face and three ripples leave it; then it is still'],
-              [196, 182, 'At most five pins, the nearest. A ripple bobs them like buoys (a tick); tilt drifts them toward the low side. No name near a ring'],
-              [195, 383, 'The rings’ labels at 6 o’clock: 0.5 mi and 1 mi'], [320, 128, 'One filter: an iOS pull-down menu (a change sends one ripple)']] },
+              [230, 148, 'At most five pins, the nearest, none between 5 and 7 o’clock, every name inside the page padding. A ripple bobs them (a tick); tilt drifts them'],
+              [195, 367, 'The rings’ labels at 6 o’clock, alone (24pt clear). Ripples fade out before the field’s sides; its bottom blends over 40pt'], [320, 128, 'One filter: an iOS pull-down menu (a change sends one ripple)']] },
     { title: 'Discover, the list and the rank row', w: 390, h: 844, before: 'c-list-before', after: 'c-list-after', play: 'vibes', clips: ['k-vibes'],
-      marks: [[195, 97, 'This week near you · 6 open Pools (all of them, even past the radar’s five)'], [195, 220, 'Rows (72): photo, title, when · where · how far, who’s going. No box'],
+      marks: [[195, 97, 'This week near you · 6 open Pools (all of them, even past the radar’s five). A filter leaves no stray hairline'], [195, 220, 'Rows (72): photo, title, when · where · how far, who’s going. No box'],
               [195, 582, 'Start an open Pool (quiet)'], [195, 660, 'One rank row, never money. The #3 card, its bar, the segment and the sort are gone']] },
     { title: 'An open Pool', w: 390, h: 844, before: 'c-open-before', after: 'c-open-after', play: 'open', clips: ['k-open'],
       marks: [[42, 30, 'The 44 round back button'], [195, 337, 'Title in 26, “Sports · 18+”, no chips'], [195, 395, 'Said once: Plans only. Money stays in private Pools.'],
-              [120, 470, 'The page is the open Pool’s own light tint (sky this round)'], [338, 557, 'A small map crop'], [130, 677, 'Who’s going: real faces (28), at most five, then +2']] },
+              [120, 470, 'The page is the open Pool’s own light tint (sky or red for now)'], [338, 557, 'A small map crop'], [130, 677, 'Who’s going: real faces (28), at most five, then +2. On Safari’s 664pt view the photo is 240']] },
     { title: 'Joining, after the tap', w: 390, h: 844, before: 'c-join-before', after: 'c-join-after', play: 'join', clips: ['k-join-before', 'k-join'],
-      marks: [[90, 677, 'Your face lifted from the button, came up the left gutter and dropped into the gap (a crown in the Pool’s deep colour)'],
-              [212, 616, '8 going · 2 spots left'], [195, 34, 'About 1.6s later (example): Dani let you in'], [195, 802, 'Requested (white), then Add to calendar']] }];
+      marks: [[90, 677, 'Your face lifted from the button’s centre (after the row scrolled into view), came up the left gutter into the gap; the fifth slid under the count, +2 → +3 on the thump'],
+              [212, 616, '8 going · 2 spots left'], [195, 34, 'About 1.6s later (example): Dani let you in'], [195, 802, 'Requested (white, the host line said once above), then Add to calendar']] }];
   var SEE = [['live', 'A friend’s add arrives (the drop into the mini card)'], ['pull', 'Pull to refresh'], ['dbl', 'Double-tap a photo: your sticker slaps on'],
              ['stickers', 'The sticker tray: drag one on, or flick it'], ['tapback', 'Long-press a money row: the tapback'], ['sealed', 'The sealed look moment'],
              ['friend', 'A friend’s page'], ['ripple', 'The radar: the drop, three ripples and buoys'], ['drift', 'Tilt: the pins drift'], ['vibes', 'The filter'],

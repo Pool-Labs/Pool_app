@@ -57,7 +57,8 @@
   function log(k) { LOG.push([k, Math.round(performance.now())]); if (LOG.length > 200) { LOG.shift(); } }
 
   /* the true minus, drawn in Figtree (Titan One's minus is its hyphen): the Pool page's money() */
-  function money(n, sign) { return '<span class="b-sg' + (sign < 0 ? ' is-minus' : '') + '">' + (sign > 0 ? '+' : '−') + '</span>' + X.fmt(n); }
+  /* fix 2-9: Titan One has U+2212 (the same bar as its plus's, at the digits' middle), so the sign is the font's own glyph, in Titan One */
+  function money(n, sign) { return '<span class="r17-sg">' + (sign > 0 ? '+' : '\u2212') + '</span>' + X.fmt(n); }
   function ico(n, cls) { return '<svg class="' + (cls || '') + '" aria-hidden="true" focusable="false"><use href="#k-i-' + n + '"/></svg>'; }
   function dxi(n, cls) { return '<svg class="' + (cls || '') + '" aria-hidden="true" focusable="false"><use href="#dx-i-' + n + '"/></svg>'; }
   function mini(pid, lv) { var c = pc(pid); return '<span class="r17-mini" data-mini="' + pid + '" style="--mc-a:' + c.top + ';--mc-b:' + c.deep + (lv ? ';--lv:' + lv : '') + '" aria-hidden="true"><i></i></span>'; }
@@ -234,8 +235,9 @@
     }, done: function () { el.style.transform = ''; el.style.removeProperty('--lift'); } });
   }
 
-  /* ---------- long-press a money row (Messages tapback, 450ms, a tick): the sticker set in a white pill over the pressed row's right half; it
-     floats above the row when that space holds no text, otherwise it opens under the row (fix 1-4: it never covers text); pick one and it
+  /* ---------- long-press a money row (Messages tapback, 450ms, a tick), as iOS's context-menu focus (fix 2-5): nothing moves. The rest of the
+     feed dims (white 60%), the pressed row stays sharp (lifted on white), and the sticker set floats in a white pill at the row's right, on top
+     of the feed with the full float shadow: above the row, or under it when words sit above. The feed can't scroll while it's open. Pick one and it
      slaps onto the row as a 28 die-cut at the avatar's bottom-right, thump. A tap outside closes it. ---------- */
   function wireHolds(s) {
     var H = null;
@@ -267,41 +269,34 @@
   }
   function openTapback(row, kb) {
     if (M.tbOpen) { closeTapback(true); }
-    var page = $('#r17m'), id = row.getAttribute('data-m'), keys = R13.trayFor(id) || [];
-    if (!page || !keys.length) { return; }
+    var body = $('#r17mb'), sc = $('#r17msc'), id = row.getAttribute('data-m'), keys = R13.trayFor(id) || [];
+    if (!body || !keys.length) { return; }
     tick(true); log('tapback:' + id);
+    var dim = document.createElement('div'); dim.className = 'r17-dim'; dim.setAttribute('aria-hidden', 'true'); body.appendChild(dim);
     row.classList.add('is-held'); row.setAttribute('aria-expanded', 'true');
-    var html = '<div class="r17-tb" id="r17tb" role="menu" aria-label="Stick one on ' + esc(nm(row.getAttribute('data-who'))) + '’s moment">' +
-      keys.map(function (k) { return '<button type="button" class="b-ts" role="menuitem" data-r17="tb" data-k="' + k + '" style="--r:' + (R13.TILT[k] || 0) + 'deg" aria-label="' + esc(R13.STK[k].name) + ' sticker"><img src="' + R13.STK[k].src + '" alt="" draggable="false"></button>'; }).join('') + '</div>';
-    /* above, right-aligned to the row, if nothing written is there */
-    page.insertAdjacentHTML('beforeend', html);
-    var tb = $('#r17tb'), rr = row.getBoundingClientRect(), pr = page.getBoundingClientRect(), mb = $('#r17mb').getBoundingClientRect(), w = tb.offsetWidth;
+    body.insertAdjacentHTML('beforeend', '<div class="r17-tb" id="r17tb" role="menu" aria-label="Stick one on ' + esc(nm(row.getAttribute('data-who'))) + '’s moment">' +
+      keys.map(function (k) { return '<button type="button" class="b-ts" role="menuitem" data-r17="tb" data-k="' + k + '" style="--r:' + (R13.TILT[k] || 0) + 'deg" aria-label="' + esc(R13.STK[k].name) + ' sticker"><img src="' + R13.STK[k].src + '" alt="" draggable="false"></button>'; }).join('') + '</div>');
+    var tb = $('#r17tb'), rr = row.getBoundingClientRect(), br = body.getBoundingClientRect(), w = tb.offsetWidth;
     var above = { left: rr.right - w, right: rr.right, top: rr.top - 8 - 56, bottom: rr.top - 4 };
-    var inline = textHits(above, $('#r17mb'), row) || above.top < (($('#r17msc') || page).getBoundingClientRect().top + 8);
-    if (inline) {
-      tb.remove();
-      row.insertAdjacentHTML('afterend', '<div class="r17-tbslot" id="r17tbs">' + html + '</div>');
-      tb = $('#r17tb'); var slot = $('#r17tbs');
-      M.tbOpen = { row: row, el: tb, slot: slot };
-      if (calm) { slot.style.height = '64px'; } else { slot.style.height = '0px'; KT.spring({ x0: 0, x1: 64, k: 360, c: 2 * 0.9 * Math.sqrt(360), eps: 0.2, veps: 2, set: function (v) { slot.style.height = Math.max(0, v).toFixed(2) + 'px'; } }); }
-    } else {
-      tb.style.top = (rr.top - mb.top - 64) + 'px'; tb.style.right = (pr.right - rr.right) + 'px';
-      M.tbOpen = { row: row, el: tb };
-    }
-    tb.style.transformOrigin = '85% ' + (inline ? '0%' : '100%');
+    var under = textHits(above, body, row) || above.top < ((sc || body).getBoundingClientRect().top + 8);
+    tb.style.top = (under ? rr.bottom - br.top + 8 : rr.top - br.top - 64) + 'px';
+    tb.style.left = (rr.right - br.left - w) + 'px';
+    tb.style.transformOrigin = '85% ' + (under ? '0%' : '100%');
+    if (sc) { sc.style.overflowY = 'hidden'; }
+    M.tbOpen = { row: row, el: tb, dim: dim };
     if (kb) { var b0 = $('button', tb); if (b0) { b0.focus(); } }
-    if (calm) { return; }
-    tb.style.opacity = '0'; tb.style.transform = 'translateY(' + (inline ? -6 : 8) + 'px) scale(.9)';
-    KT.spring({ x0: 0, x1: 1, k: 420, c: 2 * 0.8 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { tb.style.opacity = String(cl(v * 1.6, 0, 1)); tb.style.transform = v > 0.999 ? '' : 'translateY(' + ((inline ? -6 : 8) * (1 - v)).toFixed(2) + 'px) scale(' + (0.9 + 0.1 * v).toFixed(4) + ')'; } });
+    if (calm) { dim.style.opacity = '1'; return; }
+    tween(0.18, function (v) { dim.style.opacity = String(v); });
+    tb.style.opacity = '0'; tb.style.transform = 'translateY(' + (under ? -6 : 8) + 'px) scale(.9)';
+    KT.spring({ x0: 0, x1: 1, k: 420, c: 2 * 0.8 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { tb.style.opacity = String(cl(v * 1.6, 0, 1)); tb.style.transform = v > 0.999 ? '' : 'translateY(' + ((under ? -6 : 8) * (1 - v)).toFixed(2) + 'px) scale(' + (0.9 + 0.1 * v).toFixed(4) + ')'; } });
     $$('.b-ts', tb).forEach(function (b, i) { b.style.transform = 'scale(.4)'; setTimeout(function () { KT.spring({ x0: 0, x1: 1, k: 380, c: 17, eps: 0.003, veps: 0.03, set: function (v) { b.style.transform = v > 0.999 ? '' : 'scale(' + (0.4 + 0.6 * v).toFixed(4) + ')'; } }); }, 30 + i * 26); });
   }
   function closeTapback(now) {
     var o = M.tbOpen; if (!o) { return; } M.tbOpen = null;
-    o.row.classList.remove('is-held'); o.row.removeAttribute('aria-expanded');
-    var gone = function () { o.el.remove(); if (o.slot) { o.slot.remove(); } };
+    var sc = $('#r17msc'); if (sc) { sc.style.overflowY = ''; }
+    var gone = function () { o.el.remove(); o.dim.remove(); o.row.classList.remove('is-held'); o.row.removeAttribute('aria-expanded'); };
     if (now || calm) { gone(); return; }
-    var h0 = o.slot ? o.slot.offsetHeight : 0;
-    tween(0.18, function (v) { o.el.style.opacity = String(1 - v); if (o.slot) { o.slot.style.height = (h0 * (1 - v)).toFixed(2) + 'px'; } }, gone);
+    tween(0.18, function (v) { o.el.style.opacity = String(1 - v); o.dim.style.opacity = String(1 - v); }, gone);
   }
   function pickTapback(btn) {
     var o = M.tbOpen; if (!o) { return; }
@@ -374,14 +369,14 @@
 
   /* ---------- a friend's add arrives (&r17=live, or pull to refresh), fix 1-3: the slot at the top of the feed opens from 0 to the row's height
      as the row fades in (the rows under it move down with it, nothing draws over them); in the faces row the faces ahead of Kayla spring aside
-     and her face comes in at the front once there's room. Then the locked drop (the Pool page's, 11pt) swells on the new row's own avatar,
-     lets go on a short arc under the name into the row's mini Pool card: a tiny crown and a white ripple at its surface, and its water rises
-     0.80 → 0.92. A tick as it lets go, a soft thump as it lands. ---------- */
+     and her face comes in at the front once there's room. Then the locked drop (12pt) forms on the new row's avatar and lets go within
+     150ms (it never rests there: fix 2-4), falls on gravity under the name into the row's mini Pool card: a tiny crown and a white ripple at
+     its surface, and its water rises 0.80 → 0.95 with a lighter surface line for 600ms. A tick as it lets go, a soft thump as it lands. ---------- */
   function live() {
     var feed = $('#r17feed'), sc = $('#r17msc'); if (!feed || M.living) { return; }
     M.living = true; M.n += 1;
     var m = { id: 'r17l' + M.n, who: 'maya', kind: 'add', amount: 20, pool: 'fd', ago: 'Just now', photo: null };
-    var lv0 = lvOf('fd'), lv1 = Math.min(0.92, lv0 + 0.12);
+    var lv0 = lvOf('fd'), lv1 = Math.min(0.95, lv0 + 0.15);
     M.live.unshift(m); S.seen.maya = false;
     if (sc && sc.scrollTop > 0 && !calm) { sc.scrollTop = 0; }
     var say = $('#r17mlive'); if (say) { say.textContent = 'Kayla added $20 to Friday dinners'; }
@@ -424,7 +419,11 @@
       dropInto(av, card, pc('fd'), function () { M.lv.fd = lv1; riseMini(card, lv0, lv1); M.living = false; log('live:landed'); });
     });
   }
-  function riseMini(card, a, b) { tween(0.6, function (v) { card.style.setProperty('--lv', (a + (b - a) * v).toFixed(4)); }); }
+  /* the rise reads at arm's length: the level eases up over 0.6s with a lighter surface line that shows for 600ms */
+  function riseMini(card, a, b) {
+    card.classList.add('is-rise'); clearTimeout(card._rh); card._rh = setTimeout(function () { card.classList.remove('is-rise'); }, still ? 0 : 600);
+    tween(0.6, function (v) { card.style.setProperty('--lv', (a + (b - a) * v).toFixed(4)); });
+  }
   /* the locked drop (the Pool page's: a bead swells and necks, a teardrop falls under gravity, about 11pt) */
   function tear(c, x, y, r, L) {
     var tip = y - r - L;
@@ -441,33 +440,34 @@
   }
   function dropInto(av, card, col, done) {
     var cv = $('#r17mfx'); if (!cv) { done(); return; }
-    var fx = fxCanvas(cv), ar = av.getBoundingClientRect(), cr = card.getBoundingClientRect(), R = 5.5, G = 1900, ox = fx.r.left, oy = fx.r.top;
-    /* the bead swells on the avatar's right rim, a little under its middle (under the name's baseline), and lets go on a short arc that lands
-       at the middle of the card's surface: it passes under the name, so it crosses no word */
-    var rad = ar.width / 2, bx = ar.left + ar.width / 2 + Math.sqrt(rad * rad - 64) - ox, by = ar.top + ar.height / 2 + 8 - oy;
+    var fx = fxCanvas(cv), ar = av.getBoundingClientRect(), cr = card.getBoundingClientRect(), R = 6, G = 1900, ox = fx.r.left, oy = fx.r.top;
+    /* it forms on the avatar's right rim, just under the middle (under the name's baseline), and lets go at once; it falls on gravity
+       (rising about 3pt first) into the middle of the card's surface, so it crosses no word */
+    var rad = ar.width / 2, my = 5, bx = ar.left + ar.width / 2 + Math.sqrt(rad * rad - my * my) - ox, by = ar.top + ar.height / 2 + my - oy;
     var xs = cr.left + cr.width / 2 - ox, surf = cr.top + cr.height * (1 - lvOf('fd')) - oy;
     var t = 0, phase = 0, x = 0, y = 0, vx = 0, vy = 0, crown = null, ring = null;
     KT.anim(function (dt) {
       t += dt; var c = fx.c; c.clearRect(0, 0, fx.W, fx.H); c.fillStyle = col.top;
       if (phase === 0) {
-        var k = Math.min(1, t / 0.45), r = R * (0.3 + 0.7 * (1 - Math.pow(1 - k, 2))), neck = Math.max(0, 3 * (1 - Math.max(0, t - 0.42) / 0.14)), cx0 = bx + r * 0.9;
+        /* 0 → 150ms: the bead swells off the rim and necks; then it goes */
+        var k = Math.min(1, t / 0.15), r = R * (0.35 + 0.65 * k), neck = 2.6 * (1 - k), cx0 = bx + r * 0.95;
         c.beginPath(); c.moveTo(bx - 1, by - neck - (neck > 0 ? r * 0.3 : 0));
         c.bezierCurveTo(cx0 - r * 0.8, by - neck, cx0 - r * 0.7, by - r, cx0, by - r);
         c.arc(cx0, by, r, -Math.PI / 2, Math.PI / 2, false);
         c.bezierCurveTo(cx0 - r * 0.7, by + r, cx0 - r * 0.8, by + neck, bx - 1, by + neck + (neck > 0 ? r * 0.3 : 0));
         c.closePath(); c.fill();
-        if (t >= 0.56) {
+        if (t >= 0.15) {
           phase = 1; x = cx0; y = by; tick(); log('drop:fall');
-          var T = 0.15; vx = (xs - x) / T; vy = ((surf - R * 0.4 - y) - 0.5 * G * T * T) / T;
+          var T = 0.2; vx = (xs - x) / T; vy = ((surf - R * 0.4 - y) - 0.5 * G * T * T) / T;
         }
         return true;
       }
       if (phase === 1) {
-        vy += G * dt; x += vx * dt; y += vy * dt; t += 0;
-        c.save(); c.translate(x, y); c.rotate(Math.atan2(vy, vx) - Math.PI / 2); tear(c, 0, 0, R, R * (0.45 + Math.min(0.4, Math.hypot(vx, vy) / 1400))); c.restore();
+        vy += G * dt; x += vx * dt; y += vy * dt;
+        c.save(); c.translate(x, y); c.rotate(Math.atan2(vy, vx) - Math.PI / 2); tear(c, 0, 0, R, R * (0.45 + Math.min(0.45, Math.hypot(vx, vy) / 1300))); c.restore();
         if (x >= xs - 0.5 || (vy > 0 && y + R * 0.4 >= surf)) {
           phase = 2; t = 0; thump(); log('drop:land'); done();
-          crown = [-1, -0.35, 0.35, 1].map(function (q) { return { x: xs + q * 3.5, y: surf, vx: q * 30, vy: -95 - (1 - Math.abs(q)) * 25, r: 1.3 }; });
+          crown = [-1, -0.35, 0.35, 1].map(function (q) { return { x: xs + q * 4, y: surf, vx: q * 34, vy: -105 - (1 - Math.abs(q)) * 25, r: 1.4 }; });
           ring = { t: 0 };
         }
         return true;
@@ -489,13 +489,10 @@
   /* square crops of a 350 × 296 frame: where a sticker stuck on the feed's photo sits on the square tile (object-fit: cover both ways) */
   var AR = { hotpot: 1, flash: 1, peace: 1, laugh: 640 / 427 };
   /* older photo moments from the same Pools (examples), so the grid shows two rows (fix 1-9); they live only on friends' pages */
-  var OLDER = [
-    { id: 'g1', who: 'jo', pool: 'fd', src: 'r8/games', cap: 'loser buys dessert' },
-    { id: 'g2', who: 'kai', pool: 'st', src: 'r8/trail', cap: 'training for march' },
-    { id: 'g3', who: 'ana', pool: 'fd', src: 'r8/openmic', cap: 'after dinner, open mic' },
-    { id: 'g4', who: 'leo', pool: 'ap', src: 'r8/study', cap: 'quiet hours' },
-    { id: 'g5', who: 'maya', pool: 'bd', src: 'r8/court', cap: 'birthday shootaround' }];
-  function tileSrc(m) { return m.src ? String(D.photos.hotpot).replace(/hotpot\.webp$/, '') + m.src + '.webp' : D.photos[m.photo]; }
+  /* fix 2-6: only moments from the Pools you share, never photos that show up as strangers' open Pools in Discover. The repo has three such
+     photos plus a closer one from the Spring trip afternoon (an example), so the grid is four in a 2 × 2 */
+  var OLDER = [{ id: 'g1', who: 'kai', pool: 'st', src: 'img/st-close.webp', cap: 'a closer one' }];
+  function tileSrc(m) { return m.src || D.photos[m.photo]; }
   /* the covered card face at 44 × 28 (radius 6): the Pool's water with its deepening and a 1px white 16% top edge, no words */
   function cardFace(top, deep, cls) { return '<span class="r17-cf' + (cls ? ' ' + cls : '') + '" style="--mc-a:' + top + ';--mc-b:' + deep + '" aria-hidden="true"></span>'; }
   function toTile(photo, px, py) {
@@ -505,8 +502,8 @@
     var ix = (1 - fw) / 2 + fw * px / 100, iy = (1 - fh) / 2 + fh * py / 100;
     return [((ix - (1 - tw) / 2) / tw) * 100, ((iy - (1 - th) / 2) / th) * 100];
   }
-  function tileHTML(m) {
-    var st = m.src ? '' : (R13.PLACED[m.id] || []).map(function (s) {
+  function tileHTML(m, withSticker) {
+    var st = !withSticker ? '' : (R13.PLACED[m.id] || []).slice(0, 1).map(function (s) {
       var k = R13.STK[s[1]] ? s[1] : 'drippy', q = toTile(m.photo, s[2], s[3]); if (q[0] < 4 || q[0] > 96 || q[1] < 4 || q[1] > 96) { return ''; }
       return '<span class="r17-ts" style="left:' + q[0].toFixed(1) + '%;top:' + q[1].toFixed(1) + '%;--r:' + s[4] + 'deg"><img src="' + R13.STK[k].src + '" alt="" draggable="false"></span>';
     }).join('');
@@ -517,7 +514,9 @@
   function friendHTML(id) {
     var pools = shared(id), ids = pools.map(function (p) { return p.id; }), name = nm(id);
     var ms = allMoments().filter(function (m) { return m.photo && D.photos[m.photo] && ids.indexOf(m.pool) >= 0; })
-      .concat(OLDER.filter(function (m) { return ids.indexOf(m.pool) >= 0; })).slice(0, 6);
+      .concat(OLDER.filter(function (m) { return ids.indexOf(m.pool) >= 0; }));
+    ms = ms.slice(0, ms.length >= 6 ? 6 : ms.length >= 4 ? 4 : ms.length);
+    var stuck = -1; ms.forEach(function (m, i) { if (stuck < 0 && !m.src && (R13.PLACED[m.id] || []).length) { stuck = i; } }); /* one tile carries a small stuck sticker */
     return '<header class="r17-ftop"><button type="button" class="r17-back" data-r17="back" aria-label="Back to Moments">' + ico('back') + '<span>Moments</span></button></header>' +
       '<div class="r17-fsc" id="r17fsc"><div class="k-page">' +
       '<div class="r17-fhead"><img src="' + faceSrc(id) + '" alt=""><h1 class="r17-fname">' + esc(name) + '</h1><p>In ' + pools.length + ' Pool' + (pools.length === 1 ? '' : 's') + ' with you</p></div>' +
@@ -526,7 +525,7 @@
         return '<li><button type="button" class="r17-prow" data-r17="pool" data-pid="' + p.id + '">' + cardFace(c.top, c.deep) +
           '<span class="r17-t"><b>' + esc(p.name) + '</b><span class="r17-mkl">' + R16.mark(p.id, 'meta') + '</span></span>' + ico('chev', 'r17-chev') + '</button></li>';
       }).join('') + '</ul></section>' +
-      '<section class="r17-fsec"><h2 class="r17-h">Moments together</h2><div class="r17-grid">' + ms.map(tileHTML).join('') + '</div>' +
+      '<section class="r17-fsec"><h2 class="r17-h">Moments together</h2><div class="r17-grid' + (ms.length === 4 ? ' r17-grid--2' : '') + '">' + ms.map(function (m, i) { return tileHTML(m, i === stuck); }).join('') + '</div>' +
       '<p class="r17-cap">Only moments from Pools you’re both in · Example</p></section></div></div>' +
       '<div class="r17-dock"><button type="button" class="r17-sun" data-r17="startwith">Start a Pool with ' + esc(name) + '</button></div>';
   }
@@ -600,12 +599,14 @@
   /* =====================================================================================================================================
      3 · Discover: the light radar, one filter, the list, one rank row
      ===================================================================================================================================== */
-  /* example positions on the radar: pt from you at the centre (1 mi = 100pt); the distance in the list is read from the same numbers. Laid out
-     (fix 1-6) so no name sits on or within 8pt of a ring, the ring labels at 6 o'clock stay clear, and at All vibes only the nearest five
-     show (Morning trail loop, the farthest, shows when you pick Outdoors). Pickup soccer is gone from the examples (no photo).
-     Each open Pool has one of the Pool colours, shown only inside its page; Pickup basketball is sky this round (the sun tint reads cream). */
-  var MI = 100;
-  var RAD = { court: [-67, 102, 'sky'], study: [53, 114, 'sky'], games: [133, 46, 'red'], mic: [1, -102, 'ink'], food: [-147, 22, 'red'], trail: [-135, -134, 'sky'] };
+  /* example positions on the radar: pt from you at the centre (1 mi = 84pt); the distance in the list is read from the same numbers. Laid out
+     by a search (fix 2-1): nothing between 5 and 7 o'clock, Finals study session in the top quarter, Pickup basketball at about 8 o'clock, Hot
+     pot night at 9; every name inside the page padding, 8pt off the rings, the field's 40pt bottom blend and the filter; "0.5 mi" and "1 mi" stand
+     alone under their rings, 24pt clear of every pin; every pin inside the ripples' reach. Morning trail loop shows only under Outdoors.
+     Each open Pool has one of the Pool colours, shown only inside its page: sky or red for now (fix 2-8; the ink tint reads grey and the sun
+     tint cream as full pages, both at the gate). */
+  var MI = 84;
+  var RAD = { court: [-103, 71, 'sky'], games: [104, 53, 'red'], study: [35, -136, 'sky'], food: [-133, -10, 'red'], mic: [-79, -130, 'red'], trail: [-90, -135, 'sky'] };
   var NEAR = 5;
   var TINT = { red: '--color-pool-red-tint', sky: '--color-pool-sky-tint', ink: '--color-pool-ink-tint', sun: '--color-pool-sun-tint' };
   var WCOL = { red: '#D93042', sky: '#86CBEB', ink: '#172B47', sun: '#FFD83A' };
@@ -715,7 +716,7 @@
   }
   /* ---------- the radar: it is water (fix 1-7: no idle loop). On arrival the locked drop falls onto your face and three ripples leave it; after
      that it is still. A filter change or a pull to refresh sends one ripple. Each ripple is a 2pt sky ring at 70%, fading to 0 as it grows to
-     the field's corners (2.4s, ease-out). A ripple passing a pin bobs it like a buoy (down about 3pt and back on a spring, ζ 0.5) with a tick (at
+     the field's corners (2.4s, ease-out). Each fades out before the field's edge (fix 2-2). A ripple passing a pin bobs it like a buoy (down about 3pt and back on a spring, ζ 0.5) with a tick (at
      most one per 400ms); pins only bob then. Tilt: pins drift up to 6pt toward the low side, each a little differently (it answers the phone, so
      it isn't idle); you stay put. Reduced motion: no drop, no ripples, no drift. ---------- */
   function ripple() { var R = DX.R; if (!R || calm || !R.el.isConnected) { return; } R.ripples.push({ t: 0 }); R.sent += 1; log('ripple'); }
@@ -730,7 +731,7 @@
     var W = 0, H = 0, c = null, dpr = Math.min(2, window.devicePixelRatio || 1);
     var size = function () { var r = el.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) { W = Math.round(r.width); H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr; } c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); };
     size();
-    var Rmax = function () { return Math.hypot(W / 2, H / 2); };
+    var Rmax = function () { return Math.min(W, H) / 2 - 6; }; /* fix 2-2: it fades to 0 before it reaches the field's sides, so no arc is cut */
     R.drop = { y: -20, vy: 0, t: 0, hit: false, crown: null };
     var G = 1900, face = 28;
     var kick = function (p) {
@@ -798,7 +799,7 @@
   function opDockHTML(o) {
     var st = DX.asked[o.id] || 0, host = o.host ? o.host[0] : 'The host';
     if (st === 2) { return '<button type="button" class="r17-sun" data-r17="cal">Add to calendar</button>'; }
-    if (st === 1) { return '<button type="button" class="r17-quiet" data-r17="requested" aria-disabled="true">Requested</button><p class="r17-cap">' + esc(host) + ' approves everyone who joins</p>'; }
+    if (st === 1) { return '<button type="button" class="r17-quiet" data-r17="requested" aria-disabled="true">Requested</button>'; } /* the host row already says who approves (fix 2-7: said once) */
     return '<button type="button" class="r17-sun" data-r17="join" data-id="' + o.id + '">Ask to join</button>';
   }
   function opHTML(o) {
@@ -865,19 +866,20 @@
       });
     };
     if (calm) { tick(true); finish(); return; }
-    /* bring the going faces into view above the button */
-    var dr = dock.getBoundingClientRect(), rr = row.getBoundingClientRect(), need = rr.bottom - (dr.top - 12);
+    /* fix 2-7: first bring the going faces into view above the button (240ms; on Safari's 664pt-tall view they start below the fold), then lift */
+    var dr = dock.getBoundingClientRect(), rr = $('#r17gf', el).getBoundingClientRect(), need = Math.min(sc.scrollHeight - sc.clientHeight - sc.scrollTop, rr.bottom - (dr.top - 20));
     if (need > 0) { var s0 = sc.scrollTop; tween(0.24, function (v) { sc.scrollTop = s0 + need * v; }); }
     wait(need > 0 ? 260 : 0, function () {
       var lr = el.getBoundingClientRect(), br = btn.getBoundingClientRect(), faces = $$('.r17-gf', gf), at = (o.friends || []).length;
       var ref = faces[at] || faces[faces.length - 1], fr0 = ref.getBoundingClientRect();
       var gx = fr0.left - lr.left + 14, gy = fr0.top - lr.top + 14;
       var after = faces.slice(at), last = faces.length >= SHOWN ? faces[SHOWN - 1] : null, more = $('.r17-gmore', gf);
-      /* the gap opens on a spring (the faces after your friend move 22pt aside; the fifth fades, it goes into the count) */
-      after.concat(more ? [more] : []).forEach(function (f) { KT.spring({ x0: 0, x1: 22, k: 300, c: 2 * 0.62 * Math.sqrt(300), eps: 0.2, veps: 2, set: function (v) { f.style.transform = 'translateX(' + v.toFixed(2) + 'px)'; } }); });
-      if (last) { tween(0.3, function (v) { last.style.opacity = String(1 - v); }); }
+      /* the gap opens on a spring: the faces after your friend move one place (22pt) aside, and the fifth slides on under the count, which waits
+         at "+2" and ticks to "+3" on the thump (the count itself stays put) */
+      after.forEach(function (f) { KT.spring({ x0: 0, x1: 22, k: 300, c: 2 * 0.62 * Math.sqrt(300), eps: 0.2, veps: 2, set: function (v) { f.style.transform = 'translateX(' + v.toFixed(2) + 'px)'; } }); });
+      if (last && more) { last.classList.add('is-under'); var mr = more.getBoundingClientRect(), lr0 = last.getBoundingClientRect(), far = mr.left + mr.width / 2 - (lr0.left + lr0.width / 2); tween(0.34, function (v) { last.style.transform = 'translateX(' + (far * v).toFixed(2) + 'px) scale(' + (1 - 0.3 * v).toFixed(3) + ')'; last.style.opacity = String(1 - v); }); }
       var fly = document.createElement('div'); fly.className = 'r17-joinf'; fly.innerHTML = '<img src="' + faceSrc('you') + '" alt="">'; el.appendChild(fly);
-      var x0 = br.left - lr.left + 30, y0 = br.top - lr.top + br.height / 2, t = 0, phase = 0;
+      var x0 = br.left - lr.left + br.width / 2, y0 = br.top - lr.top + br.height / 2, t = 0, phase = 0; /* from the button's centre */
       /* the path: left along the button, up the left gutter (left of every row's icon and words), then across at the going row's height into the
          gap; it never crosses a word */
       var P0 = [x0, y0], C1 = [4, y0 - 10], C2 = [4, gy], P3 = [gx, gy];
@@ -896,6 +898,7 @@
             crown = [-1, -0.4, 0.4, 1].map(function (k) { return { x: gx + k * 6, y: gy - 12, vx: k * 50, vy: -120 - (1 - Math.abs(k)) * 50 }; });
             after.concat(more ? [more] : []).forEach(function (f) { f.style.transform = ''; }); if (last) { last.style.opacity = ''; }
             finish();
+            var cnt = $('.r17-gmore', gf); if (cnt) { KT.spring({ x0: 1.25, x1: 1, k: 520, c: 2 * 0.55 * Math.sqrt(520), eps: 0.002, veps: 0.02, set: function (v) { cnt.style.transform = 'scale(' + v.toFixed(4) + ')'; }, done: function () { cnt.style.transform = ''; } }); }
             var me = $('.r17-gf.is-me', gf); if (me) { me.style.transform = 'scale(1.1)'; KT.spring({ x0: 1.1, x1: 1, k: 420, c: 2 * 0.5 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { me.style.transform = 'scale(' + v.toFixed(4) + ')'; }, done: function () { me.style.transform = ''; } }); }
           }
           return true;

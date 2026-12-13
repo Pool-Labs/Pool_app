@@ -540,11 +540,13 @@ def check(b):
     ok('tilt: each stuck sticker carries the vinyl sheen, sliding with the tilt; its shadow shifts (≤ 1.5pt)', sh[2] >= 2 and float(sh[0].strip('% ')) > 80 and abs(float(sh[1])) <= 1.0, sh)
     S.ev("R12.kit.T.on=false;R12.kit.T.g=0;R12.kit.T.b=0")
     # long-press tapback
-    hold(S)
-    S.run(400)
-    ok('long-press a money row (450ms, a tick): the sticker set in a white pill at the row\'s right, covering no text (under the row here: a caption is above it)', S.ev("""(function(){var t=document.getElementById('r17tb'),r=document.querySelector('#r17feed .r17-row[data-m=m5]');if(!t||!r)return false;var a=t.getBoundingClientRect(),b=r.getBoundingClientRect();
-      var w=document.createTreeWalker(document.getElementById('r17mb'),NodeFilter.SHOW_TEXT,null),x,hit=false;while((x=w.nextNode())){if(!x.textContent.trim()||t.contains(x))continue;var g=document.createRange();g.selectNodeContents(x);[].forEach.call(g.getClientRects(),function(q){if(q.width&&q.right>a.left&&q.left<a.right&&q.bottom>a.top&&q.top<a.bottom)hit=true;});}
-      return !hit&&Math.abs(a.right-b.right)<1&&a.top>=b.bottom-1&&getComputedStyle(t).borderRadius.indexOf('9999')>=0})()"""))
+    to(S, '#r17feed .r17-row[data-m="m5"]', 420)
+    POS = "JSON.stringify([].map.call(document.querySelectorAll('#r17feed > *'),function(e){return Math.round(e.getBoundingClientRect().top)}).concat([document.getElementById('r17msc').scrollTop]))"
+    p0 = S.ev(POS); hold(S); S.run(400); p1 = S.ev(POS)
+    ok('fix 2-5: long-press (450ms, a tick) is iOS\'s context-menu focus: nothing moves, the rest of the feed dims (white 60%), the pressed row stays sharp on white, the stickers float at its right on top (under it here: a caption is above), covering none of its words', p0 == p1 and S.ev("""(function(){var t=document.getElementById('r17tb'),r=document.querySelector('#r17feed .r17-row[data-m=m5]'),d=document.querySelector('.r17-dim');if(!t||!r||!d)return false;var a=t.getBoundingClientRect(),b=r.getBoundingClientRect();
+      var dz=+getComputedStyle(d).zIndex,ok=getComputedStyle(d).backgroundColor.indexOf('0.6')>=0&&+getComputedStyle(r).zIndex>dz&&+getComputedStyle(t).zIndex>dz&&getComputedStyle(t).boxShadow.indexOf('-12px')>=0;
+      var w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT,null),x,hit=false;while((x=w.nextNode())){if(!x.textContent.trim())continue;var g=document.createRange();g.selectNodeContents(x);[].forEach.call(g.getClientRects(),function(q){if(q.width&&q.right>a.left&&q.left<a.right&&q.bottom>a.top&&q.top<a.bottom)hit=true;});}
+      return ok&&!hit&&Math.abs(a.right-b.right)<1&&a.top>=b.bottom-1&&getComputedStyle(t).borderRadius.indexOf('9999')>=0&&getComputedStyle(document.getElementById('r17msc')).overflowY==='hidden'})()"""), (p0 == p1))
     pick(S); S.run(1000)
     ok('pick one: it slaps onto the row as a 28 die-cut at the avatar\'s bottom-right, thump; the pill closes', S.ev("(function(){var k=document.querySelector('#r17feed .r17-row[data-m=m5] .r17-tbk'),a=document.querySelector('#r17feed .r17-row[data-m=m5] .r17-av');if(!k||!a)return false;var x=k.getBoundingClientRect(),y=a.getBoundingClientRect();return k.offsetWidth===28&&x.right>y.right&&x.bottom>y.bottom&&!document.getElementById('r17tb')})()"))
     hold(S, 'm6'); S.tap(195, 60); S.run(400)
@@ -559,7 +561,7 @@ def check(b):
     ok('the live add: the row slides in, the drop falls from Kayla\'s face (a tick), lands in the mini card (a thump), the water rises a hair',
        S.ev("(function(){var l=R17.log.map(function(x){return x[0]});return l.indexOf('live:row')>=0&&l.indexOf('drop:fall')>l.indexOf('live:row')&&l.indexOf('drop:land')>l.indexOf('drop:fall')})()") and S.ev("R17.M.lv.fd>0.8"),
        S.ev("JSON.stringify(R17.log.slice(-5))"))
-    ok('fix 1-3: the water in the new row\'s mini card rose to 0.92', abs(float(S.ev("getComputedStyle(document.querySelector('#r17feed > .r17-row .r17-mini')).getPropertyValue('--lv')")) - 0.92) < 0.005)
+    ok('fix 2-4: the water in the new row\'s mini card rose 0.80 → 0.95', abs(float(S.ev("getComputedStyle(document.querySelector('#r17feed > .r17-row .r17-mini')).getPropertyValue('--lv')")) - 0.95) < 0.005)
     ok('Kayla comes to the front of the faces row with a new ring', S.ev("(function(){var f=document.querySelector('#r17faces .r17-face');return f.getAttribute('data-who')==='maya'&&f.classList.contains('is-new')})()"))
     S.close()
     S = Session(b, A + 's=moments', scale=1); S.run(2000); S.ev("R17.live()"); over = []; drop = None
@@ -572,7 +574,13 @@ def check(b):
         over += o
     ok('fix 1-3: the slot opens from 0 (never over the row under it) and the faces spring aside without overlapping', not over, sorted(set(over))[:4])
     S.run(400); drop = S.ev("R17.log.filter(function(l){return /^drop:/.test(l[0])}).length")
-    ok('fix 1-3: the drop (11pt) swells on the new row\'s own avatar and lands in its mini card (fall, then land)', drop == 2 and 'R = 5.5' in SRC and "dropInto(av, card" in SRC, drop)
+    ok('fix 2-4: the drop (12pt) forms on the new row\'s avatar and lets go within 150ms (it never rests there), falls into its mini card (fall, then land)', drop == 2 and 'R = 6,' in SRC and 't >= 0.15' in SRC and "dropInto(av, card" in SRC, drop)
+    S.close()
+    S = Session(b, A + 's=moments', scale=1); S.run(2000); S.ev("R17.live()"); S.run(420 + 150 + 200 + 140)
+    ok('fix 2-4: as it lands, the mini card shows a lighter surface line (600ms)', S.ev("(function(){var m=document.querySelector('#r17feed .r17-mini');return m.classList.contains('is-rise')&&getComputedStyle(m.querySelector('i'),'::before').opacity==='1'})()"))
+    S.run(900)
+    ok('…and the line is gone after 600ms', S.ev("!document.querySelector('#r17feed .r17-mini').classList.contains('is-rise')"))
+    ok('fix 2-9: the money sign is Titan One\'s own U+2212 (Titan One has it)', S.ev("(function(){var g=[].filter.call(document.querySelectorAll('#r17feed .r17-sg'),function(e){return e.textContent==='\u2212'});return g.length>0&&getComputedStyle(g[0]).fontFamily.replace(/[^A-Za-z ,]/g,'').indexOf('Titan One')===0})()"))
     # a face opens the friend's page; back and swipe-back
     b0 = S.box('#r17faces .r17-face[data-who="ana"]'); S.tap(b0[0] + 36, b0[1] + 30); S.run(600)
     ok("a face opens their page (pushed, the tab bar hidden, ‹ Moments)", S.ev("(function(){var f=document.getElementById('s-friend');return !!f&&!f.hidden&&document.getElementById('tabbar').classList.contains('is-hidden')&&/Moments/.test(f.querySelector('.r17-back').textContent)&&/s=friend&who=nia/.test(location.search)})()"))
@@ -585,10 +593,12 @@ def check(b):
     S.close()
     S = Session(b, A + 's=friend&who=nia', scale=1); S.run(2000)
     ok("the friend's page: face 88, name in display-pool 26, In N Pools with you, rows (64) with the streak mark, the grid 3 × 4pt, one sun action",
-       S.ev("(function(){var f=document.getElementById('s-friend');var im=f.querySelector('.r17-fhead img').getBoundingClientRect(),n=getComputedStyle(f.querySelector('.r17-fname')),rows=f.querySelectorAll('.r17-prow'),g=getComputedStyle(f.querySelector('.r17-grid'));return Math.round(im.width)===88&&n.fontSize==='26px'&&/In 2 Pools with you/.test(f.textContent)&&rows.length===2&&Math.round(rows[0].getBoundingClientRect().height)>=64&&rows[0].querySelector('.r16-mk')&&/7.*weeks/.test(rows[0].textContent)&&g.gridTemplateColumns.split(' ').length===3&&g.columnGap==='4px'&&f.querySelectorAll('.r17-sun').length===1})()"))
+       S.ev("(function(){var f=document.getElementById('s-friend');var im=f.querySelector('.r17-fhead img').getBoundingClientRect(),n=getComputedStyle(f.querySelector('.r17-fname')),rows=f.querySelectorAll('.r17-prow'),g=getComputedStyle(f.querySelector('.r17-grid'));return Math.round(im.width)===88&&n.fontSize==='26px'&&/In 2 Pools with you/.test(f.textContent)&&rows.length===2&&Math.round(rows[0].getBoundingClientRect().height)>=64&&rows[0].querySelector('.r16-mk')&&/7.*weeks/.test(rows[0].textContent)&&g.gridTemplateColumns.split(' ').length===2&&g.columnGap==='4px'&&f.querySelectorAll('.r17-sun').length===1})()"))
     ok("no money totals, no counts of what she added, no rings on the friend's page", S.ev("!/\\$/.test(document.getElementById('s-friend').textContent)"))
-    ok("fix 1-9: the streak mark reads the number in Titan One 13, one space, weeks in 13 ink 3; the cards are the card face (deepening, a white top edge); 6 tiles; one footnote", S.ev("""(function(){var f=document.getElementById('s-friend'),n=f.querySelector('.r17-prow .r16-mk__n'),w=f.querySelector('.r17-prow .r16-mk__w'),cf=f.querySelector('.r17-prow .r17-cf'),cs=getComputedStyle(cf),cap=f.querySelectorAll('.r17-cap');
-      return getComputedStyle(n).fontFamily.indexOf('Titan One')>=0&&getComputedStyle(n).fontSize==='13px'&&w.textContent===' weeks'&&getComputedStyle(w).color==='rgb(86, 98, 122)'&&/linear-gradient/.test(cs.backgroundImage)&&/inset/.test(cs.boxShadow)&&cf.offsetWidth===44&&cf.offsetHeight===28&&f.querySelectorAll('.r17-tile').length===6&&cap.length===1&&cap[0].textContent==='Only moments from Pools you’re both in · Example'&&!f.querySelector('.r17-ex')})()"""))
+    ok("fix 1-9: the streak mark reads the number in Titan One 13, one space, weeks in 13 ink 3; the cards are the card face (deepening, a white top edge); one footnote", S.ev("""(function(){var f=document.getElementById('s-friend'),n=f.querySelector('.r17-prow .r16-mk__n'),w=f.querySelector('.r17-prow .r16-mk__w'),cf=f.querySelector('.r17-prow .r17-cf'),cs=getComputedStyle(cf),cap=f.querySelectorAll('.r17-cap');
+      return getComputedStyle(n).fontFamily.indexOf('Titan One')>=0&&getComputedStyle(n).fontSize==='13px'&&w.textContent===' weeks'&&getComputedStyle(w).color==='rgb(86, 98, 122)'&&/linear-gradient/.test(cs.backgroundImage)&&/inset/.test(cs.boxShadow)&&cf.offsetWidth===44&&cf.offsetHeight===28&&cap.length===1&&cap[0].textContent==='Only moments from Pools you’re both in · Example'&&!f.querySelector('.r17-ex')})()"""))
+    ok('fix 2-6: the grid shows only moments from the Pools you share (four, 2 × 2, none of Discover\'s photos), and one tile carries a small sticker', S.ev("""(function(){var f=document.getElementById('s-friend'),t=f.querySelectorAll('.r17-tile'),pids=[].map.call(f.querySelectorAll('.r17-prow'),function(r){return r.getAttribute('data-pid')});
+      return t.length===4&&[].every.call(t,function(x){return pids.indexOf(x.getAttribute('data-pid'))>=0&&!/r8\\//.test(x.querySelector('img').getAttribute('src'))})&&[].filter.call(t,function(x){return x.querySelector('.r17-ts')}).length===1})()"""))
     b2 = S.box('#s-friend .r17-sun'); S.tap(b2[0] + 100, b2[1] + 20); S.run(300)
     ok('Start a Pool with Nia → toast "Example · starting a Pool comes in the next round"', 'starting a Pool comes in the next round' in S.ev("(document.querySelector('.r16-toast')||{}).textContent||''"))
     t1 = S.box('#s-friend .r17-tile'); S.tap(t1[0] + 30, t1[1] + 30); S.run(1400)
@@ -612,6 +622,14 @@ def check(b):
       var ls=[].map.call(document.querySelectorAll('.r17-rl'),function(l){return l.getBoundingClientRect()}),pins=[].map.call(document.querySelectorAll('.r17-pin:not(.is-out) .r17-pin__c, .r17-pin:not(.is-out) .r17-pin__n'),function(e){return e.getBoundingClientRect()});
       ls.forEach(function(l,i){if(Math.abs(l.left+l.width/2-cx)>1||l.top<cy+rings[i])bad.push('label '+i);pins.forEach(function(q){if(q.right>l.left&&q.left<l.right&&q.bottom>l.top&&q.top<l.bottom)bad.push('label over pin')})});
       return bad.length?bad.join(','):true})()""") is True)
+    ok('fix 2-1: no two pins between 5 and 7 o\'clock; Finals study session in the top quarter, Pickup basketball near 8 o\'clock; "0.5 mi" and "1 mi" 24pt clear of every pin; every name inside the page padding (20pt)', S.ev("""(function(){var R=document.getElementById('r17radar').getBoundingClientRect(),cx=R.left+R.width/2,cy=R.top+R.height/2,bad=[],low=0;
+      var ck=function(p){var c=p.querySelector('.r17-pin__c').getBoundingClientRect(),x=c.left+c.width/2-cx,y=c.top+c.height/2-cy;return (Math.atan2(x,-y)*180/Math.PI+360)%360};
+      [].forEach.call(document.querySelectorAll('.r17-pin:not(.is-out)'),function(p){var a=ck(p);if(a>=150&&a<=210)low++;var g=document.createRange();g.selectNodeContents(p.querySelector('.r17-pin__n'));var q=g.getBoundingClientRect();if(q.left<20||q.right>370)bad.push('edge '+p.getAttribute('data-id'));});
+      var st=ck(document.querySelector('.r17-pin[data-id=study]')),co=ck(document.querySelector('.r17-pin[data-id=court]'));if(!(st>=300||st<=60))bad.push('study '+st);if(Math.abs(co-240)>30)bad.push('court '+co);if(low>1)bad.push('low '+low);
+      var ls=[].map.call(document.querySelectorAll('.r17-rl'),function(l){return l.getBoundingClientRect()}),pins=[].map.call(document.querySelectorAll('.r17-pin:not(.is-out) .r17-pin__c, .r17-pin:not(.is-out) .r17-pin__n'),function(e){return e.getBoundingClientRect()});
+      ls.forEach(function(l){pins.forEach(function(q){if(q.right+24>l.left&&q.left-24<l.right&&q.bottom+24>l.top&&q.top-24<l.bottom)bad.push('label crowded')})});
+      return bad.length?bad.join(','):true})()""") is True, 'Rmax = function () { return Math.min(W, H) / 2 - 6; }' in SRC)
+    ok('fix 2-2: each ripple fades to 0 before the field\'s sides (it stops growing 6pt inside the shorter side); the field and the ripples blend into the page over 40pt at the bottom', 'Rmax = function () { return Math.min(W, H) / 2 - 6; }' in SRC and S.ev("getComputedStyle(document.querySelector('.r17-field')).maskImage.indexOf('40px')>=0&&getComputedStyle(document.querySelector('.r17-rcv')).maskImage.indexOf('40px')>=0"))
     ok('a ripple passing a pin bobs it like a buoy, with a tick at most every 400ms', R['ticks'] >= 2 and R['ticks'] <= R['t'] / 0.4 + 1, R)
     ok('each ripple is visible: a 2pt sky ring at 70%, fading as it grows', '0.7 * (1 - u)' in SRC and 'c.lineWidth = 2;' in SRC)
     S.ev("R17.ripple()"); bob = []
@@ -630,6 +648,7 @@ def check(b):
     S.run(500)
     ok('choosing Sports fades the other pins and rows out (160ms), a tick; the count follows', S.ev("(function(){var on=[].filter.call(document.querySelectorAll('.r17-pin'),function(p){return !p.classList.contains('is-out')}).map(function(p){return p.getAttribute('data-id')}).sort().join(),rows=[].filter.call(document.querySelectorAll('#r17ol > li'),function(l){return !l.classList.contains('is-gone')}).length;return on==='court'&&rows===1&&document.getElementById('r17cnt').textContent==='1 open Pool'&&!document.getElementById('r17menu').matches(':popover-open')})()") and '0.16s' in op, op)
     ok('a filter change sends one ripple', S.ev("R17.radar().sent") == sent0 + 1, (sent0, S.ev("R17.radar().sent")))
+    ok('fix 2-3: after a filter, no stray hairline: only lines between two rows that show', S.ev("(function(){var v=[].filter.call(document.querySelectorAll('#r17ol > li'),function(l){return getComputedStyle(l).display!=='none'});return v.length>0&&getComputedStyle(v[0].querySelector('.r17-orow'),'::before').content==='none'})()"))
     menu(S, ''); S.run(500)
     b3 = S.box('.r17-pin[data-id="court"]'); S.tap(b3[0] + 64, b3[1] + 22); S.run(800)
     ok('a pin opens its open Pool (pushed, on its own light tint: Pickup basketball is sky this round)', S.ev("(function(){var l=document.querySelector('.r17-op');return !!l&&getComputedStyle(l).backgroundColor==='rgb(228, 245, 252)'&&/Pickup basketball/.test(l.textContent)})()"))
@@ -653,17 +672,34 @@ def check(b):
     # joining
     S = Session(b, A + 's=dx-open', scale=1); S.run(2000)
     ok('the open Pool: photo ~300, title 26, Sports · 18+, the lock line once, rows on line-tint hairlines, the map crop 64×48', S.ev("(function(){var l=document.querySelector('.r17-op'),c=l.querySelector('.r17-cover').getBoundingClientRect(),m=l.querySelector('.r17-map').getBoundingClientRect();return Math.abs(c.height-300)<2&&getComputedStyle(l.querySelector('.r17-opt')).fontSize==='26px'&&/Sports · 18\\+/.test(l.textContent)&&(l.textContent.match(/Money stays in private Pools/g)||[]).length===1&&Math.round(m.width)===64&&Math.round(m.height)===48&&l.querySelectorAll('.r17-fact').length===4})()"))
-    ask(S); S.run(330)
+    bb = S.box('[data-r17="join"]'); ask(S); S.frame(); S.frame()
+    lift = S.ev("(function(){var f=document.querySelector('.r17-op .r17-joinf');if(!f)return null;var r=f.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()")
+    ok('fix 2-7: the face lifts from the button\'s centre', lift and abs(lift[0] - (bb[0] + bb[2] / 2)) < 3, (lift, bb))
+    S.run(250); cnt = S.ev("(document.querySelector('#r17gf .r17-gmore')||{}).textContent")
+    ok('…the count waits at "+2" while your face is on its way, and the fifth face slides under it', cnt == '+2' and S.ev("!!document.querySelector('#r17gf .r17-gf.is-under')"), cnt)
+    S.run(60)
     fl = S.ev("""(function(){var f=document.querySelector('.r17-op .r17-joinf');if(!f)return 'none';f.style.pointerEvents='auto';var r=f.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),out=[!!h&&f.contains(h),!!f.querySelector('img'),Math.round(r.width)];f.style.pointerEvents='';return out})()""")
     ok('fix 1-1: your face is on top of the page all the way (inside the open Pool\'s layer), and stays a face', fl != 'none' and fl[0] and fl[1], fl)
     S.run(600); mid = S.ev("(function(){return [document.getElementById('r17gl').textContent,document.querySelector('#r17opdock').textContent]})()")
-    ok('Ask to join: your face lifts and falls as the drop into the going faces (a tick, then a thump); 8 going · 2 spots left; Requested',
-       S.ev("(function(){var l=R17.log.map(function(x){return x[0]});return l.indexOf('join:fall')>l.indexOf('join:tap')&&l.indexOf('join:land')>l.indexOf('join:fall')})()") and mid[0] == '8 going · 2 spots left' and 'Requested' in mid[1] and 'Dani approves everyone who joins' in mid[1], mid)
+    ok('Ask to join: your face goes into the going faces (a tick, then a thump); 8 going · 2 spots left; Requested; "Dani approves everyone who joins" said once',
+       S.ev("(function(){var l=R17.log.map(function(x){return x[0]});return l.indexOf('join:fall')>l.indexOf('join:tap')&&l.indexOf('join:land')>l.indexOf('join:fall')})()") and mid[0] == '8 going · 2 spots left' and 'Requested' in mid[1] and S.ev("(document.querySelector('.r17-op').textContent.match(/Dani approves everyone who joins/g)||[]).length") == 1, mid)
     ok('…your face is in the row after your friend; real faces, at most five, then "+3"; Requested is white', S.ev("(function(){var f=document.querySelectorAll('#r17gf .r17-gf'),m=document.querySelector('#r17gf .r17-gmore'),q=document.querySelector('#r17opdock .r17-quiet');return f[1]&&f[1].classList.contains('is-me')&&f.length===5&&[].every.call(f,function(x){return !!x.querySelector('img')})&&m&&m.textContent==='+3'&&getComputedStyle(q).backgroundColor==='rgb(255, 255, 255)'})()"))
     S.run(2000)
     ok('about 1.6s later: a toast "Dani let you in", the button becomes sun "Add to calendar"', 'Dani let you in' in S.ev("document.querySelector('.r16-toast').textContent") and S.ev("!!document.querySelector('#r17opdock .r17-sun[data-r17=cal]')"))
     c0 = S.box('#r17opdock .r17-sun'); S.tap(c0[0] + 100, c0[1] + 20); S.run(200)
     ok('Add to calendar → toast "Added to your calendar"', 'Added to your calendar' in S.ev("document.querySelector('.r16-toast').textContent"))
+    ok('fix 2-8: every open Pool\'s tint is sky or red', S.ev("(function(){return Object.keys(R17.RAD).every(function(k){return /^(sky|red)$/.test(R17.RAD[k][2])})})()"))
+    S.close()
+    # fix 2-7 · Safari's 664pt view: the photo is 240; the tap scrolls the going row into view first; the dock never covers the host row
+    S = Session(b, A + 's=dx-open', h=664, scale=1); S.run(2000)
+    cov = S.ev("document.querySelector('.r17-cover').getBoundingClientRect().height")
+    ask(S); S.run(120); vis0 = S.ev("(function(){var g=document.getElementById('r17gf').getBoundingClientRect(),d=document.getElementById('r17opdock').getBoundingClientRect();return [Math.round(g.bottom),Math.round(d.top),document.getElementById('r17opsc').scrollTop]})()")
+    S.run(200); vis = S.ev("(function(){var g=document.getElementById('r17gf').getBoundingClientRect(),d=document.getElementById('r17opdock').getBoundingClientRect();return [Math.round(g.bottom),Math.round(d.top)]})()")
+    ok('fix 2-7 at 390×664: the photo is 240; on tap the going row scrolls into view above the button (240ms) before the face lifts', abs(cov - 240) < 1 and vis[0] <= vis[1] - 12 and S.ev("R17.log.filter(function(l){return l[0]==='join:lift'}).length") == 1, (cov, vis0, vis))
+    S.run(3000)
+    S.ev("document.getElementById('r17opsc').scrollTop=99999"); S.run(100)
+    hr = S.ev("(function(){var h=document.querySelectorAll('.r17-fact')[3].getBoundingClientRect(),d=document.getElementById('r17opdock').getBoundingClientRect();return [Math.round(h.bottom),Math.round(d.top)]})()")
+    ok('fix 2-7: scrolled to the end, the dock never covers the host row (the page is padded by its height)', hr[0] <= hr[1], hr)
     S.close()
     # 390 x 664: the sun buttons and the radar's filter stay visible
     for link, sel in ((A + 's=friend&who=nia', '#s-friend .r17-sun'), (A + 's=dx-open', '#r17opdock .r17-sun'), (A + 's=discover', '#r17vb'), (A + 's=dx-start', '.dx-btn--sun')):
