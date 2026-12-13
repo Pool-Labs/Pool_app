@@ -610,7 +610,7 @@
           var u = cl((f - T[j]) / FE + 0.5, 0, 1); u = u * u * (3 - 2 * u);
           if (u > 0) {
             var cd = GD[j], cn = GN[j], base2 = 0.92;
-            A = base2 * (1 - cd - cn) + 0.42 * cd + 0.5 * cn; /* the drop keeps its colour; the number under a white 50% veil */
+            A = base2 * (1 - cd - cn) + 0.42 * cd + 0.25 * cn; /* the drop keeps its colour; the number under a white 25% veil (ink stays about 5:1 on the frost, 6.5:1 on white; 50% fell to 2.9:1) */
             if (cn > 0) { R0 = Math.round(SKY[0] + (255 - SKY[0]) * cn); G0 = Math.round(SKY[1] + (255 - SKY[1]) * cn); B0 = 255; }
             A *= u;
             var e2 = (j % w) > 0 && (j % w) < w - 1 && (!IN[j - 1] || !IN[j + 1] || !IN[j - w] || !IN[j + w]); /* the 1px white rim */
