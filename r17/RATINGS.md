@@ -7,3 +7,14 @@ JOIN yes 7 "That works, we can keep for now. Remember those hangouts could be co
 KEEPCUT faces=keep mini=keep stickers=keep dbl=keep tapback=keep live=keep sealed=keep friend=keep grid=keep radar=keep bob=keep drift=keep vibes=cut tint=keep joindrop=keep rankrow=keep
 
 Judges' pass 2 for comparison: MOM 7 / 6.5 / 7.5 · FRIEND 7.5 / 7 / 7 · DX 6.5 / 6.5 / 6.5 · JOIN 7 / 7 / 7. He scored about 1 above the judges on MOM and DX, about level on FRIEND and JOIN.
+
+## The lock panel (17d), 13 Dec 16:24, verbatim
+ACT-1 yes 8
+ACT-2 yes 7
+ACT-3 no -
+RULE no -
+LOCK yes -
+KEEPCUT faces=keep mini=keep stickers=keep dbl=keep tapback=keep live=keep sealed=keep friend=keep grid=keep radar=keep bob=keep drift=keep tint=keep joindrop=keep rankrow=keep
+
+Read: the friend's main action is **Make a plan** (ACT-1, 8). **Message** (a Pool of two, ACT-2, 7) is liked as well, so it stays as the quiet second action. **Start a Pool** (ACT-3) is out, and so is the rule that turned the button into Start a Pool when you share no Pool (RULE): every friend's page has the same main action. The 17c → 17d changes (simpler Moments, no vibe menu, repeat or once) are accepted (LOCK yes).
+And his 16:20 note: Discover needs a filter again, a better one with a custom choice → 17e (FILTER.md).

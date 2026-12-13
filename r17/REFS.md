@@ -32,7 +32,22 @@ Familiar patterns come from these shipped screens (Mobbin `search_screens`, iOS,
 - Snap Map: friends and places as round pins with names: [fcf39c09](https://mobbin.com/screens/fcf39c09-41bc-4a0d-9630-44bcb448a0b4); Rodeo: places as round pins with labels, a filter row: [990a7f50](https://mobbin.com/screens/990a7f50-f867-498b-bd84-9557125ec1e9)
 - Take: you in the middle as your face, places as round photo pins with one-line names. Leave: the street map itself (the radar is Pool's water, not a map), dark map styles, chips.
 
-## The pull-down menu (one filter)
+## 17e · a better filter (FILTER.md): three options, each with a custom interest
+### Option 1 · Interest row (Google Maps' category row, Airbnb's filter row)
+- Google Maps: one row of white pills under the search field, scrolling sideways, cut off at the right edge so you see there's more: [d165c06a](https://mobbin.com/screens/d165c06a-4bf8-4568-81ca-83abe1a8654b)
+- Airbnb: the same row of white outlined pills under the search pill on the results map: [ea2e0540](https://mobbin.com/screens/ea2e0540-b4de-4683-ac7e-09e30142252f)
+- Take: one row, pills that are controls (36 inside 44 targets), one selection, ink when chosen, the page inset and the cut-off edge. Leave: icons inside every pill and the extra "filters" button; our "+ Add your own" comes last instead.
+### Option 2 · One search (Apple Maps' search, Airbnb's "Where?")
+- Apple Maps: the field moves up with the keyboard, Recents first, and as you type the letters that match are bold in each row: [089a5ea8](https://mobbin.com/screens/089a5ea8-c6bf-4f82-9d0f-84294ae6c25b), [4d13d3ce](https://mobbin.com/screens/4d13d3ce-d800-40f5-88ac-ed33ded34315)
+- Airbnb: "Where?" as one field that opens a search state with a short list under it: [ead18293](https://mobbin.com/screens/ead18293-e327-4fbd-b5ca-d87de116d6f2)
+- Take: one rounded field with a magnifier, Cancel at its right while searching, short lists of rows under it (your interests, popular near you, recent), bold matches. Leave: Airbnb's When and Who steps and the big Search button; the list narrows live.
+### Option 3 · Set it on you (Pinterest's and Zalando's interest pickers)
+- Pinterest: interests as photo tiles in a grid, the name under each, a check on the ones you pick: [3cd6c70f](https://mobbin.com/screens/3cd6c70f-273c-450c-93bc-bc55f8afde65)
+- Zalando: "Your interests" as two columns of photo tiles with a check when on, then Save: [49d7e0da](https://mobbin.com/screens/49d7e0da-d997-4c23-b1bb-b3e4230ca8e8)
+- FILTER.md names Cash App's personalisation and Spotify's pick-your-artists. On Mobbin I found the same pattern in Pinterest and Zalando, so these are the references.
+- Take: two columns of large tiles, the name under each (never on the photo), a check badge when on, Done in the sheet's header. Leave: progress dots and onboarding copy; this is a sheet you come back to.
+
+## The pull-down menu (one filter; cut in the lock, replaced in 17e)
 - Expedia: an iOS-native pull-down from a button, white, rows with hairlines, a check on the chosen one: [761e1d1c](https://mobbin.com/screens/761e1d1c-5269-4268-8a4b-b208b8f4c40b)
 - Take: the native menu anchored to its button, radius 12, the float shadow, rows 44, one check. Leave: sort sheets (IKEA e43fd66b, Insight Timer a3b84833) for a filter this small.
 

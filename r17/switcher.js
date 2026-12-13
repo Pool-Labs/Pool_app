@@ -5,26 +5,47 @@
    clip · Copy my ratings. Ratings save in localStorage under the config's KEY (wrapped in try/catch). Images load only when it opens.
    Round 16: every round-specific hook (the app's API, the option links, the version) lives in the config at the top. The lock (16c): options
    marked before are faded; an empty keep-or-cut list hides its section. Round 17: config only (four screens to rate, no options). The lock (17d): two generic hooks, ROUND.optsAfter (the options after What
-   changed) and ROUND.changesTitle. */
+   changed) and ROUND.changesTitle. 17e: a second options group (OPTS2, its own links and current option), TOP (changes shown right after the
+   first options) and a change with clips only (c.caps for their captions). */
 (function () {
   var qs = new URLSearchParams(location.search);
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=17d';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
-  var KEY = 'r17d-ratings';                           /* where the ratings live in localStorage (the lock's own) */
-  var APP = function () { return window.R17; };       /* the round's API: .opt (the friend's action showing), .play(kind), .feel() */
-  /* the lock: the friend's main action is the one thing to rate, as options (1 plan, 2 message, 3 start); Imani's page shows the smart rule */
-  var HOME = { '1': 's=friend&who=nia', '2': 's=friend&who=nia&act=2', '3': 's=friend&who=nia&act=3', 'R': 's=friend&who=imani' };
-  var LINK = function (opt, extra) { return location.pathname + '?' + (HOME[opt] || HOME['1']) + (extra || '') + '&v=17d'; };
+  var V = '?v=17e';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var KEY = 'r17e-ratings';                           /* where the ratings live in localStorage (17e's own) */
+  var APP = function () { return window.R17; };       /* the round's API: .flt (the filter showing), .opt (the friend's action), .play(kind), .feel() */
+  /* 17e: the filter is the first thing to rate, as options (1 interest row, 2 one search, 3 set it on you) */
+  var HOME = { '1': 's=discover&flt=1', '2': 's=discover&flt=2', '3': 's=discover&flt=3' };
+  var LINK = function (opt, extra) { return location.pathname + '?' + (HOME[opt] || HOME['1']) + (extra || '') + '&v=17e'; };
+  var CUR1 = function () { var A = APP(); return (A && A.flt) || '1'; };
+  /* the lock, still to rate: the friend's main action (1 plan, 2 message, 3 start); Imani's page shows the smart rule */
+  var HOME2 = { '1': 's=friend&who=nia', '2': 's=friend&who=nia&act=2', '3': 's=friend&who=nia&act=3', 'R': 's=friend&who=imani' };
+  var LINK2 = function (opt) { return location.pathname + '?' + (HOME2[opt] || HOME2['1']) + '&v=17e'; };
+  var CUR2 = function () { var A = APP(); return (A && A.opt) || '1'; };
   var NEEDS = {};
-  var ROUND = { title: 'Round 17 · the lock', status: 'Your notes applied: simpler Moments, no vibe filter, Pools that repeat or happen once, and three actions to try on a friend’s page. Before is 17c.',
-                changesTitle: 'What changed in the lock', optsTitle: 'The friend’s action', optsSub: 'Three to try. Tap one to open it; rate each below. Imani shares no Pool with you, so hers is always Start a Pool.', optsAfter: true };
-  var OPTS = [{ id: '1', name: 'Make a plan with Nia', state: 'Opens: Plan with Nia in…', img: 'act-1' },
-              { id: '2', name: 'Message Nia', state: 'A Pool of two, money optional', img: 'act-2' },
-              { id: '3', name: 'Start a Pool with Nia', state: 'As rated', img: 'act-3' },
-              { id: 'R', name: 'Imani’s page', state: 'No Pool together yet', img: 'act-r' }];
-  /* each change: 17c | 17d of the same state. marks: [x, y, note] in the image's own points (w × h), on the After side */
+  var ROUND = { title: 'Round 17 · the filter (17e)', status: 'Your note: a filter after all, just a better one, with room for your own. Three ideas, each with a custom interest. Only Discover changed; the lock below still holds. Before is 17d.',
+                optsTitle: 'The filter', optsSub: 'Three ideas, each with a custom interest. Tap one to open it; rate each below.',
+                changesTitle: 'What changed in the lock (17c | 17d)', opts2Title: 'The friend’s action (rated in the lock)', opts2Sub: 'Your ratings of 13 Dec: Make a plan, yes 8; Message, yes 7; Start a Pool and the no-shared-Pool rule, no. Kept here to look back at.' };
+  var OPTS = [{ id: '1', name: 'Interest row', state: 'Google Maps’ row: For you, Sports… and + Add your own', img: 'flt-1' },
+              { id: '2', name: 'One search', state: 'Apple Maps’ search: type anything, save it to what you’re into', img: 'flt-2' },
+              { id: '3', name: 'Set it on you', state: 'One line under the radar; Edit opens interest tiles', img: 'flt-3' }];
+  var OPTS2 = [{ id: '1', name: 'Make a plan with Nia', state: 'Yes, 8', img: 'act-1' },
+               { id: '2', name: 'Message Nia', state: 'Yes, 7', img: 'act-2' },
+               { id: '3', name: 'Start a Pool with Nia', state: 'No', img: 'act-3', before: true },
+               { id: 'R', name: 'Imani’s page', state: 'No', img: 'act-r', before: true }];
+  /* 17e: right after the filter's options: each one choosing a filter, then karaoke (nothing yet: be the first) and pickleball (a match);
+     then Before (17d, no filter) | After for the option that is open */
+  var FMARKS = {
+    '1': [[366, 119, 'One row under the subtitle: For you first (yours: Sports, Food, Music), then the six, then + Add your own. It scrolls sideways, with a fade at the right'],
+          [195, 300, 'A filter answers on the radar: one ripple; pins that don’t match sink and fade, matches rise in']],
+    '2': [[352, 128, 'One search: anything you type narrows the radar and the list as you type; what you’re into, popular and recent searches when you tap it'],
+          [195, 300, 'For you shows until you search']],
+    '3': [[290, 467, 'One quiet line: For you · Sports, Food, Music. Tap For you for Everything; Edit (or your face) opens the interest tiles'],
+          [195, 272, 'Your face opens the same tiles']] };
+  var TOP = [{ title: 'Each one: a filter, then karaoke and pickleball', clipsOnly: true, clips: ['k-flt1', 'k-flt2', 'k-flt3'], caps: ['Option 1', 'Option 2', 'Option 3'], play: 'f-karaoke' },
+             { title: 'Discover: 17d (no filter) | the option that is open', w: 390, h: 844, before: 'f-before', after: 'f-after-1', play: 'f-pick', marks: FMARKS['1'], dyn: true }];
+  /* the lock's changes: 17c | 17d of the same state. marks: [x, y, note] in the image's own points (w × h), on the After side */
   var CHANGES = [
     { title: 'Moments, a photo moment', w: 390, h: 844, before: 'c-mom-before', after: 'c-mom-after', play: 'pop',
       marks: [[322, 615, 'One quiet sticker button per moment, photo or money row (ink 3, 44 to touch), the only way into stickers'],
@@ -40,11 +61,10 @@
               [242, 615, 'A repeating Pool has regulars: 7 regulars · 3 spots left'], [300, 802, 'Joining: “Dani let you in · see you every Saturday”, then “Added every Saturday to your calendar”']] },
     { title: 'The list: Pools that repeat', w: 390, h: 844, before: 'c-list-before', after: 'c-list-after', play: 'open',
       marks: [[366, 302, 'Repeating ones read “Every Sat · 10 am”, with the iOS repeat glyph; once ones keep their date'], [284, 282, 'Regulars on a repeating Pool, going on a one-time one']] }];
-  var SEE = [['pop', 'The sticker popover on a photo'], ['tapback', 'Long-press a money row: the popover'], ['dbl', 'Double-tap a photo: your sticker slaps on'],
+  var SEE = [['f-pick', 'The filter: choose one'], ['f-karaoke', 'Add karaoke: nothing yet, be the first'], ['f-pickle', 'Add pickleball: a match'], ['pop', 'The sticker popover on a photo'], ['tapback', 'Long-press a money row: the popover'], ['dbl', 'Double-tap a photo: your sticker slaps on'],
              ['live', 'A friend’s add arrives'], ['plan', 'Option 1 · Make a plan with Nia'], ['message', 'Option 2 · Message Nia'], ['start', 'Option 3 · Start a Pool with Nia'],
              ['imani', 'Imani’s page (no Pool together)'], ['ripple', 'The radar'], ['open', 'An open Pool that repeats'], ['join', 'Join it: see you every Saturday']];
-  var RATE = [['ACT-1', 'Option 1 · Make a plan with Nia'], ['ACT-2', 'Option 2 · Message Nia'], ['ACT-3', 'Option 3 · Start a Pool with Nia'], ['RULE', 'Imani: no Pool together, so Start a Pool'],
-              ['LOCK', 'The lock as a whole (Moments, Discover, repeats)']];
+  var RATE = [['FLT-1', 'Filter 1 · Interest row'], ['FLT-2', 'Filter 2 · One search'], ['FLT-3', 'Filter 3 · Set it on you']];
   var KEEPS = [['faces', 'Faces row: a tap opens their page', 'p-faces'], ['mini', 'The mini Pool card on every moment', 'p-mini'],
                ['stickers', 'Stickers: one button, then the popover', 'p-stickers'], ['dbl', 'Double-tap: your sticker slaps on', 'k-dbl'],
                ['tapback', 'Long-press: the same popover', 'k-tapback'], ['live', 'A friend’s add: the drop into the mini card', 'k-live'],
@@ -102,7 +122,7 @@
     '#r9p .nt li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4}' +
     '#r9p .nt li b{flex:none;width:24px;height:24px;border-radius:12px;background:#FFD83A;font:700 13px/24px Figtree,sans-serif;text-align:center}' +
     /* clips side by side, and the new flow's steps */
-    '#r9p .cl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}#r9p .cl.one{grid-template-columns:1fr}' +
+    '#r9p .cl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}#r9p .cl.one{grid-template-columns:1fr}#r9p .cl.three{grid-template-columns:1fr 1fr 1fr;gap:8px}' +
     '#r9p .cl figure{margin:0}#r9p .cl figcaption{font:700 13px/1.3 Figtree,sans-serif;margin:0 0 6px}' +
     '#r9p .cl img{display:block;width:100%;border-radius:12px;box-shadow:0 0 0 1px #E9ECF0;background:#F4F6F8}#r9p .cl img.cr{aspect-ratio:366/237;object-fit:cover}' +
     '#r9p .stp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}#r9p .stp figure{margin:0}' +
@@ -150,7 +170,9 @@
   }
   function change(c, i) {
     var h = '<div class="ch"><h4>' + (i + 1) + ' · ' + esc(c.title) + (c.fresh ? '<i>New</i>' : '') + '</h4>';
-    if (c.steps) {
+    if (c.clipsOnly) {
+      /* clips only */
+    } else if (c.steps) {
       h += '<div class="stp' + (c.rows ? ' rows' : '') + '">' + c.steps.map(function (s, j) { return '<figure><img src="' + src(s[0]) + '" alt="' + esc(s[1]) + '" loading="lazy"><figcaption><b>' + (j + 1) + '</b><span>' + esc(s[1]) + '</span></figcaption></figure>'; }).join('') + '</div>';
     } else {
       h += '<div class="cmp" data-cmp style="aspect-ratio:' + c.w + '/' + c.h + '"><img src="' + src(c.after) + '" alt="After: ' + esc(c.title) + '">' +
@@ -161,24 +183,29 @@
         '<ol class="nt">' + c.marks.map(function (m, j) { return '<li><b>' + (j + 1) + '</b><span>' + esc(m[2]) + '</span></li>'; }).join('') + '</ol>';
     }
     if (c.clips) {
-      h += '<div class="cl' + (c.clips.length === 1 ? ' one' : '') + '">' + c.clips.map(function (n, j) {
-        var cap = c.clips.length === 1 ? 'The whole flow, moving' : (j ? 'After, moving' : 'Before, moving');
+      h += '<div class="cl' + (c.clips.length === 1 ? ' one' : '') + (c.clips.length === 3 ? ' three' : '') + '">' + c.clips.map(function (n, j) {
+        var cap = c.caps ? c.caps[j] : c.clips.length === 1 ? 'The whole flow, moving' : (j ? 'After, moving' : 'Before, moving');
         return '<figure><figcaption>' + cap + '</figcaption><img data-clip="' + n + '"' + (c.crop ? ' class="cr" style="object-position:50% ' + c.crop[j] + '"' : '') + ' src="' + src(n) + '" alt="' + esc(c.title) + ', ' + cap.toLowerCase() + '" loading="lazy"></figure>';
       }).join('') + '</div>';
     }
-    h += '<div class="row2">' + (c.clips ? '<button type="button" class="q" data-replay>Replay ' + (c.clips.length > 1 ? 'both' : 'it') + '</button>' : '') +
+    h += '<div class="row2">' + (c.clips ? '<button type="button" class="q" data-replay>Replay ' + (c.clips.length > 2 ? 'all' : c.clips.length > 1 ? 'both' : 'it') + '</button>' : '') +
       '<button type="button" class="q" data-see="' + c.play + '">Try it in the prototype</button></div></div>';
     return h;
   }
   function paint() {
-    var op = (APP() && APP().opt) || OPTS[0].id, kc = R.KC || {};
+    var op = CUR1(), op2 = CUR2(), kc = R.KC || {};
+    TOP.forEach(function (c) { if (c.dyn) { c.after = 'f-after-' + op; c.marks = FMARKS[op] || FMARKS['1']; c.title = 'Discover: 17d (no filter) | option ' + op; } });
     var nums = '<option value="">1–10</option>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option>' + n + '</option>'; }).join('');
-    var opsH = '<h3>' + esc(ROUND.optsTitle || 'The options') + '</h3><p class="sub">' + esc(ROUND.optsSub || 'Tap one to open it.') + '</p><div class="ops">' + OPTS.map(function (o) {
-        return '<button type="button" class="op' + (op === o.id ? ' on' : '') + (o.state === 'Cut' || o.before ? ' cut' : '') + '" data-opt="' + o.id + '" aria-pressed="' + (op === o.id) + '"><span class="ph"><img src="' + src(o.img) + '" alt="Option ' + o.id + ', ' + esc(o.name) + '"></span><b>' + o.id + ' · ' + esc(o.name) + '</b><em>' + esc(o.state) + '</em></button>';
+    var group = function (list, cur, attr, title, sub) {
+      return '<h3>' + esc(title || 'The options') + '</h3><p class="sub">' + esc(sub || 'Tap one to open it.') + '</p><div class="ops">' + list.map(function (o) {
+        return '<button type="button" class="op' + (cur === o.id ? ' on' : '') + (o.state === 'Cut' || o.before ? ' cut' : '') + '" ' + attr + '="' + o.id + '" aria-pressed="' + (cur === o.id) + '"><span class="ph"><img src="' + src(o.img) + '" alt="Option ' + o.id + ', ' + esc(o.name) + '"></span><b>' + o.id + ' · ' + esc(o.name) + '</b><em>' + esc(o.state) + '</em></button>';
       }).join('') + '</div>';
+    };
+    var opsH = group(OPTS, op, 'data-opt', ROUND.optsTitle, ROUND.optsSub) + TOP.map(function (c, i) { return change(c, i); }).join('');
+    var ops2H = OPTS2 ? group(OPTS2, op2, 'data-opt2', ROUND.opts2Title, ROUND.opts2Sub) : '';
     var chH = '<h3>' + esc(ROUND.changesTitle || 'What changed') + '</h3><p class="sub">Drag across each picture: before on the left, after on the right. The numbers mark exactly what changed.</p>' + CHANGES.map(change).join('');
     panel.innerHTML = '<div class="t"><div><h2>' + esc(ROUND.title) + '</h2><p class="st">' + esc(ROUND.status) + '</p></div><button type="button" class="x" data-x aria-label="Close">×</button></div>' +
-      (ROUND.optsAfter ? chH + opsH : opsH + chH) +
+      (ROUND.optsAfter ? chH + opsH : opsH + chH) + ops2H +
       '<h3>Play it</h3>' + SEE.map(function (d) { return '<button type="button" class="pl" data-see="' + d[0] + '"><span class="pi">' + PLAYI + '</span><span class="tx">' + esc(d[1]) + '</span><span class="cv" aria-hidden="true">›</span></button>'; }).join('') +
       (PICKS ? '<h3>' + esc(PICKS.title) + '</h3><p class="sub">' + esc(PICKS.sub) + '</p><div class="ops ops4">' + PICKS.items.map(function (it) {
         var cur = (new URLSearchParams(location.search).get(PICKS.param) || PICKS.items[0][0]) === it[0];
@@ -241,13 +268,14 @@
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
   function open(on) { document.documentElement.classList.toggle('r9open', on); if (on) { paint(); } }
-  function paintHandle() { var op = (APP() && APP().opt) || OPTS[0].id; handle.innerHTML = '<span>Review · ' + op + '</span>'; handle.setAttribute('aria-label', 'Open the round review'); }
+  function paintHandle() { var op = CUR1(); handle.innerHTML = '<span>Review · ' + op + '</span>'; handle.setAttribute('aria-label', 'Open the round review'); }
   handle.addEventListener('click', function () { open(true); });
   scrim.addEventListener('click', function () { open(false); });
   panel.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) { return; }
     if (t.hasAttribute('data-x')) { open(false); return; }
     if (t.hasAttribute('data-opt')) { location.href = LINK(t.getAttribute('data-opt')); return; }
+    if (t.hasAttribute('data-opt2')) { location.href = LINK2(t.getAttribute('data-opt2')); return; }
     if (t.hasAttribute('data-pick')) { var u = new URL(location.href); u.searchParams.set(PICKS.param, t.getAttribute('data-pick')); u.searchParams.set('v', V.replace('?v=', '')); location.href = u.pathname + u.search; return; }
     if (t.hasAttribute('data-feel')) { var a0 = APP(); if (a0 && a0[t.getAttribute('data-feel')]) { a0[t.getAttribute('data-feel')](); } return; }
     if (t.hasAttribute('data-replay')) {

@@ -26,8 +26,25 @@
     if (!D0) { return; }
     var st = D0.pool('st'); if (st) { st.members = st.members.filter(function (x) { return x !== 'kai'; }); }
     var m6 = D0.moment('m6'); if (m6) { m6.who = 'maya'; }
-    var REP = { court: ['weekly', 'Saturday', 'Every Sat', 'Sat, Dec 19'], trail: ['weekly', 'Sunday', 'Every Sun', 'Sun, Dec 20'], food: ['monthly', '2nd Wednesday', 'Monthly', 'Wed, Jan 13'] };
-    ((D0.dx && D0.dx.open) || []).forEach(function (o) { var r = REP[o.id]; if (r) { o.repeat = r[0]; o.every = r[1]; o.ev = r[2]; o.next = r[3]; } else { o.repeat = 'once'; } });
+    /* 17e: more example open Pools, so a filter has something to show (ten in all; new photos are crops of the ones the repo has), and each
+       what each open Pool is about (one or two) */
+    if (D0.dx && D0.dx.open && !D0.dx.open.some(function (o) { return o.id === 'pickle'; })) {
+      var PH0 = D0.dx.photos; PH0.pickle = 'img/fl-pickle.webp'; PH0.run = 'img/fl-run.webp'; PH0.jam = 'img/fl-jam.webp'; PH0.noodle = 'img/fl-noodle.webp';
+      D0.dx.open.push(
+        { id: 'pickle', vibe: 'sports', title: 'Pickleball', plan: 'Rotating doubles, paddles to share. New players welcome.', place: 'Courts off South Grand', area: 'South Grand',
+          day: 'Sunday, Dec 6', time: '11 am', short: 'Sun 11 am', length: 'About 2 hours', photo: 'pickle', host: ['Ama', 'Brings extra paddles'], friends: [], others: ['Ken', 'Luis', 'June', 'Rio'], max: 8, x: 520, y: 430 },
+        { id: 'run', vibe: 'outdoors', title: 'Run club', plan: 'Three easy miles, then coffee. Every pace.', place: 'Meet at the Forest Park visitor center', area: 'Forest Park',
+          day: 'Thursday, Dec 10', time: '6 pm', short: 'Thu 6 pm', length: 'About an hour', photo: 'run', host: ['Tara', 'Runs it every Thursday'], friends: [], others: ['Eli', 'Priya', 'Jae', 'Mei', 'Omar'], max: 20, x: 110, y: 80 },
+        { id: 'jam', vibe: 'music', title: 'Acoustic jam', plan: 'Bring a guitar or just a voice. Songs everyone knows.', place: 'Back room on Cherokee St', area: 'Cherokee St',
+          day: 'Friday, Dec 11', time: '9 pm', short: 'Fri 9 pm', length: 'About 2 hours', photo: 'jam', host: ['Kofi', 'Leads the jam'], friends: [], others: ['Zara', 'Ivy', 'Noor'], max: 10, x: 470, y: 650 },
+        { id: 'noodle', vibe: 'food', title: 'Noodle night', plan: 'A long table, big bowls, no rush.', place: 'Shared table in The Grove', area: 'The Grove',
+          day: 'Tuesday, Dec 8', time: '7 pm', short: 'Tue 7 pm', length: 'About 2 hours', photo: 'noodle', host: ['Mei', 'Hosted 3 plans'], friends: [], others: ['Omar', 'Ivy', 'Tara', 'Luis', 'Noor'], max: 10, x: 290, y: 250 });
+    }
+    var INTOF = { mic: ['music'], games: ['games'], court: ['sports', 'basketball'], trail: ['outdoors'], study: ['study'], food: ['food'], soccer: ['sports', 'soccer'],
+                  pickle: ['sports', 'pickleball'], run: ['outdoors', 'run club'], jam: ['music'], noodle: ['food'] };
+    var REP = { court: ['weekly', 'Saturday', 'Every Sat', 'Sat, Dec 19'], trail: ['weekly', 'Sunday', 'Every Sun', 'Sun, Dec 20'], food: ['monthly', '2nd Wednesday', 'Monthly', 'Wed, Jan 13'],
+                run: ['weekly', 'Thursday', 'Every Thu', 'Thu, Dec 17'] };
+    ((D0.dx && D0.dx.open) || []).forEach(function (o) { var r = REP[o.id]; if (r) { o.repeat = r[0]; o.every = r[1]; o.ev = r[2]; o.next = r[3]; } else { o.repeat = 'once'; } o.ints = INTOF[o.id] || [o.vibe]; });
   })(window.POOL_DATA);
 
   /* ---------- deep links the app doesn't know: rewritten before its boot, played after it ---------- */
@@ -53,8 +70,10 @@
     html.classList.add('r17');
     return true;
   }
-  function tick(force) { if (!still) { KT.tick(force); } }
-  function thump() { if (!still) { KT.thump(); } }
+  /* 17e: no tick while a text field has focus: the haptic switch would take the focus (and on iOS the keyboard) */
+  function typingNow() { var a = document.activeElement; return !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox')); }
+  function tick(force) { if (!still && !typingNow()) { KT.tick(force); } }
+  function thump() { if (!still && !typingNow()) { KT.thump(); } }
   function toast(m) { if (R16 && R16.toast) { R16.toast(m); } }
   function wait(ms, fn) { if (still || ms <= 0) { fn(); return; } var t = 0; KT.anim(function (dt) { t += dt * 1000; if (t >= ms) { fn(); return false; } return true; }); }
   function tween(dur, set, done, ease) {
@@ -631,7 +650,7 @@
     FR.sheet = SH; R15K.riseSheet(SH); tick(); log('plan:open');
   }
   function closePlan(after) { var R15K = window.R15 && window.R15.kit, SH = FR.sheet; FR.sheet = null; if (R15K && SH) { R15K.closeSheet(SH, after); } else if (after) { after(); } }
-  /* option 2 · "Message Nia": a Pool of two with no money needed (a Pool page shell: the header, an empty state, the composer with Drippy's button) */
+  /* option 2 · "Message Nia": a Pool of two with no money needed (a Pool page shell: the header, an empty state, the composer with Drippy’s button) */
   function pushDM(now) {
     var id = FR.who; if (!id) { return; }
     var app = $('#app'), s = sec('dm'), name = esc(nm(id));
@@ -696,7 +715,10 @@
      Each open Pool has one of the Pool colours, shown only inside its page: sky or red for now (fix 2-8; the ink tint reads grey and the sun
      tint cream as full pages, both at the gate). */
   var MI = 84;
-  var RAD = { court: [-103, 71, 'sky'], games: [104, 53, 'red'], study: [35, -136, 'sky'], food: [-133, -10, 'red'], mic: [-79, -130, 'red'], trail: [-90, -135, 'sky'] };
+  var RAD = { court: [-103, 71, 'sky'], games: [104, 53, 'red'], study: [35, -136, 'sky'], food: [-133, -10, 'red'], mic: [-79, -130, 'red'], trail: [-90, -135, 'sky'],
+              /* 17e: the four new ones, each held to the same rules on its own. A place never moves; where two would sit on one spot they never
+                 show together (the radar shows the nearest five that match, skipping one that would cover a nearer one) */
+              pickle: [118, 28, 'sky'], jam: [130, -74, 'red'], noodle: [100, -128, 'red'], run: [126, -36, 'sky'] };
   var NEAR = 5;
   var TINT = { red: '--color-pool-red-tint', sky: '--color-pool-sky-tint', ink: '--color-pool-ink-tint', sun: '--color-pool-sun-tint' };
   var WCOL = { red: '#D93042', sky: '#86CBEB', ink: '#172B47', sun: '#FFD83A' };
@@ -743,23 +765,28 @@
     var list = openList(), n = list.length;
     return '<div class="r17-ptr" id="r17dptr" aria-hidden="true">' + SPIN + '</div>' +
       '<div class="dx-scroll dx-scroll--root r17-dxsc" id="r17dxsc"><div class="r17-dxb" id="r17dxb"><div class="dx-page"><div class="p8-head"><h1 class="k-title">Discover</h1></div>' +
-      '<p class="r17-lede">Plans near you. Money stays in private Pools.</p></div>' +
+      '<p class="r17-lede">Plans near you. Money stays in private Pools.</p>' + (FL.opt === '2' ? srchHTML() : '') + '</div>' + (FL.opt === '1' ? pillsHTML() : '') +
       '<div class="r17-radar" id="r17radar" role="group" aria-label="Open Pools around you">' +
         '<div class="r17-field" aria-hidden="true"><span class="r17-ring" style="width:' + (MI) + 'px;height:' + (MI) + 'px"></span><span class="r17-ring" style="width:' + (2 * MI) + 'px;height:' + (2 * MI) + 'px"></span></div>' +
         '<span class="r17-rl" style="top:calc(50% + ' + (MI / 2 + 3) + 'px)" aria-hidden="true">0.5 mi</span><span class="r17-rl" style="top:calc(50% + ' + (MI + 3) + 'px)" aria-hidden="true">1 mi</span>' +
         '<canvas class="r17-rcv" id="r17rcv" aria-hidden="true"></canvas>' +
-        '<span class="r17-me"><img src="' + faceSrc('you') + '" alt="You"></span>' +
+        (FL.opt === '3' ? '<button type="button" class="r17-me" data-r17="edit" aria-label="You. Edit what you’re into"><img src="' + faceSrc('you') + '" alt=""></button>' : '<span class="r17-me"><img src="' + faceSrc('you') + '" alt="You"></span>') +
         list.map(pinHTML).join('') +
       '</div>' +
-      '<div class="dx-page"><div class="r17-sech"><h2 class="r17-h">This week near you</h2><span id="r17cnt">' + n + ' open Pool' + (n === 1 ? '' : 's') + '</span></div>' +
+      '<div class="dx-page">' + (FL.opt === '3' ? fyHTML() : '') + '<div class="r17-sech"><h2 class="r17-h">This week near you</h2><span id="r17cnt" aria-live="polite">' + n + ' open Pool' + (n === 1 ? '' : 's') + '</span></div>' +
       '<ul class="r17-olist" id="r17ol">' + list.map(orowHTML).join('') + '</ul>' +
-      '<button type="button" class="r17-quiet" data-dx-start>Start an open Pool</button>' + rankRowHTML(true) +
+      '<div class="r17-empty" id="r17empty" hidden><p></p><button type="button" class="r17-quiet" data-r17="startk"></button></div>' +
+      (FL.opt === '2' ? '<button type="button" class="r17-save" id="r17save" data-r17="qsave" hidden></button>' : '') +
+      '<button type="button" class="r17-quiet" id="r17start" data-dx-start>Start an open Pool</button>' + rankRowHTML(true) +
       '<p class="r17-ex">Names, photos, places and plans are examples.</p></div></div></div>';
   }
   function paintDx(root) {
     if (!root) { return; }
-    root.classList.add('r17-dx'); root.innerHTML = dxHTML();
-    showNearest(); Radar($('#r17radar', root));
+    if (FL.opt === '2' && typeof FL.sel === 'object') { FL.sel = 'foryou'; FL.q = ''; }
+    root.classList.add('r17-dx'); root.classList.toggle('r17-f2', FL.opt === '2'); root.innerHTML = dxHTML();
+    if (FL.opt === '2') { root.insertAdjacentHTML('beforeend', sgHTML()); wireSearch(root); }
+    if (FL.opt === '1') { wirePills(root); }
+    applyFilter(FL.sel, { now: true }); Radar($('#r17radar', root));
     DX.pullC = wirePullOn($('#r17dxsc', root), $('#r17dxb', root), $('#r17dptr', root), function (back) { ripple(); log('dx:refresh'); wait(calm ? 300 : 800, function () { back(); }); });
   }
   /* the lock: the vibe filter is cut. The radar shows the nearest five; the list shows them all */
@@ -768,11 +795,240 @@
     $$('#r17radar .r17-pin').forEach(function (p) { var on = near.indexOf(p.getAttribute('data-id')) >= 0; p.classList.toggle('is-out', !on); p.tabIndex = on ? 0 : -1; p.setAttribute('aria-hidden', String(!on)); });
   }
 
+  /* ---------- 17e · a better filter (FILTER.md; his note: "we would want to have one, just not in that way ... and then we need something a bit
+     custom as well"). Three options, switchable with &flt=1|2|3, each with your own one the person types and keeps:
+       1 · a row of what you’re into under the subtitle (Google Maps’ category row, Airbnb’s filter row)
+       2 · one search that understands anything (Apple Maps’ search, Airbnb’s "Where?")
+       3 · set it on you: one quiet line under the radar and a sheet of tiles of what you’re into (Plike’s and Zalando’s pickers of what you’re into)
+     For you is the default: plans matched to your likes (example: Sports, Food, Music; onboarding sets them first in R19). Applying a
+     filter: one ripple from you, pins that don’t match sink and fade (160ms, down 6pt, like going under water), matching ones rise in, the
+     list and its count follow, a tick. Your own one with no match yet is never a dead end: "Nothing for karaoke nearby yet. Be the
+     first?" and a quiet "Start a karaoke Pool" (the start screen, the name filled in). ---------- */
+  var INTS = [['sports', 'Sports'], ['food', 'Food'], ['music', 'Music'], ['outdoors', 'Outdoors'], ['games', 'Games'], ['study', 'Study']];
+  var INTPH = { sports: 'court', food: 'noodle', music: 'openmic', outdoors: 'trail', games: 'games', study: 'study' };
+  var IDEAS = ['pickleball', 'run club', 'karaoke'];
+  var FL = { opt: /^[123]$/.test(qs.get('flt') || '') ? qs.get('flt') : '1', sel: 'foryou', on: ['sports', 'food', 'music'], custom: [], every: false, q: '', sheet: null, draft: null, sig: '' };
+  try { var FL0 = JSON.parse(sessionStorage.getItem('r17e-ints') || 'null'); if (FL0 && FL0.on) { FL.on = FL0.on; FL.custom = FL0.custom || []; } } catch (e) {}
+  function keepInts() { try { sessionStorage.setItem('r17e-ints', JSON.stringify({ on: FL.on, custom: FL.custom })); } catch (e) {} }
+  function intName(k) { var b = INTS.filter(function (x) { return x[0] === k; })[0]; return b ? b[1] : k.charAt(0).toUpperCase() + k.slice(1); }
+  function builtin(k) { return INTS.some(function (x) { return x[0] === k || x[1].toLowerCase() === k; }) ? INTS.filter(function (x) { return x[0] === k || x[1].toLowerCase() === k; })[0][0] : ''; }
+  function words(t) { return String(t).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean); }
+  function hitsInt(o, k) { k = String(k).toLowerCase().trim(); return !!k && ((o.ints || []).indexOf(k) >= 0 || (k.length >= 3 && o.title.toLowerCase().indexOf(k) >= 0)); }
+  function hay(o) { return words(o.title + ' ' + o.area + ' ' + (o.ints || []).join(' ') + ' ' + (o.ints || []).map(intName).join(' ')); }
+  function matchFn(sel) {
+    if (sel === 'all') { return function () { return true; }; }
+    if (sel === 'foryou') { return function (o) { return FL.on.some(function (k) { return hitsInt(o, k); }); }; }
+    if (sel && typeof sel === 'object') { var tk = words(sel.q); return function (o) { var h = hay(o); return tk.length > 0 && tk.every(function (t) { return h.some(function (w) { return w.indexOf(t) === 0; }); }); }; }
+    return function (o) { return hitsInt(o, sel); };
+  }
+  function selName(sel) { return sel && typeof sel === 'object' ? sel.q.trim() : sel === 'foryou' ? FL.on.map(function (k) { return builtin(k) ? intName(k) : k; }).join(' or ') : builtin(sel) ? intName(sel) : sel; }
+  /* a pin’s rest box in radar points (the 44 circle, then the name under it), for "never two on one spot" */
+  var MEAS = null;
+  function nameW(t) { if (!MEAS) { MEAS = document.createElement('canvas').getContext('2d'); } MEAS.font = '600 13px Figtree, system-ui, sans-serif'; return Math.min(128, MEAS.measureText(t).width); }
+  function boxOf(o) { var r = RAD[o.id], w = nameW(o.title) / 2; return { l: r[0] - Math.max(22, w), r: r[0] + Math.max(22, w), t: r[1] - 22, b: r[1] + 22 + 4 + 18 }; }
+  function shownOf(on) {
+    var out = [], bx = [];
+    on.slice().sort(function (a, b) { return Math.hypot(RAD[a.id][0], RAD[a.id][1]) - Math.hypot(RAD[b.id][0], RAD[b.id][1]); }).forEach(function (o) {
+      if (out.length >= NEAR) { return; }
+      var q = boxOf(o); if (bx.some(function (z) { return q.l < z.r + 6 && q.r > z.l - 6 && q.t < z.b + 6 && q.b > z.t - 6; })) { return; }
+      out.push(o.id); bx.push(q);
+    });
+    return out;
+  }
+  function hl(title, q) {
+    var tk = words(q);
+    return title.split(/(\s+)/).map(function (w) { var lw = w.toLowerCase(), t = tk.filter(function (x) { return lw.indexOf(x) === 0; }).sort(function (a, b) { return b.length - a.length; })[0];
+      return t ? '<strong>' + esc(w.slice(0, t.length)) + '</strong>' + esc(w.slice(t.length)) : esc(w); }).join('');
+  }
+  function applyFilter(sel, how) {
+    how = how || {};
+    FL.sel = sel;
+    var m = matchFn(sel), on = openList().filter(m), ids = on.map(function (o) { return o.id; }), vis = shownOf(on), q = sel && typeof sel === 'object' ? sel.q : '';
+    $$('#r17radar .r17-pin').forEach(function (p) { var v = vis.indexOf(p.getAttribute('data-id')) >= 0; p.classList.toggle('is-out', !v); p.tabIndex = v ? 0 : -1; p.setAttribute('aria-hidden', String(!v)); });
+    $$('#r17ol > li').forEach(function (li) {
+      var row = $('.r17-orow', li), id = row.getAttribute('data-id'), v = ids.indexOf(id) >= 0, t = $('.r17-orow__top b', row), o = findOpen(id);
+      t.classList.toggle('r17-q', !!q); t.innerHTML = q ? hl(o.title, q) : esc(o.title);
+      clearTimeout(li._t);
+      if (v) { if (li.classList.contains('is-gone')) { li.classList.remove('is-gone'); if (!how.now && !calm) { row.classList.add('is-out'); row.getBoundingClientRect(); } } row.classList.remove('is-out'); }
+      else if (!li.classList.contains('is-gone')) {
+        if (how.now || calm || q) { li.classList.add('is-gone'); row.classList.remove('is-out'); } /* typing: results update at once (Apple Maps) */
+        else { row.classList.add('is-out'); li._t = setTimeout(function () { li.classList.add('is-gone'); row.classList.remove('is-out'); }, 170); }
+      }
+    });
+    var n = ids.length, cnt = $('#r17cnt'), em = $('#r17empty'), st = $('#r17start'), sv = $('#r17save');
+    if (cnt) { cnt.textContent = n ? n + ' open Pool' + (n === 1 ? '' : 's') : 'None yet'; }
+    if (em) {
+      var nm0 = selName(sel), lower = builtin(nm0.toLowerCase()) ? nm0 : nm0.toLowerCase();
+      em.hidden = n > 0; if (st) { st.hidden = n === 0; }
+      if (!n) { $('p', em).textContent = 'Nothing for ' + lower + ' nearby yet. Be the first?'; var bt = $('button', em); bt.textContent = 'Start a ' + lower + ' Pool'; bt.setAttribute('data-name', lower); }
+    }
+    if (sv) {
+      var qq = q.trim().toLowerCase(), mine = qq.length >= 2 && FL.on.some(function (k) { return k === qq || intName(k).toLowerCase() === qq; });
+      sv.hidden = !(qq.length >= 2) || mine; if (!sv.hidden) { sv.innerHTML = ico('plus', 'r17-save__i') + '<span>Save “' + esc(q.trim()) + '” to what you’re into</span>'; }
+    }
+    var sig = ids.join(',') + '|' + vis.join(',');
+    if (!how.now && (sig !== FL.sig || how.force)) { ripple(); tick(); log('flt:' + (typeof sel === 'object' ? 'q:' + q : sel)); }
+    FL.sig = sig;
+  }
+  function addCustom(raw) {
+    var k = String(raw || '').trim().toLowerCase().replace(/\s+/g, ' '); if (!k) { return ''; }
+    var b = builtin(k); if (b) { if (FL.on.indexOf(b) < 0) { FL.on.push(b); } keepInts(); return b; }
+    if (FL.custom.indexOf(k) < 0) { FL.custom.unshift(k); }
+    if (FL.on.indexOf(k) < 0) { FL.on.push(k); }
+    keepInts(); log('custom:' + k); return k;
+  }
+  function startWith(name) {
+    var X8 = window.R8Discover, st = X8 && X8.state && X8.state(); if (!st) { return; }
+    st.form.plan = name.charAt(0).toUpperCase() + name.slice(1); X8.push('start'); log('start:' + name);
+  }
+  function sheetOn(SH) { FL.sheet = SH; $('#app').classList.add('r16-behind'); }
+  function sheetOff() { FL.sheet = null; setTimeout(function () { var R15K = window.R15 && window.R15.kit; if (!R15K || !R15K.top()) { $('#app').classList.remove('r16-behind'); } }, calm ? 0 : 450); }
+  function closeFl(after) { var R15K = window.R15 && window.R15.kit, SH = FL.sheet; if (R15K && SH) { R15K.closeSheet(SH, after); } else if (after) { after(); } }
+  var XI = '<svg class="r15-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  /* option 1 · the like row: For you, your own, then the six, then "+ Add your own". Pills 36 tall inside 44 targets, one at a time; it
+     scrolls sideways with the page’s 20pt inset and a fade at the right edge while there is more */
+  function pillsHTML() {
+    var pill = function (k, label) { var on = FL.sel === k; return '<button type="button" class="r17-pill" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-r17="flt" data-k="' + esc(k) + '"><span>' + esc(label) + '</span></button>'; };
+    return '<div class="r17-ints" id="r17ints" role="radiogroup" aria-label="Show plans for">' + pill('foryou', 'For you') + FL.custom.map(function (k) { return pill(k, intName(k)); }).join('') +
+      INTS.map(function (x) { return pill(x[0], x[1]); }).join('') + '<button type="button" class="r17-pill r17-pill--add" data-r17="fltadd"><span>' + ico('plus') + 'Add your own</span></button></div>';
+  }
+  function edgeFade(row) { if (row) { row.classList.toggle('is-end', row.clientWidth > 0 && row.scrollLeft + row.clientWidth >= row.scrollWidth - 2); } }
+  function wirePills(root) {
+    var row = $('#r17ints', root); if (!row) { return; }
+    row.addEventListener('scroll', function () { edgeFade(row); }, { passive: true }); edgeFade(row);
+    if (window.ResizeObserver) { new ResizeObserver(function () { edgeFade(row); }).observe(row); } /* laid out only once Discover shows */
+    row.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') { return; }
+      var rs = $$('.r17-pill[role=radio]', row), i = rs.indexOf(document.activeElement); if (i < 0) { return; }
+      e.preventDefault(); var nx = rs[(i + (e.key === 'ArrowRight' ? 1 : -1) + rs.length) % rs.length]; nx.focus(); pickPill(nx.getAttribute('data-k'));
+    });
+  }
+  function pickPill(k) {
+    $$('#r17ints .r17-pill[role=radio]').forEach(function (b) { var on = b.getAttribute('data-k') === k; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
+    applyFilter(k);
+  }
+  function repaintPills(k) {
+    var row = $('#r17ints'); if (!row) { return; }
+    FL.sel = k; row.outerHTML = pillsHTML(); wirePills($('#s-discover')); var b = $('#r17ints .r17-pill[data-k="' + k + '"]'); if (b) { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+  }
+  function openAdd(from) {
+    var R15K = window.R15 && window.R15.kit; if (!R15K || R15K.top()) { return; }
+    var html = '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r17="addx" aria-label="Close">' + XI + '</button><h1 class="r15-title" id="r17at" tabindex="-1">Add your own</h1>' +
+      '<button type="button" class="r17-done" data-r17="adddone" disabled>Done</button></div>' +
+      '<form class="r17-addf" id="r17addf" autocomplete="off"><input type="text" id="r17ai" placeholder="What are you into?" aria-label="What are you into?" maxlength="24" enterkeyhint="done" spellcheck="false"></form>' +
+      '<ul class="r17-sugs" aria-label="Ideas">' + IDEAS.map(function (k) { return '<li><button type="button" class="r17-sug" data-r17="addsug" data-k="' + k + '">' + ico('plus', 'r17-sug__i') + '<span>' + esc(k) + '</span></button></li>'; }).join('') + '</ul>';
+    var SH = R15K.openSheet({ cls: 'r15-sheet--fit r17-sheet r17-addsh', page: sec('discover'), from: from, labelledby: 'r17at', html: html, onClose: sheetOff });
+    sheetOn(SH); R15K.riseSheet(SH); tick(); log('add:open');
+    var inp = $('#r17ai', SH.el), done = $('[data-r17="adddone"]', SH.el);
+    inp.addEventListener('input', function () { done.disabled = !inp.value.trim(); });
+    $('#r17addf', SH.el).addEventListener('submit', function (e) { e.preventDefault(); addDone(); });
+    try { inp.focus({ preventScroll: true }); } catch (e) {}
+  }
+  function addDone() {
+    var inp = FL.sheet && $('#r17ai', FL.sheet.el), k = addCustom(inp && inp.value); if (!k) { return; }
+    closeFl(); repaintPills(k); applyFilter(k, { force: true });
+  }
+
+  /* option 2 · one search: a 48 field under the subtitle. Tap it and the field moves up (the title folds away), the keyboard comes in, and the
+     search state shows what you’re into, three popular near you and recent searches. Typing narrows the radar and the list live (the words that
+     match in bold). Anything typed is a search; "Save to what you’re into" is the last row when it isn’t one of yours yet */
+  var CLOCK = '<svg class="r17-sp__i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+  function srchHTML() {
+    return '<form class="r17-srch" id="r17srch" role="search" autocomplete="off"><label class="r17-srch__f">' + ico('search', 'r17-srch__i') +
+      '<input type="search" id="r17q" placeholder="Find a plan: pickup, karaoke, study…" aria-label="Find a plan" enterkeyhint="search" spellcheck="false" autocomplete="off">' +
+      '<button type="button" class="r17-qx" data-r17="qclear" aria-label="Clear" hidden><span>' + XI + '</span></button></label>' +
+      '<button type="button" class="r17-cancel" data-r17="qcancel">Cancel</button></form>';
+  }
+  function sgRows() {
+    var row = function (attr, label, icon) { return '<li><button type="button" class="r17-sprow" ' + attr + '>' + icon + '<span>' + esc(label) + '</span></button></li>'; };
+    return '<h2 class="r17-h">What you’re into</h2><ul>' + FL.on.map(function (k) { return row('data-r17="qpick" data-k="' + esc(k) + '"', intName(k), ico('search', 'r17-sp__i')); }).join('') + '</ul>' +
+      '<h2 class="r17-h">Popular near you</h2><ul>' + ['Pickleball', 'Open mic', 'Run club'].map(function (t) { return row('data-r17="qq" data-q="' + t + '"', t, ico('search', 'r17-sp__i')); }).join('') + '</ul>' +
+      '<h2 class="r17-h">Recent</h2><ul>' + ['study', 'hot pot'].map(function (t) { return row('data-r17="qq" data-q="' + t + '"', t, CLOCK); }).join('') + '</ul>';
+  }
+  function sgHTML() { return '<div class="r17-sp" id="r17sg" hidden><div class="r17-spsc" id="r17sgsc">' + sgRows() + '</div></div>'; }
+  function placeSg() { var sg = $('#r17sg'), f = $('#r17srch'), root = $('#s-discover .r17-dx'); if (!sg || !f || !root) { return; } sg.style.top = (f.getBoundingClientRect().bottom - root.getBoundingClientRect().top + 8) + 'px'; }
+  function srchOn(on) {
+    var root = $('#s-discover .r17-dx'); if (!root) { return; }
+    if (on === root.classList.contains('r17-srching')) { return; }
+    root.classList.toggle('r17-srching', on); tabs(!on);
+    if (on) { var sc = $('#r17dxsc'); if (sc) { sc.scrollTop = 0; } }
+    log('search:' + (on ? 'on' : 'off'));
+  }
+  function showSg(on) { var sg = $('#r17sg'); if (!sg) { return; } if (on) { $('#r17sgsc').innerHTML = sgRows(); } sg.hidden = !on; if (on) { placeSg(); requestAnimationFrame(placeSg); setTimeout(placeSg, 260); } }
+  function setQ(v, sel) {
+    var inp = $('#r17q'); if (!inp) { return; }
+    inp.value = v; FL.q = v; $('.r17-qx').hidden = !v;
+    if (sel) { applyFilter(sel); } else if (v.trim()) { applyFilter({ q: v }); } else { applyFilter('foryou'); }
+  }
+  function wireSearch(root) {
+    var inp = $('#r17q', root), f = $('#r17srch', root); if (!inp) { return; }
+    inp.addEventListener('focus', function () { srchOn(true); showSg(!inp.value.trim()); });
+    inp.addEventListener('input', function () { var v = inp.value; FL.q = v; $('.r17-qx', root).hidden = !v; showSg(!v.trim()); if (v.trim()) { applyFilter({ q: v }); } else { applyFilter('foryou'); } });
+    f.addEventListener('submit', function (e) { e.preventDefault(); showSg(false); inp.blur(); if (!inp.value.trim()) { srchOn(false); } });
+  }
+  /* the keyboard: the search state and the list keep clear of it (visualViewport; on iOS the layout doesn’t shrink) */
+  if (window.visualViewport) { (function () { var vv = window.visualViewport, kb = function () { document.documentElement.style.setProperty('--r17-kb', Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + 'px'); }; vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); })(); }
+  function qCancel() { var inp = $('#r17q'); showSg(false); if (inp) { inp.blur(); } setQ('', null); srchOn(false); }
+
+  /* option 3 · set it on you: one quiet line under the radar ("For you · Sports, Food, Music", Edit at its right). Tapping "For you" switches
+     to "Everything"; tapping Edit or your face opens "What are you into?": the choices as large tiles, two columns, a check when on, and
+     "+ Add your own" last (it becomes a text field). Done closes it and the radar ripples to the new set */
+  var SWAP = '<svg class="r17-fy__s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 9.5l4-4 4 4M8 14.5l4 4 4-4"/></svg>';
+  var CHK = '<span class="r17-tk" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
+  function fyHTML() {
+    var ev = FL.every;
+    return '<div class="r17-fy" id="r17fy"><p class="r17-fy__l"><button type="button" class="r17-fy__w" data-r17="every" aria-pressed="' + ev + '" aria-label="' + (ev ? 'Showing everything. Show plans for you' : 'Showing plans for you. Show everything') + '">' +
+      (ev ? 'Everything' : 'For you') + SWAP + '</button><span class="r17-fy__t">' + esc(ev ? ' · every plan nearby' : ' · ' + FL.on.map(intName).join(', ')) + '</span></p>' +
+      '<button type="button" class="r17-fy__e" data-r17="edit">Edit</button></div>';
+  }
+  function repaintFy() { var f = $('#r17fy'); if (f) { f.outerHTML = fyHTML(); } }
+  function itTileHTML(k) {
+    var on = FL.draft.indexOf(k) >= 0, ph = INTPH[k], src = ph && dxData().photos[ph];
+    return '<button type="button" class="r17-it" data-r17="itile" data-k="' + esc(k) + '" aria-pressed="' + on + '"><span class="r17-it__p' + (src ? '' : ' r17-it__p--c') + '">' + (src ? '<img src="' + src + '" alt="" draggable="false">' : '') + CHK + '</span><span class="r17-it__n">' + esc(intName(k)) + '</span></button>';
+  }
+  function itTilesHTML() {
+    var keys = INTS.map(function (x) { return x[0]; }).concat(FL.custom);
+    return keys.map(itTileHTML).join('') + '<div class="r17-it r17-it--add" id="r17itadd"><button type="button" class="r17-it__p r17-it__p--add" data-r17="tileadd" aria-label="Add your own">' + ico('plus') + '</button><span class="r17-it__n">Add your own</span></div>';
+  }
+  function openEdit(from) {
+    var R15K = window.R15 && window.R15.kit; if (!R15K || R15K.top()) { return; }
+    FL.draft = FL.on.slice();
+    var html = '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r17="editx" aria-label="Close">' + XI + '</button><h1 class="r15-title" id="r17et" tabindex="-1">What are you into?</h1>' +
+      '<button type="button" class="r17-done" data-r17="editdone">Done</button></div><div class="r17-its" id="r17its" role="group" aria-label="What you’re into">' + itTilesHTML() + '</div>';
+    var SH = R15K.openSheet({ cls: 'r15-sheet--fit r17-sheet r17-editsh', page: sec('discover'), from: from, labelledby: 'r17et', html: html, onClose: sheetOff });
+    sheetOn(SH); R15K.riseSheet(SH); tick(); log('edit:open');
+  }
+  function tileAdd() {
+    var box = FL.sheet && $('#r17itadd', FL.sheet.el); if (!box || $('input', box)) { return; }
+    box.classList.add('is-typing'); box.innerHTML = '<form class="r17-it__p r17-it__p--f" id="r17itf" autocomplete="off"><input type="text" id="r17iti" placeholder="What are you into?" aria-label="What are you into?" maxlength="24" enterkeyhint="done" spellcheck="false"></form><span class="r17-it__n">Add your own</span>';
+    var inp = $('#r17iti', box); try { inp.focus({ preventScroll: true }); } catch (e) {}
+    $('#r17itf', box).addEventListener('submit', function (e) { e.preventDefault(); tileCommit(); });
+  }
+  function tileCommit() {
+    var inp = FL.sheet && $('#r17iti', FL.sheet.el), v = inp && inp.value.trim(); if (!v) { return; }
+    var had = FL.on.slice(), k = addCustom(v); FL.on = had; keepInts(); /* kept on your list now; it joins For you when you tap Done */
+    if (FL.draft.indexOf(k) < 0) { FL.draft.push(k); }
+    var g = $('#r17its', FL.sheet.el); g.innerHTML = itTilesHTML(); doneState(); tick();
+  }
+  function doneState() { var d = FL.sheet && $('[data-r17="editdone"]', FL.sheet.el); if (d) { d.disabled = !(FL.draft && FL.draft.length); } }
+  function tileToggle(t) {
+    var k = t.getAttribute('data-k'), i = FL.draft.indexOf(k);
+    if (i >= 0) { FL.draft.splice(i, 1); } else { FL.draft.push(k); }
+    t.setAttribute('aria-pressed', String(i < 0)); doneState(); tick();
+  }
+  function editDone() {
+    if (FL.sheet && $('#r17iti', FL.sheet.el) && $('#r17iti', FL.sheet.el).value.trim()) { tileCommit(); }
+    if (!FL.draft || !FL.draft.length) { return; }
+    FL.on = FL.draft.slice(); FL.draft = null; FL.every = false; keepInts();
+    closeFl(); repaintFy(); applyFilter('foryou', { force: true });
+  }
+
   /* ---------- the radar: it is water (fix 1-7: no idle loop). On arrival the locked drop falls onto your face and three ripples leave it; after
      that it is still. A filter change or a pull to refresh sends one ripple. Each ripple is a 2pt sky ring at 70%, fading to 0 as it grows to
-     the field's corners (2.4s, ease-out). Each fades out before the field's edge (fix 2-2). A ripple passing a pin bobs it like a buoy (down about 3pt and back on a spring, ζ 0.5) with a tick (at
+     the field’s corners (2.4s, ease-out). Each fades out before the field’s edge (fix 2-2). A ripple passing a pin bobs it like a buoy (down about 3pt and back on a spring, ζ 0.5) with a tick (at
      most one per 400ms); pins only bob then. Tilt: pins drift up to 6pt toward the low side, each a little differently (it answers the phone, so
-     it isn't idle); you stay put. Reduced motion: no drop, no ripples, no drift. ---------- */
+     it isn’t idle); you stay put. Reduced motion: no drop, no ripples, no drift. ---------- */
   function ripple() { var R = DX.R; if (!R || calm || !R.el.isConnected) { return; } R.ripples.push({ t: 0 }); R.sent += 1; log('ripple'); }
   function Radar(el) {
     if (!el) { return; }
@@ -1010,7 +1266,8 @@
     if (K._r17) { return; } K._r17 = 1; var at = K.at;
     K.at = function (s) {
       try { if (FR.who && s === 'moments') { var k = Object.keys(WHO).filter(function (x) { return WHO[x] === FR.who; })[0]; history.replaceState(null, '', location.pathname + '?s=friend&who=' + k + (FR.act && FR.act !== '1' ? '&act=' + FR.act : '') + (qs.get('v') ? '&v=' + qs.get('v') : '')); }
-            if (OP.id && /discover|dx-open/.test(s)) { var u = new URL(location.href); u.searchParams.set('s', 'dx-open'); u.searchParams.set('id', OP.id); history.replaceState(null, '', u.pathname + u.search); } } catch (e) {}
+            if (OP.id && /discover|dx-open/.test(s)) { var u = new URL(location.href); u.searchParams.set('s', 'dx-open'); u.searchParams.set('id', OP.id); history.replaceState(null, '', u.pathname + u.search); }
+            if (FL.opt !== '1' && !/[?&]flt=/.test(location.search)) { history.replaceState(null, '', location.pathname + location.search + (location.search ? '&' : '?') + 'flt=' + FL.opt); } } catch (e) {}
       return at.apply(this, arguments);
     };
   }
@@ -1033,6 +1290,24 @@
     e.preventDefault(); e.stopPropagation();
     if (k === 'friend') { pushFriend(t.getAttribute('data-who')); }
     else if (k === 'back') { popFriend(); }
+    /* 17e · the filter */
+    else if (k === 'flt') { pickPill(t.getAttribute('data-k')); }
+    else if (k === 'fltadd') { openAdd(t); }
+    else if (k === 'addx') { closeFl(); }
+    else if (k === 'addsug') { var ai = FL.sheet && $('#r17ai', FL.sheet.el); if (ai) { ai.value = t.getAttribute('data-k'); ai.dispatchEvent(new Event('input')); tick(); } }
+    else if (k === 'adddone') { addDone(); }
+    else if (k === 'qclear') { var qi = $('#r17q'); setQ('', null); showSg(true); if (qi) { qi.focus({ preventScroll: true }); } }
+    else if (k === 'qcancel') { qCancel(); }
+    else if (k === 'qpick') { var pk = t.getAttribute('data-k'); showSg(false); setQ(intName(pk), pk); var qi2 = $('#r17q'); if (qi2) { qi2.blur(); } }
+    else if (k === 'qq') { showSg(false); setQ(t.getAttribute('data-q'), null); var qi3 = $('#r17q'); if (qi3) { qi3.blur(); } }
+    else if (k === 'qsave') { var kq = addCustom(FL.q); if (kq) { t.innerHTML = ico('check', 'r17-save__i') + '<span>Saved to what you’re into</span>'; t.disabled = true; tick(); } }
+    else if (k === 'every') { FL.every = !FL.every; repaintFy(); applyFilter(FL.every ? 'all' : 'foryou'); var fw = $('#r17fy .r17-fy__w'); if (fw) { fw.focus({ preventScroll: true }); } }
+    else if (k === 'edit') { openEdit(t); }
+    else if (k === 'editx') { FL.draft = null; closeFl(); }
+    else if (k === 'itile') { tileToggle(t); }
+    else if (k === 'tileadd') { tileAdd(); }
+    else if (k === 'editdone') { editDone(); }
+    else if (k === 'startk') { startWith(t.getAttribute('data-name') || 'new'); }
     else if (k === 'pool') { openPool(t.getAttribute('data-pid')); }
     else if (k === 'tile') { openPool(t.getAttribute('data-pid'), t.getAttribute('data-mid')); }
     else if (k === 'sealed') { openPool('fd', 'sealed'); }
@@ -1055,6 +1330,8 @@
   }, true);
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || (window.R15 && window.R15.kit && window.R15.kit.top())) { return; }
+    /* 17e: Esc leaves the search */
+    if ($('#s-discover .r17-srching') && !OP.el) { qCancel(); return; }
     /* Esc closes the sticker popover first (focus back on its button), wherever focus is */
     if (M.pop) { var pb = M.pop.btn; closeStickers(); if (pb) { pb.focus({ preventScroll: true }); } return; }
     /* Esc on a pushed page goes back */
@@ -1089,9 +1366,18 @@
     else if (kind === 'join' || kind === 'joindrop') { on('discover', function () { DX.asked.court = 0; pushOpen('court', true); wait(calm ? 0 : 500, function () { var b = OP.el && $('[data-r17="join"]', OP.el); if (b) { join(b); } }); }); }
     else if (kind === 'rank' || kind === 'rankrow') { on('discover', function () { var X8 = window.R8Discover; if (X8 && X8.push) { X8.push('ranks'); } }); }
     else if (kind === 'faces' || kind === 'mini') { on('moments', function () { var sc = $('#r17msc'); if (sc) { sc.scrollTop = 0; } }); }
+    else if (kind === 'f-pick') { on('discover', function () { var sc = $('#r17dxsc'); if (sc) { sc.scrollTop = 0; } if (FL.opt === '1') { pickPill('sports'); } else if (FL.opt === '2') { setQ('Sports', 'sports'); srchOn(true); } else { FL.every = !FL.every; repaintFy(); applyFilter(FL.every ? 'all' : 'foryou'); } }); }
+    else if (kind === 'f-karaoke' || kind === 'f-pickle') { on('discover', function () { demoCustom(kind === 'f-karaoke' ? 'karaoke' : 'pickleball'); }); }
+  }
+  /* the panel’s "Try it": your own one, the way each option takes one */
+  function demoCustom(k) {
+    var sc = $('#r17dxsc'); if (sc) { sc.scrollTop = 0; }
+    if (FL.opt === '1') { openAdd(); wait(calm ? 0 : 500, function () { var ai = FL.sheet && $('#r17ai', FL.sheet.el); if (ai) { ai.value = k; ai.dispatchEvent(new Event('input')); } wait(calm ? 0 : 600, addDone); }); }
+    else if (FL.opt === '2') { var qi = $('#r17q'); if (qi) { qi.focus({ preventScroll: true }); } wait(calm ? 0 : 400, function () { showSg(false); setQ(k, null); }); }
+    else { openEdit(); wait(calm ? 0 : 500, function () { tileAdd(); var ti = FL.sheet && $('#r17iti', FL.sheet.el); if (ti) { ti.value = k; } tileCommit(); if (k === 'karaoke') { FL.draft = ['karaoke']; $('#r17its', FL.sheet.el).innerHTML = itTilesHTML(); } wait(calm ? 0 : 700, editDone); }); }
   }
   window.R17 = {
-    get opt() { return ready ? cur() : '1'; },
+    get opt() { return ready ? cur() : '1'; }, get flt() { return FL.opt; }, FL: FL, filter: function (sel) { applyFilter(sel); }, custom: addCustom,
     play: play, live: live, friend: pushFriend, back: popFriend, open: pushOpen, close: popOpen, join: function () { var b = OP.el && $('[data-r17="join"]', OP.el); if (b) { join(b); } },
     stick: stickAt, pop: function (id) { var it = $('#r17feed [data-m="' + (id || 'm1') + '"]'); if (it) { openStickers(it, false, 'btn'); } }, unpop: function () { closeStickers(); },
     tapback: function (id) { var r = $('#r17feed .r17-row[data-m="' + (id || 'm5') + '"]'); if (r) { openStickers(r, false, 'hold'); } }, pick: function (k) { var b = $('#btray .b-ts[data-k="' + k + '"]') || $('#btray .b-ts'); if (b) { pickTapback(b); } },

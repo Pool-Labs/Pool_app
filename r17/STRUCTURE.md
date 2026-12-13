@@ -1,5 +1,61 @@
 # Round 17 · Moments and Discover, a light review
 
+## 17e · the filter (`FILTER.md`, his note of 13 Dec: "we would want to have one, just not in that way... and something a bit custom"; this section wins over everything below)
+The Before is 17d, pinned as it was at e435170 in `/r17d/` (its own panel hidden). Only Discover changed. Everything in LOCK.md still holds, and the "All vibes" pull-down stays cut.
+
+**Shared by all three** (`&flt=1|2|3`, default 1; the app keeps `&flt=` in the address):
+- **For you** is the default: plans matched to what you're into (example: Sports, Food, Music; onboarding sets these first in R19).
+- **Ten example open Pools.** The four new ones are Pickleball, Run club (weekly, Thu), Acoustic jam and Noodle night. Their photos are crops of the repo's court, trail, open mic and hot pot photos (`r17/img/fl-*.webp`; the noodle crop has no faces). Each open Pool has one or two interests (`o.ints`) and repeats or happens once.
+- **The radar never moves a place.** The four new spots follow the fix 2-1 rules one by one. The radar shows the nearest five that match, skipping one that would cover a nearer one, so two pins on one spot never show together.
+- **Applying a filter:** one ripple from you. Pins that don't match sink and fade (160ms, down 6pt); matches rise back in. Rows fade out (160ms), then fold away. The count follows ("None yet" at zero), and a tick.
+- **Your own one with no match:** "Nothing for karaoke nearby yet. Be the first?" (14, ink 2) and a quiet "Start a karaoke Pool". That opens the existing start screen with "Karaoke" filled in, and the generic "Start an open Pool" steps aside.
+- **Your own ones are kept** on your list and in For you (sessionStorage, example).
+1. **Interest row** (Google Maps' category row, Airbnb's filter row):
+   - Under the subtitle: For you, then your own ones, then Sports, Food, Music, Outdoors, Games, Study, and "+ Add your own" last.
+   - Pills are 36 inside 44 targets, 14 body-strong: white with the hairline shadow, ink when chosen. They are radios (arrow keys move the choice).
+   - The row scrolls sideways at the 20pt inset, with a 40pt fade at the right edge until the end.
+   - "+ Add your own" opens a small sheet: "What are you into?", three ideas (pickleball, run club, karaoke) and Done. Done adds the pill right after For you, chosen.
+2. **One search** (Apple Maps' search, Airbnb's "Where?"):
+   - A 48 field under the subtitle: radius full, white, the hairline shadow, the magnifier, "Find a plan: pickup, karaoke, study…".
+   - Tap it: the title folds away so the field moves up, Cancel appears, the tab bar steps aside for the keyboard, and a panel shows What you're into, Popular near you (three) and Recent.
+   - Typing narrows the radar and the list live. The matching words are bold in the titles, and it ripples only when the set changes.
+   - "Save “…” to what you're into" is the last row when what you typed isn't one of yours yet.
+   - The panel and the list keep clear of the keyboard (`visualViewport` → `--r17-kb`). Esc or Cancel leaves the search.
+3. **Set it on you** (Pinterest's and Zalando's tile pickers; FILTER.md names Cash App and Spotify, but on Mobbin I found this pattern in Pinterest and Zalando):
+   - No control row. Under the radar there is one line, "For you · Sports, Food, Music" (14, ink 2), with Edit (14 body-strong) at its right.
+   - "For you" is a quiet switch to "Everything" (all ten listed).
+   - Edit, or your face in the radar's centre, opens "What are you into?": two columns of photo tiles, the name under each, a check badge when on. "+ Add your own" is last; it becomes a text field and adds a plain-colour tile.
+   - Done closes the sheet; the radar ripples to the new set.
+
+**Calls I made:**
+- Pool's banned words include "interest" (Pool is interest-free), so the screens say "What you're into" where FILTER.md wrote "Your interests" and "Save as an interest". The word is also out of r17.js.
+- Option 3's Done is off when nothing is chosen.
+- Tap a "What you're into" row in option 2 and it searches by that interest, not by its letters.
+
+**Fixed on the way:**
+- No tick while a text field has focus. The haptic switch took the focus, and on iOS it would take the keyboard; one keystroke was lost each time.
+- The new search panel first used the class `.r17-sg`, which is the money sign's. It is now `.r17-sp`.
+- The tile helper `tileHTML` clashed with the friend grid's; it is now `itTileHTML`.
+- The new `itile` action replaces a clashing `tile` action.
+
+**The panel** (`?v=17e`, ratings under `r17e-ratings`) opens on **The filter**:
+- The three options as phone previews.
+- A clip of each: a filter, then karaoke (nothing yet), then pickleball (a match).
+- 17d | the open option, with markers.
+- Then come the lock's 17c | 17d changes, the friend's action (already rated in the lock, so shown with his ratings and no rating rows), Play it (f-pick, f-karaoke, f-pickle), Rate (FLT-1..3 only) and Keep or cut.
+
+New generic switcher hooks: `OPTS2`/`LINK2`/`CUR2` (a second options group), `TOP` (changes right after the first options), and `clipsOnly`/`caps`.
+
+**The harness** (`tools/judge.py`, Before = `/r17d/`) re-ran:
+- Stills for each option: closed, filtering, its custom sheet, the karaoke empty state and the pickleball match. Also 390×664 for options 1 and 3, and option 2 with the keyboard up (a 390×330 view).
+- Clips `k-flt1..3`, plus every earlier still and clip.
+- Checks: 370 of 370 pass.
+
+**Doubts:**
+- The keyboard is emulated by a shorter view.
+- Not checked on a real iPhone.
+- DESIGN.md is unchanged: the chosen filter's parts (pill row, search field or tile sheet) go through the gate once he picks one.
+
 ## Lock (17d, `LOCK.md`, after his ratings in `RATINGS.md`: MOM yes 8 · FRIEND yes 8 · DX yes 8 · JOIN yes 7; everything kept except the vibe filter; this section wins over everything below)
 The Before is 17c, pinned as it was at 5d0d07a in `/r17c/` (its own panel hidden). `r17/?lock=0` (any other params kept) opens it.
 
