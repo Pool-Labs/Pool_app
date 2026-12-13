@@ -74,6 +74,7 @@ typography:
     fontWeight: 500
     lineHeight: 1.25
 rounded:
+  xs: 4px
   sm: 12px
   bubble: 20px
   card: 22px
@@ -200,6 +201,31 @@ components:
     backgroundColor: "{colors.bg}"
     textColor: "{colors.ink}"
     height: 64px
+  tab-bar-label:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink-3}"
+    typography: "{typography.caption}"
+  fill-card-mini:
+    backgroundColor: "{colors.red}"
+    rounded: "{rounded.xs}"
+    width: 24px
+    height: 15px
+  radar:
+    backgroundColor: "{colors.sky-3}"
+    textColor: "{colors.ink}"
+    height: 340px
+  radar-pin:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.full}"
+    size: 44px
+  photo-tile:
+    rounded: "{rounded.sm}"
+  sticker-popover:
+    backgroundColor: "{colors.bg}"
+    rounded: "{rounded.full}"
+    height: 56px
   text-secondary:
     backgroundColor: "{colors.bg}"
     textColor: "{colors.ink-2}"
@@ -270,7 +296,7 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 
 ## Colors
 
-- **Ink** (#172B47) is all primary text, ink buttons and icons. **Ink 2** (#4E5B6E) is secondary text. **Ink 3** (#56627A) is the lightest text allowed; it passes 4.5:1 on white and on sky-3. Nothing lighter carries words.
+- **Ink** (#172B47) is all primary text, ink buttons and icons. **Ink 2** (#4E5B6E) is secondary text. **Ink 3** (#56627A) is the lightest text allowed; it passes 4.5:1 on white and on sky-3. Nothing lighter carries words. On sky 2, the very top of the page sky (Home, Moments, Discover, You), ink 3 is 4.45:1: a line that can scroll through the top of the sky uses ink 2 (R17).
 - **Sun** (#FFD83A) is the one action colour: at most one sun button per screen. Pressed: #F2C80F.
 - **White** (#FFFFFF) is every surface: bubbles, cards, sheets, the composer. **Soft** (#F4F6F8) is the only grey surface, used rarely (quiet buttons). **Line** (#E9ECF0) is every hairline.
 - **Sky** (#86CBEB, #A9E4FF, #DDF4FF) is Pool's day palette: highlights, the sky page option, Drippy's name colour (#1F6B94).
@@ -291,6 +317,7 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 - 4px grid. Steps: 4, 8, 12, 16, 20, 24, 32. Page side padding is 20 on every screen. Touch targets are at least 44×44.
 - One obvious action per screen, low and in the thumb zone. Eye path designed in three steps: what do I have, what just happened, what can I do.
 - Navigation (locked R8): tabs Pools · Moments · + · Discover · You. Back is top-left, always "‹ Pools" style text or a 44pt round button.
+- **The tab bar** (`tab-bar`, R17): a floating white pill 64 tall, frosted at white 88% with a blur (so its labels keep 4.5:1 over photos scrolling under it), labels 13 in ink 3 (`tab-bar-label`), the current tab in ink; the + is the one sun circle.
 - Group with whitespace and single hairlines, never boxes inside boxes. At most one primary button per section.
 
 ## Elevation & Depth
@@ -301,7 +328,7 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 
 ## Shapes
 
-- Radii: 12 small (popovers, chips that are controls), 20 bubbles, 22 cards, 24 photos, 30 sheets, full for pills, avatars and round buttons.
+- Radii: 4 extra small (the mini Pool card only), 12 small (popovers, chips that are controls, photo tiles), 20 bubbles, 22 cards, 24 photos, 30 sheets, full for pills, avatars and round buttons.
 - Avatars are circles. Stickers are die-cut shapes with an even white edge and a soft shadow.
 - No ink outlines on UI chrome (rejected R13). Outlines only where they mean something (the hold glass rim at 24% ink).
 
@@ -335,7 +362,14 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 - **Your looks** (on You, new, R16): the look set under the streaks: "Summer set. Tap one of yours to wear it on your Friday dinners card." One tap, a tick, and the card presents with it on (Card present, in the sheet: "On your Friday dinners card · change it any time"); the one you wear has a 2pt ink ring 2pt out and "Wearing" under its name (13 ink 3). Switch any time. Under You's collapsed title the list fades out over 8pt (the header rule), so nothing reads through its blur.
 - **Haptics and the gyroscope** (his rule, R16: "let's make sure we always incorporate them"): a tick on every crack of the freeze and as the thaw goes, the peel's build-up, the rise, wearing a look and the set's reveal; a firm haptic where something closes. The water and the ice catch the tilt. On iPhone Safari 26.5 and later a page can't make haptics; the app uses real ones.
 - Cut in R16: the sealed pass in the Wallet (option 2) and streaks on Home's card labels (Home stays as locked), the dollar mark toward a look, the warning "add anything to keep it", melting to zero, the path's icons (tee, ticket, app icon, drop in a square), the other names (Drip, Drops, Floaties, Waves).
-- Not yet designed: Moments tab and Discover (R17, light review), new Pool and joining (R18), onboarding (R19), the rest (R20); whole-app pass R21. Each round adds its parts here through the gate.
+- **The Moments tab** (locked R17, his yes 8): Home's page and header; the faces row (Instagram stories: 64 circles, a 2.5pt sky ring while new, a tap opens their page); one continuous feed, newest first. A photo moment is a receipt-row header (avatar 40, "Nia spent on hot pot" 16, the mini Pool card and "Friday dinners · 12 min" 13, the amount as a money row), the photo (24 radius, at most 4:5) with its stuck stickers, then the caption with the sticker button at its right; no "… stuck one on" line. Money moments are plain receipt rows with the sticker button at the far right of the second line. A friend's add arrives as a row whose slot opens from 0, and the locked drop (12pt, it lets go within 150ms) falls from that row's avatar into its mini card, whose water rises with a lighter surface line for 600ms. Double-tap a photo and your latest sticker slaps on (1.25 → 1, ζ 0.5). The sealed look moment takes the receipt-row header.
+- **The mini Pool card** (`fill-card-mini`, R17; a stretch of the card face): 24 × 15, radius 4 (`rounded.xs`), the Pool's water at its level with the card face's deepening, a 1px white 16% top edge, no words. Used in receipt rows to say which Pool. Its water rises when a friend's drop lands.
+- **The sticker popover** (`sticker-popover`, R17; a variant of `sticker`, replacing the inline tray on the screens R17 touched): every moment has one quiet sticker button (the sticker icon, ink 3, 44 to touch), the only way in. It, or a long-press (450ms, a tick; Messages tapback), opens the popover as iOS's context-menu focus: nothing moves, the rest dims (white 60%), the moment stays sharp on a white plate, and a white pill (radius full, the float shadow, 56 tall) floats above it (on a photo, above the button, over the photo; on a money row, above the row so the held row stays readable; under it only when there is no room) with your recent four, then "+" to make one. On a photo, tap one and it flies onto a free spot that covers no face (56), or drag it or flick it (the locked lift, slap and flick); on a row, it lands on the avatar's bottom-right as a 28 die-cut. A tap anywhere closes it. The Pool page keeps its inline tray until R21 conforms it.
+- **A friend's page** (R17, his yes 8; existing parts, no new part): pushed ("‹ Moments", swipe-back, no tab bar); face 88, the name in 26, "In 2 Pools with you"; "Pools you share" as rows (64: the covered card at 44 × 28, the name, the streak mark); "Moments together" as photo tiles; one sun action, low (to choose, R17 lock: Make a plan, Message, or Start a Pool). The smart rule: with no shared Pool, the page shows "No Pools together yet" (14 ink 2) and the action is always "Start a Pool with [name]". No money, no counts of what they added.
+- **Photo tile** (`photo-tile`, R17; a variant of `photo-moment`): square, radius 12, 4pt gaps; 3 columns, or 2 when there are four or fewer; a stuck sticker shows small (24).
+- **The light radar** (`radar` and `radar-pin`, new, R17, his yes 8; Pool's own: the water as a place): a field about 340 tall, full bleed, white at the centre to sky 3 at the edges, fading into the page (32 at the top, 40 at the bottom). Two rings in line-tint 1pt at 0.5 and 1 mi (1 mi = 84pt), labelled "0.5 mi" and "1 mi" (13 ink 3) at 6 o'clock, alone (24pt clear of every pin). You sit at the centre: your face 56, a 3pt white ring, the float shadow. At most five pins, the nearest (44 photo circles with a 2pt white ring and the hairline-soft shadow, the name under in 13/600 ink, one line, inside the page padding, 8pt off the rings, nothing between 5 and 7 o'clock). On arrival the locked drop falls onto your face and three ripples leave it; one more on pull to refresh; no idle loop. A ripple is a 2pt sky ring at 70% fading to 0 before the field's sides (2.4s, ease-out). A ripple passing a pin bobs it like a buoy (down about 3pt, k 190, ζ 0.5) with at most one tick per 400ms. Tilt drifts the pins up to 6pt toward the low side, each a little differently; you stay put. Reduced motion: still. No filter on Discover (vibes cut, R17 lock).
+- **Open Pools** (R17): plans only, said once ("Plans only. Money stays in private Pools."). An open Pool repeats (weekly, monthly) or happens once: a repeating one reads "Every Sat · 10 am" in lists, with the iOS repeat glyph (14, ink 3), and "Every Saturday · 10 am" / "Next: Sat, Dec 19 · about 2 hours" on its page; its people are "regulars"; joining one makes you one of them ("see you every Saturday", "Added every Saturday to your calendar"). Its page is the Pool's own light tint, sky or red for now (see the open questions). Joining: your face (28) lifts from the button's centre and comes up the left gutter into the gap in the going faces, with a crown in the Pool's deep colour.
+- Not yet designed: new Pool and joining (R18), onboarding (R19), the rest (R20); whole-app pass R21. Each round adds its parts here through the gate.
 
 ## Do's and Don'ts
 
@@ -363,3 +397,7 @@ Prototype rounds (`r##/` folders) are the playground: anything goes there. Nothi
 2. If not, can one stretch to cover it (a new size or state)? Add the variant to that part.
 3. If neither, does it earn a place as a new part? Add it with its own spec.
 After any change: `npx -y @google/design.md lint DESIGN.md`, then update `DESIGN-PLAN.md`.
+
+Open questions (waiting for his call):
+- **Pool tints as whole pages** (R17): the sky and red tints work as a full page; the sun tint reads cream (never cream) and the ink tint reads grey. Until he decides, open Pools use sky or red only. Options: keep to sky and red, a stronger tint step for sun and ink, or the tint only as a header band.
+- **A friend's main action** (R17 lock): Make a plan, Message (a Pool of two, money optional), or Start a Pool.

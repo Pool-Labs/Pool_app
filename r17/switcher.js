@@ -4,75 +4,58 @@
    numbered markers on exactly what changed, plus both clips side by side · play it in the prototype · rate · keep or cut, each with its
    clip · Copy my ratings. Ratings save in localStorage under the config's KEY (wrapped in try/catch). Images load only when it opens.
    Round 16: every round-specific hook (the app's API, the option links, the version) lives in the config at the top. The lock (16c): options
-   marked before are faded; an empty keep-or-cut list hides its section. Round 17: config only (four screens to rate, no options). */
+   marked before are faded; an empty keep-or-cut list hides its section. Round 17: config only (four screens to rate, no options). The lock (17d): two generic hooks, ROUND.optsAfter (the options after What
+   changed) and ROUND.changesTitle. */
 (function () {
   var qs = new URLSearchParams(location.search);
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=17c';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
-  var KEY = 'r17-ratings';                            /* where the ratings live in localStorage */
-  var APP = function () { return window.R17; };       /* the round's API: .opt (the screen showing), .play(kind), .feel() */
-  /* a light review: no options, four screens to rate, each a phone preview that opens it */
-  var HOME = { '1': 's=moments', '2': 's=friend&who=nia', '3': 's=discover', '4': 's=dx-open' };
-  /* LINK(screen, extra): the prototype's own URL for a screen */
-  var LINK = function (opt, extra) { return location.pathname + '?' + (HOME[opt] || HOME['1']) + (extra || '') + '&v=17c'; };
-  /* every play kind works from any screen (R17.play goes there first) */
+  var V = '?v=17d';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var KEY = 'r17d-ratings';                           /* where the ratings live in localStorage (the lock's own) */
+  var APP = function () { return window.R17; };       /* the round's API: .opt (the friend's action showing), .play(kind), .feel() */
+  /* the lock: the friend's main action is the one thing to rate, as options (1 plan, 2 message, 3 start); Imani's page shows the smart rule */
+  var HOME = { '1': 's=friend&who=nia', '2': 's=friend&who=nia&act=2', '3': 's=friend&who=nia&act=3', 'R': 's=friend&who=imani' };
+  var LINK = function (opt, extra) { return location.pathname + '?' + (HOME[opt] || HOME['1']) + (extra || '') + '&v=17d'; };
   var NEEDS = {};
-  var ROUND = { title: 'Round 17 · Moments and Discover', status: 'A light review: one version each, on DESIGN.md. Before is the R16 lock.',
-                optsTitle: 'The four screens', optsSub: 'Tap one to open it. Rate each one below.' };
-  var OPTS = [{ id: '1', name: 'Moments', state: 'The tab · rate MOM', img: 'scr-mom' },
-              { id: '2', name: 'A friend’s page', state: 'New · rate FRIEND', img: 'scr-friend' },
-              { id: '3', name: 'Discover', state: 'The light radar · rate DX', img: 'scr-dx' },
-              { id: '4', name: 'An open Pool', state: 'Joining it · rate JOIN', img: 'scr-join' }];
-  /* each change: before | after of the same state. marks: [x, y, note] in the image's own points (w × h), on the After side */
+  var ROUND = { title: 'Round 17 · the lock', status: 'Your notes applied: simpler Moments, no vibe filter, Pools that repeat or happen once, and three actions to try on a friend’s page. Before is 17c.',
+                changesTitle: 'What changed in the lock', optsTitle: 'The friend’s action', optsSub: 'Three to try. Tap one to open it; rate each below. Imani shares no Pool with you, so hers is always Start a Pool.', optsAfter: true };
+  var OPTS = [{ id: '1', name: 'Make a plan with Nia', state: 'Opens: Plan with Nia in…', img: 'act-1' },
+              { id: '2', name: 'Message Nia', state: 'A Pool of two, money optional', img: 'act-2' },
+              { id: '3', name: 'Start a Pool with Nia', state: 'As rated', img: 'act-3' },
+              { id: 'R', name: 'Imani’s page', state: 'No Pool together yet', img: 'act-r' }];
+  /* each change: 17c | 17d of the same state. marks: [x, y, note] in the image's own points (w × h), on the After side */
   var CHANGES = [
-    { title: 'Moments, the top', w: 390, h: 844, before: 'c-mom-before', after: 'c-mom-after', play: 'live', clips: ['k-live-before', 'k-live'],
-      marks: [[195, 152, 'Faces (Instagram stories): 64 circles, a 2.5pt sky ring while new. A tap opens their page. A new add brings that face to the front; the others spring aside'],
-              [191, 244, 'The receipt-row header: avatar 40, “Nia spent on hot pot” (16), the amount as a money row (Titan One 20, ink)'],
-              [84, 267, 'The mini Pool card (24 × 15, the Pool’s water). A friend’s add: a 12pt drop leaves their avatar at once, falls into it, and its water rises 0.80 → 0.95 with a lighter line'],
-              [171, 606, 'The caption under the photo, who stuck one on under it, the sticker button at its right: the Pool page’s caption row'],
-              [304, 341, 'Stickers are the reactions (drag, flick, double-tap). The word sticker and the emoji pills are gone']] },
-    { title: 'Moments, the money rows', w: 390, h: 844, before: 'c-rows-before', after: 'c-rows-after', play: 'tapback', clips: ['k-tapback'],
-      marks: [[195, 493, 'Plain receipt rows (56), hairlines between, no box. Long-press one: iOS’s context-menu focus, nothing moves; the feed dims, the row stays sharp, the stickers float at its right'],
-              [84, 564, 'Each row says its Pool with the mini card'], [347, 609, 'Amounts in ink, a true minus'],
-              [195, 727, '“Names, photos and amounts are examples.” once, at the end']] },
-    { title: 'A friend’s page (before: a face tap only scrolled the feed)', w: 390, h: 844, before: 'c-friend-before', after: 'c-friend-after', play: 'friend', clips: ['k-friend-before', 'k-friend'],
-      marks: [[59, 26, '‹ Moments, swipe-back, no tab bar'], [195, 108, 'Their face 88, the name in 26, “In 2 Pools with you”'],
-              [107, 317, 'Pools you share (64): the card face, the name, the streak mark (Titan One 13, then weeks). No money anywhere'],
-              [195, 638, 'Moments together: only the Pools you share, four in a 2 × 2, one with a small sticker (the line under it: “Only moments from Pools you’re both in · Example”)'],
-              [195, 802, 'One action, sun, low: Start a Pool with Nia']] },
-    { title: 'Discover, the top', w: 390, h: 844, before: 'c-dx-before', after: 'c-dx-after', play: 'ripple', clips: ['k-radar', 'k-drift'], fresh: true,
-      marks: [[195, 77, '“Plans near you. Money stays in private Pools.”'],
-              [195, 272, 'The light radar: you at the centre. On arrival the drop falls on your face and three ripples leave it; then it is still'],
-              [230, 148, 'At most five pins, the nearest, none between 5 and 7 o’clock, every name inside the page padding. A ripple bobs them (a tick); tilt drifts them'],
-              [195, 367, 'The rings’ labels at 6 o’clock, alone (24pt clear). Ripples fade out before the field’s sides; its bottom blends over 40pt'], [320, 128, 'One filter: an iOS pull-down menu (a change sends one ripple)']] },
-    { title: 'Discover, the list and the rank row', w: 390, h: 844, before: 'c-list-before', after: 'c-list-after', play: 'vibes', clips: ['k-vibes'],
-      marks: [[195, 97, 'This week near you · 6 open Pools (all of them, even past the radar’s five). A filter leaves no stray hairline'], [195, 220, 'Rows (72): photo, title, when · where · how far, who’s going. No box'],
-              [195, 582, 'Start an open Pool (quiet)'], [195, 660, 'One rank row, never money. The #3 card, its bar, the segment and the sort are gone']] },
-    { title: 'An open Pool', w: 390, h: 844, before: 'c-open-before', after: 'c-open-after', play: 'open', clips: ['k-open'],
-      marks: [[42, 30, 'The 44 round back button'], [195, 337, 'Title in 26, “Sports · 18+”, no chips'], [195, 395, 'Said once: Plans only. Money stays in private Pools.'],
-              [120, 470, 'The page is the open Pool’s own light tint (sky or red for now)'], [338, 557, 'A small map crop'], [130, 677, 'Who’s going: real faces (28), at most five, then +2. On Safari’s 664pt view the photo is 240']] },
-    { title: 'Joining, after the tap', w: 390, h: 844, before: 'c-join-before', after: 'c-join-after', play: 'join', clips: ['k-join-before', 'k-join'],
-      marks: [[90, 677, 'Your face lifted from the button’s centre (after the row scrolled into view), came up the left gutter into the gap; the fifth slid under the count, +2 → +3 on the thump'],
-              [212, 616, '8 going · 2 spots left'], [195, 34, 'About 1.6s later (example): Dani let you in'], [195, 802, 'Requested (white, the host line said once above), then Add to calendar']] }];
-  var SEE = [['live', 'A friend’s add arrives (the drop into the mini card)'], ['pull', 'Pull to refresh'], ['dbl', 'Double-tap a photo: your sticker slaps on'],
-             ['stickers', 'The sticker tray: drag one on, or flick it'], ['tapback', 'Long-press a money row: the tapback'], ['sealed', 'The sealed look moment'],
-             ['friend', 'A friend’s page'], ['ripple', 'The radar: the drop, three ripples and buoys'], ['drift', 'Tilt: the pins drift'], ['vibes', 'The filter'],
-             ['join', 'Ask to join: your face falls in as the drop'], ['rank', 'The rank row and the ranks screen']];
-  var RATE = [['MOM', 'The Moments tab'], ['FRIEND', 'A friend’s page'], ['DX', 'Discover and the light radar'], ['JOIN', 'An open Pool and joining it']];
+    { title: 'Moments, a photo moment', w: 390, h: 844, before: 'c-mom-before', after: 'c-mom-after', play: 'pop',
+      marks: [[322, 615, 'One quiet sticker button per moment, photo or money row (ink 3, 44 to touch), the only way into stickers'],
+              [80, 632, '“Tess stuck one on” is gone: the stickers say it']] },
+    { title: 'Moments, the sticker popover (before: the inline tray)', w: 390, h: 844, before: 'c-pop-before', after: 'c-pop-after', play: 'pop', clips: ['k-pop-before', 'k-pop'],
+      marks: [[250, 330, 'A small popover above the button: your recent four, then + to make one. Tap one and it lands on a free spot; drag or flick it'],
+              [120, 600, 'As iOS’s context menu: the rest dims (white 60%), the moment stays sharp, nothing moves. Tap anywhere to close'],
+              [178, 420, 'The caption stays put: the tray no longer takes its place']] },
+    { title: 'Discover, the top (the vibe filter is cut)', w: 390, h: 844, before: 'c-dx-before', after: 'c-dx-after', play: 'ripple',
+      marks: [[320, 128, 'No “All vibes” menu'], [195, 272, 'The radar: the nearest five; three ripples on arrival, one on pull to refresh']] },
+    { title: 'An open Pool that repeats', w: 390, h: 844, before: 'c-open-before', after: 'c-open-after', play: 'open',
+      marks: [[164, 364, 'Sports · 18+ · Weekly (or One time, or Monthly)'], [242, 476, 'Every Saturday · 10 am, then Next: Sat, Dec 19 · about 2 hours'],
+              [242, 615, 'A repeating Pool has regulars: 7 regulars · 3 spots left'], [300, 802, 'Joining: “Dani let you in · see you every Saturday”, then “Added every Saturday to your calendar”']] },
+    { title: 'The list: Pools that repeat', w: 390, h: 844, before: 'c-list-before', after: 'c-list-after', play: 'open',
+      marks: [[366, 302, 'Repeating ones read “Every Sat · 10 am”, with the iOS repeat glyph; once ones keep their date'], [284, 282, 'Regulars on a repeating Pool, going on a one-time one']] }];
+  var SEE = [['pop', 'The sticker popover on a photo'], ['tapback', 'Long-press a money row: the popover'], ['dbl', 'Double-tap a photo: your sticker slaps on'],
+             ['live', 'A friend’s add arrives'], ['plan', 'Option 1 · Make a plan with Nia'], ['message', 'Option 2 · Message Nia'], ['start', 'Option 3 · Start a Pool with Nia'],
+             ['imani', 'Imani’s page (no Pool together)'], ['ripple', 'The radar'], ['open', 'An open Pool that repeats'], ['join', 'Join it: see you every Saturday']];
+  var RATE = [['ACT-1', 'Option 1 · Make a plan with Nia'], ['ACT-2', 'Option 2 · Message Nia'], ['ACT-3', 'Option 3 · Start a Pool with Nia'], ['RULE', 'Imani: no Pool together, so Start a Pool'],
+              ['LOCK', 'The lock as a whole (Moments, Discover, repeats)']];
   var KEEPS = [['faces', 'Faces row: a tap opens their page', 'p-faces'], ['mini', 'The mini Pool card on every moment', 'p-mini'],
-               ['stickers', 'Stickers as the reactions (the Pool page’s tray)', 'p-stickers'], ['dbl', 'Double-tap: your sticker slaps on', 'k-dbl'],
-               ['tapback', 'Long-press tapback on money rows', 'k-tapback'], ['live', 'A friend’s add: the drop into the mini card', 'k-live'],
+               ['stickers', 'Stickers: one button, then the popover', 'p-stickers'], ['dbl', 'Double-tap: your sticker slaps on', 'k-dbl'],
+               ['tapback', 'Long-press: the same popover', 'k-tapback'], ['live', 'A friend’s add: the drop into the mini card', 'k-live'],
                ['sealed', 'The sealed look moment in the feed', 'p-sealed'], ['friend', 'A friend’s page', 'k-friend'], ['grid', 'Moments together grid', 'p-grid'],
-               ['radar', 'The light radar', 'p-radar'], ['bob', 'Ripples bob the pins (on arrival, a filter change, a refresh)', 'k-radar'], ['drift', 'Tilt drift of the pins', 'k-drift'],
-               ['vibes', 'One filter: the pull-down menu', 'k-vibes'], ['tint', 'The open Pool on its own tint', 'p-tint'], ['joindrop', 'Joining as the drop', 'k-join'],
-               ['rankrow', 'One rank row, never money', 'p-rankrow']];
-  var PLAY = { faces: 'friend', mini: 'live', stickers: 'stickers', dbl: 'dbl', tapback: 'tapback', live: 'live', sealed: 'sealed', friend: 'friend', grid: 'grid',
-               radar: 'ripple', bob: 'ripple', drift: 'drift', vibes: 'vibes', tint: 'open', joindrop: 'join', rankrow: 'rank' };
+               ['radar', 'The light radar', 'p-radar'], ['bob', 'Ripples bob the pins (on arrival and refresh)', 'k-radar'], ['drift', 'Tilt drift of the pins', 'k-drift'],
+               ['tint', 'The open Pool on its own tint', 'p-tint'], ['joindrop', 'Joining as the drop', 'k-join'], ['rankrow', 'One rank row, never money', 'p-rankrow']];
+  var PLAY = { faces: 'friend', mini: 'live', stickers: 'pop', dbl: 'dbl', tapback: 'tapback', live: 'live', sealed: 'sealed', friend: 'friend', grid: 'grid',
+               radar: 'ripple', bob: 'ripple', drift: 'drift', tint: 'open', joindrop: 'join', rankrow: 'rank' };
   var PICKS = null;
   /* feel it: the haptics */
-  var FEEL = { title: 'Feel it', rows: [['feel', 'Feel the ticks (as a ripple passes the pins)']], sw: 'Tap this switch: you should feel a tick',
+  var FEEL = { title: 'Feel it', rows: [['feel', 'Feel the ticks']], sw: 'Tap this switch: you should feel a tick',
                note: 'Feel the switch but not the ticks? Your iPhone is on iOS 26.5 or later, where Apple stopped haptics from a page. The app will use real haptics.' };
   /* ======================= end of config ======================= */
   var R = {};
@@ -190,11 +173,12 @@
   function paint() {
     var op = (APP() && APP().opt) || OPTS[0].id, kc = R.KC || {};
     var nums = '<option value="">1–10</option>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option>' + n + '</option>'; }).join('');
-    panel.innerHTML = '<div class="t"><div><h2>' + esc(ROUND.title) + '</h2><p class="st">' + esc(ROUND.status) + '</p></div><button type="button" class="x" data-x aria-label="Close">×</button></div>' +
-      '<h3>' + esc(ROUND.optsTitle || 'The options') + '</h3><p class="sub">' + esc(ROUND.optsSub || 'Tap one to open it.') + '</p><div class="ops">' + OPTS.map(function (o) {
+    var opsH = '<h3>' + esc(ROUND.optsTitle || 'The options') + '</h3><p class="sub">' + esc(ROUND.optsSub || 'Tap one to open it.') + '</p><div class="ops">' + OPTS.map(function (o) {
         return '<button type="button" class="op' + (op === o.id ? ' on' : '') + (o.state === 'Cut' || o.before ? ' cut' : '') + '" data-opt="' + o.id + '" aria-pressed="' + (op === o.id) + '"><span class="ph"><img src="' + src(o.img) + '" alt="Option ' + o.id + ', ' + esc(o.name) + '"></span><b>' + o.id + ' · ' + esc(o.name) + '</b><em>' + esc(o.state) + '</em></button>';
-      }).join('') + '</div>' +
-      '<h3>What changed</h3><p class="sub">Drag across each picture: before on the left, after on the right. The numbers mark exactly what changed.</p>' + CHANGES.map(change).join('') +
+      }).join('') + '</div>';
+    var chH = '<h3>' + esc(ROUND.changesTitle || 'What changed') + '</h3><p class="sub">Drag across each picture: before on the left, after on the right. The numbers mark exactly what changed.</p>' + CHANGES.map(change).join('');
+    panel.innerHTML = '<div class="t"><div><h2>' + esc(ROUND.title) + '</h2><p class="st">' + esc(ROUND.status) + '</p></div><button type="button" class="x" data-x aria-label="Close">×</button></div>' +
+      (ROUND.optsAfter ? chH + opsH : opsH + chH) +
       '<h3>Play it</h3>' + SEE.map(function (d) { return '<button type="button" class="pl" data-see="' + d[0] + '"><span class="pi">' + PLAYI + '</span><span class="tx">' + esc(d[1]) + '</span><span class="cv" aria-hidden="true">›</span></button>'; }).join('') +
       (PICKS ? '<h3>' + esc(PICKS.title) + '</h3><p class="sub">' + esc(PICKS.sub) + '</p><div class="ops ops4">' + PICKS.items.map(function (it) {
         var cur = (new URLSearchParams(location.search).get(PICKS.param) || PICKS.items[0][0]) === it[0];
@@ -213,7 +197,7 @@
           '<span class="sg"><button type="button" class="' + (kc[k[0]] === 'keep' ? 'on' : '') + '" data-kc="' + k[0] + '" data-v="keep">Keep</button><button type="button" class="' + (kc[k[0]] === 'cut' ? 'on' : '') + '" data-kc="' + k[0] + '" data-v="cut">Cut</button></span></div>';
       }).join('') +
       '<button type="button" class="cp" data-copy>Copy my ratings</button><textarea readonly aria-label="Your ratings"></textarea>' +
-      '<p class="f">Names, photos, places and amounts are examples. Rewards have no cash value.</p>';
+      '<p class="f">Names, photos, places, plans and amounts are examples.</p>';
     wire();
   }
   /* drag to compare; markers show only where the After is showing; one sweep the first time each comes into view */

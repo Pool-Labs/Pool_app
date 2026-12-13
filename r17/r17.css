@@ -18,7 +18,7 @@ html.r17 { --r17-page: #A9E4FF; }
   background: var(--color-soft); color: var(--color-ink); font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body);
   transition: transform var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease); }
 .r17-quiet:active { transform: scale(.98); }
-:where(.r17-fr, #s-moments, .r17-dx, .r17-op, .r17-menu) :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+:where(.r17-fr, #s-moments, .r17-dx, .r17-op, .r17-dm, .r17-sheet) :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 
 /* the mini Pool card (24 × 15, radius 4): the Pool's water with the card face's deepening, a 1px white 16% top edge, no text. Its water stands
    a little under the brim (the glass above is the Pool's colour, lighter), so a friend's drop can raise it a hair */
@@ -72,10 +72,20 @@ html.r17[data-look="1"] .p8 .p8-tabbar { background: color-mix(in srgb, var(--co
 .r17-slot { overflow: hidden; }
 
 /* the receipt-row header (56): avatar 40, who and what (16), the mini card and the Pool · when (13 ink 3), the amount (money row, ink) */
-.r17-rr, .r17-row { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 56px; text-align: left; color: var(--color-ink);
+.r17-rr, .r17-rowb { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 56px; text-align: left; color: var(--color-ink);
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-.r17-row { padding: var(--spacing-sm) 0; touch-action: pan-y; }
+.r17-row { position: relative; }
+.r17-rowb { padding: var(--spacing-sm) 0; touch-action: pan-y; }
 .r17-row + .r17-row::before { content: ""; position: absolute; left: 52px; right: 0; top: 0; height: 1px; background: var(--color-line); }
+/* the lock: a money row's amount sits on its first line, its sticker button at the far right of the second */
+.r17-row .r17-amt { align-self: flex-start; margin-top: 1px; }
+/* the one quiet sticker button (the Pool page's icon, ink 3, 44 to touch), the same on a photo's caption line and a money row */
+.r17-stk { flex: none; display: grid; place-items: center; width: var(--spacing-touch); height: var(--spacing-touch); margin-right: -12px; border-radius: var(--rounded-full); color: var(--color-ink-3);
+  transition: transform var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease); }
+.r17-stk .b-i { width: 22px; height: 22px; stroke-width: 1.8; }
+.r17-stk:active { color: var(--color-ink); transform: scale(.92); }
+.r17-stk[aria-expanded="true"] { color: var(--color-ink); }
+.r17-stk--row { position: absolute; z-index: 2; right: 0; bottom: -6px; }
 .r17-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-xs); }
 .r17-l1 { font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .r17-l1 b { font-weight: var(--font-weight-body-strong); }
@@ -105,9 +115,14 @@ html.r17[data-look="1"] .p8 .p8-tabbar { background: color-mix(in srgb, var(--co
 .r17-tb { position: absolute; z-index: 6; display: flex; align-items: center; height: 56px; padding: 0 var(--spacing-xs); border-radius: var(--rounded-full);
   background: var(--color-bg); box-shadow: var(--shadow-float); transform-origin: 40px 100%; }
 .r17-tb .b-ts { touch-action: auto; cursor: pointer; }
-.r17-row.is-held { z-index: 5; }
-.r17-row.is-held::after { content: ""; position: absolute; inset: 0 calc(-1 * var(--spacing-sm)); border-radius: var(--rounded-sm); background: var(--color-bg); box-shadow: var(--shadow-hairline); z-index: -1; }
-.r17-row.is-held::before { opacity: 0; }
+/* the held moment stays sharp on a white plate above the dim (a row: radius 12; a photo moment: radius 30, concentric with the photo's 24) */
+.r17-held { position: relative; z-index: 5; }
+.r17-held::after { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--spacing-sm)); border-radius: var(--rounded-sm); background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+.r17-pm.r17-held::after { inset: calc(-1 * var(--spacing-sm)); border-radius: var(--rounded-sheet); }
+.r17-row.r17-held::before { opacity: 0; }
+/* the popover: the recent four, then "+" (the Pool page's make button) */
+.r17-tb__r { display: flex; align-items: center; }
+.r17-tb .b-mk { margin-left: var(--spacing-xs); }
 .r17-fly { position: absolute; z-index: 40; left: 0; top: 0; pointer-events: none; will-change: transform; --lift: 0;
   filter: drop-shadow(0 calc(1px + 9px * var(--lift)) calc(1.5px + 13.5px * var(--lift)) var(--shadow-ink-float)); }
 .r17-fly img { display: block; width: 100%; height: 100%; object-fit: contain; }
@@ -194,26 +209,6 @@ html.r17[data-look="1"] .p8 .p8-tabbar { background: color-mix(in srgb, var(--co
 .r17-pin__c img, .r17-pin__c svg { display: block; width: 100%; height: 100%; object-fit: cover; }
 .r17-pin__n { max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink); }
 .r17-pin.is-out, .r17-orow.is-out { opacity: 0; pointer-events: none; }
-/* one filter (an iOS pull-down menu button, Expedia 761e1d1c): body-strong 14 on a white pill 36 tall, the hairline-soft shadow; 44 to touch */
-.r17-vb { position: absolute; z-index: 4; top: var(--spacing-xs); right: calc(var(--spacing-page) - var(--spacing-xs)); display: flex; align-items: center; height: var(--spacing-touch); padding: 0 var(--spacing-xs); border-radius: var(--rounded-full); }
-.r17-vb__p { display: flex; align-items: center; gap: var(--spacing-xs); height: 36px; padding: 0 var(--spacing-md) 0 14px; border-radius: var(--rounded-full); background: var(--color-bg); box-shadow: var(--shadow-hairline);
-  font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink); transition: transform var(--duration-fast) var(--ease); }
-.r17-vb__p svg { width: 16px; height: 16px; stroke-width: 2.4; }
-.r17-vb:active .r17-vb__p, .r17-vb[aria-expanded="true"] .r17-vb__p { transform: scale(.97); background: var(--color-soft); }
-/* the menu: native-style (white, radius 12, the float shadow, rows 44 with hairlines, the check on the chosen one) */
-.r17-menu { position: fixed; inset: auto; margin: 0; padding: var(--spacing-xs) 0; width: 208px; border: 0; border-radius: var(--rounded-sm); background: var(--color-bg); box-shadow: var(--shadow-float), 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent);
-  color: var(--color-ink); overflow: hidden; transform-origin: 100% 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .r17-menu { opacity: 0; scale: .96; transition: opacity 140ms var(--ease), scale 140ms var(--ease), display 140ms allow-discrete, overlay 140ms allow-discrete; transition-behavior: allow-discrete; }
-  .r17-menu:popover-open { opacity: 1; scale: 1; }
-  @starting-style { .r17-menu:popover-open { opacity: 0; scale: .96; } }
-}
-.r17-menu button { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--spacing-touch); padding: 0 var(--spacing-lg);
-  text-align: left; font: var(--font-weight-body) var(--text-body) / 1 var(--font-body); color: var(--color-ink); }
-.r17-menu button + button::before { content: ""; position: absolute; left: var(--spacing-lg); right: 0; top: 0; height: 1px; background: var(--color-line); }
-.r17-menu button:hover, .r17-menu button:focus-visible { background: var(--color-soft); outline: none; }
-.r17-menu button svg { width: 18px; height: 18px; stroke-width: 2.4; opacity: 0; }
-.r17-menu button[aria-checked="true"] svg { opacity: 1; }
 /* This week near you: rows (72), hairlines, no box */
 .r17-sech { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-md); margin-top: var(--spacing-xl); }
 .r17-sech span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
@@ -333,4 +328,32 @@ html.r17 .dx-layer--ranks .dx-lscroll { padding-top: calc(var(--k-safe-t) + 64px
 @media (prefers-reduced-motion: reduce) {
   .dx-layer.r17-op, #s-friend.is-pushing { transition: opacity var(--duration) var(--ease); }
 }
-html.r6-still.r17 .r17-pin, html.r6-still.r17 .r17-orow, html.r6-still.r17 .r17-menu, html.r6-still.r17 .dx-layer.r17-op { transition: none !important; }
+html.r6-still.r17 .r17-pin, html.r6-still.r17 .r17-orow, html.r6-still.r17 .dx-layer.r17-op { transition: none !important; }
+
+/* ---------- The lock (17d) ---------- */
+/* a friend you share no Pool with: one line in place of the Pools and the grid */
+.r17-none { margin-top: var(--spacing-xxl); text-align: center; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-cap--c { margin-top: var(--spacing-sm); text-align: center; }
+/* option 1's sheet: the Pools you share and, last, a new Pool (the R15 sheet as is) */
+.r17-plan { margin: var(--spacing-sm) 0 0; padding: 0 var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-xl)); list-style: none; }
+.r17-plan li + li .r17-prow::before { content: ""; position: absolute; left: 56px; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r17-cf--new { display: grid; place-items: center; background: var(--color-soft); box-shadow: none; color: var(--color-ink); }
+.r17-cf--new svg { width: 18px; height: 18px; stroke-width: 2.2; }
+#s-friend.r14-back { transform-origin: 50% 100%; transition: transform var(--duration-slow) var(--ease), border-radius var(--duration-slow) var(--ease); }
+#s-friend.r14-back.is-back { transform: scale(.94); border-radius: var(--rounded-card); overflow: hidden; }
+#s-friend.r14-back::after { content: ""; position: absolute; z-index: 20; inset: 0; background: color-mix(in srgb, var(--color-ink) 10%, transparent); opacity: 0; pointer-events: none; transition: opacity var(--duration-slow) var(--ease); }
+#s-friend.r14-back.is-back::after { opacity: 1; }
+/* option 2: a Pool of two (the Pool page's header and composer, on the sky tint; no water: money is optional) */
+#s-dm { --b-bg: var(--color-pool-sky-tint); background: var(--b-bg); z-index: 14; box-shadow: -14px 0 40px -26px color-mix(in srgb, var(--color-ink) 45%, transparent); }
+#s-dm .b-i, #s-dm .b-bar svg, #s-dm .b-form svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#s-dm .b-head::after { opacity: 0; }
+#s-dm .b-plus svg { width: 22px; height: 22px; stroke-width: 2.2; }
+.r17-dmbody { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-lg); padding: 0 var(--spacing-xxl) 80px; text-align: center; }
+.r17-dmf { display: flex; }
+.r17-dmf img { width: 56px; height: 56px; border-radius: var(--rounded-full); object-fit: cover; box-shadow: 0 0 0 3px var(--b-bg); }
+.r17-dmf img + img { margin-left: -12px; }
+.r17-dmempty { max-width: 280px; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-dmcomp { bottom: calc(var(--k-safe-b) + var(--spacing-lg)); }
+/* the iOS repeat glyph (two arrows in a loop), 14, ink 3, before "Every" */
+.r17-rep { display: inline-block; width: 14px; height: 14px; margin: 0 4px -2px 0; fill: none; stroke: var(--color-ink-3); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.k-app.r17-planning #s-moments { visibility: hidden; }

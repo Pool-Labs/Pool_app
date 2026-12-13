@@ -965,7 +965,8 @@
       var t = $('#btray'), row = $('#btrayr');
       if (!t || !row) { veil.remove(); URL.revokeObjectURL(url); done(); return; }
       var tid = t.getAttribute('data-id');
-      row.innerHTML = trayFor(tid).map(slotHTML).join(''); $$('.b-ts', row).forEach(grabbable);
+      /* R17 lock: the Moments tab's sticker popover refills itself (its recent four, photo or row) */
+      if (SCOPE && SCOPE.stream() && SCOPE.fill) { SCOPE.fill(row, tid); } else { row.innerHTML = trayFor(tid).map(slotHTML).join(''); $$('.b-ts', row).forEach(grabbable); }
       var slot = $('.b-ts[data-k="' + key + '"]', row);
       if (calm || !slot) { veil.remove(); URL.revokeObjectURL(url); done(); return; }
       slot.classList.add('is-out');

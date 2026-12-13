@@ -1,5 +1,47 @@
 # Round 17 · Moments and Discover, a light review
 
+## Lock (17d, `LOCK.md`, after his ratings in `RATINGS.md`: MOM yes 8 · FRIEND yes 8 · DX yes 8 · JOIN yes 7; everything kept except the vibe filter; this section wins over everything below)
+The Before is 17c, pinned as it was at 5d0d07a in `/r17c/` (its own panel hidden). `r17/?lock=0` (any other params kept) opens it.
+
+1. **Moments, simpler.**
+   - Every moment, photo or money row, has one quiet sticker button (the Pool page's sticker icon, 44 to touch, ink 3). On a photo it sits at the right of the caption line; on a money row, at the far right of the second line. It is the only way in.
+   - It opens a small popover, iOS's context-menu look: a white pill with the float shadow, your recent four, then "+". The rest dims (white 60%), the moment stays sharp on a white plate, nothing moves and the feed can't scroll. A tap anywhere closes it, and so does Esc.
+   - Where it sits: on a photo, above the button, over the photo. On a money row, above the row, as Instagram DM's reaction pill (`REFS.md`), so the held row stays readable; under it only when there is no room above.
+   - Pick one and it slaps on: onto a free spot of the photo that covers no face, or onto the row's avatar as a 28 die-cut. Drag and flick start from the popover (R13's own code: the popover keeps R13's `#btray` ids, and R13 fills it through a new `fill` hook).
+   - Long-press (450ms, a tick), right-click, the ContextMenu key and Shift+F10 open the same popover. Only the click made by lifting the finger that held it open is eaten. Double-tap still slaps your most recent sticker.
+   - The inline tray is gone from Moments, and so are the "Tess stuck one on" lines. At most two stuck stickers on any photo; none on two of the four photos.
+2. **A friend's page: three main actions to try** (`&act=1|2|3`, default 1; panel options 1, 2, 3).
+   - Option 1, "Make a plan with Nia": a sheet "Plan with Nia in…" (R15's sheet; the page steps back) lists the Pools you share (the 44 × 28 card and the name), then "A new Pool with Nia". Picking a Pool closes it with the toast "Example · plans open in that Pool’s chat"; the last row says starting a Pool comes in the next round.
+   - Option 2, "Message Nia": a Pool page shell, "You and Nia" ("A Pool of two · Example"), pushed. It has the two faces, "Say hi, share a moment or plan something. Money is optional here.", and the composer with +, the field, Drippy's button and send. No new parts; + and Drippy answer with example toasts.
+   - Option 3, "Start a Pool with Nia": as rated.
+   - The rule: with no shared Pool the action is always "Start a Pool with [name]". Imani shows it (`s=friend&who=imani`, reachable from the faces row, last, no ring). Her page has no "In N Pools", no "Pools you share" and no grid: just "No Pools together yet" (14, ink 2), the Example caption and the sun.
+3. **Discover without the vibe menu.** The menu, the filtering and their code are gone. The radar shows the nearest five, the list all six. Ripples: three on arrival, one on pull to refresh. The panel's vibes Keep/Cut row and its clip are gone.
+4. **Open Pools repeat or happen once.**
+   - The data: Pickup basketball and Morning trail loop weekly, Hot pot night monthly (the 2nd Wednesday), the open mic, card games and study once.
+   - List rows: "Every Sat · 10 am · Tower Grove · 1.5 mi" with the iOS repeat glyph (14, ink 3). The monthly row reads "Monthly · 7 pm · South Grand · 1.6 mi", because "Monthly · Wed · …" was cut off at 390. A repeating Pool counts "regulars"; one-time rows are unchanged ("going").
+   - The page: the meta line adds "Weekly", "Monthly" or "One time". The When row reads "Every Saturday · 10 am" / "Next: Sat, Dec 19 · about 2 hours". The friend line reads "Owen, your friend, is a regular".
+   - Joining a repeating Pool: "7 regulars · 3 spots left", then "8 regulars · 2 spots left", the toast "Dani let you in · see you every Saturday", and the calendar toast "Added every Saturday to your calendar". One-time copy is unchanged.
+5. **DESIGN.md through the gate** (lint 0 errors, 0 warnings):
+   - New tokens and parts: `rounded.xs` 4; `tab-bar-label` (frost 88%, ink 3 labels); `fill-card-mini`; `radar` and `radar-pin` as a new part; `photo-tile`; `sticker-popover` as a variant of `sticker` (the Pool page keeps its tray until R21).
+   - Prose for the Moments tab, the friend's page (existing parts plus `photo-tile`), the radar and open Pools.
+   - The Colors note: ink 3 is 4.45:1 on sky 2, so use ink 2 there.
+   - Open questions: the tints (only sky and red as whole pages for now) and the friend's main action.
+6. **The panel** (`?v=17d`) opens on "What changed in the lock", 17c | 17d for five states: the photo moment, the popover vs the old tray, Discover's top, a weekly open Pool, and the list. The markers were measured on the 17d stills. Then come the three actions as phone previews plus Imani's page, Yes/No, 1–10 and a note for each, and one sun button: Copy my ratings.
+7. **Example data changed for the rule (r17.js only):** Imani is out of Spring trip, so her moment there is now Kayla's (m6) and so are her chat lines.
+8. **Fixed on the way:**
+   - The haptic switch's own click no longer counts as a tap outside, which had closed the popover under the finger.
+   - The open sticker button no longer shrinks, so it stays 44.
+   - After the plan sheet closes, Moments stays hidden until the page has scaled back.
+
+Patches: `r13c.js` `finish()` calls `SCOPE.fill(row, id)` when a scope gives one. `switcher.js` gains two generic hooks: `ROUND.optsAfter` (options after the changes) and `ROUND.changesTitle`.
+
+Harness: `tools/judge.py` (Before = `/r17c/`) re-run: stills, clips, strips, the 390×664 view and checks: 253 of 253 pass.
+
+Doubts:
+- Imani sits in the faces row with no ring, so she is reachable, although she has no moment in your Pools now.
+- Imani's page keeps the one "Example" caption that every page has.
+- Not checked on a real iPhone this time.
+
 ## Fix pass 2, the last loop (17c, `FIXES-2.md`, after the pass 2 judges and a real iPhone 15 Safari check: MOM 7 / 6.5 / 7.5 · FRIEND 7.5 / 7 / 7 · DX 6.5 / 6.5 / 6.5 · JOIN 7 / 7 / 7; this section wins over everything below)
 1. **The radar's pins.** The layout is solved again by a search (`RAD`, now at 1 mi = 84pt):
    - Nothing sits between 5 and 7 o'clock. Finals study session is in the top quarter (1 o'clock), Open mic night at 11, Hot pot night at 9, Pickup basketball at about 8, Card game night at 4.

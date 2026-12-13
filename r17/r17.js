@@ -19,6 +19,17 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function sec(n) { return document.getElementById('s-' + n); }
 
+  /* ---------- the lock (17d): example data, set before the app boots ----------
+     Imani is the smart rule's example (a friend you share no Pool with): she leaves Spring trip and her Monday add there becomes Kayla's.
+     Open Pools repeat or happen once (his note: "those hangouts could be continuous or once"). */
+  (function (D0) {
+    if (!D0) { return; }
+    var st = D0.pool('st'); if (st) { st.members = st.members.filter(function (x) { return x !== 'kai'; }); }
+    var m6 = D0.moment('m6'); if (m6) { m6.who = 'maya'; }
+    var REP = { court: ['weekly', 'Saturday', 'Every Sat', 'Sat, Dec 19'], trail: ['weekly', 'Sunday', 'Every Sun', 'Sun, Dec 20'], food: ['monthly', '2nd Wednesday', 'Monthly', 'Wed, Jan 13'] };
+    ((D0.dx && D0.dx.open) || []).forEach(function (o) { var r = REP[o.id]; if (r) { o.repeat = r[0]; o.every = r[1]; o.ev = r[2]; o.next = r[3]; } else { o.repeat = 'once'; } });
+  })(window.POOL_DATA);
+
   /* ---------- deep links the app doesn't know: rewritten before its boot, played after it ---------- */
   var WHO = { nia: 'ana', tess: 'leo', kayla: 'maya', jules: 'jo', owen: 'sam', imani: 'kai' };
   var BOOT = { s: qs.get('s') || '', who: qs.get('who') || 'nia', id: qs.get('id') || 'court', r: qs.get('r17') || '' };
@@ -36,6 +47,9 @@
     /* fix 1-6: Pickup soccer is gone from the examples (it had no photo; its map tile read as missing) */
     if (D.dx && D.dx.open) { D.dx.open = D.dx.open.filter(function (o) { return o.id !== 'soccer'; }); }
     if (D.dx) { D.dx.line = 'Plans only. Money stays in private Pools.'; } /* the same line on the start screen as on an open Pool */
+    /* the lock: Imani's line in the Spring trip chat is Kayla's now; Imani has no new moments in your Pools, so no ring */
+    X.chatList('st').forEach(function (it) { if (it.who === 'kai') { it.who = 'maya'; } }); S.seen.kai = true;
+    FR.act = /^[123]$/.test(qs.get('act') || '') ? qs.get('act') : '1';
     html.classList.add('r17');
     return true;
   }
@@ -83,22 +97,22 @@
   }
   function label(m) { var p = P(m.pool); return nm(m.who) + (m.kind === 'add' ? ' added ' : ' spent ') + '$' + m.amount + (m.what && m.kind !== 'add' ? ' on ' + m.what : '') + ' in ' + (p ? p.name : '') + ', ' + (m.ago || 'just now') + '. Open ' + nm(m.who) + '’s page'; }
   function tbHTML(id) { var k = M.tb[id], st = k && R13.STK[k]; return st ? '<span class="r17-tbk" style="--r:' + (R13.TILT[k] || 0) + 'deg"><img src="' + st.src + '" alt="" draggable="false"></span>' : ''; }
-  /* a photo moment: the receipt-row header, the photo with its stickers, then the Pool page's caption row (caption, who stuck one on, the
-     sticker button at its right). The emoji pills and the word stickers on the photo are gone. */
+  /* the lock: one quiet sticker button per moment (the Pool page's icon, ink 3, 44 to touch), the only way into stickers: it opens the popover */
+  function stkBtn(m, photo) { return '<button type="button" class="r17-stk' + (photo ? '' : ' r17-stk--row') + '" data-r17="stk" data-m="' + m.id + '" aria-label="Stickers for ' + esc(nm(m.who)) + '’s ' + (photo ? 'photo' : 'moment') + '" aria-haspopup="menu" aria-expanded="false">' + R13.ic('sticker') + '</button>'; }
+  /* a photo moment: the receipt-row header, the photo with its stickers, then the caption with the sticker button at its right. The lock removes
+     "… stuck one on" (the stickers say it). */
   function pmHTML(m) {
-    var me = m.who === 'you', n = R13.stuckLine(m.id);
+    var me = m.who === 'you';
     return '<article class="b-pm r17-pm" data-m="' + m.id + '">' +
       (me ? '<div class="r17-rr">' + headInner(m) + '</div>' : '<button type="button" class="r17-rr" data-r17="friend" data-who="' + m.who + '" aria-label="' + esc(label(m)) + '">' + headInner(m) + '</button>') +
       '<div class="b-ph" data-ph="' + m.id + '"><img src="' + D.photos[m.photo] + '" alt="' + esc(nm(m.who)) + '’s photo" draggable="false">' +
         (R13.PLACED[m.id] || []).map(function (s) { return R13.placed(s, s[0] === 'you'); }).join('') + '</div>' +
-      '<div class="b-pm__f" data-acts="' + m.id + '"><div class="b-pm__t">' + (m.cap ? '<p class="b-pm__c">' + esc(m.cap) + '</p>' : '') +
-        '<p class="b-pm__n"' + (n ? '' : ' hidden') + '>' + esc(n) + '</p></div>' +
-        '<button class="b-side" data-b="tray" data-id="' + m.id + '" aria-label="Stickers for this photo" aria-expanded="false">' + R13.ic('sticker') + '</button></div></article>';
+      '<div class="b-pm__f" data-acts="' + m.id + '"><div class="b-pm__t">' + (m.cap ? '<p class="b-pm__c">' + esc(m.cap) + '</p>' : '') + '</div>' + stkBtn(m, true) + '</div></article>';
   }
-  /* money moments without a photo: plain receipt rows (56), hairlines between, no box. Long-press for the tapback. */
+  /* money moments without a photo: plain receipt rows (56), hairlines between, no box; the sticker button at the far right of the second line */
   function rowHTML(m) {
     var me = m.who === 'you';
-    return '<button type="button" class="r17-row" data-r17="' + (me ? 'pool' : 'friend') + '" data-pid="' + m.pool + '" data-who="' + m.who + '" data-m="' + m.id + '" aria-label="' + esc(label(m)) + '" aria-haspopup="menu">' + headInner(m) + '</button>';
+    return '<div class="r17-row" data-pid="' + m.pool + '" data-who="' + m.who + '" data-m="' + m.id + '"><button type="button" class="r17-rowb" data-r17="' + (me ? 'pool' : 'friend') + '" data-pid="' + m.pool + '" data-who="' + m.who + '" aria-label="' + esc(label(m)) + '">' + headInner(m) + '</button>' + stkBtn(m, false) + '</div>';
   }
   /* the one group moment from R16 (fix 1-5): the receipt-row header (the Pool's own photo as its avatar, "Friday dinners unlocked a new look", the
      mini card and "Anyone in it can open it" 13 ink 3), then the Pool's covered card under the white peel cover, 240 wide, its corner up 15% */
@@ -155,7 +169,8 @@
       scroll: function () { return $('#r17msc'); },
       headBottom: function () { var sc = $('#r17msc'); return sc ? sc.getBoundingClientRect().top + 12 : 12; },
       sec: function () { return sec('moments'); },
-      file: function () { return $('#r17file'); }
+      file: function () { return $('#r17file'); },
+      fill: fillPop
     });
   }
   function wireMoments(s) {
@@ -200,6 +215,7 @@
     var last = null;
     s.addEventListener('pointerup', function (e) {
       var ph = e.target.closest && e.target.closest('#r17feed .b-ph'); if (!ph || (e.button != null && e.button > 0)) { return; }
+      if (M.pop || performance.now() - (M.popAt || 0) < 600) { last = null; return; }
       var now = performance.now();
       if (last && last.ph === ph && now - last.t < 320 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 30) {
         last = null; var r = ph.getBoundingClientRect();
@@ -224,7 +240,6 @@
     $$('.b-stk.is-mine[data-k="' + k + '"]', ph).forEach(function (e) { e.remove(); });
     ph.insertAdjacentHTML('beforeend', R13.placed(rec, true));
     var el = $$('.b-stk.is-mine[data-k="' + k + '"]', ph)[0]; decorateStickers(ph.parentNode);
-    var n = $('[data-acts="' + id + '"] .b-pm__n', $('#r17feed')); if (n) { n.textContent = R13.stuckLine(id); n.hidden = false; }
     thump(); log('dbl:' + id + ':' + k);
     var lv = $('#r17mlive'); if (lv) { lv.textContent = 'You stuck ' + (st.name === 'your' ? 'your sticker' : st.name) + ' on ' + nm((D.moment(id) || { who: 'you' }).who) + '’s photo'; }
     if (!el || still) { return; }
@@ -235,26 +250,28 @@
     }, done: function () { el.style.transform = ''; el.style.removeProperty('--lift'); } });
   }
 
-  /* ---------- long-press a money row (Messages tapback, 450ms, a tick), as iOS's context-menu focus (fix 2-5): nothing moves. The rest of the
-     feed dims (white 60%), the pressed row stays sharp (lifted on white), and the sticker set floats in a white pill at the row's right, on top
-     of the feed with the full float shadow: above the row, or under it when words sit above. The feed can't scroll while it's open. Pick one and it
-     slaps onto the row as a 28 die-cut at the avatar's bottom-right, thump. A tap outside closes it. ---------- */
+  /* ---------- the sticker popover (the lock; his note: "one option for stickers, then if it's selected it shows options"): the sticker button
+     or a long-press (450ms, a tick; Messages tapback) opens it as iOS's context-menu focus (Messages): nothing moves, the rest of the feed dims
+     (white 60%), the moment stays sharp on a white plate, and a white pill with the float shadow floats above the button (under the moment when
+     words sit above it) with your recent four and "+" to make one. On a photo, tap one and it flies onto a free spot, or drag it on, or flick it
+     (the Pool page's own grab, lift, slap and flick); on a row, tap one and it slaps onto the avatar as a 28 die-cut. Tap anywhere to close. ---------- */
+  function itemOf(el) { return el && el.closest ? el.closest('#r17feed .r17-pm, #r17feed .r17-row') : null; }
   function wireHolds(s) {
     var H = null;
     s.addEventListener('pointerdown', function (e) {
-      var row = e.target.closest && e.target.closest('#r17feed .r17-row'); if (!row || (e.button != null && e.button > 0)) { return; }
-      if (M.tbOpen) { return; }
-      H = { row: row, x: e.clientX, y: e.clientY, t: setTimeout(function () { if (H && H.row === row) { row._held = performance.now(); openTapback(row); H = null; } }, 450) };
+      var t = e.target.closest && e.target.closest('#r17feed .r17-rowb, #r17feed .b-ph'); if (!t || (e.button != null && e.button > 0) || M.pop) { return; }
+      if (t.closest('#btray')) { return; }
+      var item = itemOf(t);
+      H = { item: item, x: e.clientX, y: e.clientY, t: setTimeout(function () { if (H && H.item === item) { H = null; openStickers(item, false, 'hold'); } }, 450) };
     });
     var stop = function () { if (H) { clearTimeout(H.t); H = null; } };
     s.addEventListener('pointermove', function (e) { if (H && Math.hypot(e.clientX - H.x, e.clientY - H.y) > 8) { stop(); } });
     s.addEventListener('pointerup', stop); s.addEventListener('pointercancel', stop);
     s.addEventListener('scroll', stop, true);
-    s.addEventListener('contextmenu', function (e) { var row = e.target.closest && e.target.closest('#r17feed .r17-row'); if (row) { e.preventDefault(); if (!M.tbOpen) { stop(); row._held = performance.now(); openTapback(row); } } });
+    s.addEventListener('contextmenu', function (e) { var item = itemOf(e.target); if (item && !e.target.closest('#btray')) { e.preventDefault(); if (!M.pop) { stop(); openStickers(item, false, 'hold'); } } });
     s.addEventListener('keydown', function (e) {
-      var row = e.target.closest && e.target.closest('#r17feed .r17-row');
-      if (row && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) { e.preventDefault(); openTapback(row, true); }
-      if (e.key === 'Escape' && M.tbOpen) { closeTapback(); }
+      var item = itemOf(e.target);
+      if (item && (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey))) { e.preventDefault(); openStickers(item, true, 'key'); }
     });
   }
   function textHits(rect, root, skip) {
@@ -267,42 +284,57 @@
     }
     return false;
   }
-  function openTapback(row, kb) {
-    if (M.tbOpen) { closeTapback(true); }
-    var body = $('#r17mb'), sc = $('#r17msc'), id = row.getAttribute('data-m'), keys = R13.trayFor(id) || [];
-    if (!body || !keys.length) { return; }
-    tick(true); log('tapback:' + id);
+  /* the popover's recent four: on a photo they are the Pool page's own grabbable stickers; on a row, a tap sticks one on the avatar */
+  function fillPop(row, id) {
+    var item = $('#r17feed [data-m="' + id + '"]'), photo = !!(item && item.classList.contains('r17-pm')), keys = (R13.trayFor(id) || []).slice(0, 4);
+    if (photo) { row.innerHTML = keys.map(R13.slotHTML).join(''); $$('.b-ts', row).forEach(R13.grabbable); }
+    else { row.innerHTML = keys.map(function (k) { return '<button type="button" class="b-ts" role="menuitem" data-r17="tb" data-k="' + k + '" style="--r:' + (R13.TILT[k] || 0) + 'deg" aria-label="' + esc(R13.STK[k].name) + ' sticker"><img src="' + R13.STK[k].src + '" alt="" draggable="false"></button>'; }).join(''); }
+  }
+  function openStickers(item, kb, by) {
+    if (!item) { return; }
+    var same = M.pop && M.pop.item === item; closeStickers(true); if (same && by === 'btn') { return; }
+    var body = $('#r17mb'), sc = $('#r17msc'), id = item.getAttribute('data-m'), btn = $('.r17-stk', item), photo = item.classList.contains('r17-pm');
+    if (!body || !btn) { return; }
+    tick(true); log('pop:' + id + ':' + (by || 'btn'));
     var dim = document.createElement('div'); dim.className = 'r17-dim'; dim.setAttribute('aria-hidden', 'true'); body.appendChild(dim);
-    row.classList.add('is-held'); row.setAttribute('aria-expanded', 'true');
-    body.insertAdjacentHTML('beforeend', '<div class="r17-tb" id="r17tb" role="menu" aria-label="Stick one on ' + esc(nm(row.getAttribute('data-who'))) + '’s moment">' +
-      keys.map(function (k) { return '<button type="button" class="b-ts" role="menuitem" data-r17="tb" data-k="' + k + '" style="--r:' + (R13.TILT[k] || 0) + 'deg" aria-label="' + esc(R13.STK[k].name) + ' sticker"><img src="' + R13.STK[k].src + '" alt="" draggable="false"></button>'; }).join('') + '</div>');
-    var tb = $('#r17tb'), rr = row.getBoundingClientRect(), br = body.getBoundingClientRect(), w = tb.offsetWidth;
-    var above = { left: rr.right - w, right: rr.right, top: rr.top - 8 - 56, bottom: rr.top - 4 };
-    var under = textHits(above, body, row) || above.top < ((sc || body).getBoundingClientRect().top + 8);
-    tb.style.top = (under ? rr.bottom - br.top + 8 : rr.top - br.top - 64) + 'px';
-    tb.style.left = (rr.right - br.left - w) + 'px';
-    tb.style.transformOrigin = '85% ' + (under ? '0%' : '100%');
+    item.classList.add('r17-held'); btn.setAttribute('aria-expanded', 'true');
+    body.insertAdjacentHTML('beforeend', '<div class="r17-tb" id="btray" data-id="' + id + '" role="' + (photo ? 'group' : 'menu') + '" aria-label="Stickers for ' + esc(nm(item.getAttribute('data-who') || (D.moment(id) || {}).who || 'you')) + '’s ' + (photo ? 'photo' : 'moment') + '">' +
+      '<div class="r17-tb__r" id="btrayr"></div><button type="button" class="b-mk" data-b="make" aria-label="Make a sticker from a photo">' + R13.ic('make') + '</button></div>');
+    var pop = $('#btray'); fillPop($('#btrayr', pop), id);
+    var br = body.getBoundingClientRect(), bb = btn.getBoundingClientRect(), ir = item.getBoundingClientRect(), w = pop.offsetWidth, right = br.right;
+    /* a photo: above its button, over the photo; a money row: above the row (as iMessage's tapbacks, the held row stays readable); under it when there's no room */
+    var top0 = (sc || body).getBoundingClientRect().top + 8, under, at;
+    if (photo) { var above = { left: right - w, right: right, top: bb.top - 8 - 56, bottom: bb.top - 4 }; under = textHits(above, body, item) || above.top < top0; at = bb.top - br.top - 64; }
+    else { under = ir.top - 8 - 56 < top0; at = ir.top - br.top - 8 - 56; }
+    pop.style.top = (under ? ir.bottom - br.top + 8 : at) + 'px';
+    pop.style.left = (right - br.left - w) + 'px';
+    pop.style.transformOrigin = '90% ' + (under ? '0%' : '100%');
     if (sc) { sc.style.overflowY = 'hidden'; }
-    M.tbOpen = { row: row, el: tb, dim: dim };
-    if (kb) { var b0 = $('button', tb); if (b0) { b0.focus(); } }
+    M.pop = { item: item, el: pop, dim: dim, btn: btn, photo: photo }; M.popAt = performance.now(); M.popBy = by || 'btn'; M.holdDown = by === 'hold'; M.eat = false;
+    /* the Pool page's tray code closes it after a slap (900ms) or on an outside tap: follow it */
+    KT.anim(function () { if (!M.pop || M.pop.el !== pop) { return false; } if (pop.id !== 'btray' || !pop.isConnected) { closeStickers(); return false; } return true; });
+    if (kb) { var b0 = $('button', pop); if (b0) { b0.focus(); } }
     if (calm) { dim.style.opacity = '1'; return; }
     tween(0.18, function (v) { dim.style.opacity = String(v); });
-    tb.style.opacity = '0'; tb.style.transform = 'translateY(' + (under ? -6 : 8) + 'px) scale(.9)';
-    KT.spring({ x0: 0, x1: 1, k: 420, c: 2 * 0.8 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { tb.style.opacity = String(cl(v * 1.6, 0, 1)); tb.style.transform = v > 0.999 ? '' : 'translateY(' + ((under ? -6 : 8) * (1 - v)).toFixed(2) + 'px) scale(' + (0.9 + 0.1 * v).toFixed(4) + ')'; } });
-    $$('.b-ts', tb).forEach(function (b, i) { b.style.transform = 'scale(.4)'; setTimeout(function () { KT.spring({ x0: 0, x1: 1, k: 380, c: 17, eps: 0.003, veps: 0.03, set: function (v) { b.style.transform = v > 0.999 ? '' : 'scale(' + (0.4 + 0.6 * v).toFixed(4) + ')'; } }); }, 30 + i * 26); });
+    pop.style.opacity = '0'; pop.style.transform = 'translateY(' + (under ? -6 : 8) + 'px) scale(.9)';
+    KT.spring({ x0: 0, x1: 1, k: 420, c: 2 * 0.8 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { pop.style.opacity = String(cl(v * 1.6, 0, 1)); pop.style.transform = v > 0.999 ? '' : 'translateY(' + ((under ? -6 : 8) * (1 - v)).toFixed(2) + 'px) scale(' + (0.9 + 0.1 * v).toFixed(4) + ')'; } });
+    $$('.b-ts, .b-mk', pop).forEach(function (b, i) { b.style.transform = 'scale(.4)'; setTimeout(function () { KT.spring({ x0: 0, x1: 1, k: 380, c: 17, eps: 0.003, veps: 0.03, set: function (v) { b.style.transform = v > 0.999 ? '' : 'scale(' + (0.4 + 0.6 * v).toFixed(4) + ')'; } }); }, 30 + i * 26); });
   }
-  function closeTapback(now) {
-    var o = M.tbOpen; if (!o) { return; } M.tbOpen = null;
+  function closeStickers(now) {
+    var o = M.pop; if (!o) { return; } M.pop = null;
     var sc = $('#r17msc'); if (sc) { sc.style.overflowY = ''; }
-    var gone = function () { o.el.remove(); o.dim.remove(); o.row.classList.remove('is-held'); o.row.removeAttribute('aria-expanded'); };
+    o.el.removeAttribute('id'); var r = $('#btrayr', o.el); if (r) { r.removeAttribute('id'); } o.el.style.pointerEvents = 'none';
+    o.btn.setAttribute('aria-expanded', 'false');
+    var gone = function () { o.el.remove(); o.dim.remove(); o.item.classList.remove('r17-held'); };
     if (now || calm) { gone(); return; }
-    tween(0.18, function (v) { o.el.style.opacity = String(1 - v); o.dim.style.opacity = String(1 - v); }, gone);
+    var a0 = +getComputedStyle(o.el).opacity || 1;
+    tween(0.18, function (v) { o.el.style.opacity = String(a0 * (1 - v)); o.dim.style.opacity = String(1 - v); }, gone);
   }
   function pickTapback(btn) {
-    var o = M.tbOpen; if (!o) { return; }
-    var k = btn.getAttribute('data-k'), row = o.row, id = row.getAttribute('data-m'), avw = $('.r17-avw', row), ar = appRect();
+    var o = M.pop; if (!o || o.photo) { return; }
+    var k = btn.getAttribute('data-k'), row = o.item, id = row.getAttribute('data-m'), avw = $('.r17-avw', row), ar = appRect();
     var im = $('img', btn).getBoundingClientRect(), aw = avw.getBoundingClientRect();
-    /* to the avatar's bottom-right, where the 28 die-cut sits (right −10, bottom −8) */
+    /* to the avatar's bottom-right, where the 28 die-cut sits (right −6, bottom −7) */
     var x0 = im.left + im.width / 2 - ar.left, y0 = im.top + im.height / 2 - ar.top, x1 = aw.right - ar.left + 6 - 14, y1 = aw.bottom - ar.top + 7 - 14;
     var fly = document.createElement('div'); fly.className = 'r17-fly'; fly.innerHTML = '<img src="' + R13.STK[k].src + '" alt="">';
     fly.style.width = '44px'; fly.style.height = '44px'; $('#app').appendChild(fly);
@@ -314,14 +346,14 @@
       var el = $('.r17-tbk', avw); thump(); log('tapped:' + id + ':' + k);
       var lv = $('#r17mlive'); if (lv) { lv.textContent = 'You stuck ' + R13.STK[k].name + ' on ' + nm(row.getAttribute('data-who')) + '’s moment'; }
       if (el && !calm) { KT.spring({ x0: 1.3, x1: 1, k: 520, c: 2 * 0.5 * Math.sqrt(520), eps: 0.002, veps: 0.02, set: function (v) { el.style.transform = 'rotate(' + rot0 + 'deg) scale(' + v.toFixed(4) + ')'; }, done: function () { el.style.transform = ''; } }); }
-      closeTapback();
+      closeStickers();
     };
     if (calm) { done(); return; }
     var t = 0, Dur = 0.36;
     KT.anim(function (dt) {
       t += dt; var u = cl(t / Dur, 0, 1), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-      var x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e - 46 * Math.sin(Math.PI * u), s = (44 + (28 - 44) * e) / 44 * (1 + 0.15 * Math.sin(Math.PI * u));
-      fly.style.transform = 'translate(' + (x - 22).toFixed(2) + 'px,' + (y - 22).toFixed(2) + 'px) rotate(' + rot0 + 'deg) scale(' + s.toFixed(4) + ')';
+      var x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e - 46 * Math.sin(Math.PI * u), sc1 = (44 + (28 - 44) * e) / 44 * (1 + 0.15 * Math.sin(Math.PI * u));
+      fly.style.transform = 'translate(' + (x - 22).toFixed(2) + 'px,' + (y - 22).toFixed(2) + 'px) rotate(' + rot0 + 'deg) scale(' + sc1.toFixed(4) + ')';
       fly.style.setProperty('--lift', Math.sin(Math.PI * u).toFixed(3));
       if (u >= 1) { done(); return false; }
       return true;
@@ -346,7 +378,7 @@
       if (calm) { C.setPull(56); hold(); return; }
       C.settle(from, 56, hold);
     };
-    var start = function (y) { if (sc.scrollTop > 0 || C.busy || M.tbOpen) { return; } P0 = { y: y, d: 0, armed: false }; };
+    var start = function (y) { if (sc.scrollTop > 0 || C.busy || M.pop) { return; } P0 = { y: y, d: 0, armed: false }; };
     var move = function (y, e) {
       if (!P0) { return false; }
       var dy = y - P0.y; if (dy <= 0) { if (P0.d) { C.setPull(0); } P0.d = 0; return false; }
@@ -511,28 +543,41 @@
     return '<button type="button" class="r17-tile" data-r17="tile" data-pid="' + m.pool + '" data-mid="' + m.id + '" aria-label="' + esc(nm(m.who) + '’s photo in ' + (p ? p.name : '') + (m.cap ? ', ' + m.cap : '')) + '">' +
       '<img src="' + tileSrc(m) + '" alt="" draggable="false">' + st + '</button>';
   }
+  /* the friend's main action (the lock: three to try, ?act=1|2|3, default 1): 1 "Make a plan with Nia" opens a sheet of the Pools you share;
+     2 "Message Nia" opens a Pool of two (Instagram's profile Message, in Pool: no money needed); 3 "Start a Pool with Nia". The smart rule, in
+     all three (behaviour only): with no shared Pool it is always "Start a Pool with [name]" (Imani). */
+  function actOf(id) { return shared(id).length ? FR.act : '3'; }
+  function actHTML(id) {
+    var name = esc(nm(id)), a = actOf(id);
+    if (a === '1') { return '<button type="button" class="r17-sun" data-r17="plan" aria-haspopup="dialog">Make a plan with ' + name + '</button>'; }
+    if (a === '2') { return '<button type="button" class="r17-sun" data-r17="dm">Message ' + name + '</button>'; }
+    return '<button type="button" class="r17-sun" data-r17="startwith">Start a Pool with ' + name + '</button>';
+  }
   function friendHTML(id) {
     var pools = shared(id), ids = pools.map(function (p) { return p.id; }), name = nm(id);
     var ms = allMoments().filter(function (m) { return m.photo && D.photos[m.photo] && ids.indexOf(m.pool) >= 0; })
       .concat(OLDER.filter(function (m) { return ids.indexOf(m.pool) >= 0; }));
     ms = ms.slice(0, ms.length >= 6 ? 6 : ms.length >= 4 ? 4 : ms.length);
     var stuck = -1; ms.forEach(function (m, i) { if (stuck < 0 && !m.src && (R13.PLACED[m.id] || []).length) { stuck = i; } }); /* one tile carries a small stuck sticker */
-    return '<header class="r17-ftop"><button type="button" class="r17-back" data-r17="back" aria-label="Back to Moments">' + ico('back') + '<span>Moments</span></button></header>' +
-      '<div class="r17-fsc" id="r17fsc"><div class="k-page">' +
-      '<div class="r17-fhead"><img src="' + faceSrc(id) + '" alt=""><h1 class="r17-fname">' + esc(name) + '</h1><p>In ' + pools.length + ' Pool' + (pools.length === 1 ? '' : 's') + ' with you</p></div>' +
+    var body = pools.length ?
       '<section class="r17-fsec"><h2 class="r17-h">Pools you share</h2><ul class="r17-prows">' + pools.map(function (p) {
         var c = pc(p.id);
         return '<li><button type="button" class="r17-prow" data-r17="pool" data-pid="' + p.id + '">' + cardFace(c.top, c.deep) +
           '<span class="r17-t"><b>' + esc(p.name) + '</b><span class="r17-mkl">' + R16.mark(p.id, 'meta') + '</span></span>' + ico('chev', 'r17-chev') + '</button></li>';
       }).join('') + '</ul></section>' +
-      '<section class="r17-fsec"><h2 class="r17-h">Moments together</h2><div class="r17-grid' + (ms.length === 4 ? ' r17-grid--2' : '') + '">' + ms.map(function (m, i) { return tileHTML(m, i === stuck); }).join('') + '</div>' +
-      '<p class="r17-cap">Only moments from Pools you’re both in · Example</p></section></div></div>' +
-      '<div class="r17-dock"><button type="button" class="r17-sun" data-r17="startwith">Start a Pool with ' + esc(name) + '</button></div>';
+      '<section class="r17-fsec"><h2 class="r17-h">Moments together</h2><div class="r17-grid' + (ms.length <= 4 ? ' r17-grid--2' : '') + '">' + ms.map(function (m, i) { return tileHTML(m, i === stuck); }).join('') + '</div>' +
+      '<p class="r17-cap">Only moments from Pools you’re both in · Example</p></section>'
+      : '<p class="r17-none">No Pools together yet</p><p class="r17-cap r17-cap--c">Example</p>';
+    return '<header class="r17-ftop"><button type="button" class="r17-back" data-r17="back" aria-label="Back to Moments">' + ico('back') + '<span>Moments</span></button></header>' +
+      '<div class="r17-fsc" id="r17fsc"><div class="k-page">' +
+      '<div class="r17-fhead"><img src="' + faceSrc(id) + '" alt=""><h1 class="r17-fname">' + esc(name) + '</h1>' + (pools.length ? '<p>In ' + pools.length + ' Pool' + (pools.length === 1 ? '' : 's') + ' with you</p>' : '') + '</div>' +
+      body + '</div></div>' +
+      '<div class="r17-dock">' + actHTML(id) + '</div>';
   }
   function pushFriend(id, now) {
     if (!init()) { return; }
     id = WHO[id] || id; if (!D.people[id] || id === 'you') { return; }
-    closeTapback(true); if (R13.closeTray) { R13.closeTray(true); }
+    closeStickers(true); if (R13.closeTray) { R13.closeTray(true); }
     S.seen[id] = true; $$('#r17faces .r17-face[data-who="' + id + '"]').forEach(function (f) { f.classList.remove('is-new'); });
     var app = $('#app'), s = sec('friend');
     if (!s) { s = document.createElement('section'); s.id = 's-friend'; s.className = 'k-screen p8-scr p8-pushed r17-fr'; app.insertBefore(s, $('#tabbar')); }
@@ -548,6 +593,7 @@
       function () { if (under) { under.style.transform = ''; under.inert = true; } });
   }
   function popFriend(now, after) {
+    popDM(true); if (FR.sheet) { closePlan(); }
     var s = sec('friend'); if (!s || s.hidden) { if (after) { after(); } return; }
     var under = sec('moments'); if (under) { under.inert = false; }
     var fin = function () { s.hidden = true; s.style.transform = ''; s.style.opacity = ''; if (under) { under.style.transform = ''; } FR.who = null; if (after) { after(); } };
@@ -572,17 +618,61 @@
     };
     s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
   }
+  /* option 1 · "Plan with Nia in…": the R15 sheet (as is) listing the Pools you share (the 44 × 28 card, the name) and, last, a new Pool */
+  function openPlan(from) {
+    var id = FR.who, R15K = window.R15 && window.R15.kit; if (!id || !R15K || R15K.top()) { return; }
+    var name = esc(nm(id)), page = sec('friend');
+    var html = '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r17="planx" aria-label="Close"><svg class="r15-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 class="r15-title" id="r17pt" tabindex="-1">Plan with ' + name + ' in…</h1><span class="r16-top__sp" aria-hidden="true"></span></div>' +
+      '<ul class="r17-plan">' + shared(id).map(function (p) { var c = pc(p.id); return '<li><button type="button" class="r17-prow" data-r17="planin" data-pid="' + p.id + '">' + cardFace(c.top, c.deep) + '<span class="r17-t"><b>' + esc(p.name) + '</b></span>' + ico('chev', 'r17-chev') + '</button></li>'; }).join('') +
+      '<li><button type="button" class="r17-prow" data-r17="plannew"><span class="r17-cf r17-cf--new" aria-hidden="true">' + ico('plus') + '</span><span class="r17-t"><b>A new Pool with ' + name + '</b></span>' + ico('chev', 'r17-chev') + '</button></li></ul>';
+    /* the page behind steps back as an iOS page sheet, on R16's neutral frame; Moments under it stays out of sight */
+    $('#app').classList.add('r16-behind', 'r17-planning');
+    var SH = R15K.openSheet({ cls: 'r15-sheet--fit r17-sheet', page: page, from: from, labelledby: 'r17pt', html: html, onClose: function () { FR.sheet = null; /* the page scales back first (its transition), then Moments may show again */ setTimeout(function () { if (!R15K.top()) { $('#app').classList.remove('r16-behind', 'r17-planning'); } }, calm ? 0 : 450); } });
+    FR.sheet = SH; R15K.riseSheet(SH); tick(); log('plan:open');
+  }
+  function closePlan(after) { var R15K = window.R15 && window.R15.kit, SH = FR.sheet; FR.sheet = null; if (R15K && SH) { R15K.closeSheet(SH, after); } else if (after) { after(); } }
+  /* option 2 · "Message Nia": a Pool of two with no money needed (a Pool page shell: the header, an empty state, the composer with Drippy's button) */
+  function pushDM(now) {
+    var id = FR.who; if (!id) { return; }
+    var app = $('#app'), s = sec('dm'), name = esc(nm(id));
+    if (!s) { s = document.createElement('section'); s.id = 's-dm'; s.className = 'k-screen p8-scr p8-pushed r17-dm'; app.insertBefore(s, $('#tabbar')); }
+    s.setAttribute('aria-label', 'You and ' + nm(id));
+    s.innerHTML = '<header class="b-head r17-dmhead"><div class="b-bar"><button class="b-circ" data-r17="dmback" aria-label="Back to ' + name + '">' + ico('back') + '</button><span></span></div>' +
+      '<div class="b-ctr"><h1 class="b-name">You and ' + name + '</h1><p class="b-cline">A Pool of two · Example</p></div></header>' +
+      '<div class="r17-dmbody"><span class="r17-dmf"><img src="' + faceSrc(id) + '" alt=""><img src="' + faceSrc('you') + '" alt=""></span>' +
+      '<p class="r17-dmempty">Say hi, share a moment or plan something. Money is optional here.</p></div>' +
+      '<div class="b-comp r17-dmcomp"><form class="b-form" data-r17form autocomplete="off">' +
+      '<button type="button" class="b-plus" data-r17="dmplus" aria-label="Add money to this Pool">' + ico('plus') + '</button>' +
+      '<input type="text" placeholder="Message ' + name + '" aria-label="Message ' + name + '" enterkeyhint="send">' +
+      '<button type="button" class="b-dri" data-r17="dmdri" aria-label="Ask Drippy"><img src="' + D.drippyImg + '" alt="" draggable="false"></button>' +
+      '<button type="submit" class="b-send" aria-label="Send">' + ico('send') + '</button></form></div>';
+    var f = $('form', s), inp = $('input', s);
+    inp.addEventListener('input', function () { f.classList.toggle('has-text', !!inp.value.trim()); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); if (inp.value.trim()) { toast('Example · messages send in the app'); inp.value = ''; f.classList.remove('has-text'); } });
+    s.hidden = false; log('dm:' + id);
+    var under = sec('friend'); if (under) { under.inert = true; }
+    if (now || calm) { return; }
+    s.style.transform = 'translateX(100%)'; s.getBoundingClientRect();
+    tween(0.24, function (v) { s.style.transform = v >= 1 ? '' : 'translateX(' + (100 * (1 - v)).toFixed(2) + '%)'; });
+  }
+  function popDM(now) {
+    var s = sec('dm'); if (!s || s.hidden) { return; }
+    var under = sec('friend'); if (under) { under.inert = false; }
+    var fin = function () { s.hidden = true; s.style.transform = ''; };
+    if (now || calm) { fin(); return; }
+    tween(0.24, function (v) { s.style.transform = 'translateX(' + (100 * v).toFixed(2) + '%)'; }, fin);
+  }
   function tabs(on) { var tb = $('#tabbar'); if (!tb) { return; } tb.classList.toggle('is-hidden', !on); tb.setAttribute('aria-hidden', String(!on)); if ('inert' in tb) { tb.inert = !on; } }
   function urlFriend(id) {
     var key = Object.keys(WHO).filter(function (k) { return WHO[k] === id; })[0] || id;
-    try { history.replaceState(null, '', location.pathname + '?s=friend&who=' + key + (qs.get('v') ? '&v=' + qs.get('v') : '') + (still ? '&still=1' : '')); } catch (e) {}
+    try { history.replaceState(null, '', location.pathname + '?s=friend&who=' + key + (FR.act && FR.act !== '1' ? '&act=' + FR.act : '') + (qs.get('v') ? '&v=' + qs.get('v') : '') + (still ? '&still=1' : '')); } catch (e) {}
     if (window.R6SW) { window.R6SW.at('friend'); }
   }
   function urlBack() { if (FR.url) { try { history.replaceState(null, '', FR.url.replace(/s=friend(&who=[a-z]+)?/, 's=moments')); } catch (e) {} } FR.url = null; if (window.R6SW) { window.R6SW.at('moments'); } }
   /* open a Pool from Moments or a friend's page; its back comes home to Moments */
   function openPool(pid, at) {
     var fs = sec('friend'), fromFriend = fs && !fs.hidden;
-    closeTapback(true); if (R13.closeTray) { R13.closeTray(true); }
+    closeStickers(true); if (R13.closeTray) { R13.closeTray(true); }
     /* from a friend's page the Pool slides in over it (the friend's page drops under the pushed Pool), then it goes */
     if (fromFriend) { FR.leaving = true; fs.style.zIndex = '9'; }
     window.P8.showPool(pid || 'fd'); S.poolFrom = 'moments'; S.tab = 'moments';
@@ -631,10 +721,15 @@
     return '<button type="button" class="r17-pin" data-r17="open" data-id="' + o.id + '" data-vibe="' + o.vibe + '" style="left:calc(50% + ' + r[0] + 'px);top:calc(50% + ' + r[1] + 'px)" aria-label="' + esc(o.title + ', ' + miOf(o.id) + ' miles away, ' + o.short) + '">' +
       '<span class="r17-pin__in"><span class="r17-pin__c">' + photoOf(o) + '</span><span class="r17-pin__n">' + esc(o.title) + '</span></span></button>';
   }
+  /* the lock: an open Pool repeats (weekly, monthly) or happens once. A repeating one reads "Every Sat · 10 am", with the iOS repeat glyph */
+  var REPEAT = '<svg class="r17-rep" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M2.5 7.5V6.5a2.5 2.5 0 0 1 2.5-2.5h8"/><path d="M11 1.8L13.2 4 11 6.2"/><path d="M13.5 8.5v1a2.5 2.5 0 0 1-2.5 2.5H3"/><path d="M5 14.2L2.8 12 5 9.8"/></svg>';
+  function rep(o) { return o.repeat === 'weekly' || o.repeat === 'monthly'; }
+  function whoWord(o) { return rep(o) ? 'regulars' : 'going'; }
   function orowHTML(o) {
-    return '<li data-vibe="' + o.vibe + '"><button type="button" class="r17-orow" data-r17="open" data-id="' + o.id + '" data-vibe="' + o.vibe + '">' +
-      '<span class="r17-orow__ph">' + photoOf(o) + '</span><span class="r17-t"><span class="r17-orow__top"><b>' + esc(o.title) + '</b><span>' + going(o) + ' going</span></span>' +
-      '<span class="r17-orow__s">' + esc(o.short + ' · ' + o.area + ' · ' + miOf(o.id) + ' mi') + '</span></span></button></li>';
+    var when = rep(o) ? REPEAT + esc(o.ev + ' · ' + o.time + ' · ' + o.area + ' · ' + miOf(o.id) + ' mi') : esc(o.short + ' · ' + o.area + ' · ' + miOf(o.id) + ' mi');
+    return '<li><button type="button" class="r17-orow" data-r17="open" data-id="' + o.id + '">' +
+      '<span class="r17-orow__ph">' + photoOf(o) + '</span><span class="r17-t"><span class="r17-orow__top"><b>' + esc(o.title) + '</b><span>' + going(o) + ' ' + whoWord(o) + '</span></span>' +
+      '<span class="r17-orow__s">' + when + '</span></span></button></li>';
   }
   function rankLine() {
     var b = dxData().board.friends.plans, i = 0; while (i < b.length && b[i][0] !== 'fd') { i++; }
@@ -645,7 +740,7 @@
     return link ? '<button type="button" class="r17-rank" data-dx-seeall>' + inner + ico('chev', 'r17-chev') + '</button>' : '<div class="r17-rank">' + inner + '</div>';
   }
   function dxHTML() {
-    var list = openList(), n = list.filter(function (o) { return !DX.vibe || o.vibe === DX.vibe; }).length;
+    var list = openList(), n = list.length;
     return '<div class="r17-ptr" id="r17dptr" aria-hidden="true">' + SPIN + '</div>' +
       '<div class="dx-scroll dx-scroll--root r17-dxsc" id="r17dxsc"><div class="r17-dxb" id="r17dxb"><div class="dx-page"><div class="p8-head"><h1 class="k-title">Discover</h1></div>' +
       '<p class="r17-lede">Plans near you. Money stays in private Pools.</p></div>' +
@@ -655,7 +750,6 @@
         '<canvas class="r17-rcv" id="r17rcv" aria-hidden="true"></canvas>' +
         '<span class="r17-me"><img src="' + faceSrc('you') + '" alt="You"></span>' +
         list.map(pinHTML).join('') +
-        '<button type="button" class="r17-vb" id="r17vb" aria-haspopup="menu" aria-expanded="false" aria-controls="r17menu"><span class="r17-vb__p"><span id="r17vbl">' + esc(vibeName(DX.vibe)) + '</span>' + ico('down') + '</span></button>' +
       '</div>' +
       '<div class="dx-page"><div class="r17-sech"><h2 class="r17-h">This week near you</h2><span id="r17cnt">' + n + ' open Pool' + (n === 1 ? '' : 's') + '</span></div>' +
       '<ul class="r17-olist" id="r17ol">' + list.map(orowHTML).join('') + '</ul>' +
@@ -665,55 +759,15 @@
   function paintDx(root) {
     if (!root) { return; }
     root.classList.add('r17-dx'); root.innerHTML = dxHTML();
-    applyVibe(true); Radar($('#r17radar', root));
+    showNearest(); Radar($('#r17radar', root));
     DX.pullC = wirePullOn($('#r17dxsc', root), $('#r17dxb', root), $('#r17dptr', root), function (back) { ripple(); log('dx:refresh'); wait(calm ? 300 : 800, function () { back(); }); });
   }
-  function menuHTML() {
-    var items = [['', 'All vibes']].concat(dxData().vibes);
-    return '<div role="group" aria-label="Show plans for">' + items.map(function (x) { return '<button type="button" role="menuitemradio" data-vibe-pick="' + x[0] + '" aria-checked="' + (DX.vibe === x[0]) + '"><span>' + esc(x[1]) + '</span>' + ico('check') + '</button>'; }).join('') + '</div>';
+  /* the lock: the vibe filter is cut. The radar shows the nearest five; the list shows them all */
+  function showNearest() {
+    var near = nearest();
+    $$('#r17radar .r17-pin').forEach(function (p) { var on = near.indexOf(p.getAttribute('data-id')) >= 0; p.classList.toggle('is-out', !on); p.tabIndex = on ? 0 : -1; p.setAttribute('aria-hidden', String(!on)); });
   }
-  function menuEl() {
-    var m = $('#r17menu');
-    if (!m) {
-      m = document.createElement('div'); m.id = 'r17menu'; m.className = 'r17-menu'; m.setAttribute('popover', 'auto'); m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Show plans for');
-      $('#app').appendChild(m);
-      m.addEventListener('toggle', function (e) { var b = $('#r17vb'); if (b) { b.setAttribute('aria-expanded', String(e.newState === 'open')); } if (e.newState === 'open') { var c = $('[aria-checked="true"]', m) || $('button', m); if (c && M.menuKb) { c.focus(); } } else if (M.menuKb && b) { b.focus(); } M.menuKb = false; });
-      m.addEventListener('keydown', function (e) {
-        var bs = $$('button', m), i = bs.indexOf(document.activeElement);
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length].focus(); }
-        else if (e.key === 'Home') { e.preventDefault(); bs[0].focus(); } else if (e.key === 'End') { e.preventDefault(); bs[bs.length - 1].focus(); }
-      });
-      m.addEventListener('click', function (e) { var b = e.target.closest('[data-vibe-pick]'); if (!b) { return; } pickVibe(b.getAttribute('data-vibe-pick')); });
-    }
-    return m;
-  }
-  function openMenu(kb) {
-    var b = $('#r17vb'); if (!b) { return; }
-    var m = menuEl(); m.innerHTML = menuHTML(); M.menuKb = !!kb;
-    var r = b.querySelector('.r17-vb__p').getBoundingClientRect();
-    m.style.top = (r.bottom + 6) + 'px'; m.style.left = Math.max(8, r.right - 208) + 'px';
-    try { m.showPopover({ source: b }); } catch (e) { try { m.showPopover(); } catch (e2) { m.classList.add('is-open'); } }
-    tick(); log('menu:open');
-  }
-  function closeMenu() { var m = $('#r17menu'); if (m) { try { m.hidePopover(); } catch (e) {} } }
-  function pickVibe(v) {
-    DX.vibe = v || ''; var b = $('#r17vbl'); if (b) { b.textContent = vibeName(DX.vibe); }
-    var m = $('#r17menu'); if (m) { $$('[data-vibe-pick]', m).forEach(function (x) { x.setAttribute('aria-checked', String(x.getAttribute('data-vibe-pick') === DX.vibe)); }); }
-    setTimeout(closeMenu, calm ? 0 : 120);
-    applyVibe(false); tick(); log('vibe:' + (DX.vibe || 'all')); wait(calm ? 0 : 180, ripple);
-  }
-  /* choosing fades the other pins and rows out (160ms) */
-  function applyVibe(now) {
-    var v = DX.vibe, n = 0, near = nearest();
-    $$('#r17radar .r17-pin').forEach(function (p) { var id = p.getAttribute('data-id'), on = v ? p.getAttribute('data-vibe') === v : near.indexOf(id) >= 0; p.classList.toggle('is-out', !on); p.tabIndex = on ? 0 : -1; p.setAttribute('aria-hidden', String(!on)); });
-    $$('#r17ol > li').forEach(function (li) {
-      var on = !v || li.getAttribute('data-vibe') === v, row = $('.r17-orow', li); if (on) { n += 1; }
-      clearTimeout(li._h);
-      if (on) { li.classList.remove('is-gone'); requestAnimationFrame(function () { row.classList.remove('is-out'); }); }
-      else { row.classList.add('is-out'); if (now || calm) { li.classList.add('is-gone'); } else { li._h = setTimeout(function () { li.classList.add('is-gone'); }, 170); } }
-    });
-    var c = $('#r17cnt'); if (c) { c.textContent = n + ' open Pool' + (n === 1 ? '' : 's'); }
-  }
+
   /* ---------- the radar: it is water (fix 1-7: no idle loop). On arrival the locked drop falls onto your face and three ripples leave it; after
      that it is still. A filter change or a pull to refresh sends one ripple. Each ripple is a 2pt sky ring at 70%, fading to 0 as it grows to
      the field's corners (2.4s, ease-out). Each fades out before the field's edge (fix 2-2). A ripple passing a pin bobs it like a buoy (down about 3pt and back on a spring, ζ 0.5) with a tick (at
@@ -794,11 +848,12 @@
   }
   function gfHTML(x) { return '<span class="r17-gf' + (x.me ? ' is-me' : '') + '" data-n="' + esc(x.n) + '"><img src="' + x.src + '" alt="' + esc(x.n) + '"></span>'; }
   function goingRow(o) { var a = goingFaces(o), more = a.length - SHOWN; return a.slice(0, SHOWN).map(gfHTML).join('') + (more > 0 ? '<span class="r17-gmore" aria-label="and ' + more + ' more">+' + more + '</span>' : ''); }
-  function goingLine(o) { var n = going(o), left = Math.max(0, o.max - n); return n + ' going · ' + left + ' spot' + (left === 1 ? '' : 's') + ' left'; }
-  function friendLine(o) { var f = (o.friends || []).map(function (id) { return nm(id); }); return f.length ? f.join(' and ') + (f.length === 1 ? ', your friend, is going' : ', your friends, are going') : 'None of your friends yet'; }
+  function goingLine(o) { var n = going(o), left = Math.max(0, o.max - n); return n + ' ' + whoWord(o) + ' · ' + left + ' spot' + (left === 1 ? '' : 's') + ' left'; }
+  function friendLine(o) { var f = (o.friends || []).map(function (id) { return nm(id); }), r = rep(o); return f.length ? f.join(' and ') + (f.length === 1 ? ', your friend, ' + (r ? 'is a regular' : 'is going') : ', your friends, ' + (r ? 'are regulars' : 'are going')) : 'None of your friends yet'; }
+  function everyWord(o) { return o.repeat === 'monthly' ? 'every month' : 'every ' + o.every; }
   function opDockHTML(o) {
     var st = DX.asked[o.id] || 0, host = o.host ? o.host[0] : 'The host';
-    if (st === 2) { return '<button type="button" class="r17-sun" data-r17="cal">Add to calendar</button>'; }
+    if (st === 2) { return '<button type="button" class="r17-sun" data-r17="cal" data-id="' + o.id + '">Add to calendar</button>'; }
     if (st === 1) { return '<button type="button" class="r17-quiet" data-r17="requested" aria-disabled="true">Requested</button>'; } /* the host row already says who approves (fix 2-7: said once) */
     return '<button type="button" class="r17-sun" data-r17="join" data-id="' + o.id + '">Ask to join</button>';
   }
@@ -806,11 +861,11 @@
     var vibe = vibeName(o.vibe), host = o.host ? o.host[0] : 'you';
     return '<div class="r17-optop"><button type="button" class="b-circ" data-r17="opback" aria-label="Back to Discover">' + ico('back') + '</button><span class="r17-exl">Example</span></div>' +
       '<div class="r17-opsc" id="r17opsc"><div class="r17-cover">' + (o.photo && dxData().photos[o.photo] ? '<img src="' + dxData().photos[o.photo] + '" alt="">' : mapCrop({ x: o.x, y: o.y + 30 }, 'xMidYMid slice')) + '</div>' +
-      '<div class="r17-opb"><h1 class="r17-opt">' + esc(o.title) + '</h1><p class="r17-cap">' + esc(vibe) + ' · 18+</p>' +
+      '<div class="r17-opb"><h1 class="r17-opt">' + esc(o.title) + '</h1><p class="r17-cap">' + esc(vibe) + ' · 18+ · ' + (o.repeat === 'weekly' ? 'Weekly' : o.repeat === 'monthly' ? 'Monthly' : 'One time') + '</p>' +
       '<p class="r17-lock">' + ico('lock') + '<span>Plans only. Money stays in private Pools.</span></p>' +
       '<p class="r17-desc">' + esc(o.plan) + '</p>' +
       '<ul class="r17-facts">' +
-        '<li class="r17-fact">' + dxi('cal', 'r17-fact__i') + '<span class="r17-t"><b>' + esc(o.day + ' · ' + o.time) + '</b><span>' + esc(o.length) + '</span></span></li>' +
+        '<li class="r17-fact">' + dxi('cal', 'r17-fact__i') + '<span class="r17-t">' + (rep(o) ? '<b>' + esc('Every ' + o.every + ' · ' + o.time) + '</b><span>' + esc('Next: ' + o.next + ' · ' + o.length.charAt(0).toLowerCase() + o.length.slice(1)) + '</span>' : '<b>' + esc(o.day + ' · ' + o.time) + '</b><span>' + esc(o.length) + '</span>') + '</span></li>' +
         '<li class="r17-fact">' + dxi('pin', 'r17-fact__i') + '<span class="r17-t"><b>' + esc(o.place) + '</b><span>Exact spot once you’re in</span></span><span class="r17-map" aria-hidden="true">' + mapCrop(o, 'xMidYMid slice') + '<i></i></span></li>' +
         '<li class="r17-fact" id="r17going">' + dxi('people', 'r17-fact__i') + '<span class="r17-t"><b id="r17gl">' + esc(goingLine(o)) + '</b><span>' + esc(friendLine(o)) + '</span>' +
           '<span class="r17-going" id="r17gf">' + goingRow(o) + '</span></span></li>' +
@@ -820,7 +875,6 @@
   }
   function pushOpen(id, now) {
     var o = findOpen(id) || findOpen('court'); if (!o) { return; }
-    closeMenu();
     var c = (RAD[o.id] || [0, 0, 'sun'])[2], app = $('#app');
     popOpen(true);
     var el = document.createElement('section'); el.className = 'dx-layer r17-op'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', o.title);
@@ -861,7 +915,7 @@
       log('join:requested');
       wait(1600, function () {
         if (DX.asked[o.id] !== 1) { return; }
-        DX.asked[o.id] = 2; toast((o.host ? o.host[0] : 'The host') + ' let you in'); log('join:in');
+        DX.asked[o.id] = 2; toast((o.host ? o.host[0] : 'The host') + ' let you in' + (rep(o) ? ' · see you ' + everyWord(o) : '')); log('join:in');
         if (OP.el === el) { dock.innerHTML = opDockHTML(o); tick(true); }
       });
     };
@@ -941,7 +995,7 @@
       if (deep === 'dx-open') { pushOpen(qs.get('id') || BOOT.id || 'court', true); }
       decoLayers();
     };
-    X8.unmount = function () { popOpen(true); closeMenu(); return unmount0.apply(this, arguments); };
+    X8.unmount = function () { popOpen(true); return unmount0.apply(this, arguments); };
   }
   function decorate() {
     if (!init()) { return; }
@@ -955,17 +1009,25 @@
   function keepParams() {
     if (K._r17) { return; } K._r17 = 1; var at = K.at;
     K.at = function (s) {
-      try { if (FR.who && s === 'moments') { var k = Object.keys(WHO).filter(function (x) { return WHO[x] === FR.who; })[0]; history.replaceState(null, '', location.pathname + '?s=friend&who=' + k + (qs.get('v') ? '&v=' + qs.get('v') : '')); }
+      try { if (FR.who && s === 'moments') { var k = Object.keys(WHO).filter(function (x) { return WHO[x] === FR.who; })[0]; history.replaceState(null, '', location.pathname + '?s=friend&who=' + k + (FR.act && FR.act !== '1' ? '&act=' + FR.act : '') + (qs.get('v') ? '&v=' + qs.get('v') : '')); }
             if (OP.id && /discover|dx-open/.test(s)) { var u = new URL(location.href); u.searchParams.set('s', 'dx-open'); u.searchParams.set('id', OP.id); history.replaceState(null, '', u.pathname + u.search); } } catch (e) {}
       return at.apply(this, arguments);
     };
   }
+  /* the sticker popover, as iOS's context menu: the click that ends a long-press does nothing, and while it's open a tap anywhere else only
+     closes it (on window, before the page's own handlers) */
+  /* only the click made by lifting the finger that held it open is eaten */
+  window.addEventListener('pointerdown', function () { M.eat = false; }, true);
+  window.addEventListener('pointerup', function () { if (M.holdDown) { M.holdDown = false; M.eat = !!M.pop; } }, true);
+  window.addEventListener('click', function (e) {
+    if (!M.pop || !e.target.closest || e.target.closest('.r12-hz')) { return; } /* the haptic switch's own click is not a tap */
+    if (M.eat) { M.eat = false; if (!e.target.closest('#btray')) { e.stopImmediatePropagation(); e.preventDefault(); return; } }
+    if (e.target.closest('#btray, .r17-tb, #r9p, #r9h, .b-make')) { return; }
+    e.stopImmediatePropagation(); e.preventDefault(); closeStickers();
+  }, true);
   document.addEventListener('click', function (e) {
     if (!e.target.closest || !init()) { return; }
     var t = e.target.closest('[data-r17]');
-    /* the click that ends a long-press opens nothing */
-    if (t && t._held && performance.now() - t._held < 1500) { t._held = 0; e.preventDefault(); e.stopPropagation(); return; }
-    if (M.tbOpen && !(e.target.closest('#r17tb'))) { e.preventDefault(); e.stopPropagation(); closeTapback(); return; }
     if (!t) { return; }
     var k = t.getAttribute('data-r17');
     e.preventDefault(); e.stopPropagation();
@@ -975,26 +1037,34 @@
     else if (k === 'tile') { openPool(t.getAttribute('data-pid'), t.getAttribute('data-mid')); }
     else if (k === 'sealed') { openPool('fd', 'sealed'); }
     else if (k === 'startwith') { tick(); toast('Example · starting a Pool comes in the next round'); log('startwith'); }
+    else if (k === 'plan') { openPlan(t); }
+    else if (k === 'planx') { closePlan(); }
+    else if (k === 'planin') { tick(); closePlan(); toast('Example · plans open in that Pool’s chat'); log('plan:in:' + t.getAttribute('data-pid')); }
+    else if (k === 'plannew') { tick(); closePlan(); toast('Example · starting a Pool comes in the next round'); log('plan:new'); }
+    else if (k === 'dm') { tick(); pushDM(); }
+    else if (k === 'dmback') { popDM(); }
+    else if (k === 'dmplus') { tick(); toast('Example · money is optional in a Pool of two'); }
+    else if (k === 'dmdri') { tick(); toast('Example · Drippy helps plan in here too'); }
+    else if (k === 'stk') { var it = itemOf(t); if (M.pop && M.pop.item === it) { closeStickers(); } else { openStickers(it, e.detail === 0, 'btn'); } }
     else if (k === 'tb') { pickTapback(t); }
     else if (k === 'open') { pushOpen(t.getAttribute('data-id')); }
     else if (k === 'opback') { popOpen(); }
     else if (k === 'join') { join(t); }
-    else if (k === 'cal') { tick(); toast('Added to your calendar'); log('cal'); }
+    else if (k === 'cal') { var oc = findOpen(t.getAttribute('data-id') || OP.id); tick(); toast(oc && rep(oc) ? 'Added ' + everyWord(oc) + ' to your calendar' : 'Added to your calendar'); log('cal'); }
     else if (k === 'requested') { tick(); }
   }, true);
-  document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('#r17vb'); if (!b || !init()) { return; }
-    e.preventDefault(); e.stopPropagation();
-    var m = $('#r17menu'); if (m && m.matches(':popover-open')) { closeMenu(); } else { openMenu(e.detail === 0); }
-  }, true);
   document.addEventListener('keydown', function (e) {
-    var b = e.target.closest && e.target.closest('#r17vb'); if (b && e.key === 'ArrowDown') { e.preventDefault(); openMenu(true); }
-    if (e.key === 'Escape') { if (OP.el && !($('#r17menu') && $('#r17menu').matches(':popover-open'))) { /* Esc on a pushed page goes back */ popOpen(); } else if (sec('friend') && !sec('friend').hidden && !M.tbOpen) { popFriend(); } }
+    if (e.key !== 'Escape' || (window.R15 && window.R15.kit && window.R15.kit.top())) { return; }
+    /* Esc closes the sticker popover first (focus back on its button), wherever focus is */
+    if (M.pop) { var pb = M.pop.btn; closeStickers(); if (pb) { pb.focus({ preventScroll: true }); } return; }
+    /* Esc on a pushed page goes back */
+    if (OP.el) { popOpen(); } else if (sec('dm') && !sec('dm').hidden) { popDM(); } else if (sec('friend') && !sec('friend').hidden && !M.pop) { popFriend(); }
   });
 
   /* ---------- the review panel and the judge ---------- */
   /* the screen showing, as the review panel numbers them: 1 Moments, 2 a friend's page, 3 Discover, 4 an open Pool */
-  function cur() { return OP.el ? '4' : sec('friend') && !sec('friend').hidden ? '2' : S && S.screen === 'discover' ? '3' : '1'; }
+  /* the lock's panel rates the friend's action: the option showing (1 plan, 2 message, 3 start; Imani's page is the smart rule) */
+  function cur() { return FR.who === 'kai' ? 'R' : (FR.act || '1'); }
   function goTab(n) { var b = $('#tabbar [data-tab="' + n + '"]'); if (S.screen === n) { return; } if (b && !$('#tabbar').classList.contains('is-hidden')) { b.click(); } else { window.P8.go(n); } }
   function on(scr, fn) {
     if (scr === 'moments') { popOpen(true); if (S.screen !== 'moments') { goTab('moments'); wait(calm ? 0 : 300, fn); } else { popFriend(true); tabs(true); fn(); } return; }
@@ -1007,13 +1077,14 @@
     if (kind === 'live') { on('moments', function () { var sc = $('#r17msc'); if (sc) { sc.scrollTop = 0; } wait(calm ? 0 : 400, live); }); }
     else if (kind === 'pull') { on('moments', function () { var sc = $('#r17msc'); if (sc) { sc.scrollTop = 0; } wait(300, function () { var C = M.pullC; if (C) { C.settle(0, 80, function () { tick(); C.refresh(80); }); } }); }); }
     else if (kind === 'dbl') { on('moments', function () { toMoment('#r17feed [data-m="m1"]'); wait(calm ? 0 : 500, function () { var ph = $('#r17feed .b-ph[data-ph="m1"]'); if (ph) { stickAt(ph, 30, 22); } }); }); }
-    else if (kind === 'stickers' || kind === 'drag' || kind === 'flick') { on('moments', function () { toMoment('#r17feed [data-m="m1"]'); wait(calm ? 0 : 300, function () { R13.tray('m1'); }); }); }
-    else if (kind === 'tapback') { on('moments', function () { toMoment('#r17feed .r17-row'); wait(calm ? 0 : 500, function () { var r = $('#r17feed .r17-row[data-m="m5"]') || $('#r17feed .r17-row'); if (r) { openTapback(r); wait(calm ? 0 : 1000, function () { var b = $('#r17tb .b-ts[data-k="drippy"]') || $('#r17tb .b-ts'); if (b) { pickTapback(b); } }); } }); }); }
+    else if (kind === 'stickers' || kind === 'pop' || kind === 'drag' || kind === 'flick') { on('moments', function () { toMoment('#r17feed [data-m="m1"]'); wait(calm ? 0 : 300, function () { openStickers($('#r17feed [data-m="m1"]'), false, 'btn'); }); }); }
+    else if (kind === 'tapback') { on('moments', function () { toMoment('#r17feed .r17-row'); wait(calm ? 0 : 500, function () { var r = $('#r17feed .r17-row[data-m="m5"]') || $('#r17feed .r17-row'); if (r) { openStickers(r, false, 'hold'); wait(calm ? 0 : 1000, function () { var b = $('#btray .b-ts[data-k="drippy"]') || $('#btray .b-ts'); if (b) { pickTapback(b); } }); } }); }); }
     else if (kind === 'sealed') { on('moments', function () { toMoment('#r17feed .r17-sl'); }); }
     else if (kind === 'friend' || kind === 'grid') { on('moments', function () { pushFriend('ana'); if (kind === 'grid') { wait(calm ? 0 : 400, function () { var sc = $('#r17fsc'); if (sc) { sc.scrollTop = 260; } }); } }); }
+    else if (kind === 'plan' || kind === 'message' || kind === 'start') { on('moments', function () { FR.act = kind === 'plan' ? '1' : kind === 'message' ? '2' : '3'; pushFriend('ana'); wait(calm ? 0 : 500, function () { var b = $('#s-friend .r17-dock .r17-sun'); if (b) { b.click(); } }); }); }
+    else if (kind === 'imani') { on('moments', function () { pushFriend('kai'); }); }
     else if (kind === 'ripple' || kind === 'radar' || kind === 'bob') { on('discover', function () { var r = $('#s-discover .dx-root'); if (r) { paintDx(r); } }); }
     else if (kind === 'drift') { on('discover', function () { var T = KT.T, t = 0, g0 = T.g, on0 = T.on; T.on = true; KT.anim(function (dt) { t += dt; T.g = 0.4 * Math.sin(t * 1.6); T.b = 0.3 * Math.sin(t * 1.1 + 0.6); if (t > 5) { T.g = g0; T.b = 0; T.on = on0; return false; } return true; }); }); }
-    else if (kind === 'vibes') { on('discover', function () { wait(calm ? 0 : 300, function () { openMenu(); wait(calm ? 0 : 900, function () { pickVibe('sports'); }); }); }); }
     else if (kind === 'open' || kind === 'tint') { on('discover', function () { pushOpen('court'); }); }
     else if (kind === 'join' || kind === 'joindrop') { on('discover', function () { DX.asked.court = 0; pushOpen('court', true); wait(calm ? 0 : 500, function () { var b = OP.el && $('[data-r17="join"]', OP.el); if (b) { join(b); } }); }); }
     else if (kind === 'rank' || kind === 'rankrow') { on('discover', function () { var X8 = window.R8Discover; if (X8 && X8.push) { X8.push('ranks'); } }); }
@@ -1022,7 +1093,9 @@
   window.R17 = {
     get opt() { return ready ? cur() : '1'; },
     play: play, live: live, friend: pushFriend, back: popFriend, open: pushOpen, close: popOpen, join: function () { var b = OP.el && $('[data-r17="join"]', OP.el); if (b) { join(b); } },
-    menu: openMenu, vibe: pickVibe, stick: stickAt, tapback: function (id) { var r = $('#r17feed .r17-row[data-m="' + (id || 'm5') + '"]'); if (r) { openTapback(r); } }, pick: function (k) { var b = $('#r17tb .b-ts[data-k="' + k + '"]') || $('#r17tb .b-ts'); if (b) { pickTapback(b); } },
+    stick: stickAt, pop: function (id) { var it = $('#r17feed [data-m="' + (id || 'm1') + '"]'); if (it) { openStickers(it, false, 'btn'); } }, unpop: function () { closeStickers(); },
+    tapback: function (id) { var r = $('#r17feed .r17-row[data-m="' + (id || 'm5') + '"]'); if (r) { openStickers(r, false, 'hold'); } }, pick: function (k) { var b = $('#btray .b-ts[data-k="' + k + '"]') || $('#btray .b-ts'); if (b) { pickTapback(b); } },
+    act: function (a) { FR.act = String(a); if (FR.who) { pushFriend(FR.who, true); } }, plan: function () { openPlan(); }, dm: function () { pushDM(); }, FR: FR,
     refresh: function () { var C = M.pullC; if (C) { C.setPull(80); C.refresh(80); } }, dxRefresh: function () { var C = DX.pullC; if (C) { C.setPull(80); C.refresh(80); } }, ripple: ripple, M: M, DX: DX, OP: OP, RAD: RAD, log: LOG, radar: function () { return DX.R; },
     feel: function () { var i = 0; var go = function () { tick(true); if (++i < 4) { setTimeout(go, 400); } }; go(); }
   };
