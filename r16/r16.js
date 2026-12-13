@@ -185,11 +185,12 @@
       L.frame = function (dt, T) { a.style.backgroundPosition = (T * 5.2 * k).toFixed(2) + 'px ' + (T * 2.6 * k).toFixed(2) + 'px'; b.style.backgroundPosition = (-T * 3.4 * k).toFixed(2) + 'px ' + (T * 4.1 * k).toFixed(2) + 'px'; };
     } else if (id === 'fizz') {
       /* bubbles 3–4pt across with a white 35% rim (and a faint fill), rising slowly; at most 12 */
-      canvas(); var B = [], spawn = 0, MAXB = o.mini ? 7 : 12;
-      var add = function (y0) { B.push({ x: W * (0.08 + rnd() * 0.84), y: y0 == null ? H + 3 : y0, r: 1.5 + rnd() * 0.5, v: (10 + rnd() * 8) * Math.max(0.5, k), ph: rnd() * 6.3, top: H * (0.04 + rnd() * 0.2), a: 0 }); };
-      for (var n0 = 0; n0 < MAXB - 1; n0++) { add(H * (0.18 + rnd() * 0.8)); }
+      /* 8–12 bubbles of 4pt, rims at white 35% */
+      canvas(); var B = [], spawn = 0, MAXB = o.mini ? 10 : 12;
+      var add = function (y0) { B.push({ x: W * (0.07 + rnd() * 0.86), y: y0 == null ? H + 3 : y0, r: 1.8 + rnd() * 0.3, v: (10 + rnd() * 8) * Math.max(0.5, k), ph: rnd() * 6.3, top: H * (0.03 + rnd() * 0.12), a: 0 }); };
+      for (var n0 = 0; n0 < MAXB; n0++) { add(H * (0.14 + n0 / MAXB * 0.82 + rnd() * 0.05)); }
       L.frame = function (dt) {
-        spawn -= dt; if (spawn <= 0 && B.length < MAXB) { add(); spawn = 0.3 + rnd() * 0.35; }
+        spawn -= dt; if (spawn <= 0 && B.length < MAXB) { add(); spawn = 0.2 + rnd() * 0.25; }
         cx.clearRect(0, 0, W, H);
         B = B.filter(function (q) {
           q.y -= q.v * dt; q.x += Math.sin(q.ph + q.y * 0.07) * 0.12; var fade = cl((q.y - q.top) / 14, 0, 1); q.a = Math.min(1, q.a + dt * 2.5) * fade;
@@ -206,10 +207,11 @@
       L.frame = function (dt, T) {
         cx.clearRect(0, 0, W, H);
         var cyc = Math.floor(T / 4), age = T - cyc * 4, p = PTS[cyc % PTS.length];
-        [[0, 1], [0.38, 0.8]].forEach(function (rg) {
+        [[0, 1], [0.5, 0.88]].forEach(function (rg) {
           var u = (age - rg[0]) / 2.8; if (u <= 0 || u >= 1) { return; }
-          var r = RMAX * (1 - Math.pow(1 - u, 2.2)), al = 0.34 * rg[1] * Math.pow(1 - u, 1.2);
-          cx.strokeStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')'; cx.lineWidth = o.mini ? 0.9 : 1; cx.beginPath(); cx.arc(W * p[0], H * p[1], r, 0, Math.PI * 2); cx.stroke();
+          /* 1.5pt rings at white 20–25% for most of their life, fading only at the end */
+          var r = RMAX * (1 - Math.pow(1 - u, 2.2)), al = 0.25 * rg[1] * Math.min(1, (1 - u) / 0.3) * Math.min(1, u / 0.06);
+          cx.strokeStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(W * p[0], H * p[1], r, 0, Math.PI * 2); cx.stroke();
         });
       };
     } else if (id === 'clear') {
@@ -224,7 +226,8 @@
       if (o.C) {
         /* the level breathes over 6s; for a moment at the low point the surface shows near the top, never across a word */
         var C = o.C;
-        L.frame = function (dt, T) { var s = Math.pow(Math.sin(Math.PI * (T % 6) / 6), 6); C.spent = R15K.OVER - 8 + 17 * s; };
+        /* rests at full level (covered); at the low point the surface dips at most 6pt into the card */
+        L.frame = function (dt, T) { var s = Math.pow(Math.sin(Math.PI * (T % 6) / 6), 6); C.spent = R15K.OVER - 10 + 12.5 * s; }; /* with the swell, at most about 6pt */
       } else {
         /* a small card: the level's soft edge breathes near the top, the water above it a lighter tint of its own colour; no photo, no hard line */
         canvas(); var lite = mix(pc.top, '#ffffff', 0.14);
@@ -245,7 +248,7 @@
       if (o.C && id === 'tide') { o.C.spent = 0; }
     };
     /* reduced motion and stills: one frame, representative, then still */
-    var t0 = o.t0 != null ? o.t0 : (id === 'tide' ? 1.6 : id === 'ripple' ? 1.0 : 2.4);
+    var t0 = o.t0 != null ? o.t0 : (id === 'tide' ? (o.C ? 0 : 1.6) : id === 'ripple' ? 1.35 : 2.4);
     if (calm || o.still) { if (L.frame) { if (id === 'fizz') { for (var w2 = 0; w2 < 30; w2++) { L.frame(0.1, w2 * 0.1); } } else { L.frame(0, t0); } } return L; }
     if (L.frame) { L.frame(0, LCLOCK + (id === 'ripple' ? 1 : 0)); LIVE.push(L); loop(); }
     return L;
@@ -295,8 +298,10 @@
      handlers (WebKit wants user activation).
      ===================================================================================================================================== */
   var REL = 0.42; /* the release line: the fold has travelled 42% of the card's diagonal */
+  /* fix pass 2: the cover is inset 3pt, so the card's colour shows as a rim all round (a sticker on a card); its shadow is a drop shadow on a
+     wrapper, so it follows the clipped, rounded shape (no square corner) */
   function coverHTML(text) {
-    return '<div class="r16-cov" aria-hidden="true">' + (text == null ? '<b>A new look</b><small>Peel from the corner</small>' : text) + '</div><div class="r16-fw" aria-hidden="true"><div class="r16-flap"></div></div>';
+    return '<div class="r16-cw" aria-hidden="true"><div class="r16-cov">' + (text == null ? '<b>A new look</b><small>Peel from the corner</small>' : text) + '</div></div><div class="r16-fw" aria-hidden="true"><div class="r16-flap"></div></div>';
   }
   /* a sealed look: a covered card under the white cover, its corner turned up at rest (the sealed moment, the path's node, the Wallet pass) */
   function sealedCardHTML(pid, cls, text, label) {
@@ -322,12 +327,15 @@
       if (!W) { size(); }
       var P = fy(Pr);
       var dx = W - P[0], dy = H - P[1], Ln = Math.hypot(dx, dy) || 1, n = [dx / Ln, dy / Ln], M = [(W + P[0]) / 2, (H + P[1]) / 2], R = [[0, 0], [W, 0], [W, H], [0, H]];
-      var keep = half(R, M, n, false), cut = half(R, M, n, true).map(function (q) { var d = (q[0] - M[0]) * n[0] + (q[1] - M[1]) * n[1]; return [q[0] - 2 * d * n[0], q[1] - 2 * d * n[1]]; });
+      var keep = half(R, M, n, false), cut = half(R, M, n, true);
       top.style.clipPath = top.style.webkitClipPath = poly(keep); flap.style.clipPath = flap.style.webkitClipPath = poly(cut);
-      /* the fold's shading: darker along the crease, lighter toward the flap's tip (the corner you hold) */
-      var Mr = fy(M), u0 = [Pr[0] - Mr[0], Pr[1] - Mr[1]], ul = Math.hypot(u0[0], u0[1]) || 1, u = [u0[0] / ul, u0[1] / ul], c = [W / 2, H / 2], Lh = (Math.abs(W * u[0]) + Math.abs(H * u[1])) / 2;
-      var at = function (Pt) { return (Pt[0] - c[0]) * u[0] + (Pt[1] - c[1]) * u[1] + Lh; };
-      var ang = Math.atan2(u[0], -u[1]) * 180 / Math.PI, a0 = at(Mr), a1 = Math.max(a0 + 1, at(Pr));
+      /* the flap is the cover's own corner (its radius included), reflected across the fold line, so the curl is curved, never a square */
+      var Mr = fy(M), nr = TR ? [n[0], -n[1]] : n, md = Mr[0] * nr[0] + Mr[1] * nr[1];
+      flap.style.transform = 'matrix(' + [1 - 2 * nr[0] * nr[0], -2 * nr[0] * nr[1], -2 * nr[0] * nr[1], 1 - 2 * nr[1] * nr[1], 2 * md * nr[0], 2 * md * nr[1]].map(function (q) { return q.toFixed(4); }).join(',') + ')';
+      /* the fold's shading (in the flap's own space): darker along the crease, lighter toward the corner, which lands at your finger */
+      var Cr = TR ? [W, 0] : [W, H], c = [W / 2, H / 2], Lh = (Math.abs(W * nr[0]) + Math.abs(H * nr[1])) / 2;
+      var at = function (Pt) { return (Pt[0] - c[0]) * nr[0] + (Pt[1] - c[1]) * nr[1] + Lh; };
+      var ang = Math.atan2(nr[0], -nr[1]) * 180 / Math.PI, a0 = at(Mr), a1 = Math.max(a0 + 1, at(Cr));
       flap.style.background = 'linear-gradient(' + ang.toFixed(1) + 'deg, var(--r16-fold) ' + a0.toFixed(1) + 'px, var(--r16-flap) ' + (a0 + (a1 - a0) * 0.55).toFixed(1) + 'px, var(--r16-tip) ' + a1.toFixed(1) + 'px)';
       Pk.P = Pr;
     }
@@ -382,8 +390,8 @@
   function restCovers(root) {
     $$('.r16-pw--still', root).forEach(function (w) {
       if (w._pk || !w.offsetWidth) { return; }
-      var big = w.offsetWidth > 200, tr = w.classList.contains('r16-pw--pass');
-      w._pk = Peel(w, { armed: function () { return false; }, rest: tr ? 22 : big ? 28 : 10, corner: tr ? 'tr' : 'br' });
+      var tr = w.classList.contains('r16-pw--pass'), node = w.classList.contains('r16-pw--node');
+      w._pk = Peel(w, { armed: function () { return false; }, rest: tr ? 16 : node ? 10 : Math.max(24, Math.round(w.offsetWidth * 0.15)), corner: tr ? 'tr' : 'br' });
     });
   }
 
@@ -431,7 +439,7 @@
     var C = R15K.Covered(card); postCard(C, pid);
     UN = { SH: SH, C: C, pick: pick, pid: pid, where: o.where || 'path', at: o.at || 40, opened: false, look: null, onClose: o.onClose };
     liveAll(el);
-    UN.peel = Peel(wrap, { rest: 28, armed: function () { return !!UN && UN.armed; }, onDone: revealed });
+    UN.peel = Peel(wrap, { rest: Math.round(wrap.offsetWidth * 0.15), armed: function () { return !!UN && UN.armed; }, onDone: revealed });
     UN.look = Look(card, pick, { C: C, mask: C.words, pid: pid });
     var arm = function () { if (!UN) { return; } UN.armed = true; var h = $('#r16t', el); if (h) { h.focus({ preventScroll: true }); } if (o.auto) { wait(calm ? 0 : 500, function () { if (UN) { UN.peel.auto(1.7); } }); } };
     if (calm || still) { el.classList.add('is-up'); el.style.transform = 'none'; page.classList.add('is-back'); arm(); return UN; }
@@ -446,6 +454,7 @@
     wait(calm ? 0 : 260, function () {
       if (!UN) { return; }
       fillTile(L.id, UN.pid); tick(false, 'tile');
+      var fl = $('#r16fair', UN.SH.el); if (fl) { fl.textContent = L.name + ' is yours · ' + ST.own.length + ' of ' + LOOKS.length + ' in the Summer set'; }
       var b = $('#r16sun', UN.SH.el); b.hidden = false;
       if (!calm) { b.style.opacity = '0'; b.style.transform = 'translateY(8px)'; tween(0.24, function (k) { b.style.opacity = String(k); b.style.transform = 'translateY(' + (8 * (1 - k)).toFixed(2) + 'px)'; }, function () { b.style.opacity = ''; b.style.transform = ''; }); }
     });
@@ -523,108 +532,112 @@
      card (a Home card label: the drop in the label's colour, "7 weeks" in 14 600; the warning takes the unit's place: "3 · ends tonight") */
   function markHTML(pid, ctx) {
     var s = STK[pid], n = s.state === 'melted' ? 0 : s.n, c = POOLC[pid] || POOLC.fd, on = linePid() === pid;
-    var col = ctx === 'row' ? 'var(--color-ink)' : ctx === 'head' ? c.top : null, body;
+    var col = ctx === 'row' ? 'var(--color-ink)' : ctx === 'meta' ? c.top : null, body;
     if (ctx === 'card') {
       var tail = on && s.state === 'risk' ? n + ' · ends tonight' : s.state === 'frozen' ? n + ' · frozen' : s.state === 'melted' ? '0 · melted' : n + ' ' + weeksWord(n);
-      body = dropSVG() + '<span class="r16-mk__t">' + tail + '</span>';
+      body = dropSVG() + '<span class="r16-mk__n r16-mk__t">' + (tail.split(' ')[0]) + '</span><span class="r16-mk__t">' + tail.slice(tail.indexOf(' ')) + '</span>';
+    } else if (ctx === 'meta') {
+      /* option 1's meta line leads with it (fix 3): the drop in the Pool's colour, "7 weeks"; a warning takes the unit's place */
+      body = dropSVG() + '<span class="r16-mk__n">' + n + '</span><span class="r16-mk__w">' + (on && s.state === 'risk' ? ' · ends tonight' : ' ' + weeksWord(n)) + '</span>';
     } else {
-      body = dropSVG() + '<b class="r16-mk__n">' + n + '</b>' + (ctx === 'head' ? '' : '<span class="r16-mk__w">' + weeksWord(n) + '</span>');
+      body = dropSVG() + '<b class="r16-mk__n">' + n + '</b><span class="r16-mk__w">' + weeksWord(n) + '</span>';
     }
     return '<span class="r16-mk r16-mk--' + ctx + (s.state === 'frozen' ? ' is-frozen' : '') + (s.state === 'melted' ? ' is-empty' : '') + '" data-pid="' + pid + '"' + (col ? ' style="--mk-c:' + col + '"' : '') + '>' +
       '<span class="r16-mk__v" aria-hidden="true">' + body + '</span><canvas class="r16-mk__x" aria-hidden="true"></canvas>' +
       '<span class="p8-sr">' + (s.state === 'frozen' ? 'Frozen at ' : '') + n + ' ' + weeksWord(n) + ' in a row</span></span>';
   }
-  /* the ice at the mark's scale (fix 2): it grows over the drop glyph and the number only. One seeded arrival map inside the glyphs'
-     shapes, the frost nucleating along their edges and growing inward in lobes (a 3pt feather); fine fronds at white 45%, settling to
-     25%; a thin white rim on the frozen drop. The drop keeps its colour (a 16% veil, never washed pink); the number is veiled at most 34% as
-     the ice covers it (never hidden), then turns back to ink by a left-to-right wipe once covered. On a card label the drop turns to ice
-     (sky 2) and the words stay the label's own colour. */
+  /* the ice at the mark's scale (fix pass 2): a frost pane over the drop and the number, its edge lobed (never a rounded box): the glyphs'
+     shapes grown 3pt with a seeded wobble. The R15b nucleation plays on it as it freezes: frost starts at points along the pane's edge and
+     grows inward in lobes (2pt feather). Sky 3 at 85% over the pane, a 1px white rim on its edge, two or three fronds at white 45%; the drop
+     keeps its colour under a lighter pane (42%), the number reads in ink under a white 50% veil (covered, as the words are on R15's ice). On a
+     card label the pane covers the drop only. Nothing outside the mark's own box plus 3pt. */
   function MiniIce(mk) {
     var v = $('.r16-mk__v', mk), cv = $('.r16-mk__x', mk); if (!v || !cv) { return null; }
     if (mk._ice) { return mk._ice; }
-    var W = v.offsetWidth, H = v.offsetHeight; if (!W || !H) { return null; }
-    var vr = v.getBoundingClientRect(), z = (vr.width / W) || 1, d = 2, w = Math.ceil(W * d), h = Math.ceil(H * d), card = mk.classList.contains('r16-mk--card');
-    cv.width = w; cv.height = h; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    var W0 = v.offsetWidth, H0 = v.offsetHeight; if (!W0 || !H0) { return null; }
+    var PAD = 4, W = W0 + PAD * 2, H = H0 + PAD * 2, vr = v.getBoundingClientRect(), z = (vr.width / W0) || 1, d = 2, w = Math.ceil(W * d), h = Math.ceil(H * d), card = mk.classList.contains('r16-mk--card');
+    cv.width = w; cv.height = h; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.left = -PAD + 'px'; cv.style.top = -PAD + 'px';
     var x = cv.getContext('2d'), r = rng(W * 31 + H * 7 + (mk.getAttribute('data-pid') || 'x').charCodeAt(0));
-    var box = function (e) { var q = e.getBoundingClientRect(); return { l: (q.left - vr.left) / z, t: (q.top - vr.top) / z, w: q.width / z, h: q.height / z }; };
+    var box = function (e) { var q = e.getBoundingClientRect(); return { l: (q.left - vr.left) / z + PAD, t: (q.top - vr.top) / z + PAD, w: q.width / z, h: q.height / z }; };
     var dropEl = $('svg.r16-drop', v), num = card ? null : $('.r16-mk__n', v), db = box(dropEl), nb = num ? box(num) : null, path = new Path2D(DROP);
+    /* the glyphs' coverage: drop (red channel) and number (green) */
     var sil = document.createElement('canvas'); sil.width = w; sil.height = h; var sx = sil.getContext('2d'); sx.setTransform(d, 0, 0, d, 0, 0);
     var dropPath = function (ctx, fillIt, lw) { ctx.save(); ctx.translate(db.l, db.t); ctx.scale(db.w / 16, db.h / 20); if (fillIt) { ctx.fill(path); } if (lw) { ctx.lineWidth = lw / (db.w / 16); ctx.stroke(path); } ctx.restore(); };
-    sx.fillStyle = sx.strokeStyle = '#ff0000'; dropPath(sx, true, 1.4);
+    sx.globalCompositeOperation = 'lighter'; sx.fillStyle = '#ff0000'; dropPath(sx, true, 0);
     if (num) {
       var cs = getComputedStyle(num), fs = parseFloat(cs.fontSize); sx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
       var mt = sx.measureText(num.textContent), asc = mt.fontBoundingBoxAscent || fs * 0.9, des = mt.fontBoundingBoxDescent || fs * 0.25, base = nb.t + (nb.h - (asc + des)) / 2 + asc;
-      sx.fillStyle = sx.strokeStyle = '#00ff00'; sx.lineWidth = 1.2; sx.lineJoin = 'round'; sx.textBaseline = 'alphabetic'; sx.fillText(num.textContent, nb.l, base); sx.strokeText(num.textContent, nb.l, base);
+      sx.fillStyle = '#00ff00'; sx.textBaseline = 'alphabetic'; sx.fillText(num.textContent, nb.l, base);
     }
-    var sd = sx.getImageData(0, 0, w, h).data, R = new Uint8Array(w * h), i, xx, yy;
-    for (i = 0; i < w * h; i++) { if (sd[i * 4 + 3] > 50) { R[i] = sd[i * 4] >= sd[i * 4 + 1] ? 1 : 2; } }
-    /* nuclei along the glyphs' edges */
-    var NUC = [], cnt = [0, 0, 0];
-    for (yy = 0; yy < h; yy++) { for (xx = 0; xx < w; xx++) { i = yy * w + xx; if (!R[i]) { continue; }
-      var edge = xx === 0 || yy === 0 || xx === w - 1 || yy === h - 1 || !R[i - 1] || !R[i + 1] || !R[i - w] || !R[i + w];
-      if (edge && r() < 0.07) { NUC.push([xx / d, yy / d, r() * 2.2, 0.7 + r() * 0.6, R[i]]); cnt[R[i]]++; } } }
-    var T = new Float32Array(w * h), TMAX = 0, FE = 2.2, AT = [0, 0, 0];
-    for (i = 0; i < w * h; i++) {
-      if (!R[i]) { continue; } var X0 = (i % w + 0.5) / d, Y0 = (Math.floor(i / w) + 0.5) / d, t = 1e9;
-      for (var n = 0; n < NUC.length; n++) { var c = NUC[n]; if (c[4] !== R[i]) { continue; } var vv = Math.hypot(X0 - c[0], Y0 - c[1]) / c[3] + c[2]; if (vv < t) { t = vv; } }
-      t = Math.max(0, t + 0.5 * Math.sin(X0 * 1.7 + Y0 * 0.9)); T[i] = t; TMAX = Math.max(TMAX, t); AT[R[i]] = Math.max(AT[R[i]], t);
+    var sd = sx.getImageData(0, 0, w, h).data, N = w * h, i, xx, yy, GD = new Float32Array(N), GN = new Float32Array(N), D2 = new Float32Array(N);
+    for (i = 0; i < N; i++) { GD[i] = sd[i * 4] / 255; GN[i] = sd[i * 4 + 1] / 255; D2[i] = (GD[i] + GN[i]) > 0.35 ? 0 : 1e9; }
+    /* distance from the glyphs (two-pass chamfer, px), then the lobed pane: within 3pt, the edge wobbling ±1.2pt */
+    var a1 = 1, a2 = 1.414;
+    for (yy = 0; yy < h; yy++) { for (xx = 0; xx < w; xx++) { i = yy * w + xx; var m = D2[i];
+      if (xx > 0) { m = Math.min(m, D2[i - 1] + a1); } if (yy > 0) { m = Math.min(m, D2[i - w] + a1); if (xx > 0) { m = Math.min(m, D2[i - w - 1] + a2); } if (xx < w - 1) { m = Math.min(m, D2[i - w + 1] + a2); } } D2[i] = m; } }
+    for (yy = h - 1; yy >= 0; yy--) { for (xx = w - 1; xx >= 0; xx--) { i = yy * w + xx; var m2 = D2[i];
+      if (xx < w - 1) { m2 = Math.min(m2, D2[i + 1] + a1); } if (yy < h - 1) { m2 = Math.min(m2, D2[i + w] + a1); if (xx < w - 1) { m2 = Math.min(m2, D2[i + w + 1] + a2); } if (xx > 0) { m2 = Math.min(m2, D2[i + w - 1] + a2); } } D2[i] = m2; } }
+    var ph1 = r() * 6.3, ph2 = r() * 6.3, IN = new Uint8Array(N), EDGE = [];
+    for (i = 0; i < N; i++) {
+      var X0 = (i % w) / d, Y0 = Math.floor(i / w) / d, rad = (card ? 2.6 : 3) + 1.2 * Math.sin(X0 * 0.9 + ph1) * Math.sin(Y0 * 1.1 + ph2) + 0.5 * Math.sin(X0 * 2.3 + Y0 * 1.7);
+      if (D2[i] / d <= rad && X0 > 0.5 && Y0 > 0.5 && X0 < W - 0.5 && Y0 < H - 0.5) { IN[i] = 1; }
     }
-    var FMAX = TMAX + FE, numAt = AT[2] + FE / 2;
-    /* fronds: short, from the edge nuclei inward, inside the glyphs */
-    var SEG = [], inside = function (X1, Y1, reg) { var q = R[cl(Math.floor(Y1 * d), 0, h - 1) * w + cl(Math.floor(X1 * d), 0, w - 1)]; return q === reg; };
-    var Tat = function (X1, Y1) { return T[cl(Math.floor(Y1 * d), 0, h - 1) * w + cl(Math.floor(X1 * d), 0, w - 1)]; };
-    var cen = [[0, 0], [db.l + db.w / 2, db.t + db.h * 0.62], nb ? [nb.l + nb.w / 2, nb.t + nb.h / 2] : [0, 0]];
-    NUC.forEach(function (c) {
-      if (r() > 0.55) { return; }
-      var reg = c[4], ang = Math.atan2(cen[reg][1] - c[1], cen[reg][0] - c[0]) + (r() - 0.5) * 0.9, len = 1.4 + r() * 2.4, px0 = c[0], py0 = c[1];
-      for (var s2 = 0; s2 < len; s2 += 0.5) { var nx = px0 + Math.cos(ang) * 0.5, ny = py0 + Math.sin(ang) * 0.5; if (!inside(nx, ny, reg)) { break; } SEG.push([px0, py0, nx, ny, Tat(px0, py0), Tat(nx, ny)]); px0 = nx; py0 = ny; ang += (r() - 0.5) * 0.3; }
+    if (card) { for (i = 0; i < N; i++) { if (IN[i] && GN[i] > 0.1) { IN[i] = 0; } } }
+    for (yy = 1; yy < h - 1; yy++) { for (xx = 1; xx < w - 1; xx++) { i = yy * w + xx; if (IN[i] && (!IN[i - 1] || !IN[i + 1] || !IN[i - w] || !IN[i + w])) { EDGE.push(i); } } }
+    /* the arrival map: nuclei along the pane's edge (R15b), growing inward */
+    var NUC = []; EDGE.forEach(function (j) { if (r() < 0.05) { NUC.push([(j % w) / d, Math.floor(j / w) / d, r() * 2, 0.75 + r() * 0.5]); } });
+    if (!NUC.length && EDGE.length) { NUC.push([(EDGE[0] % w) / d, Math.floor(EDGE[0] / w) / d, 0, 1]); }
+    var T = new Float32Array(N), TMAX = 0, FE = 2;
+    for (i = 0; i < N; i++) { if (!IN[i]) { continue; } var X1 = (i % w + 0.5) / d, Y1 = (Math.floor(i / w) + 0.5) / d, t = 1e9;
+      for (var n = 0; n < NUC.length; n++) { var c = NUC[n], vv = Math.hypot(X1 - c[0], Y1 - c[1]) / c[3] + c[2]; if (vv < t) { t = vv; } } T[i] = t; TMAX = Math.max(TMAX, t); }
+    var FMAX = TMAX + FE;
+    /* two or three fronds, from the edge inward */
+    var SEG = [], fr = [], k0;
+    for (k0 = 0; k0 < 3 && EDGE.length; k0++) { fr.push(EDGE[Math.floor((k0 + 0.3 + r() * 0.4) / 3 * EDGE.length)]); }
+    var cx0 = (db.l + (nb ? nb.l + nb.w : db.l + db.w)) / 2, cy0 = db.t + db.h * 0.55;
+    fr.forEach(function (j) {
+      var px0 = (j % w) / d, py0 = Math.floor(j / w) / d, ang = Math.atan2(cy0 - py0, cx0 - px0) + (r() - 0.5) * 0.6, len = 3 + r() * 3;
+      for (var s2 = 0; s2 < len; s2 += 0.6) { var nx = px0 + Math.cos(ang) * 0.6, ny = py0 + Math.sin(ang) * 0.6; var q = cl(Math.floor(ny * d), 0, h - 1) * w + cl(Math.floor(nx * d), 0, w - 1); if (!IN[q]) { break; } SEG.push([px0, py0, nx, ny, T[cl(Math.floor(py0 * d), 0, h - 1) * w + cl(Math.floor(px0 * d), 0, w - 1)], T[q]]); px0 = nx; py0 = ny; ang += (r() - 0.5) * 0.25; }
+      if (s2 > 1.5) { var b0 = SEG[SEG.length - Math.max(1, Math.floor(s2 / 1.2))]; if (b0) { SEG.push([b0[2], b0[3], b0[2] + Math.cos(ang + 0.9) * 1.6, b0[3] + Math.sin(ang + 0.9) * 1.6, b0[5], b0[5] + 0.5]); } }
     });
-    var img = x.createImageData(w, h), px = img.data, XAL = 0.45, wipe = 0, wiping = false, alpha = 1, crack = 0;
-    var ICE = card ? [169, 228, 255] : [255, 255, 255];
+    var img = x.createImageData(w, h), px = img.data, alpha = 1, crack = 0;
+    var SKY = [200, 236, 255]; /* sky 3 deepened a little toward sky 2, so the frost reads on a white page */
     function draw() {
       var f = I.f;
-      for (var j = 0; j < w * h; j++) {
-        var q = R[j], A = 0;
-        if (q) {
+      for (var j = 0; j < N; j++) {
+        var A = 0, R0 = SKY[0], G0 = SKY[1], B0 = SKY[2];
+        if (IN[j]) {
           var u = cl((f - T[j]) / FE + 0.5, 0, 1); u = u * u * (3 - 2 * u);
           if (u > 0) {
-            if (q === 1) { A = (card ? 0.9 : 0.16) * u; }
-            else { var wx = (j % w) / d, cut = nb ? nb.l - 1 + wipe * (nb.w + 2) : 0; A = wx < cut ? 0 : 0.34 * u; }
+            var cd = GD[j], cn = GN[j], base2 = 0.92;
+            A = base2 * (1 - cd - cn) + 0.42 * cd + 0.5 * cn; /* the drop keeps its colour; the number under a white 50% veil */
+            if (cn > 0) { R0 = Math.round(SKY[0] + (255 - SKY[0]) * cn); G0 = Math.round(SKY[1] + (255 - SKY[1]) * cn); B0 = 255; }
+            A *= u;
+            var e2 = (j % w) > 0 && (j % w) < w - 1 && (!IN[j - 1] || !IN[j + 1] || !IN[j - w] || !IN[j + w]); /* the 1px white rim */
+            if (e2) { R0 = G0 = B0 = 255; A = 0.9 * u; }
           }
         }
-        px[j * 4] = ICE[0]; px[j * 4 + 1] = ICE[1]; px[j * 4 + 2] = ICE[2]; px[j * 4 + 3] = Math.round(A * alpha * 255);
+        px[j * 4] = R0; px[j * 4 + 1] = G0; px[j * 4 + 2] = B0; px[j * 4 + 3] = Math.round(A * alpha * 255);
       }
-      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h); x.putImageData(img, 0, 0);
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, w, h); x.putImageData(img, 0, 0);
       x.setTransform(d, 0, 0, d, 0, 0); x.lineCap = 'round';
       if (f > 0) {
-        x.strokeStyle = card ? 'rgba(255,255,255,' + (XAL * alpha).toFixed(3) + ')' : 'rgba(255,255,255,' + (XAL * alpha).toFixed(3) + ')'; x.lineWidth = 0.6; x.beginPath();
+        x.strokeStyle = 'rgba(255,255,255,' + (0.45 * alpha).toFixed(3) + ')'; x.lineWidth = 0.75; x.beginPath();
         SEG.forEach(function (s) { if (s[4] >= f) { return; } var t2 = s[5] > f ? (f - s[4]) / Math.max(1e-3, s[5] - s[4]) : 1; x.moveTo(s[0], s[1]); x.lineTo(s[0] + (s[2] - s[0]) * t2, s[1] + (s[3] - s[1]) * t2); });
         x.stroke();
       }
-      if (I.k >= 1) { x.strokeStyle = 'rgba(255,255,255,' + (0.75 * alpha).toFixed(3) + ')'; dropPath(x, false, 0.8); }
       if (crack > 0) {
-        x.strokeStyle = 'rgba(255,255,255,' + (0.85 * crack * alpha).toFixed(3) + ')'; x.lineWidth = 0.7; x.beginPath();
-        x.moveTo(db.l + db.w * 0.28, db.t + db.h * 0.42); x.lineTo(db.l + db.w * 0.5, db.t + db.h * 0.6); x.lineTo(db.l + db.w * 0.44, db.t + db.h * 0.78); x.lineTo(db.l + db.w * 0.7, db.t + db.h * 0.92);
-        x.moveTo(db.l + db.w * 0.5, db.t + db.h * 0.6); x.lineTo(db.l + db.w * 0.8, db.t + db.h * 0.55);
-        if (nb) { x.moveTo(nb.l + nb.w * 0.2, nb.t + nb.h * 0.3); x.lineTo(nb.l + nb.w * 0.55, nb.t + nb.h * 0.55); x.lineTo(nb.l + nb.w * 0.45, nb.t + nb.h * 0.85); }
+        x.strokeStyle = 'rgba(255,255,255,' + (0.9 * crack * alpha).toFixed(3) + ')'; x.lineWidth = 0.8; x.beginPath();
+        x.moveTo(db.l + db.w * 0.2, db.t + db.h * 0.4); x.lineTo(db.l + db.w * 0.5, db.t + db.h * 0.6); x.lineTo(db.l + db.w * 0.42, db.t + db.h * 0.8); x.lineTo(db.l + db.w * 0.75, db.t + db.h * 0.95);
+        x.moveTo(db.l + db.w * 0.5, db.t + db.h * 0.6); x.lineTo(db.l + db.w * 0.85, db.t + db.h * 0.52);
+        if (nb) { x.moveTo(nb.l - 1, nb.t + nb.h * 0.3); x.lineTo(nb.l + nb.w * 0.55, nb.t + nb.h * 0.55); x.lineTo(nb.l + nb.w * 0.45, nb.t + nb.h * 0.9); }
         x.stroke();
       }
-      /* nothing outside the glyphs */
-      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(sil, 0, 0); x.globalCompositeOperation = 'source-over';
     }
     var I = mk._ice = {
-      f: 0, k: 0, numAt: numAt,
-      set: function (k2, now) {
-        k2 = cl(k2, 0, 1); I.k = k2; I.f = k2 * FMAX;
-        if (now) { XAL = k2 >= 1 ? 0.25 : 0.45; wipe = k2 >= 1 ? 1 : 0; }
-        mk.classList.toggle('is-icing', I.f > 0); mk.classList.toggle('is-frozen', k2 >= 1);
-        /* the number turns back to ink by a wipe once the ice has covered it */
-        if (nb && I.f >= numAt && wipe < 1 && !wiping && !now) {
-          wiping = true; if (calm || still) { wipe = 1; wiping = false; } else { KT.anim(function (dt) { wipe = Math.min(1, wipe + dt / 0.12); draw(); if (wipe >= 1) { wiping = false; return false; } return true; }); }
-        }
-        draw();
-      },
-      settle: function () { var a0 = XAL; tween(0.3, function (k3) { XAL = a0 + (0.25 - a0) * k3; draw(); }); },
+      f: 0, k: 0,
+      set: function (k2) { k2 = cl(k2, 0, 1); I.k = k2; I.f = k2 * FMAX; mk.classList.toggle('is-icing', I.f > 0); mk.classList.toggle('is-frozen', k2 >= 1); draw(); },
+      settle: function () {},
       /* melt: the ice cracks and fades in one move */
       fade: function (a, c2) { alpha = a; crack = c2 || 0; draw(); }
     };
@@ -638,6 +651,7 @@
     D.pools.forEach(function (p) { $$('[data-mkline="' + p.id + '"]').forEach(function (l) { var t = lineFor(p.id); l.textContent = t; l.hidden = !t; }); });
     $$('.r16-mk--card').forEach(function (mk) { var pid = mk.getAttribute('data-pid'); if (STK[pid].state === 'ok' || STK[pid].state === 'risk') { var t = document.createElement('span'); t.innerHTML = markHTML(pid, 'card'); if (t.firstChild.outerHTML !== mk.outerHTML) { mk.replaceWith(t.firstChild); } } });
     if (OPT === '1') { paintMeta(); }
+    if (OPT === '2') { homeMarks(); }
   }
   /* freeze: a missed week. The warning comes first ("Ends tonight"), then the week passes and the ice grows over the mark */
   function freeze(pid, instant) {
@@ -669,7 +683,7 @@
     pid = pid || 'fd'; var s = STK[pid]; if (s.state !== 'frozen') { return; }
     var ms = marks(pid);
     s.state = 'melted'; setLines();
-    var fin = function () { repaintMarks(pid); setLines(); thump('melted'); };
+    var fin = function () { repaintMarks(pid); setLines(); thump('melted'); if (OPT !== '3') { chatMelted(pid); } };
     if (!ms.length || calm) { fin(); return; }
     ms.forEach(function (mk, i) {
       var I = MiniIce(mk), lv = $('.r16-mk__v .r16-drop__lv', mk);
@@ -683,6 +697,12 @@
   function repaintMarks(pid) {
     $$('.r16-mk[data-pid="' + pid + '"]').forEach(function (mk) { var c = mk.className.match(/r16-mk--(\w+)/), t = document.createElement('span'); t.innerHTML = markHTML(pid, c ? c[1] : 'row'); mk.replaceWith(t.firstChild); });
     requestAnimationFrame(function () { paintFrozen(); });
+  }
+  function chatMelted(pid) {
+    if (!window.R13B) { return; }
+    var P = D.pool(pid), h = '<div class="b-row b-rc r16-frow r16-frow--m" data-who="pool" data-g="0"><div class="b-rc__r"><span class="r16-frow__i" aria-hidden="true">' + dropSVG('is-empty') + '</span>' +
+      '<span class="b-rc__t"><span class="b-rc__l">' + esc(P.name) + (/s$/.test(P.name) ? '’' : '’s') + ' streak melted.</span><span class="b-rc__s">Add anything to start again.</span></span></div></div>';
+    if (S.screen === 'pool' && S.pool === pid) { window.R13B.push(pid, { k: 'html', h: h }, !calm); } else { X.chatList(pid).push({ k: 'html', h: h }); }
   }
   /* your friends see it too: one line in the Pool's chat (receipt-row style, no box) */
   function chatFrozen(pid, instant) {
@@ -715,13 +735,16 @@
     { at: 75, t: 'Members-only events', ic: 'ticket' }, { at: 100, t: 'Pool Club tee', ic: 'tee' }, { at: 150, t: 'A say in what’s next', ic: 'vote' }
   ];
   var LOOKAT = { 10: 'fizz', 20: 'tide', 30: 'deep', 40: OPT === '3' ? null : 'clear' };
+  /* option 1 (fix pass 2): looks come from each Pool, so the path shows only your personal unlocks, and You has a row per Pool for its next look */
+  var PERSONAL = { 0: 'Founding badge', 50: 'Full Drippy', 60: 'A Pool app icon', 75: 'Members-only events', 100: 'Pool Club tee', 150: 'A say in what’s next' };
+  var POOLNEXT = { st: 6, ap: 9, bd: 3 };
   function nodes() {
-    var out = FIXED.map(function (f) { return { at: f.at, k: 'fixed', f: f }; });
-    [10, 20, 30, 40].forEach(function (a) { out.push({ at: a, k: 'look' }); });
+    var out = FIXED.filter(function (f) { return OPT !== '1' || PERSONAL[f.at]; }).map(function (f) { return { at: f.at, k: 'fixed', f: OPT === '1' ? { at: f.at, t: PERSONAL[f.at], ic: f.ic, img: f.img } : f }; });
+    if (OPT !== '1') { [10, 20, 30, 40].forEach(function (a) { out.push({ at: a, k: 'look' }); }); }
     out.sort(function (a, b) { return b.at - a.at; }); /* far at the top */
     return out;
   }
-  var ROW = 76;
+  var ROW = 84; /* fix pass 2: wider gutters, so the surface and its count rest between rows */
   function nextNode() { var n = nodes().slice().reverse(); for (var i = 0; i < n.length; i++) { if (n[i].at > ST.moments) { return n[i]; } } return null; }
   function same(a, b) { return !!a && !!b && a.at === b.at && a.k === b.k; }
   function togo(n) { var m = n.at - ST.moments; return m + (m === 1 ? ' moment' : ' moments') + ' to go'; }
@@ -735,7 +758,7 @@
       var id = LOOKAT[n.at];
       if (reached && id) { node = miniHTML('fd', 'r16-mc--node', lk(id).name, id); t = lk(id).name; s = 'Yours · on your Friday dinners card'; }
       else if (reached) {
-        node = sealedCardHTML('me', 'r16-pw--node', '', NM.unlock); t = NM.unlock;
+        node = sealedCardHTML('fd', 'r16-pw--node', '', NM.unlock); t = NM.unlock;
         s = OPT === '3' ? 'Ready to peel' : OPT === '2' ? 'Waiting in your Wallet' : 'Waiting in Friday dinners';
         cls += ' is-sealed'; tag = 'button'; act = ' type="button" data-r16="opensealed"';
       } else { node = '<span class="r16-out r16-out--node" aria-hidden="true"><i></i></span>'; t = NM.unlock; s = isNext ? togo(n) : 'At ' + n.at + ' moments'; }
@@ -755,10 +778,28 @@
       '<div class="k-scroll r16-yscroll" id="r16ysc" data-scroller><div class="r16-you">' +
       '<div class="r16-yhead"><h1 class="r16-title" id="r16yt">' + esc(NM.place) + '</h1><p class="r16-ylead">Moments you’re part of: adds, spends, photos and plans. A $5 add counts the same as $500.</p></div>' +
       '<div class="r16-set__h r16-sh"><h2 class="r16-h">Streaks</h2><span class="r16-ex">Example</span></div><ul class="r16-srows">' + D.pools.map(streakRowHTML).join('') + '</ul>' +
+      (OPT === '1' ? '<h2 class="r16-h r16-sh">New looks</h2><ul class="r16-srows">' + D.pools.map(function (p) { var n = p.id === 'fd' ? ST.poolNext : POOLNEXT[p.id];
+        return '<li><button type="button" class="r16-srow" data-r16="openpool" data-pid="' + p.id + '">' + tileOf(p) + '<span class="r16-srow__m"><span class="r16-srow__top"><b>' + esc(p.name) + '</b></span><span class="r16-srow__l r16-srow__x">' + n + (n === 1 ? ' moment' : ' moments') + ' to a new look</span></span></button></li>'; }).join('') + '</ul>' : '') +
       '<div class="r16-path" id="r16path" style="--n:' + ns.length + '"><span class="r16-spine" aria-hidden="true"></span><div class="r16-sea" id="r16sea"></div>' +
-      '<span class="r16-lvl" id="r16lvl" aria-hidden="true"><b id="r16lvn">' + ST.moments + '</b> moments</span>' +
+      '<span class="r16-lvl" id="r16lvl" aria-hidden="true"><span id="r16lvn">' + ST.moments + '</span> moments</span>' +
       '<p class="p8-sr">You’re at ' + ST.moments + ' moments.</p><ol class="r16-rows">' + ns.map(function (n, i) { return '<li>' + rowHTML(n, i) + '</li>'; }).join('') + '</ol>' +
-      '<p class="r16-pfoot">' + esc(NM.cap) + '</p></div></div></div>';
+      '<p class="r16-pfoot">' + esc(NM.cap) + '</p></div></div></div><div class="r16-yfloor" id="r16floor" aria-hidden="true"></div>';
+  }
+  /* the words' band of each row (pt from the path's top), and where the count sits: in the gutter under the surface, or over it if a row's
+     words are there */
+  function bands() { return nodes().map(function (n, i) { var c = i * ROW + ROW / 2; return [c - 20, c + 20]; }); }
+  function placeLvl(lv, y) {
+    var over = function (a) { return bands().reduce(function (m, b) { return Math.max(m, Math.min(a[1], b[1]) - Math.max(a[0], b[0])); }, 0); };
+    var below = [y + 2, y + 24], above = [y - 24, y - 2];
+    lv.style.top = (over(below) <= over(above) ? y + 2 : y - 24) + 'px';
+  }
+  function SEACOL() { var a = cssv('--color-sky-2') || '#a9e4ff'; return { top: a, deep: mix(a, cssv('--color-sky') || '#86cbeb', 0.3) }; }
+  function paintFloor() {
+    var s = sec('you'), fl = $('#r16floor', s), sc = $('#r16ysc', s), path = $('#r16path', s); if (!fl || !sc || !path || !YOU.F) { return; }
+    var F = YOU.F, yS = path.offsetTop + (YOU.H - F.lv), yB = sc.scrollTop + sc.clientHeight, c = SEACOL(), seaTop = path.offsetTop + YOU.top, seaBot = path.offsetTop + YOU.H;
+    if (yB <= yS) { fl.style.background = ''; fl.classList.remove('is-wet'); return; }
+    var k = cl((yB - (yS - 4)) / Math.max(1, seaBot - (yS - 4)), 0, 1);
+    fl.style.background = mix(c.top, c.deep, k); fl.classList.add('is-wet');
   }
   /* the level (pt from the top of the path) for a count of moments. At rest the surface never sits across a row's words: at a node's own count
      it rests just above that node's words; between two counts it moves from there to just under the words of the next node, so 46 sits in
@@ -780,38 +821,46 @@
     s.classList.add('r16-yous'); s.innerHTML = youHTML(); YOU.m = ST.moments;
     var sc = $('#r16ysc', s), path = $('#r16path', s), sea = $('#r16sea', s), bar = $('#r16ybar', s);
     liveAll(s); restCovers(s); paintFrozen(s);
+    var tb = document.getElementById('tabbar'), sr = s.getBoundingClientRect(), tr = tb ? tb.getBoundingClientRect() : null;
+    var floorH = tr && tr.height ? Math.max(0, Math.round(sr.bottom - tr.top + 8)) : 0; s.style.setProperty('--r16-floor', floorH + 'px');
     var y = levelY(ST.moments), H = path.offsetHeight, top = y - 60;
+    /* room under the surface, so the list can open with it a third up from the bottom */
+    var vh0 = sc.clientHeight || innerHeight, need = vh0 / 3 - (H - y) + 8; if (need > 0) { path.style.paddingBottom = 'calc(var(--spacing-xl) + ' + Math.ceil(need) + 'px)'; H = path.offsetHeight; }
     sea.style.top = top + 'px'; sea.style.height = Math.max(120, H - top) + 'px';
-    var lv = $('#r16lvl', s); lv.style.top = (y + 5) + 'px';
-    YOU.F = KT.Fluid(sea, { color: cssv('--color-sky-2') || '#a9e4ff', deep: mix(cssv('--color-sky-2') || '#a9e4ff', cssv('--color-sky') || '#86cbeb', 0.3), line: 'rgba(255,255,255,.75)', lineW: 1.4, c: 300, damp: 0.6, tiltK: 0.35, depth: H - y, swell: 2.6, swellS: 0.4, men: 0 });
-    YOU.sea = sea; YOU.path = path; YOU.top = top;
+    var lv = $('#r16lvl', s); placeLvl(lv, y);
+    var sc0c = SEACOL();
+    YOU.F = KT.Fluid(sea, { color: sc0c.top, deep: sc0c.deep, line: 'rgba(255,255,255,.75)', lineW: 1.4, c: 300, damp: 0.6, tiltK: 0.35, depth: H - y, swell: 2.6, swellS: 0.4, men: 0 });
+    YOU.sea = sea; YOU.path = path; YOU.top = top; YOU.H = H;
+    sc.addEventListener('scroll', paintFloor, { passive: true });
+    var fk = 0; KT.anim(function () { if (!sea.isConnected) { return false; } if (++fk % 6 === 0) { paintFloor(); } return true; });
     /* opens scrolled so the surface sits a third up from the bottom of the screen */
     var vh = sc.clientHeight || innerHeight, at = path.offsetTop + y - vh * 2 / 3;
     sc.scrollTop = sc0 != null ? sc0 : Math.max(0, at);
     var hd = $('#r16yt', s), onS = function () { var past = sc.scrollTop > (hd.offsetTop + hd.offsetHeight - 8); bar.classList.toggle('is-on', past); };
     sc.addEventListener('scroll', onS, { passive: true }); onS();
-    requestAnimationFrame(function () { restCovers(s); paintFrozen(s); });
+    requestAnimationFrame(function () { restCovers(s); paintFrozen(s); paintFloor(); });
   }
-  /* near the line (fix 11): coming back to You, the surface rises the last moments to the next node's line, ticks closing in (every 10%,
-     every 3% from 75%, doubles in the last 8%), the next row counting down 4, 3, 2, 1 moments to go; a thump at its line, then the water
-     swells over the node and settles in the gap above its words, and the row says "Yours". The count under the surface steps once, at rest. */
+  /* near the line (fix pass 2): coming back to You, the surface rises the last moments in the gutter under the next row, never across its
+     words: ticks closing in (every 10%, every 3% from 75%, doubles in the last 8%), the count riding with the surface (47, 48, 49) and the
+     row counting down (3, 2, 1 moments to go). At the row's line the water crosses its words in one frame with a thump, settles in the gutter
+     above with one slosh, and the row says "Yours" (the R15 rule: the line holds at a word's edge and crosses in a single frame). */
   function rise(to) {
     if (!YOU.F || !init()) { return; }
     var s = sec('you'), path = $('#r16path', s), F = YOU.F, m0 = ST.moments, nx = nextNode(), m1 = to || (nx ? nx.at : m0 + 4), H = path.offsetHeight, B = Build('rise');
-    var lv = $('#r16lvl', s), rows = $$('.r16-row', s), row = $('.r16-row.is-next', s), cap = row && $('.r16-row__s', row);
-    var y0 = levelY(m0), yN = Math.max.apply(null, centers(m1)), y1 = levelY(m1), shown = m1 - m0;
-    var setY = function (y) { F.depth(H - y, 40); rows.forEach(function (r) { var c = +r.getAttribute('data-i') * ROW + ROW / 2; if (c >= y - 0.5 && !r.classList.contains('is-in')) { r.classList.add('is-in', 'is-reach'); } }); };
-    var end = function () { ST.moments = m1; if (cap) { cap.textContent = 'Yours'; } if (row) { row.classList.remove('is-next'); } };
+    var lv = $('#r16lvl', s), num = $('#r16lvn', s), rows = $$('.r16-row', s), row = $('.r16-row.is-next', s), cap = row && $('.r16-row__s', row);
+    var cN = Math.max.apply(null, centers(m1)), y0 = levelY(m0), yHold = cN + 23, y1 = levelY(m1), shown = m1 - m0, cnt = m0;
+    var setY = function (y) { F.depth(H - y, 60); placeLvl(lv, y); rows.forEach(function (r) { var c = +r.getAttribute('data-i') * ROW + ROW / 2; if (c >= y - 0.5 && !r.classList.contains('is-in')) { r.classList.add('is-in', 'is-reach'); } }); };
+    var end = function () { ST.moments = m1; num.textContent = m1; if (cap) { cap.textContent = 'Yours'; } if (row) { row.classList.remove('is-next'); } };
     if (calm) { setY(y1); end(); thump('rise-thump'); wait(600, function () { renderYou(true); }); return; }
-    lv.classList.add('is-off');
     var t = 0, dur = 2.0;
     KT.anim(function (dt) {
       t += dt; var p = Math.min(1, t / dur), e = 1 - Math.pow(1 - p, 1.25);
-      setY(y0 + (yN - y0) * e); B.feed(e - 1e-6);
-      var left = Math.max(1, Math.ceil((m1 - m0) * (1 - e) - 1e-6)); if (left !== shown && p < 1) { shown = left; if (cap) { cap.textContent = left + (left === 1 ? ' moment' : ' moments') + ' to go'; } }
+      setY(y0 + (yHold - y0) * e); B.feed(e - 1e-6);
+      var m = Math.min(m1 - 1, Math.floor(m0 + (m1 - m0) * e + 1e-6)); if (m !== cnt) { cnt = m; num.textContent = m; }
+      var left = Math.max(1, m1 - m); if (left !== shown && p < 1) { shown = left; if (cap) { cap.textContent = left + (left === 1 ? ' moment' : ' moments') + ' to go'; } }
       if (p < 1) { return true; }
-      end(); thump('rise-thump'); F.shove(-50);
-      KT.spring({ x0: yN, x1: y1, k: 90, c: 13, eps: 0.3, veps: 4, set: function (y) { setY(y); }, done: function () { wait(900, function () { renderYou(true); }); } });
+      end(); thump('rise-thump'); F.lv = H - (cN - 23); F.tg = F.lv; setY(cN - 23); F.shove(-50);
+      KT.spring({ x0: cN - 23, x1: y1, k: 120, c: 22, eps: 0.2, veps: 3, set: function (y) { setY(Math.min(y, cN - 23)); }, done: function () { wait(900, function () { renderYou(true); }); } });
       return false;
     });
   }
@@ -831,10 +880,14 @@
      the card says when your add is the one that opens it ("This add opens a new look"), and its closing-in ticks get the doubles.
      ===================================================================================================================================== */
   function nextLine() { return ST.poolNext === 1 ? '1 moment to a new look' : ST.poolNext + ' moments to a new look'; }
+  /* the meta line (fix pass 2): the mark first ("7 weeks"), then a state, the progress (3 or fewer moments away) or who has added, then
+     "Example". The plan stays in the chat. At 0 the mark goes (a grey 0 reads as a pill). */
   function paintMeta() {
-    var c1 = $('#s-pool .r16-c1'), c2 = $('#s-pool .r16-c2'), m = $('#r16meta'); if (!m) { return; }
-    var w = lineFor('fd'), prog = ST.poolNext <= 3 ? nextLine() : '';
-    c1.hidden = !!w; c2.hidden = !!(w || prog);
+    var c1 = $('#s-pool .r16-c1'), c2 = $('#s-pool .r16-c2'), m = $('#r16meta'), mw = $('#s-pool .r16-mkw'); if (!m) { return; }
+    var st = STK.fd.state, on = linePid() === 'fd', prog = ST.poolNext <= 3 ? nextLine() : '';
+    var w = !on ? '' : st === 'risk' ? 'add anything to keep it' : st === 'frozen' ? (MODE === 'melt' ? 'Frozen · add anything or it melts' : 'Frozen · add anything to thaw it') : st === 'melted' ? 'Melted · add anything to start again' : '';
+    if (mw) { mw.hidden = st === 'melted'; }
+    c1.hidden = !!(w || prog); c2.hidden = true;
     m.textContent = w ? w + ' · ' : prog ? prog + ' · ' : '';
   }
   function decoPool() {
@@ -843,10 +896,9 @@
     if (S.pool !== 'fd') { return; }
     h._r16 = 1;
     var nm = $('.b-name', h), cl2 = $('.b-cline', h);
-    if (nm) { var row = document.createElement('div'); row.className = 'r16-hrow'; nm.parentNode.insertBefore(row, nm); row.appendChild(nm); row.insertAdjacentHTML('beforeend', markHTML('fd', 'head')); }
     if (cl2 && !$('#r16meta', cl2)) {
       var cnt = $('#bcnt', cl2), pl = $('#bplan', cl2);
-      cl2.innerHTML = '<span class="r16-c1"><span id="bcnt">' + (cnt ? cnt.innerHTML : '') + '</span> · </span><span class="r16-c2"><span id="bplan">' + (pl ? pl.innerHTML : '') + '</span> · </span><span id="r16meta"></span>Example';
+      cl2.innerHTML = '<span class="r16-mkw">' + markHTML('fd', 'meta') + ' · </span><span class="r16-c1"><span id="bcnt">' + (cnt ? cnt.innerHTML : '') + '</span> · </span><span class="r16-c2" hidden><span id="bplan">' + (pl ? pl.innerHTML : '') + '</span> · </span><span id="r16meta"></span>Example';
     }
     paintMeta();
     requestAnimationFrame(function () { paintFrozen(h); });
@@ -900,11 +952,12 @@
      to your next Drip" on it. It rises a little with each moment; ready, it reads "Ready to peel". Tap it: which card first, then the peel
      happens on that card. The streak sits beside each Pool's name on its card label with its unit (fix 9). Home is locked (R11).
      ===================================================================================================================================== */
-  function peek() { return ST.wallet.ready ? 56 : 46 + (4 - Math.min(4, ST.wallet.toGo)) * 2.5; }
+  /* fix pass 2: only 14–16pt of the pass's top edge shows, above the stack, so nothing on Home moves */
+  function peek() { return ST.wallet.ready ? 16 : 15 + (4 - Math.min(4, ST.wallet.toGo)) * 0.25; }
   function walletText() { return ST.wallet.ready ? 'Ready to peel' : NM.next(ST.wallet.toGo); }
   function passHTML() {
     return '<button type="button" class="r16-wpass' + (ST.wallet.ready ? ' is-ready' : '') + '" data-r16="wallet" aria-label="' + esc(NM.unlock + '. ' + walletText()) + '">' +
-      sealedCardHTML('me', 'r16-pw--pass', '<span class="r16-wpass__t">' + esc(walletText()) + '</span>') + '</button>';
+      sealedCardHTML('fd', 'r16-pw--pass', '<span class="r16-wpass__t">' + esc(walletText()) + '</span>') + '</button>';
   }
   function decoHome(force) {
     var w = $('#s-home .p11-wallet'); if (!w) { return; }
@@ -912,13 +965,19 @@
       var sc = $('.r16-wpass', w);
       if (!sc || force) { if (sc) { sc.remove(); } w.insertAdjacentHTML('afterbegin', passHTML()); requestAnimationFrame(function () { restCovers(w); }); }
       w.style.setProperty('--r16-peek', peek() + 'px'); w.classList.add('r16-wl');
-      /* the streak beside each Pool's name on its card label: the drop, then "7 weeks" (a warning takes the unit's place) */
-      $$(':scope > .k-card[data-pid]', w).forEach(function (c) {
-        var pid = c.getAttribute('data-pid'), nmEl = c.querySelector(':scope .p11-wrow > b, :scope .k-card__name'); if (!nmEl || c.querySelector('.r16-mk')) { return; }
-        nmEl.insertAdjacentHTML('afterend', markHTML(pid, 'card'));
-      });
-      requestAnimationFrame(function () { paintFrozen(w); });
+      homeMarks();
     }
+  }
+  /* the streak on the front card's label, and on another card only while its line shows (ending, frozen, melted) (fix pass 2) */
+  function homeMarks() {
+    var w = $('#s-home .p11-wallet'); if (!w || OPT !== '2') { return; }
+    $$(':scope > .k-card[data-pid]', w).forEach(function (c) {
+      var pid = c.getAttribute('data-pid'), want = c.classList.contains('p10-wfront') || linePid() === pid, mk = c.querySelector('.r16-mk');
+      if (!want) { if (mk) { mk.remove(); } return; }
+      var nmEl = c.querySelector(':scope .p11-wrow > b, :scope .k-card__name'); if (!nmEl || mk) { return; }
+      nmEl.insertAdjacentHTML('afterend', markHTML(pid, 'card'));
+    });
+    requestAnimationFrame(function () { paintFrozen(w); });
   }
   /* the pass rises a little with each moment (&r16=sealed): 4, 3, 2, 1, then Ready to peel */
   function walletRise() {

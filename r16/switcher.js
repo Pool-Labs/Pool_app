@@ -9,14 +9,14 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=16a';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var V = '?v=16b';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
   var KEY = 'r16-ratings';                            /* where the ratings live in localStorage */
   var APP = function () { return window.R16; };       /* the round's API: .opt, .play(kind), .close() */
   var HOME = { '1': 's=pool&p=fd', '2': 's=home', '3': 's=you' };
   /* LINK(opt, extra): the prototype's own URL for an option (keeps &name and &streak) */
   var LINK = function (opt, extra) {
     var q = new URLSearchParams(location.search), keep = ['name', 'streak'].filter(function (k) { return q.get(k); }).map(function (k) { return '&' + k + '=' + q.get(k); }).join('');
-    return location.pathname + '?opt=' + opt + '&' + HOME[opt] + keep + (extra || '') + '&v=16a';
+    return location.pathname + '?opt=' + opt + '&' + HOME[opt] + keep + (extra || '') + '&v=16b';
   };
   /* a play kind that only exists in one option opens that option instead of playing here */
   var NEEDS = { moment: '1', fill: '1', wallet: '2', dot: '3' };
@@ -27,13 +27,13 @@
   /* marks: [x, y, note] in the image's own points (w × h); they sit on the After side */
   var CHANGES = [
     { title: 'Home (option 2)', w: 390, h: 844, before: 'c-home-before', after: 'c-home-after', play: 'wallet',
-      marks: [[200, 102, 'A sealed pass at the back of your Wallet: the white cover over a card, its top corner turned up. It says how many moments to your next Drip'],
-              [196, 153, 'Each Pool’s streak beside its name, with its unit; the one warning takes the unit’s place: “3 · ends tonight”'],
-              [300, 400, 'Gone: “$60 to the Sunset look”, which counted dollars toward a look']] },
+      marks: [[200, 74, 'A sealed pass at the back of your Wallet: only its top edge shows, a sticker on a card with its corner turned up. Nothing on Home moves'],
+              [196, 112, 'The streak on the front card’s label; on another card only while it ends (“3 · ends tonight”)'],
+              [300, 425, 'Gone: “$60 to the Sunset look”, which counted dollars toward a look']] },
     { title: 'The Pool page header (option 1)', w: 390, h: 330, before: 'c-pool-before', after: 'c-pool-after', play: 'moment',
-      marks: [[272, 32, 'The streak beside the Pool’s name: 7 weeks in a row'], [240, 101, 'Progress joins the meta line only when it’s 3 or fewer moments away']] },
+      marks: [[92, 101, 'The meta line leads with the streak: 7 weeks in a row. The name stands alone'], [240, 101, 'Progress joins only when it’s 3 or fewer moments away']] },
     { title: 'You', w: 390, h: 844, before: 'c-you-before', after: 'c-you-after', play: 'rise',
-      marks: [[200, 640, 'The path: the water is your level. Under it, what you have'], [230, 538, 'Next, just above the surface: 4 moments to go'], [300, 580, 'Moments you’re part of, never dollars'], [250, 462, 'Each unlock says its count in words; one row per count']] },
+      marks: [[200, 650, 'The path: the water is your level. Under it, what you have. The list ends above the tab bar'], [200, 520, 'Next, just above the surface: 4 moments to go'], [320, 575, 'Your count rides with the surface, in the gutter between rows'], [250, 440, 'Each unlock says its count in words; one row per count']] },
     { title: 'Your card with a look on', w: 350, h: 221, before: 'c-card-before', after: 'c-card-after', play: 'looks',
       marks: [[175, 110, 'Caustics: the light net of a pool floor drifting over the water. The words stay clear']] },
     { title: 'Fill the card (option 1)', w: 350, h: 400, before: 'c-fill-before', after: 'c-fill-after', play: 'fill',

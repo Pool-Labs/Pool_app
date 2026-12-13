@@ -2,6 +2,39 @@
 
 A copy of `r15/` (the locked card screen, the R14 landing, the R13c2 Pool page) with rewards added in `r16.js` and `r16.css`. `r15/` is untouched. Brief: `BRIEF.md`. References: `REFS.md`. Names, photos, places, moments and amounts are examples ("Example" once per screen). Rewards have no cash value: no coins, points, credits or balances, nothing bought, nothing staked; progress counts moments you're part of and weeks together, never dollars.
 
+## Fix pass 2 (the last loop, `FIXES-2.md`; this section wins over everything below; version 16b)
+1. **The frozen mark reads as ice.** A frost pane grows over the drop and the number: the glyphs grown 3pt with a seeded lobed wobble, so its edge is never a rounded box.
+   - The pane is sky 3 deepened a little toward sky 2 so it reads on white, at 92%, with a 1px white rim and two or three fronds at white 45%.
+   - The drop keeps its colour under a lighter pane (42%); the number reads in ink under a white 50% veil. It is covered by design, about 2–3:1; the row's line says "Frozen" and the screen reader says "Frozen at 7 weeks".
+   - The R15b nucleation plays as it freezes: frost starts at points along the pane's edge and grows inward.
+   - The mark is 20pt (drop 16 × 20). The frost reaches 4pt past the glyphs at most, never past the row's padding.
+2. **Sealed things are stickers on cards.**
+   - The white cover is inset 3pt (2pt on a path node), so the Pool's red shows as an even rim all round.
+   - It rests with its corner turned up about 15% of its width: 52pt on the sheet, 35pt on the chat moment, 10pt on a node, 16pt at the top of option 2's pass.
+   - The flap is the cover's own rounded corner reflected across the fold (a CSS reflection matrix), so the curl is curved, never a square.
+   - The cover's shadow is a drop shadow on a wrapper, so it follows the clipped, rounded shape (no square grey corner).
+   - Option 1's moment is 240 wide at the card's ratio (radius 22). The path's node and option 2's pass are the Pool's red.
+3. **Option 1's header**: the name stands alone; the meta line leads with the mark ("7 weeks · 1 moment to a new look · Example").
+   - Progress joins only at 3 moments or fewer; otherwise the line reads "7 weeks · 5 of 6 added · Example".
+   - A warning takes the unit's place ("7 · ends tonight · add anything to keep it"); frozen reads "7 weeks · Frozen · add anything to thaw it".
+   - The plan stays in the chat.
+4. **You.**
+   - Rows are 84 apart, so the gutters are 44.
+   - The count ("46 moments", body-strong 16 ink) rides with the surface, in whichever gutter clears the rows' words.
+   - The rise holds the surface in the gutter under the next row, the count stepping 47, 48, 49. At the row's line the water crosses its words in one frame with a thump, then settles in the gutter above (the R15 rule).
+   - The list ends above the tab bar, so nothing sits under it; the band under the bar takes the colour at the list's edge (white, or the water's own colour).
+5. **Looks.**
+   - Ripple: two 1.5pt rings at white 20–25% at rest, on the card and the tile.
+   - Fizz: 10–12 bubbles of about 4pt.
+   - Tide on the card screen rests at full level (covered) and dips at most 6pt.
+6. **After a reveal** the set's line says what you got: "Caustics is yours · 5 of 6 in the Summer set".
+7. **Option 1 has one count.** The path shows only your personal unlocks (Founding badge, Full Drippy, the app icon, events, the tee, a say), and You has a "New looks" list with a row per Pool for its next look ("Friday dinners · 1 moment to a new look", the same count as the header).
+8. **Melted (options 1 and 2)**: a chat row, "Friday dinners’ streak melted. Add anything to start again." (receipt-row style, an empty drop). The meta line drops the mark at 0.
+9. **Option 2.**
+   - 15–16pt of the pass's top edge shows above the stack (moved up into the space under "Pools"), so nothing on Home moves; "4 moments to your next Drip" is in 13 on that edge, with its red dog-ear.
+   - The streak shows only on the front card's label, and on another card only while its line shows ("3 · ends tonight").
+- The version is now 16b: `index.html` (every css and js), the panel's `V` and `LINK`.
+
 ## Fix pass 1 (after three blind judges and a real iPhone 15 check, `FIXES-1.md`; this section wins over everything below)
 1. **The card screen** is always R15's locked option 1 (Details, Freeze, Tap to pay): `r15.js` no longer reads `?opt=`, so R16's option only picks where rewards live. `looks-1..6` are reshot on it.
 2. **The frozen streak is not a chip.** No tile, fill or padding: the ice is drawn on a canvas the size of the glyphs and clipped to their shapes. It nucleates along the drop's and the number's edges and grows inward in lobes (2.2pt feather). The drop keeps its colour under a 16% veil, with fronds at white 45% settling to 25% and a thin white rim. The number is veiled at most 34% while the ice covers it, then wipes back to ink. On a Home card label the drop turns to ice (sky 2) and the label reads "7 · frozen".
@@ -133,7 +166,8 @@ A copy of `r15/` (the locked card screen, the R14 landing, the R13c2 Pool page) 
 6. **The sealed Wallet card** (a variant of Home's Wallet card): white, its top edge rising 3pt a moment.
 7. **A toast outside a sheet**: the same ink pill at the top of the screen (DESIGN.md places it at the top of the sheet).
 
-## Checked (Playwright, Chromium, paused clock, routes, no server): 187 of 187 after fix pass 1 (156 before) (`tools/judge.py checks`)
+## Checked (Playwright, Chromium, paused clock, routes, no server): 203 of 203 after fix pass 2 (187 after fix pass 1, 156 before)
+- Added in fix pass 2: the meta line leads with the mark; option 1's path is personal and its New looks rows match the header; the list ends above the tab bar; the count in body-strong 16 in a gutter; the rise's count 46 → 50 and the surface never across words; Home's marks on the front card and the ending one only, the pass 14–16pt with nothing moved; the set's line after a reveal; the cover inset 3pt; the moment 240 wide; the frozen number covered (1.8–4.5:1) with no box; Tide's dip ≤ 6pt; the melted chat row. (`tools/judge.py checks`)
 - Added in fix pass 1: the card screen is option 1 in every option; no number column, one row per count, units and ink drops on You, one warning on one line, the tab bar clears the last row; option 2's pass, its units, the activity lines kept, the pass pushes ≤ 56; option 1's three-line header and one-line meta; Which card? first and the peel on the picked card; the fair line counts what's left; the cover's turned-up corner; the toast copy; the ice the glyphs' own size inside the margin; melt says Melted as the drain starts; the rise counts down 4, 3, 2, 1, Yours; no rolling digits on a friend's add; the sealed moment's card and cover; each look visibly different at 104 × 66.
 - Every option's You, Home and Pool page at 390 × 844 and 390 × 664: no console errors, no overflow, text ≥ 13, at most one "Example" and one sun on screen (54).
 - You opens with the surface a third up from the bottom (563 of 844), one Example, the next unlock just above the surface. Home: no dollar mark toward a look; option 2's sealed card and four streak marks; options 1 and 3 untouched; option 3's one sun dot, none in 1 and 2. Pool header: option 1's mark and progress line; untouched in 2 and 3.

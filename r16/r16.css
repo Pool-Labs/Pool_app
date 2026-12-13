@@ -17,17 +17,22 @@
 .r16-pw > .r15-card { position: absolute; inset: 0; }
 /* the cover: a plain white sheet over the card, the sticker part's even white edge (it overlaps the card by a hair, so no red shows at the
    edge) and its soft shadow; "A new look" (body-strong 16) and "Peel from the corner" (13 ink 3), centred. No seal, no text effects */
-.r16-cov { position: absolute; z-index: 6; inset: -1px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-xs);
-  border-radius: calc(var(--rounded-card) + 1px); background: var(--color-bg); color: var(--color-ink);
-  box-shadow: 0 0 0 .5px color-mix(in srgb, var(--color-ink) 10%, transparent), 0 1px 3px color-mix(in srgb, var(--color-ink) 10%, transparent), 0 12px 26px -12px color-mix(in srgb, var(--color-ink) 32%, transparent); }
+.r16-pw { --r16-ci: 3px; --r16-cr: calc(var(--rounded-card) - 3px); }
+/* the cover sits 3pt inside the card, so the card's colour shows as an even rim all round (a sticker on a card); its soft shadow is a drop
+   shadow on the wrapper, so it follows the clipped, rounded shape (fix pass 2: no square grey corner) */
+.r16-cw { position: absolute; z-index: 6; inset: var(--r16-ci); pointer-events: none;
+  filter: drop-shadow(0 0 .5px color-mix(in srgb, var(--color-ink) 22%, transparent)) drop-shadow(0 5px 9px color-mix(in srgb, var(--color-ink) 16%, transparent)); }
+.r16-cov { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-xs);
+  border-radius: var(--r16-cr); background: var(--color-bg); color: var(--color-ink); }
 .r16-cov b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
 .r16-cov small { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
-/* the back of the cover: a slightly darker white with the fold's shading only (darker along the crease), lifted by a soft shadow */
-.r16-fw { position: absolute; z-index: 7; inset: -1px; pointer-events: none; filter: drop-shadow(0 5px 9px color-mix(in srgb, var(--color-ink) 22%, transparent)); }
-.r16-flap { position: absolute; inset: 0; border-radius: calc(var(--rounded-card) + 1px); background: var(--color-soft); clip-path: polygon(0 0, 0 0, 0 0); }
+/* the back of the cover: the cover's own corner reflected across the fold (r16.js), so the curl is curved; a slightly darker white with the
+   fold's shading only, lifted by a soft shadow */
+.r16-fw { position: absolute; z-index: 7; inset: var(--r16-ci); pointer-events: none; filter: drop-shadow(0 4px 7px color-mix(in srgb, var(--color-ink) 22%, transparent)); }
+.r16-flap { position: absolute; inset: 0; border-radius: var(--r16-cr); background: var(--color-soft); clip-path: polygon(0 0, 0 0, 0 0); transform-origin: 0 0; }
 .r16-pw, .r16-flap { --r16-fold: #E1E5EA; --r16-flap: #F1F3F6; --r16-tip: #FAFBFC; }
 .r16-pw.is-peeling .r16-fw { filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--color-ink) 26%, transparent)); }
-.r16-pw.is-peeled .r16-cov, .r16-pw.is-peeled .r16-fw { display: none; }
+.r16-pw.is-peeled .r16-cw, .r16-pw.is-peeled .r16-fw { display: none; }
 
 /* the set: Summer set (example), a 3 × 2 grid of small cards (104 × 66, radius 12) */
 .r16-set { margin-top: var(--spacing-xl); }
@@ -76,7 +81,7 @@
 .r16-mk__x { position: absolute; left: 0; top: 0; pointer-events: none; }
 .r16-mk__n { font: var(--font-weight-money) var(--text-money-row) / var(--leading-money) var(--font-money); font-variant-numeric: tabular-nums; }
 .r16-mk__w { margin-left: 1px; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
-.r16-drop { width: 14px; height: 18px; flex: none; overflow: visible; }
+.r16-drop { width: 16px; height: 20px; flex: none; overflow: visible; } /* the mark is 20pt, as briefed */
 .r16-drop__o { fill: none; stroke: var(--mk-c, currentColor); stroke-width: 1.4; }
 .r16-drop__f { fill: var(--mk-c, currentColor); }
 .r16-mk.is-empty .r16-mk__v .r16-drop__lv { y: 20px; }
@@ -86,12 +91,21 @@
 /* on a Home card label: the drop in the label's colour, then "7 weeks" in 14 600 (a warning takes the unit's place: "3 · ends tonight") */
 .r16-mk--card { margin-left: 8px; color: inherit; }
 .r16-mk--card .r16-drop { width: 12px; height: 16px; }
-.r16-mk--card .r16-mk__t { font: 600 var(--text-secondary) / 1.2 var(--font-body); white-space: nowrap; }
+.r16-mk--card .r16-mk__t { font: 600 var(--text-secondary) / 1.2 var(--font-body); white-space: pre; }
+/* option 1's meta line (fix pass 2): the drop in the Pool's colour, then "7 weeks" in the line's own 13 */
+.r16-mk--meta { vertical-align: -2px; }
+.r16-mk--meta .r16-mk__v { gap: 3px; }
+.r16-mk--meta .r16-drop { width: 11px; height: 14px; }
+.r16-mk--meta .r16-mk__n, .r16-mk--meta .r16-mk__w { font: inherit; color: inherit; margin: 0; white-space: pre; }
+.b-cline .r16-mkw[hidden] { display: none; }
 .p11-wrow > .r16-mk--card, .k-card__top > .r16-mk--card { margin-right: auto; }
 
 /* ---------- You: the path ---------- */
 #s-you.r16-yous { background: var(--color-bg); }
-.r16-yscroll.k-scroll { padding: 0 !important; overflow-x: hidden; }
+.r16-yscroll.k-scroll { padding: 0 !important; overflow-x: hidden; margin-bottom: var(--r16-floor, 0px); }
+/* fix pass 2: the list ends above the tab bar, so nothing sits under it; the band under the bar takes the colour at the list's edge (white,
+   or the water's own colour when the surface is above it) */
+.r16-yfloor { position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: var(--r16-floor, 0px); background: var(--color-bg); pointer-events: none; }
 .r16-you { position: relative; min-height: 100%; }
 .r16-yhead { padding: calc(var(--k-safe-t) + var(--spacing-lg)) var(--spacing-page) 0; }
 .r16-title { margin: 0; font: var(--font-weight-display) var(--text-display) / var(--leading-display) var(--font-display); font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; letter-spacing: var(--tracking-display); color: var(--color-ink); }
@@ -115,12 +129,12 @@
 .r16-tile40__k .k-faces > .k-av { width: 20px; height: 20px; }
 .r16-tile40__k .k-faces > .k-av + .k-av { margin-left: -7px; }
 
-.r16-path { position: relative; margin-top: var(--spacing-xxl); padding-bottom: calc(var(--k-tab-h, 64px) + var(--k-safe-b) + 72px); }
+.r16-path { position: relative; margin-top: var(--spacing-xxl); padding-bottom: var(--spacing-xl); }
 .r16-sea { position: absolute; z-index: 0; left: 0; right: 0; pointer-events: none; }
 .r16-sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.r16-spine { position: absolute; z-index: 1; left: 48px; width: 2px; margin-left: -1px; top: 38px; bottom: calc(var(--k-tab-h, 64px) + var(--k-safe-b) + 72px + 38px); border-radius: 1px; background: var(--color-line-tint); }
+.r16-spine { position: absolute; z-index: 1; left: 48px; width: 2px; margin-left: -1px; top: 42px; bottom: calc(var(--spacing-xl) + 42px + 40px); border-radius: 1px; background: var(--color-line-tint); }
 .r16-rows { position: relative; z-index: 2; list-style: none; margin: 0; padding: 0; }
-.r16-row { display: flex; align-items: center; gap: var(--spacing-lg); width: 100%; height: 76px; padding: 0 var(--spacing-page); border: 0; background: none; color: var(--color-ink); text-align: left; font: inherit; box-sizing: border-box; }
+.r16-row { display: flex; align-items: center; gap: var(--spacing-lg); width: 100%; height: 84px; padding: 0 var(--spacing-page); border: 0; background: none; color: var(--color-ink); text-align: left; font: inherit; box-sizing: border-box; }
 button.r16-row { cursor: pointer; }
 .r16-row__n { flex: none; width: 56px; display: grid; place-items: center; }
 .r16-row__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -141,17 +155,16 @@ button.r16-row { cursor: pointer; }
 .r16-row .r16-mc--node { box-shadow: var(--shadow-hairline); }
 /* a sealed look: the covered card under the white cover, its corner turned up at rest (fix 5); at node size the cover is radius 12 */
 .r16-pw--still { position: relative; display: block; pointer-events: none; border-radius: var(--rounded-card); }
-.r16-pw--node { --r16-r: var(--rounded-sm); border-radius: var(--rounded-sm); }
-.r16-pw--node .r16-cov, .r16-pw--node .r16-flap { border-radius: calc(var(--rounded-sm) + 1px); }
-.r16-pw--node .r16-cov { box-shadow: 0 0 0 .5px color-mix(in srgb, var(--color-ink) 12%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--color-ink) 24%, transparent); }
-.r16-pw--node .r16-fw { filter: drop-shadow(0 1.5px 2px color-mix(in srgb, var(--color-ink) 22%, transparent)); }
+.r16-pw--node { --r16-r: var(--rounded-sm); --r16-ci: 2px; --r16-cr: 10px; border-radius: var(--rounded-sm); }
+.r16-pw--node .r16-cw { filter: drop-shadow(0 0 .5px color-mix(in srgb, var(--color-ink) 22%, transparent)) drop-shadow(0 1.5px 2px color-mix(in srgb, var(--color-ink) 16%, transparent)); }
+.r16-pw--node .r16-fw { filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--color-ink) 24%, transparent)); }
 .r16-row.is-reach .r16-node { animation: r16-reach var(--duration-slow) var(--ease); }
 @keyframes r16-reach { 50% { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .r16-row.is-reach .r16-node { animation: none; } }
 /* the level: your count rides just under the surface, at the right */
-.r16-lvl { position: absolute; z-index: 3; right: var(--spacing-page); font: var(--font-weight-secondary) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink); pointer-events: none; transition: opacity var(--duration) var(--ease); }
+.r16-lvl { position: absolute; z-index: 3; right: var(--spacing-page); font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); pointer-events: none; transition: opacity var(--duration) var(--ease); }
 .r16-lvl.is-off { opacity: 0; }
-.r16-lvl b { font: var(--font-weight-money) var(--text-money-row) / 1 var(--font-money); margin-right: 2px; }
+
 .r16-pfoot { position: relative; z-index: 2; margin: var(--spacing-lg) var(--spacing-page) 0; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
 
 /* ---------- Option 3: one sun dot on the You tab ---------- */
@@ -159,28 +172,29 @@ button.r16-row { cursor: pointer; }
 .r16-dot { position: absolute; top: 8px; left: 50%; margin-left: 7px; width: 10px; height: 10px; box-sizing: border-box; border-radius: var(--rounded-full); background: var(--color-primary); border: 1px solid var(--color-line-tint); box-shadow: 0 0 0 2px var(--color-bg); }
 
 /* ---------- Option 1: the Pool page header (three lines: the name with its streak, the balance, one meta line) and the sealed moment ---------- */
-.r16-hrow { display: flex; align-items: center; justify-content: center; gap: 6px; }
-.r16-hrow .r16-mk { margin-top: 2px; }
 .b-cline [hidden] { display: none; }
 .r16-sm { margin: var(--spacing-xl) 0 var(--spacing-md); }
 .r16-sm__o { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--rounded-card); }
-.r16-sm .r16-mc--moment { width: 100%; height: auto; aspect-ratio: 350 / 221; border-radius: var(--rounded-card); clip-path: inset(0 round var(--rounded-card)); box-shadow: var(--shadow-hairline); }
-.r16-pw--moment { width: 100%; aspect-ratio: 350 / 221; }
+.r16-sm .r16-mc--moment { height: auto; border-radius: var(--rounded-card); clip-path: inset(0 round var(--rounded-card)); box-shadow: var(--shadow-hairline); }
+.r16-pw--moment, .r16-sm .r16-mc--moment { width: 240px; aspect-ratio: 350 / 221; } /* the photo-moment width */
+.r16-sm__o { width: auto; display: inline-block; }
 .r16-sm__o:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
 .r16-frow .r16-frow__i { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--rounded-full); background: #E6F7FF; box-shadow: inset 0 0 0 1px #fff; --mk-c: color-mix(in srgb, var(--color-red) 52%, #DDF4FF); }
 .r16-frow .r16-drop__o { stroke: #fff; stroke-width: 1; }
+.r16-frow .r16-drop { width: 14px; height: 18px; }
+.r16-frow--m .r16-frow__i { background: var(--color-soft); box-shadow: none; --mk-c: color-mix(in srgb, var(--color-ink) 40%, transparent); }
+.r16-frow--m .r16-drop__f { fill: none; }
 /* Fill the card: the add that opens the look says so under the amount */
 .r16-opens { display: block; margin-top: 6px; font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-on-red); }
 
 /* ---------- Option 2: the sealed pass at the back of the Wallet (a new pass in Apple Wallet): the neutral covered card under the white
    cover, only its top edge showing, its top corner turned up ---------- */
-.p11-wallet.r16-wl { padding-top: calc(var(--r16-peek, 46px) + var(--n) * 78px); }
-.p11-wallet.r16-wl .p10-wcard { top: calc(var(--r16-peek, 46px) + var(--i) * 78px); }
-.r16-wpass { position: absolute; z-index: 0; left: 0; right: 0; top: 0; height: 221px; padding: 0; border: 0; border-radius: var(--rounded-card); background: none; cursor: pointer; text-align: left; }
+.r16-wpass { position: absolute; z-index: 0; left: 0; right: 0; top: calc(-1 * var(--r16-peek, 14px)); height: 221px; padding: 0; border: 0; border-radius: var(--rounded-card); background: none; cursor: pointer; text-align: left; }
 .r16-wpass .r16-pw--pass { width: 100%; height: 100%; }
-.r16-pw--pass .r16-cov { justify-content: flex-start; align-items: flex-start; padding: 13px var(--spacing-page); box-sizing: border-box; }
-.r16-wpass__t { font: 600 var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
-.r16-wpass.is-ready .r16-wpass__t { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r16-pw--pass { --r16-ci: 2px; }
+.r16-pw--pass .r16-cov { justify-content: flex-start; align-items: flex-start; padding: 0 var(--spacing-page); box-sizing: border-box; }
+.r16-wpass__t { font: 600 var(--text-caption) / 12px var(--font-body); color: var(--color-ink-2); }
+.r16-wpass.is-ready .r16-wpass__t { font-weight: var(--font-weight-body-strong); color: var(--color-ink); }
 .r16-wpass:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 /* the Home front card's dollar mark ("$60 to the Sunset look", R12) counted dollars toward a look; R16's rule is never dollars */
 #s-home .r12-mark { display: none; }
