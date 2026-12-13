@@ -12,18 +12,18 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=17f';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var V = '?v=17g';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
   var KEY = 'r17e-ratings';                           /* where the ratings live in localStorage (17e's, kept in 17f: the same three filters to rate) */
   var APP = function () { return window.R17; };       /* the round's API: .flt (the filter showing), .opt (the friend's action), .play(kind), .feel() */
   /* 17e: the filter is the first thing to rate, as options (1 interest row, 2 one search, 3 set it on you) */
   var HOME = { '1': 's=discover&flt=1', '2': 's=discover&flt=2', '3': 's=discover&flt=3' };
-  var LINK = function (opt, extra) { return location.pathname + '?' + (HOME[opt] || HOME['1']) + (extra || '') + '&v=17f'; };
+  var LINK = function (opt, extra) { return location.pathname + '?' + (HOME[opt] || HOME['1']) + (extra || '') + '&v=17g'; };
   var CUR1 = function () { var A = APP(); return (A && A.flt) || '1'; };
   /* 17f: the friend's action is locked (Make a plan, with Message beside it), so the second options group is gone; a still shows the result */
-  var LINK2 = function () { return location.pathname + '?s=friend&who=nia&v=17f'; };
+  var LINK2 = function () { return location.pathname + '?s=friend&who=nia&v=17g'; };
   var CUR2 = function () { var A = APP(); return (A && A.opt) || '1'; };
   var NEEDS = {};
-  var ROUND = { title: 'Round 17 · the filter (17e, 17f)', status: 'Your note: a filter after all, just a better one, with room for your own. Three ideas, each with a custom interest. 17f locks the friend’s action from your ratings: Make a plan, with Message beside it. Before is 17d.',
+  var ROUND = { title: 'Round 17 · the filter (17g)', status: 'Your note: a filter after all, just a better one, with room for your own. Three ideas, each with a custom interest. 17g applies the judges’ fixes to all three (you decide). The friend’s action is locked: Make a plan, with Message beside it. Before is 17d.',
                 optsTitle: 'The filter', optsSub: 'Three ideas, each with a custom interest. Tap one to open it; rate each below.',
                 changesTitle: 'What changed in the lock (17c | 17d), and the friend’s action, locked (17f)' };
   var OPTS = [{ id: '1', name: 'Interest row', state: 'Google Maps’ row: For you, Sports… and + Add your own', img: 'flt-1' },
@@ -33,12 +33,12 @@
   /* 17e: right after the filter's options: each one choosing a filter, then karaoke (nothing yet: be the first) and pickleball (a match);
      then Before (17d, no filter) | After for the option that is open */
   var FMARKS = {
-    '1': [[366, 119, 'One row under the subtitle: For you first (yours: Sports, Food, Music), then the six, then + Add your own. It scrolls sideways, with a fade at the right'],
-          [195, 300, 'A filter answers on the radar: one ripple; pins that don’t match sink and fade, matches rise in']],
-    '2': [[352, 128, 'One search: anything you type narrows the radar and the list as you type; what you’re into, popular and recent searches when you tap it'],
-          [195, 300, 'For you shows until you search']],
-    '3': [[290, 467, 'One quiet line: For you · Sports, Food, Music. Tap For you for Everything; Edit (or your face) opens the interest tiles'],
-          [195, 272, 'Your face opens the same tiles']] };
+    '1': [[366, 119, 'One row under the subtitle: For you, a round + to add your own, then yours (Sports, Food, Music), then More (every category). A 24pt fade at the right'],
+          [195, 290, 'The radar is trimmed to 300, so the list starts above the fold. A filter answers with the ring: pins that don’t match sink as it reaches them, matches rise']],
+    '2': [[352, 128, 'One search, “Find a plan”: typing narrows the radar and the list; it offers to save whole words as one of yours'],
+          [250, 165, 'At rest, what For you means: Sports, Food, Music']],
+    '3': [[240, 467, 'For you | Everything as a segmented control; Edit opens the tiles of what you’re into'],
+          [120, 511, 'Each name shows just that one; your list stays as it is']] };
   var TOP = [{ title: 'Each one: a filter, then karaoke and pickleball', clipsOnly: true, clips: ['k-flt1', 'k-flt2', 'k-flt3'], caps: ['Option 1', 'Option 2', 'Option 3'], play: 'f-karaoke' },
              { title: 'Discover: 17d (no filter) | the option that is open', w: 390, h: 844, before: 'f-before', after: 'f-after-1', play: 'f-pick', marks: FMARKS['1'], dyn: true }];
   /* the lock's changes: 17c | 17d of the same state. marks: [x, y, note] in the image's own points (w × h), on the After side */

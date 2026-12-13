@@ -1,5 +1,28 @@
 # Round 17 · Moments and Discover, a light review
 
+## 17g · the filter, one fix loop (`FIXES-FILTER.md`; blind judges: F1 6.5/6.5/6.5, F2 6/7/6, F3 5.5/5.5/5; all three fixed, he decides; this section wins over everything below)
+- **All three:**
+  - **The answer is timed to the ripple.** The ring carries it: as it reaches each pin, the pin bobs 3pt. A non-match then sinks 8pt, scales to 0.92 and fades (300ms, spring easing), leaving a small ring at its spot. Matches rise from 8pt below, at least 40ms apart. Any pin the ring never reaches changes when the ring ends. The list still changes at once.
+  - **No match:** "Nothing for karaoke nearby yet" (13, ink 2) sits inside the radar under your face, and the ring labels step aside. The quiet "Start a karaoke Pool" stays under the radar. There is no count and no "None yet".
+  - **Distinct photos:** eight open Pools, no two on the same photo. Run club and Noodle night are cut. Pickleball and Acoustic jam have new photos from Unsplash, like the others (`img/r8/pickleball.webp`, `jam.webp`, credited in `img/r8/CREDITS.md`).
+- **F1 (the row):**
+  - The row is For you, a 44 round "+", yours (your own first, then Sports, Food, Music), then More.
+  - "+" and More open the same medium sheet, "Show plans for": every category, then "Add your own" with its label above the field, three ideas and Done. "+" puts the cursor in the field.
+  - A category chosen in the sheet joins the row while it is chosen. The chosen pill stays in view, and the right-edge fade is 24pt.
+  - The radar field is 300. Its places are unchanged: a uniform scale put names on the rings, so instead the ripple grows as if the field were 340 and still reaches every pin. The list now starts above the fold at 390×664.
+- **F2 (one search):**
+  - The focused field is white with the float shadow and no ink outline. The search panel continues the page's own gradient, so there is no band edge.
+  - At rest, "For you · Sports, Food, Music" sits under the field. FIXES asks for ink 3, but on the sky ink 3 falls under 4.5:1, so it is ink 2, per the DESIGN.md note.
+  - The placeholder is "Find a plan".
+  - "Save “…” as one of yours" offers whole words only: the known word you are typing ("pick" offers "pickleball"), or what you typed once you press Return. Saving shows the toast "Karaoke is in For you".
+- **F3 (set it on you):**
+  - "For you | Everything" is a segmented control, with Edit at its right.
+  - Under it is your list. Each name is a 44-wide button that shows just that one and leaves your list alone; tap it again for For you.
+  - Adding a word never unticks the others. Your own tiles are white with the hairline shadow and the word inside in 16 body-strong. No tile has an ink outline, and "Add your own" is a white tile with an unboxed field.
+  - Your face no longer opens Edit.
+- **Also:** the Discover footnote is ink 2, because on a short list it can sit in the tab bar's shadow.
+- **Versions:** `?v=17g`. Checks: 382 of 382 pass.
+
 ## 17f · the friend's action, locked (his 17d ratings at the end of `RATINGS.md`: Make a plan yes 8, Message yes 7, Start a Pool no, the rule no; this section wins over everything below)
 - **The dock:** the sun "Make a plan with Nia" opens the "Plan with Nia in…" sheet. Message, the quiet second action, sits on the sun's left in the same dock: a 52 round white button with the hairline shadow, a speech bubble, aria-label "Message Nia" (Instagram's profile: Follow, then Message). It opens "You and Nia", the Pool of two.
 - **Removed:** Start a Pool, `&act=` and the panel's options for the friend's action. The panel shows the locked result as five stills instead (`act-locked`, `act-1`, `act-2`, `act-r`, `act-rp`).
