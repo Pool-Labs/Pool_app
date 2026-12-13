@@ -1,0 +1,253 @@
+# Round 17 · Moments and Discover, a light review
+
+`r17/` is a copy of `r16/` with the R16 lock pinned (`r16.js` OPT 4, `app.js` OPT 1). Everything new lives in `r17.js` and `r17.css`, loaded last (before `switcher.js`); `index.html` versions every file `?v=17a`. `r16/` is untouched. Brief: `BRIEF.md`. References: `REFS.md`. Names, photos, places, plans and amounts are examples, labelled once per screen.
+
+This is one version each, not three options: the Moments tab with a friend's page, and Discover with an open Pool and joining it, rebuilt on DESIGN.md with the locked physics folded in. The review panel shows Before (the R16 lock) | After of the same states.
+
+## How it hooks in
+- The app still renders its screens. `r17.js` replaces the Moments tab's content as it appears (a MutationObserver, before paint), as R16 did for You.
+- Discover: `R8Discover.mount` is wrapped at load, before the app boots. Its root keeps R8's click handler, so the quiet "Start an open Pool" (`data-dx-start`) and the rank row (`data-dx-seeall`) still open R8's start and ranks screens.
+- A friend's page (`#s-friend`) and an open Pool (`.dx-layer.r17-op`) are R17's own pushed layers. Opening a Pool from either: its back comes home to Moments (`S.poolFrom = 'moments'`).
+- The Moments tab borrows the Pool page's sticker code through a scope (`R13B.scope`, see Patches): the set, the tray, grab, lift, slap, flick, spring-back, make one.
+
+## Eye path and the one action per screen
+**1 · Moments** (`?s=moments`). It has Home's sky and Home's header behaviour: the title scrolls with the page.
+- The page: "Moments" (34) and "Only friends. Only Pools you're in." (14 ink 2).
+- Eye path: who has something new (the faces), what just happened (the newest moment: who, what, which Pool, how much, the photo), what I can do (stick one on).
+- The one action is the sticker button on each photo moment, in the caption row. There is no sun button on a feed.
+- **Faces row** (Instagram stories): 64 circles, names 13 ink 2.
+  - A 2.5pt sky ring while new; none once seen.
+  - Newest first, so a friend who just added comes to the front.
+  - A tap opens their page.
+- **Photo moment.** First the receipt-row header (56):
+  - avatar 40, "**Nia** spent on hot pot" (16);
+  - the mini Pool card, then "Friday dinners · 12 min" (13 ink 3);
+  - "−$86" at the right (Titan One 20, ink, true minus).
+
+  Then the photo: 296 tall, the Pool page's photo moment, page-padded, radius 24. It carries its stuck stickers (`PLACED`, 56, tilted). Under it is the Pool page's caption row: the caption (16), "Tess stuck one on" (13 ink 3), and the sticker button at the right.
+- **Stickers are the reactions** (the Pool page's code and set, as they are):
+  - The sticker button opens the tray in the caption's place: "+" first, then the set.
+  - Drag: it lifts to 1.15 with a growing shadow and slaps on. A tick on the lift, a thump on the slap.
+  - A flick throws it in an arc onto a spot that covers no face. New spots for the two photos the Pool page doesn't carry: `SPOTS17`.
+  - Let go outside the photo and it springs back.
+  - **Double-tap the photo** (Instagram's, as a Pool sticker): your most recent sticker slaps where you tapped. That is Drippy, or your own once you've made one. It goes 1.25 → 1 on a spring (ζ 0.5) with its tilt, and a thump.
+  - **Tilt:** a vinyl sheen slides across each stuck sticker. It is a soft diagonal white band, 0 → 18% → 0, about 30% of the sticker wide, cut to the sticker's own shape by a mask. The sticker's shadow shifts up to 1.5pt. Nothing else moves with tilt.
+- **Money rows**: plain receipt rows (56), hairlines between, no box.
+  - Each row: avatar 40, "**Jules** added" (16), the mini Pool card + "Nia's birthday · 1 d" (13 ink 3), "+$25" (Titan One 20, ink).
+  - **Long-press** (450ms, a tick; Messages tapback) floats the sticker set above the row in a white pill (float shadow, radius full).
+  - Pick one: it flies to the avatar's bottom-right and slaps on as a 28 die-cut, thump. A tap outside closes the pill.
+  - Keyboard: ContextMenu or Shift+F10 opens it, Esc closes it.
+  - A tap on a row (or a header) opens that friend's page.
+- **A friend's add arrives** (`&r17=live`, or pull to refresh with the iOS spinner):
+  - A new row slides in at the top (240ms), and the rows under it move down on a spring.
+  - Kayla's face comes to the front of the faces row with its ring.
+  - **The locked drop** (the Pool page's bead-neck-teardrop, at this scale) falls from her face's lower rim, clear of her name, into the row's mini card.
+  - At the card's surface: a tiny crown and a white ripple, and the card's water rises a hair (0.80 → 0.86).
+  - A tick as it lets go, a soft thump as it lands.
+- **One group moment from R16**: "Friday dinners unlocked a new look", the sealed look moment.
+  - It sits between the second and third photo moments: the Pool's covered card under the white peel cover, 240 wide, its corner turned up.
+  - "Anyone in Friday dinners can open it" (13 ink 3).
+  - A tap opens the Pool page at it (`R16.pushSealed` if the chat doesn't have it yet).
+- Newest first, one continuous feed, no section headers. "Names, photos and amounts are examples." once, at the end.
+
+**The mini Pool card** (new part)
+- 24 × 15, radius 4, the Pool's water with the card face's deepening (`POOLC` top → deep).
+- A 1px white 16% top edge, no text.
+- Its water stands at 80% under a lighter glass of the same colour (34% over white), so a drop can raise it.
+
+**2 · A friend's page** (`?s=friend&who=nia`, new).
+- Pushed from Moments: "‹ Moments" (16 bold) top-left, swipe-back from the left 20pt, the tab bar hidden. Esc also goes back.
+- Eye path: who (face 88, "Nia" in 26, "In 2 Pools with you" 14 ink 2), then what you share, then what you did together.
+- **Pools you share**: rows (64).
+  - Each row: the covered card 44 × 28 (radius 6, `R16._mini`), the name (16 bold), the streak mark from R16 ("7 weeks", the drop in the Pool's colour, 13), a chevron.
+  - A tap opens that Pool.
+- **Moments together**: the Instagram profile grid.
+  - 3 columns, 4pt gaps, square crops, radius 12. The stuck stickers show small (24), mapped from the feed's 350 × 296 frame to the square crop.
+  - A tap opens that Pool at the moment. "Only moments from Pools you're both in." (13 ink 3).
+- **The one action**: sun, low in the thumb zone, "Start a Pool with Nia". It sits above the home indicator, with an 8pt fade above it. It shows the toast "Example · starting a Pool comes in the next round".
+- No money totals, no counts of what she added, no rings.
+- The header takes the page's colour blurred (82%) with a hairline and the 8pt fade once scrolled.
+- **Data, not the brief's number:** Nia is in 2 of your Pools (Friday dinners and Spring trip). Nia's birthday is a surprise Pool without her, so her page says "In 2 Pools with you". Tess's and Kayla's say 3.
+
+**3 · Discover** (`?s=discover`).
+- The page: "Discover" (34) and "Open Pools near you. Plans only, money stays in private Pools." (14 ink 2).
+- Eye path: you in the middle, the plans around you, the list of this week, one rank.
+- The one action is a quiet button ("Start an open Pool"). There is no sun on the root.
+- **The light radar** (the hero; the lab's radar redone).
+  - The field: about 340 tall, full bleed, white at the centre to sky 3 at the edges, feathered 32pt into the page top and bottom (no box).
+  - Two rings (line-tint, 1pt) labelled "0.5 mi" and "1 mi" (13 ink 3) on their right.
+  - **You**: your face 56, a 3pt white ring, the float shadow.
+  - **It is water.** On mount the locked teardrop (sky) falls onto your face with a small crown, and the first ripple leaves. Then a ripple every 3.2s: a 1.5pt sky ring at 45% → 0 as it grows to the field's corners, 2.4s, ease-out (canvas).
+  - **Pins**: a 44 photo circle with a 2pt white ring and the hairline-soft shadow; the name under it (13, 600, ink, one line, ellipsis). Pickup soccer has no photo, so it shows the R8 map art, cropped.
+  - Pins sit at their bearing and distance: example offsets in `RAD`, with 1 mi = 120pt. The list reads its distances from the same numbers. Laid out so no pin or name overlaps another, your face, the ring labels or the filter (checked by a script).
+  - When a ripple passes a pin, it **bobs like a buoy**: an impulse on a spring (k 190, ζ 0.5), down about 3pt and back. A tick, at most one per 400ms.
+  - **Tilt**: pins drift up to 6pt toward the low side, each with its own weight (0.62–1) and lag. You stay put.
+  - Reduced motion: no drop, no ripples, no drift.
+- **One filter**, top right over the radar: an iOS pull-down menu button, "All vibes ⌄" (14 bold on a white pill 36 tall, the hairline-soft shadow; 44 to touch).
+  - The menu (Expedia 761e1d1c): a `popover`, white, radius 12, the float shadow, rows 44 with hairlines, a check on the chosen one.
+  - Choices: All vibes, Food, Music, Sports, Outdoors, Games, Study. `menuitemradio`; arrows, Home and End; Esc and an outside tap close it.
+  - Choosing fades the other pins and rows out (160ms), with a tick. The count follows ("2 open Pools").
+  - A tap on a pin opens its open Pool.
+- **"This week near you"** (16 bold) with "7 open Pools" (13 ink 3) at the right.
+  - Rows (72): photo 56 (radius 12); title (16 bold) with "7 going" (14 ink 2) at the right of the same line, so the place line never truncates; then "Sat 10 am · Tower Grove · 1.2 mi" (14 ink 2). Hairlines, no box.
+  - Then a quiet button (44, soft, full width): "Start an open Pool". It opens R8's start screen, conformed.
+- **One rank row**: "Friends' Pools this month" (16 bold), "Friday dinners is #3 by plans done" (14 ink 2), a chevron. It opens the ranks screen, conformed (below). Never money.
+
+**The start and ranks screens** (existing, conformed)
+- Sizes are 16 / 14 / 13, 34, the back button 16 bold, "Example" 13.
+- Every control's hit area is 44, through a transparent border; the look is unchanged.
+- The duplicate example line is hidden, so "Example" is said once.
+- On ranks, the boxed #3 card and its progress bar are replaced by the rank row. The leaderboard is flat rows (no box, no highlighted tile).
+- The Drip metric is now named Droplets.
+
+**4 · An open Pool** (`?s=dx-open`, or `?s=open&id=court`; Partiful and Luma).
+- Pushed. The photo is full bleed at the top (300), with the 44 round white back button (`.b-circ`) and "Example" as today.
+- Below it, the page is **the open Pool's own light tint**. Each open Pool has one of the four Pool colours; Pickup basketball is sun, so `pool-sun-tint`.
+- The title in 26, "Sports · 18+" (13 ink 3, no chips), the lock line (14 ink 2), the description (16).
+- Rows on `line-tint` hairlines (≥ 56), each with a plain 22 line icon (no tile):
+  - **When**: "Saturday, Dec 5 · 10 am" / "About 2 hours".
+  - **Where**: "Courts at Tower Grove Park" / "Exact spot once you're in", with a 64 × 48 map crop (radius 12) from R8's map art at the right.
+  - **Going**: "7 going · 3 spots left" / "Owen, your friend, is going", with the faces overlapping (28) on the line under. People you haven't met show as initials.
+  - **Host**: "Hosted by Dani" / "Dani approves everyone who joins".
+- One sun button, low: **Ask to join**.
+- **Joining**, a tap:
+  - The page scrolls the going faces into view.
+  - Your face (28) lifts from the button along an arc, the faces after your friend open a 22pt gap on a spring, and your face gathers into a bead of the open Pool's colour.
+  - It falls as the locked teardrop (a tick) into the gap and lands with a small crown (a thump). Your face pops in on a spring.
+  - The text reads "8 going · 2 spots left". The button turns quiet: "Requested", with "Dani approves everyone who joins" (13 ink 3) under it.
+  - About 1.6s later (example), the toast "Dani let you in" and the sun "Add to calendar". It shows the toast "Added to your calendar".
+  - `&r17=join` plays it.
+
+## What was removed
+- **Moments:** the R8 sizes (13.5, 14.5); the Pool pills; the word stickers on photos; the emoji reaction pills and their "+".
+- **Discover root:** the #3 card and its progress bar; the Friends / Near you segment; the "Ranked by" sort and the info button; the boxed lists; the mini map card and the full-screen map; the ink "Start an open pool" button.
+- **The open Pool page:** the chips (vibe, 18+); the boxed icon tiles; the rounded sheet over the cover; the "Request sent" card; Report and Block (still in R8's own page for now); the second examples line.
+- **Ranks:** the boxed card, the progress bar, the boxed list, the highlighted row.
+
+## Familiar patterns and their sources (Mobbin ids in `REFS.md`)
+- Instagram stories row and post (f8fa1b7f, feeb443c).
+- Instagram profile grid (effb2924).
+- Messages-style tapback (Messenger d5f6630c, Instagram d0d7bc4b).
+- Locket feed and grid (ec943fef).
+- Luma and Partiful event page and join (fc225571, f67fc557, f5ba6d0e).
+- Instagram's map, Snap Map and Rodeo pins (567fef6d, fcf39c09, 990a7f50).
+- Expedia's native pull-down menu (761e1d1c).
+- iOS pull to refresh, swipe-back and "‹ Moments" (system).
+- Modern Web Guidance (menu, context menu, pull-to-reveal, toast, motion, natural interactions, form factor) shaped:
+  - the popover menu (menuitemradio, arrow keys, focus restore, opacity and scale under 150ms only with no-preference);
+  - the long-press menu's keyboard path;
+  - the horizontal faces scroller (native overflow, buttons as items);
+  - reduced motion handled case by case.
+
+## Motion, haptics and reduced motion
+- Interface transitions are 140–240ms on `cubic-bezier(.2,.9,.25,1)`: the push of a friend's page, the open Pool layer, the menu, the pin and row fades (160ms), the row slide-in (240ms).
+- Physics runs on R12's frame loop and springs:
+  - the drop (gravity 1900pt/s²) and the lift → slap → spring;
+  - double-tap (1.25 → 1, ζ 0.5) and the buoys (k 190, ζ 0.5);
+  - the faces' gap (ζ 0.62) and the rows moving down (ζ 0.78).
+- Haptics (`R12.kit.tick` and `thump`):
+  - ticks: the long-press, the menu, a vibe chosen, the pull armed, a drop letting go, a buoy (≤ 1 per 400ms), Ask to join;
+  - thumps: every slap, a drop landing.
+- The gyroscope (`R12.kit.T`) drives the sticker sheen and the pins' drift only.
+- Reduced motion: 200ms crossfades for the pushes and the live row; no drop, ripples or drift; joining completes with no drop; the sticker slap at half length (R13's own).
+- `&still=1` shows every screen settled.
+
+## Deep links
+- **Moments:** `?s=moments`, with `&r17=live`, `&r17=pull`, `&r17=dbl`, `&r17=tapback`, `&r17=stickers`, `&r17=sealed`.
+- **A friend's page:** `?s=friend&who=nia` (also `tess`, `kayla`, `jules`, `owen`, `imani`).
+- **Discover:** `?s=discover`, with `&r17=ripple`, `&r17=drift`, `&r17=vibes`, `&r17=rank`.
+- **An open Pool:** `?s=dx-open` (Pickup basketball) or `?s=open&id=court|mic|games|trail|study|soccer|food`, with `&r17=join`.
+- **The existing screens:** `?s=dx-ranks`, `?s=dx-start`.
+- **Every link:** `&still=1` (settled), `&review=1` (opens the panel).
+
+## The review panel (`switcher.js`, config only)
+- The body gained only two generic config hooks: `ROUND.optsTitle` and `ROUND.optsSub` (the section's heading and line).
+- `V = '?v=17a'`, `KEY = 'r17-ratings'`. There is no options picker. Four screens are phone previews that open them: 1 Moments, 2 A friend's page, 3 Discover, 4 An open Pool. Each is rated MOM, FRIEND, DX or JOIN: Yes/No, 1–10 and a note.
+- **What changed**: seven drag-to-compare Before (`/r16/?opt=4`) | After (`/r17/`) pairs of the same state and viewport, with numbered sun markers and a numbered list:
+  1. Moments top
+  2. the money rows
+  3. the friend's page (Before: a face tap only scrolled the feed)
+  4. Discover top
+  5. the list and the rank row
+  6. the open Pool
+  7. joining, after the tap
+- Clips sit side by side where a Before exists (the live add, the friend tap, joining). There are single clips for the tapback, the radar and the drift, the filter and the open page.
+- **Play it** has 12 rows. **Keep or cut** has 16 rows, each with its own clip or still: `faces`, `mini`, `stickers`, `dbl`, `tapback`, `live`, `sealed`, `friend`, `grid`, `radar`, `bob`, `drift`, `vibes`, `tint`, `joindrop`, `rankrow`.
+- **Feel it**: the ticks, the real switch, and the iOS 26.5 note.
+- Assets: `r17/review/` (42 webp, loaded only when the panel opens).
+- The Before taps run with R16's `data-r16` lifted for the tap only (see Patches), so they show what R16 meant to do.
+
+## Patches to older files (all in `r17/`; `r16/` is untouched)
+- **`r16.js`, a bug fix.** `<html>` carries `data-r16="4"`, so the click handler's `closest('[data-r16]')` matched `<html>` and swallowed **every tap in the app**: R16's tab bar, Home's cards and Discover's buttons did nothing. It now reads `closest('[data-r16]:not(html)')`. `r16/` still has the bug.
+- **`r16.js`, exports.** `sealedCard`, `restCovers`, `mark` and `POOLC` are added to `window.R16` (the sealed look moment, its resting curl, the streak mark, the Pool colours).
+- **`r13c.js`, a scope.** `SCOPE` and `streamEl()` replace the hard-coded `#cstream` / `#bscroll` / `#bhead` / `#bfile` / `sec()` in `photoOf`, `tray`, `photoAt`, `slapAt`'s stuck line, `make` and `pick`. With no scope, or the Moments tab hidden, everything is the Pool page's as before.
+- **`r13c.js`, exports.** `STK`, `TILT`, `PLACED`, `SPOTS`, `MINE`, `placed`, `stuckLine`, `slotHTML`, `trayFor`, `grabbable`, `makeFile`, `pick`, `ic` and `scope` are added to `window.R13B`.
+- **`discover.js`, copy.** Every user-facing "pool" is now "Pool" (a hard rule), and the reward metric is "Droplets" (the R16 lock).
+- **`discover.js`, exports.** `window.R8Discover` exports `svg` (the map art), `push`, `pop` and `state`.
+- **`r17.css`: the tab bar** (all screens of this round).
+  - Its inactive labels use ink 3 (`#56627A`, DESIGN.md's lightest text); they were `#6B7686`.
+  - Its frost is white 88% (was 72%), so the labels keep 4.5:1 over the feed's photos. Same look.
+- **`index.html`**: loads `r17.css` and `r17.js`, and the comment lists the deep links.
+
+## Gate questions for DESIGN.md (not edited; lint 0 / 0)
+New parts this round would add, if he keeps them:
+1. **The mini Pool card** (24 × 15, radius 4, the Pool's water at 80% with the deepening, a 1px white 16% top edge).
+   - Can a part do it as is? The card face (`fill-card`) can't: it carries words.
+   - Can one stretch? Yes: a size variant of the covered card with no words and a visible level (`fill-card-mini`), plus a radius 4 token.
+2. **The light radar** (the field, two rings, you, pins, ripples, buoys, drift). This is new, and Pool's own: the water as a place.
+   - It needs its own spec: field 340, rings line-tint 1pt at 0.5 / 1 mi, pin 44 + 2pt ring, ripple 1.5pt sky 45% → 0 over 2.4s every 3.2s, bob k 190 ζ 0.5 ≤ 1 tick / 400ms, drift ≤ 6pt.
+3. **A friend's page.** A screen from existing parts (receipt-row-like rows, the covered card at 44 × 28, the streak mark, the photo grid, the sun button), so it needs no new part.
+   - Could the grid stretch `photo-moment`? Yes: a tile variant, square, radius 12 (`rounded.sm`).
+4. **The tapback tray.** A variant of the sticker tray: floating above a row, no "+", picks stick as a 28 die-cut on the avatar.
+   - This stretches `sticker`: add a 28 size, "on a row".
+5. Not a part: ink 3 is 4.45:1 on sky 2, the top of the page sky. DESIGN.md says ink 3 passes "on white and on sky 3". On Moments and Discover a caption can scroll through the top 40pt.
+   - That band sits under the status bar on an iPhone, so the checks skip the top 44pt.
+   - Say so in the Colors section, or move the sky's first stop.
+
+## Checked (Playwright, Chromium, paused clock, routes, no server): 171 of 171
+`r17/tools/judge.py checks` writes `/home/claude/judge/r17/checks.json`.
+- **17 screen states, each read as rendered:** Moments top, feed, rows, end, tray and tapback; the friend's page and the page scrolled; Discover top, list and menu; the open Pool, scrolled, requested and let in; ranks; start. For each:
+  - text sizes only Figtree 13 / 14 / 16, Fraunces 26 / 34, Titan One 20 / 34 (the money sign's Figtree inside a money figure counts as money);
+  - nothing under 13;
+  - touch targets ≥ 44;
+  - every word ≥ 4.5:1. A word is measured against the pixels under its own glyph box with the words hidden. Words under a pushed page, a sheet, the tapback or the tab bar are skipped (hit-tested), and so is the top 44pt (under the status bar on an iPhone);
+  - banned words, emoji, and Pool with a capital P;
+  - no console errors and no sideways overflow;
+  - at most one sun button;
+  - "Example" said once.
+- **The gestures, by Playwright pointer events:**
+  - Double-tap: the right sticker, where you tapped, at 1.2x on the first frame, and the caption line.
+  - The tray: "+" first, then the set.
+  - Drag: lift ≥ 0.9, then the slap. Flick: lands on a face-free spot. Spring-back.
+  - Tilt: the sheen and the shadow.
+  - Long-press: the pill sits above the row. Picking: the 28 die-cut at the avatar's bottom-right, and the pill closes. A tap outside closes it.
+  - Pull to refresh: the spinner, then the live row. The drop's order: row, fall, land. The water rises. Kayla goes to the front with her ring.
+  - The friend's page: from a face and from a row; swipe-back; "‹ Moments"; its parts; no money; the toast; a tile opens the Pool, and back lands on Moments.
+  - The radar: the drop and the first ripple, the buoys, the tick rate, the bob amplitude (1.5–4.5pt, no big rebound), the tilt drift (2–6pt, each different, you still).
+  - The menu: its items and the check. Choosing Sports fades the others (0.16s) and the count follows.
+  - A pin opens the tinted page. The rank row opens ranks with no box or bar and no money. The root's removed parts are gone. "Plans only" is said once.
+  - The open page's parts. Join: tick, fall, land, "8 going · 2 spots left", Requested, your face after your friend, the toast, Add to calendar, then its toast.
+- **The rest:**
+  - 390 × 664: the friend's sun, the open Pool's sun, the radar's filter and the start screen's Post are fully visible.
+  - Reduced motion: the live add, the radar and joining.
+  - 15 deep links, `&still=1` included, load with no errors.
+  - r17.js's strings have no banned words and no emoji.
+  - `npx -y @google/design.md lint DESIGN.md`: 0 errors, 0 warnings.
+
+## Judges' files (`/home/claude/judge/r17/`)
+- **Stills** (390 × 844 @2x):
+  - Moments: `after-mom`, `-feed`, `-rows`, `-tray`, `-drag`, `-dbl`, `-tapback`, `-tapped`, `-pull`, `-live-1..3`, `-sealed`.
+  - The friend's page: `after-friend`, `-grid`, `-tess`.
+  - Discover: `after-dx`, `-list`, `-menu`, `-sports`.
+  - The existing screens: `after-ranks`, `after-start`.
+  - The open Pool: `after-open`, `after-join-1..3`, `after-open-mic`.
+  - Before: `before-mom`, `-mom-rows`, `-friend`, `-dx`, `-dx-list`, `-open`, `-join`, `-ranks`.
+  - 390 × 664: `s664-friend`, `-open`, `-dx`, `-mom`.
+- **Clips** `ex-*.webp` and six-frame strips `ex-*-strip.png`: `dbl`, `drag`, `tapback`, `live` (+ `live-before`), `pull`, `radar`, `drift`, `vibes`, `join` (+ `join-before`), `friend` (+ `friend-before`), `open`, `rank`.
+
+## Not checked, or doubtful
+- **Not on a real iPhone** (no device here; not pushed, as asked). In a Safari tab, iOS's own edge-swipe (history back) may take the swipe-back before the page sees it; the "‹ Moments" button always works. Long-press on iOS relies on `-webkit-touch-callout: none` and `user-select: none` on the rows (set). The pull to refresh uses touch events with `preventDefault` at the top only.
+- **The drop in the live add is small** at the mini card's scale (a 4pt bead). It reads on a 2x still, but judge it on a phone.
+- **Pickup soccer has no photo**, so its pin and row show a crop of R8's map art (mostly park green). A real cover photo would read better.
+- **The radar's example layout** was solved for 390 wide. On a 430-wide phone the pins keep their offsets from the centre, so the field gets a little more air.
+- **The tab bar** contrast fix changes all screens of this round: frost 88% and ink-3 labels. Say if that should go to the gate.

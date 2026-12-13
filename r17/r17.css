@@ -1,0 +1,290 @@
+/* Pool · Round 17 · Moments and Discover, a light review (r17- prefix). Loaded last, before the review panel.
+   Every value comes from tokens.css (DESIGN.md): body 16 / 14 / 13, display 34 / 26, money 20; radii 4 (the mini card), 6, 12, 22, 24, full;
+   the 4px grid; transitions 140–240ms on --ease. Light only. Familiar patterns are named where they're used. */
+
+/* ---------- Shared ---------- */
+html.r17 { --r17-page: #A9E4FF; }
+.r17-lede { margin-top: var(--spacing-xs); font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-ex { margin-top: var(--spacing-xl); font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r17-h { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r17-cap { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r17-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.r17 button { -webkit-tap-highlight-color: transparent; }
+.r17-sun { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; padding: 0 var(--spacing-xl); border-radius: var(--rounded-full);
+  background: var(--color-primary); color: var(--color-on-primary); font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body);
+  transition: transform var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease); }
+.r17-sun:active { background: var(--color-primary-pressed); transform: scale(.98); }
+.r17-quiet { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--spacing-touch); padding: 0 var(--spacing-xl); border-radius: var(--rounded-full);
+  background: var(--color-soft); color: var(--color-ink); font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body);
+  transition: transform var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease); }
+.r17-quiet:active { transform: scale(.98); }
+:where(.r17-fr, #s-moments, .r17-dx, .r17-op, .r17-menu) :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+/* the mini Pool card (24 × 15, radius 4): the Pool's water with the card face's deepening, a 1px white 16% top edge, no text. Its water stands
+   a little under the brim (the glass above is the Pool's colour, lighter), so a friend's drop can raise it a hair */
+.r17-mini { position: relative; flex: none; display: inline-block; width: 24px; height: 15px; border-radius: 4px; overflow: hidden; isolation: isolate;
+  background: color-mix(in srgb, var(--mc-a) 34%, var(--color-bg)); vertical-align: middle; }
+.r17-mini > i { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--lv, .8) * 100%); background: linear-gradient(var(--mc-a), var(--mc-b)); }
+.r17-mini::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-bg) 16%, transparent); pointer-events: none; }
+
+/* the Pool page's line icons, as on the Pool page */
+#s-moments .b-i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* the map art inside a circle, a tile or a crop */
+:is(.r17-pin__c, .r17-orow__ph, .r17-map, .r17-cover) .dx-msvg { position: static; display: block; width: 100%; height: 100%; }
+
+/* the tab bar's frost a little whiter (88%, was 72%), so its labels keep 4.5:1 over the feed's photos (a contrast fix, same look) */
+html.r17[data-look="1"] .p8 .p8-tabbar { background: color-mix(in srgb, var(--color-bg) 88%, transparent); --k-ink-3: var(--color-ink-3); } /* and its labels in ink 3 (DESIGN.md's lightest text; was #6B7686) */
+
+/* faces (avatars) */
+.r17-av { flex: none; display: block; width: 40px; height: 40px; border-radius: var(--rounded-full); object-fit: cover; background: var(--color-soft); }
+
+/* ---------- 1 · The Moments tab (the page and header behaviour of Home: the sky, the title in the scroll) ---------- */
+#s-moments.r17-m .k-scroll { overscroll-behavior-y: none; }
+#s-moments .r17-mpage { position: relative; }
+.r17-mbody { will-change: transform; }
+/* faces row (Instagram stories, f8fa1b7f): 64 circles, names 13 ink 2 under, a 2.5pt sky ring while new */
+.r17-faces { display: flex; gap: var(--spacing-md); overflow-x: auto; overflow-y: hidden; margin: var(--spacing-lg) calc(-1 * var(--spacing-page)) 0; padding: var(--spacing-xs) var(--spacing-page);
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.r17-faces::-webkit-scrollbar { display: none; }
+.r17-face { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-sm); width: 72px; padding-top: var(--spacing-xs);
+  font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r17-face img { display: block; width: 64px; height: 64px; border-radius: var(--rounded-full); object-fit: cover; background: var(--color-soft); box-shadow: 0 0 0 0 transparent;
+  transition: box-shadow var(--duration) var(--ease); }
+.r17-face.is-new img { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4.5px var(--color-sky); }
+.r17-face span { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r17-face:active img { transform: scale(.96); }
+
+/* the feed: newest first, one continuous feed, no section headers */
+.r17-feed { margin-top: var(--spacing-xl); }
+.r17-feed > .b-pm { margin: 0; }
+.r17-feed > * + *, .r17-feed > .b-pm + * , .r17-feed > * + .b-pm { margin-top: var(--spacing-xl); }
+.r17-feed > .r17-row + .r17-row { margin-top: 0; }
+/* the receipt-row header (56): avatar 40, who and what (16), the mini card and the Pool · when (13 ink 3), the amount (money row, ink) */
+.r17-rr, .r17-row { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 56px; text-align: left; color: var(--color-ink);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.r17-row { padding: var(--spacing-sm) 0; touch-action: pan-y; }
+.r17-row + .r17-row::before { content: ""; position: absolute; left: 52px; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r17-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.r17-l1 { font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r17-l1 b { font-weight: var(--font-weight-body-strong); }
+.r17-l2 { display: flex; align-items: center; gap: 6px; min-width: 0; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r17-l2 > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-money.r17-amt { flex: none; font-size: var(--text-money-row); line-height: var(--leading-money); color: var(--color-ink); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.r17-avw { position: relative; flex: none; width: 40px; height: 40px; }
+/* the photo: page-padded, radius 24, at most 4:5 (the Pool page's photo moment: 296 tall), the stickers already stuck on it, tilted */
+.r17-pm .b-ph { margin-top: var(--spacing-sm); touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.r17-pm .b-pm__f { margin-top: var(--spacing-sm); }
+/* the vinyl sheen (tilt): a soft diagonal white band, 0 to 18%, about 30% of the sticker wide, cut to the sticker's own shape */
+.r17-pm .b-stk { filter: drop-shadow(calc(var(--sx, 0) * 1.5px) calc(1px + 9px * var(--lift) + var(--sy, 0) * 1.5px) calc(1.5px + 13.5px * var(--lift)) var(--shadow-ink-float)); }
+.r17-sh { position: absolute; inset: 0; pointer-events: none; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;
+  background: linear-gradient(115deg, transparent calc(var(--shx, 50%) - 15%), color-mix(in srgb, var(--color-bg) 18%, transparent) var(--shx, 50%), transparent calc(var(--shx, 50%) + 15%)); }
+
+/* the sealed look moment (R16): the Pool's covered card under the white peel cover, 240 wide, its corner turned up */
+.r17-sl .r17-sl__o { display: inline-block; padding: 0; border-radius: var(--rounded-card); }
+.r17-sl .b-pm__f { margin-top: var(--spacing-sm); }
+
+/* a sticker stuck on a money row (tapback): a 28 die-cut at the avatar's bottom-right */
+.r17-tbk { position: absolute; right: -6px; bottom: -7px; width: 28px; height: 28px; pointer-events: none; transform: rotate(var(--r, 0deg));
+  filter: drop-shadow(0 1px 1.5px var(--shadow-ink-float)); }
+.r17-tbk img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* the tapback tray (Messages tapback, d5f6630c): the sticker set in a white pill floating above the row, the float shadow, radius full */
+.r17-tb { position: absolute; z-index: 6; left: 0; display: flex; align-items: center; height: 56px; padding: 0 var(--spacing-xs); border-radius: var(--rounded-full);
+  background: var(--color-bg); box-shadow: var(--shadow-float); transform-origin: 40px 100%; }
+.r17-tb .b-ts { touch-action: auto; cursor: pointer; }
+.r17-row.is-held { z-index: 5; }
+.r17-row.is-held::after { content: ""; position: absolute; inset: 0 calc(-1 * var(--spacing-sm)); border-radius: var(--rounded-sm); background: color-mix(in srgb, var(--color-ink) 5%, transparent); z-index: -1; }
+.r17-fly { position: absolute; z-index: 40; left: 0; top: 0; pointer-events: none; will-change: transform; --lift: 0;
+  filter: drop-shadow(0 calc(1px + 9px * var(--lift)) calc(1.5px + 13.5px * var(--lift)) var(--shadow-ink-float)); }
+.r17-fly img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* pull to refresh: the familiar iOS spinner (eight spokes, ink 3), revealed above the title as the page is pulled */
+.r17-ptr { position: absolute; z-index: 2; left: 50%; top: calc(var(--k-safe-t) + 14px); width: 28px; height: 28px; margin-left: -14px; opacity: 0; pointer-events: none; color: var(--color-ink-3); }
+.r17-ptr svg { display: block; width: 100%; height: 100%; }
+.r17-ptr.is-spin svg { animation: r17-spin .8s steps(8) infinite; }
+@keyframes r17-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .r17-ptr.is-spin svg { animation-duration: 1.6s; } }
+/* the drop's layer (canvas over the screen, never takes a tap) */
+.r17-fx { position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; }
+
+/* ---------- 2 · A friend's page (pushed from Moments: "‹ Moments", swipe-back, no tab bar) ---------- */
+#s-friend { --t-bg: radial-gradient(90% 46% at 100% 0%, rgba(255, 216, 58, .14) 0%, rgba(255, 216, 58, 0) 100%), linear-gradient(180deg, #A9E4FF 0%, #DDF4FF 30%, #FFFFFF 62%);
+  z-index: 12; box-shadow: -14px 0 40px -26px color-mix(in srgb, var(--color-ink) 45%, transparent); }
+#s-friend.is-pushing { transition: transform var(--duration-slow) var(--ease); }
+.r17-ftop { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: calc(var(--k-safe-t) + 52px); padding: var(--k-safe-t) var(--spacing-md) 0 var(--spacing-xs);
+  display: flex; align-items: center; }
+.r17-ftop::before { content: ""; position: absolute; inset: 0 0 -8px; z-index: -1; opacity: 0; transition: opacity var(--duration) var(--ease);
+  background: linear-gradient(color-mix(in srgb, var(--r17-page) 82%, transparent) calc(100% - 8px), transparent);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); -webkit-mask-image: linear-gradient(#000 calc(100% - 8px), transparent); mask-image: linear-gradient(#000 calc(100% - 8px), transparent); }
+.r17-ftop::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--color-line-tint); opacity: 0; transition: opacity var(--duration) var(--ease); }
+#s-friend.is-scrolled .r17-ftop::before, #s-friend.is-scrolled .r17-ftop::after { opacity: 1; }
+.r17-back { display: inline-flex; align-items: center; gap: 2px; height: var(--spacing-touch); padding: 0 var(--spacing-md) 0 var(--spacing-xs); border-radius: var(--rounded-full);
+  font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); color: var(--color-ink); }
+.r17-back svg { width: 24px; height: 24px; stroke-width: 2.2; }
+.r17-back:active { opacity: .6; }
+.r17-fsc { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: calc(var(--k-safe-t) + 56px) 0 calc(var(--k-safe-b) + 112px); }
+.r17-fhead { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: var(--spacing-sm); }
+.r17-fhead img { width: 88px; height: 88px; border-radius: var(--rounded-full); object-fit: cover; background: var(--color-soft); box-shadow: 0 0 0 3px var(--color-bg), var(--shadow-hairline); }
+.r17-fname { margin-top: var(--spacing-md); font: var(--font-weight-display) var(--text-display-pool) / var(--leading-display-pool) var(--font-display); letter-spacing: var(--tracking-display);
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; color: var(--color-ink); }
+.r17-fhead p { margin-top: var(--spacing-sm); font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-fsec { margin-top: var(--spacing-xxl); }
+.r17-fsec .r17-h { margin-bottom: var(--spacing-xs); }
+/* Pools you share: rows (64) */
+.r17-prow { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 64px; text-align: left; color: var(--color-ink); }
+.r17-prows li + li .r17-prow::before { content: ""; position: absolute; left: 56px; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r17-prow .r16-mc { width: 44px; height: 28px; border-radius: 6px; clip-path: inset(0 round 6px); box-shadow: var(--shadow-hairline); }
+.r17-prow .r17-t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r17-prow .r17-mkl { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r17-prow .r16-mk--meta { color: var(--color-ink-3); }
+.r17-chev { flex: none; width: 20px; height: 20px; color: var(--color-ink-3); stroke-width: 2.2; }
+/* Moments together: the Instagram profile grid (effb2924): 3 columns, 4pt gaps, square crops, radius 12, the stuck stickers small */
+.r17-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-xs); margin-top: var(--spacing-sm); }
+.r17-tile { position: relative; display: block; aspect-ratio: 1; padding: 0; border-radius: var(--rounded-sm); overflow: hidden; background: var(--color-soft); }
+.r17-tile > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.r17-tile .r17-ts { position: absolute; width: 24px; height: 24px; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); filter: drop-shadow(0 1px 1px var(--shadow-ink-float)); }
+.r17-tile .r17-ts img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.r17-grid + .r17-cap { margin-top: var(--spacing-sm); }
+/* one action, sun, low in the thumb zone; the page scrolls under it with the 8pt fade */
+.r17-dock { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; padding: var(--spacing-sm) var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-lg)); background: var(--dock, var(--color-bg)); }
+.r17-dock::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 8px; background: linear-gradient(transparent, var(--dock, var(--color-bg))); pointer-events: none; }
+.r17-dock .r17-cap { margin-top: var(--spacing-sm); text-align: center; }
+
+/* ---------- 3 · Discover: one hero, the light radar ---------- */
+.r17-dx .r17-dxsc { padding-bottom: calc(var(--k-tab-h) + var(--k-safe-b) + 48px); }
+.r17-radar { position: relative; height: 340px; margin-top: var(--spacing-lg); }
+/* the field: white at the centre to sky 3 at the edges, feathered into the page top and bottom (no box) */
+.r17-field { position: absolute; inset: 0; background: radial-gradient(farthest-side at 50% 50%, var(--color-bg) 0%, color-mix(in srgb, var(--color-bg) 50%, var(--color-sky-3)) 55%, var(--color-sky-3) 100%);
+  -webkit-mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+.r17-ring { position: absolute; left: 50%; top: 50%; border-radius: var(--rounded-full); box-shadow: inset 0 0 0 1px var(--color-line-tint); pointer-events: none; transform: translate(-50%, -50%); }
+.r17-rl { position: absolute; top: 50%; transform: translateY(-50%); font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); pointer-events: none; white-space: nowrap; }
+.r17-rcv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.r17-me { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: var(--rounded-full); box-shadow: 0 0 0 3px var(--color-bg), var(--shadow-float); }
+.r17-me img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+/* pins: a 44 photo circle, a 2pt white ring, the hairline-soft shadow, the name under (13, 600, ink, one line) */
+.r17-pin { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; width: 128px; margin-left: -64px; margin-top: -22px; padding: 0 0 var(--spacing-xs);
+  transition: opacity 160ms var(--ease); }
+.r17-pin__in { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-xs); will-change: transform; }
+.r17-pin__c { display: block; width: 44px; height: 44px; border-radius: var(--rounded-full); overflow: hidden; background: var(--color-soft); box-shadow: 0 0 0 2px var(--color-bg), var(--shadow-hairline); }
+.r17-pin__c img, .r17-pin__c svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.r17-pin__n { max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink); }
+.r17-pin.is-out, .r17-orow.is-out { opacity: 0; pointer-events: none; }
+/* one filter (an iOS pull-down menu button, Expedia 761e1d1c): body-strong 14 on a white pill 36 tall, the hairline-soft shadow; 44 to touch */
+.r17-vb { position: absolute; z-index: 4; top: var(--spacing-xs); right: calc(var(--spacing-page) - var(--spacing-xs)); display: flex; align-items: center; height: var(--spacing-touch); padding: 0 var(--spacing-xs); border-radius: var(--rounded-full); }
+.r17-vb__p { display: flex; align-items: center; gap: var(--spacing-xs); height: 36px; padding: 0 var(--spacing-md) 0 14px; border-radius: var(--rounded-full); background: var(--color-bg); box-shadow: var(--shadow-hairline);
+  font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink); transition: transform var(--duration-fast) var(--ease); }
+.r17-vb__p svg { width: 16px; height: 16px; stroke-width: 2.4; }
+.r17-vb:active .r17-vb__p, .r17-vb[aria-expanded="true"] .r17-vb__p { transform: scale(.97); background: var(--color-soft); }
+/* the menu: native-style (white, radius 12, the float shadow, rows 44 with hairlines, the check on the chosen one) */
+.r17-menu { position: fixed; inset: auto; margin: 0; padding: var(--spacing-xs) 0; width: 208px; border: 0; border-radius: var(--rounded-sm); background: var(--color-bg); box-shadow: var(--shadow-float), 0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent);
+  color: var(--color-ink); overflow: hidden; transform-origin: 100% 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .r17-menu { opacity: 0; scale: .96; transition: opacity 140ms var(--ease), scale 140ms var(--ease), display 140ms allow-discrete, overlay 140ms allow-discrete; transition-behavior: allow-discrete; }
+  .r17-menu:popover-open { opacity: 1; scale: 1; }
+  @starting-style { .r17-menu:popover-open { opacity: 0; scale: .96; } }
+}
+.r17-menu button { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--spacing-touch); padding: 0 var(--spacing-lg);
+  text-align: left; font: var(--font-weight-body) var(--text-body) / 1 var(--font-body); color: var(--color-ink); }
+.r17-menu button + button::before { content: ""; position: absolute; left: var(--spacing-lg); right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r17-menu button:hover, .r17-menu button:focus-visible { background: var(--color-soft); outline: none; }
+.r17-menu button svg { width: 18px; height: 18px; stroke-width: 2.4; opacity: 0; }
+.r17-menu button[aria-checked="true"] svg { opacity: 1; }
+/* This week near you: rows (72), hairlines, no box */
+.r17-sech { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-md); margin-top: var(--spacing-xl); }
+.r17-sech span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r17-olist { margin-top: var(--spacing-xs); }
+.r17-orow { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 72px; padding: var(--spacing-sm) 0; text-align: left; color: var(--color-ink);
+  transition: opacity 160ms var(--ease); }
+.r17-olist li + li .r17-orow::before { content: ""; position: absolute; left: 68px; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r17-olist li.is-gone { display: none; }
+.r17-orow__ph { flex: none; width: 56px; height: 56px; border-radius: var(--rounded-sm); overflow: hidden; background: var(--color-soft); }
+.r17-orow__ph img, .r17-orow__ph svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.r17-orow .r17-t { gap: 2px; }
+.r17-orow__top { display: flex; align-items: baseline; gap: var(--spacing-sm); min-width: 0; }
+.r17-orow__top b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r17-orow__top span, .r17-orow__s { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); white-space: nowrap; }
+.r17-orow__s { overflow: hidden; text-overflow: ellipsis; }
+.r17-dx .r17-quiet { margin-top: var(--spacing-lg); }
+/* the one rank row (never money) */
+.r17-rank { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 64px; margin-top: var(--spacing-xl); padding: var(--spacing-sm) 0; text-align: left; color: var(--color-ink); }
+.r17-rank::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r17-rank .r17-t > span:last-child { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+
+/* ---------- 4 · An open Pool (pushed; the page is the open Pool's own light tint) and joining it ---------- */
+.dx-layer.r17-op { background: var(--op-tint); box-shadow: -14px 0 40px -26px color-mix(in srgb, var(--color-ink) 45%, transparent); transition: transform var(--duration-slow) var(--ease); }
+.r17-opsc { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: calc(var(--k-safe-b) + 128px); }
+.r17-cover { position: relative; height: calc(var(--k-safe-t) + 300px); background: var(--color-soft); }
+.r17-cover > img, .r17-cover > svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.r17-optop { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: calc(var(--k-safe-t) + 60px); padding: var(--k-safe-t) var(--spacing-page) 0; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.r17-optop > * { pointer-events: auto; }
+.r17-optop::before { content: ""; position: absolute; inset: 0 0 -8px; z-index: -1; opacity: 0; transition: opacity var(--duration) var(--ease);
+  background: color-mix(in srgb, var(--op-tint) 82%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 8px), transparent); mask-image: linear-gradient(#000 calc(100% - 8px), transparent); }
+.r17-op.is-solid .r17-optop::before { opacity: 1; }
+.r17-optop .b-circ svg { width: 22px; height: 22px; margin-left: -2px; stroke-width: 2.3; }
+.r17-optop .b-circ { box-shadow: var(--shadow-hairline), 0 4px 12px -6px color-mix(in srgb, var(--color-ink) 30%, transparent); }
+.r17-exl { display: inline-flex; align-items: center; height: 28px; padding: 0 var(--spacing-md); border-radius: var(--rounded-full); background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font: 600 var(--text-caption) / 1 var(--font-body); color: var(--color-ink-2); }
+.r17-opb { padding: var(--spacing-xl) var(--spacing-page) 0; }
+.r17-opt { font: var(--font-weight-display) var(--text-display-pool) / var(--leading-display-pool) var(--font-display); letter-spacing: var(--tracking-display); font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; color: var(--color-ink); }
+.r17-opb > .r17-cap { margin-top: var(--spacing-sm); }
+.r17-lock { display: flex; gap: 6px; margin-top: var(--spacing-md); font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-lock svg { flex: none; width: 16px; height: 16px; margin-top: 1px; stroke-width: 2; }
+.r17-desc { margin-top: var(--spacing-md); font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r17-facts { margin-top: var(--spacing-lg); }
+.r17-fact { position: relative; display: flex; align-items: flex-start; gap: var(--spacing-md); min-height: 56px; padding: var(--spacing-md) 0; }
+.r17-fact::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--color-line-tint); }
+.r17-fact:last-child::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--color-line-tint); }
+.r17-fact__i { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--color-ink-2); stroke-width: 1.9; }
+.r17-fact .r17-t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r17-fact .r17-t > span { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-map { flex: none; width: 64px; height: 48px; border-radius: var(--rounded-sm); overflow: hidden; position: relative; }
+.r17-map svg { display: block; width: 100%; height: 100%; }
+.r17-map i { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: var(--rounded-full); background: var(--color-ink); box-shadow: 0 0 0 2px var(--color-bg); }
+/* who is going: the faces overlapping (28) on the line under (Partiful, f67fc557); people you haven't met show as initials */
+.r17-going { position: relative; display: flex; align-items: center; height: 32px; margin-top: var(--spacing-sm); }
+.r17-gf { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-right: -6px; border-radius: var(--rounded-full); overflow: hidden;
+  background: var(--color-bg); box-shadow: 0 0 0 2px var(--op-tint); font: var(--font-weight-body-strong) var(--text-caption) / 1 var(--font-body); color: var(--color-ink-2); will-change: transform; }
+.r17-gf img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.r17-opdock { --dock: var(--op-tint); }
+.r17-opdock .r17-quiet { height: 52px; background: color-mix(in srgb, var(--color-ink) 7%, var(--op-tint)); }
+
+/* ---------- The existing start and ranks screens, conformed (sizes only; the ranks' boxed card and bar become the rank row) ---------- */
+html.r17 .dx-layer--ranks, html.r17 .dx-layer--start { background: var(--color-bg); }
+html.r17 .dx-ltop__t { font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+html.r17 .dx-back { font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+html.r17 .dx-exchip { height: 28px; padding: 0 var(--spacing-md); border-radius: var(--rounded-full); font: 600 var(--text-caption) / 1 var(--font-body); letter-spacing: 0; color: var(--color-ink-2); }
+html.r17 .dx-layer--ranks .r17-rank { margin-top: 0; }
+html.r17 .dx-layer--ranks .r17-rank::before { display: none; }
+html.r17 .dx-layer .dx-sec { margin: var(--spacing-xl) 0 var(--spacing-xs); }
+html.r17 .dx-layer .dx-sec__t { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+html.r17 .dx-layer .dx-seg button, html.r17 .dx-layer .dx-sort, html.r17 .dx-layer .dx-chip { font-size: var(--text-secondary); }
+html.r17 .dx-layer .dx-card.dx-list { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+html.r17 .dx-layer .dx-lrow { padding-left: 0; padding-right: 0; border-radius: 0; }
+html.r17 .dx-layer .dx-lrow.is-you { background: none; }
+html.r17 .dx-layer .dx-rk { font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink-2); }
+html.r17 .dx-layer .dx-t { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+html.r17 .dx-layer .dx-s { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+html.r17 .dx-layer .dx-v b { font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+html.r17 .dx-layer .dx-v small { font: var(--font-weight-caption) var(--text-caption) / 1.25 var(--font-body); color: var(--color-ink-3); }
+html.r17 .dx-layer .dx-ex, html.r17 .dx-layer .dx-lnote, html.r17 .dx-layer .dx-fine, html.r17 .dx-layer .dx-hint { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+html.r17 .dx-layer--start .dx-otitle { margin-top: 0; font: var(--font-weight-display) var(--text-display) / var(--leading-display) var(--font-display); letter-spacing: var(--tracking-display); }
+html.r17 .dx-layer--start .dx-oplan { font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); }
+html.r17 .dx-layer .dx-rule { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+html.r17 .dx-layer--start .dx-label { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+html.r17 .dx-layer--start .dx-input, html.r17 .dx-layer--start .dx-select { font: var(--font-weight-body) var(--text-body) / 1.2 var(--font-body); }
+html.r17 .dx-layer--start .dx-step output { font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+html.r17 .dx-layer--start .dx-step span { font: var(--font-weight-secondary) var(--text-secondary) / 1.3 var(--font-body); color: var(--color-ink-2); }
+html.r17 .dx-layer .dx-btn { font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+html.r17 .dx-layer .dx-act { background: linear-gradient(180deg, transparent 0, var(--color-bg) 8px); padding-top: var(--spacing-lg); }
+
+/* "Example" once per screen: the top bar already says it */
+html.r17 .dx-layer .dx-ex { display: none; }
+/* 44 to touch without changing the look: the visible pill stays, a transparent border reaches 44 */
+html.r17 .dx-layer :is(.dx-chip, .dx-seg button, .dx-sort, .dx-info, .dx-step button) { min-height: 44px; border: 4px solid transparent; background-clip: padding-box; box-sizing: border-box; }
+
+/* reduced motion: 200ms crossfades, no ripples (the canvas stays still) */
+@media (prefers-reduced-motion: reduce) {
+  .dx-layer.r17-op, #s-friend.is-pushing { transition: opacity var(--duration) var(--ease); }
+}
+html.r6-still.r17 .r17-pin, html.r6-still.r17 .r17-orow, html.r6-still.r17 .r17-menu, html.r6-still.r17 .dx-layer.r17-op { transition: none !important; }
