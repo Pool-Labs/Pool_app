@@ -1239,7 +1239,7 @@
 
   document.addEventListener('click', function (e) {
     if (!e.target.closest || !init()) { return; }
-    var t = e.target.closest('[data-r16]'); if (!t) { return; }
+    var t = e.target.closest('[data-r16]:not(html)') /* fix 13 Dec: <html> carries data-r16, so every tap was swallowed */; if (!t) { return; }
     var k = t.getAttribute('data-r16'); e.preventDefault(); e.stopPropagation();
     if (k === 'close') { var SH = R15K.top(); if (SH) { R15K.closeSheet(SH); } }
     else if (k === 'puton') { putOn(); }
