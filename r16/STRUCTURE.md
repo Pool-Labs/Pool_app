@@ -2,6 +2,40 @@
 
 A copy of `r15/` (the locked card screen, the R14 landing, the R13c2 Pool page) with rewards added in `r16.js` and `r16.css`. `r15/` is untouched. Brief: `BRIEF.md`. References: `REFS.md`. Names, photos, places, moments and amounts are examples ("Example" once per screen). Rewards have no cash value: no coins, points, credits or balances, nothing bought, nothing staked; progress counts moments you're part of and weeks together, never dollars.
 
+## Lock fixes (16d, `FIXES-LOCK.md`, after three blind judges and an iPhone check; this section wins over everything below)
+1. **The ice is the R15b pane, nothing hand-drawn** (`r16c.js`, `PageIce` rewritten).
+   - The frost is two CSS panes: white 22% over a 14% sky-3 wash, the R15 grain and a 6px backdrop blur, masked into a band feathered in from the page's edges over its whole width. It is gone by 20pt, before any bubble or face.
+   - The top corners reach 84pt. In the header the pane lies over the Pool's tint, its top band stops short of the title, and nothing is behind the $240.
+   - Fronds: 1pt stems with 0.75pt branches, white 45% settling to 25%. At most 10 per edge, mostly in the top corners, inside 17pt, clear of the buttons, title, balance and bubbles.
+   - The glint is a gradient in the pane at `--gx`, which follows R12's tilt.
+2. **The money is never iced.** The water keeps its colour and swell (the old freeze-the-water code is gone). A 7pt skin of the same pane with a 1px white top edge rides the moving surface, growing in from the walls. No fronds or cracks in the water.
+3. **The header stays three lines** (meta: "7 weeks · frozen · Example"); the header trust line is gone.
+   - The chat's frozen row: "Friday dinners froze at 7 weeks. Share a moment to thaw it." / "Your money and cards work as normal." (13 ink 3).
+   - "Share a moment" is said once on the page.
+4. **The frozen mark** in the lock is one crisp rounded pane 2pt round the drop and the number, with a 1px white edge and the same veils (`MiniIce`, `crisp`).
+   - The reminder keeps the unit: "7 weeks · ends tonight". "a photo or a plan keeps it" appears only if the line still fits; at 390 it doesn't.
+5. **The thaw** is one feathered radial clearing from the page's middle (a `mask-composite: intersect` layer).
+   - Four drips run low in the band into the water with a plink each.
+   - The skin splits in three places and fades as the water breaks free, with a crack and a small wave. Ticks and the sounds are as before.
+6. **No layout shift.** The header's height and `--b-top` don't change, and nothing in the chat moves in its layout (checked frame by frame). Only the locked glide to the new row remains.
+7. **Your photo.**
+   - Its tile shows a real photo through the Pool's colour: the example is `flash`, the first example photo that isn't the Pool's own cover (`hotpot`, which Clear shows).
+   - It is lighter than Clear: a brighter picture under a 42% multiply.
+   - The fair line sits right under the six, then a hairline, then Your photo.
+   - Picking opens its sheet with Wear it (sun) and Pick another (quiet, a real picker). Nothing is worn until Wear it.
+8. **Your looks**: the worn look keeps its ring and gets "Wearing" under its name (13 ink 3).
+9. **You** fades the list out over the last 8pt under the collapsed title (the R15 header rule), so nothing reads through its blur.
+10. **`clear.png`**: Clear owned and worn, its card presented.
+- **Version 16d** everywhere. The panel's frozen, thaw, reminder and Your looks notes are rewritten, and every before | after is re-rendered.
+- **DESIGN.md**: the reminder, the frozen streak and the iced Pool page, the look set and Your looks now say the above. Lint is 0/0.
+- **Checks**: 301 of 301. New:
+  - The ice's footprint is the difference between screenshots with and without it. Nothing lands inside the 20pt band, on the $240, the title, the meta line or any visible bubble.
+  - The skin is ≤ 8pt; the water keeps its swell.
+  - No layout shift; the crisp mark fills its rounded box.
+  - The trust line is in the row; the meta line reads "7 weeks · frozen".
+  - The radial thaw; Your photo's preview, its sheet and Wear it; Wearing; the You fade; 16d.
+- **Doubt**: on the light Pool tint the R15b pane is quiet. It reads mostly at the corners, through the skin on the water, the crisp mark and the row. Say if it should be stronger.
+
 ## The lock (16c, `?opt=4`, his ratings in `RATINGS.md`, built from `LOCK.md`; this section wins over everything below)
 Options 1 and 3 together, his notes applied. `?opt=4` is the default; options 1–3 stay exactly as he rated them, for the record. The lock lives in `r16.js` (gated by `L4`, `IN_POOL` = 1 or 4, `ON_YOU` = 3 or 4), `r16.css` (the section at the end) and a new `r16c.js` (the iced Pool page and its sounds).
 1. **Both places.** The Pool keeps option 1's streak in the meta line and the sealed look as a chat moment anyone opens; You keeps option 3's path and the tab dot. Group moments count on everyone's path, said once above it: "Moments with your Pools count for everyone in them." Home is untouched (no pass, no streaks on labels); the Wallet pass is cut.

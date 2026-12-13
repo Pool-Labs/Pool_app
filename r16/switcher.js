@@ -10,14 +10,14 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=16c';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var V = '?v=16d';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
   var KEY = 'r16c-ratings';                           /* where the ratings live in localStorage (the lock's own) */
   var APP = function () { return window.R16; };       /* the round's API: .opt, .play(kind) */
   var HOME = { '1': 's=pool&p=fd', '2': 's=home', '3': 's=you', '4': 's=pool&p=fd' };
   /* LINK(opt, extra): the prototype's own URL for an option (keeps &name) */
   var LINK = function (opt, extra) {
     var q = new URLSearchParams(location.search), keep = ['name'].filter(function (k) { return q.get(k); }).map(function (k) { return '&' + k + '=' + q.get(k); }).join('');
-    return location.pathname + '?opt=' + opt + '&' + HOME[opt] + keep + (extra || '') + '&v=16c';
+    return location.pathname + '?opt=' + opt + '&' + HOME[opt] + keep + (extra || '') + '&v=16d';
   };
   /* a play kind that only exists in one option opens that option instead of playing here */
   var NEEDS = { pathpeel: '4', yourlooks: '4', wear: '4', photo: '4', share: '4', wallet: '2' };
@@ -29,19 +29,19 @@
   /* each change: before | after of the same state. marks: [x, y, note] in the image's own points (w × h), on the After side */
   var CHANGES = [
     { title: 'The Pool page, frozen', w: 390, h: 844, before: 'c-frozen-before', after: 'c-frozen-after', play: 'skip', clips: ['k-freeze-before', 'k-freeze-after'],
-      marks: [[300, 22, 'The whole Pool page ices over: frost creeps in from the header and the edges (the card’s Freeze ice), with cracking and creaking sounds and a tick on every crack'],
-              [378, 420, 'Down each side a lobed band of frost, 6–14pt deep: never over a bubble'],
-              [300, 750, 'The water freezes: its swell stops and an ice skin forms on its surface'],
-              [195, 126, 'Streak frozen · your money and cards work as normal'],
-              [250, 650, 'Friday dinners froze at 7 weeks. Share a moment to thaw it.']] },
+      marks: [[300, 18, 'The card’s Freeze pane (white 22% over a sky-3 wash, a 6px blur) as a band feathered in from the edges, fronds mostly in the corners, with cracking sounds and a tick on each crack. The header keeps its tint; nothing behind the $240'],
+              [380, 420, 'Down each side, gone by 20pt: never over a bubble'],
+              [300, 738, 'The water stays red and keeps its swell: only a thin ice skin forms on its surface'],
+              [240, 102, 'The header stays three lines: 7 weeks · frozen, the drop and number under one crisp small pane'],
+              [250, 632, 'Friday dinners froze at 7 weeks. Share a moment to thaw it. Your money and cards work as normal.']] },
     { title: 'The thaw', w: 390, h: 844, before: 'c-thaw-before', after: 'c-thaw-after', play: 'thaw', clips: ['k-thaw-before', 'k-thaw-after'],
-      marks: [[195, 60, 'Any moment from anyone thaws it, slowly, from the middle out'], [378, 600, 'Drips run down the frost'], [300, 750, 'The water breaks free with a soft crack and a little wave'], [200, 300, 'Tess shared a photo: that thaws it. Nothing ever melts away']] },
+      marks: [[195, 60, 'Any moment from anyone thaws it: one feathered clearing from the middle of the page outward'], [380, 560, 'Drips run down the frost into the water'], [300, 738, 'The skin breaks with a soft crack and a small wave'], [240, 285, 'Tess shared a photo: that thaws it. Nothing ever melts away']] },
     { title: 'The path', w: 390, h: 844, before: 'c-path-before', after: 'c-path-after', play: 'rise',
       marks: [[250, 130, 'Plain circles on one thin line: the icons are gone'], [300, 470, 'The next one ringed with its progress; Drippy only in his own circle'], [230, 552, 'A look waiting: the white cover and its curl, the Pool’s colour as its rim'], [200, 640, 'Reached: filled, the line in ink']] },
     { title: 'The reminder', w: 390, h: 140, before: 'c-remind-before', after: 'c-remind-after', play: 'skip',
-      marks: [[230, 102, 'Ends tonight · a photo or a plan keeps it: no money in it, in the meta line only']] },
+      marks: [[230, 102, '7 weeks · ends tonight: the unit kept, no money in it, in the meta line only (“a photo or a plan keeps it” when it fits on one line)']] },
     { title: 'Your looks, with Your photo', w: 390, h: 440, before: 'c-looks-before', after: 'c-looks-after', play: 'yourlooks',
-      marks: [[195, 150, 'Your looks on You: tap one of yours and the card presents with it on'], [330, 370, 'Your photo · always yours: the iPhone photo picker; your picture through the Pool’s colour']] },
+      marks: [[195, 150, 'Your looks on You: tap one of yours and the card presents with it on'], [330, 392, 'Your photo · always yours: a real photo through the Pool’s colour, set apart under a hairline; its sheet asks Wear it or Pick another']] },
     { title: 'After the peel', w: 390, h: 844, before: 'c-peel-before', after: 'c-peel-after', play: 'unlock',
       marks: [[195, 733, 'Wear it'], [195, 789, 'Keep it for later: it waits in Your looks. A look opened in the Pool goes into everyone’s set']] },
     { title: 'Clear', w: 350, h: 221, before: 'c-clear-before', after: 'c-clear-after', play: 'wear',

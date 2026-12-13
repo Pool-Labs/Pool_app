@@ -223,15 +223,22 @@ button.r16-row { cursor: pointer; }
 /* Clear and Your photo: the photo sharp through the Pool's colour (a print in the card's colour) */
 html[data-r16="4"] .r16-mc__mul.is-clear img, html[data-r16="4"] .r15-card__mul.is-clear img { filter: none; transform: none; }
 
-/* ---------- The iced Pool page (r16c.js): the header's frost sits under its words; the sides and the water's ice over the chat's edges and the
-   water, under the composer ---------- */
-.r16-pice { position: absolute; left: 0; pointer-events: none; }
-.r16-pice--head { z-index: 0; }
-.r16-pice--body { z-index: 4; }
-.b-head > .b-bar, .b-head > .b-ctr, .b-head > .r16-trust { position: relative; }
-/* the trust line, under the header while frozen: nobody reads the ice as their money being locked */
-.r16-trust { z-index: 1; margin: var(--spacing-sm) var(--spacing-page) 0; text-align: center; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
-.r16-trust[hidden] { display: none; }
+/* ---------- The iced Pool page (r16c.js, lock fixes 16d): the card's Freeze pane (white 22% over a 14% sky-3 wash, its grain, a 6px blur)
+   as a band feathered in from the page's edges, masked by r16c.js; in the header under its words, over the Pool's own tint; a glint at
+   --gx that moves with the tilt ---------- */
+.r16-fz { position: absolute; left: 0; right: 0; pointer-events: none; --gx: 210px;
+  background-image: linear-gradient(115deg, transparent calc(var(--gx) - 70px), rgba(255, 255, 255, .3) var(--gx), transparent calc(var(--gx) + 70px)), var(--r15-grain, none),
+    linear-gradient(color-mix(in srgb, var(--color-sky-3) 14%, transparent), color-mix(in srgb, var(--color-sky-3) 14%, transparent)), linear-gradient(rgba(255, 255, 255, .22), rgba(255, 255, 255, .22));
+  background-size: 100% 100%, 96px 96px, 100% 100%, 100% 100%; background-repeat: no-repeat, repeat, no-repeat, no-repeat;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.r16-fz--head { z-index: 0; }
+.r16-fz--body { z-index: 4; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.r16-pice { position: absolute; z-index: 5; left: 0; top: 0; pointer-events: none; }
+.r16-skin { position: absolute; left: 0; top: 0; pointer-events: none; }
+.b-head > .b-bar, .b-head > .b-ctr { position: relative; }
+/* the frozen row carries the trust line: "Friday dinners froze at 7 weeks. Share a moment to thaw it." / "Your money and cards work as normal." */
+.r16-frow .b-rc__l, .r16-frow .b-rc__s { white-space: normal; }
+.r16-frow .b-rc__r { padding: var(--spacing-md) 0; box-sizing: border-box; }
 /* thawed: the drop in the Pool's colour on its light tint */
 .r16-frow--ok .r16-frow__i { background: var(--color-bg); box-shadow: var(--shadow-hairline); }
 .r16-frow--ok .r16-drop__o { stroke: var(--mk-c); }
@@ -274,18 +281,25 @@ html[data-r16="4"] .r16-mc__mul.is-clear img, html[data-r16="4"] .r15-card__mul.
 .r16-tile__b:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: var(--rounded-sm); }
 /* the one you're wearing: a 2px ink ring 2pt out (the iOS wallpaper picker's selection), and "On" after its name */
 .r16-tile.is-on .r16-mc { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-ink); }
-.r16-tile.is-on .r16-tile__n::after { content: " · On"; color: var(--color-ink-2); font-weight: 500; }
-.r16-tile--photo { grid-column: 1 / -1; }
+.r16-tile__w { margin-top: -4px; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+/* Your photo, set apart from the six by a hairline, under the fair line */
+.r16-yp-w { margin-top: var(--spacing-lg); padding-top: var(--spacing-lg); box-shadow: 0 -1px 0 var(--color-line); }
+.r16-yp-w.is-on .r16-mc { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-ink); }
+html .r16-mc__mul.is-photo img, html[data-r16] .r15-card__mul.is-photo.is-clear img { filter: brightness(1.3) saturate(.9); }
+.r16-again { position: relative; cursor: pointer; }
+.r16-again:focus-within { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+.r16-wbody--ask { padding-bottom: 0; }
+/* You: under the collapsed title the list fades out over 8pt (the R15 header rule) */
+.r16-yscroll.r16-under { -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--k-safe-t) + 36px), #000 calc(var(--k-safe-t) + 44px)); mask-image: linear-gradient(to bottom, transparent calc(var(--k-safe-t) + 36px), #000 calc(var(--k-safe-t) + 44px)); }
 .r16-yp { display: flex; align-items: center; gap: var(--spacing-md); min-height: 66px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .r16-yp:focus-within { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: var(--rounded-sm); }
 .r16-yp:active .r16-mc { transform: scale(.96); }
-.r16-yp .r16-mc { transition: transform 140ms var(--ease); }
+.r16-yp .r16-mc { width: 104px; height: 66px; transition: transform 140ms var(--ease); }
 .r16-yp__e { display: grid; place-items: center; }
 .r16-yp__i { position: relative; z-index: 3; width: 24px; height: 24px; fill: none; stroke: var(--color-on-red); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .92; }
 .r16-yp__t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .r16-yp__t b { font: 600 var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink); }
 .r16-yp__t span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
-.r16-tile--photo.is-on .r16-yp__t span { color: var(--color-ink-2); }
 .r16-file { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; opacity: 0; }
 
 /* ---------- After the peel: Wear it (sun) and Keep it for later (quiet), stacked ---------- */

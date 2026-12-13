@@ -1,0 +1,14 @@
+# R16 lock · fix list (three blind judges, `verdicts/lock-A|B|C.md`, plus a real iPhone 15 check)
+
+All three: copy, reminder, path and Wear it are clean. **The ice is not premium** (a torn-paper sky frame, scribbled twig fronds, dusty mauve water, blotchy thaw) and **it could read as the money being frozen** (it wraps the $240 and freezes the water, which is the money). Fix, re-render `/home/claude/judge/r16/lock/` and the panel's before/after, re-run checks, keep 16c → bump to **16d** (css/js, `V`, `LINK`), commit (don't push), report in under 100 words.
+
+1. **Frost = the R15b pane, nothing hand-drawn.** A feathered band about 24pt in from the page edges (6px blur, white 22%, sky-3 14%, feathered over its whole width: no ragged or wavy boundary, no torn edge). Fronds: 1pt branching stems at white 45% settling to 25%, at most 10 per edge, mostly in the corners, never across the buttons, the title, the $240 or a bubble. A faint glint that moves with tilt. The header **keeps the Pool's tint** under a light pane (no flip to sky); **no frost behind the $240**.
+2. **The money is never iced.** The water stays the Pool's saturated red and keeps its slow swell; only a thin translucent ice skin (6–8pt, the R15b pane, a 1px white top edge) forms on its surface. No scratches or fronds in the water.
+3. **Trust line moves to the chat's frozen row**, so the header stays three lines: row = "Friday dinners froze at 7 weeks. Share a moment to thaw it." and under it "Your money and cards work as normal." (13 ink 3). Meta line while frozen: drop + "7 weeks · frozen". Say "share a moment" once, in the row.
+4. **The frozen mark**: a crisp small sky-3 pane over the drop and number (the R16 mark spec), not a fuzzy halo. The reminder keeps the unit: "7 weeks · ends tonight", with "a photo or a plan keeps it" only if it fits on one line.
+5. **The thaw**: one feathered radial clearing from the middle of the page outward (no blotches, the header's tint returns evenly), three or four visible drips running down the frost band, the water's skin breaking with a soft crack and a small wave. Ticks and the crack sound as before.
+6. **No layout shift**: the chat must not jump (it moved 23pt when freezing).
+7. **Your photo**: the tile previews a real photo (the first repo photo as the example); lighten the blend so faces read the way they do in Clear; set it apart from the six with a hairline and put the fairness line directly under the six, so "One of these…" can't include it; its sheet gets **Wear it** (sun) and **Pick another** (quiet).
+8. **Your looks**: ring the look you're wearing and label it "Wearing" (13 ink 3).
+9. **You header**: apply the 8pt fade under the header so "Your path" and the streak rows don't read through the blur.
+10. Add a still of Clear owned and worn (`clear.png`).
