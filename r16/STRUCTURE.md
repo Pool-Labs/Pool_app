@@ -2,6 +2,42 @@
 
 A copy of `r15/` (the locked card screen, the R14 landing, the R13c2 Pool page) with rewards added in `r16.js` and `r16.css`. `r15/` is untouched. Brief: `BRIEF.md`. References: `REFS.md`. Names, photos, places, moments and amounts are examples ("Example" once per screen). Rewards have no cash value: no coins, points, credits or balances, nothing bought, nothing staked; progress counts moments you're part of and weeks together, never dollars.
 
+## Fix pass 1 (after three blind judges and a real iPhone 15 check, `FIXES-1.md`; this section wins over everything below)
+1. **The card screen** is always R15's locked option 1 (Details, Freeze, Tap to pay): `r15.js` no longer reads `?opt=`, so R16's option only picks where rewards live. `looks-1..6` are reshot on it.
+2. **The frozen streak is not a chip.** No tile, fill or padding: the ice is drawn on a canvas the size of the glyphs and clipped to their shapes. It nucleates along the drop's and the number's edges and grows inward in lobes (2.2pt feather). The drop keeps its colour under a 16% veil, with fronds at white 45% settling to 25% and a thin white rim. The number is veiled at most 34% while the ice covers it, then wipes back to ink. On a Home card label the drop turns to ice (sky 2) and the label reads "7 · frozen".
+3. **Melt in one move.** The line reads "Melted" as the drain starts. The ice cracks and fades while the drop empties under it, then the number becomes 0 in one step, with a firm haptic. Thaw is still the default.
+4. **The path has no number column.** Each row's second line says it: "At 100 moments" (13 ink 3), the next row "4 moments to go", reached rows "Yours". There is one row per count: "Full Drippy and a new look" at 50 and "A Pool app icon and a new look" at 60.
+5. **Sealed things are sealed cards**, not blank boxes: a covered card under the white cover, its corner turned up at rest so the colour under it shows (28pt on the sheet and in the chat moment, 10pt on a path node).
+   - Option 1's moment uses the Pool's card. The path's sealed node uses a neutral ink card. Option 2's pass curls at the top-right, where its edge shows.
+   - The sheet's cover has a soft edge shadow so it reads on the white sheet.
+   - Unopened looks in the set (and on the path) are the quiet outline with a small folded corner.
+6. **Each look reads as a still at 104 × 66.**
+   - Fizz: 3–4pt bubbles with a white 35% rim.
+   - Deep: reaches the Pool's deepest colour by the middle.
+   - Ripple: two rings at about 20% at rest.
+   - Tide (small cards): a lighter tint of the water above a soft breathing edge, with no photo strip and no hard line.
+   - Caustics: 3 × 3 wider cells at 10% and 5%.
+   - Checked: every tile differs from the plain card in pixels.
+7. **The fairness line counts what's left**: "One of these two." / "One of these three." (from the unopened count).
+8. **Option 1's header is three lines**: the name with its streak beside it (drop and number, Snapchat), the balance, and one meta line. Progress joins the meta line only at 3 moments or fewer ("5 of 6 added · 1 moment to a new look · Example"). A warning or frozen line takes the meta line's place while it lasts.
+   - **Doubtful**: there's no room for "weeks" beside the name. The name takes 195pt of the header's 262pt between the round buttons, and drop + 7 + "weeks" needs 267. So the header mark has no unit; its accessible name is "7 weeks in a row".
+9. **Units and colours.**
+   - Every other mark carries its unit: "7 weeks" on You, and "7 weeks" in 14 600 on Home labels.
+   - Drops are ink outside a Pool (You) and the Pool's colour inside it (the header).
+   - The You tab dot is sun with a 1px ink 12% rim and a 2pt white ring.
+10. **One warning at a time, one line**: "Ends tonight · add anything to keep it". A frozen or melted streak comes first; otherwise the first Pool that ends tonight. On Home it takes the unit's place beside the name ("3 · ends tonight"); the activity line is never replaced.
+11. **The rise.**
+    - At rest the surface sits in the gap between rows. The "46 moments" label sits at the right edge in that gap and hides while the water moves.
+    - The next row counts down "4, 3, 2, 1 moments to go", then reads "Yours".
+    - The list is padded so the tab bar clears the last row at the bottom.
+12. **Option 2.**
+    - The pass at the back is a sealed card (the neutral covered card under the cover, its top corner turned up), its top edge showing "4 moments to your next Drip". It pushes Home down by 46–56pt, its edge only.
+    - Tapping it asks "Which card?" first; the peel then happens on that card (Card present of, say, Spring trip in its sky water and ink words), and Put it on finishes there.
+13. **Small fixes.**
+    - No rolling digits: `r13c.js`'s friend's add and spends now set the balance once.
+    - The panel says "Unlocked together".
+    - Option 1's toast is "Caustics is on everyone's cards in Friday dinners": the toast can be 374 wide and drops to 10pt padding and −0.01em tracking only if a line would not fit.
+
 ## Deep links
 - `?opt=1|2|3&s=you` (the path) · `&s=home` · `&s=pool&p=fd` · `&s=card&p=fd&look=caustics|fizz|clear|ripple|tide|deep` (the card screen with a look on)
 - `&name=drip|drops|floaties|waves` (default drip) · `&streak=thaw|melt` (default thaw)
@@ -97,7 +133,8 @@ A copy of `r15/` (the locked card screen, the R14 landing, the R13c2 Pool page) 
 6. **The sealed Wallet card** (a variant of Home's Wallet card): white, its top edge rising 3pt a moment.
 7. **A toast outside a sheet**: the same ink pill at the top of the screen (DESIGN.md places it at the top of the sheet).
 
-## Checked (Playwright, Chromium, paused clock, routes, no server): 156 of 156 (`tools/judge.py checks`)
+## Checked (Playwright, Chromium, paused clock, routes, no server): 187 of 187 after fix pass 1 (156 before) (`tools/judge.py checks`)
+- Added in fix pass 1: the card screen is option 1 in every option; no number column, one row per count, units and ink drops on You, one warning on one line, the tab bar clears the last row; option 2's pass, its units, the activity lines kept, the pass pushes ≤ 56; option 1's three-line header and one-line meta; Which card? first and the peel on the picked card; the fair line counts what's left; the cover's turned-up corner; the toast copy; the ice the glyphs' own size inside the margin; melt says Melted as the drain starts; the rise counts down 4, 3, 2, 1, Yours; no rolling digits on a friend's add; the sealed moment's card and cover; each look visibly different at 104 × 66.
 - Every option's You, Home and Pool page at 390 × 844 and 390 × 664: no console errors, no overflow, text ≥ 13, at most one "Example" and one sun on screen (54).
 - You opens with the surface a third up from the bottom (563 of 844), one Example, the next unlock just above the surface. Home: no dollar mark toward a look; option 2's sealed card and four streak marks; options 1 and 3 untouched; option 3's one sun dot, none in 1 and 2. Pool header: option 1's mark and progress line; untouched in 2 and 3.
 - The unlock in each option: the sheet with Card present settled and the white cover; six tiles, the fair line, the caption; text ≥ 13, one Example, no sun before the peel; the page behind at 0.94; the build-up logged (7 ticks to 70%, closing in, doubles from 93%, a thump), a real mouse drag in option 3; the cover gone, the look running, its tile filled, one sun; words ≥ 4.5:1 on the revealed look (5.77); Put it on per option (option 1's moment updates, option 2's picker with four cards and the named toast, option 3's node opened and the dot gone); the sheet closed; the toast fits.

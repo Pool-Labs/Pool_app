@@ -469,10 +469,10 @@
   }
   function credit(p, who, amt) {
     var b0 = S.bal[p]; S.bal[p] += amt; KT.CONTR[who] = (KT.CONTR[who] || 0) + amt;
-    relevel(3); KT.count($('#pbal'), b0, S.bal[p], 0.9); slosh(1);
+    relevel(3); var pb = $('#pbal'); if (pb) { pb.textContent = fmt(S.bal[p]); } slosh(1); /* R16 fix 13: no rolling digits (cut in R14); the balance updates once */
     var c = $('#bcnt'); if (c) { c.textContent = added(p); }
   }
-  function debit(p, amt, rate) { var b0 = S.bal[p]; S.bal[p] -= amt; relevel(rate || 2.4); KT.count($('#pbal'), b0, S.bal[p], 1.1); slosh(-1); }
+  function debit(p, amt, rate) { S.bal[p] -= amt; relevel(rate || 2.4); var pb = $('#pbal'); if (pb) { pb.textContent = fmt(S.bal[p]); } slosh(-1); } /* R16: no rolling digits */
   function slosh(d) { var F = liquid(); if (F && !calm) { F.shove(d * 46); } }
   function fxCanvas() {
     var s = sec(), cv = $('#bfx', s), r = s.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);

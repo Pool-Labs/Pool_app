@@ -14,7 +14,7 @@
 (function () {
   'use strict';
   var qs = new URLSearchParams(location.search), html = document.documentElement;
-  var OPT = ['1', '2', '3'].indexOf(qs.get('opt')) >= 0 ? qs.get('opt') : '1';
+  var OPT = '1'; /* Round 16: the card screen is always the locked option 1 (Tap to pay); R16's ?opt= picks where rewards live (decoupled, fix 1) */
   var X, S, D, K, KT, fmt, calm = false, still = false, reduced = false, ready = false, TICKS = 0;
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }

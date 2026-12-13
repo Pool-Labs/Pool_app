@@ -112,7 +112,7 @@
   function causticTile() {
     if (CAU) { return CAU; }
     var T0 = 160, d = 2, N = T0 * d, c = document.createElement('canvas'); c.width = c.height = N;
-    var x = c.getContext('2d'), im = x.createImageData(N, N), px = im.data, r = rng(1612), G = 4, cell = T0 / G, P = [];
+    var x = c.getContext('2d'), im = x.createImageData(N, N), px = im.data, r = rng(1612), G = 3, cell = T0 / G, P = [];
     for (var j = 0; j < G; j++) { for (var i = 0; i < G; i++) { P.push([(i + 0.15 + r() * 0.7) * cell, (j + 0.15 + r() * 0.7) * cell]); } }
     var TAU = Math.PI * 2;
     for (var py = 0; py < N; py++) {
@@ -155,48 +155,61 @@
       return true;
     });
   }
-  /* Look(host, id, o): o.W, o.H (the card's size in pt), o.C (a Covered card: Tide and Deep move its own water), o.mask (word boxes),
-     o.mini (a small card: scale the behaviours down), o.t0 (where a still lands) */
+  /* the Pool colours of each card (the covered water as it rests); "me" is the neutral card of your own path (ink), since a Pool's colour
+     shows only inside that Pool */
+  var POOLC = {
+    fd: { top: '#D93042', deep: '#730816', word: '#fff' }, st: { top: '#86CBEB', deep: '#3F86A9', word: '#172B47' },
+    ap: { top: '#172B47', deep: '#0B1626', word: '#fff' }, bd: { top: '#FFD83A', deep: '#D9A900', word: '#172B47' },
+    me: { top: '#172B47', deep: '#0B1626', word: '#fff' }
+  };
+  /* Look(host, id, o): o.W, o.H (the card's size in pt), o.C (a Covered card: Tide moves its own water), o.mask (word boxes), o.mini, o.pid
+     (its colours), o.t0 (where a still lands). Fix 6: each look recognisable as a still at 104 × 66. */
   function Look(host, id, o) {
     o = o || {};
     var W = o.W || host.offsetWidth || 350, H = o.H || host.offsetHeight || 221, k = W / 350, rnd = rng(o.seed || (id.length * 977 + Math.round(W)));
+    var pc = POOLC[o.pid || host.getAttribute('data-pid') || 'fd'] || POOLC.fd;
     var fx = document.createElement('span'); fx.className = 'r16-fx r16-fx--' + id; fx.setAttribute('aria-hidden', 'true');
     var before = host.querySelector(o.before || '.r15-ice, .r16-mc__fx-at');
     host.insertBefore(fx, before || null);
     /* only the layers that lighten the water are kept clear of the words; Deep and Clear only deepen it, so they run edge to edge */
-    if (o.mask && /caustics|fizz|ripple/.test(id)) { var m = wordMask(W, H, o.mask); fx.style.webkitMaskImage = m; fx.style.maskImage = m; }
+    if (o.mask && /caustics|fizz|ripple|tide/.test(id)) { var m = wordMask(W, H, o.mask); fx.style.webkitMaskImage = m; fx.style.maskImage = m; }
     var L = { host: host, id: id, fx: fx, dead: false, t: 0 }, cv = null, cx = null, dpr = Math.min(2, window.devicePixelRatio || 1);
     function canvas() { cv = document.createElement('canvas'); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); fx.appendChild(cv); cx = cv.getContext('2d'); cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     var mul = host.querySelector('.r15-card__mul, .r16-mc__mul'), mul0 = mul ? mul.getAttribute('style') : null;
     if (id === 'caustics') {
+      /* fewer, wider cells at about 10%, so it reads as light on a pool floor, not cracked glass */
       var url = causticTile(), a = document.createElement('i'), b = document.createElement('i');
       a.className = 'r16-cau'; b.className = 'r16-cau r16-cau--2';
       [a, b].forEach(function (e) { e.style.backgroundImage = 'url(' + url + ')'; fx.appendChild(e); });
-      var s1 = 160 * Math.max(0.55, k), s2 = s1 * 1.45; a.style.backgroundSize = s1 + 'px ' + s1 + 'px'; b.style.backgroundSize = s2 + 'px ' + s2 + 'px';
+      var s1 = 230 * Math.max(0.5, k), s2 = s1 * 1.4; a.style.backgroundSize = s1 + 'px ' + s1 + 'px'; b.style.backgroundSize = s2 + 'px ' + s2 + 'px';
       L.frame = function (dt, T) { a.style.backgroundPosition = (T * 5.2 * k).toFixed(2) + 'px ' + (T * 2.6 * k).toFixed(2) + 'px'; b.style.backgroundPosition = (-T * 3.4 * k).toFixed(2) + 'px ' + (T * 4.1 * k).toFixed(2) + 'px'; };
     } else if (id === 'fizz') {
-      canvas(); var B = [], spawn = 0, MAXB = o.mini ? 6 : 12;
-      var add = function (y0) { B.push({ x: W * (0.08 + rnd() * 0.84), y: y0 == null ? H + 3 : y0, r: (o.mini ? 0.8 : 1) + rnd() * (o.mini ? 0.7 : 1), v: (10 + rnd() * 9) * Math.max(0.5, k), ph: rnd() * 6.3, top: H * (0.05 + rnd() * 0.25), a: 0 }); };
-      for (var n0 = 0; n0 < MAXB - 1; n0++) { add(H * (0.2 + rnd() * 0.8)); }
+      /* bubbles 3–4pt across with a white 35% rim (and a faint fill), rising slowly; at most 12 */
+      canvas(); var B = [], spawn = 0, MAXB = o.mini ? 7 : 12;
+      var add = function (y0) { B.push({ x: W * (0.08 + rnd() * 0.84), y: y0 == null ? H + 3 : y0, r: 1.5 + rnd() * 0.5, v: (10 + rnd() * 8) * Math.max(0.5, k), ph: rnd() * 6.3, top: H * (0.04 + rnd() * 0.2), a: 0 }); };
+      for (var n0 = 0; n0 < MAXB - 1; n0++) { add(H * (0.18 + rnd() * 0.8)); }
       L.frame = function (dt) {
         spawn -= dt; if (spawn <= 0 && B.length < MAXB) { add(); spawn = 0.3 + rnd() * 0.35; }
         cx.clearRect(0, 0, W, H);
         B = B.filter(function (q) {
-          q.y -= q.v * dt; q.x += Math.sin(q.ph + q.y * 0.07) * 0.12; var fade = cl((q.y - q.top) / 18, 0, 1); q.a = Math.min(1, q.a + dt * 2.5) * fade;
+          q.y -= q.v * dt; q.x += Math.sin(q.ph + q.y * 0.07) * 0.12; var fade = cl((q.y - q.top) / 14, 0, 1); q.a = Math.min(1, q.a + dt * 2.5) * fade;
           if (q.y < q.top) { return false; }
-          cx.globalAlpha = 0.35 * q.a; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, Math.PI * 2); cx.fill(); return true;
+          cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, Math.PI * 2);
+          cx.globalAlpha = 0.1 * q.a; cx.fillStyle = '#fff'; cx.fill();
+          cx.globalAlpha = 0.35 * q.a; cx.strokeStyle = '#fff'; cx.lineWidth = o.mini ? 0.8 : 1; cx.stroke(); return true;
         });
         cx.globalAlpha = 1;
       };
     } else if (id === 'ripple') {
-      canvas(); var PTS = [[0.42, 0.52], [0.66, 0.46], [0.3, 0.6]], RMAX = 150 * Math.max(0.45, k);
+      /* a ring every 4s and a second behind it; at rest two rings show at about 20% */
+      canvas(); var PTS = [[0.44, 0.52], [0.62, 0.46], [0.34, 0.58]], RMAX = 150 * Math.max(0.55, k);
       L.frame = function (dt, T) {
         cx.clearRect(0, 0, W, H);
         var cyc = Math.floor(T / 4), age = T - cyc * 4, p = PTS[cyc % PTS.length];
-        [[0, 1], [0.38, 0.55]].forEach(function (rg) {
+        [[0, 1], [0.38, 0.8]].forEach(function (rg) {
           var u = (age - rg[0]) / 2.8; if (u <= 0 || u >= 1) { return; }
-          var r = RMAX * (1 - Math.pow(1 - u, 2.2)), al = 0.34 * rg[1] * Math.pow(1 - u, 1.4);
-          cx.strokeStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')'; cx.lineWidth = 1; cx.beginPath(); cx.arc(W * p[0], H * p[1], r, 0, Math.PI * 2); cx.stroke();
+          var r = RMAX * (1 - Math.pow(1 - u, 2.2)), al = 0.34 * rg[1] * Math.pow(1 - u, 1.2);
+          cx.strokeStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')'; cx.lineWidth = o.mini ? 0.9 : 1; cx.beginPath(); cx.arc(W * p[0], H * p[1], r, 0, Math.PI * 2); cx.stroke();
         });
       };
     } else if (id === 'clear') {
@@ -204,76 +217,94 @@
       if (mul) { mul.classList.add('is-clear'); }
       L.frame = function (dt, T) { if (mul) { mul.style.opacity = (0.35 + 0.03 * Math.sin(T * Math.PI * 2 / 7)).toFixed(3); } };
     } else if (id === 'deep') {
-      var dp = document.createElement('i'); dp.className = 'r16-deep'; fx.appendChild(dp);
-      L.frame = function (dt, T) { dp.style.opacity = (0.72 + 0.16 * Math.sin(T * Math.PI * 2 / 8)).toFixed(3); };
+      /* clearly darker: the deepening reaches the Pool's deepest colour (red 3) by the middle */
+      var dp = document.createElement('i'); dp.className = 'r16-deep'; dp.style.setProperty('--dp', pc.deep); fx.appendChild(dp);
+      L.frame = function (dt, T) { dp.style.opacity = (0.9 + 0.1 * Math.sin(T * Math.PI * 2 / 8)).toFixed(3); };
     } else if (id === 'tide') {
-      /* the level breathes over 6s; for a moment at the low point the surface shows near the top, never across a word */
       if (o.C) {
+        /* the level breathes over 6s; for a moment at the low point the surface shows near the top, never across a word */
         var C = o.C;
         L.frame = function (dt, T) { var s = Math.pow(Math.sin(Math.PI * (T % 6) / 6), 6); C.spent = R15K.OVER - 8 + 17 * s; };
       } else {
-        var wv = host.querySelector('.r16-mc__w'), dip = H * 0.16;
-        L.frame = function (dt, T) { var s = Math.pow(Math.sin(Math.PI * (T % 6) / 6), 6); if (wv) { wv.style.transform = 'translateY(' + (-3 + (dip + 3) * s).toFixed(2) + 'px)'; } };
+        /* a small card: the level's soft edge breathes near the top, the water above it a lighter tint of its own colour; no photo, no hard line */
+        canvas(); var lite = mix(pc.top, '#ffffff', 0.14);
+        L.frame = function (dt, T) {
+          cx.clearRect(0, 0, W, H);
+          var s = Math.pow(Math.sin(Math.PI * (T % 6) / 6), 2), base = H * (0.08 + 0.1 * s);
+          [[2.2, 0.35], [1.1, 0.6], [0, 1]].forEach(function (pass) {
+            cx.globalAlpha = pass[1]; cx.fillStyle = lite; cx.beginPath(); cx.moveTo(0, 0);
+            for (var x = 0; x <= W; x += 2) { cx.lineTo(x, base + pass[0] + 1.3 * Math.sin(x * 0.11 + T * 1.4)); }
+            cx.lineTo(W, 0); cx.closePath(); cx.fill();
+          });
+          cx.globalAlpha = 1;
+        };
       }
     }
     L.stop = function () {
       L.dead = true; fx.remove(); if (mul) { mul.classList.remove('is-clear'); if (mul0 == null) { mul.removeAttribute('style'); } else { mul.setAttribute('style', mul0); } }
       if (o.C && id === 'tide') { o.C.spent = 0; }
-      var wv2 = host.querySelector('.r16-mc__w'); if (wv2) { wv2.style.transform = ''; }
     };
     /* reduced motion and stills: one frame, representative, then still */
-    var t0 = o.t0 != null ? o.t0 : (id === 'tide' ? 3 : id === 'ripple' ? 1.1 : 2.4);
-    if (calm || o.still) { if (L.frame) { if (id === 'fizz') { for (var w = 0; w < 30; w++) { L.frame(0.1, w * 0.1); } } else { L.frame(0, t0); } } return L; }
-    if (L.frame) { L.frame(0, LCLOCK); LIVE.push(L); loop(); }
+    var t0 = o.t0 != null ? o.t0 : (id === 'tide' ? 1.6 : id === 'ripple' ? 1.0 : 2.4);
+    if (calm || o.still) { if (L.frame) { if (id === 'fizz') { for (var w2 = 0; w2 < 30; w2++) { L.frame(0.1, w2 * 0.1); } } else { L.frame(0, t0); } } return L; }
+    if (L.frame) { L.frame(0, LCLOCK + (id === 'ripple' ? 1 : 0)); LIVE.push(L); loop(); }
     return L;
   }
 
-  /* a mini card: the covered water in the Pool's colour (a still gradient, as the card rests), the cover photo under it, and a look on top.
-     Sizes: the set's tile (104 × 66, radius 12), the path's node (56 × 36), the picker (76 × 48), the sealed moment (the photo-moment width). */
-  var POOLC = {
-    fd: { top: '#D93042', deep: '#730816', word: '#fff' }, st: { top: '#86CBEB', deep: '#4C98BE', word: '#172B47' },
-    ap: { top: '#172B47', deep: '#0B1626', word: '#fff' }, bd: { top: '#FFD83A', deep: '#E3B50C', word: '#172B47' }
-  };
-  function miniHTML(pid, cls, label) {
-    var c = POOLC[pid] || POOLC.fd, top = mix(c.top, c.deep, 0.11), P = D.pool(pid);
-    var ph = P.cover ? '<span class="r16-mc__ph"><img src="' + D.photos[P.cover] + '" alt="" draggable="false"></span>' : '';
-    return '<span class="r16-mc ' + (cls || '') + '" data-pid="' + pid + '" style="--mc-a:' + top + ';--mc-b:' + c.deep + ';--mc-w:' + c.word + '"' + (label ? ' role="img" aria-label="' + esc(label) + '"' : ' aria-hidden="true"') + '>' + ph +
-      '<span class="r16-mc__w"></span>' + (P.cover ? '<span class="r16-mc__mul"><img src="' + D.photos[P.cover] + '" alt="" draggable="false"></span>' : '') + '<i class="r16-mc__fx-at"></i></span>';
+  /* a mini card: the covered water in a Pool's colour (or the neutral card) as it rests, the cover photo under it, a look on top.
+     Sizes: the set's tile (104 × 66, radius 12), the path's node (56 × 36), the picker (76 × 48), the photo-moment width (350 × 221) */
+  function miniHTML(pid, cls, label, look) {
+    var c = POOLC[pid] || POOLC.fd, top = mix(c.top, c.deep, 0.11), P = pid === 'me' ? null : D.pool(pid);
+    var ph = P && P.cover ? D.photos[P.cover] : null;
+    return '<span class="r16-mc ' + (cls || '') + '" data-pid="' + pid + '"' + (look ? ' data-look="' + look + '"' : '') + ' style="--mc-a:' + top + ';--mc-b:' + c.deep + ';--mc-w:' + c.word + '"' + (label ? ' role="img" aria-label="' + esc(label) + '"' : ' aria-hidden="true"') + '>' +
+      '<span class="r16-mc__w"></span>' + (ph ? '<span class="r16-mc__mul"><img src="' + ph + '" alt="" draggable="false"></span>' : '') + '<i class="r16-mc__fx-at"></i></span>';
   }
-  function liveMini(el, id, still1) { if (!el || el._lk) { return; } var r = el.getBoundingClientRect(); el._lk = Look(el, id, { W: el.offsetWidth || r.width, H: el.offsetHeight || r.height, mini: true, still: still1 }); }
+  function liveMini(el, id, still1) { if (!el || el._lk) { return; } var r = el.getBoundingClientRect(); if (!r.width && !el.offsetWidth) { return; } el._lk = Look(el, id, { W: el.offsetWidth || r.width, H: el.offsetHeight || r.height, mini: true, still: still1 }); }
   function liveAll(root) { $$('.r16-mc[data-look]', root).forEach(function (e) { liveMini(e, e.getAttribute('data-look')); }); }
 
   /* the set: a 3 × 2 grid. The looks you have are live and in colour with their names; the unopened ones are quiet outlines in the card's
-     shape (1px ink 12%) with the name under them in 13 ink 3 (Apple Fitness awards [eb8d00f1]) */
-  function tileHTML(L, own) {
+     shape (1px ink 12%) with the name under them in 13 ink 3 (Apple Fitness awards [eb8d00f1]). Fix 7: the line counts what's left. */
+  var WORDS = ['none', 'one', 'two', 'three', 'four', 'five', 'six'];
+  function tileHTML(L, own, pid) {
     return '<li class="r16-tile' + (own ? ' is-own' : '') + '" data-look-id="' + L.id + '">' +
-      (own ? miniHTML('fd', 'r16-mc--tile', L.name + ', yours').replace('class="r16-mc ', 'data-look="' + L.id + '" class="r16-mc ') : '<span class="r16-out" aria-hidden="true"></span>') +
+      (own ? miniHTML(pid || 'fd', 'r16-mc--tile', L.name + ', yours', L.id) : '<span class="r16-out" aria-hidden="true"><i></i></span>') +
       '<span class="r16-tile__n">' + esc(L.name) + (own ? '' : '<span class="p8-sr">, not opened yet</span>') + '</span></li>';
   }
-  function setHTML(cls) {
-    return '<div class="r16-set ' + (cls || '') + '"><div class="r16-set__h"><h2 class="r16-h">Summer set</h2><span class="r16-ex">Example</span></div>' +
-      '<ul class="r16-grid" id="r16grid">' + LOOKS.map(function (L) { return tileHTML(L, ST.own.indexOf(L.id) >= 0); }).join('') + '</ul>' +
-      '<p class="r16-fair">One of these six. Each is equally likely, and you never get one twice.</p>' +
+  function fairLine() {
+    var n = LOOKS.filter(function (L) { return ST.own.indexOf(L.id) < 0; }).length;
+    if (n <= 1) { return 'The last one in this set. You never get one twice.'; }
+    return 'One of these ' + WORDS[n] + '. Each is equally likely, and you never get one twice.';
+  }
+  function setHTML(pid) {
+    return '<div class="r16-set"><div class="r16-set__h"><h2 class="r16-h">Summer set</h2><span class="r16-ex">Example</span></div>' +
+      '<ul class="r16-grid" id="r16grid">' + LOOKS.map(function (L) { return tileHTML(L, ST.own.indexOf(L.id) >= 0, pid); }).join('') + '</ul>' +
+      '<p class="r16-fair" id="r16fair">' + esc(fairLine()) + '</p>' +
       '<p class="r16-cash">' + esc(NM.cap) + '</p></div>';
   }
-  function fillTile(id) {
+  function fillTile(id, pid) {
     var t = $('#r16grid [data-look-id="' + id + '"]'); if (!t || t.classList.contains('is-own')) { return; }
-    var L = lk(id); t.outerHTML = tileHTML(L, true);
+    var L = lk(id); t.outerHTML = tileHTML(L, true, pid);
     t = $('#r16grid [data-look-id="' + id + '"]'); t.classList.add('is-new'); liveAll(t);
   }
 
   /* =====================================================================================================================================
      The peel (R12's fold-line peel from the lab, the only way to put on an unlock), with its cover rebuilt in DESIGN.md's language: a plain
-     white sheet over the card with the sticker part's even white edge and soft shadow; its back (the flap) a slightly darker white with the
-     fold's shading only; on it, centred, "A new look" and "Peel from the corner". Peel from the bottom-right corner along the fold line.
-     The haptic build-up as you near the release line is fired from inside the drag's pointer handlers (WebKit wants user activation).
+     white sheet over the card with the sticker part's even white edge and a soft edge shadow; its back (the flap) a slightly darker white
+     with the fold's shading only; on it, centred, "A new look" and "Peel from the corner". At rest its corner is turned up about 24pt
+     (fix 5), so the corner and the colour under it show in the first second. The haptic build-up is fired from inside the drag's pointer
+     handlers (WebKit wants user activation).
      ===================================================================================================================================== */
   var REL = 0.42; /* the release line: the fold has travelled 42% of the card's diagonal */
-  function coverHTML() {
-    return '<div class="r16-cov" aria-hidden="true"><b>A new look</b><small>Peel from the corner</small></div><div class="r16-fw" aria-hidden="true"><div class="r16-flap"></div></div>';
+  function coverHTML(text) {
+    return '<div class="r16-cov" aria-hidden="true">' + (text == null ? '<b>A new look</b><small>Peel from the corner</small>' : text) + '</div><div class="r16-fw" aria-hidden="true"><div class="r16-flap"></div></div>';
+  }
+  /* a sealed look: a covered card under the white cover, its corner turned up at rest (the sealed moment, the path's node, the Wallet pass) */
+  function sealedCardHTML(pid, cls, text, label) {
+    return '<span class="r16-pw r16-pw--still ' + (cls || '') + '"' + (label ? ' role="img" aria-label="' + esc(label) + '"' : '') + '>' + miniHTML(pid, 'r16-mc--fill') + coverHTML(text) + '</span>';
   }
   function Peel(el, o) {
-    var top = $('.r16-cov', el), flap = $('.r16-flap', el), W = 0, H = 0, pd = null, busy = false, Pk = { done: false, u: 0 }, B = Build('peel'), REST = 22;
+    var top = $('.r16-cov', el), flap = $('.r16-flap', el), W = 0, H = 0, pd = null, busy = false, Pk = { done: false, u: 0 }, B = Build('peel');
+    var REST = o.rest || 24, TR = o.corner === 'tr';
     /* measured on the cover itself (it overlaps the card by a hair on every side), so its clip reaches its own edges */
     function size() { W = top.offsetWidth || el.clientWidth; H = top.offsetHeight || el.clientHeight; }
     function half(pts, M, n, pos) {
@@ -285,17 +316,20 @@
       }
       return out;
     }
-    function poly(a) { return a.length < 3 ? 'polygon(0 0,0 0,0 0)' : 'polygon(' + a.map(function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; }).join(',') + ')'; }
-    function set(P) {
+    function fy(p) { return TR ? [p[0], H - p[1]] : p; } /* the top-right corner is the bottom-right one, flipped */
+    function poly(a) { return a.length < 3 ? 'polygon(0 0,0 0,0 0)' : 'polygon(' + a.map(function (p) { p = fy(p); return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; }).join(',') + ')'; }
+    function set(Pr) {
       if (!W) { size(); }
+      var P = fy(Pr);
       var dx = W - P[0], dy = H - P[1], Ln = Math.hypot(dx, dy) || 1, n = [dx / Ln, dy / Ln], M = [(W + P[0]) / 2, (H + P[1]) / 2], R = [[0, 0], [W, 0], [W, H], [0, H]];
       var keep = half(R, M, n, false), cut = half(R, M, n, true).map(function (q) { var d = (q[0] - M[0]) * n[0] + (q[1] - M[1]) * n[1]; return [q[0] - 2 * d * n[0], q[1] - 2 * d * n[1]]; });
       top.style.clipPath = top.style.webkitClipPath = poly(keep); flap.style.clipPath = flap.style.webkitClipPath = poly(cut);
       /* the fold's shading: darker along the crease, lighter toward the flap's tip (the corner you hold) */
-      var u = [-n[0], -n[1]], c = [W / 2, H / 2], Lh = (Math.abs(W * u[0]) + Math.abs(H * u[1])) / 2, at = function (Pt) { return (Pt[0] - c[0]) * u[0] + (Pt[1] - c[1]) * u[1] + Lh; };
-      var ang = Math.atan2(u[0], -u[1]) * 180 / Math.PI, a0 = at(M), a1 = Math.max(a0 + 1, at(P));
+      var Mr = fy(M), u0 = [Pr[0] - Mr[0], Pr[1] - Mr[1]], ul = Math.hypot(u0[0], u0[1]) || 1, u = [u0[0] / ul, u0[1] / ul], c = [W / 2, H / 2], Lh = (Math.abs(W * u[0]) + Math.abs(H * u[1])) / 2;
+      var at = function (Pt) { return (Pt[0] - c[0]) * u[0] + (Pt[1] - c[1]) * u[1] + Lh; };
+      var ang = Math.atan2(u[0], -u[1]) * 180 / Math.PI, a0 = at(Mr), a1 = Math.max(a0 + 1, at(Pr));
       flap.style.background = 'linear-gradient(' + ang.toFixed(1) + 'deg, var(--r16-fold) ' + a0.toFixed(1) + 'px, var(--r16-flap) ' + (a0 + (a1 - a0) * 0.55).toFixed(1) + 'px, var(--r16-tip) ' + a1.toFixed(1) + 'px)';
-      Pk.P = P;
+      Pk.P = Pr;
     }
     function frac(P) { return Math.hypot(W - P[0], H - P[1]) / Math.hypot(W, H); }
     function prog(P) { var f0 = Math.hypot(REST, REST) / Math.hypot(W, H); return cl((frac(P) - f0) / (REL - f0), 0, 1.2); }
@@ -339,15 +373,24 @@
         return true;
       });
     };
-    Pk.rest = function () { size(); set([W - REST, H - REST]); };
+    Pk.rest = function () { size(); set(TR ? [W - REST, REST] : [W - REST, H - REST]); };
     Pk.at = function (u) { size(); var f0 = Math.hypot(REST, REST) / Math.hypot(W, H), f = f0 + (REL - f0) * u, L0 = Math.hypot(W, H) * f, a = Math.atan2(H, W) * 0.8; set([W - L0 * Math.cos(a), H - L0 * Math.sin(a)]); Pk.u = u; };
     Pk.rest();
     return Pk;
   }
+  /* covers at rest (sealed moments, path nodes, the Wallet pass): the corner turned up, as on the sheet before you peel */
+  function restCovers(root) {
+    $$('.r16-pw--still', root).forEach(function (w) {
+      if (w._pk || !w.offsetWidth) { return; }
+      var big = w.offsetWidth > 200, tr = w.classList.contains('r16-pw--pass');
+      w._pk = Peel(w, { armed: function () { return false; }, rest: tr ? 22 : big ? 28 : 10, corner: tr ? 'tr' : 'br' });
+    });
+  }
 
   /* =====================================================================================================================================
      3 · Putting one on: the sheet (R15's, as is: white, radius 30, grabber, the page behind at 0.94 with an ink 10% dim, drag down / Esc / X),
-     your card (or the Pool's card in option 1) by Card present with the white cover on it, the set under it, the peel, then one sun: Put it on.
+     the card by Card present with the white cover on it (option 1: the Pool's card; option 2: the card you picked first; option 3: your
+     card), the set under it, the peel, then one sun: Put it on.
      ===================================================================================================================================== */
   var UN = null;
   function pageNow() { var s = S.screen; return sec(s && sec(s) ? s : 'home'); }
@@ -358,28 +401,38 @@
     var r = window.crypto && crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296 : Math.random(); /* each unopened look equally likely */
     return left[Math.floor(r * left.length)];
   }
-  function unlockHTML() {
+  var XI = '<svg class="r15-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function unlockHTML(pid) {
     var face = R15K.cardHTML('you');
     return '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r16="close" aria-label="Close">' + XI + '</button><h1 class="r15-title" id="r16t" tabindex="-1">' + esc(NM.unlock) + '</h1><span class="r16-top__sp" aria-hidden="true"></span></div>' +
       '<div class="r15-body r16-ubody"><div class="r16-pw" id="r16pw">' + face + coverHTML() + '</div>' +
-      '<p class="p8-sr" id="r16say" role="status"></p><button type="button" class="p8-sr" data-r16="peelkey">Peel the cover</button>' + setHTML() + '</div>' +
+      '<p class="p8-sr" id="r16say" role="status"></p><button type="button" class="p8-sr" data-r16="peelkey">Peel the cover</button>' + setHTML(pid) + '</div>' +
       '<div class="r15-dock r16-dock"><button type="button" class="r15-sun" data-r16="puton" id="r16sun" hidden>Put it on</button></div>';
   }
-  var XI = '<svg class="r15-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  /* R15's covered card in another Pool's colours and name (option 2's picked card); before the water mounts, so its word boxes are right */
+  function preCard(card, pid) {
+    if (pid === 'fd') { return; }
+    var c = POOLC[pid], P = D.pool(pid), ph = P.cover ? D.photos[P.cover] : null;
+    card.style.background = 'linear-gradient(to bottom,' + c.top + ',' + c.deep + ')'; card.style.color = c.word; card.setAttribute('data-pid', pid);
+    $$('.r15-face b', card).forEach(function (b) { b.textContent = P.name; });
+    $$('.r15-card__ph img, .r15-card__mul img', card).forEach(function (im) { if (ph) { im.src = ph; } else { im.parentNode.style.display = 'none'; } });
+  }
+  function postCard(C, pid) { if (pid === 'fd' || !C || !C.F) { return; } var c = POOLC[pid]; C.F.o.color = c.top; C.F.o.deep = c.deep; }
   function openUnlock(o) {
     if (!init() || UN) { return; }
     o = o || {};
-    var page = o.page || pageNow(), app = $('#app'), pick = pickLook(o.pick);
+    var page = o.page || pageNow(), app = $('#app'), pick = pickLook(o.pick), pid = o.pid || 'fd';
     if (!pick) { toast('You have the whole Summer set'); return; }
-    app.classList.add('r16-behind');
-    var SH = R15K.openSheet({ cls: 'r15-sheet--card r16-sheet', tall: true, page: page, html: unlockHTML(), labelledby: 'r16t', from: o.from || document.activeElement,
-      onClose: function () { var u = UN; UN = null; app.classList.remove('r16-behind'); if (u && u.look) { u.look.stop(); } if (u && u.onClose) { u.onClose(); } } });
+    var plain = page.id !== 's-pool'; if (plain) { app.classList.add('r16-behind'); }
+    var SH = R15K.openSheet({ cls: 'r15-sheet--card r16-sheet', tall: true, page: page, html: unlockHTML(pid), labelledby: 'r16t', from: o.from || document.activeElement,
+      onClose: function () { var u = UN; UN = null; if (plain) { app.classList.remove('r16-behind'); } if (u && u.look) { u.look.stop(); } if (u && u.onClose) { u.onClose(); } } });
     var el = SH.el, wrap = $('#r16pw', el), card = $('.r15-card', wrap);
-    var C = R15K.Covered(card);
-    UN = { SH: SH, C: C, pick: pick, where: o.where || 'path', at: o.at || 40, opened: false, look: null, onClose: o.onClose };
+    preCard(card, pid);
+    var C = R15K.Covered(card); postCard(C, pid);
+    UN = { SH: SH, C: C, pick: pick, pid: pid, where: o.where || 'path', at: o.at || 40, opened: false, look: null, onClose: o.onClose };
     liveAll(el);
-    UN.peel = Peel(wrap, { armed: function () { return !!UN && UN.armed; }, onStart: function () { if (!UN.look) { UN.look = Look(card, pick, { C: C, mask: C.words }); } }, onDone: revealed });
-    UN.look = Look(card, pick, { C: C, mask: C.words });
+    UN.peel = Peel(wrap, { rest: 28, armed: function () { return !!UN && UN.armed; }, onDone: revealed });
+    UN.look = Look(card, pick, { C: C, mask: C.words, pid: pid });
     var arm = function () { if (!UN) { return; } UN.armed = true; var h = $('#r16t', el); if (h) { h.focus({ preventScroll: true }); } if (o.auto) { wait(calm ? 0 : 500, function () { if (UN) { UN.peel.auto(1.7); } }); } };
     if (calm || still) { el.classList.add('is-up'); el.style.transform = 'none'; page.classList.add('is-back'); arm(); return UN; }
     R15K.present(SH, wrap, C, arm);
@@ -392,52 +445,56 @@
     var say = $('#r16say', UN.SH.el); if (say) { say.textContent = 'It’s ' + L.name + '. ' + L.what + '.'; }
     wait(calm ? 0 : 260, function () {
       if (!UN) { return; }
-      fillTile(L.id); tick(false, 'tile');
-      var b = $('#r16sun', UN.SH.el); b.hidden = false; b.classList.add('is-in');
-      $('.r16-ubody', UN.SH.el).classList.add('is-open');
+      fillTile(L.id, UN.pid); tick(false, 'tile');
+      var b = $('#r16sun', UN.SH.el); b.hidden = false;
       if (!calm) { b.style.opacity = '0'; b.style.transform = 'translateY(8px)'; tween(0.24, function (k) { b.style.opacity = String(k); b.style.transform = 'translateY(' + (8 * (1 - k)).toFixed(2) + 'px)'; }, function () { b.style.opacity = ''; b.style.transform = ''; }); }
     });
   }
-  /* Put it on: options 1 and 3 put it straight on; option 2 asks which card (your cards in your Pools, as a row of small covered cards, one tap) */
-  function putOn() {
-    if (!UN || !UN.opened) { return; }
-    if (OPT === '2') { openPicker(); return; }
-    finishPut('fd');
-  }
+  /* Put it on: on the card it was peeled on (option 2 asked which card first, fix 12) */
+  function putOn() { if (!UN || !UN.opened) { return; } finishPut(UN.pid); }
   function finishPut(pid) {
     var L = lk(UN.pick), where = UN.where, at = UN.at || 40;
     ST.on[pid] = L.id;
-    /* option 1: "on everyone's cards in Friday dinners" is 352pt at 16 bold, wider than the toast; "all 6" says the same and fits */
-    var msg = OPT === '1' ? L.name + ' is on all ' + D.pool(pid).members.length + ' ' + D.pool(pid).name + ' cards' : L.name + ' is on your ' + D.pool(pid).name + ' card';
+    var msg = OPT === '1' ? L.name + ' is on everyone’s cards in ' + D.pool(pid).name : L.name + ' is on your ' + D.pool(pid).name + ' card';
     while (R15K.top()) { R15K.closeSheet(R15K.top(), null, false); }
     if (where === 'pool') { ST.chatSealed = { opened: true, by: 'you', look: L.id }; refreshSealedMoment(); }
     if (where === 'wallet') { ST.wallet = { toGo: 10, ready: false }; decoHome(true); }
     if (where === 'path') { LOOKAT[at] = L.id; ST.sealed40 = false; paintDot(); if (S.screen === 'you') { renderYou(true); } }
     wait(calm ? 0 : 260, function () { toast(msg); thump('puton'); });
   }
-  function openPicker() {
-    var L = lk(UN.pick);
+  /* option 2: which card first, then the peel happens on that card (fix 12) */
+  function openPicker(from) {
+    if (!init() || R15K.top()) { return; }
+    var page = pageNow(), app = $('#app');
     var rows = D.pools.map(function (p) {
       return '<li><button type="button" class="r16-pick" data-r16="pick" data-pid="' + p.id + '">' + miniHTML(p.id, 'r16-mc--pick') + '<span class="r16-pick__n">' + esc(p.name) + '</span></button></li>';
     }).join('');
-    var SH2 = R15K.openSheet({ cls: 'r15-sheet--fit r16-sheet r16-sheet--pick', html: '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r16="close" aria-label="Close">' + XI + '</button><h1 class="r15-title" id="r16pt" tabindex="-1">Which card?</h1><span class="r16-top__sp" aria-hidden="true"></span></div>' +
-      '<div class="r16-pbody"><p class="r16-plead">Put ' + esc(L.name) + ' on one of your cards. You can move it any time.</p><ul class="r16-picks">' + rows + '</ul></div>', labelledby: 'r16pt', from: $('#r16sun') });
+    app.classList.add('r16-behind');
+    var SH2 = R15K.openSheet({ cls: 'r15-sheet--fit r16-sheet r16-sheet--pick', page: page, from: from, labelledby: 'r16pt',
+      html: '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r16="close" aria-label="Close">' + XI + '</button><h1 class="r15-title" id="r16pt" tabindex="-1">Which card?</h1><span class="r16-top__sp" aria-hidden="true"></span></div>' +
+        '<div class="r16-pbody"><p class="r16-plead">Your new ' + esc(NM.one) + ' goes on the card you pick. You can move it any time.</p><ul class="r16-picks">' + rows + '</ul></div>',
+      onClose: function () { if (!UN) { app.classList.remove('r16-behind'); } } });
     R15K.riseSheet(SH2, function () { var h = $('#r16pt', SH2.el); if (h) { h.focus({ preventScroll: true }); } });
+    return SH2;
+  }
+  function picked(pid, from, auto) {
+    var SH = R15K.top(); if (!SH) { return; }
+    R15K.closeSheet(SH, function () { openUnlock({ where: 'wallet', pid: pid, from: from, auto: auto, pick: auto ? 'caustics' : null }); }, true, true);
   }
 
   /* the toast (DESIGN.md): an ink pill, 44 tall, 16 bold white, at the top; it is also the polite live region */
   function toast(msg) {
     var app = $('#app'), t = $('.r16-toast', app);
     if (!t) { t = document.createElement('p'); t.className = 'r16-toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); app.appendChild(t); }
-    t.textContent = msg; t.classList.add('is-on'); clearTimeout(t._h);
+    t.textContent = msg; t.classList.remove('is-tight'); t.classList.add('is-on'); clearTimeout(t._h);
+    if (t.scrollWidth > t.clientWidth + 1) { t.classList.add('is-tight'); }
     t._h = setTimeout(function () { t.classList.remove('is-on'); }, still ? 600000 : 2600);
   }
 
   /* =====================================================================================================================================
-     4 · Streaks, weekly, per Pool. The mark: a small drop glyph (the Pool's colour, flat) and the number in Titan One 20, "weeks" in 13 ink 3
-     where there is room (Snapchat's count beside the name; Duolingo's streak [801382ea]). One quiet warning, never a chip. Freeze: the R15b
-     ice grows over the mark (nucleating lobes from the corners and edges, fronds, the even pane, the words turning ink by a wipe), scaled
-     to the mark (Duolingo's freeze [1755644a] [3b18d128]). Thaw melts it from the middle out.
+     4 · Streaks, weekly, per Pool. The mark: a small drop glyph, the number in Titan One 20 and its unit, "weeks" (fix 9: a number never
+     stands alone). The drop is the Pool's colour inside its Pool and ink outside it (fix 9). One quiet warning at a time (fix 10).
+     Freeze: the R15b ice grows over the drop glyph and the number only (fix 2): no tile, no fill around them.
      ===================================================================================================================================== */
   var DROP = 'M8 1.4C9.7 5.9 14.2 8.6 14.2 12.9A6.2 6.2 0 0 1 1.8 12.9C1.8 8.6 6.3 5.9 8 1.4Z';
   var MKN = 0;
@@ -447,139 +504,186 @@
       '<path class="r16-drop__o" d="' + DROP + '"/><path class="r16-drop__f" d="' + DROP + '" clip-path="url(#' + id + ')"/></svg>';
   }
   function weeksWord(n) { return n === 1 ? 'week' : 'weeks'; }
-  function markHTML(pid, ctx) {
-    var s = STK[pid], n = s.state === 'melted' ? 0 : s.n, c = POOLC[pid] || POOLC.fd;
-    var body = dropSVG() + '<b class="r16-mk__n">' + n + '</b>' + (ctx === 'card' ? '' : '<span class="r16-mk__w">' + weeksWord(n) + '</span>');
-    return '<span class="r16-mk r16-mk--' + ctx + (s.state === 'frozen' ? ' is-frozen' : '') + (s.state === 'melted' ? ' is-empty' : '') + '" data-pid="' + pid + '"' + (ctx === 'card' ? '' : ' style="--mk-c:' + c.top + '"') + '>' +
-      '<span class="r16-mk__v">' + body + '</span><span class="r16-mk__ice" aria-hidden="true"></span><canvas class="r16-mk__x" aria-hidden="true"></canvas>' +
-      '<span class="r16-mk__k" aria-hidden="true">' + body.replace(/r16dc(\d+)/g, 'r16dk$1') + '</span><span class="p8-sr">' + (s.state === 'frozen' ? 'Frozen at ' : '') + n + ' ' + weeksWord(n) + ' streak</span></span>';
+  /* which one Pool's line shows on a screen: a frozen or melted streak first, else the first that ends tonight */
+  function linePid() {
+    var ids = D.pools.map(function (p) { return p.id; }), hit = null;
+    ids.forEach(function (id) { if (!hit && (STK[id].state === 'frozen' || STK[id].state === 'melted')) { hit = id; } });
+    ids.forEach(function (id) { if (!hit && STK[id].state === 'risk') { hit = id; } });
+    return hit;
   }
-  function lineFor(pid) {
+  function lineRaw(pid) {
     var s = STK[pid];
-    if (s.state === 'risk') { return 'Ends tonight · add anything to keep ' + s.n + ' ' + weeksWord(s.n); }
-    if (s.state === 'frozen') { return MODE === 'melt' ? 'Frozen · add anything this week or it melts' : 'Frozen at ' + s.n + ' ' + weeksWord(s.n) + ' · add anything to thaw it'; }
+    if (s.state === 'risk') { return 'Ends tonight · add anything to keep it'; }
+    if (s.state === 'frozen') { return MODE === 'melt' ? 'Frozen · add anything or it melts' : 'Frozen · add anything to thaw it'; }
     if (s.state === 'melted') { return 'Melted · add anything to start again'; }
     return '';
   }
-  /* the ice at the mark's scale: one seeded arrival map, frost from the corners (first, fastest) and along the edges, lobes that meet
-     unevenly, a 5pt feather, fronds (0.75 and 0.5pt), then the words switch whole by a wipe once the ice has covered them */
+  function lineFor(pid) { return linePid() === pid ? lineRaw(pid) : ''; }
+  /* ctx: row (You: drop in ink, Titan One 20, "weeks" 13 ink 3) · head (the Pool header beside the name: the Pool's colour, Titan One 20) ·
+     card (a Home card label: the drop in the label's colour, "7 weeks" in 14 600; the warning takes the unit's place: "3 · ends tonight") */
+  function markHTML(pid, ctx) {
+    var s = STK[pid], n = s.state === 'melted' ? 0 : s.n, c = POOLC[pid] || POOLC.fd, on = linePid() === pid;
+    var col = ctx === 'row' ? 'var(--color-ink)' : ctx === 'head' ? c.top : null, body;
+    if (ctx === 'card') {
+      var tail = on && s.state === 'risk' ? n + ' · ends tonight' : s.state === 'frozen' ? n + ' · frozen' : s.state === 'melted' ? '0 · melted' : n + ' ' + weeksWord(n);
+      body = dropSVG() + '<span class="r16-mk__t">' + tail + '</span>';
+    } else {
+      body = dropSVG() + '<b class="r16-mk__n">' + n + '</b>' + (ctx === 'head' ? '' : '<span class="r16-mk__w">' + weeksWord(n) + '</span>');
+    }
+    return '<span class="r16-mk r16-mk--' + ctx + (s.state === 'frozen' ? ' is-frozen' : '') + (s.state === 'melted' ? ' is-empty' : '') + '" data-pid="' + pid + '"' + (col ? ' style="--mk-c:' + col + '"' : '') + '>' +
+      '<span class="r16-mk__v" aria-hidden="true">' + body + '</span><canvas class="r16-mk__x" aria-hidden="true"></canvas>' +
+      '<span class="p8-sr">' + (s.state === 'frozen' ? 'Frozen at ' : '') + n + ' ' + weeksWord(n) + ' in a row</span></span>';
+  }
+  /* the ice at the mark's scale (fix 2): it grows over the drop glyph and the number only. One seeded arrival map inside the glyphs'
+     shapes, the frost nucleating along their edges and growing inward in lobes (a 3pt feather); fine fronds at white 45%, settling to
+     25%; a thin white rim on the frozen drop. The drop keeps its colour (a 16% veil, never washed pink); the number is veiled at most 34% as
+     the ice covers it (never hidden), then turns back to ink by a left-to-right wipe once covered. On a card label the drop turns to ice
+     (sky 2) and the words stay the label's own colour. */
   function MiniIce(mk) {
+    var v = $('.r16-mk__v', mk), cv = $('.r16-mk__x', mk); if (!v || !cv) { return null; }
     if (mk._ice) { return mk._ice; }
-    var W = Math.round(mk.offsetWidth), H = Math.round(mk.offsetHeight), d = 2, w = W * d, h = H * d, FE = 5, R = 12;
-    if (!W || !H) { return null; }
-    var pane = $('.r16-mk__ice', mk), xc = $('.r16-mk__x', mk), ink = $('.r16-mk__k', mk), r = rng(W * 31 + H * 7 + (mk.getAttribute('data-pid') || 'x').charCodeAt(0));
-    var mc = document.createElement('canvas'); mc.width = w; mc.height = h; var mx = mc.getContext('2d'), img = mx.createImageData(w, h), px = img.data, T = new Float32Array(w * h), TMAX = 0;
-    var NUC = [[0, 0, 0, 1.4], [W, 0, 0, 1.4], [0, H, 0, 1.4], [W, H, 0, 1.4]];
-    [[0, 0, W, 0], [0, H, W, H], [0, 0, 0, H], [W, 0, W, H]].forEach(function (e) { var L = Math.hypot(e[2] - e[0], e[3] - e[1]), q = 5 + r() * 6; while (q < L - 5) { var u = q / L; NUC.push([e[0] + (e[2] - e[0]) * u, e[1] + (e[3] - e[1]) * u, 1 + r() * 7, 0.72 + r() * 0.5]); q += 9 + r() * 6; } });
-    for (var y = 0; y < h; y++) { for (var x = 0; x < w; x++) {
-      var X0 = (x + 0.5) / d, Y0 = (y + 0.5) / d, t = 1e9;
-      for (var n = 0; n < NUC.length; n++) { var c = NUC[n], v = Math.hypot(X0 - c[0], Y0 - c[1]) / c[3] + c[2]; if (v < t) { t = v; } }
-      t += 1.4 * Math.sin(X0 * 0.9 + Y0 * 0.4) + 1.1 * Math.sin(Y0 * 1.3 - X0 * 0.5);
-      var i = y * w + x; T[i] = Math.max(0, t); TMAX = Math.max(TMAX, T[i]); px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 255; px[i * 4 + 3] = 0;
-    } }
-    var FMAX = TMAX + FE;
-    xc.width = w; xc.height = h; var xx = xc.getContext('2d'); xx.scale(d, d); xx.lineCap = 'round';
-    /* the words: their boxes (mark points) and when the ice has covered each */
-    var mr = mk.getBoundingClientRect(), z = mr.width / (mk.offsetWidth || mr.width);
-    var WD = $$('.r16-mk__v > *', mk).map(function (e, j) {
-      var q = e.getBoundingClientRect(), b = { l: (q.left - mr.left) / z, t: (q.top - mr.top) / z, r: (q.right - mr.left) / z, b: (q.bottom - mr.top) / z }, tm = 0;
-      for (var yy = Math.max(0, Math.floor(b.t * d)); yy <= Math.min(h - 1, Math.ceil(b.b * d)); yy++) { for (var xq = Math.max(0, Math.floor(b.l * d)); xq <= Math.min(w - 1, Math.ceil(b.r * d)); xq++) { tm = Math.max(tm, T[yy * w + xq]); } }
-      return { box: b, el: ink.children[j], at: tm + FE / 2, p: 0, to: 0, run: false };
+    var W = v.offsetWidth, H = v.offsetHeight; if (!W || !H) { return null; }
+    var vr = v.getBoundingClientRect(), z = (vr.width / W) || 1, d = 2, w = Math.ceil(W * d), h = Math.ceil(H * d), card = mk.classList.contains('r16-mk--card');
+    cv.width = w; cv.height = h; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    var x = cv.getContext('2d'), r = rng(W * 31 + H * 7 + (mk.getAttribute('data-pid') || 'x').charCodeAt(0));
+    var box = function (e) { var q = e.getBoundingClientRect(); return { l: (q.left - vr.left) / z, t: (q.top - vr.top) / z, w: q.width / z, h: q.height / z }; };
+    var dropEl = $('svg.r16-drop', v), num = card ? null : $('.r16-mk__n', v), db = box(dropEl), nb = num ? box(num) : null, path = new Path2D(DROP);
+    var sil = document.createElement('canvas'); sil.width = w; sil.height = h; var sx = sil.getContext('2d'); sx.setTransform(d, 0, 0, d, 0, 0);
+    var dropPath = function (ctx, fillIt, lw) { ctx.save(); ctx.translate(db.l, db.t); ctx.scale(db.w / 16, db.h / 20); if (fillIt) { ctx.fill(path); } if (lw) { ctx.lineWidth = lw / (db.w / 16); ctx.stroke(path); } ctx.restore(); };
+    sx.fillStyle = sx.strokeStyle = '#ff0000'; dropPath(sx, true, 1.4);
+    if (num) {
+      var cs = getComputedStyle(num), fs = parseFloat(cs.fontSize); sx.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      var mt = sx.measureText(num.textContent), asc = mt.fontBoundingBoxAscent || fs * 0.9, des = mt.fontBoundingBoxDescent || fs * 0.25, base = nb.t + (nb.h - (asc + des)) / 2 + asc;
+      sx.fillStyle = sx.strokeStyle = '#00ff00'; sx.lineWidth = 1.2; sx.lineJoin = 'round'; sx.textBaseline = 'alphabetic'; sx.fillText(num.textContent, nb.l, base); sx.strokeText(num.textContent, nb.l, base);
+    }
+    var sd = sx.getImageData(0, 0, w, h).data, R = new Uint8Array(w * h), i, xx, yy;
+    for (i = 0; i < w * h; i++) { if (sd[i * 4 + 3] > 50) { R[i] = sd[i * 4] >= sd[i * 4 + 1] ? 1 : 2; } }
+    /* nuclei along the glyphs' edges */
+    var NUC = [], cnt = [0, 0, 0];
+    for (yy = 0; yy < h; yy++) { for (xx = 0; xx < w; xx++) { i = yy * w + xx; if (!R[i]) { continue; }
+      var edge = xx === 0 || yy === 0 || xx === w - 1 || yy === h - 1 || !R[i - 1] || !R[i + 1] || !R[i - w] || !R[i + w];
+      if (edge && r() < 0.07) { NUC.push([xx / d, yy / d, r() * 2.2, 0.7 + r() * 0.6, R[i]]); cnt[R[i]]++; } } }
+    var T = new Float32Array(w * h), TMAX = 0, FE = 2.2, AT = [0, 0, 0];
+    for (i = 0; i < w * h; i++) {
+      if (!R[i]) { continue; } var X0 = (i % w + 0.5) / d, Y0 = (Math.floor(i / w) + 0.5) / d, t = 1e9;
+      for (var n = 0; n < NUC.length; n++) { var c = NUC[n]; if (c[4] !== R[i]) { continue; } var vv = Math.hypot(X0 - c[0], Y0 - c[1]) / c[3] + c[2]; if (vv < t) { t = vv; } }
+      t = Math.max(0, t + 0.5 * Math.sin(X0 * 1.7 + Y0 * 0.9)); T[i] = t; TMAX = Math.max(TMAX, t); AT[R[i]] = Math.max(AT[R[i]], t);
+    }
+    var FMAX = TMAX + FE, numAt = AT[2] + FE / 2;
+    /* fronds: short, from the edge nuclei inward, inside the glyphs */
+    var SEG = [], inside = function (X1, Y1, reg) { var q = R[cl(Math.floor(Y1 * d), 0, h - 1) * w + cl(Math.floor(X1 * d), 0, w - 1)]; return q === reg; };
+    var Tat = function (X1, Y1) { return T[cl(Math.floor(Y1 * d), 0, h - 1) * w + cl(Math.floor(X1 * d), 0, w - 1)]; };
+    var cen = [[0, 0], [db.l + db.w / 2, db.t + db.h * 0.62], nb ? [nb.l + nb.w / 2, nb.t + nb.h / 2] : [0, 0]];
+    NUC.forEach(function (c) {
+      if (r() > 0.55) { return; }
+      var reg = c[4], ang = Math.atan2(cen[reg][1] - c[1], cen[reg][0] - c[0]) + (r() - 0.5) * 0.9, len = 1.4 + r() * 2.4, px0 = c[0], py0 = c[1];
+      for (var s2 = 0; s2 < len; s2 += 0.5) { var nx = px0 + Math.cos(ang) * 0.5, ny = py0 + Math.sin(ang) * 0.5; if (!inside(nx, ny, reg)) { break; } SEG.push([px0, py0, nx, ny, Tat(px0, py0), Tat(nx, ny)]); px0 = nx; py0 = ny; ang += (r() - 0.5) * 0.3; }
     });
-    var KEEP = WD.map(function (q) { return { l: q.box.l - 3, t: q.box.t - 3, r: q.box.r + 3, b: q.box.b + 3 }; });
-    function clear(X1, Y1) { for (var k = 0; k < KEEP.length; k++) { var b = KEEP[k]; if (X1 > b.l && X1 < b.r && Y1 > b.t && Y1 < b.b) { return false; } } return X1 > 0.5 && Y1 > 0.5 && X1 < W - 0.5 && Y1 < H - 0.5; }
-    function at(X1, Y1) { return T[cl(Math.floor(Y1 * d), 0, h - 1) * w + cl(Math.floor(X1 * d), 0, w - 1)]; }
-    var SEG = [];
-    function frond(x0, y0, ang, len, lvl) {
-      var step = 1.1, nn = Math.max(1, Math.round(len / step)), cx2 = x0, cy2 = y0, nb = 1 + r() * 1.2, side = 1;
-      if (!clear(cx2, cy2)) { return; }
-      for (var k = 0; k < nn; k++) {
-        ang += (r() - 0.5) * 0.14; var nx = cx2 + Math.cos(ang) * step, ny = cy2 + Math.sin(ang) * step; if (!clear(nx, ny)) { break; }
-        SEG.push([cx2, cy2, nx, ny, at(cx2, cy2), at(nx, ny), lvl ? 0.5 : 0.75]); cx2 = nx; cy2 = ny;
-        if (!lvl) { nb -= step; if (nb <= 0) { nb = 1.2 + r() * 1.2; side = -side; var bl = 1.4 + r() * 1.6; frond(cx2, cy2, ang + side * 0.95, bl, 1); } }
+    var img = x.createImageData(w, h), px = img.data, XAL = 0.45, wipe = 0, wiping = false, alpha = 1, crack = 0;
+    var ICE = card ? [169, 228, 255] : [255, 255, 255];
+    function draw() {
+      var f = I.f;
+      for (var j = 0; j < w * h; j++) {
+        var q = R[j], A = 0;
+        if (q) {
+          var u = cl((f - T[j]) / FE + 0.5, 0, 1); u = u * u * (3 - 2 * u);
+          if (u > 0) {
+            if (q === 1) { A = (card ? 0.9 : 0.16) * u; }
+            else { var wx = (j % w) / d, cut = nb ? nb.l - 1 + wipe * (nb.w + 2) : 0; A = wx < cut ? 0 : 0.34 * u; }
+          }
+        }
+        px[j * 4] = ICE[0]; px[j * 4 + 1] = ICE[1]; px[j * 4 + 2] = ICE[2]; px[j * 4 + 3] = Math.round(A * alpha * 255);
       }
-    }
-    [[0, 0, W, 0, Math.PI / 2], [0, H, W, H, -Math.PI / 2], [0, 0, 0, H, 0], [W, 0, W, H, Math.PI]].forEach(function (e) {
-      var L = Math.hypot(e[2] - e[0], e[3] - e[1]), q = 3 + r() * 3;
-      while (q < L - 3) { var u = q / L, sx = e[0] + (e[2] - e[0]) * u, sy = e[1] + (e[3] - e[1]) * u; if (Math.min(sx, W - sx) > R * 0.55 || Math.min(sy, H - sy) > R * 0.55) { frond(sx + Math.cos(e[4]) * 1.5, sy + Math.sin(e[4]) * 1.5, e[4] + (r() - 0.5) * 1.1, 5 + r() * 9, 0); } q += 9 + r() * 9; }
-    });
-    [[R * 0.35, R * 0.35, Math.PI / 4], [W - R * 0.35, R * 0.35, 3 * Math.PI / 4], [R * 0.35, H - R * 0.35, -Math.PI / 4], [W - R * 0.35, H - R * 0.35, -3 * Math.PI / 4]].forEach(function (c2) { for (var e = 0; e < 3; e++) { frond(c2[0], c2[1], c2[2] + (e - 1) * 0.35, 5 + r() * 7, 0); } });
-    var XAL = 0.55;
-    function crystals(f) {
-      xx.clearRect(0, 0, W, H); if (f <= 0) { return; }
-      xx.strokeStyle = mk.classList.contains('r16-mk--card') ? 'rgba(255,255,255,' + XAL.toFixed(3) + ')' : 'rgba(134,203,235,' + XAL.toFixed(3) + ')';
-      [0.75, 0.5].forEach(function (wd) { xx.lineWidth = wd; xx.beginPath(); SEG.forEach(function (s) { if (s[6] !== wd || s[4] >= f) { return; } var t2 = s[5] > f ? (f - s[4]) / Math.max(1e-3, s[5] - s[4]) : 1; xx.moveTo(s[0], s[1]); xx.lineTo(s[0] + (s[2] - s[0]) * t2, s[1] + (s[3] - s[1]) * t2); }); xx.stroke(); });
-    }
-    function maskAt(f) {
-      for (var j = 0; j < w * h; j++) { var u2 = cl((f - T[j]) / FE + 0.5, 0, 1); px[j * 4 + 3] = f > 0 ? Math.round(u2 * u2 * (3 - 2 * u2) * 255) : 0; }
-      mx.putImageData(img, 0, 0); var url = 'url(' + mc.toDataURL('image/png') + ')'; pane.style.webkitMaskImage = url; pane.style.maskImage = url;
-    }
-    function paintWord(q) { var bw = q.box.r - q.box.l, cut = q.p * (bw + 6) - 3; q.el.style.clipPath = 'inset(-3px ' + (bw - cut).toFixed(2) + 'px -3px -3px)'; }
-    function wipe(q, to, now) {
-      if (q.to === to && (q.run || q.p === to)) { return; } q.to = to;
-      if (now || calm || still) { q.p = to; paintWord(q); return; } if (q.run) { return; } q.run = true;
-      KT.anim(function (dt) { q.p = cl(q.p + (q.to > q.p ? 1 : -1) * dt / 0.12, 0, 1); paintWord(q); if (q.p === q.to) { q.run = false; return false; } return true; });
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h); x.putImageData(img, 0, 0);
+      x.setTransform(d, 0, 0, d, 0, 0); x.lineCap = 'round';
+      if (f > 0) {
+        x.strokeStyle = card ? 'rgba(255,255,255,' + (XAL * alpha).toFixed(3) + ')' : 'rgba(255,255,255,' + (XAL * alpha).toFixed(3) + ')'; x.lineWidth = 0.6; x.beginPath();
+        SEG.forEach(function (s) { if (s[4] >= f) { return; } var t2 = s[5] > f ? (f - s[4]) / Math.max(1e-3, s[5] - s[4]) : 1; x.moveTo(s[0], s[1]); x.lineTo(s[0] + (s[2] - s[0]) * t2, s[1] + (s[3] - s[1]) * t2); });
+        x.stroke();
+      }
+      if (I.k >= 1) { x.strokeStyle = 'rgba(255,255,255,' + (0.75 * alpha).toFixed(3) + ')'; dropPath(x, false, 0.8); }
+      if (crack > 0) {
+        x.strokeStyle = 'rgba(255,255,255,' + (0.85 * crack * alpha).toFixed(3) + ')'; x.lineWidth = 0.7; x.beginPath();
+        x.moveTo(db.l + db.w * 0.28, db.t + db.h * 0.42); x.lineTo(db.l + db.w * 0.5, db.t + db.h * 0.6); x.lineTo(db.l + db.w * 0.44, db.t + db.h * 0.78); x.lineTo(db.l + db.w * 0.7, db.t + db.h * 0.92);
+        x.moveTo(db.l + db.w * 0.5, db.t + db.h * 0.6); x.lineTo(db.l + db.w * 0.8, db.t + db.h * 0.55);
+        if (nb) { x.moveTo(nb.l + nb.w * 0.2, nb.t + nb.h * 0.3); x.lineTo(nb.l + nb.w * 0.55, nb.t + nb.h * 0.55); x.lineTo(nb.l + nb.w * 0.45, nb.t + nb.h * 0.85); }
+        x.stroke();
+      }
+      /* nothing outside the glyphs */
+      x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'destination-in'; x.drawImage(sil, 0, 0); x.globalCompositeOperation = 'source-over';
     }
     var I = mk._ice = {
-      f: 0, k: 0,
+      f: 0, k: 0, numAt: numAt,
       set: function (k2, now) {
-        k2 = cl(k2, 0, 1); var f = k2 * FMAX; I.f = f; I.k = k2;
-        if (now) { XAL = k2 >= 1 ? 0.35 : 0.55; }
-        mk.classList.toggle('is-icing', f > 0); mk.classList.toggle('is-frozen', k2 >= 1);
-        maskAt(f); crystals(f); WD.forEach(function (q) { wipe(q, f >= q.at ? 1 : 0, now); });
+        k2 = cl(k2, 0, 1); I.k = k2; I.f = k2 * FMAX;
+        if (now) { XAL = k2 >= 1 ? 0.25 : 0.45; wipe = k2 >= 1 ? 1 : 0; }
+        mk.classList.toggle('is-icing', I.f > 0); mk.classList.toggle('is-frozen', k2 >= 1);
+        /* the number turns back to ink by a wipe once the ice has covered it */
+        if (nb && I.f >= numAt && wipe < 1 && !wiping && !now) {
+          wiping = true; if (calm || still) { wipe = 1; wiping = false; } else { KT.anim(function (dt) { wipe = Math.min(1, wipe + dt / 0.12); draw(); if (wipe >= 1) { wiping = false; return false; } return true; }); }
+        }
+        draw();
       },
-      settle: function () { var a0 = XAL; tween(0.3, function (k3) { XAL = a0 + (0.35 - a0) * k3; crystals(I.f); }); }
+      settle: function () { var a0 = XAL; tween(0.3, function (k3) { XAL = a0 + (0.25 - a0) * k3; draw(); }); },
+      /* melt: the ice cracks and fades in one move */
+      fade: function (a, c2) { alpha = a; crack = c2 || 0; draw(); }
     };
-    WD.forEach(function (q) { paintWord(q); });
     return I;
   }
-  function marks(pid) { return $$('.r16-mk[data-pid="' + pid + '"]').filter(function (m) { return m.offsetParent !== null || m.getClientRects().length; }); }
-  function setLines(pid) {
-    $$('[data-mkline="' + pid + '"]').forEach(function (l) { var t = lineFor(pid); l.textContent = t; l.hidden = !t; });
-    if (OPT === '1') { paintHeaderNext(); }
+  function marks(pid) { return $$('.r16-mk[data-pid="' + pid + '"]').filter(function (m) { return m.getClientRects().length; }); }
+  function paintFrozen(root) {
+    $$('.r16-mk.is-frozen', root || document).forEach(function (mk) { if (mk._ice) { return; } var I = MiniIce(mk); if (I) { I.set(1, true); } });
+  }
+  function setLines() {
+    D.pools.forEach(function (p) { $$('[data-mkline="' + p.id + '"]').forEach(function (l) { var t = lineFor(p.id); l.textContent = t; l.hidden = !t; }); });
+    $$('.r16-mk--card').forEach(function (mk) { var pid = mk.getAttribute('data-pid'); if (STK[pid].state === 'ok' || STK[pid].state === 'risk') { var t = document.createElement('span'); t.innerHTML = markHTML(pid, 'card'); if (t.firstChild.outerHTML !== mk.outerHTML) { mk.replaceWith(t.firstChild); } } });
+    if (OPT === '1') { paintMeta(); }
   }
   /* freeze: a missed week. The warning comes first ("Ends tonight"), then the week passes and the ice grows over the mark */
   function freeze(pid, instant) {
     pid = pid || 'fd'; var s = STK[pid]; if (s.state === 'frozen') { return; }
     var go = function () {
-      s.state = 'frozen'; setLines(pid);
-      marks(pid).forEach(function (mk) {
-        var I = MiniIce(mk); if (!I) { mk.classList.add('is-frozen'); return; }
+      s.state = 'frozen'; repaintMarks(pid); setLines();
+      var ms = marks(pid);
+      ms.forEach(function (mk) {
+        mk.classList.remove('is-frozen'); var I = MiniIce(mk); if (!I) { mk.classList.add('is-frozen'); return; }
         if (instant || calm) { I.set(1, true); return; }
         var last = 0; tween(0.95, function (k) { I.set(k); if (k - last > 0.2 && k < 0.98) { last = k; tick(false, 'ice'); } }, function () { thump('frozen'); I.settle(); }, function (u) { return 1 - Math.pow(1 - u, 1.6); });
       });
-      if (instant || calm) { $$('.r16-mk[data-pid="' + pid + '"]').forEach(function (mk) { mk.classList.add('is-frozen'); }); }
       if (OPT !== '3') { chatFrozen(pid, instant); }
     };
     if (instant || still) { go(); return; }
-    s.state = 'risk'; setLines(pid); wait(calm ? 400 : 1300, go);
+    s.state = 'risk'; repaintMarks(pid); setLines(); wait(calm ? 400 : 1300, go);
   }
-  /* thaw: one add from anyone. The ice melts from the middle out (a soft haptic) and the streak carries on: this week counts */
+  /* thaw: one add from anyone. The ice melts from the middle out (a soft haptic) and the streak carries on: this week counts, 7 becomes 8 */
   function thaw(pid) {
     pid = pid || 'fd'; var s = STK[pid]; if (s.state !== 'frozen') { return; }
-    var done = function () { s.state = 'ok'; s.n += 1; repaintMarks(pid); setLines(pid); tick(false, 'thawed'); };
-    var ms = marks(pid); if (!ms.length || calm) { $$('.r16-mk[data-pid="' + pid + '"]').forEach(function (mk) { if (mk._ice) { mk._ice.set(0, true); } mk.classList.remove('is-frozen'); }); done(); return; }
+    var done = function () { s.state = 'ok'; s.n += 1; repaintMarks(pid); setLines(); tick(false, 'thawed'); };
+    var ms = marks(pid); if (!ms.length || calm) { done(); return; }
     ms.forEach(function (mk, i) { var I = MiniIce(mk); if (!I) { return; } tween(0.7, function (k) { I.set(1 - k); }, i ? null : function () { done(); }, easeIO); });
+    if (!ms.some(function (mk) { return mk._ice; })) { done(); }
   }
-  /* melt: a second missed week. The ice melts away, the number drains to 0 and the drop empties (a firm haptic) */
+  /* melt: a second missed week (fix 3). In one move the ice cracks and fades while the drop empties under it; the line says "Melted" as
+     the drain starts; then the number is 0 (no rolling digits) and a firm haptic */
   function melt(pid) {
     pid = pid || 'fd'; var s = STK[pid]; if (s.state !== 'frozen') { return; }
-    var ms = marks(pid), n0 = s.n;
-    var fin = function () { s.state = 'melted'; repaintMarks(pid); setLines(pid); thump('melted'); };
+    var ms = marks(pid);
+    s.state = 'melted'; setLines();
+    var fin = function () { repaintMarks(pid); setLines(); thump('melted'); };
     if (!ms.length || calm) { fin(); return; }
     ms.forEach(function (mk, i) {
-      var I = MiniIce(mk);
-      tween(0.6, function (k) { if (I) { I.set(1 - k); } }, function () {
-        mk.classList.remove('is-frozen');
-        var lv = $('.r16-mk__v .r16-drop__lv', mk), num = $('.r16-mk__v .r16-mk__n', mk), last = n0;
-        tween(0.9, function (k) {
-          if (lv) { lv.setAttribute('y', (20 * k).toFixed(2)); }
-          var v = Math.round(n0 * (1 - k)); if (v !== last) { last = v; if (num) { num.textContent = v; } if (!i) { tick(false, 'drain'); } }
-        }, i ? null : fin, function (u) { return u * u; });
-      }, easeIO);
+      var I = MiniIce(mk), lv = $('.r16-mk__v .r16-drop__lv', mk);
+      tween(0.95, function (k) {
+        if (I) { I.fade(1 - easeIO(cl((k - 0.12) / 0.88, 0, 1)), k < 0.12 ? k / 0.12 : 1 - (k - 0.12) / 0.88); }
+        if (lv) { lv.setAttribute('y', (20 * easeIO(k)).toFixed(2)); }
+        if (!i && Math.floor(k * 4) > Math.floor((k - 0.05) * 4)) { tick(false, 'drain'); }
+      }, i ? null : fin, function (u) { return u; });
     });
   }
-  function repaintMarks(pid) { $$('.r16-mk[data-pid="' + pid + '"]').forEach(function (mk) { var c = mk.className.match(/r16-mk--(\w+)/), t = document.createElement('span'); t.innerHTML = markHTML(pid, c ? c[1] : 'row'); mk.replaceWith(t.firstChild); }); }
+  function repaintMarks(pid) {
+    $$('.r16-mk[data-pid="' + pid + '"]').forEach(function (mk) { var c = mk.className.match(/r16-mk--(\w+)/), t = document.createElement('span'); t.innerHTML = markHTML(pid, c ? c[1] : 'row'); mk.replaceWith(t.firstChild); });
+    requestAnimationFrame(function () { paintFrozen(); });
+  }
   /* your friends see it too: one line in the Pool's chat (receipt-row style, no box) */
   function chatFrozen(pid, instant) {
     if (!window.R13B) { return; }
@@ -592,7 +696,8 @@
   /* =====================================================================================================================================
      5 · The path on You (Pool's own version of Duolingo's path [a13f2a69]): one vertical path of unlocks that the water fills from the bottom;
      your level is the water's surface. Reached unlocks sit under the water in full colour; the next sits just above the surface (Burger King's
-     next unlock first); the rest above as quiet outlines (Apple Fitness [eb8d00f1]). The axis is moments you're part of.
+     next unlock first); the rest above as quiet outlines (Apple Fitness [eb8d00f1]). The axis is moments you're part of. Fix 4: no column of
+     bare numbers (they read as prices); each row's second line says it, and rows that share a count are one row.
      ===================================================================================================================================== */
   var PI = {
     star: '<path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.5l-5.1 2.7 1-5.6-4.1-4 5.7-.8z"/>',
@@ -603,46 +708,45 @@
     vote: '<path d="M5 12.5l4.3 4.3L19 7.2"/><rect x="3" y="3" width="18" height="18" rx="4.5"/>'
   };
   function pi(n) { return '<svg class="r16-pi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + PI[n] + '</svg>'; }
+  /* one row per count: at 50 Full Drippy and a new look, at 60 an app icon and a new look (the water reaches them together) */
   var FIXED = [
-    { at: 0, id: 'badge', t: 'Founding badge', s: 'On your profile, forever', ic: 'star' },
-    { at: 25, id: 'looks', t: 'Custom card looks', s: 'Choose the look on each of your cards', ic: 'card' },
-    { at: 50, id: 'drippy', t: 'Full Drippy', s: 'Plans, books and pays for your Pools', img: 'img/drippy-die.png' },
-    { at: 60, id: 'icon', t: 'A Pool app icon', s: 'For your home screen', ic: 'app' },
-    { at: 75, id: 'events', t: 'Members-only events', s: 'Pool nights near you', ic: 'ticket' },
-    { at: 100, id: 'tee', t: 'Pool Club tee', s: 'The first clothing drop', ic: 'tee' },
-    { at: 150, id: 'say', t: 'A say in what’s next', s: 'Vote on what Pool builds next', ic: 'vote' }
+    { at: 0, t: 'Founding badge', ic: 'star' }, { at: 25, t: 'Custom card looks', ic: 'card' },
+    { at: 50, t: 'Full Drippy and a new look', img: 'img/drippy-die.png' }, { at: 60, t: 'A Pool app icon and a new look', ic: 'app' },
+    { at: 75, t: 'Members-only events', ic: 'ticket' }, { at: 100, t: 'Pool Club tee', ic: 'tee' }, { at: 150, t: 'A say in what’s next', ic: 'vote' }
   ];
   var LOOKAT = { 10: 'fizz', 20: 'tide', 30: 'deep', 40: OPT === '3' ? null : 'clear' };
   function nodes() {
-    var out = FIXED.map(function (f) { return { at: f.at, k: 'fixed', f: f, o: 0 }; });
-    [10, 20, 30, 40, 50, 60].forEach(function (a) { out.push({ at: a, k: 'look', o: 0.1 }); });
-    out.sort(function (a, b) { return (b.at + b.o) - (a.at + a.o); }); /* far at the top */
+    var out = FIXED.map(function (f) { return { at: f.at, k: 'fixed', f: f }; });
+    [10, 20, 30, 40].forEach(function (a) { out.push({ at: a, k: 'look' }); });
+    out.sort(function (a, b) { return b.at - a.at; }); /* far at the top */
     return out;
   }
   var ROW = 76;
   function nextNode() { var n = nodes().slice().reverse(); for (var i = 0; i < n.length; i++) { if (n[i].at > ST.moments) { return n[i]; } } return null; }
   function same(a, b) { return !!a && !!b && a.at === b.at && a.k === b.k; }
+  function togo(n) { var m = n.at - ST.moments; return m + (m === 1 ? ' moment' : ' moments') + ' to go'; }
   function rowHTML(n, idx) {
     var reached = n.at <= ST.moments, nx = nextNode(), isNext = same(nx, n), cls = 'r16-row' + (reached ? ' is-in' : '') + (isNext ? ' is-next' : ''), node, t, s, tag = 'div', act = '';
     if (n.k === 'fixed') {
       var f = n.f;
       node = '<span class="r16-node' + (f.img ? ' r16-node--img' : '') + '">' + (f.img ? '<img src="' + f.img + '" alt="" draggable="false">' : pi(f.ic)) + '</span>';
-      t = f.t; s = isNext ? (nx.at - ST.moments) + ' ' + (nx.at - ST.moments === 1 ? 'moment' : 'moments') + ' to go' : f.s;
+      t = f.t; s = isNext ? togo(n) : reached ? 'Yours' : 'At ' + n.at + ' moments';
     } else {
       var id = LOOKAT[n.at];
-      if (reached && id) { node = miniHTML('fd', 'r16-mc--node', lk(id).name).replace('class="r16-mc ', 'data-look="' + id + '" class="r16-mc '); t = lk(id).name; s = 'Summer set · yours'; }
+      if (reached && id) { node = miniHTML('fd', 'r16-mc--node', lk(id).name, id); t = lk(id).name; s = 'Yours · on your Friday dinners card'; }
       else if (reached) {
-        node = '<span class="r16-seal" aria-hidden="true"><i></i></span>'; t = NM.unlock;
+        node = sealedCardHTML('me', 'r16-pw--node', '', NM.unlock); t = NM.unlock;
         s = OPT === '3' ? 'Ready to peel' : OPT === '2' ? 'Waiting in your Wallet' : 'Waiting in Friday dinners';
         cls += ' is-sealed'; tag = 'button'; act = ' type="button" data-r16="opensealed"';
-      } else { node = '<span class="r16-out r16-out--node" aria-hidden="true"></span>'; t = NM.unlock; s = isNext ? (n.at - ST.moments) + ' moments to go' : 'A look from the Summer set'; }
+      } else { node = '<span class="r16-out r16-out--node" aria-hidden="true"><i></i></span>'; t = NM.unlock; s = isNext ? togo(n) : 'At ' + n.at + ' moments'; }
     }
-    return '<' + tag + act + ' class="' + cls + '" data-at="' + n.at + '" data-i="' + idx + '">' + '<span class="r16-row__n">' + node + '</span><span class="r16-row__t"><b>' + esc(t) + '</b><span>' + esc(s) + '</span></span>' +
-      '<span class="r16-row__at"' + (reached ? ' hidden' : '') + '><span class="p8-sr">at </span>' + n.at + '<span class="p8-sr"> moments</span></span></' + tag + '>';
+    return '<' + tag + act + ' class="' + cls + '" data-at="' + n.at + '" data-i="' + idx + '">' + '<span class="r16-row__n">' + node + '</span><span class="r16-row__t"><b>' + esc(t) + '</b><span class="r16-row__s">' + esc(s) + '</span></span></' + tag + '>';
   }
+  /* a streak row: the Pool's tile, its name with the mark beside it on the first line, the one quiet line under them spanning the row */
   function streakRowHTML(p) {
     var line = lineFor(p.id);
-    return '<li><button type="button" class="r16-srow" data-r16="openpool" data-pid="' + p.id + '">' + tileOf(p) + '<span class="r16-srow__t"><b>' + esc(p.name) + '</b><span class="r16-srow__l" data-mkline="' + p.id + '"' + (line ? '' : ' hidden') + '>' + esc(line) + '</span></span>' + markHTML(p.id, 'row') + '</button></li>';
+    return '<li><button type="button" class="r16-srow" data-r16="openpool" data-pid="' + p.id + '">' + tileOf(p) + '<span class="r16-srow__m"><span class="r16-srow__top"><b>' + esc(p.name) + '</b>' + markHTML(p.id, 'row') + '</span>' +
+      '<span class="r16-srow__l" data-mkline="' + p.id + '"' + (line ? '' : ' hidden') + '>' + esc(line) + '</span></span></button></li>';
   }
   function tileOf(p) { var c = p.cover ? D.photos[p.cover] : null; return '<span class="r16-tile40" style="--c:' + (POOLC[p.id] || POOLC.fd).top + '">' + (c ? '<img src="' + c + '" alt="" draggable="false">' : '<span class="r16-tile40__k">' + K.faces(p.members.filter(function (m) { return m !== 'you'; }), '', 2) + '</span>') + '</span>'; }
   function youHTML() {
@@ -657,12 +761,12 @@
       '<p class="r16-pfoot">' + esc(NM.cap) + '</p></div></div></div>';
   }
   /* the level (pt from the top of the path) for a count of moments. At rest the surface never sits across a row's words: at a node's own count
-     it rests just above that node's words (above the top row when two unlocks share a count); between two counts it moves from there to
-     just under the words of the next node, so 46 sits under "Full Drippy · 4 moments to go" (Burger King's next unlock first) */
+     it rests just above that node's words; between two counts it moves from there to just under the words of the next node, so 46 sits in
+     the gap under "Full Drippy and a new look · 4 moments to go" (Burger King's next unlock first) */
   function centers(v) { var ns = nodes(); return ns.map(function (n, i) { return n.at === v ? i * ROW + ROW / 2 : null; }).filter(function (y) { return y !== null; }); }
   var CLR = 26; /* half a row's words (36) plus 8 */
   function levelY(m) {
-    var vals = nodes().map(function (n) { return n.at; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+    var vals = nodes().map(function (n) { return n.at; }).sort(function (a, b) { return a - b; });
     var lo = null, hi = null; vals.forEach(function (v) { if (v <= m) { lo = v; } else if (hi === null) { hi = v; } });
     if (lo === null) { return Math.max.apply(null, centers(vals[0])) + ROW / 2; }
     var y0 = Math.min.apply(null, centers(lo)) - CLR; if (m === lo || hi === null) { return y0; }
@@ -675,40 +779,44 @@
     var s = sec('you'), sc0 = keep && $('#r16ysc', s) ? $('#r16ysc', s).scrollTop : null;
     s.classList.add('r16-yous'); s.innerHTML = youHTML(); YOU.m = ST.moments;
     var sc = $('#r16ysc', s), path = $('#r16path', s), sea = $('#r16sea', s), bar = $('#r16ybar', s);
-    liveAll(s);
+    liveAll(s); restCovers(s); paintFrozen(s);
     var y = levelY(ST.moments), H = path.offsetHeight, top = y - 60;
     sea.style.top = top + 'px'; sea.style.height = Math.max(120, H - top) + 'px';
-    var lv = $('#r16lvl', s); lv.style.top = (y + 10) + 'px';
-    var F = YOU.F = KT.Fluid(sea, { color: cssv('--color-sky-2') || '#a9e4ff', deep: mix(cssv('--color-sky-2') || '#a9e4ff', cssv('--color-sky') || '#86cbeb', 0.3), line: 'rgba(255,255,255,.75)', lineW: 1.4, c: 300, damp: 0.6, tiltK: 0.35, depth: H - y, swell: 3.2, swellS: 0.4, men: 0 });
+    var lv = $('#r16lvl', s); lv.style.top = (y + 5) + 'px';
+    YOU.F = KT.Fluid(sea, { color: cssv('--color-sky-2') || '#a9e4ff', deep: mix(cssv('--color-sky-2') || '#a9e4ff', cssv('--color-sky') || '#86cbeb', 0.3), line: 'rgba(255,255,255,.75)', lineW: 1.4, c: 300, damp: 0.6, tiltK: 0.35, depth: H - y, swell: 2.6, swellS: 0.4, men: 0 });
     YOU.sea = sea; YOU.path = path; YOU.top = top;
     /* opens scrolled so the surface sits a third up from the bottom of the screen */
     var vh = sc.clientHeight || innerHeight, at = path.offsetTop + y - vh * 2 / 3;
     sc.scrollTop = sc0 != null ? sc0 : Math.max(0, at);
     var hd = $('#r16yt', s), onS = function () { var past = sc.scrollTop > (hd.offsetTop + hd.offsetHeight - 8); bar.classList.toggle('is-on', past); };
     sc.addEventListener('scroll', onS, { passive: true }); onS();
+    requestAnimationFrame(function () { restCovers(s); paintFrozen(s); });
   }
-  /* near the line: coming back to You, the surface rises the last moments to the next node, ticks closing in as it nears the node's line
-     (a tick every 10%, every 3% from 75%, doubles in the last 8%), a thump when it reaches it; then the water swells over the node and
-     settles above its words */
+  /* near the line (fix 11): coming back to You, the surface rises the last moments to the next node's line, ticks closing in (every 10%,
+     every 3% from 75%, doubles in the last 8%), the next row counting down 4, 3, 2, 1 moments to go; a thump at its line, then the water
+     swells over the node and settles in the gap above its words, and the row says "Yours". The count under the surface steps once, at rest. */
   function rise(to) {
     if (!YOU.F || !init()) { return; }
     var s = sec('you'), path = $('#r16path', s), F = YOU.F, m0 = ST.moments, nx = nextNode(), m1 = to || (nx ? nx.at : m0 + 4), H = path.offsetHeight, B = Build('rise');
-    var lv = $('#r16lvl', s), num = $('#r16lvn', s), rows = $$('.r16-row', s);
-    var y0 = levelY(m0), yN = Math.max.apply(null, centers(m1)), y1 = levelY(m1);
-    var setY = function (y) { F.depth(H - y, 40); lv.style.top = (y + 10) + 'px'; rows.forEach(function (r) { var c = +r.getAttribute('data-i') * ROW + ROW / 2; if (c >= y - 0.5 && !r.classList.contains('is-in')) { r.classList.add('is-in', 'is-reach'); var a = $('.r16-row__at', r); if (a) { a.hidden = true; } } }); };
-    if (calm) { ST.moments = m1; setY(y1); num.textContent = m1; thump('rise-thump'); wait(300, function () { renderYou(true); }); return; }
+    var lv = $('#r16lvl', s), rows = $$('.r16-row', s), row = $('.r16-row.is-next', s), cap = row && $('.r16-row__s', row);
+    var y0 = levelY(m0), yN = Math.max.apply(null, centers(m1)), y1 = levelY(m1), shown = m1 - m0;
+    var setY = function (y) { F.depth(H - y, 40); rows.forEach(function (r) { var c = +r.getAttribute('data-i') * ROW + ROW / 2; if (c >= y - 0.5 && !r.classList.contains('is-in')) { r.classList.add('is-in', 'is-reach'); } }); };
+    var end = function () { ST.moments = m1; if (cap) { cap.textContent = 'Yours'; } if (row) { row.classList.remove('is-next'); } };
+    if (calm) { setY(y1); end(); thump('rise-thump'); wait(600, function () { renderYou(true); }); return; }
+    lv.classList.add('is-off');
     var t = 0, dur = 2.0;
     KT.anim(function (dt) {
       t += dt; var p = Math.min(1, t / dur), e = 1 - Math.pow(1 - p, 1.25);
-      setY(y0 + (yN - y0) * e); num.textContent = Math.floor(m0 + (m1 - m0) * e + 1e-6); B.feed(e - 1e-6);
+      setY(y0 + (yN - y0) * e); B.feed(e - 1e-6);
+      var left = Math.max(1, Math.ceil((m1 - m0) * (1 - e) - 1e-6)); if (left !== shown && p < 1) { shown = left; if (cap) { cap.textContent = left + (left === 1 ? ' moment' : ' moments') + ' to go'; } }
       if (p < 1) { return true; }
-      ST.moments = m1; num.textContent = m1; thump('rise-thump'); F.shove(-50);
-      KT.spring({ x0: yN, x1: y1, k: 90, c: 13, eps: 0.3, veps: 4, set: function (y) { setY(y); }, done: function () { wait(700, function () { renderYou(true); }); } });
+      end(); thump('rise-thump'); F.shove(-50);
+      KT.spring({ x0: yN, x1: y1, k: 90, c: 13, eps: 0.3, veps: 4, set: function (y) { setY(y); }, done: function () { wait(900, function () { renderYou(true); }); } });
       return false;
     });
   }
 
-  /* ---------- Option 3: one sun dot on the You tab when something's ready ---------- */
+  /* ---------- Option 3: one sun dot on the You tab when something's ready (a 1px ink 12% rim, so it reads on white) ---------- */
   function paintDot() {
     var t = $('#tabbar [data-tab="you"]'); if (!t) { return; }
     var on = OPT === '3' && ST.sealed40, d = $('.r16-dot', t);
@@ -717,26 +825,36 @@
   }
 
   /* =====================================================================================================================================
-     Option 1 · In the Pool: earned together. The streak in the Pool page header under the name; the progress to the Pool's next look once,
-     as the last line; the sealed look arrives as a moment in the chat; anyone opens it for everyone. Fill the card says when your add is the
-     one that opens it ("This add opens a new look"), and its closing-in ticks get the doubles.
+     Option 1 · In the Pool: earned together. Fix 8: the header keeps three lines under the bar: the Pool's name with its streak beside it
+     (Snapchat), the balance, one meta line. Progress joins the meta line only when it's 3 or fewer moments away; a warning or a frozen
+     streak takes the meta line's place while it lasts. The sealed look arrives as a moment in the chat; anyone opens it for everyone. Fill
+     the card says when your add is the one that opens it ("This add opens a new look"), and its closing-in ticks get the doubles.
      ===================================================================================================================================== */
   function nextLine() { return ST.poolNext === 1 ? '1 moment to a new look' : ST.poolNext + ' moments to a new look'; }
-  function paintHeaderNext() { var l = $('#r16hnext'); if (!l) { return; } var w = lineFor('fd'); l.textContent = w || nextLine(); l.classList.toggle('is-warn', !!w); }
+  function paintMeta() {
+    var c1 = $('#s-pool .r16-c1'), c2 = $('#s-pool .r16-c2'), m = $('#r16meta'); if (!m) { return; }
+    var w = lineFor('fd'), prog = ST.poolNext <= 3 ? nextLine() : '';
+    c1.hidden = !!w; c2.hidden = !!(w || prog);
+    m.textContent = w ? w + ' · ' : prog ? prog + ' · ' : '';
+  }
   function decoPool() {
     if (OPT !== '1') { return; }
     var h = $('#s-pool #bhead'); if (!h || h._r16) { return; }
     if (S.pool !== 'fd') { return; }
     h._r16 = 1;
     var nm = $('.b-name', h), cl2 = $('.b-cline', h);
-    if (nm) { nm.insertAdjacentHTML('afterend', '<p class="r16-hmk">' + markHTML('fd', 'head') + '</p>'); }
-    if (cl2) { cl2.insertAdjacentHTML('afterend', '<p class="r16-hnext" id="r16hnext"></p>'); }
-    paintHeaderNext();
-    if (STK.fd.state === 'frozen') { var mk = $('.r16-mk', h); requestAnimationFrame(function () { var I = MiniIce(mk); if (I) { I.set(1, true); } }); }
+    if (nm) { var row = document.createElement('div'); row.className = 'r16-hrow'; nm.parentNode.insertBefore(row, nm); row.appendChild(nm); row.insertAdjacentHTML('beforeend', markHTML('fd', 'head')); }
+    if (cl2 && !$('#r16meta', cl2)) {
+      var cnt = $('#bcnt', cl2), pl = $('#bplan', cl2);
+      cl2.innerHTML = '<span class="r16-c1"><span id="bcnt">' + (cnt ? cnt.innerHTML : '') + '</span> · </span><span class="r16-c2"><span id="bplan">' + (pl ? pl.innerHTML : '') + '</span> · </span><span id="r16meta"></span>Example';
+    }
+    paintMeta();
+    requestAnimationFrame(function () { paintFrozen(h); });
   }
+  /* the sealed moment: the Pool's covered card under the white cover at the photo-moment width, its corner turned up (fix 5) */
   function sealedHTML() {
     var c = ST.chatSealed, L = c && c.look ? lk(c.look) : null;
-    var obj = L ? miniHTML('fd', 'r16-mc--moment', L.name).replace('class="r16-mc ', 'data-look="' + L.id + '" class="r16-mc ') : '<span class="r16-pw r16-pw--still">' + miniHTML('fd', 'r16-mc--moment') + coverHTML().replace('<small>Peel from the corner</small>', '') + '</span>';
+    var obj = L ? miniHTML('fd', 'r16-mc--moment', L.name, L.id) : sealedCardHTML('fd', 'r16-pw--moment');
     var who = c && c.opened ? (c.by === 'you' ? 'You' : D.people[c.by].name) + ' opened it · ' + L.name : 'Anyone can open it';
     return '<div class="b-row b-pm r16-sm" data-who="pool" data-g="0" id="r16sm">' + (L ? '<div class="r16-sm__o">' + obj + '</div>' : '<button type="button" class="r16-sm__o" data-r16="opensealed" aria-label="Open the new look for Friday dinners">' + obj + '</button>') +
       '<div class="b-pm__f"><div class="b-pm__t"><p class="b-pm__c">Friday dinners unlocked a new look</p><p class="b-pm__n">' + esc(who) + '</p></div></div></div>';
@@ -745,15 +863,14 @@
     ST.chatSealed = { opened: false, by: null, look: null };
     var it = { k: 'html', h: sealedHTML(), r16: 'sealed' };
     if (S.screen === 'pool' && S.pool === 'fd' && window.R13B) { window.R13B.push('fd', it, anim && !calm); } else { X.chatList('fd').push(it); }
-    ST.poolNext = 10; paintHeaderNext();
+    ST.poolNext = 10; paintMeta();
+    var sm = $('#r16sm'); if (sm) { restCovers(sm); }
     if (anim && !calm) { thump('sealed'); }
   }
   function refreshSealedMoment() {
     var l = X.chatList('fd'), h = sealedHTML(); l.forEach(function (it) { if (it.r16 === 'sealed') { it.h = h; } });
-    var el = $('#r16sm'); if (el) { el.outerHTML = h; liveAll($('#r16sm')); }
+    var el = $('#r16sm'); if (el) { el.outerHTML = h; liveAll($('#r16sm')); restCovers($('#r16sm')); }
   }
-  /* a cover at rest (the sealed moment): the corner turned up, as on the sheet before you peel */
-  function restCovers(root) { $$('.r16-pw--still', root).forEach(function (w) { if (w._pk || !w.offsetWidth) { return; } w._pk = Peel(w, { armed: function () { return false; } }); }); }
   /* Fill the card: your add is the one that crosses the line */
   function decoFill() {
     if (OPT !== '1' || ST.poolNext !== 1) { return; }
@@ -778,32 +895,32 @@
   }
 
   /* =====================================================================================================================================
-     Option 2 · In your Wallet: yours to wear. A sealed card at the back of your Wallet stack, like a new pass in Apple Wallet: its white top
-     edge shows behind your cards, it rises a little with each moment, and when ready it reads "Ready to peel". The streak sits beside each
-     Pool's name on its Wallet card label (Snapchat). Home is locked (R11): nothing else changes.
+     Option 2 · In your Wallet: yours to wear. A sealed pass at the back of your Wallet stack, like a new pass in Apple Wallet (fix 12): the
+     neutral covered card under the white cover, only its top edge showing, its top corner turned up so the card under it shows, "4 moments
+     to your next Drip" on it. It rises a little with each moment; ready, it reads "Ready to peel". Tap it: which card first, then the peel
+     happens on that card. The streak sits beside each Pool's name on its card label with its unit (fix 9). Home is locked (R11).
      ===================================================================================================================================== */
-  function peek() { return ST.wallet.ready ? 72 : 36 + (10 - Math.min(10, ST.wallet.toGo)) * 3; }
+  function peek() { return ST.wallet.ready ? 56 : 46 + (4 - Math.min(4, ST.wallet.toGo)) * 2.5; }
   function walletText() { return ST.wallet.ready ? 'Ready to peel' : NM.next(ST.wallet.toGo); }
+  function passHTML() {
+    return '<button type="button" class="r16-wpass' + (ST.wallet.ready ? ' is-ready' : '') + '" data-r16="wallet" aria-label="' + esc(NM.unlock + '. ' + walletText()) + '">' +
+      sealedCardHTML('me', 'r16-pw--pass', '<span class="r16-wpass__t">' + esc(walletText()) + '</span>') + '</button>';
+  }
   function decoHome(force) {
     var w = $('#s-home .p11-wallet'); if (!w) { return; }
     if (OPT === '2') {
-      var sc = $('.r16-wseal', w);
-      if (!sc || force) {
-        if (sc) { sc.remove(); }
-        w.insertAdjacentHTML('afterbegin', '<button type="button" class="r16-wseal' + (ST.wallet.ready ? ' is-ready' : '') + '" data-r16="wallet" aria-label="' + esc(NM.unlock + '. ' + walletText()) + '"><span class="r16-wseal__t">' + esc(walletText()) + '</span></button>');
-      }
+      var sc = $('.r16-wpass', w);
+      if (!sc || force) { if (sc) { sc.remove(); } w.insertAdjacentHTML('afterbegin', passHTML()); requestAnimationFrame(function () { restCovers(w); }); }
       w.style.setProperty('--r16-peek', peek() + 'px'); w.classList.add('r16-wl');
-      /* the streak beside each Pool's name on its card label */
+      /* the streak beside each Pool's name on its card label: the drop, then "7 weeks" (a warning takes the unit's place) */
       $$(':scope > .k-card[data-pid]', w).forEach(function (c) {
         var pid = c.getAttribute('data-pid'), nmEl = c.querySelector(':scope .p11-wrow > b, :scope .k-card__name'); if (!nmEl || c.querySelector('.r16-mk')) { return; }
         nmEl.insertAdjacentHTML('afterend', markHTML(pid, 'card'));
-        if (STK[pid].state === 'frozen') { var mk = $('.r16-mk', c); requestAnimationFrame(function () { var I = MiniIce(mk); if (I) { I.set(1, true); } }); }
-        var line = lineFor(pid), m = $('.p11-wm > span:last-child, .k-card__meta', c);
-        if (m && line && !c.classList.contains('p10-wfront')) { m.setAttribute('data-mkline', pid); m.textContent = line; }
       });
+      requestAnimationFrame(function () { paintFrozen(w); });
     }
   }
-  /* the card rises a little with each moment (&r16=sealed): 4, 3, 2, 1, then Ready to peel */
+  /* the pass rises a little with each moment (&r16=sealed): 4, 3, 2, 1, then Ready to peel */
   function walletRise() {
     if (OPT !== '2') { return; }
     var step = function () {
@@ -814,9 +931,9 @@
     wait(calm ? 200 : 900, step);
   }
   function repaintWallet(ready2) {
-    var w = $('#s-home .p11-wallet'), sc = w && $('.r16-wseal', w); if (!sc) { return; }
-    var from = parseFloat(getComputedStyle(w).getPropertyValue('--r16-peek')) || 40, to = peek();
-    $('.r16-wseal__t', sc).textContent = walletText(); sc.setAttribute('aria-label', NM.unlock + '. ' + walletText()); sc.classList.toggle('is-ready', !!ready2 || ST.wallet.ready);
+    var w = $('#s-home .p11-wallet'), sc = w && $('.r16-wpass', w); if (!sc) { return; }
+    var from = parseFloat(getComputedStyle(w).getPropertyValue('--r16-peek')) || 46, to = peek();
+    $('.r16-wpass__t', sc).textContent = walletText(); sc.setAttribute('aria-label', NM.unlock + '. ' + walletText()); sc.classList.toggle('is-ready', !!ready2 || ST.wallet.ready);
     if (calm) { w.style.setProperty('--r16-peek', to + 'px'); return; }
     KT.spring({ x0: from, x1: to, k: 260, c: 22, eps: 0.1, veps: 2, set: function (v) { w.style.setProperty('--r16-peek', v.toFixed(2) + 'px'); } });
   }
@@ -837,6 +954,7 @@
     var you = sec('you'); if (you && !you.hidden && !$('#r16path', you) && $('.p8-meh, .k-scroll', you)) { renderYou(); }
     decoHome(); decoPool(); decoFill(); decoCard(); paintDot();
     var sm = $('#r16sm'); if (sm) { liveAll(sm); restCovers(sm); }
+    var hm = sec('home'); if (hm && !hm.hidden) { restCovers(hm); }
   }
   /* the app's URL rewrite keeps our parameters */
   function keepParams() {
@@ -853,14 +971,14 @@
     var k = t.getAttribute('data-r16'); e.preventDefault(); e.stopPropagation();
     if (k === 'close') { var SH = R15K.top(); if (SH) { R15K.closeSheet(SH); } }
     else if (k === 'puton') { putOn(); }
-    else if (k === 'pick') { finishPut(t.getAttribute('data-pid')); }
+    else if (k === 'pick') { picked(t.getAttribute('data-pid'), t); }
     else if (k === 'peelkey') { if (UN && UN.peel && UN.armed) { UN.peel.auto(0.9); } }
     else if (k === 'opensealed') {
       if (OPT === '3' || t.closest('#r16sm')) { openUnlock({ from: t, where: t.closest('#r16sm') ? 'pool' : 'path', at: +(t.getAttribute('data-at') || 40) }); }
       else if (OPT === '2') { goHome(); }
       else { openPool(); }
     }
-    else if (k === 'wallet') { if (ST.wallet.ready) { openUnlock({ from: t, where: 'wallet' }); } else { goYou(); } }
+    else if (k === 'wallet') { if (ST.wallet.ready) { openPicker(t); } else { goYou(); } }
     else if (k === 'openpool') { openPool(t.getAttribute('data-pid')); }
   }, true);
   function goYou() { var b = $('#tabbar [data-tab="you"]'); if (b) { b.click(); } }
@@ -876,7 +994,7 @@
     if (kind === 'unlock' || kind === 'peel') {
       var auto = kind === 'peel';
       if (OPT === '1') { on('pool', function () { if (!ST.chatSealed || ST.chatSealed.opened) { pushSealed(false); } wait(200, function () { openUnlock({ where: 'pool', auto: auto, pick: auto ? 'caustics' : null }); }); }); }
-      else if (OPT === '2') { on('home', function () { ST.wallet = { toGo: 0, ready: true }; decoHome(true); wait(200, function () { openUnlock({ where: 'wallet', auto: auto, pick: auto ? 'caustics' : null }); }); }); }
+      else if (OPT === '2') { on('home', function () { ST.wallet = { toGo: 0, ready: true }; decoHome(true); wait(200, function () { openPicker($('.r16-wpass')); if (auto) { wait(calm ? 0 : 900, function () { picked('st', null, true); }); } }); }); }
       else { on('you', function () { ST.sealed40 = true; openUnlock({ where: 'path', auto: auto, pick: auto ? 'caustics' : null }); }); }
     }
     else if (kind === 'freeze') { on(home, function () { freeze('fd'); }); }
@@ -917,7 +1035,7 @@
   }
 
   window.R16 = {
-    opt: OPT, name: NK, mode: MODE, _pick: pickLook, NAMES: NAMES, LOOKS: LOOKS, ST: ST, STK: STK, log: LOG, play: play, unlock: openUnlock, putOn: putOn, freeze: freeze, thaw: thaw, melt: melt, rise: rise,
+    opt: OPT, name: NK, mode: MODE, _pick: pickLook, _mini: miniHTML, picked: picked, openPicker: openPicker, paintFrozen: paintFrozen, fairLine: fairLine, NAMES: NAMES, LOOKS: LOOKS, ST: ST, STK: STK, log: LOG, play: play, unlock: openUnlock, putOn: putOn, freeze: freeze, thaw: thaw, melt: melt, rise: rise,
     fillExtra: function (pid) { return OPT === '1' && ST.poolNext === 1 && (pid || 'fd') === 'fd' ? 22 : 0; },
     renderYou: renderYou, levelY: levelY, un: function () { return UN; }, you: function () { return YOU; }, Look: Look, toast: toast, ROW: ROW, REL: REL, TH: TH, pushSealed: pushSealed, walletRise: walletRise,
     feel: function () { var B = Build('feel'), u = 0; KT.anim(function (dt) { u += dt / 1.4; B.feed(Math.min(1, u)); if (u >= 1) { thump('feel'); return false; } return true; }); }

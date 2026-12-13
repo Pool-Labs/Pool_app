@@ -21,27 +21,27 @@
   /* a play kind that only exists in one option opens that option instead of playing here */
   var NEEDS = { moment: '1', fill: '1', wallet: '2', dot: '3' };
   var ROUND = { title: 'Round 16 · rewards and unlocks', status: 'Three places to meet rewards. The parts under them are shared.' };
-  var OPTS = [{ id: '1', name: 'In the Pool', state: 'Earned together', img: 'opt1' },
+  var OPTS = [{ id: '1', name: 'In the Pool', state: 'Unlocked together', img: 'opt1' },
               { id: '2', name: 'In your Wallet', state: 'Yours to wear', img: 'opt2' },
               { id: '3', name: 'On You', state: 'A path you climb', img: 'opt3' }];
   /* marks: [x, y, note] in the image's own points (w × h); they sit on the After side */
   var CHANGES = [
     { title: 'Home (option 2)', w: 390, h: 844, before: 'c-home-before', after: 'c-home-after', play: 'wallet',
-      marks: [[200, 108, 'A sealed card at the back of your Wallet, like a new pass. It reads how many moments to your next Drip'],
-              [160, 165, 'Each Pool’s streak beside its name'],
-              [250, 190, 'The one quiet warning, in place of the latest moment'],
+      marks: [[200, 102, 'A sealed pass at the back of your Wallet: the white cover over a card, its top corner turned up. It says how many moments to your next Drip'],
+              [196, 153, 'Each Pool’s streak beside its name, with its unit; the one warning takes the unit’s place: “3 · ends tonight”'],
               [300, 400, 'Gone: “$60 to the Sunset look”, which counted dollars toward a look']] },
     { title: 'The Pool page header (option 1)', w: 390, h: 330, before: 'c-pool-before', after: 'c-pool-after', play: 'moment',
-      marks: [[230, 68, 'The streak under the Pool’s name: 7 weeks in a row'], [195, 154, 'The one line of progress: 1 moment to a new look']] },
+      marks: [[272, 32, 'The streak beside the Pool’s name: 7 weeks in a row'], [240, 101, 'Progress joins the meta line only when it’s 3 or fewer moments away']] },
     { title: 'You', w: 390, h: 844, before: 'c-you-before', after: 'c-you-after', play: 'rise',
-      marks: [[200, 640, 'The path: the water is your level. Under it, what you have'], [230, 545, 'Next, just above the surface'], [330, 585, 'Moments you’re part of, never dollars']] },
+      marks: [[200, 640, 'The path: the water is your level. Under it, what you have'], [230, 538, 'Next, just above the surface: 4 moments to go'], [300, 580, 'Moments you’re part of, never dollars'], [250, 462, 'Each unlock says its count in words; one row per count']] },
     { title: 'Your card with a look on', w: 350, h: 221, before: 'c-card-before', after: 'c-card-after', play: 'looks',
       marks: [[175, 110, 'Caustics: the light net of a pool floor drifting over the water. The words stay clear']] },
     { title: 'Fill the card (option 1)', w: 350, h: 400, before: 'c-fill-before', after: 'c-fill-after', play: 'fill',
       marks: [[175, 384, 'When your add is the one that opens a new look, it says so. The ticks near the marks get doubles']] },
-    { title: 'Putting one on', fresh: true, play: 'peel', steps: [['u1', 'The cover'], ['u2', 'Peel from the corner'], ['u3', 'Revealed, then Put it on']], clips: ['k-peel'] },
+    { title: 'Putting one on', fresh: true, play: 'peel', steps: [['u1', 'The cover, its corner turned up'], ['u2', 'Peel from the corner'], ['u3', 'Revealed, then Put it on']], clips: ['k-peel'] },
+    { title: 'Option 2: which card first, then the peel', fresh: true, play: 'wallet', steps: [['w1', 'Tap the pass: Which card?'], ['w2', 'The peel on that card'], ['w3', 'Revealed, then Put it on']] },
     { title: 'A streak that freezes, then thaws', fresh: true, rows: true, play: 'thaw', steps: [['t1', 'Ends tonight'], ['t2', 'Frozen at 7 weeks'], ['t3', 'One add thaws it: 8 weeks']], clips: ['k-thaw'] },
-    { title: 'Or freezes, then melts', fresh: true, rows: true, play: 'melt', steps: [['m1', 'Frozen'], ['m2', 'Another week missed'], ['m3', 'It melts to 0']], clips: ['k-melt'] }];
+    { title: 'Or freezes, then melts', fresh: true, rows: true, play: 'melt', steps: [['m1', 'Frozen'], ['m2', 'Another week: the ice cracks as the drop empties'], ['m3', 'Melted, 0']], clips: ['k-melt'] }];
   var SEE = [['unlock', 'Open a new look'], ['peel', 'A scripted peel'], ['sealed', 'A new look arrives (moment, Wallet card or the You dot)'], ['rise', 'The water rises to the next unlock'],
              ['skip', 'Skip a week (freezes the streak)'], ['add', 'Add $20 (thaws it)'], ['melt', 'Skip another week (melt only)'], ['looks', 'Your card with a look on']];
   var RATE = [['OPT-1', 'Option 1 · In the Pool'], ['OPT-2', 'Option 2 · In your Wallet'], ['OPT-3', 'Option 3 · On You'], ['NAME', 'The name (say which)'],

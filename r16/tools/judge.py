@@ -112,6 +112,8 @@ def stills(b):
         if want('opt%s-unlock' % opt):
             S = Session(b, url(opt)); S.run(1200)
             S.ev("R16.play('unlock')"); S.run(400 if opt != '1' else 700)
+            if opt == '2':
+                S.run(700); S.shot(OUT / 'opt2-unlock-0-which-card.png'); S.ev("R16.picked('st')"); S.run(600)
             S.ev("(function(){var u=R16.un();if(u){u.pick='caustics';u.look&&u.look.stop();u.look=R16.Look(u.C.el,'caustics',{C:u.C,mask:u.C.words});}})()")
             S.run(1400); S.shot(OUT / ('opt%s-unlock-1-cover.png' % opt))
             S.ev("R16.un().peel.at(0.62)"); S.run(80); S.shot(OUT / ('opt%s-unlock-2-peel.png' % opt))
@@ -121,10 +123,13 @@ def stills(b):
         if not want('streak-' + mode):
             continue
         S = Session(b, 'r16/?opt=3&s=you&streak=' + mode); S.run(1400); S.ev("document.querySelector('#r16ysc').scrollTop=0"); S.run(300)
-        S.ev("R16.STK.fd.state='risk';R16.renderYou()"); S.ev("document.querySelector('#r16ysc').scrollTop=0"); S.run(200)
+        S.ev("R16.STK.st.state='ok';R16.STK.fd.state='risk';R16.renderYou()"); S.ev("document.querySelector('#r16ysc').scrollTop=0"); S.run(200)
         S.shot(OUT / ('streak-%s-1.png' % mode))
         S.ev("R16.freeze('fd',true)"); S.run(400); S.shot(OUT / ('streak-%s-2.png' % mode))
-        S.ev("R16.%s('fd')" % mode); S.run(2600); S.shot(OUT / ('streak-%s-3.png' % mode)); S.close(); print('  streak-' + mode)
+        S.ev("R16.%s('fd')" % mode)
+        if mode == 'melt':
+            S.run(420); S.shot(OUT / 'streak-melt-2b.png')
+        S.run(2600); S.shot(OUT / ('streak-%s-3.png' % mode)); S.close(); print('  streak-' + mode)
     if want('looks'):
         for i, lk in enumerate(['caustics', 'fizz', 'clear', 'ripple', 'tide', 'deep']):
             S = Session(b, 'r16/?opt=3&s=card&p=fd&look=' + lk); S.run(1200 + (2200 if lk == 'tide' else 1500))
@@ -207,7 +212,7 @@ def a_moment(S, crop):
 
 
 def a_wallet(S, crop):
-    S.run(1500); S.ev("R16.ST.wallet={toGo:4,ready:false};R16.renderYou&&0"); rec(S, 'wallet', crop); S.run(300, True); S.ev("R16.walletRise()"); S.run(4200, True)
+    S.run(1500); rec(S, 'wallet', crop); S.run(300, True); S.ev("R16.walletRise()"); S.run(4000, True); S.ev("document.querySelector('.r16-wpass').click()"); S.run(1400, True)
 
 
 def clips(b):
@@ -219,7 +224,7 @@ def clips(b):
     clip(b, 'melt', 'r16/?opt=3&s=you&streak=melt', a_melt, (150, 100))
     clip(b, 'rise', 'r16/?opt=3&s=you', a_rise, (300, 440))
     clip(b, 'moment', url('1'), a_moment, (0, 760))
-    clip(b, 'wallet', url('2'), a_wallet, (60, 340))
+    clip(b, 'wallet', url('2'), a_wallet, (0, 844))
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------
@@ -260,9 +265,12 @@ def review(b):
         if (OUT / (src + '.png')).exists():
             webp(OUT / (src + '.png'), dst)
     # the streak steps: just the Friday dinners row, so the change is the picture
-    for src, dst in (('streak-thaw-1', 't1'), ('streak-thaw-2', 't2'), ('streak-thaw-3', 't3'), ('streak-melt-2', 'm1'), ('streak-melt-2', 'm2'), ('streak-melt-3', 'm3')):
+    for src, dst in (('streak-thaw-1', 't1'), ('streak-thaw-2', 't2'), ('streak-thaw-3', 't3'), ('streak-melt-2', 'm1'), ('streak-melt-2b', 'm2'), ('streak-melt-3', 'm3')):
         if (OUT / (src + '.png')).exists():
-            webp(OUT / (src + '.png'), dst, (0, 296, 780, 456))
+            webp(OUT / (src + '.png'), dst, (0, 296, 780, 440))
+    for src, dst in (('opt2-unlock-0-which-card', 'w1'), ('opt2-unlock-2-peel', 'w2'), ('opt2-unlock-3-revealed', 'w3')):
+        if (OUT / (src + '.png')).exists():
+            webp(OUT / (src + '.png'), dst)
     for n in ('drip', 'drops', 'floaties', 'waves'):
         if (OUT / ('names-%s.png' % n)).exists():
             webp(OUT / ('names-%s.png' % n), 'n-' + n, (0, 0, 780, 1000), 300)
@@ -342,29 +350,43 @@ def check(b):
                     ok('opt%s You: one Example on the screen at the top' % opt, S.ev("document.querySelectorAll('#s-you .r16-ex').length") == 1)
                     nx = S.ev("(function(){var r=document.querySelector('.r16-row.is-next');return r&&r.textContent})()")
                     ok('opt%s You: the next unlock sits just above the surface' % opt, nx and 'Full Drippy' in nx and '4 moments to go' in nx, nx)
+                    ok('opt%s You: no column of bare numbers; ahead rows say "At N moments"' % opt, S.ev("!document.querySelector('.r16-row__at') && [].every.call(document.querySelectorAll('.r16-row:not(.is-in):not(.is-next) .r16-row__s'),function(e){return /^At \\d+ moments$/.test(e.textContent)})"))
+                    ok('opt%s You: one row per count' % opt, S.ev("(function(){var a=[].map.call(document.querySelectorAll('.r16-row'),function(r){return r.getAttribute('data-at')});return a.length===new Set(a).size})()"))
+                    ok('opt%s You: every streak mark carries its unit, the drops in ink' % opt, S.ev("[].every.call(document.querySelectorAll('.r16-srow .r16-mk'),function(m){var w=m.querySelector('.r16-mk__w');return w&&/weeks?/.test(w.textContent)&&getComputedStyle(m.querySelector('.r16-drop__f')).fill==='rgb(23, 43, 71)'})"))
+                    ok('opt%s You: one warning on the screen, on one line' % opt, S.ev("(function(){var l=[].filter.call(document.querySelectorAll('.r16-srow__l'),function(e){return !e.hidden});return l.length===1&&l[0].getBoundingClientRect().height<20&&l[0].scrollWidth<=l[0].clientWidth})()"))
+                    S.ev("document.querySelector('#r16ysc').scrollTop=1e5"); S.run(200)
+                    ok('opt%s You: at the bottom the tab bar clears the last row' % opt, S.ev("(function(){var r=[].slice.call(document.querySelectorAll('.r16-row')).pop().getBoundingClientRect(),t=document.getElementById('tabbar').getBoundingClientRect();return r.bottom<=t.top})()"))
                 if scr == 'home' and h == 844:
                     ok('opt%s Home: no dollar mark toward a look' % opt, not S.ev("/\\$\\d+ to the \\w+ look/.test(document.getElementById('s-home').innerText)"))
                     if opt == '2':
-                        ok('opt2 Home: the sealed card at the back reads its moments', S.ev("(function(){var s=document.querySelector('.r16-wseal');return s&&s.textContent})()") == '4 moments to your next Drip')
-                        ok('opt2 Home: a streak beside every Pool name', S.ev("document.querySelectorAll('#s-home .p11-wallet .r16-mk').length") == 4)
+                        ok('opt2 Home: the sealed pass at the back reads its moments, its corner turned up', S.ev("(function(){var s=document.querySelector('.r16-wpass');return s&&s.textContent})()") == '4 moments to your next Drip' and S.ev("!!document.querySelector('.r16-wpass .r16-cov').style.clipPath"))
+                        ok('opt2 Home: a streak beside every Pool name, with its unit or the warning', S.ev("[].every.call(document.querySelectorAll('#s-home .p11-wallet .r16-mk'),function(m){return /\\d+ (weeks?|· ends tonight|· frozen)$/.test(m.querySelector('.r16-mk__t').textContent)})") and S.ev("document.querySelectorAll('#s-home .p11-wallet .r16-mk').length") == 4)
+                        ok('opt2 Home: the activity lines are never replaced', S.ev("[].every.call(document.querySelectorAll('#s-home .p11-wm > span:last-child'),function(e){return !/ends tonight/i.test(e.textContent)})"))
+                        ok('opt2 Home: the pass pushes the stack down by its edge only (≤ 56)', S.ev("parseFloat(getComputedStyle(document.querySelector('.p11-wallet')).getPropertyValue('--r16-peek'))") <= 56)
                     else:
-                        ok('opt%s Home: untouched (no sealed card, no marks)' % opt, S.ev("!document.querySelector('.r16-wseal, #s-home .r16-mk')"))
+                        ok('opt%s Home: untouched (no sealed pass, no marks)' % opt, S.ev("!document.querySelector('.r16-wpass, #s-home .r16-mk')"))
                 if scr == 'pool' and h == 844:
                     if opt == '1':
-                        ok('opt1 Pool header: the streak under the name and one line of progress', S.ev("!!document.querySelector('#bhead .r16-hmk .r16-mk') && document.querySelector('#r16hnext').textContent") == '1 moment to a new look')
+                        ok('opt1 Pool header: the streak beside the name, progress on the meta line (three lines)', S.ev("!!document.querySelector('#bhead .r16-hrow .b-name + .r16-mk')") and S.ev("document.querySelector('#bhead .b-cline').innerText") == '5 of 6 added · 1 moment to a new look · Example')
+                        ok('opt1 Pool header: the meta line fits on one line', S.ev("(function(){var c=document.querySelector('#bhead .b-cline');return c.getBoundingClientRect().height<20 && c.scrollWidth<=390})()"))
                     else:
-                        ok('opt%s Pool header: untouched' % opt, S.ev("!document.querySelector('#bhead .r16-mk, #r16hnext')"))
+                        ok('opt%s Pool header: untouched' % opt, S.ev("!document.querySelector('#bhead .r16-mk, #r16meta')"))
                 if opt == '3' and scr == 'home' and h == 844:
-                    ok('opt3: one sun dot on the You tab', S.ev("document.querySelectorAll('#tabbar .r16-dot').length") == 1)
+                    ok('opt3: one sun dot on the You tab, with its ink 12% rim', S.ev("document.querySelectorAll('#tabbar .r16-dot').length") == 1 and S.ev("getComputedStyle(document.querySelector('#tabbar .r16-dot')).borderTopColor") == 'rgba(23, 43, 71, 0.12)')
                 if opt != '3' and scr == 'home' and h == 844:
                     ok('opt%s: no dot on the You tab' % opt, S.ev("!document.querySelector('#tabbar .r16-dot')"))
                 S.close()
     # 2 · the unlock end to end, each option, with a real drag (pointer events) in option 3 and the scripted peel in 1 and 2
     for opt in '123':
         S = Session(b, url(opt), scale=1); S.run(1300); S.ev("R16.play('unlock')"); S.run(1500)
+        if opt == '2':
+            ok('opt2: Which card? comes first, four small covered cards', S.ev("document.querySelectorAll('.r16-sheet--pick .r16-pick').length") == 4 and not S.ev("!!document.querySelector('#r16pw')"))
+            S.click('.r16-pick[data-pid="st"]'); S.run(1500)
+            ok('opt2: the peel happens on the card you picked', S.ev("document.querySelector('#r16pw .r15-card').getAttribute('data-pid')") == 'st' and S.ev("document.querySelector('#r16pw .r15-face b').textContent") == 'Spring trip')
         t = S.ev(SCREEN_TEXT + "(document.querySelector('.r16-sheet'))")
         ok('opt%s unlock: the sheet, Card present settled, the white cover on' % opt, S.ev("!!document.querySelector('.r16-sheet.is-up .r16-pw .r16-cov') && !document.querySelector('.r16-pw.is-peeled')"))
-        ok('opt%s unlock: the set shows six, the fair line, the caption' % opt, S.ev("document.querySelectorAll('#r16grid .r16-tile').length===6 && /One of these six\\. Each is equally likely, and you never get one twice\\./.test(document.querySelector('.r16-fair').textContent) && document.querySelector('.r16-cash').textContent==='Drip has no cash value.'"))
+        ok('opt%s unlock: the set shows six, the fair line counts what is left, the caption' % opt, S.ev("document.querySelectorAll('#r16grid .r16-tile').length===6 && document.querySelector('.r16-cash').textContent==='Drip has no cash value.'") and S.ev("document.querySelector('.r16-fair').textContent") == ('One of these three. Each is equally likely, and you never get one twice.' if opt == '3' else 'One of these two. Each is equally likely, and you never get one twice.'), S.ev("document.querySelector('.r16-fair').textContent"))
+        ok('opt%s unlock: the cover rests with its corner turned up (about 24pt or more), the card under it showing' % opt, S.ev("(function(){var f=document.querySelector('#r16pw .r16-flap').style.clipPath;var m=f.match(/[\\d.]+px/g);return !!m&&m.length>=6})()"))
         ok('opt%s unlock: text ≥ 13, one Example, no sun before the peel' % opt, not t['small'] and t['ex'] == 1 and t['suns'] == 0, t)
         ok('opt%s unlock: the page behind steps back to 0.94' % opt, S.ev("(function(){var p=R16.un().SH.page;return getComputedStyle(p).transform})()").startswith('matrix(0.94'))
         S.ev("R16.log.length=0")
@@ -389,12 +411,11 @@ def check(b):
             ok('opt1 revealed: words ≥ 4.5:1 on the look', words_contrast(S, '.r16-sheet .r15-card') >= 4.5, words_contrast(S, '.r16-sheet .r15-card'))
         S.ev("R16.putOn()"); S.run(900)
         if opt == '2':
-            ok('opt2 Put it on asks which card: four small covered cards', S.ev("document.querySelectorAll('.r16-sheet--pick .r16-pick').length") == 4)
-            S.click('.r16-pick[data-pid="st"]'); S.run(900)
-            ok('opt2 the toast names the card', 'is on your Spring trip card' in S.ev("document.querySelector('.r16-toast').textContent"))
+            ok('opt2 Put it on: on the card you picked, the toast names it', 'is on your Spring trip card' in S.ev("document.querySelector('.r16-toast').textContent"))
         elif opt == '1':
             ok('opt1 the moment updates: You opened it, and the look', 'You opened it · ' in S.ev("document.querySelector('#r16sm').textContent"))
-            ok('opt1 the toast: on all 6 Friday dinners cards', 'is on all 6 Friday dinners cards' in S.ev("document.querySelector('.r16-toast').textContent"))
+            tt = S.ev("document.querySelector('.r16-toast').textContent")
+            ok('opt1 the toast: <look> is on everyone’s cards in Friday dinners', tt.endswith(' is on everyone’s cards in Friday dinners') and tt.split(' ')[0] in ('Caustics', 'Ripple'), tt)
         else:
             ok('opt3 the path node opens and the dot goes', S.ev("!document.querySelector('#tabbar .r16-dot') && !document.querySelector('.r16-row.is-sealed')"))
             ok('opt3 the toast: on your Friday dinners card', 'is on your Friday dinners card' in S.ev("document.querySelector('.r16-toast').textContent"))
@@ -425,11 +446,12 @@ def check(b):
         S.close()
     # 5 · streaks: freeze → thaw; freeze → melt; the chat line (options 1 and 2); the warning
     S = Session(b, 'r16/?opt=1&s=pool&p=fd', scale=2); S.run(1500); S.ev("R16.freeze('fd')"); S.run(500)
-    ok('freeze: the quiet warning first (Ends tonight · add anything to keep 7 weeks)', S.ev("document.querySelector('#r16hnext').textContent") == 'Ends tonight · add anything to keep 7 weeks')
+    ok('freeze: the quiet warning first, on the meta line (Ends tonight · add anything to keep it)', S.ev("document.querySelector('#bhead .b-cline').innerText") == 'Ends tonight · add anything to keep it · Example')
     S.run(2600)
     ok('freeze: the ice over the mark, frozen', S.ev("document.querySelector('#bhead .r16-mk').classList.contains('is-frozen')"))
     ok('freeze: the frozen line in the Pool chat (receipt-row style)', S.ev("(function(){var r=document.querySelector('.r16-frow');return r&&r.textContent})()") == 'Friday dinners froze at 7 weeks.Add anything to thaw it.')
-    mk = S.ev("(function(){var m=document.querySelector('#bhead .r16-mk'),r=m.getBoundingClientRect();var n=m.querySelector('.r16-mk__k .r16-mk__n').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,n.left,n.top,n.right,n.bottom]})()")
+    ok('freeze: no tile or fill around the mark: the ice is the glyphs\' own size and inside the 20pt margin', S.ev("(function(){var m=document.querySelector('#bhead .r16-mk'),c=m.querySelector('.r16-mk__x'),v=m.querySelector('.r16-mk__v'),r=c.getBoundingClientRect(),q=v.getBoundingClientRect();return getComputedStyle(m).backgroundColor==='rgba(0, 0, 0, 0)'&&Math.abs(r.width-q.width)<1&&Math.abs(r.height-q.height)<1&&q.right<=370})()"))
+    mk = S.ev("(function(){var m=document.querySelector('#bhead .r16-mk'),r=m.getBoundingClientRect();var n=m.querySelector('.r16-mk__v .r16-mk__n').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom,n.left,n.top,n.right,n.bottom]})()")
     p = pathlib.Path('/tmp/r16-mk.png'); S.pg.screenshot(path=str(p), scale='css'); im = Image.open(p).convert('RGB')
     reg = im.crop((int(mk[4]), int(mk[5]), int(mk[6]) + 1, int(mk[7]) + 1)); px = list(reg.getdata())
     ink = min(px, key=lum); bg = max(px, key=lum); c = cr(ink, bg)
@@ -440,15 +462,22 @@ def check(b):
     S.close()
     S = Session(b, 'r16/?opt=2&s=home&streak=melt', scale=1); S.run(1500); S.ev("R16.freeze('fd',true)"); S.run(300)
     ok('melt mode: the frozen line warns it melts', S.ev("R16.STK.fd.state") == 'frozen')
-    S.ev("R16.melt('fd')"); S.run(2600)
-    ok('melt: the number drains to 0, the drop empties', S.ev("R16.STK.fd.state==='melted' && document.querySelector('#s-home .r16-mk[data-pid=fd] .r16-mk__n').textContent==='0' && document.querySelector('#s-home .r16-mk[data-pid=fd]').classList.contains('is-empty')"))
+    S.ev("R16.melt('fd')"); S.run(200)
+    ok('melt: the line says Melted as the drain starts, no clearing back to a full drop first', S.ev("R16.STK.fd.state") == 'melted' and S.ev("parseFloat(document.querySelector('#s-home .r16-mk[data-pid=fd] .r16-drop__lv').getAttribute('y'))") > 0.5)
+    S.run(2400)
+    ok('melt: the drop empties and the label reads 0 · melted', S.ev("R16.STK.fd.state==='melted' && document.querySelector('#s-home .r16-mk[data-pid=fd] .r16-mk__t').textContent==='0 · melted' && document.querySelector('#s-home .r16-mk[data-pid=fd]').classList.contains('is-empty')"))
     ok('melt: a firm haptic', 'melted' in S.ev("R16.log.map(function(l){return l.k})"))
     S.close()
     # 6 · the rise: 46 → 50, ticks closing in, doubles, a thump, Full Drippy reached and no line across its words at rest
-    S = Session(b, 'r16/?opt=3&s=you&r16=rise', scale=1); S.run(6500)
+    S = Session(b, 'r16/?opt=3&s=you&r16=rise', scale=1); S.run(900); caps = []
+    for i in range(70):
+        S.frame(); caps.append(S.ev("(function(){var r=document.querySelector('.r16-row[data-at=\"50\"] .r16-row__s');return r?r.textContent:''})()"))
+    seq = [c for i, c in enumerate(caps) if i == 0 or c != caps[i - 1]]
+    ok('rise: the next row counts down 4, 3, 2, 1, then Yours (no rolling count under the surface)', seq[:5] == ['4 moments to go', '3 moments to go', '2 moments to go', '1 moment to go', 'Yours'], seq)
+    S.run(5000)
     log = S.ev("R16.log.map(function(l){return l.k})")
     ok('rise: ticks closing in, doubles, a thump', log.count('rise') >= 12 and log.count('rise2') >= 2 and 'rise-thump' in log, log)
-    ok('rise: 50 moments, Full Drippy reached, the next is 10 moments away', S.ev("R16.ST.moments===50 && document.querySelector('.r16-row[data-at=\"50\"].is-in') && /10 moments to go/.test(document.querySelector('.r16-row.is-next').textContent)"))
+    ok('rise: 50 moments, Full Drippy reached (Yours), the next is 10 moments away', S.ev("R16.ST.moments===50 && document.querySelector('.r16-row[data-at=\"50\"].is-in') && document.querySelector('.r16-row[data-at=\"50\"] .r16-row__s').textContent==='Yours' && /10 moments to go/.test(document.querySelector('.r16-row.is-next').textContent)"))
     y = S.ev("R16.levelY(50)")
     ok('rise: at rest the surface sits between rows, never across words', S.ev("(function(y){return [].every.call(document.querySelectorAll('.r16-row'),function(r){var c=+r.getAttribute('data-i')*R16.ROW+R16.ROW/2;return Math.abs(c-y)>=24;})})(%f)" % y))
     S.close()
@@ -463,7 +492,36 @@ def check(b):
     # 8 · option 2: the Wallet card rises a little with each moment, then Ready to peel
     S = Session(b, url('2'), scale=1); S.run(1500); p0 = S.ev("parseFloat(getComputedStyle(document.querySelector('.p11-wallet')).getPropertyValue('--r16-peek'))")
     S.ev("R16.walletRise()"); S.run(4500); p1 = S.ev("parseFloat(getComputedStyle(document.querySelector('.p11-wallet')).getPropertyValue('--r16-peek'))")
-    ok('opt2 the sealed card rises with each moment, then Ready to peel', p1 > p0 + 8 and S.ev("document.querySelector('.r16-wseal').textContent") == 'Ready to peel', (p0, p1))
+    ok('opt2 the sealed pass rises a little with each moment, then Ready to peel', p1 > p0 + 6 and S.ev("document.querySelector('.r16-wpass').textContent") == 'Ready to peel', (p0, p1))
+    S.close()
+    # 8b · the card screen is the locked option 1 in every R16 option (fix 1)
+    for opt in '123':
+        S = Session(b, 'r16/?opt=%s&s=card&p=fd' % opt, scale=1); S.run(1800)
+        ok('opt%s card screen: the locked option 1 (Details, Freeze, Tap to pay)' % opt, S.ev("!!document.querySelector('.r15-sheet--o1 #r15eye') && !!document.querySelector('.r15-sheet--o1 #r15snow') && document.querySelector('#r15sun').textContent==='Tap to pay' && !document.querySelector('#r15stack')"))
+        S.close()
+    # 8c · no rolling digits: a friend's add changes the balance once
+    S = Session(b, url('1'), scale=1); S.run(1500); S.ev("R16.play('sealed')"); vals = []
+    for i in range(100):
+        S.frame(); vals.append(S.ev("document.querySelector('#pbal').textContent"))
+    seq = [v for i, v in enumerate(vals) if i == 0 or v != vals[i - 1]]
+    ok('no rolling digits: the balance steps once on a friend\'s add', len(seq) <= 2, seq)
+    S.run(3000)
+    ok('opt1 the sealed moment: the Pool\'s covered card under the cover, its corner turned up, both lines on it', S.ev("(function(){var m=document.querySelector('#r16sm');return !!m.querySelector('.r16-pw--moment .r16-mc[data-pid=fd]') && !!m.querySelector('.r16-cov').style.clipPath && /A new look/.test(m.querySelector('.r16-cov').textContent) && /Peel from the corner/.test(m.querySelector('.r16-cov').textContent)})()"))
+    S.close()
+    # 8d · each look is recognisable as a still at 104 × 66 (pixels differ clearly from the plain card and from each other)
+    S = Session(b, url('3'), scale=2); S.run(1000)
+    S.ev("""(function(){var box=document.createElement('div');box.id='lt';box.style.cssText='position:fixed;z-index:999;left:0;top:0;width:390px;height:160px;background:#fff;display:flex;flex-wrap:wrap;gap:8px;padding:4px';
+      ['', 'caustics','fizz','clear','ripple','tide','deep'].forEach(function(id){box.insertAdjacentHTML('beforeend',R16._mini('fd','r16-mc--tile',null,id||null));});document.body.appendChild(box);
+      [].forEach.call(box.children,function(e){e.style.width='104px';e.style.height='66px';});[].forEach.call(box.querySelectorAll('[data-look]'),function(e){R16.Look(e,e.getAttribute('data-look'),{W:104,H:66,mini:true,still:true});});})()""")
+    S.run(100); S.pg.screenshot(path='/tmp/r16-lt.png', clip={'x': 0, 'y': 0, 'width': 390, 'height': 230})
+    im = Image.open('/tmp/r16-lt.png').convert('RGB'); tiles = []
+    pos = S.ev("[].map.call(document.querySelectorAll('#lt > .r16-mc'),function(e){var r=e.getBoundingClientRect();return [r.x,r.y]})")
+    for (x0, y0) in pos:
+        tiles.append(list(im.crop((int(x0 * 2) + 10, int(y0 * 2) + 10, int(x0 * 2) + 198, int(y0 * 2) + 122)).getdata()))
+    def share(a, b2):
+        return round(100 * sum(1 for p, q in zip(a, b2) if (abs(p[0] - q[0]) + abs(p[1] - q[1]) + abs(p[2] - q[2])) / 3 > 8) / len(a), 1)
+    dd = [share(tiles[0], t2) for t2 in tiles[1:]]
+    ok('looks at 104 × 66, as stills: each visibly differs from the plain card (% of pixels changed: ' + ', '.join(str(x) for x in dd) + ')', min(dd) >= 1.0, dd)
     S.close()
     # 9 · names
     for n, place, cap in (('drip', 'Your Drip', 'Drip has no cash value.'), ('drops', 'Your Drops', 'Drops have no cash value.'), ('floaties', 'Your Floaties', 'Floaties have no cash value.'), ('waves', 'Your Waves', 'Waves have no cash value.')):
