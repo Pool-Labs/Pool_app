@@ -3,58 +3,59 @@
    ?still=1 hides all of this. Sections: the options as phone previews · what changed, each as a before/after you drag to compare with
    numbered markers on exactly what changed, plus both clips side by side · play it in the prototype · rate · keep or cut, each with its
    clip · Copy my ratings. Ratings save in localStorage under the config's KEY (wrapped in try/catch). Images load only when it opens.
-   Round 16: every round-specific hook (the app's API, the option links, the version) lives in the config at the top. */
+   Round 16: every round-specific hook (the app's API, the option links, the version) lives in the config at the top. The lock (16c): options
+   marked before are faded; an empty keep-or-cut list hides its section. */
 (function () {
   var qs = new URLSearchParams(location.search);
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=16b';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
-  var KEY = 'r16-ratings';                            /* where the ratings live in localStorage */
-  var APP = function () { return window.R16; };       /* the round's API: .opt, .play(kind), .close() */
-  var HOME = { '1': 's=pool&p=fd', '2': 's=home', '3': 's=you' };
-  /* LINK(opt, extra): the prototype's own URL for an option (keeps &name and &streak) */
+  var V = '?v=16c';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var KEY = 'r16c-ratings';                           /* where the ratings live in localStorage (the lock's own) */
+  var APP = function () { return window.R16; };       /* the round's API: .opt, .play(kind) */
+  var HOME = { '1': 's=pool&p=fd', '2': 's=home', '3': 's=you', '4': 's=pool&p=fd' };
+  /* LINK(opt, extra): the prototype's own URL for an option (keeps &name) */
   var LINK = function (opt, extra) {
-    var q = new URLSearchParams(location.search), keep = ['name', 'streak'].filter(function (k) { return q.get(k); }).map(function (k) { return '&' + k + '=' + q.get(k); }).join('');
-    return location.pathname + '?opt=' + opt + '&' + HOME[opt] + keep + (extra || '') + '&v=16b';
+    var q = new URLSearchParams(location.search), keep = ['name'].filter(function (k) { return q.get(k); }).map(function (k) { return '&' + k + '=' + q.get(k); }).join('');
+    return location.pathname + '?opt=' + opt + '&' + HOME[opt] + keep + (extra || '') + '&v=16c';
   };
   /* a play kind that only exists in one option opens that option instead of playing here */
-  var NEEDS = { moment: '1', fill: '1', wallet: '2', dot: '3' };
-  var ROUND = { title: 'Round 16 · rewards and unlocks', status: 'Three places to meet rewards. The parts under them are shared.' };
-  var OPTS = [{ id: '1', name: 'In the Pool', state: 'Unlocked together', img: 'opt1' },
-              { id: '2', name: 'In your Wallet', state: 'Yours to wear', img: 'opt2' },
-              { id: '3', name: 'On You', state: 'A path you climb', img: 'opt3' }];
-  /* marks: [x, y, note] in the image's own points (w × h); they sit on the After side */
+  var NEEDS = { pathpeel: '4', yourlooks: '4', wear: '4', photo: '4', share: '4', wallet: '2' };
+  var ROUND = { title: 'Round 16 · the lock', status: 'Options 1 and 3 together, with your notes applied. Before is what you rated.' };
+  /* the lock first; options 1 and 3 faded, as before */
+  var OPTS = [{ id: '4', name: 'The lock', state: '1 and 3 together', img: 'opt4' },
+              { id: '1', name: 'In the Pool', state: 'Before', img: 'opt1', before: true },
+              { id: '3', name: 'On You', state: 'Before', img: 'opt3', before: true }];
+  /* each change: before | after of the same state. marks: [x, y, note] in the image's own points (w × h), on the After side */
   var CHANGES = [
-    { title: 'Home (option 2)', w: 390, h: 844, before: 'c-home-before', after: 'c-home-after', play: 'wallet',
-      marks: [[200, 74, 'A sealed pass at the back of your Wallet: only its top edge shows, a sticker on a card with its corner turned up. Nothing on Home moves'],
-              [196, 112, 'The streak on the front card’s label; on another card only while it ends (“3 · ends tonight”)'],
-              [300, 425, 'Gone: “$60 to the Sunset look”, which counted dollars toward a look']] },
-    { title: 'The Pool page header (option 1)', w: 390, h: 330, before: 'c-pool-before', after: 'c-pool-after', play: 'moment',
-      marks: [[92, 101, 'The meta line leads with the streak: 7 weeks in a row. The name stands alone'], [240, 101, 'Progress joins only when it’s 3 or fewer moments away']] },
-    { title: 'You', w: 390, h: 844, before: 'c-you-before', after: 'c-you-after', play: 'rise',
-      marks: [[200, 650, 'The path: the water is your level. Under it, what you have. The list ends above the tab bar'], [200, 520, 'Next, just above the surface: 4 moments to go'], [320, 575, 'Your count rides with the surface, in the gutter between rows'], [250, 440, 'Each unlock says its count in words; one row per count']] },
-    { title: 'Your card with a look on', w: 350, h: 221, before: 'c-card-before', after: 'c-card-after', play: 'looks',
-      marks: [[175, 110, 'Caustics: the light net of a pool floor drifting over the water. The words stay clear']] },
-    { title: 'Fill the card (option 1)', w: 350, h: 400, before: 'c-fill-before', after: 'c-fill-after', play: 'fill',
-      marks: [[175, 384, 'When your add is the one that opens a new look, it says so. The ticks near the marks get doubles']] },
-    { title: 'Putting one on', fresh: true, play: 'peel', steps: [['u1', 'The cover, its corner turned up'], ['u2', 'Peel from the corner'], ['u3', 'Revealed, then Put it on']], clips: ['k-peel'] },
-    { title: 'Option 2: which card first, then the peel', fresh: true, play: 'wallet', steps: [['w1', 'Tap the pass: Which card?'], ['w2', 'The peel on that card'], ['w3', 'Revealed, then Put it on']] },
-    { title: 'A streak that freezes, then thaws', fresh: true, rows: true, play: 'thaw', steps: [['t1', 'Ends tonight'], ['t2', 'Frozen at 7 weeks'], ['t3', 'One add thaws it: 8 weeks']], clips: ['k-thaw'] },
-    { title: 'Or freezes, then melts', fresh: true, rows: true, play: 'melt', steps: [['m1', 'Frozen'], ['m2', 'Another week: the ice cracks as the drop empties'], ['m3', 'Melted, 0']], clips: ['k-melt'] }];
-  var SEE = [['unlock', 'Open a new look'], ['peel', 'A scripted peel'], ['sealed', 'A new look arrives (moment, Wallet card or the You dot)'], ['rise', 'The water rises to the next unlock'],
-             ['skip', 'Skip a week (freezes the streak)'], ['add', 'Add $20 (thaws it)'], ['melt', 'Skip another week (melt only)'], ['looks', 'Your card with a look on']];
-  var RATE = [['OPT-1', 'Option 1 · In the Pool'], ['OPT-2', 'Option 2 · In your Wallet'], ['OPT-3', 'Option 3 · On You'], ['NAME', 'The name (say which)'],
-              ['STREAK-THAW', 'Streak: thaw (never lost)'], ['STREAK-MELT', 'Streak: melt (gone after 2 weeks)'], ['HAPTIC', 'The haptic build-up'], ['PATH', 'The path on You'], ['SET', 'The set of six looks']];
-  var KEEPS = [['peel', 'The peel and its white cover', 'k-peel'], ['set', 'The visible set', 'k-set'], ['looks', 'The six looks', 'k-looks'], ['streakmark', 'The streak mark', 'k-streakmark'],
-               ['frozen', 'The frozen streak', 'k-frozen'], ['warn', 'The quiet warning', 'k-warn'], ['buildup', 'The haptic build-up', 'k-buildup'], ['path', 'The path', 'k-path'],
-               ['rise', 'The water rising to the next unlock', 'k-rise'], ['moment', 'The sealed moment (option 1)', 'k-moment'], ['wallet', 'The sealed Wallet card (option 2)', 'k-wallet'], ['dot', 'The sun dot on You (option 3)', 'k-dot']];
-  var PLAY = { peel: 'peel', set: 'unlock', looks: 'looks', streakmark: 'skip', frozen: 'skip', warn: 'skip', buildup: 'peel', path: 'rise', rise: 'rise', moment: 'moment', wallet: 'wallet', dot: 'dot' };
-  /* a picker: each a still that switches the prototype (here, the name) */
-  var PICKS = { title: 'The name', sub: 'The same You screen with each name. Tap one to switch the prototype.', param: 'name',
-                items: [['drip', 'Drip', 'n-drip'], ['drops', 'Drops', 'n-drops'], ['floaties', 'Floaties', 'n-floaties'], ['waves', 'Waves', 'n-waves']] };
-  /* feel it: the haptics */
-  var FEEL = { title: 'Feel it', rows: [['feel', 'Feel the build-up']], sw: 'Tap this switch: you should feel a tick',
+    { title: 'The Pool page, frozen', w: 390, h: 844, before: 'c-frozen-before', after: 'c-frozen-after', play: 'skip', clips: ['k-freeze-before', 'k-freeze-after'],
+      marks: [[300, 22, 'The whole Pool page ices over: frost creeps in from the header and the edges (the card’s Freeze ice), with cracking and creaking sounds and a tick on every crack'],
+              [378, 420, 'Down each side a lobed band of frost, 6–14pt deep: never over a bubble'],
+              [300, 750, 'The water freezes: its swell stops and an ice skin forms on its surface'],
+              [195, 126, 'Streak frozen · your money and cards work as normal'],
+              [250, 650, 'Friday dinners froze at 7 weeks. Share a moment to thaw it.']] },
+    { title: 'The thaw', w: 390, h: 844, before: 'c-thaw-before', after: 'c-thaw-after', play: 'thaw', clips: ['k-thaw-before', 'k-thaw-after'],
+      marks: [[195, 60, 'Any moment from anyone thaws it, slowly, from the middle out'], [378, 600, 'Drips run down the frost'], [300, 750, 'The water breaks free with a soft crack and a little wave'], [200, 300, 'Tess shared a photo: that thaws it. Nothing ever melts away']] },
+    { title: 'The path', w: 390, h: 844, before: 'c-path-before', after: 'c-path-after', play: 'rise',
+      marks: [[250, 130, 'Plain circles on one thin line: the icons are gone'], [300, 470, 'The next one ringed with its progress; Drippy only in his own circle'], [230, 552, 'A look waiting: the white cover and its curl, the Pool’s colour as its rim'], [200, 640, 'Reached: filled, the line in ink']] },
+    { title: 'The reminder', w: 390, h: 140, before: 'c-remind-before', after: 'c-remind-after', play: 'skip',
+      marks: [[230, 102, 'Ends tonight · a photo or a plan keeps it: no money in it, in the meta line only']] },
+    { title: 'Your looks, with Your photo', w: 390, h: 440, before: 'c-looks-before', after: 'c-looks-after', play: 'yourlooks',
+      marks: [[195, 150, 'Your looks on You: tap one of yours and the card presents with it on'], [330, 370, 'Your photo · always yours: the iPhone photo picker; your picture through the Pool’s colour']] },
+    { title: 'After the peel', w: 390, h: 844, before: 'c-peel-before', after: 'c-peel-after', play: 'unlock',
+      marks: [[195, 733, 'Wear it'], [195, 789, 'Keep it for later: it waits in Your looks. A look opened in the Pool goes into everyone’s set']] },
+    { title: 'Clear', w: 350, h: 221, before: 'c-clear-before', after: 'c-clear-after', play: 'wear',
+      marks: [[175, 110, 'The Pool’s photo through the card’s colour, sharp, like a print (Your photo works the same way)']] },
+    { title: 'The name', w: 390, h: 120, before: 'c-name-before', after: 'c-name-after', play: 'yourlooks',
+      marks: [[130, 40, 'Droplets']] }];
+  var SEE = [['skip', 'Skip a week: the Pool ices over (sound on)'], ['thaw', 'Tess shares a photo: the slow thaw'], ['sealed', 'A new look arrives in the Pool'], ['unlock', 'Open it: the peel, then Wear it or Keep it'],
+             ['pathpeel', 'Peel the look waiting on your path'], ['rise', 'The water rises to Full Drippy'], ['wear', 'Wear a look from Your looks'], ['photo', 'Your photo']];
+  var RATE = [['LOCK', 'The lock: 1 and 3 together'], ['ICE', 'The iced Pool page and its sounds'], ['THAW', 'The slow thaw'], ['PATH', 'The path as circles'], ['PHOTO', 'Your photo'], ['WEAR', 'Wear it or Keep it for later']];
+  var KEEPS = [];
+  var PLAY = {};
+  var PICKS = null; /* the name is chosen: Droplets */
+  /* feel it: the haptics, and the ice */
+  var FEEL = { title: 'Feel it', rows: [['feel', 'Feel the build-up'], ['feelIce', 'Hear and feel the ice (sound on)']], sw: 'Tap this switch: you should feel a tick',
                note: 'Feel the switch but not the build-up? Your iPhone is on iOS 26.5 or later, where Apple stopped haptics from a page. The app will use real haptics.' };
   /* ======================= end of config ======================= */
   var R = {};
@@ -170,11 +171,11 @@
     return h;
   }
   function paint() {
-    var op = (APP() && APP().opt) || '1', kc = R.KC || {};
+    var op = (APP() && APP().opt) || OPTS[0].id, kc = R.KC || {};
     var nums = '<option value="">1–10</option>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<option>' + n + '</option>'; }).join('');
     panel.innerHTML = '<div class="t"><div><h2>' + esc(ROUND.title) + '</h2><p class="st">' + esc(ROUND.status) + '</p></div><button type="button" class="x" data-x aria-label="Close">×</button></div>' +
       '<h3>The options</h3><p class="sub">Tap one to open it.</p><div class="ops">' + OPTS.map(function (o) {
-        return '<button type="button" class="op' + (op === o.id ? ' on' : '') + (o.state === 'Cut' ? ' cut' : '') + '" data-opt="' + o.id + '" aria-pressed="' + (op === o.id) + '"><span class="ph"><img src="' + src(o.img) + '" alt="Option ' + o.id + ', ' + esc(o.name) + '"></span><b>' + o.id + ' · ' + esc(o.name) + '</b><em>' + esc(o.state) + '</em></button>';
+        return '<button type="button" class="op' + (op === o.id ? ' on' : '') + (o.state === 'Cut' || o.before ? ' cut' : '') + '" data-opt="' + o.id + '" aria-pressed="' + (op === o.id) + '"><span class="ph"><img src="' + src(o.img) + '" alt="Option ' + o.id + ', ' + esc(o.name) + '"></span><b>' + o.id + ' · ' + esc(o.name) + '</b><em>' + esc(o.state) + '</em></button>';
       }).join('') + '</div>' +
       '<h3>What changed</h3><p class="sub">Drag across each picture: before on the left, after on the right. The numbers mark exactly what changed.</p>' + CHANGES.map(change).join('') +
       '<h3>Play it</h3>' + SEE.map(function (d) { return '<button type="button" class="pl" data-see="' + d[0] + '"><span class="pi">' + PLAYI + '</span><span class="tx">' + esc(d[1]) + '</span><span class="cv" aria-hidden="true">›</span></button>'; }).join('') +
@@ -190,7 +191,7 @@
           '<select data-rk="' + r[0] + '" aria-label="Score for ' + r[0] + '">' + nums.replace('<option>' + v.n + '<', '<option selected>' + v.n + '<') + '</select></div>' +
           '<input class="no" data-rk="' + r[0] + '" placeholder="Note" value="' + esc(v.note || '') + '" aria-label="Note for ' + r[0] + '"></div>';
       }).join('') +
-      '<h3>Keep or cut</h3><p class="sub">Each piece with its own clip. Tap the clip to play it in the prototype.</p>' + KEEPS.map(function (k) {
+      (KEEPS.length ? '<h3>Keep or cut</h3><p class="sub">Each piece with its own clip. Tap the clip to play it in the prototype.</p>' : '') + KEEPS.map(function (k) {
         return '<div class="kc"><button type="button" class="th" data-see="' + (PLAY[k[0]] || 'open') + '" aria-label="Play ' + esc(k[1]) + '"><img src="' + src(k[2]) + '" alt="" loading="lazy"></button><span>' + esc(k[1]) + '</span>' +
           '<span class="sg"><button type="button" class="' + (kc[k[0]] === 'keep' ? 'on' : '') + '" data-kc="' + k[0] + '" data-v="keep">Keep</button><button type="button" class="' + (kc[k[0]] === 'cut' ? 'on' : '') + '" data-kc="' + k[0] + '" data-v="cut">Cut</button></span></div>';
       }).join('') +
@@ -239,7 +240,7 @@
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
   function open(on) { document.documentElement.classList.toggle('r9open', on); if (on) { paint(); } }
-  function paintHandle() { var op = (APP() && APP().opt) || '1'; handle.innerHTML = '<span>Review · ' + op + '</span>'; handle.setAttribute('aria-label', 'Open the round review'); }
+  function paintHandle() { var op = (APP() && APP().opt) || OPTS[0].id; handle.innerHTML = '<span>Review · ' + op + '</span>'; handle.setAttribute('aria-label', 'Open the round review'); }
   handle.addEventListener('click', function () { open(true); });
   scrim.addEventListener('click', function () { open(false); });
   panel.addEventListener('click', function (e) {

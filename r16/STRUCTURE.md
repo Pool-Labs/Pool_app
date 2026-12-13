@@ -2,6 +2,45 @@
 
 A copy of `r15/` (the locked card screen, the R14 landing, the R13c2 Pool page) with rewards added in `r16.js` and `r16.css`. `r15/` is untouched. Brief: `BRIEF.md`. References: `REFS.md`. Names, photos, places, moments and amounts are examples ("Example" once per screen). Rewards have no cash value: no coins, points, credits or balances, nothing bought, nothing staked; progress counts moments you're part of and weeks together, never dollars.
 
+## The lock (16c, `?opt=4`, his ratings in `RATINGS.md`, built from `LOCK.md`; this section wins over everything below)
+Options 1 and 3 together, his notes applied. `?opt=4` is the default; options 1–3 stay exactly as he rated them, for the record. The lock lives in `r16.js` (gated by `L4`, `IN_POOL` = 1 or 4, `ON_YOU` = 3 or 4), `r16.css` (the section at the end) and a new `r16c.js` (the iced Pool page and its sounds).
+1. **Both places.** The Pool keeps option 1's streak in the meta line and the sealed look as a chat moment anyone opens; You keeps option 3's path and the tab dot. Group moments count on everyone's path, said once above it: "Moments with your Pools count for everyone in them." Home is untouched (no pass, no streaks on labels); the Wallet pass is cut.
+2. **Droplets.** `NAMES.droplets` is the lock's default: "Your Droplets", "New droplet", "4 moments to your next droplet", "Droplets have no cash value." The panel's name picker is gone.
+3. **Streaks are about doing things together, never money.** Every streak string the lock can show is in one table, `LK` in `r16.js` (between `LOCK-COPY` and `END-LOCK-COPY`). The checks grep it, and every streak line shown in each state, for "add", "$" and "+": none.
+   - Thaw: "Share a moment to thaw it"; the chat: "Friday dinners froze at 7 weeks." / "Share a moment to thaw it."
+   - Any moment from anyone thaws it. The demo is Tess sharing a photo (`R16.share`). An add still counts ("Your moment thawed it."), but nothing asks for one.
+4. **The reminder**, in the meta line only: "7 · Ends tonight · a photo or a plan keeps it · Example" (13 ink 2, one line, 324pt). The rows on You show no reminder; a frozen row reads "Frozen · share a moment to thaw it".
+5. **The iced Pool page** (`r16c.js`, `PageIce`), about 1.4s:
+   - Frost nucleates along the header's top edge and the sides, the top corners first. Rounded lobes, fronds at white 45% settling to 25%.
+   - It fills the header under its words: sky 3 a little toward sky 2, a lobed lower edge, a 1px white rim.
+   - Down each side it is a lobed band 6–14pt deep: inside the outer 24pt, never over a bubble (both checked pixel by pixel).
+   - The water's swell eases out over 0.3s and the water stops being stepped. Its ice is then measured on the frozen surface and grows from the surface and the walls: the R15b pane, a whiter top 5pt, a 1px white rim, fronds and faint cracks.
+   - Sounds, synthesised in Web Audio: crack = band-passed noise snaps over a low knock; creak = stick-slip sawtooth through a resonant band. Quiet, unlocked on the first tap.
+   - A tick on every crack (6), a firm haptic as it closes. Frozen, a faint glint moves with the gyroscope (R12's `T`).
+   - The trust line under the header: "Streak frozen · your money and cards work as normal" (13 ink 2).
+   - The thaw, about 2.6s: the frost melts from the middle out, beads of melt water run down the side frost in little slips and drop into the water with a plink. At 45% the water breaks free (a soft crack, a rush, a few cracks, its ice fading, a little wave, the swell back), with ticks as it goes. Then 7 becomes 8 and the chat says "Friday dinners thawed · 8 weeks in a row" / "Tess’s photo thawed it."
+   - No melt: `melt` does nothing in the lock, and `&streak=melt` is ignored.
+   - A Pool page opened while frozen comes up iced and silent. Reduced motion: a 200ms crossfade with one crack.
+6. **The path is plain circles on one thin line** (the R12-era You):
+   - The line is 2pt: ink where reached, ink 12% ahead.
+   - Reached: a 28 ink circle with a white check. Next: a 44 ring with its progress (60%: 46 between 40 and 50); it fills during the rise and closes at the crossing. Ahead: 28 outlines (2pt ink 12%).
+   - No icons. Drippy's face only in the Full Drippy circle.
+   - The look waiting at 40 is a 44 circle with the Pool's red as a 3pt rim and the white cover inside, its curl at half the width. The water, "At N moments", the rise and its build-up are kept.
+7. **Looks.** The set, the six looks and the peel are kept.
+   - Clear in the lock is the Pool's photo sharp through the card's colour at 50%.
+   - Your photo · always yours is a seventh tile in Your looks: a real `<input type="file" accept="image/*">`. The picture becomes the card's cover through the Pool's colour, like Clear (`Look(…, 'photo', { src })`).
+8. **After the peel:** Wear it (sun) and Keep it for later (quiet), stacked.
+   - A group look opened in the Pool goes into everyone's set (toast: "Caustics is in everyone’s set in Friday dinners").
+   - A look from the path: "Caustics is on your Friday dinners card", or "Caustics is in Your looks".
+   - **Your looks** on You is the set grid under the streaks. Tap one of yours: a tick, and the card presents with it on (Card present in a sheet, "On your Friday dinners card · change it any time"). The one you wear is ringed and reads "· On".
+9. **Haptics and the gyroscope everywhere they fit:** the freeze's cracks, the thaw, the peel's build-up, the rise, wearing a look, the set's reveal; the ice's glint. The panel's Feel it adds "Hear and feel the ice".
+- **Version 16c** everywhere: `index.html` (every css and js, `r16c.js` added), the panel's `V` and `LINK`. The panel's ratings live under `r16c-ratings`.
+- **The review panel** is config only, plus two generic guards: an option marked `before` is faded; an empty keep-or-cut hides its section.
+  - It opens on the lock, with options 1 and 3 faded as Before.
+  - Eight changes, each a before | after of the same state: the Pool page frozen (with both freeze clips), the thaw (with both clips), the path, the reminder, Your looks with Your photo, after the peel, Clear, the name.
+  - Feel it keeps the iPhone note.
+- **DESIGN.md**: the R16 parts are in Components through the gate: Droplets, the streak mark, the frozen streak and the iced Pool page, the path, the white peel cover (a state of the peel), the sealed look moment (a state of photo moment), the look set with Your photo, Your looks, haptics and the gyroscope, and Cut in R16. Two tokens were added: `path-node` (28) and `look-tile` (104 × 66). Lint is 0/0. `DESIGN-PLAN.md` is left for the coordinator, whose edits to it are uncommitted.
+
 ## Fix pass 2 (the last loop, `FIXES-2.md`; this section wins over everything below; version 16b)
 1. **The frozen mark reads as ice.** A frost pane grows over the drop and the number: the glyphs grown 3pt with a seeded lobed wobble, so its edge is never a rounded box.
    - The pane is sky 3 deepened a little toward sky 2 so it reads on white, at 92%, with a 1px white rim and two or three fronds at white 45%.
@@ -157,7 +196,7 @@ A copy of `r15/` (the locked card screen, the R14 landing, the R13c2 Pool page) 
 - Haptics: `R12.kit.tick()` (the iOS 18 switch trick, `navigator.vibrate` on Android) and a thump (two strong ticks 90ms apart). Focus is put back after each tick (the trick clicks a hidden switch).
 - Reduced motion: the sheet appears in place, the peel completes at once (the build-up still ticks), the looks are stills, the ice and the melt cut in place, the rise steps to its level.
 
-## Proposed for the gate (DESIGN.md is unchanged; lint 0/0)
+## Proposed for the gate before the lock (history; the lock's parts are now in DESIGN.md, see the top)
 1. **The path** (new part): one spine, rows 76 apart, the water (sky 2 → 30% toward sky) filling from the bottom as your level, reached rows in full colour under it, the next just above the surface, the rest as quiet outlines, counts at the right above the water only. Words on the water: titles ink, captions ink 2 (ink 3 fails on sky 2 at 4.46:1).
 2. **The look set** (new part): the 3 × 2 grid of 104 × 66 cards (radius 12, the brief's), live when yours, a 1px ink 12% outline when not, names in 13. And the **mini card** (the covered water as a still gradient, sizes 104 × 66, 76 × 48, 56 × 36 and 350 × 221) as a variant of `fill-card`.
 3. **The streak mark** (new part): drop 14 × 18 in the Pool's colour, Titan One 20, "weeks" 13 ink 3; on a card label body-strong 16 in the label's colour. Its frozen state is `fill-card`'s frozen state at a small scale (an ice tile, sky 3 under white).
@@ -166,7 +205,23 @@ A copy of `r15/` (the locked card screen, the R14 landing, the R13c2 Pool page) 
 6. **The sealed Wallet card** (a variant of Home's Wallet card): white, its top edge rising 3pt a moment.
 7. **A toast outside a sheet**: the same ink pill at the top of the screen (DESIGN.md places it at the top of the sheet).
 
-## Checked (Playwright, Chromium, paused clock, routes, no server): 203 of 203 after fix pass 2 (187 after fix pass 1, 156 before)
+## Checked (Playwright, Chromium, paused clock, routes, no server): 294 of 294 after the lock (203 after fix pass 2, 187 after fix pass 1, 156 before)
+- Added in the lock (section 13 of `check()`, `check_lock`):
+  - Option 4 is the default, named Droplets, thaw only (even with `&streak=melt`). The lock's screens at 844 and 664 join section 1: no errors or overflow, text ≥ 13, one Example, one sun.
+  - Streak copy: the `LK` table and every streak line shown in each state (the reminder, frozen, thawed, the chat rows, You's rows, the toasts) never say "add", "$" or "+".
+  - The reminder: one line in the meta line, 13 ink 2, inside the margins.
+  - The freeze: ≥ 6 cracks and ≥ 2 creaks logged from Web Audio, a tick per crack, one firm haptic. The header, sides and water iced; the water stopped. The trust line (13 ink 2); the chat line.
+  - Frost placement, pixel by pixel: no frost past the outer 24pt down the sides, and none over any bubble, face, photo or name.
+  - Settled: every header word ≥ 4.5:1 on the frost (darkest pixel under each word); the ice changes with a simulated tilt.
+  - The thaw: Tess's photo starts it; the ice is gone 2.3–4.5s later; ≥ 3 drips; ticks, the break, a rush and plinks. Then 8 weeks, the water moving, the trust line gone, the chat says who thawed it. Melt does nothing; an add still thaws it ("Your moment thawed it.").
+  - Reduced motion: the crossfade and the thaw in place.
+  - The path: circles only, no icons. Reached filled ink and ahead quiet outlines; the next ring at 60%; Drippy only at 50; the sealed circle (44, a 3pt rim, the cover with its curl); a 2pt line, ink where reached; the path's line said once. The rise fills the ring with its build-up, and Full Drippy's circle closes.
+  - The peel: Wear it (sun) and Keep it for later (quiet), one sun, the set's reveal tick. Wear it from the Pool gives the group toast and the moment; Keep it for later from the path gives "… is in Your looks".
+  - Your looks: seven tiles, three tappable, a real image file input. Wearing a look presents the card with it on (ticks); the one you wear is marked.
+  - Your photo: a blob URL through the colour at about 50%, sharp, and the card's words ≥ 4.5:1. Clear at about 50%, sharp, words ≥ 4.5:1.
+  - Home is untouched. Version 16c everywhere.
+  - The panel opens on the lock, with 1 and 3 faded as Before; 8 before | after changes, every picture on disk and versioned; no name picker; Feel it with the switch and the note.
+- One older check updated for the coordinator's commit `4bccea1`: the frozen number now reads through a 25% veil, so ink ≥ 4.5:1 (6.4:1).
 - Added in fix pass 2: the meta line leads with the mark; option 1's path is personal and its New looks rows match the header; the list ends above the tab bar; the count in body-strong 16 in a gutter; the rise's count 46 → 50 and the surface never across words; Home's marks on the front card and the ending one only, the pass 14–16pt with nothing moved; the set's line after a reveal; the cover inset 3pt; the moment 240 wide; the frozen number covered (1.8–4.5:1) with no box; Tide's dip ≤ 6pt; the melted chat row. (`tools/judge.py checks`)
 - Added in fix pass 1: the card screen is option 1 in every option; no number column, one row per count, units and ink drops on You, one warning on one line, the tab bar clears the last row; option 2's pass, its units, the activity lines kept, the pass pushes ≤ 56; option 1's three-line header and one-line meta; Which card? first and the peel on the picked card; the fair line counts what's left; the cover's turned-up corner; the toast copy; the ice the glyphs' own size inside the margin; melt says Melted as the drain starts; the rise counts down 4, 3, 2, 1, Yours; no rolling digits on a friend's add; the sealed moment's card and cover; each look visibly different at 104 × 66.
 - Every option's You, Home and Pool page at 390 × 844 and 390 × 664: no console errors, no overflow, text ≥ 13, at most one "Example" and one sun on screen (54).
@@ -180,10 +235,15 @@ A copy of `r15/` (the locked card screen, the R14 landing, the R13c2 Pool page) 
 - Names: each title and caption. Reduced motion: the unlock in place, the peel completes, the look still, the freeze in place, no errors. `&still=1` on three links. The copy on every screen read (no banned words, no points, coins or credits). `npx -y @google/design.md lint DESIGN.md`: 0 errors, 0 warnings (not edited).
 
 ## Judges' files (`/home/claude/judge/r16/`)
+- **The lock, in `lock/`** (390 × 844 @2x): `pool`, `pool-frozen` (settled), `pool-thawing` (mid-thaw: drips, the water breaking free), `you`, `set` (Your looks with Your photo), `peel-done` (Wear it / Keep it for later), `yourphoto` (the card presented with a picked photo); `ex-freeze-strip.png`, `ex-thaw-strip.png` with their clips (`ex-freeze.webp`, `ex-thaw.webp`). Make them with `python3 r16/tools/judge.py lock`; the stills alone with `only=pool,pool-frozen,...`.
 - Stills (390 × 844 @2x): `optN-you`, `optN-home`, `optN-pool`, `optN-unlock-1-cover`, `-2-peel`, `-3-revealed` (N = 1, 2, 3); `streak-thaw-1..3`, `streak-melt-1..3`; `looks-1..6` (Caustics, Fizz, Clear, Ripple, Tide, Deep on the card screen); `names-drip|drops|floaties|waves`.
 - Clips (`ex-*.webp`, 12 fps) and strips (`ex-*-strip.png`, six frames): peel, set, streakfreeze, thaw, melt, rise, moment (option 1), wallet (option 2).
 
 ## Not checked, or doubtful
+- **The lock's sounds and haptics are unheard and unfelt here.** The Web Audio context is made inside the first tap (pointerdown, touchend, click, keydown), so a freeze that happens with no tap before it is silent; the checks see the calls, not the sound. On iPhone Safari 26.5+ the page's haptics don't fire.
+- **The iced page on a real iPhone**: the header frost fills the safe area too (taller there). The panes are worked out per frame at 1pt (about 120k pixels), which is fine in Chromium but not yet measured on a phone.
+- **The glint** rests where it is without a gyroscope (desk); with one it moves with the phone's tilt.
+- **Your photo** stays for the session only (a blob URL); nothing is uploaded.
 - **No real iPhone in this pass.** Not seen on Safari: the haptic switch trick during a drag (WebKit may want user activation for each tick; the ticks fire inside `pointermove`, the doubles' second tick 40ms later from a timer), the masks on the look layers, the backdrop blur on the ice tile, real tilt of the path's water.
 - **The peel comes away by itself at the line** (you don't have to let go). It makes the thump land exactly on the line; say if you want it to wait for the release, as R12's did.
 - **Option 1's "1 moment" (not 2)** and **the toast's "all 6"** (see above). Option 2's label streak is body-strong 16, not Titan One 20.
@@ -196,10 +256,12 @@ A copy of `r15/` (the locked card screen, the R14 landing, the R13c2 Pool page) 
 - "Skip another week" under `&streak=thaw` opens the melt version (`&streak=melt&r16=melt`): under thaw a streak is never lost.
 
 ## Files
+- **`r16c.js`** (the lock): `R16C.Snd` (Web Audio, synthesised: crack, creak, plink, rush; unlocked on the first tap; every call logged) and `R16C.PageIce` (the iced Pool page: the header, the side bands and the water, fronds, cracks, the glint, the freeze, the slow thaw with its drips).
+- The lock's code in **`r16.js`**: `L4`, `IN_POOL` and `ON_YOU`; `NAMES.droplets`; the `LK` copy table; `iceUp`, `thawLock`, `shareMoment`, `chatBack`; the circle path (`circleHTML`, `ringHTML`, `spineIn`); Your looks (`looksHTML`, `paintLooks`), `openWear`, `pickedPhoto`, `choose` (Wear it or Keep it for later); the `photo` look; `R16.feelIce`.
 - **`r16.js`**: names, looks (`Look`, the caustic tile, the word mask, mini cards), the set, the peel and its cover, the unlock sheet, Put it on and the picker, the toast, streaks (`markHTML`, `MiniIce`, freeze, thaw, melt, the chat line), the path (`renderYou`, `levelY`, `rise`), the three options' decorations (Pool header, sealed moment, Fill the card, the Wallet card, the tab dot), the card screen's look, deep links, `window.R16`.
 - **`r16.css`**: tokens throughout; numbers only where the brief fixes them (350 × 221, 104 × 66, 56 × 36, 76 × 48, the 44 nodes, the 76 row) and the fold's three greys.
 - **`r15.js`** (patched): the sheet takes `o.page`; `R15.kit` exports the covered card, the sheet and Card present.
 - **`r14.js`** (patched): the doubles near the marks (`C.dbl`) and the rest 22pt deeper when `R16.fillExtra` asks.
 - **`switcher.js`**: every round-specific hook moved into the config (`V`, `KEY`, `APP`, `LINK`, `NEEDS`), plus R16's content, a picker (the names) and Feel it (the build-up row, a real `<input type=checkbox switch>`, the iOS 26.5 note). Storage `r16-ratings`.
-- **`index.html`**: loads `r16.css` and `r16.js` last before `switcher.js`, `?v=16a`.
+- **`index.html`**: loads `r16.css`, then `r16c.js` and `r16.js` last before `switcher.js`, `?v=16c`.
 - **`tools/judge.py`**: stills, clips, strips, the review assets and the checks, on Playwright's paused clock. Output `/home/claude/judge/r16/`, review assets `r16/review/`.

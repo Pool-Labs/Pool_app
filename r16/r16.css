@@ -216,3 +216,86 @@ button.r16-row { cursor: pointer; }
 .r16-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 .r16-toast.is-tight { padding: 0 10px; letter-spacing: -.01em; } /* the longest (option 1's) still fits on a 390 screen */
 @media (prefers-reduced-motion: reduce) { .r16-toast { transition: opacity var(--duration) linear; transform: translate(-50%, 0); } }
+
+/* =====================================================================================================================================
+   The lock (16c, ?opt=4): options 1 and 3 together, his notes applied (LOCK.md)
+   ===================================================================================================================================== */
+/* Clear and Your photo: the photo sharp through the Pool's colour (a print in the card's colour) */
+html[data-r16="4"] .r16-mc__mul.is-clear img, html[data-r16="4"] .r15-card__mul.is-clear img { filter: none; transform: none; }
+
+/* ---------- The iced Pool page (r16c.js): the header's frost sits under its words; the sides and the water's ice over the chat's edges and the
+   water, under the composer ---------- */
+.r16-pice { position: absolute; left: 0; pointer-events: none; }
+.r16-pice--head { z-index: 0; }
+.r16-pice--body { z-index: 4; }
+.b-head > .b-bar, .b-head > .b-ctr, .b-head > .r16-trust { position: relative; }
+/* the trust line, under the header while frozen: nobody reads the ice as their money being locked */
+.r16-trust { z-index: 1; margin: var(--spacing-sm) var(--spacing-page) 0; text-align: center; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r16-trust[hidden] { display: none; }
+/* thawed: the drop in the Pool's colour on its light tint */
+.r16-frow--ok .r16-frow__i { background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+.r16-frow--ok .r16-drop__o { stroke: var(--mk-c); }
+
+/* ---------- The path: plain circles on one thin line (the R12-era You) ---------- */
+.r16-path--c .r16-spine { width: 2px; background: var(--color-line-tint); }
+.r16-spine__in { position: absolute; z-index: 1; left: 48px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--color-ink); }
+.r16-cn { position: relative; display: grid; place-items: center; box-sizing: border-box; width: 28px; height: 28px; border-radius: var(--rounded-full); }
+.r16-cn--in { background: var(--color-ink); box-shadow: 0 0 0 3px var(--color-bg); }
+.r16-sea ~ .r16-rows .r16-cn--in { box-shadow: none; }
+.r16-cn__k { width: 16px; height: 16px; fill: none; stroke: var(--color-bg); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.r16-cn--out { background: var(--color-bg); border: 2px solid var(--color-line-tint); }
+.r16-cn--next, .r16-cn--img { width: 44px; height: 44px; background: var(--color-bg); }
+.r16-cn--img img { width: 30px; height: 30px; object-fit: contain; }
+.r16-cn--out.r16-cn--img img { opacity: .5; }
+.r16-cn--in.r16-cn--img { background: var(--color-bg); }
+.r16-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.r16-ring__t, .r16-ring__a { fill: none; stroke-width: 3; }
+.r16-ring__t { stroke: var(--color-line-tint); }
+.r16-ring__a { stroke: var(--color-ink); stroke-linecap: round; }
+.r16-row--c.is-in .r16-row__s { color: var(--color-ink-2); }
+.r16-row.is-reach .r16-cn { animation: r16-reach var(--duration-slow) var(--ease); }
+@media (prefers-reduced-motion: reduce) { .r16-row.is-reach .r16-cn { animation: none; } }
+/* a sealed look waiting: a 44 circle, the Pool's colour as its rim (3pt), the white cover with its curl */
+.r16-pw--dot { width: 44px; height: 44px; --r16-r: 50%; --r16-ci: 3px; --r16-cr: 50%; border-radius: var(--rounded-full); box-shadow: var(--shadow-hairline); }
+.r16-pw--dot .r16-cw { filter: drop-shadow(0 0 .5px color-mix(in srgb, var(--color-ink) 22%, transparent)) drop-shadow(0 1px 1.5px color-mix(in srgb, var(--color-ink) 16%, transparent)); }
+.r16-pw--dot .r16-fw { filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--color-ink) 24%, transparent)); }
+.r16-pw--dot .r16-mc--fill { border-radius: 50%; clip-path: circle(50%); }
+/* the lines under a section's heading on You */
+.r16-plead { margin: var(--spacing-xs) var(--spacing-page) 0; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r16-plead--set { margin: var(--spacing-xs) 0 0; }
+.r16-plead--path { margin-bottom: 0; }
+
+/* ---------- Your looks on You: the set (yours live, tap to wear; the rest quiet outlines) and Your photo, always there ---------- */
+.r16-set--you { margin: 0; padding: 0 var(--spacing-page); }
+.r16-set--you .r16-grid { margin-top: var(--spacing-lg); }
+.r16-tile__b { display: flex; flex-direction: column; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.r16-tile__b .r16-mc { transition: transform 140ms var(--ease); }
+.r16-tile__b:active .r16-mc { transform: scale(.96); }
+.r16-tile__b:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: var(--rounded-sm); }
+/* the one you're wearing: a 2px ink ring 2pt out (the iOS wallpaper picker's selection), and "On" after its name */
+.r16-tile.is-on .r16-mc { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-ink); }
+.r16-tile.is-on .r16-tile__n::after { content: " · On"; color: var(--color-ink-2); font-weight: 500; }
+.r16-tile--photo { grid-column: 1 / -1; }
+.r16-yp { display: flex; align-items: center; gap: var(--spacing-md); min-height: 66px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.r16-yp:focus-within { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: var(--rounded-sm); }
+.r16-yp:active .r16-mc { transform: scale(.96); }
+.r16-yp .r16-mc { transition: transform 140ms var(--ease); }
+.r16-yp__e { display: grid; place-items: center; }
+.r16-yp__i { position: relative; z-index: 3; width: 24px; height: 24px; fill: none; stroke: var(--color-on-red); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .92; }
+.r16-yp__t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.r16-yp__t b { font: 600 var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink); }
+.r16-yp__t span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r16-tile--photo.is-on .r16-yp__t span { color: var(--color-ink-2); }
+.r16-file { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; opacity: 0; }
+
+/* ---------- After the peel: Wear it (sun) and Keep it for later (quiet), stacked ---------- */
+.r16-dock--two { flex-direction: column; align-items: stretch; gap: var(--spacing-sm); }
+.r16-dock--two .r15-sun { flex: none; }
+.r16-dock--two .r15-quiet[hidden], .r16-dock--two .r15-sun[hidden] { display: none; }
+
+/* ---------- Wearing a look: the card presents with it on ---------- */
+.r16-wbody { padding: var(--spacing-xl) var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-xxl)); }
+.r16-pw--wear { touch-action: auto; }
+.r16-wline { margin: var(--spacing-lg) 0 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); text-align: center; }
+/* the reminder and the frozen line on the meta line: 13 ink 2 (the rest of the line stays the locked 13 ink 3) */
+html[data-r16="4"] #r16meta { color: var(--color-ink-2); }

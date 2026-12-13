@@ -1,6 +1,9 @@
 """Round 16 · rewards and unlocks: stills, clips, strips, review assets and checks. 390x844 at device scale 2 (stills), no local server
 (Playwright routes), Playwright's paused fake clock stepped 1/24s at a time (CSS transitions held and stepped with it).
-usage: python3 r16/tools/judge.py [OUT_DIR] [stills clips review checks] [only=<name,...>]   (default OUT_DIR /home/claude/judge/r16)
+usage: python3 r16/tools/judge.py [OUT_DIR] [stills clips review checks lock] [only=<name,...>]   (default OUT_DIR /home/claude/judge/r16)
+lock (16c, ?opt=4): stills in OUT/lock: pool · pool-frozen (settled) · pool-thawing · you · set · peel-done · yourphoto; clips and strips
+  ex-freeze · ex-thaw; the panel's lock assets in r16/review/ (opt4, before | after of each change, the clips). The lock's checks run in
+  checks (section 13).
 
 stills (PNG, 390x844 @2x): per option N: optN-you · optN-home · optN-pool · optN-unlock-1-cover · optN-unlock-2-peel · optN-unlock-3-revealed;
   streak-thaw-1..3 · streak-melt-1..3 · looks-1..6 (the card screen with each look on) · names-drip|drops|floaties|waves (You)
@@ -14,9 +17,10 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ARGS = sys.argv[1:]
-KINDS = ('stills', 'clips', 'review', 'checks')
+KINDS = ('stills', 'clips', 'review', 'checks', 'lock')
 OUT = pathlib.Path(ARGS[0]) if ARGS and ARGS[0] not in KINDS and not ARGS[0].startswith('only=') else pathlib.Path('/home/claude/judge/r16')
 DO = set(a for a in ARGS if a in KINDS) or set(KINDS)
+LOCK = OUT / 'lock'
 ONLY = set(sum([a[5:].split(',') for a in ARGS if a.startswith('only=')], []))
 REV = ROOT / 'r16' / 'review'
 FR = pathlib.Path('/tmp/r16-frames')
@@ -24,7 +28,7 @@ HIDE = '#r9h{display:none!important}'
 STEP = 1000 / 24
 CHROME = dict(executable_path='/usr/bin/google-chrome', args=['--no-sandbox', '--disable-background-networking', '--disable-component-update', '--no-first-run', '--disable-sync'])
 CSS_SYNC = "document.getAnimations().forEach(function(a){if(a.timeline!==document.timeline)return;if(!a.__j){a.__j=1;a.pause();a.__t=0;}a.__t+=%d;a.currentTime=a.__t;})"
-HOME = {'1': 's=pool&p=fd', '2': 's=home', '3': 's=you'}
+HOME = {'1': 's=pool&p=fd', '2': 's=home', '3': 's=you', '4': 's=pool&p=fd'}
 
 
 def handle(route):
@@ -143,11 +147,12 @@ def stills(b):
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------
-def encode(name, S, fps=12):
+def encode(name, S, fps=12, out_dir=None, q=74):
     frames = sorted((FR / name).glob('*.png'))
-    out = OUT / (name + '.webp')
+    od = out_dir or OUT
+    out = od / (name + '.webp')
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(fps), '-i', str(FR / name / '%04d.png'),
-                    '-vf', 'scale=390:-2:flags=lanczos', '-c:v', 'libwebp_anim', '-loop', '0', '-quality', '74',
+                    '-vf', 'scale=390:-2:flags=lanczos', '-c:v', 'libwebp_anim', '-loop', '0', '-quality', str(q),
                     '-compression_level', '5', str(out)], check=True)
     idx = [int(round(i * (len(frames) - 1) / 5)) for i in range(6)]
     ims = [Image.open(frames[i]).convert('RGB') for i in idx]
@@ -155,7 +160,7 @@ def encode(name, S, fps=12):
     strip = Image.new('RGB', (w * 6 + gap * 5, h), (255, 255, 255))
     for i, im in enumerate(ims):
         strip.paste(im, (i * (w + gap), 0))
-    strip.save(OUT / ('ex-%s-strip.png' % name.replace('ex-', '')))
+    strip.save(od / ('ex-%s-strip.png' % name.replace('ex-', '')))
     print('  ', out.name, len(frames), 'frames', out.stat().st_size // 1024, 'KB')
 
 
@@ -289,6 +294,274 @@ def review(b):
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------
+STREAK_TEXT = """(function(){var out=[];var q=function(sel){[].forEach.call(document.querySelectorAll(sel),function(e){if(e.offsetParent!==null||e.getClientRects().length){out.push(e.innerText.replace(/\\s+/g,' ').trim())}})};
+  q('#bhead .b-cline');q('.r16-trust:not([hidden])');q('.r16-frow');q('.r16-srow__l:not([hidden])');q('.r16-toast.is-on');return out;})()"""
+BAD_CTA = __import__('re').compile(r'\badd\b|\$|\+', __import__('re').I)
+
+
+def dark_contrast(S, sels, hide):
+    """words ≥ 4.5:1: each element's own text colour against the darkest pixel under it, with the words (and the mark's ice) hidden"""
+    boxes = S.ev("""(function(s){return s.map(function(q){var e=document.querySelector(q);if(!e)return null;var r=e.getBoundingClientRect(),c=getComputedStyle(e).color.match(/\\d+/g).slice(0,3).map(Number);return [q,r.left,r.top,r.right,r.bottom,c];}).filter(Boolean)})(%s)""" % json.dumps(sels))
+    S.ev("document.querySelectorAll(%s).forEach(function(e){e.style.visibility='hidden'})" % json.dumps(hide))
+    p = pathlib.Path('/tmp/r16-dc.png'); S.pg.screenshot(path=str(p), scale='css')
+    S.ev("document.querySelectorAll(%s).forEach(function(e){e.style.visibility=''})" % json.dumps(hide))
+    im = Image.open(p).convert('RGB'); res = {}
+    for (q, l, t, r, b_, col) in boxes:
+        px = list(im.crop((int(l), int(t), int(r) + 1, int(b_) + 1)).getdata())
+        res[q] = round(min(cr(tuple(col), x) for x in px), 2)
+    return res
+
+
+def check_lock(b):
+    # 13 · the lock (16c): options 1 and 3 together
+    import re
+    S = Session(b, 'r16/?opt=4&s=pool&p=fd&streak=melt&name=', scale=1); S.run(1400)
+    ok('lock: ?opt=4 is the lock, named Droplets, thaw only (no melt, even asked)', S.ev("R16.opt==='4' && R16.name==='droplets' && R16.mode==='thaw'"))
+    S.close()
+    S = Session(b, 'r16/', scale=1); S.run(1400)
+    ok('lock: the prototype opens on the lock by default', S.ev("R16.opt") == '4')
+    S.close()
+    # streak copy: the source table, then every streak line the lock shows in each state
+    src = (ROOT / 'r16' / 'r16.js').read_text()
+    table = src[src.index('/* LOCK-COPY'):src.index('/* END-LOCK-COPY */')]
+    strs = re.findall(r"'([^']*)'", table.split('var LK = {', 1)[1])
+    ok('lock streak copy (source): no "add", "$" or "+" in any string (%d strings)' % len(strs), strs and not [x for x in strs if BAD_CTA.search(x)], [x for x in strs if BAD_CTA.search(x)])
+    S = Session(b, L4, scale=1); S.run(1600); seen = []
+    S.ev("R16.STK.st.state='ok';R16.freeze('fd')"); S.run(500)
+    ml = S.ev(VTXT + "('#bhead .b-cline')")
+    ok('lock reminder: one quiet line in the meta line only: 7 · Ends tonight · a photo or a plan keeps it', ml == '7 · Ends tonight · a photo or a plan keeps it · Example', ml)
+    ok('lock reminder: 13 ink 2, one line, inside the page margins', S.ev("(function(){var c=document.querySelector('#r16meta'),l=document.querySelector('#bhead .b-cline'),r=l.getBoundingClientRect(),cs=getComputedStyle(c);return cs.fontSize==='13px'&&cs.color==='rgb(78, 91, 110)'&&r.height<20&&r.left>=19.5&&r.right<=370.5})()"))
+    seen += S.ev(STREAK_TEXT); S.ev("R16.log.length=0"); t0 = S.ev("performance.now()"); S.run(2400)
+    log = S.ev("R16.log.map(function(l){return [l.k, l.t]})"); snd = S.ev("R16.snd().map(function(l){return l.k})")
+    ks = [k for k, _ in log]; tf = [t for k, t in log if k == 'frozen']
+    ok('lock freeze: cracking and creaking sounds (Web Audio, synthesised)', snd.count('crack') >= 6 and snd.count('creak') >= 2, (snd.count('crack'), snd.count('creak')))
+    ok('lock freeze: a tick on every crack, a firm haptic as it closes, about 1.4s', ks.count('crack') >= 6 and len(tf) == 1, ks)
+    ice = S.ev("(function(){var I=R16.ice();return !!I&&I.frozen&&I.canvases().every(function(c){return c.isConnected})})()")
+    ok('lock freeze: the whole Pool page iced over (the header, the sides, the water)', ice)
+    ok('lock freeze: the water stopped (its swell out, not stepped)', S.ev("(function(){var F=document.querySelector('#bsea')._F;return F._r16hold===true&&F.o.swell===0})()"))
+    tr = S.ev("(function(){var t=document.querySelector('#r16trust');return t&&!t.hidden?[t.textContent,getComputedStyle(t).fontSize,getComputedStyle(t).color]:null})()")
+    ok('lock freeze: the trust line under the header (13 ink 2): Streak frozen · your money and cards work as normal', tr == ['Streak frozen · your money and cards work as normal', '13px', 'rgb(78, 91, 110)'], tr)
+    fr = S.ev("(function(){var r=document.querySelector('.r16-frow');return r&&r.innerText.replace(/\\s+/g,' ').trim()})()")
+    ok('lock freeze: the chat line: Friday dinners froze at 7 weeks. Share a moment to thaw it.', fr == 'Friday dinners froze at 7 weeks. Share a moment to thaw it.', fr)
+    seen += S.ev(STREAK_TEXT)
+    # never over a bubble, never past the outer 24pt down the sides
+    geo = S.ev("""(function(){var c=document.querySelector('.r16-pice--body'),x=c.getContext('2d'),d=c.width/c.clientWidth,top=c.getBoundingClientRect().top,W=c.width,H=c.height,im=x.getImageData(0,0,W,H).data;
+      var sea=R16.ice().region.water, worst=0, over=0;
+      for(var y=0;y<Math.min(H,(sea-top)*d);y++){for(var i=0;i<W;i++){var a=im[(y*W+i)*4+3];if(a>2){var px=i/d;if(px>24&&px<c.clientWidth-24)worst++;}}}
+      [].forEach.call(document.querySelectorAll('#cstream .b-bub, #cstream .b-rc__r, #cstream .b-ph, #cstream .b-pm__f, #cstream .b-av, #cstream .b-rc__f, #cstream .b-face, #cstream .b-nm, #cstream .b-day'),function(e){var r=e.getBoundingClientRect();if(!r.height||r.bottom<top||r.top>top+c.clientHeight)return;
+        for(var yy=Math.max(0,Math.floor((r.top-top)*d));yy<Math.min(H,Math.ceil((r.bottom-top)*d));yy++){for(var xx=Math.max(0,Math.floor(r.left*d));xx<Math.min(W,Math.ceil(r.right*d));xx++){if(im[(yy*W+xx)*4+3]>2)over++;}}});
+      return [worst,over];})()""")
+    ok('lock frost: down the sides only in the outer 24pt, and never over a bubble (pixels: %s)' % geo, geo == [0, 0], geo)
+    S.close()
+    # settled: words ≥ 4.5:1 on the frost (the header) and the frost's colour, and the glint follows the tilt
+    S = Session(b, L4, scale=2); S.run(1600); S.ev("R16.freeze('fd',true)"); S.run(900)
+    wc = dark_contrast(S, ['.b-name', '.b-bal', '#r16meta', '.r16-trust', '.r16-mk--meta .r16-mk__w'], ['.b-name', '.b-bal', '.b-cline', '.r16-trust', '.r16-mk__x'])
+    ok('lock frozen: every word in the header ≥ 4.5:1 on the frost (worst %s)' % min(wc.values()), min(wc.values()) >= 4.5, wc)
+    GSUM = "[].reduce.call(document.querySelectorAll('.r16-pice'),function(t,c){var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=0;for(var i=0;i<d.length;i+=4){s+=d[i]+d[i+3]}return t+s},0)"
+    a0 = S.ev(GSUM)
+    S.ev("R12.kit.T.on=true;R12.kit.T.g=0.32;R12.kit.T.b=0.1"); S.run(200)
+    a1 = S.ev(GSUM)
+    ok('lock frozen: the ice catches the tilt (a glint moves with the gyroscope)', a0 != a1, (a0, a1))
+    S.ev("R12.kit.T.on=false"); errs, over = S.bad(); ok('lock frozen: no errors or overflow', not errs and not over, errs[:2] or over or '')
+    S.close()
+    # the thaw: a friend's photo moment; slowly from the middle out, drips, the water breaks free; this week counts; nothing lost
+    S = Session(b, L4, scale=1); S.run(1600); S.ev("R16.freeze('fd',true)"); S.run(600); S.ev("R16.log.length=0")
+    S.ev("R16.share('leo','fd')"); S.run(1200)
+    ok('lock thaw: a moment from anyone (Tess shared a photo) starts it', S.ev("(function(){var m=document.querySelector('.r16-share');return !!m&&/Tess shared a photo/.test(m.innerText)})()"))
+    drips, t_start, gone = 0, S.ev("performance.now()"), None
+    for i in range(110):
+        S.frame(); st = S.ev("(function(){var I=R16.ice();return I?[I.drips(),I.k]:null})()")
+        if st:
+            drips = max(drips, st[0])
+        elif gone is None:
+            gone = i / 24.0
+    ok('lock thaw: slow (about 2.6s), with drips running down the frost', gone is not None and 2.3 <= gone <= 4.5 and drips >= 3, (gone, drips))
+    ks = S.ev("R16.log.map(function(l){return l.k})"); snd = S.ev("R16.snd().map(function(l){return l.k})")
+    ok('lock thaw: ticks as it goes, a firmer one as the water breaks free; a soft crack, a rush, drips', ks.count('thaw') >= 5 and ks.count('break') == 1 and 'thawed' in ks and 'rush' in snd and 'plink' in snd, (ks, snd[-8:]))
+    S.run(600)
+    ok('lock thaw: back to normal, 8 weeks (this week counts), the trust line gone, the water moving', S.ev("R16.STK.fd.state==='ok'&&R16.STK.fd.n===8&&!document.querySelector('.r16-pice')&&document.querySelector('#r16trust').hidden&&!document.querySelector('#bsea')._F._r16hold&&document.querySelector('#bsea')._F.o.swell>4"))
+    bk = S.ev("[].map.call(document.querySelectorAll('.r16-frow--ok'),function(r){return r.innerText.replace(/\\s+/g,' ').trim()}).join('|')")
+    ok('lock thaw: the chat says who thawed it: Friday dinners thawed · 8 weeks in a row · Tess’s photo thawed it.', bk == 'Friday dinners thawed · 8 weeks in a row Tess’s photo thawed it.', bk)
+    seen += S.ev(STREAK_TEXT)
+    S.ev("R16.freeze('fd',true)"); S.run(300); S.ev("R16.melt('fd')"); S.run(1500)
+    ok('lock: never melts to zero (melt does nothing; it stays frozen until a moment)', S.ev("R16.STK.fd.state==='frozen'&&R16.STK.fd.n===8"))
+    S.close()
+    S = Session(b, 'r16/?opt=4&s=you', scale=1); S.run(1500); S.ev("R16.freeze('fd',true)"); S.run(400); seen += S.ev(STREAK_TEXT); S.close()
+    bad = [x for x in seen if BAD_CTA.search(x)]
+    ok('lock streak copy (shown, %d lines in every state): never "add", "$" or "+"' % len(seen), len(seen) >= 8 and not bad, bad or seen)
+    # an add still counts (it thaws too), but nothing asks for one
+    S = Session(b, L4, scale=1); S.run(1500); S.ev("R16.freeze('fd',true)"); S.run(400); S.ev("R16.play('add')"); S.run(9000)
+    ok('lock: an add still counts (your moment thawed it)', S.ev("R16.STK.fd.state==='ok'&&R16.STK.fd.n===8") and 'Your moment thawed it.' in S.ev("document.querySelector('#cstream').innerText"))
+    S.close()
+    # reduced motion: the ice as a crossfade; thaw in place
+    S = Session(b, L4, reduced=True, scale=1); S.run(1400); S.ev("R16.STK.st.state='ok';R16.freeze('fd')"); S.run(1200)
+    ok('lock reduced motion: the ice appears (a 200ms crossfade), one crack', S.ev("!!R16.ice()&&R16.ice().frozen") and S.ev("R16.snd().filter(function(l){return l.k==='crack'}).length") >= 1)
+    S.ev("R16.share('leo','fd')"); S.run(1500)
+    ok('lock reduced motion: the thaw in place', S.ev("R16.STK.fd.state==='ok'&&!document.querySelector('.r16-pice')"))
+    errs, over = S.bad(); ok('lock reduced motion: no errors', not errs, errs[:2])
+    S.close()
+    # the path: plain circles on a thin line
+    S = Session(b, 'r16/?opt=4&s=you', scale=1); S.run(1600)
+    ok('lock path: no icons (no tee, ticket, app icon, drop-in-square): circles only', S.ev("!document.querySelector('.r16-pi,.r16-node,.r16-row .r16-mc:not(.r16-mc--fill),.r16-out--node') && document.querySelectorAll('.r16-row .r16-cn, .r16-row .r16-pw--dot').length===document.querySelectorAll('.r16-row').length"))
+    ok('lock path: reached filled (ink, a white check), ahead quiet outlines', S.ev("(function(){var a=document.querySelectorAll('.r16-row.is-in .r16-cn--in'),o=document.querySelectorAll('.r16-row:not(.is-in):not(.is-next) .r16-cn--out');return a.length===5&&getComputedStyle(a[0]).backgroundColor==='rgb(23, 43, 71)'&&o.length===4&&getComputedStyle(o[0]).borderTopColor==='rgba(23, 43, 71, 0.12)'})()"))
+    ok('lock path: the next ringed with its progress (46 of 40→50: 60%)', abs(S.ev("(function(){var a=document.querySelector('.r16-row.is-next .r16-ring__a');return 1-parseFloat(a.style.strokeDashoffset)/parseFloat(a.style.strokeDasharray)})()") - 0.6) < 0.01)
+    ok('lock path: Drippy\'s face only in the Full Drippy circle', S.ev("(function(){var i=[].filter.call(document.querySelectorAll('.r16-row img'),function(e){return !e.closest('.r16-mc')});return i.length===1&&i[0].closest('.r16-row').getAttribute('data-at')==='50'})()"))
+    ok('lock path: a look waiting is a circle with the white cover and its curl, the Pool\'s colour as the rim', S.ev("(function(){var w=document.querySelector('.r16-row.is-sealed .r16-pw--dot');if(!w)return false;var r=w.getBoundingClientRect();return Math.round(r.width)===44&&getComputedStyle(w).borderTopLeftRadius!=='0px'&&!!w.querySelector('.r16-cov').style.clipPath&&!!w.querySelector('.r16-flap').style.transform&&getComputedStyle(w.querySelector('.r16-cw')).top==='3px'&&!!w.querySelector('.r16-mc[data-pid=fd]')})()"))
+    ok('lock path: one thin line (2pt), ink where reached', S.ev("(function(){var s=document.querySelector('.r16-spine'),i=document.querySelector('.r16-spine__in');return getComputedStyle(s).width==='2px'&&!!i&&getComputedStyle(i).backgroundColor==='rgb(23, 43, 71)'})()"))
+    ok('lock path: said once: Moments with your Pools count for everyone in them.', S.ev("(document.getElementById('s-you').innerText.match(/Moments with your Pools count for everyone in them\\./g)||[]).length") == 1)
+    ok('lock You: Your Droplets, Droplets have no cash value.', S.ev("document.querySelector('#r16yt').textContent==='Your Droplets'&&document.querySelector('.r16-pfoot').textContent==='Droplets have no cash value.'"))
+    S.ev("R16.log.length=0;R16.rise()"); S.run(3600)
+    ok('lock path: the rise fills the ring and keeps its build-up (ticks, doubles, a thump)', S.ev("(function(){var l=R16.log.map(function(x){return x.k});return l.filter(function(k){return k==='rise'}).length>=12&&l.indexOf('rise2')>=0&&l.indexOf('rise-thump')>=0})()"))
+    S.run(1500)
+    ok('lock path: Full Drippy reached: his circle filled with its ring closed, "Yours"', S.ev("(function(){var r=document.querySelector('.r16-row[data-at=\"50\"]');return r.classList.contains('is-in')&&!!r.querySelector('.r16-cn--in.r16-cn--img img')&&r.querySelector('.r16-row__s').textContent==='Yours'})()"))
+    S.close()
+    # the peel in the Pool, then Wear it or Keep it for later
+    S = Session(b, L4, scale=1); S.run(1500); S.ev("R16.play('peel')"); S.run(5200)
+    t = S.ev(SCREEN_TEXT + "(document.querySelector('.r16-sheet'))")
+    bt = S.ev("[document.querySelector('#r16sun').textContent,document.querySelector('#r16sun').className,document.querySelector('#r16keep').textContent,document.querySelector('#r16keep').className,document.querySelector('#r16sun').hidden,document.querySelector('#r16keep').hidden]")
+    ok('lock after the peel: Wear it (sun) and Keep it for later (quiet), one sun', bt[0] == 'Wear it' and 'r15-sun' in bt[1] and bt[2] == 'Keep it for later' and 'r15-quiet' in bt[3] and not bt[4] and not bt[5] and t['suns'] == 1, (bt, t))
+    ok('lock the unlock sheet: New droplet, the caption Droplets have no cash value.', S.ev("document.querySelector('#r16t').textContent==='New droplet'&&document.querySelector('.r16-cash').textContent==='Droplets have no cash value.'"))
+    ok('lock the set\'s reveal: a tick as the tile fills', 'tile' in S.ev("R16.log.map(function(l){return l.k})"))
+    S.click('#r16sun'); S.run(900)
+    tt = S.ev("document.querySelector('.r16-toast').textContent")
+    ok('lock Wear it (group look): Caustics is in everyone’s set in Friday dinners; on your card; the moment says you opened it', tt == 'Caustics is in everyone’s set in Friday dinners' and S.ev("R16.ST.on.fd==='caustics'") and 'You opened it · Caustics' in S.ev("document.querySelector('#r16sm').innerText") and 'wear' in S.ev("R16.log.map(function(l){return l.k})"), tt)
+    ok('lock the toast fits (no ellipsis)', S.ev("(function(){var t=document.querySelector('.r16-toast');return t.scrollWidth<=t.clientWidth+1})()"))
+    S.ev("R16.play('pathpeel')"); S.run(5600); S.click('#r16keep'); S.run(1200)
+    tt = S.ev("document.querySelector('.r16-toast').textContent")
+    ok('lock Keep it for later (path look): in Your looks, not worn, the dot gone, the row Yours', bool(re.match(r'^\w+ is in Your looks$', tt)) and S.ev("R16.ST.on.fd==='caustics'&&!document.querySelector('#tabbar .r16-dot')&&document.querySelector('.r16-row[data-at=\"40\"] .r16-row__s').textContent==='Yours'"), tt)
+    errs, over = S.bad(); ok('lock unlocks: no errors or overflow', not errs and not over, errs[:2] or over or '')
+    S.close()
+    # Your looks on You, wearing one, and Your photo
+    S = Session(b, 'r16/?opt=4&s=you', scale=2); S.run(1600); S.ev(TO_LOOKS); S.run(300)
+    ok('lock Your looks: the set of six (yours live and tappable, the rest quiet outlines) and Your photo · always yours', S.ev("(function(){var g=document.querySelector('#r16ygrid');return g.querySelectorAll('.r16-tile').length===7&&g.querySelectorAll('button[data-r16=wear]').length===3&&g.querySelectorAll('.r16-out').length===3&&/Your photo · always yours/.test(g.querySelector('.r16-tile--photo').innerText)})()"))
+    ok('lock Your photo: a real file input for images (the iPhone photo picker)', S.ev("(function(){var f=document.querySelector('[data-r16file]');return !!f&&f.type==='file'&&f.accept==='image/*'&&!!f.closest('label')})()"))
+    S.ev("R16.log.length=0"); S.click('#r16ygrid button[data-look="deep"]'); S.run(1400)
+    ok('lock wear from Your looks: one tap, a haptic, the card presents with it on', S.ev("!!document.querySelector('.r16-sheet--wear.is-up .r15-card .r16-fx--deep')&&R16.ST.on.fd==='deep'") and S.ev("R16.log.map(function(l){return l.k})").count('wear') >= 2)
+    S.ev("document.querySelector('[data-r16=close]').click()"); S.run(800)
+    ok('lock Your looks: the one you wear is marked (a ring, · On)', S.ev("(function(){var t=document.querySelector('#r16ygrid .r16-tile.is-on');return !!t&&t.getAttribute('data-look-id')==='deep'&&getComputedStyle(t.querySelector('.r16-tile__n'),'::after').content.indexOf('On')>=0})()"))
+    S.pg.set_input_files('[data-r16file]', str(ROOT / 'img' / 'peace.webp')); S.run(2400)
+    ph = S.ev("(function(){var m=document.querySelector('.r16-sheet--wear .r15-card__mul');if(!m)return null;var i=m.querySelector('img');return [i.getAttribute('src').slice(0,5),m.classList.contains('is-clear'),+getComputedStyle(m).opacity,getComputedStyle(i).filter,document.querySelector('#r16wt').textContent]})()")
+    ok('lock Your photo: the picked photo becomes the card\'s cover, through the Pool\'s colour (sharp, about 50%)', ph and ph[0] == 'blob:' and ph[1] and 0.44 <= ph[2] <= 0.56 and ph[3] == 'none' and ph[4] == 'Your photo', ph)
+    w = words_contrast(S, '.r16-sheet--wear .r15-card')
+    ok('lock Your photo: the card\'s words ≥ 4.5:1 (worst %s)' % w, w >= 4.5)
+    errs, over = S.bad(); ok('lock Your looks and Your photo: no errors or overflow', not errs and not over, errs[:2] or over or '')
+    S.close()
+    # Clear reads as the photo through the Pool's colour
+    S = Session(b, 'r16/?opt=4&s=card&p=fd&look=clear', scale=2); S.run(2600)
+    cl_ = S.ev("(function(){var m=document.querySelector('.r15-sheet .r15-card__mul');return [+getComputedStyle(m).opacity,getComputedStyle(m.querySelector('img')).filter]})()")
+    w = words_contrast(S)
+    ok('lock Clear: the Pool\'s photo sharp through the card\'s colour (about 50%%), words ≥ 4.5:1 (worst %s)' % w, 0.44 <= cl_[0] <= 0.56 and cl_[1] == 'none' and w >= 4.5, cl_)
+    S.close()
+    # Home untouched; the version; the panel
+    S = Session(b, 'r16/?opt=4&s=home', scale=1); S.run(1500)
+    ok('lock Home: untouched (no pass, no streaks on labels)', S.ev("!document.querySelector('.r16-wpass, #s-home .r16-mk')"))
+    S.close()
+    html = (ROOT / 'r16' / 'index.html').read_text()
+    refs = re.findall(r'(?:href|src)="([^"]+\.(?:css|js)[^"]*)"', html)
+    sw = (ROOT / 'r16' / 'switcher.js').read_text()
+    ok('lock version 16c everywhere (css and js, the panel\'s V and LINK)', refs and all(r.endswith('?v=16c') for r in refs if not r.startswith('..')) and "var V = '?v=16c'" in sw and "'&v=16c'" in sw and '16b' not in html, [r for r in refs if not r.endswith('?v=16c')])
+    S = Session(b, 'r16/?opt=4&s=pool&p=fd&review=1', scale=1); S.pg.add_style_tag(content='#r9h{display:block!important}'); S.run(1600)
+    pn = S.ev("""(function(){var p=document.getElementById('r9p'),o=[].map.call(p.querySelectorAll('.op'),function(e){return [e.getAttribute('data-opt'),e.classList.contains('on'),e.classList.contains('cut'),e.querySelector('em').textContent]});
+      var imgs=[].map.call(p.querySelectorAll('img'),function(i){return i.getAttribute('src')});return {o:o,ch:p.querySelectorAll('.ch').length,cmp:p.querySelectorAll('[data-cmp]').length,picks:p.querySelectorAll('[data-pick]').length,
+      note:/iOS 26\\.5/.test(p.innerText),imgs:imgs,v:imgs.every(function(s){return /\\?v=16c/.test(s)}),open:document.documentElement.classList.contains('r9open'),feel:p.querySelectorAll('[data-feel]').length,sw:!!p.querySelector('input[type=checkbox][switch]')}})()""")
+    missing = [i for i in pn['imgs'] if not (ROOT / 'r16' / i.split('?')[0]).exists()]
+    ok('lock panel: opens on the lock; options 1 and 3 faded as Before', pn['open'] and pn['o'] == [['4', True, False, '1 and 3 together'], ['1', False, True, 'Before'], ['3', False, True, 'Before']], pn['o'])
+    ok('lock panel: 8 changes, before | after of the same state, every picture there, versioned 16c', pn['ch'] == 8 and pn['cmp'] == 8 and pn['v'] and not missing, missing or (pn['ch'], pn['cmp']))
+    ok('lock panel: no name picker; Feel it with the iPhone check note and the switch', pn['picks'] == 0 and pn['note'] and pn['feel'] == 2 and pn['sw'])
+    S.close()
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------
+# The lock (16c): stills, clips and strips for the judges, the panel's before | after assets
+L4 = 'r16/?opt=4&s=pool&p=fd'
+TO_LOOKS = "(function(){var h=document.querySelector('#r16lkh'),sc=document.querySelector('#r16ysc');sc.scrollTop=Math.max(0,h.offsetTop-64)})()"
+
+
+def a_freeze4(S, crop, name='freeze'):
+    S.run(1600); S.record('ex-' + name, None); S.run(240, True); S.ev("R16.play('skip')"); S.run(3600, True)
+
+
+def a_thaw4(S, crop, name='thaw'):
+    S.run(1600); S.ev("R16.freeze('fd',true)"); S.run(500); S.record('ex-' + name, None); S.run(160, True)
+    S.ev("R16.share('leo','fd')"); S.run(5200, True)
+
+
+def lock(b):
+    LOCK.mkdir(parents=True, exist_ok=True); REV.mkdir(parents=True, exist_ok=True)
+    tmp = pathlib.Path('/tmp/r16-lock'); tmp.mkdir(exist_ok=True)
+
+    def still(name, link, steps=(), ms=1600, scale=2):
+        if not want(name):
+            return
+        S = Session(b, link, scale=scale); S.run(ms)
+        for st in steps:
+            if isinstance(st, (int, float)):
+                S.run(st)
+            elif isinstance(st, tuple):
+                S.pg.set_input_files(st[0], st[1])
+            else:
+                S.ev(st)
+        S.shot(LOCK / (name + '.png')); S.close(); print('  lock/' + name)
+    still('pool', L4)
+    still('pool-frozen', L4, ["R16.play('skip')", 4200])
+    still('pool-thawing', L4, ["R16.freeze('fd',true)", 500, "R16.share('leo','fd')", 2500])
+    still('you', 'r16/?opt=4&s=you')
+    still('set', 'r16/?opt=4&s=you', [TO_LOOKS, 300])
+    still('peel-done', L4, ["R16.play('peel')", 5200])
+    still('yourphoto', 'r16/?opt=4&s=you', [TO_LOOKS, 300, ('[data-r16file]', str(ROOT / 'img' / 'peace.webp')), 2400])
+    # the strips (and their clips): the freeze from a normal page, the thaw from frozen
+    for nm, act in (('freeze', a_freeze4), ('thaw', a_thaw4)):
+        if want('ex-' + nm):
+            S = Session(b, L4, scale=1); act(S, None); S.close(); encode('ex-' + nm, S, out_dir=LOCK, q=62)
+    if not want('review'):
+        return
+    # the panel: the lock's preview, then before | after of each change (before is what he rated: options 1 and 3 as they are)
+    def shot(link, name, steps=(), ms=1600, h=844, clip=None):
+        S = Session(b, link, h=h, scale=1); S.run(ms)
+        for st in steps:
+            if isinstance(st, (int, float)):
+                S.run(st)
+            else:
+                S.ev(st)
+        S.shot(tmp / (name + '.png')); S.close(); return tmp / (name + '.png')
+    webp(shot(L4, 'o4'), 'opt4')
+    webp(shot('r16/?opt=1&s=pool&p=fd', 'fb', ["R16.freeze('fd',true)", 900]), 'c-frozen-before')
+    webp(shot(L4, 'fa', ["R16.freeze('fd',true)", 900]), 'c-frozen-after')
+    webp(shot('r16/?opt=1&s=pool&p=fd', 'tb', ["R16.freeze('fd',true)", 700, "R16.thaw('fd')", 330]), 'c-thaw-before')
+    webp(shot(L4, 'ta', ["R16.freeze('fd',true)", 500, "R16.share('leo','fd')", 2500]), 'c-thaw-after')
+    webp(shot('r16/?opt=3&s=you', 'pb'), 'c-path-before'); webp(shot('r16/?opt=4&s=you', 'pa'), 'c-path-after')
+    risk = "R16.STK.st.state='ok';R16.STK.fd.state='risk';R16.freeze('fd')"
+    webp(shot('r16/?opt=1&s=pool&p=fd', 'rb', [risk, 400]), 'c-remind-before', (0, 0, 390, 140))
+    webp(shot(L4, 'ra', [risk, 400]), 'c-remind-after', (0, 0, 390, 140))
+    S = Session(b, url('3'), scale=1); S.run(1200); S.ev("R16.play('unlock')"); S.run(1900)
+    y0 = S.ev("Math.round(document.querySelector('.r16-sheet .r16-set').getBoundingClientRect().top)-8"); S.shot(tmp / 'lb.png'); S.close()
+    webp(tmp / 'lb.png', 'c-looks-before', (0, y0, 390, y0 + 440))
+    S = Session(b, 'r16/?opt=4&s=you', scale=1); S.run(1600); S.ev(TO_LOOKS); S.run(300)
+    y0 = S.ev("Math.round(document.querySelector('#r16lkh').getBoundingClientRect().top)-8"); S.shot(tmp / 'la.png'); S.close()
+    webp(tmp / 'la.png', 'c-looks-after', (0, y0, 390, y0 + 440))
+    S = Session(b, url('3'), scale=1); S.run(1200); S.ev("R16.play('unlock')"); S.run(1500)
+    S.ev("(function(){var u=R16.un();if(u){u.pick='caustics';u.look&&u.look.stop();u.look=R16.Look(u.C.el,'caustics',{C:u.C,mask:u.C.words});}})()"); S.run(300)
+    S.ev("R16.un().peel.auto(0.5)"); S.run(1500); S.shot(tmp / 'kb.png'); S.close(); webp(tmp / 'kb.png', 'c-peel-before')
+    webp(shot(L4, 'ka', ["R16.play('peel')", 5200]), 'c-peel-after')
+    webp(shot('r16/?opt=3&s=card&p=fd&look=clear', 'cb', ms=2600), 'c-clear-before', (20, 128, 370, 349), 350)
+    webp(shot('r16/?opt=4&s=card&p=fd&look=clear', 'ca', ms=2600), 'c-clear-after', (20, 128, 370, 349), 350)
+    top0 = "document.querySelector('#r16ysc').scrollTop=0"
+    webp(shot('r16/?opt=3&s=you', 'nb', [top0, 300]), 'c-name-before', (0, 0, 390, 120))
+    webp(shot('r16/?opt=4&s=you', 'na', [top0, 300]), 'c-name-after', (0, 0, 390, 120))
+    # the clips: before (option 1 as rated: the freeze, and the thaw by Add $20) and after (the lock's)
+    S = Session(b, 'r16/?opt=1&s=pool&p=fd', scale=1); S.run(1600); S.record('k-freeze-before', None); S.run(240, True); S.ev("R16.freeze('fd')"); S.run(3600, True); S.close()
+    encode('k-freeze-before', S, out_dir=REV, q=62)
+    S = Session(b, 'r16/?opt=1&s=pool&p=fd', scale=1); S.run(1600); S.ev("R16.freeze('fd',true)"); S.run(500); S.record('k-thaw-before', None); S.run(160, True); S.ev("R16.play('add')"); S.run(6200, True); S.close()
+    encode('k-thaw-before', S, out_dir=REV, q=62)
+    for a, c in (('k-freeze-after', 'ex-freeze'), ('k-thaw-after', 'ex-thaw')):
+        if (LOCK / (c + '.webp')).exists():
+            shutil.copy(LOCK / (c + '.webp'), REV / (a + '.webp'))
+    for f in REV.glob('ex-*-strip.png'):
+        f.unlink()
+    print('  lock review assets done')
+
+
+# ------------------------------------------------------------------------------------------------------------------------------------
 RES = []
 VTXT = "(function(sel){var e=document.querySelector(sel);if(!e)return '';var c=e.cloneNode(true);[].forEach.call(c.querySelectorAll('.p8-sr,[hidden]'),function(x){x.remove()});return c.textContent.replace(/\\s+/g,' ').trim()})"
 SEEN = []
@@ -336,8 +609,8 @@ def words_contrast(S, sel='.r15-sheet--card .r15-card.is-me'):
 
 
 def check(b):
-    # 1 · every option's three screens at 844 and 664: errors, overflow, text ≥ 13, one Example, one sun
-    for opt in '123':
+    # 1 · every option's three screens at 844 and 664 (the lock, 4, too): errors, overflow, text ≥ 13, one Example, one sun
+    for opt in '1234':
         for scr, q in (('you', 's=you'), ('home', 's=home'), ('pool', 's=pool&p=fd')):
             for h in (844, 664):
                 S = Session(b, 'r16/?opt=%s&%s' % (opt, q), h=h, scale=1); S.run(1600)
@@ -354,7 +627,10 @@ def check(b):
                     ok('opt%s You: no column of bare numbers; ahead rows say "At N moments"' % opt, S.ev("!document.querySelector('.r16-row__at') && [].every.call(document.querySelectorAll('.r16-row:not(.is-in):not(.is-next) .r16-row__s'),function(e){return /^At \\d+ moments$/.test(e.textContent)})"))
                     ok('opt%s You: one row per count' % opt, S.ev("(function(){var a=[].map.call(document.querySelectorAll('.r16-row'),function(r){return r.getAttribute('data-at')});return a.length===new Set(a).size})()"))
                     ok('opt%s You: every streak mark carries its unit, the drops in ink' % opt, S.ev("[].every.call(document.querySelectorAll('.r16-srow .r16-mk'),function(m){var w=m.querySelector('.r16-mk__w');return w&&/weeks?/.test(w.textContent)&&getComputedStyle(m.querySelector('.r16-drop__f')).fill==='rgb(23, 43, 71)'})"))
-                    ok('opt%s You: one warning on the screen, on one line' % opt, S.ev("(function(){var l=[].filter.call(document.querySelectorAll('.r16-srow__l:not(.r16-srow__x)'),function(e){return !e.hidden});return l.length===1&&l[0].getBoundingClientRect().height<20&&l[0].scrollWidth<=l[0].clientWidth})()"))
+                    if opt == '4':
+                        ok('opt4 You: no reminder on You (it lives in the Pool\'s meta line only)', S.ev("![].some.call(document.querySelectorAll('.r16-srow__l'),function(e){return !e.hidden})"))
+                    else:
+                        ok('opt%s You: one warning on the screen, on one line' % opt, S.ev("(function(){var l=[].filter.call(document.querySelectorAll('.r16-srow__l:not(.r16-srow__x)'),function(e){return !e.hidden});return l.length===1&&l[0].getBoundingClientRect().height<20&&l[0].scrollWidth<=l[0].clientWidth})()"))
                     ok('opt%s You: the list ends above the tab bar (nothing sits under it)' % opt, S.ev("document.getElementById('r16ysc').getBoundingClientRect().bottom<=document.getElementById('tabbar').getBoundingClientRect().top+0.5"))
                     ok('opt%s You: the count in body-strong 16 ink, in the gutter, not over a row\'s words' % opt, S.ev("(function(){var l=document.getElementById('r16lvl'),cs=getComputedStyle(l),r=l.getBoundingClientRect();var hit=[].some.call(document.querySelectorAll('.r16-row__t'),function(t){var q=t.getBoundingClientRect();return r.top<q.bottom-1&&r.bottom>q.top+1&&r.left<q.right&&r.right>q.left});return cs.fontWeight==='700'&&cs.fontSize==='16px'&&cs.fontFamily.indexOf('Figtree')>=0&&!hit})()"))
                     if opt == '1':
@@ -371,14 +647,14 @@ def check(b):
                     else:
                         ok('opt%s Home: untouched (no sealed pass, no marks)' % opt, S.ev("!document.querySelector('.r16-wpass, #s-home .r16-mk')"))
                 if scr == 'pool' and h == 844:
-                    if opt == '1':
-                        ok('opt1 Pool header: the name alone; the meta line leads with the mark, then progress (three lines)', S.ev("!document.querySelector('#bhead .b-name ~ .r16-mk, .r16-hrow')") and S.ev(VTXT + "('#bhead .b-cline')") == '7 weeks · 1 moment to a new look · Example', S.ev(VTXT + "('#bhead .b-cline')"))
-                        ok('opt1 Pool header: the meta line fits on one line', S.ev("(function(){var c=document.querySelector('#bhead .b-cline');return c.getBoundingClientRect().height<20 && c.scrollWidth<=390})()"))
+                    if opt in '14':
+                        ok('opt%s Pool header: the name alone; the meta line leads with the mark, then progress (three lines)' % opt, S.ev("!document.querySelector('#bhead .b-name ~ .r16-mk, .r16-hrow')") and S.ev(VTXT + "('#bhead .b-cline')") == '7 weeks · 1 moment to a new look · Example', S.ev(VTXT + "('#bhead .b-cline')"))
+                        ok('opt%s Pool header: the meta line fits on one line' % opt, S.ev("(function(){var c=document.querySelector('#bhead .b-cline');return c.getBoundingClientRect().height<20 && c.scrollWidth<=390})()"))
                     else:
                         ok('opt%s Pool header: untouched' % opt, S.ev("!document.querySelector('#bhead .r16-mk, #r16meta')"))
-                if opt == '3' and scr == 'home' and h == 844:
-                    ok('opt3: one sun dot on the You tab, with its ink 12% rim', S.ev("document.querySelectorAll('#tabbar .r16-dot').length") == 1 and S.ev("getComputedStyle(document.querySelector('#tabbar .r16-dot')).borderTopColor") == 'rgba(23, 43, 71, 0.12)')
-                if opt != '3' and scr == 'home' and h == 844:
+                if opt in '34' and scr == 'home' and h == 844:
+                    ok('opt%s: one sun dot on the You tab, with its ink 12%% rim' % opt, S.ev("document.querySelectorAll('#tabbar .r16-dot').length") == 1 and S.ev("getComputedStyle(document.querySelector('#tabbar .r16-dot')).borderTopColor") == 'rgba(23, 43, 71, 0.12)')
+                if opt in '12' and scr == 'home' and h == 844:
                     ok('opt%s: no dot on the You tab' % opt, S.ev("!document.querySelector('#tabbar .r16-dot')"))
                 S.close()
     # 2 · the unlock end to end, each option, with a real drag (pointer events) in option 3 and the scripted peel in 1 and 2
@@ -469,7 +745,7 @@ def check(b):
     p = pathlib.Path('/tmp/r16-mk.png'); S.pg.screenshot(path=str(p), scale='css'); im = Image.open(p).convert('RGB')
     reg = im.crop((int(mk[4]), int(mk[5]), int(mk[6]) + 1, int(mk[7]) + 1)); px = list(reg.getdata())
     ink = min(px, key=lum); bg = max(px, key=lum); c = cr(ink, bg)
-    ok('freeze: the number is covered by the ice (a white 50% veil) but never hidden (1.8–4.5:1)', 1.8 <= c < 4.5, round(c, 2))
+    ok('freeze: the number reads through the ice (a white 25% veil since 4bccea1): ink ≥ 4.5:1', c >= 4.5, round(c, 2))
     S.close()
     S = Session(b, 'r16/?opt=2&s=home&streak=melt', scale=1); S.run(1500); S.ev("R16.freeze('fd',true)"); S.run(300)
     ok('melt mode: the frozen line warns it melts', S.ev("R16.STK.fd.state") == 'frozen')
@@ -553,10 +829,11 @@ def check(b):
     ok('reduced motion: freeze in place', S.ev("R16.STK.fd.state") == 'frozen')
     errs, over = S.bad(); ok('reduced motion: no errors', not errs, errs[:2])
     S.close()
-    for link in ('r16/?opt=3&s=you&still=1', 'r16/?opt=1&s=pool&p=fd&still=1&r16=freeze', 'r16/?opt=2&s=home&still=1'):
+    for link in ('r16/?opt=3&s=you&still=1', 'r16/?opt=1&s=pool&p=fd&still=1&r16=freeze', 'r16/?opt=2&s=home&still=1', 'r16/?opt=4&s=pool&p=fd&still=1&r16=freeze', 'r16/?opt=4&s=you&still=1'):
         S = Session(b, link, scale=1); S.run(800); errs, over = S.bad()
         ok('still: %s settled, no errors' % link.split('?')[1], not errs and not over and not S.ev("!!document.querySelector('#r9h')"), errs[:2] or over)
         S.close()
+    check_lock(b)
     # 11 · banned words and dollars-as-reward anywhere in r16.js's copy
     import re
     seen = ' '.join(SEEN)
@@ -583,6 +860,8 @@ if __name__ == '__main__':
             clips(b)
         if 'review' in DO:
             review(b)
+        if 'lock' in DO:
+            lock(b)
         if 'checks' in DO:
             check(b)
         b.close()

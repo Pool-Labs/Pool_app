@@ -5,6 +5,12 @@
      ?opt=1 In the Pool: earned together (the streak in the Pool header; a sealed look arrives as a moment in the chat; anyone opens it)
      ?opt=2 In your Wallet: yours to wear (a sealed card at the back of your Wallet stack, like a new pass in Apple Wallet)
      ?opt=3 On You: a path you climb (a sun dot on the You tab; sealed looks wait on the path)
+     ?opt=4 The lock (16c, his ratings in RATINGS.md, LOCK.md): options 1 and 3 together. The group's rewards in the Pool (the streak in the
+       meta line, the sealed look as a chat moment anyone opens), yours on You (the path, the tab dot), group moments count on everyone's path.
+       Named Droplets. Streaks are about doing things together, never money: no copy asks anyone to add or spend to keep, save or thaw one.
+       A frozen streak ices the whole Pool page over (r16c.js, with sounds) and thaws slowly when anyone shares a moment; it is never lost.
+       The path is plain circles on a thin line. After the peel: Wear it or Keep it for later. Your looks on You, with Your photo.
+       Options 1–3 stay as they were rated, for the record. The default is 4.
    Shared: the name (&name=drip|drops|floaties|waves), the Summer set of six looks (the Pool's own water, each a different behaviour), putting
    one on (the sheet, Card present, the peel with a haptic build-up, Put it on), weekly streaks per Pool (&streak=thaw|melt), the path on You.
    Borrowed patterns (structure only, never the look): Apple Fitness awards, unearned as quiet outlines [eb8d00f1], close to earning [385c1711];
@@ -15,7 +21,9 @@
 (function () {
   'use strict';
   var qs = new URLSearchParams(location.search), html = document.documentElement;
-  var OPT = ['1', '2', '3'].indexOf(qs.get('opt')) >= 0 ? qs.get('opt') : '1';
+  var OPT = ['1', '2', '3', '4'].indexOf(qs.get('opt')) >= 0 ? qs.get('opt') : '4';
+  /* the lock is options 1 and 3 together: what lives in the Pool (option 1's) and what lives on You (option 3's) */
+  var L4 = OPT === '4', IN_POOL = OPT === '1' || L4, ON_YOU = OPT === '3' || L4;
   var X, S, D, K, KT, R15K, fmt, calm = false, still = false, reduced = false, ready = false;
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
@@ -32,10 +40,13 @@
     drip: { place: 'Your Drip', unlock: 'New Drip', next: function (n) { return n + (n === 1 ? ' moment' : ' moments') + ' to your next Drip'; }, cap: 'Drip has no cash value.', one: 'Drip' },
     drops: { place: 'Your Drops', unlock: 'New drop', next: function (n) { return n + (n === 1 ? ' moment' : ' moments') + ' to your next drop'; }, cap: 'Drops have no cash value.', one: 'drop' },
     floaties: { place: 'Your Floaties', unlock: 'New floatie', next: function (n) { return n + (n === 1 ? ' moment' : ' moments') + ' to your next floatie'; }, cap: 'Floaties have no cash value.', one: 'floatie' },
-    waves: { place: 'Your Waves', unlock: 'New wave', next: function (n) { return n + (n === 1 ? ' moment' : ' moments') + ' to your next wave'; }, cap: 'Waves have no cash value.', one: 'wave' }
+    waves: { place: 'Your Waves', unlock: 'New wave', next: function (n) { return n + (n === 1 ? ' moment' : ' moments') + ' to your next wave'; }, cap: 'Waves have no cash value.', one: 'wave' },
+    /* the lock: his pick ("let's do droplets for now") */
+    droplets: { place: 'Your Droplets', unlock: 'New droplet', next: function (n) { return n + (n === 1 ? ' moment' : ' moments') + ' to your next droplet'; }, cap: 'Droplets have no cash value.', one: 'droplet' }
   };
-  var NK = NAMES[qs.get('name')] ? qs.get('name') : 'drip', NM = NAMES[NK];
-  var MODE = qs.get('streak') === 'melt' || qs.get('r16') === 'melt' ? 'melt' : 'thaw';
+  var NK = NAMES[qs.get('name')] ? qs.get('name') : L4 ? 'droplets' : 'drip', NM = NAMES[NK];
+  /* the lock: thaw is the rule; there is no melt (a streak is never lost) */
+  var MODE = !L4 && (qs.get('streak') === 'melt' || qs.get('r16') === 'melt') ? 'melt' : 'thaw';
 
   /* ---------- 2 · The looks: the Summer set (example), six behaviours of the Pool's own water in its own colour ---------- */
   var LOOKS = [
@@ -53,8 +64,9 @@
      Option 3: the look at 40 waits sealed on the path. Options 1 and 2: the look at 40 is Clear (opened), so the next one comes at 50. */
   var ST = {
     moments: 46,
-    own: OPT === '3' ? ['fizz', 'tide', 'deep'] : ['fizz', 'tide', 'deep', 'clear'],
-    sealed40: OPT === '3',             /* option 3: the 40 look waits on the path */
+    own: ON_YOU ? ['fizz', 'tide', 'deep'] : ['fizz', 'tide', 'deep', 'clear'],
+    sealed40: ON_YOU,                  /* options 3 and 4: the 40 look waits on the path */
+    photo: null,                       /* the lock: Your photo (a picked image's URL) */
     poolNext: 1,                       /* option 1: moments to Friday dinners' next look (your add opens it) */
     wallet: { toGo: 4, ready: false }, /* option 2: the sealed card at the back of the Wallet */
     on: {},                            /* the look on each Pool's card */
@@ -214,10 +226,15 @@
           cx.strokeStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(W * p[0], H * p[1], r, 0, Math.PI * 2); cx.stroke();
         });
       };
-    } else if (id === 'clear') {
-      /* the water turns clear: the cover photo shows through at 35% (multiplied into the water, so it only deepens it: the words keep 4.5:1) */
-      if (mul) { mul.classList.add('is-clear'); }
-      L.frame = function (dt, T) { if (mul) { mul.style.opacity = (0.35 + 0.03 * Math.sin(T * Math.PI * 2 / 7)).toFixed(3); } };
+    } else if (id === 'clear' || id === 'photo') {
+      /* the water turns clear: the photo shows through the Pool's colour (multiplied into the water, so it only deepens it: the words keep
+         4.5:1). The lock (his note on the set: "the image of the pool, but with the colour of the card ... almost like an outline"): 50%,
+         sharp, so the photo reads as a print in the Pool's colour. Your photo is the same with the picture you chose. */
+      var im0 = mul && mul.querySelector('img'), src0 = im0 ? im0.getAttribute('src') : null;
+      if (mul) { mul.classList.add('is-clear'); if (id === 'photo' && o.src && im0) { im0.src = o.src; } }
+      L.src0 = src0; L.im0 = im0;
+      var CA = L4 ? 0.5 : 0.35;
+      L.frame = function (dt, T) { if (mul) { mul.style.opacity = (CA + 0.03 * Math.sin(T * Math.PI * 2 / 7)).toFixed(3); } };
     } else if (id === 'deep') {
       /* clearly darker: the deepening reaches the Pool's deepest colour (red 3) by the middle */
       var dp = document.createElement('i'); dp.className = 'r16-deep'; dp.style.setProperty('--dp', pc.deep); fx.appendChild(dp);
@@ -245,6 +262,7 @@
     }
     L.stop = function () {
       L.dead = true; fx.remove(); if (mul) { mul.classList.remove('is-clear'); if (mul0 == null) { mul.removeAttribute('style'); } else { mul.setAttribute('style', mul0); } }
+      if (id === 'photo' && L.im0 && L.src0) { L.im0.setAttribute('src', L.src0); }
       if (o.C && id === 'tide') { o.C.spent = 0; }
     };
     /* reduced motion and stills: one frame, representative, then still */
@@ -262,7 +280,7 @@
     return '<span class="r16-mc ' + (cls || '') + '" data-pid="' + pid + '"' + (look ? ' data-look="' + look + '"' : '') + ' style="--mc-a:' + top + ';--mc-b:' + c.deep + ';--mc-w:' + c.word + '"' + (label ? ' role="img" aria-label="' + esc(label) + '"' : ' aria-hidden="true"') + '>' +
       '<span class="r16-mc__w"></span>' + (ph ? '<span class="r16-mc__mul"><img src="' + ph + '" alt="" draggable="false"></span>' : '') + '<i class="r16-mc__fx-at"></i></span>';
   }
-  function liveMini(el, id, still1) { if (!el || el._lk) { return; } var r = el.getBoundingClientRect(); if (!r.width && !el.offsetWidth) { return; } el._lk = Look(el, id, { W: el.offsetWidth || r.width, H: el.offsetHeight || r.height, mini: true, still: still1 }); }
+  function liveMini(el, id, still1) { if (!el || el._lk) { return; } var r = el.getBoundingClientRect(); if (!r.width && !el.offsetWidth) { return; } el._lk = Look(el, id, { W: el.offsetWidth || r.width, H: el.offsetHeight || r.height, mini: true, still: still1, src: id === 'photo' ? ST.photo : null }); }
   function liveAll(root) { $$('.r16-mc[data-look]', root).forEach(function (e) { liveMini(e, e.getAttribute('data-look')); }); }
 
   /* the set: a 3 × 2 grid. The looks you have are live and in colour with their names; the unopened ones are quiet outlines in the card's
@@ -390,8 +408,8 @@
   function restCovers(root) {
     $$('.r16-pw--still', root).forEach(function (w) {
       if (w._pk || !w.offsetWidth) { return; }
-      var tr = w.classList.contains('r16-pw--pass'), node = w.classList.contains('r16-pw--node');
-      w._pk = Peel(w, { armed: function () { return false; }, rest: tr ? 16 : node ? 10 : Math.max(24, Math.round(w.offsetWidth * 0.15)), corner: tr ? 'tr' : 'br' });
+      var tr = w.classList.contains('r16-pw--pass'), node = w.classList.contains('r16-pw--node'), dot = w.classList.contains('r16-pw--dot');
+      w._pk = Peel(w, { armed: function () { return false; }, rest: tr ? 16 : node ? 10 : dot ? Math.round(w.offsetWidth * 0.5) : Math.max(24, Math.round(w.offsetWidth * 0.15)), corner: tr ? 'tr' : 'br' });
     });
   }
 
@@ -415,7 +433,8 @@
     return '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r16="close" aria-label="Close">' + XI + '</button><h1 class="r15-title" id="r16t" tabindex="-1">' + esc(NM.unlock) + '</h1><span class="r16-top__sp" aria-hidden="true"></span></div>' +
       '<div class="r15-body r16-ubody"><div class="r16-pw" id="r16pw">' + face + coverHTML() + '</div>' +
       '<p class="p8-sr" id="r16say" role="status"></p><button type="button" class="p8-sr" data-r16="peelkey">Peel the cover</button>' + setHTML(pid) + '</div>' +
-      '<div class="r15-dock r16-dock"><button type="button" class="r15-sun" data-r16="puton" id="r16sun" hidden>Put it on</button></div>';
+      (L4 ? '<div class="r15-dock r16-dock r16-dock--two"><button type="button" class="r15-sun" data-r16="wearit" id="r16sun" hidden>Wear it</button><button type="button" class="r15-quiet" data-r16="keep" id="r16keep" hidden>Keep it for later</button></div>'
+        : '<div class="r15-dock r16-dock"><button type="button" class="r15-sun" data-r16="puton" id="r16sun" hidden>Put it on</button></div>');
   }
   /* R15's covered card in another Pool's colours and name (option 2's picked card); before the water mounts, so its word boxes are right */
   function preCard(card, pid) {
@@ -455,8 +474,11 @@
       if (!UN) { return; }
       fillTile(L.id, UN.pid); tick(false, 'tile');
       var fl = $('#r16fair', UN.SH.el); if (fl) { fl.textContent = L.name + ' is yours · ' + ST.own.length + ' of ' + LOOKS.length + ' in the Summer set'; }
-      var b = $('#r16sun', UN.SH.el); b.hidden = false;
-      if (!calm) { b.style.opacity = '0'; b.style.transform = 'translateY(8px)'; tween(0.24, function (k) { b.style.opacity = String(k); b.style.transform = 'translateY(' + (8 * (1 - k)).toFixed(2) + 'px)'; }, function () { b.style.opacity = ''; b.style.transform = ''; }); }
+      /* the lock: more choice, nothing forced: Wear it (sun) or Keep it for later (quiet) */
+      [$('#r16sun', UN.SH.el), $('#r16keep', UN.SH.el)].forEach(function (b) {
+        if (!b) { return; } b.hidden = false;
+        if (!calm) { b.style.opacity = '0'; b.style.transform = 'translateY(8px)'; tween(0.24, function (k) { b.style.opacity = String(k); b.style.transform = 'translateY(' + (8 * (1 - k)).toFixed(2) + 'px)'; }, function () { b.style.opacity = ''; b.style.transform = ''; }); }
+      });
     });
   }
   /* Put it on: on the card it was peeled on (option 2 asked which card first, fix 12) */
@@ -471,6 +493,43 @@
     if (where === 'path') { LOOKAT[at] = L.id; ST.sealed40 = false; paintDot(); if (S.screen === 'you') { renderYou(true); } }
     wait(calm ? 0 : 260, function () { toast(msg); thump('puton'); });
   }
+  /* the lock: Wear it or Keep it for later. A group look opened in the Pool goes into everyone's set (each person wears it or not); a look from
+     your path is yours. Either way it's in Your looks on You, to wear any time. */
+  function choose(wear) {
+    if (!UN || !UN.opened) { return; }
+    var L = lk(UN.pick), where = UN.where, at = UN.at || 40, pid = UN.pid, P0 = D.pool(pid).name;
+    if (wear) { ST.on[pid] = L.id; }
+    var msg = where === 'pool' ? L.name + ' is in everyone’s set in ' + P0 : wear ? L.name + ' is on your ' + P0 + ' card' : L.name + ' is in Your looks';
+    while (R15K.top()) { R15K.closeSheet(R15K.top(), null, false); }
+    if (where === 'pool') { ST.chatSealed = { opened: true, by: 'you', look: L.id }; refreshSealedMoment(); }
+    if (where === 'path') { LOOKAT[at] = L.id; ST.sealed40 = false; paintDot(); if (S.screen === 'you') { renderYou(true); } }
+    wait(calm ? 0 : 260, function () { toast(msg); if (wear) { thump('wear'); } else { tick(false, 'keep'); } });
+  }
+  /* the lock: wear a look you own (Your looks on You): one tap, a haptic, and the card presents with it on (Card present, R14/R15) */
+  var WR = null;
+  function openWear(id, from) {
+    if (!init() || R15K.top()) { return; }
+    var page = pageNow(), app = $('#app'), name = id === 'photo' ? 'Your photo' : lk(id).name;
+    ST.on.fd = id; tick(false, 'wear');
+    app.classList.add('r16-behind');
+    var SH = R15K.openSheet({ cls: 'r15-sheet--fit r16-sheet r16-sheet--wear', page: page, from: from, labelledby: 'r16wt',
+      html: '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r16="close" aria-label="Close">' + XI + '</button><h1 class="r15-title" id="r16wt" tabindex="-1">' + esc(name) + '</h1><span class="r16-top__sp" aria-hidden="true"></span></div>' +
+        '<div class="r16-wbody"><div class="r16-pw r16-pw--wear" id="r16ww">' + R15K.cardHTML('you') + '</div><p class="r16-wline">On your Friday dinners card · change it any time</p></div>',
+      onClose: function () { app.classList.remove('r16-behind'); if (WR && WR.look) { WR.look.stop(); } WR = null; if (S.screen === 'you') { paintLooks(); } } });
+    var card = $('.r15-card', SH.el), C = R15K.Covered(card);
+    WR = { SH: SH, C: C, look: Look(card, id, { C: C, mask: C.words, src: id === 'photo' ? ST.photo : null }) };
+    var fin = function () { thump('wear'); var h = $('#r16wt', SH.el); if (h) { h.focus({ preventScroll: true }); } };
+    if (calm || still) { SH.el.classList.add('is-up'); SH.el.style.transform = 'none'; page.classList.add('is-back'); fin(); return SH; }
+    R15K.present(SH, $('#r16ww', SH.el), C, fin);
+    return SH;
+  }
+  /* Your photo: a real file input (the iPhone photo picker); the picture becomes your card's cover, showing through the Pool's colour */
+  function pickedPhoto(file, from) {
+    if (!file) { return; }
+    if (ST.photo && /^blob:/.test(ST.photo)) { try { URL.revokeObjectURL(ST.photo); } catch (e) {} }
+    ST.photo = URL.createObjectURL(file); paintLooks(); openWear('photo', from);
+  }
+
   /* option 2: which card first, then the peel happens on that card (fix 12) */
   function openPicker(from) {
     if (!init() || R15K.top()) { return; }
@@ -513,6 +572,21 @@
       '<path class="r16-drop__o" d="' + DROP + '"/><path class="r16-drop__f" d="' + DROP + '" clip-path="url(#' + id + ')"/></svg>';
   }
   function weeksWord(n) { return n === 1 ? 'week' : 'weeks'; }
+  /* LOCK-COPY · the lock's streak copy, the only streak words option 4 shows (his rule, RATINGS.md: streaks are about doing things together,
+     never money, "too extractive"). A week counts when anyone in the Pool does something with it: a photo moment, a plan made or done, a
+     vote, a check-in, a sticker; an add still counts, but nothing here asks anyone to add or spend to keep, save or thaw a streak. The checks
+     grep this table and every streak line the lock shows for "add", "$" and "+". */
+  var LK = {
+    risk: 'Ends tonight · a photo or a plan keeps it',
+    frozenMeta: 'Share a moment to thaw it',
+    frozenRow: 'Frozen · share a moment to thaw it',
+    trust: 'Streak frozen · your money and cards work as normal',
+    froze: function (pool, n) { return pool + ' froze at ' + n + ' ' + weeksWord(n) + '.'; },
+    thawIt: 'Share a moment to thaw it.',
+    back: function (pool, n) { return pool + ' thawed · ' + n + ' ' + weeksWord(n) + ' in a row'; },
+    by: function (who) { return who === 'you' ? 'Your moment thawed it.' : who + '’s photo thawed it.'; }
+  };
+  /* END-LOCK-COPY */
   /* which one Pool's line shows on a screen: a frozen or melted streak first, else the first that ends tonight */
   function linePid() {
     var ids = D.pools.map(function (p) { return p.id; }), hit = null;
@@ -522,6 +596,8 @@
   }
   function lineRaw(pid) {
     var s = STK[pid];
+    /* the lock: the reminder lives in the Pool's meta line only; on You a frozen row says how it thaws */
+    if (L4) { return s.state === 'frozen' ? LK.frozenRow : ''; }
     if (s.state === 'risk') { return 'Ends tonight · add anything to keep it'; }
     if (s.state === 'frozen') { return MODE === 'melt' ? 'Frozen · add anything or it melts' : 'Frozen · add anything to thaw it'; }
     if (s.state === 'melted') { return 'Melted · add anything to start again'; }
@@ -538,7 +614,7 @@
       body = dropSVG() + '<span class="r16-mk__n r16-mk__t">' + (tail.split(' ')[0]) + '</span><span class="r16-mk__t">' + tail.slice(tail.indexOf(' ')) + '</span>';
     } else if (ctx === 'meta') {
       /* option 1's meta line leads with it (fix 3): the drop in the Pool's colour, "7 weeks"; a warning takes the unit's place */
-      body = dropSVG() + '<span class="r16-mk__n">' + n + '</span><span class="r16-mk__w">' + (on && s.state === 'risk' ? ' · ends tonight' : ' ' + weeksWord(n)) + '</span>';
+      body = dropSVG() + '<span class="r16-mk__n">' + n + '</span><span class="r16-mk__w">' + (on && s.state === 'risk' ? (L4 ? '' : ' · ends tonight') : ' ' + weeksWord(n)) + '</span>';
     } else {
       body = dropSVG() + '<b class="r16-mk__n">' + n + '</b><span class="r16-mk__w">' + weeksWord(n) + '</span>';
     }
@@ -650,7 +726,7 @@
   function setLines() {
     D.pools.forEach(function (p) { $$('[data-mkline="' + p.id + '"]').forEach(function (l) { var t = lineFor(p.id); l.textContent = t; l.hidden = !t; }); });
     $$('.r16-mk--card').forEach(function (mk) { var pid = mk.getAttribute('data-pid'); if (STK[pid].state === 'ok' || STK[pid].state === 'risk') { var t = document.createElement('span'); t.innerHTML = markHTML(pid, 'card'); if (t.firstChild.outerHTML !== mk.outerHTML) { mk.replaceWith(t.firstChild); } } });
-    if (OPT === '1') { paintMeta(); }
+    if (IN_POOL) { paintMeta(); }
     if (OPT === '2') { homeMarks(); }
   }
   /* freeze: a missed week. The warning comes first ("Ends tonight"), then the week passes and the ice grows over the mark */
@@ -658,11 +734,13 @@
     pid = pid || 'fd'; var s = STK[pid]; if (s.state === 'frozen') { return; }
     var go = function () {
       s.state = 'frozen'; repaintMarks(pid); setLines();
+      /* the lock: the whole Pool page ices over with it (r16c.js: its cracks carry the sounds and the haptics) */
+      var PI0 = L4 ? iceUp(pid, instant) : null; if (L4 && !PI0) { iceLater(); }
       var ms = marks(pid);
       ms.forEach(function (mk) {
         mk.classList.remove('is-frozen'); var I = MiniIce(mk); if (!I) { mk.classList.add('is-frozen'); return; }
         if (instant || calm) { I.set(1, true); return; }
-        var last = 0; tween(0.95, function (k) { I.set(k); if (k - last > 0.2 && k < 0.98) { last = k; tick(false, 'ice'); } }, function () { thump('frozen'); I.settle(); }, function (u) { return 1 - Math.pow(1 - u, 1.6); });
+        var last = 0; tween(0.95, function (k) { I.set(k); if (!PI0 && k - last > 0.2 && k < 0.98) { last = k; tick(false, 'ice'); } }, function () { if (!PI0) { thump('frozen'); } I.settle(); }, function (u) { return 1 - Math.pow(1 - u, 1.6); });
       });
       if (OPT !== '3') { chatFrozen(pid, instant); }
     };
@@ -670,8 +748,9 @@
     s.state = 'risk'; repaintMarks(pid); setLines(); wait(calm ? 400 : 1300, go);
   }
   /* thaw: one add from anyone. The ice melts from the middle out (a soft haptic) and the streak carries on: this week counts, 7 becomes 8 */
-  function thaw(pid) {
+  function thaw(pid, who) {
     pid = pid || 'fd'; var s = STK[pid]; if (s.state !== 'frozen') { return; }
+    if (L4) { thawLock(pid, who || 'you'); return; }
     var done = function () { s.state = 'ok'; s.n += 1; repaintMarks(pid); setLines(); tick(false, 'thawed'); };
     var ms = marks(pid); if (!ms.length || calm) { done(); return; }
     ms.forEach(function (mk, i) { var I = MiniIce(mk); if (!I) { return; } tween(0.7, function (k) { I.set(1 - k); }, i ? null : function () { done(); }, easeIO); });
@@ -680,6 +759,7 @@
   /* melt: a second missed week (fix 3). In one move the ice cracks and fades while the drop empties under it; the line says "Melted" as
      the drain starts; then the number is 0 (no rolling digits) and a firm haptic */
   function melt(pid) {
+    if (L4) { return; } /* the lock: a streak is never lost */
     pid = pid || 'fd'; var s = STK[pid]; if (s.state !== 'frozen') { return; }
     var ms = marks(pid);
     s.state = 'melted'; setLines();
@@ -694,6 +774,37 @@
       }, i ? null : fin, function (u) { return u; });
     });
   }
+  /* the lock's thaw (the melt variant's middle he liked): any moment from anyone. On the Pool page the ice melts slowly from the middle out,
+     drips run down the frost, the water breaks free with a soft crack and a little wave; the mark's ice melts as it ends; this week counts
+     (7 becomes 8) and the Pool's chat says who thawed it. Never lost, never a melt to zero. */
+  function thawLock(pid, who) {
+    var s = STK[pid], P = pageIce(pid), ms = marks(pid), fired = false;
+    var meltMarks = function () { ms.forEach(function (mk) { var I = MiniIce(mk); if (I) { tween(calm ? 0 : 0.7, function (k) { I.set(1 - k); }, null, easeIO); } }); };
+    var done = function () { if (fired) { return; } fired = true; s.state = 'ok'; s.n += 1; repaintMarks(pid); setLines(); showTrust(false); chatBack(pid, who); if (!P) { tick(false, 'thawed'); } };
+    if (P) { if (!calm) { wait(1500, meltMarks); } else { meltMarks(); } P.thaw(done); return; }
+    meltMarks(); wait(calm ? 0 : 760, done);
+  }
+  /* the lock: build the ice on the Pool page that's showing (this example: Friday dinners). The trust line comes in first, so nobody reads the
+     ice as their money being locked (the card's own Freeze uses ice too) */
+  var PICE = null;
+  function pageIce(pid) { return (pid || 'fd') === 'fd' && PICE && PICE.alive() ? PICE : null; }
+  function showTrust(on) {
+    var pg = sec('pool'), h = pg && $('#bhead', pg), t = h && $('#r16trust', h); if (!t || t.hidden === !on) { return; }
+    t.hidden = !on; pg.style.setProperty('--b-top', h.offsetHeight + 'px');
+  }
+  function iceUp(pid, instant) {
+    var pg = sec('pool'); if (!L4 || pid !== 'fd' || !pg || pg.hidden || S.screen !== 'pool' || S.pool !== pid || !window.R16C) { return null; }
+    if (pageIce(pid)) { return PICE; }
+    showTrust(true);
+    var I = window.R16C.PageIce(pg, { KT: KT, tick: tick, thump: thump, calm: calm, still: still, sky3: hx(cssv('--color-sky-3') || '#DDF4FF'), sky2: hx(cssv('--color-sky-2') || '#A9E4FF'), seed: 20261216 });
+    if (!I) { return null; }
+    PICE = I; I.freeze(null, !!instant);
+    return I;
+  }
+  /* a Pool page rendered while its streak is frozen comes up iced (its water sized first) */
+  function iceLater(n) {
+    requestAnimationFrame(function () { if (STK.fd.state !== 'frozen' || pageIce('fd')) { return; } if (!iceUp('fd', true) && (n || 0) < 40) { iceLater((n || 0) + 1); } });
+  }
   function repaintMarks(pid) {
     $$('.r16-mk[data-pid="' + pid + '"]').forEach(function (mk) { var c = mk.className.match(/r16-mk--(\w+)/), t = document.createElement('span'); t.innerHTML = markHTML(pid, c ? c[1] : 'row'); mk.replaceWith(t.firstChild); });
     requestAnimationFrame(function () { paintFrozen(); });
@@ -707,10 +818,27 @@
   /* your friends see it too: one line in the Pool's chat (receipt-row style, no box) */
   function chatFrozen(pid, instant) {
     if (!window.R13B) { return; }
-    var P = D.pool(pid), h = '<div class="b-row b-rc r16-frow" data-who="pool" data-g="0"><div class="b-rc__r"><span class="r16-frow__i" aria-hidden="true">' + dropSVG('is-iced') + '</span>' +
-      '<span class="b-rc__t"><span class="b-rc__l">' + esc(P.name) + ' froze at ' + STK[pid].n + ' ' + weeksWord(STK[pid].n) + '.</span><span class="b-rc__s">Add anything to thaw it.</span></span></div></div>';
+    var P = D.pool(pid), l1 = L4 ? LK.froze(P.name, STK[pid].n) : P.name + ' froze at ' + STK[pid].n + ' ' + weeksWord(STK[pid].n) + '.', l2 = L4 ? LK.thawIt : 'Add anything to thaw it.';
+    var h = '<div class="b-row b-rc r16-frow" data-who="pool" data-g="0"><div class="b-rc__r"><span class="r16-frow__i" aria-hidden="true">' + dropSVG('is-iced') + '</span>' +
+      '<span class="b-rc__t"><span class="b-rc__l">' + esc(l1) + '</span><span class="b-rc__s">' + esc(l2) + '</span></span></div></div>';
     if (S.screen === 'pool' && S.pool === pid) { window.R13B.push(pid, { k: 'html', h: h }, !instant && !calm); }
     else { X.chatList(pid).push({ k: 'html', h: h }); }
+  }
+  /* the lock: thawed, the chat says who did it and the run carries on (the drop in the Pool's colour on its light tint) */
+  function chatBack(pid, who) {
+    if (!window.R13B) { return; }
+    var P = D.pool(pid), h = '<div class="b-row b-rc r16-frow r16-frow--ok" data-who="pool" data-g="0" style="--mk-c:' + (POOLC[pid] || POOLC.fd).top + '"><div class="b-rc__r"><span class="r16-frow__i" aria-hidden="true">' + dropSVG() + '</span>' +
+      '<span class="b-rc__t"><span class="b-rc__l">' + esc(LK.back(P.name, STK[pid].n)) + '</span><span class="b-rc__s">' + esc(LK.by(who)) + '</span></span></div></div>';
+    if (S.screen === 'pool' && S.pool === pid) { window.R13B.push(pid, { k: 'html', h: h }, !calm); } else { X.chatList(pid).push({ k: 'html', h: h }); }
+  }
+  /* the lock: a friend shares a photo moment (no money in it): any moment from anyone thaws a frozen streak */
+  function shareMoment(who, pid) {
+    pid = pid || 'fd'; who = who || 'leo';
+    var F0 = D.people[who], h = '<div class="b-row b-pm r16-share" data-who="' + who + '" data-g="0"><div class="b-rc__r b-pm__h"><img class="b-rc__f b-face" src="' + F0.face + '" alt="' + esc(F0.name) + '" draggable="false">' +
+      '<span class="b-rc__t"><span class="b-rc__l"><b>' + esc(F0.name) + '</b> shared a photo</span><span class="b-rc__s">Just now</span></span></div>' +
+      '<div class="b-ph"><img src="' + D.photos.laugh + '" alt="' + esc(F0.name) + '’s photo" draggable="false"></div><div class="b-pm__f"><div class="b-pm__t"><p class="b-pm__c">thursday warm-up</p></div></div></div>';
+    if (S.screen === 'pool' && S.pool === pid && window.R13B) { window.R13B.push(pid, { k: 'html', h: h }, !calm); } else { X.chatList(pid).push({ k: 'html', h: h }); }
+    if (STK[pid].state === 'frozen') { wait(calm ? 200 : 1100, function () { thaw(pid, F0.name); }); }
   }
 
   /* =====================================================================================================================================
@@ -734,7 +862,7 @@
     { at: 50, t: 'Full Drippy and a new look', img: 'img/drippy-die.png' }, { at: 60, t: 'A Pool app icon and a new look', ic: 'app' },
     { at: 75, t: 'Members-only events', ic: 'ticket' }, { at: 100, t: 'Pool Club tee', ic: 'tee' }, { at: 150, t: 'A say in what’s next', ic: 'vote' }
   ];
-  var LOOKAT = { 10: 'fizz', 20: 'tide', 30: 'deep', 40: OPT === '3' ? null : 'clear' };
+  var LOOKAT = { 10: 'fizz', 20: 'tide', 30: 'deep', 40: ON_YOU ? null : 'clear' };
   /* option 1 (fix pass 2): looks come from each Pool, so the path shows only your personal unlocks, and You has a row per Pool for its next look */
   var PERSONAL = { 0: 'Founding badge', 50: 'Full Drippy', 60: 'A Pool app icon', 75: 'Members-only events', 100: 'Pool Club tee', 150: 'A say in what’s next' };
   var POOLNEXT = { st: 6, ap: 9, bd: 3 };
@@ -748,8 +876,33 @@
   function nextNode() { var n = nodes().slice().reverse(); for (var i = 0; i < n.length; i++) { if (n[i].at > ST.moments) { return n[i]; } } return null; }
   function same(a, b) { return !!a && !!b && a.at === b.at && a.k === b.k; }
   function togo(n) { var m = n.at - ST.moments; return m + (m === 1 ? ' moment' : ' moments') + ' to go'; }
+  /* the lock (his note: "just circles and a thin line between them, like progress ... more premier"; the R12-era You, review/c-you-before):
+     reached, a filled ink circle with a white check; the next, a ring with its progress (from the last count to its own); ahead, a quiet
+     outline. No icons; Drippy's face only in the Full Drippy circle. A sealed look waiting is a circle with the white cover and its curl, the
+     Pool's colour as its rim. */
+  var CHECK = '<svg class="r16-cn__k" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 8.4l2.6 2.6L12 5.6"/></svg>', RC = 2 * Math.PI * 20.5;
+  function prevAt(n) { var v = nodes().map(function (q) { return q.at; }).filter(function (a) { return a < n.at; }); return v.length ? Math.max.apply(null, v) : 0; }
+  function ringHTML(p) { return '<svg class="r16-ring" viewBox="0 0 44 44" aria-hidden="true" focusable="false"><circle class="r16-ring__t" cx="22" cy="22" r="20.5"/><circle class="r16-ring__a" cx="22" cy="22" r="20.5" style="stroke-dasharray:' + RC.toFixed(2) + ';stroke-dashoffset:' + (RC * (1 - p)).toFixed(2) + '"/></svg>'; }
+  function circleHTML(n, reached, isNext) {
+    var img = n.k === 'fixed' && n.f.img ? '<img src="' + n.f.img + '" alt="" draggable="false">' : '';
+    if (n.k === 'look' && reached && !LOOKAT[n.at]) { return sealedCardHTML('fd', 'r16-pw--dot', '', NM.unlock); }
+    if (isNext) { var a0 = prevAt(n); return '<span class="r16-cn r16-cn--next' + (img ? ' r16-cn--img' : '') + '">' + ringHTML(cl((ST.moments - a0) / Math.max(1, n.at - a0), 0, 1)) + img + '</span>'; }
+    if (reached) { return '<span class="r16-cn r16-cn--in' + (img ? ' r16-cn--img' : '') + '">' + (img ? ringHTML(1) + img : CHECK) + '</span>'; }
+    return '<span class="r16-cn r16-cn--out' + (img ? ' r16-cn--img' : '') + '">' + img + '</span>';
+  }
   function rowHTML(n, idx) {
     var reached = n.at <= ST.moments, nx = nextNode(), isNext = same(nx, n), cls = 'r16-row' + (reached ? ' is-in' : '') + (isNext ? ' is-next' : ''), node, t, s, tag = 'div', act = '';
+    if (L4) {
+      node = circleHTML(n, reached, isNext);
+      if (n.k === 'fixed') { t = n.f.t; s = isNext ? togo(n) : reached ? 'Yours' : 'At ' + n.at + ' moments'; }
+      else {
+        var id4 = LOOKAT[n.at];
+        if (reached && id4) { t = lk(id4).name; s = ST.on.fd === id4 ? 'Yours · on your Friday dinners card' : 'Yours'; }
+        else if (reached) { t = NM.unlock; s = 'Ready to peel'; cls += ' is-sealed'; tag = 'button'; act = ' type="button" data-r16="opensealed"'; }
+        else { t = NM.unlock; s = isNext ? togo(n) : 'At ' + n.at + ' moments'; }
+      }
+      return '<' + tag + act + ' class="' + cls + ' r16-row--c" data-at="' + n.at + '" data-i="' + idx + '">' + '<span class="r16-row__n">' + node + '</span><span class="r16-row__t"><b>' + esc(t) + '</b><span class="r16-row__s">' + esc(s) + '</span></span></' + tag + '>';
+    }
     if (n.k === 'fixed') {
       var f = n.f;
       node = '<span class="r16-node' + (f.img ? ' r16-node--img' : '') + '">' + (f.img ? '<img src="' + f.img + '" alt="" draggable="false">' : pi(f.ic)) + '</span>';
@@ -772,18 +925,45 @@
       '<span class="r16-srow__l" data-mkline="' + p.id + '"' + (line ? '' : ' hidden') + '>' + esc(line) + '</span></span></button></li>';
   }
   function tileOf(p) { var c = p.cover ? D.photos[p.cover] : null; return '<span class="r16-tile40" style="--c:' + (POOLC[p.id] || POOLC.fd).top + '">' + (c ? '<img src="' + c + '" alt="" draggable="false">' : '<span class="r16-tile40__k">' + K.faces(p.members.filter(function (m) { return m !== 'you'; }), '', 2) + '</span>') + '</span>'; }
+  /* the lock: Your looks on You. The set (the six of the Summer set: yours live, tap one to wear it; the rest quiet outlines) and a seventh,
+     always there: Your photo · always yours (a real file input: the iPhone photo picker) */
+  var PHOTOI = '<svg class="r16-yp__i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M3.8 16.2l4.6-4.4 3.6 3.2 2.6-2.2 5.6 4.8"/><circle cx="15.6" cy="9.4" r="1.5"/></svg>';
+  function looksHTML() {
+    var tiles = LOOKS.map(function (L) {
+      if (ST.own.indexOf(L.id) < 0) { return tileHTML(L, false); }
+      var on = ST.on.fd === L.id;
+      return '<li class="r16-tile is-own' + (on ? ' is-on' : '') + '" data-look-id="' + L.id + '"><button type="button" class="r16-tile__b" data-r16="wear" data-look="' + L.id + '" aria-pressed="' + on + '" aria-label="' + esc(L.name) + (on ? ', on your card' : ', wear it') + '">' +
+        miniHTML('fd', 'r16-mc--tile', null, L.id) + '<span class="r16-tile__n" aria-hidden="true">' + esc(L.name) + '</span></button></li>';
+    }).join('');
+    var on = ST.on.fd === 'photo', thumb = ST.photo ? miniHTML('fd', 'r16-mc--tile', null, 'photo') : '<span class="r16-mc r16-mc--tile r16-yp__e" aria-hidden="true" style="--mc-a:' + mix(POOLC.fd.top, POOLC.fd.deep, 0.11) + ';--mc-b:' + POOLC.fd.deep + '"><span class="r16-mc__w"></span>' + PHOTOI + '</span>';
+    var photo = '<li class="r16-tile r16-tile--photo' + (on ? ' is-on' : '') + '"><label class="r16-yp">' + thumb + '<span class="r16-yp__t"><b>Your photo · always yours</b><span>' + (on ? 'On your Friday dinners card · tap to change it' : ST.photo ? 'Tap to wear it, or pick another' : 'Pick one from your photos') + '</span></span>' +
+      '<input type="file" accept="image/*" class="r16-file" data-r16file aria-label="Your photo: pick one from your photos"></label></li>';
+    return '<h2 class="r16-h r16-sh" id="r16lkh">Your looks</h2><div class="r16-set r16-set--you" id="r16looks"><p class="r16-plead r16-plead--set">Summer set. Tap one of yours to wear it on your Friday dinners card.</p>' +
+      '<ul class="r16-grid" id="r16ygrid">' + tiles + photo + '</ul><p class="r16-fair">' + esc(fairLine()) + '</p></div>';
+  }
+  function paintLooks() {
+    var box = $('#r16looks'); if (!box || !L4) { return; }
+    var t = document.createElement('div'); t.innerHTML = looksHTML(); box.replaceWith(t.children[1]); liveAll($('#r16looks'));
+  }
   function youHTML() {
     var ns = nodes();
     return '<div class="r16-ybar" id="r16ybar" aria-hidden="true"><span>' + esc(NM.place) + '</span></div>' +
       '<div class="k-scroll r16-yscroll" id="r16ysc" data-scroller><div class="r16-you">' +
-      '<div class="r16-yhead"><h1 class="r16-title" id="r16yt">' + esc(NM.place) + '</h1><p class="r16-ylead">Moments you’re part of: adds, spends, photos and plans. A $5 add counts the same as $500.</p></div>' +
-      '<div class="r16-set__h r16-sh"><h2 class="r16-h">Streaks</h2><span class="r16-ex">Example</span></div><ul class="r16-srows">' + D.pools.map(streakRowHTML).join('') + '</ul>' +
+      '<div class="r16-yhead"><h1 class="r16-title" id="r16yt">' + esc(NM.place) + '</h1><p class="r16-ylead">' + (L4 ? 'Moments you’re part of: photos, plans, votes, adds and spends. Each one counts the same.' : 'Moments you’re part of: adds, spends, photos and plans. A $5 add counts the same as $500.') + '</p></div>' +
+      '<div class="r16-set__h r16-sh"><h2 class="r16-h">Streaks</h2><span class="r16-ex">Example</span></div>' + (L4 ? '<p class="r16-plead r16-plead--sk">A week counts when anyone in the Pool shares a moment.</p>' : '') + '<ul class="r16-srows">' + D.pools.map(streakRowHTML).join('') + '</ul>' +
+      (L4 ? looksHTML() + '<h2 class="r16-h r16-sh">Your path</h2><p class="r16-plead r16-plead--path">Moments with your Pools count for everyone in them.</p>' : '') +
       (OPT === '1' ? '<h2 class="r16-h r16-sh">New looks</h2><ul class="r16-srows">' + D.pools.map(function (p) { var n = p.id === 'fd' ? ST.poolNext : POOLNEXT[p.id];
         return '<li><button type="button" class="r16-srow" data-r16="openpool" data-pid="' + p.id + '">' + tileOf(p) + '<span class="r16-srow__m"><span class="r16-srow__top"><b>' + esc(p.name) + '</b></span><span class="r16-srow__l r16-srow__x">' + n + (n === 1 ? ' moment' : ' moments') + ' to a new look</span></span></button></li>'; }).join('') + '</ul>' : '') +
-      '<div class="r16-path" id="r16path" style="--n:' + ns.length + '"><span class="r16-spine" aria-hidden="true"></span><div class="r16-sea" id="r16sea"></div>' +
+      '<div class="r16-path' + (L4 ? ' r16-path--c' : '') + '" id="r16path" style="--n:' + ns.length + '"><span class="r16-spine" aria-hidden="true"></span>' + (L4 ? spineIn(ns) : '') + '<div class="r16-sea" id="r16sea"></div>' +
       '<span class="r16-lvl" id="r16lvl" aria-hidden="true"><span id="r16lvn">' + ST.moments + '</span> moments</span>' +
       '<p class="p8-sr">You’re at ' + ST.moments + ' moments.</p><ol class="r16-rows">' + ns.map(function (n, i) { return '<li>' + rowHTML(n, i) + '</li>'; }).join('') + '</ol>' +
       '<p class="r16-pfoot">' + esc(NM.cap) + '</p></div></div></div><div class="r16-yfloor" id="r16floor" aria-hidden="true"></div>';
+  }
+  /* the lock: the reached part of the line in ink, from the first count to the last one reached */
+  function spineIn(ns) {
+    var top = null; ns.forEach(function (n, i) { if (n.at <= ST.moments && top === null) { top = i; } });
+    if (top === null) { return ''; }
+    return '<span class="r16-spine__in" aria-hidden="true" style="top:' + (top * ROW + ROW / 2) + 'px;height:' + ((ns.length - 1 - top) * ROW) + 'px"></span>';
   }
   /* the words' band of each row (pt from the path's top), and where the count sits: in the gutter under the surface, or over it if a row's
      words are there */
@@ -848,6 +1028,8 @@
     if (!YOU.F || !init()) { return; }
     var s = sec('you'), path = $('#r16path', s), F = YOU.F, m0 = ST.moments, nx = nextNode(), m1 = to || (nx ? nx.at : m0 + 4), H = path.offsetHeight, B = Build('rise');
     var lv = $('#r16lvl', s), num = $('#r16lvn', s), rows = $$('.r16-row', s), row = $('.r16-row.is-next', s), cap = row && $('.r16-row__s', row);
+    /* the lock: the next circle's ring fills with the water, closing as the line is crossed */
+    var ring = row && $('.r16-ring__a', row), ra0 = nx ? prevAt(nx) : m0, setRing = function (m) { if (ring) { ring.style.strokeDashoffset = (RC * (1 - cl((m - ra0) / Math.max(1, m1 - ra0), 0, 1))).toFixed(2); } };
     var cN = Math.max.apply(null, centers(m1)), y0 = levelY(m0), yHold = cN + 23, y1 = levelY(m1), shown = m1 - m0, cnt = m0;
     var setY = function (y) { F.depth(H - y, 60); placeLvl(lv, y); rows.forEach(function (r) { var c = +r.getAttribute('data-i') * ROW + ROW / 2; if (c >= y - 0.5 && !r.classList.contains('is-in')) { r.classList.add('is-in', 'is-reach'); } }); };
     var end = function () { ST.moments = m1; num.textContent = m1; if (cap) { cap.textContent = 'Yours'; } if (row) { row.classList.remove('is-next'); } };
@@ -855,11 +1037,11 @@
     var t = 0, dur = 2.0;
     KT.anim(function (dt) {
       t += dt; var p = Math.min(1, t / dur), e = 1 - Math.pow(1 - p, 1.25);
-      setY(y0 + (yHold - y0) * e); B.feed(e - 1e-6);
+      setY(y0 + (yHold - y0) * e); B.feed(e - 1e-6); setRing(m0 + (m1 - m0) * e * 0.985);
       var m = Math.min(m1 - 1, Math.floor(m0 + (m1 - m0) * e + 1e-6)); if (m !== cnt) { cnt = m; num.textContent = m; }
       var left = Math.max(1, m1 - m); if (left !== shown && p < 1) { shown = left; if (cap) { cap.textContent = left + (left === 1 ? ' moment' : ' moments') + ' to go'; } }
       if (p < 1) { return true; }
-      end(); thump('rise-thump'); F.lv = H - (cN - 23); F.tg = F.lv; setY(cN - 23); F.shove(-50);
+      end(); thump('rise-thump'); setRing(m1); F.lv = H - (cN - 23); F.tg = F.lv; setY(cN - 23); F.shove(-50);
       KT.spring({ x0: cN - 23, x1: y1, k: 120, c: 22, eps: 0.2, veps: 3, set: function (y) { setY(Math.min(y, cN - 23)); }, done: function () { wait(900, function () { renderYou(true); }); } });
       return false;
     });
@@ -868,7 +1050,7 @@
   /* ---------- Option 3: one sun dot on the You tab when something's ready (a 1px ink 12% rim, so it reads on white) ---------- */
   function paintDot() {
     var t = $('#tabbar [data-tab="you"]'); if (!t) { return; }
-    var on = OPT === '3' && ST.sealed40, d = $('.r16-dot', t);
+    var on = ON_YOU && ST.sealed40, d = $('.r16-dot', t);
     if (on && !d) { t.insertAdjacentHTML('beforeend', '<i class="r16-dot" aria-hidden="true"></i><span class="p8-sr r16-dot-sr">, a new look is ready</span>'); }
     if (!on && d) { d.remove(); var sr = $('.r16-dot-sr', t); if (sr) { sr.remove(); } }
   }
@@ -885,13 +1067,14 @@
   function paintMeta() {
     var c1 = $('#s-pool .r16-c1'), c2 = $('#s-pool .r16-c2'), m = $('#r16meta'), mw = $('#s-pool .r16-mkw'); if (!m) { return; }
     var st = STK.fd.state, on = linePid() === 'fd', prog = ST.poolNext <= 3 ? nextLine() : '';
-    var w = !on ? '' : st === 'risk' ? 'add anything to keep it' : st === 'frozen' ? (MODE === 'melt' ? 'Frozen · add anything or it melts' : 'Frozen · add anything to thaw it') : st === 'melted' ? 'Melted · add anything to start again' : '';
+    var w = !on ? '' : L4 ? (st === 'risk' ? LK.risk : st === 'frozen' ? LK.frozenMeta : '') :
+      st === 'risk' ? 'add anything to keep it' : st === 'frozen' ? (MODE === 'melt' ? 'Frozen · add anything or it melts' : 'Frozen · add anything to thaw it') : st === 'melted' ? 'Melted · add anything to start again' : '';
     if (mw) { mw.hidden = st === 'melted'; }
     c1.hidden = !!(w || prog); c2.hidden = true;
     m.textContent = w ? w + ' · ' : prog ? prog + ' · ' : '';
   }
   function decoPool() {
-    if (OPT !== '1') { return; }
+    if (!IN_POOL) { return; }
     var h = $('#s-pool #bhead'); if (!h || h._r16) { return; }
     if (S.pool !== 'fd') { return; }
     h._r16 = 1;
@@ -900,6 +1083,9 @@
       var cnt = $('#bcnt', cl2), pl = $('#bplan', cl2);
       cl2.innerHTML = '<span class="r16-mkw">' + markHTML('fd', 'meta') + ' · </span><span class="r16-c1"><span id="bcnt">' + (cnt ? cnt.innerHTML : '') + '</span> · </span><span class="r16-c2" hidden><span id="bplan">' + (pl ? pl.innerHTML : '') + '</span> · </span><span id="r16meta"></span>Example';
     }
+    /* the lock: the trust line under the header, shown while frozen ("Streak frozen · your money and cards work as normal", 13 ink 2) */
+    if (L4 && !$('#r16trust', h)) { var ctr = $('.b-ctr', h); if (ctr) { ctr.insertAdjacentHTML('afterend', '<p class="r16-trust" id="r16trust" hidden>' + esc(LK.trust) + '</p>'); } }
+    if (L4 && STK.fd.state === 'frozen') { showTrust(true); iceLater(); }
     paintMeta();
     requestAnimationFrame(function () { paintFrozen(h); });
   }
@@ -925,7 +1111,7 @@
   }
   /* Fill the card: your add is the one that crosses the line */
   function decoFill() {
-    if (OPT !== '1' || ST.poolNext !== 1) { return; }
+    if (!IN_POOL || ST.poolNext !== 1) { return; }
     var c = $('#r14card'); if (!c || c._r16) { return; }
     var pid = S.add && S.add.pid ? S.add.pid : (S.pool || 'fd'); if (pid !== 'fd') { return; }
     c._r16 = 1;
@@ -940,8 +1126,8 @@
       var was = LASTN; LASTN = S.n; if (was === null) { return; }
       var m = S.mine && S.mine[0]; if (!m || m.pool == null) { return; }
       wait(calm ? 300 : 2600, function () {
-        if (STK[m.pool] && STK[m.pool].state === 'frozen') { thaw(m.pool); }
-        if (OPT === '1' && m.pool === 'fd' && ST.poolNext === 1) { pushSealed(true); }
+        if (STK[m.pool] && STK[m.pool].state === 'frozen') { thaw(m.pool, 'you'); }
+        if (IN_POOL && m.pool === 'fd' && ST.poolNext === 1) { pushSealed(true); }
       });
     }, 250);
   }
@@ -1002,7 +1188,7 @@
      ===================================================================================================================================== */
   function decoCard() {
     var SH = window.R15.sheet && window.R15.sheet(), MY = window.R15.card && window.R15.card(); if (!SH || !MY || MY._r16 || !ST.on.fd) { return; }
-    MY._r16 = Look(MY.el, ST.on.fd, { C: MY, mask: MY.words });
+    MY._r16 = Look(MY.el, ST.on.fd, { C: MY, mask: MY.words, src: ST.on.fd === 'photo' ? ST.photo : null });
   }
 
   /* =====================================================================================================================================
@@ -1030,18 +1216,27 @@
     var k = t.getAttribute('data-r16'); e.preventDefault(); e.stopPropagation();
     if (k === 'close') { var SH = R15K.top(); if (SH) { R15K.closeSheet(SH); } }
     else if (k === 'puton') { putOn(); }
+    else if (k === 'wearit') { choose(true); }
+    else if (k === 'keep') { choose(false); }
+    else if (k === 'wear') { openWear(t.getAttribute('data-look'), t); }
     else if (k === 'pick') { picked(t.getAttribute('data-pid'), t); }
     else if (k === 'peelkey') { if (UN && UN.peel && UN.armed) { UN.peel.auto(0.9); } }
     else if (k === 'opensealed') {
-      if (OPT === '3' || t.closest('#r16sm')) { openUnlock({ from: t, where: t.closest('#r16sm') ? 'pool' : 'path', at: +(t.getAttribute('data-at') || 40) }); }
+      if (ON_YOU || t.closest('#r16sm')) { openUnlock({ from: t, where: t.closest('#r16sm') ? 'pool' : 'path', at: +(t.closest('[data-at]') ? t.closest('[data-at]').getAttribute('data-at') : 40) }); }
       else if (OPT === '2') { goHome(); }
       else { openPool(); }
     }
     else if (k === 'wallet') { if (ST.wallet.ready) { openPicker(t); } else { goYou(); } }
     else if (k === 'openpool') { openPool(t.getAttribute('data-pid')); }
   }, true);
-  function goYou() { var b = $('#tabbar [data-tab="you"]'); if (b) { b.click(); } }
-  function goHome() { var b = $('#tabbar [data-tab="home"]'); if (b) { b.click(); } }
+  /* Your photo: the picker's choice */
+  document.addEventListener('change', function (e) {
+    var f = e.target; if (!f || !f.matches || !f.matches('[data-r16file]') || !init()) { return; }
+    var file = f.files && f.files[0]; f.value = ''; if (file) { tick(false, 'photo'); pickedPhoto(file, f.closest('label')); }
+  });
+  /* the tabs (the Pool page is pushed, with no tab bar: from there the app's own go) */
+  function goYou() { var b = $('#tabbar [data-tab="you"]'); if (S.screen !== 'pool' && b) { b.click(); } else if (window.P8 && window.P8.go) { window.P8.go('you'); } }
+  function goHome() { var b = $('#tabbar [data-tab="home"]'); if (S.screen !== 'pool' && b) { b.click(); } else if (window.P8 && window.P8.go) { window.P8.go('home'); } }
   function openPool(pid) { if (window.P8 && window.P8.showPool) { window.P8.showPool(pid || 'fd'); } else { S.pool = pid || 'fd'; S.poolFrom = S.screen || 'home'; X.renderPool(); X.show('pool', 'push'); } }
 
   /* ---------- the switcher and the judge ---------- */
@@ -1049,10 +1244,18 @@
     if (!init()) { return; }
     while (R15K.top()) { R15K.closeSheet(R15K.top(), null, true); }
     var on = function (scr, fn) { if (S.screen !== scr) { if (scr === 'you') { goYou(); } else if (scr === 'home') { goHome(); } else { openPool('fd'); } wait(calm ? 0 : 450, fn); } else { fn(); } };
-    var home = OPT === '1' ? 'pool' : OPT === '2' ? 'home' : 'you';
+    var home = IN_POOL ? 'pool' : OPT === '2' ? 'home' : 'you';
+    var toLooks = function () { var h = $('#r16lkh'), sc = $('#r16ysc'); if (h && sc) { sc.scrollTop = Math.max(0, h.offsetTop - 64); } };
+    /* the lock's own: the look waiting on your path, Your looks, Your photo, a friend's photo moment that thaws a frozen streak */
+    if (L4 && (kind === 'pathunlock' || kind === 'pathpeel')) { on('you', function () { ST.sealed40 = true; LOOKAT[40] = null; paintDot(); wait(calm ? 0 : 300, function () { openUnlock({ where: 'path', at: 40, auto: kind === 'pathpeel', pick: kind === 'pathpeel' ? 'caustics' : null }); }); }); return; }
+    if (L4 && (kind === 'yourlooks' || kind === 'wear')) { on('you', function () { toLooks(); if (kind === 'wear') { wait(calm ? 0 : 500, function () { var b = $('#r16ygrid [data-r16="wear"]'); openWear(b ? b.getAttribute('data-look') : 'fizz', b); }); } }); return; }
+    if (L4 && kind === 'photo') { on('you', function () { toLooks(); var f = $('[data-r16file]'); if (f) { try { f.click(); } catch (e) {} } }); return; }
+    if (L4 && kind === 'share') { on('pool', function () { shareMoment('leo', 'fd'); }); return; }
+    if (L4 && (kind === 'thaw' || kind === 'melt')) { on('pool', function () { if (STK.fd.state !== 'frozen') { freeze('fd', true); } wait(calm ? 200 : 900, function () { shareMoment('leo', 'fd'); }); }); return; }
+    if (L4 && kind === 'skip') { on('pool', function () { if (STK.fd.state !== 'frozen') { freeze('fd'); } }); return; }
     if (kind === 'unlock' || kind === 'peel') {
       var auto = kind === 'peel';
-      if (OPT === '1') { on('pool', function () { if (!ST.chatSealed || ST.chatSealed.opened) { pushSealed(false); } wait(200, function () { openUnlock({ where: 'pool', auto: auto, pick: auto ? 'caustics' : null }); }); }); }
+      if (IN_POOL) { on('pool', function () { if (!ST.chatSealed || ST.chatSealed.opened) { pushSealed(false); } wait(200, function () { openUnlock({ where: 'pool', auto: auto, pick: auto ? 'caustics' : null }); }); }); }
       else if (OPT === '2') { on('home', function () { ST.wallet = { toGo: 0, ready: true }; decoHome(true); wait(200, function () { openPicker($('.r16-wpass')); if (auto) { wait(calm ? 0 : 900, function () { picked('st', null, true); }); } }); }); }
       else { on('you', function () { ST.sealed40 = true; openUnlock({ where: 'path', auto: auto, pick: auto ? 'caustics' : null }); }); }
     }
@@ -1066,6 +1269,7 @@
     else if (kind === 'skip') { on(home, function () { if (STK.fd.state === 'frozen') { if (MODE === 'melt') { melt('fd'); } } else { freeze('fd'); } }); }
     else if (kind === 'add') { on(home, addTwenty); }
     else if (kind === 'rise') { on('you', function () { wait(calm ? 0 : 700, function () { rise(); }); }); }
+    else if (kind === 'dot' && L4) { on('home', function () { ST.sealed40 = false; paintDot(); wait(calm ? 200 : 900, function () { ST.sealed40 = true; paintDot(); tick(false, 'dot'); }); }); }
     else if (kind === 'moment' || kind === 'wallet' || kind === 'dot') { play('sealed'); }
     else if (kind === 'looks') {
       if (!ST.on.fd) { ST.on.fd = 'caustics'; }
@@ -1074,14 +1278,15 @@
     }
     else if (kind === 'fill') { on('pool', function () { S.add.pid = 'fd'; S.add.amt = '40'; S.add.from = 'pool'; if (window.R14 && window.R14.open) { window.R14.open(''); } }); }
     else if (kind === 'sealed') {
-      if (OPT === '1') { on('pool', function () { if (window.R13B && window.R13B.friend) { window.R13B.friend(); wait(calm ? 300 : 2400, function () { pushSealed(true); }); } else { pushSealed(true); } }); }
+      if (L4) { on('pool', function () { if (window.R13B && window.R13B.friend) { window.R13B.friend(); wait(calm ? 300 : 2400, function () { pushSealed(true); }); } else { pushSealed(true); } }); }
+      else if (OPT === '1') { on('pool', function () { if (window.R13B && window.R13B.friend) { window.R13B.friend(); wait(calm ? 300 : 2400, function () { pushSealed(true); }); } else { pushSealed(true); } }); }
       else if (OPT === '2') { on('home', function () { ST.wallet = { toGo: 4, ready: false }; decoHome(true); walletRise(); }); }
       else { on('home', function () { ST.sealed40 = false; paintDot(); wait(calm ? 200 : 900, function () { ST.sealed40 = true; paintDot(); tick(false, 'dot'); }); }); }
     }
   }
   /* Add $20: through the locked add flow on the Pool page (option 1); elsewhere a direct demo of what it does */
   function addTwenty() {
-    if (OPT === '1' && window.R14 && window.R14.open && S.screen === 'pool') {
+    if (IN_POOL && window.R14 && window.R14.open && S.screen === 'pool') {
       S.add.pid = 'fd'; S.add.amt = '20'; S.add.from = 'pool';
       window.R14.open('');
       /* the fill plays itself (the locked sheet's own keyboard path, R14.confirm) */
@@ -1095,9 +1300,15 @@
 
   window.R16 = {
     opt: OPT, name: NK, mode: MODE, _pick: pickLook, _mini: miniHTML, picked: picked, openPicker: openPicker, paintFrozen: paintFrozen, fairLine: fairLine, NAMES: NAMES, LOOKS: LOOKS, ST: ST, STK: STK, log: LOG, play: play, unlock: openUnlock, putOn: putOn, freeze: freeze, thaw: thaw, melt: melt, rise: rise,
-    fillExtra: function (pid) { return OPT === '1' && ST.poolNext === 1 && (pid || 'fd') === 'fd' ? 22 : 0; },
+    LK: LK, choose: choose, wear: openWear, share: shareMoment, ice: function () { return pageIce('fd'); }, snd: function () { return window.R16C ? window.R16C.Snd.log : []; }, looks: paintLooks, LOOKAT: LOOKAT,
+    fillExtra: function (pid) { return IN_POOL && ST.poolNext === 1 && (pid || 'fd') === 'fd' ? 22 : 0; },
     renderYou: renderYou, levelY: levelY, un: function () { return UN; }, you: function () { return YOU; }, Look: Look, toast: toast, ROW: ROW, REL: REL, TH: TH, pushSealed: pushSealed, walletRise: walletRise,
-    feel: function () { var B = Build('feel'), u = 0; KT.anim(function (dt) { u += dt / 1.4; B.feed(Math.min(1, u)); if (u >= 1) { thump('feel'); return false; } return true; }); }
+    feel: function () { var B = Build('feel'), u = 0; KT.anim(function (dt) { u += dt / 1.4; B.feed(Math.min(1, u)); if (u >= 1) { thump('feel'); return false; } return true; }); },
+    /* the panel's Feel it: the freeze's cracks and creaks with their ticks, without the page (sound on) */
+    feelIce: function () {
+      var Sd = window.R16C && window.R16C.Snd; if (!Sd) { return; } Sd.unlock(); var t = 0, beats = [0, 0.16, 0.33, 0.5, 0.67, 0.84, 1.35], i = 0;
+      KT.anim(function (dt) { t += dt; while (i < beats.length && t >= beats[i]) { if (i === beats.length - 1) { Sd.crack(1); thump('feel-ice'); } else { Sd.crack(i ? 0.4 + 0.08 * i : 0.95); if (i === 0 || i === 2 || i === 4) { Sd.creak(0.5, 0.04); } tick(!i, 'feel-ice'); } i++; } return i < beats.length; });
+    }
   };
 
   document.addEventListener('DOMContentLoaded', function () {
@@ -1113,6 +1324,8 @@
       var t0 = still ? 0 : 700;
       if (r === 'unlock' || r === 'peel' || r === 'sealed' || r === 'rise') { wait(t0, function () { play(r); }); }
       else if (r === 'freeze') { if (still) { freeze('fd', true); } else { wait(t0, function () { play('freeze'); }); } }
+      else if (L4 && (r === 'thaw' || r === 'share')) { freeze('fd', true); if (!still) { wait(t0 + 500, function () { shareMoment('leo', 'fd'); }); } }
+      else if (L4 && (r === 'pathunlock' || r === 'pathpeel' || r === 'yourlooks' || r === 'wear')) { wait(t0, function () { play(r); }); }
       else if (r === 'thaw' || r === 'melt') { freeze('fd', true); if (!still) { wait(t0 + 500, function () { if (r === 'thaw') { addTwenty(); } else { melt('fd'); } }); } else if (r === 'melt') { STK.fd.state = 'melted'; repaintMarks('fd'); setLines('fd'); } else { thaw('fd'); } }
     };
     if (document.fonts && document.fonts.status !== 'loaded') { document.fonts.ready.then(go); } else { go(); }
