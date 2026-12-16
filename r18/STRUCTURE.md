@@ -1,7 +1,7 @@
 # Round 18 · New Pool, joining and DMs
 
 ## 18c · fix pass 2
-`FIXES-2.md` (the judges' second pass), done in its order; it wins over 18b and 18a below. Still all in `r18.js` / `r18.css`, plus one more line in `r17.js`. Everything is `?v=18c`. Switcher's `ROUND.optsSub` keeps the coordinator's "puts conversations in two tabs".
+`FIXES-2.md` (the judges' second pass), done in its order; it wins over 18b and 18a below. Still all in `r18.js` / `r18.css`, plus one more line in `r17.js`. Everything was `?v=18c` (now `?v=18d`). Switcher's `ROUND.optsSub` keeps the coordinator's "puts conversations in two tabs".
 1. **Every Pool card the round draws reads left-aligned** (`.r18-card { text-align: left }`): the DM card's "2 in" sits under "$0" though the message is right-aligned; sheets, chats and the web page too.
 2. **Step 3 under 700 tall**: "Who’s in?" takes the sheet header's title slot with "Example" under it (`npS3Short()` in `npTop()`), and the 26 title is dropped at that height only (a `max-height` media query); the sticky card is 168 × 106 (`npCardW()`); every small card (≤ 240, `.is-small`) crops its cover faces-first (`object-position: 50% 30%`). "Invite with a link" now comes after the friends at every height. At 390 × 664 four friends and Start show.
 3. **Said once**: Imani's intro is only the faces and "You and Imani" (the header keeps "No Pools together yet"); Dani's bar says only "Dani wants to message you."; the creator's first minute drops the faces line and captions the card "Nia, Tess and Kayla are in" (`.r18-firstcard__c`, 13 ink 3).
@@ -11,6 +11,8 @@
 7. **Jump in, the end**: the trust line and "Your card for Cabin weekend" share one slot (`.r18-inv__slot`); the line fades out, the new one fades in in its place, the dock keeps its height; nothing above moves.
 8. **Search fields on white sheets** ("Search people", "To: name or @username"): the soft fill (#F4F6F8), no shadow, as iOS's search bar on white; on sky pages (Messages' and Chats' Search) the field stays white with the hairline-soft shadow. **Gate question:** this is a `search-field` variant for sheets that DESIGN.md doesn't have yet; lock it or not.
 9. **The Posted toast** sits 8pt clear of the tab bar's top edge, the raised + included, with the float shadow.
+
+**18d** (the iPhone 15 Safari check of 18c): a card under 130 tall (`is-tiny`: step 3's 168 × 106, step 1's 200 × 126 with the keyboard up) has the band max(56, h × 0.5), padding 10/14, the amount in money-row and 20 faces, so the name sits wholly on the photo (a check: every small card's name ≥ 6pt above the surface, at rest, through the swell and tilted 25° each way); everything is `?v=18d`; checks 414 of 414.
 
 ## 18b · fix pass 1
 `FIXES-1.md` (three blind judges and a real iPhone 15 Safari check), done in its order; the sections below describe 18a and this one wins where they differ. Still all in `r18.js` / `r18.css`, plus one line in `r17.js`. Everything was `?v=18b` (`index.html`, the panel's `V` and `LINK`, `/r18/j/`'s og:url and forward, the share link); now `?v=18c`.

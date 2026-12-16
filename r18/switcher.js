@@ -12,10 +12,10 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=18c';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var V = '?v=18d';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
   var KEY = 'r18-ratings';                            /* where the ratings live in localStorage */
   var APP = function () { return window.R18; };       /* the round's API: .play(kind) */
-  var LINK = function (opt, extra) { return location.pathname + '?msg=' + opt + '&s=' + (opt === '1' ? 'moments' : 'home') + (extra || '') + '&v=18c&review=1'; };
+  var LINK = function (opt, extra) { return location.pathname + '?msg=' + opt + '&s=' + (opt === '1' ? 'moments' : 'home') + (extra || '') + '&v=18d&review=1'; };
   var CUR1 = function () { return window.R18 ? window.R18.msg : '1'; };
   var LINK2 = LINK, CUR2 = CUR1;
   var NEEDS = {};

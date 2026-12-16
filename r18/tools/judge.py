@@ -551,6 +551,36 @@ def check(b):
     ok('keyboard up (390 × 330): the whole card is inside the view (under the header, above the field), at least 200 × 126; the ideas hidden; the title clear of the grabber', v[8] >= v[10] and v[9] <= v[0] and v[4] >= 199.5 and v[14] >= 125.5 and v[12] >= v[11] and v[1] <= v[13] + 1 and S.ev("!document.querySelector('.r18-ideas')||!document.querySelector('.r18-ideas').offsetHeight"), v)
     S.close()
 
+    # ---- 18d: every small card the round draws: the name wholly on the photo, its bottom ≥ 6pt above the water's surface, at rest and
+    # through the swell and the tilt (the phone tilted 25° each way) ----
+    GAPJS = """(function(){return [].filter.call(document.querySelectorAll('#app .r18-card'),function(c){return c.offsetWidth&&c.offsetWidth<=240.5&&c._r18C&&!c.classList.contains('is-covered')&&c.getBoundingClientRect().width>0}).map(function(c){var C=c._r18C,F=C.F,n=c.querySelector('.r18-card__name'),r=c.getBoundingClientRect(),k=r.height/c.offsetHeight,nb=(n.getBoundingClientRect().bottom-r.top)/k,m=1e9;
+      for(var x=0;x<=c.offsetWidth;x+=2){m=Math.min(m,F.sy(x))}return [Math.round(c.offsetWidth),Math.round(c.offsetHeight),+(m-nb).toFixed(2),c.classList.contains('is-tiny')]})})()"""
+    def small_cards(S):
+        worst = {}
+        for g, on in ((0, False), (0.436, True), (-0.436, True), (0, False)):
+            S.ev("(function(){var T=R12.kit.T;T.on=%s;T.g=%s})()" % ('true' if on else 'false', g))
+            for _ in range(int(1000 / STEP)):
+                S.frame()
+                for c in S.ev(GAPJS):
+                    k = (c[0], c[1], c[3]); worst[k] = min(worst.get(k, 1e9), c[2])
+        S.ev("(function(){var T=R12.kit.T;T.on=false;T.g=0})()")
+        return worst
+    for label, link, h, steps in (('step 3 at 390 × 664 (168 × 106)', A + 'msg=3&s=new&step=3', 664, None), ('step 1, the keyboard up at 390 × 330 (200 × 126)', A + 'msg=1&s=new&step=1', 330, 'name'),
+                                  ('step 3 at 390 × 844 (240 × 151)', A + 'msg=1&s=new&step=3', 844, None), ('the DM card (240 × 151)', A + 'msg=1&s=home&r18=dmpool', 844, 'wait'), ('the creator\'s first minute (240 × 151)', A + 'msg=1&s=pool&p=mine&first=1', 844, None)):
+        S = Session(b, link, h=h, scale=1); S.run(2200)
+        if steps == 'name':
+            name1(S); S.run(500)
+        elif steps == 'wait':
+            S.run(15000)
+        w = small_cards(S)
+        tiny = [k for k in w if k[1] < 130]
+        ok('small cards · %s: the name sits wholly on the photo, its bottom ≥ 6pt above the surface at rest, through the swell and tilted 25° each way (closest %s pt)' % (label, min(w.values()) if w else '–'), bool(w) and all(v >= 6 for v in w.values()) and all(k[2] for k in tiny), w)
+        S.close()
+    S = Session(b, A + 'msg=3&s=new&step=3', h=664, scale=1); S.run(2200)
+    v = S.ev("(function(){var c=document.querySelector('.r18-npsh .r18-card'),a=getComputedStyle(c.querySelector('.r18-card__amt')),i=getComputedStyle(c.querySelector('.k-card__in')),f=c.querySelector('.r18-card__faces .k-av').getBoundingClientRect(),F=c._r18C.F;return [a.fontFamily,a.fontSize,i.paddingTop,i.paddingLeft,Math.round(f.width),Math.round(F.lv),c.offsetHeight]})()")
+    ok('a card under 130 tall: the band max(56, h × 0.5) (56 on the 106 card), padding 10/14, the amount in money-row (Titan One 20), the faces shrunk to 20 inside the band', 'Titan One' in v[0] and v[1] == '20px' and v[2] == '10px' and v[3] == '14px' and v[4] == 20 and v[5] == 56 and v[6] == 106, v)
+    S.close()
+
     # ---- where messages live ----
     S = Session(b, A + 'msg=1&s=moments', scale=1); S.run(2200)
     ok('option 1: Moments has one message button at the right of its title row: icon-button-soft as Home\'s New Pool (44, the soft fill, no shadow), with the sun dot while unread',
@@ -766,7 +796,7 @@ def check(b):
     ok('…its button: the toast "Example · sign-up is Round 19"', 'toast:Example · sign-up is Round 19' in S.ev(LOGJS))
     S.close()
     jp = (ROOT / 'r18' / 'j' / 'index.html').read_text() if (ROOT / 'r18' / 'j' / 'index.html').exists() else ''
-    ok('the link page /r18/j/: og:title "Kayla invited you to Cabin weekend", og:description "Jump in on Pool · Example", og:image the absolute 1200 × 630 og-cabin.png, forwarding to /r18/?s=invite&v=18c', 'content="Kayla invited you to Cabin weekend"' in jp and 'content="Jump in on Pool · Example"' in jp and 'https://pool-app-prototypes.vercel.app/r18/img/og-cabin.png' in jp and 's=invite&amp;v=18c' in jp.replace('s=invite&v=18c', 's=invite&amp;v=18c') and 'v=18a' not in jp and 'v=18b' not in jp and Image.open(ROOT / 'r18' / 'img' / 'og-cabin.png').size == (1200, 630))
+    ok('the link page /r18/j/: og:title "Kayla invited you to Cabin weekend", og:description "Jump in on Pool · Example", og:image the absolute 1200 × 630 og-cabin.png, forwarding to /r18/?s=invite&v=18d', 'content="Kayla invited you to Cabin weekend"' in jp and 'content="Jump in on Pool · Example"' in jp and 'https://pool-app-prototypes.vercel.app/r18/img/og-cabin.png' in jp and 's=invite&amp;v=18d' in jp.replace('s=invite&v=18d', 's=invite&amp;v=18d') and not any(('v=18' + x) in jp for x in 'abc') and Image.open(ROOT / 'r18' / 'img' / 'og-cabin.png').size == (1200, 630))
     im = Image.open(ROOT / 'r18' / 'img' / 'og-cabin.png').convert('RGB'); W, H = im.size
     edge = [im.getpixel((x, y)) for x in range(0, W, 6) for y in (0, 1, H - 2, H - 1)] + [im.getpixel((x, y)) for y in range(0, H, 6) for x in (0, 1, W - 2, W - 1)]
     white = sum(1 for c in edge if min(c) > 244) / len(edge)

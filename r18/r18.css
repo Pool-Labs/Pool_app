@@ -196,6 +196,13 @@
 .r18-card .p8-cbot .k-faces > .k-av + .k-av { margin-left: -8px; }
 .r18-card.is-light .p8-cbot .k-faces > .k-av { box-shadow: 0 0 0 2px rgba(255, 255, 255, .92); }
 .r18-card__meta { display: block; }
+/* 18d: a card under 130 tall: padding 10/14, the amount in money-row (Titan One 20), the faces stack shrunk to fit the band */
+.r18-card.is-tiny .k-card__in { padding: 10px 14px; }
+.r18-card.is-tiny .k-card__amt { font: var(--font-weight-money) var(--text-money-row) / 1 var(--font-money); }
+.r18-card.is-tiny .p8-cmoney .k-card__meta { margin-top: 2px; }
+.r18-card.is-tiny .p8-cbot .k-faces > .k-av { width: 20px; height: 20px; box-shadow: 0 0 0 1.5px var(--c); }
+.r18-card.is-tiny.is-light .p8-cbot .k-faces > .k-av { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .92); }
+.r18-card.is-tiny .p8-cbot .k-faces > .k-av + .k-av { margin-left: -6px; }
 /* the Home front card for a Pool made this round wears the same band */
 .r18-hfront { --c: #D93042; }
 .r18-hfront.is-light .k-card__amt, .r18-hfront.is-light .k-card__meta { color: var(--color-ink); text-shadow: none; }

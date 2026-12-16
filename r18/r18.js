@@ -699,7 +699,10 @@
   var NPPEOPLE = ['ana', 'leo', 'maya', 'jo', 'sam', 'kai'];
   function npCardW() { var short = window.innerHeight < 700; return NP && NP.step === 3 ? (short ? 168 : 240) : (short ? 280 : 350); } /* 18c: step 3 at 168 × 106 under 700 tall (four friends and Start show) */
   function npS3Short() { return !!NP && NP.step === 3 && window.innerHeight < 700; }
-  function bandH(h) { return Math.max(80, Math.round(h * 0.41)); }
+  /* the water band's depth; 18d: a card under 130 tall (the step 3 sticky card, step 1's with the keyboard up) keeps half of it for the
+     photo, so the name sits wholly on the photo, well above the water */
+  function bandH(h) { return h < 130 ? Math.max(56, Math.round(h * 0.5)) : Math.max(80, Math.round(h * 0.41)); }
+  function tinyCls(el, w) { el.classList.toggle('is-tiny', w / 1.586 < 130); }
   /* ---------- the card being made: Home's front card as it will look in your Wallet (k-card: the cover above, its top scrim, the Pool's
      water band at the bottom with the name, the amount in Titan One and the faces stack with "1 in"). No photo yet: the card is the Pool's
      colour with the water's deepening. The water is R14's engine (the Pool page's own), so it tilts with the phone and takes the drop ---------- */
@@ -715,6 +718,7 @@
       '</div>';
     var el = C.el = $('.r18-card', host), sea = $('.r18-card__sea', el), fx = $('.r18-card__fx', el);
     el.classList.toggle('is-small', (o.w || 350) <= 240); /* 18c: a small card's cover is cropped faces-first */
+    tinyCls(el, o.w || 350); el._r18C = C; /* 18d: under 130 tall: 10/14 padding, money-row amount, smaller faces */
     C.paint = function () {
       var c = COLS[C.col];
       el.style.setProperty('--c', c.c); el.style.setProperty('--cd', c.band); el.style.setProperty('--ck', c.dark); el.style.setProperty('--cw', c.word);
@@ -729,7 +733,7 @@
     C.F = KT.Fluid(sea, { cls: 'r18-card__fl', color: COLS[C.col].c, deep: COLS[C.col].band, line: 'rgba(255,255,255,.42)', lineW: 1.1, c: 430, damp: 2.4, tiltK: 0.1, depth: bandH(el.offsetHeight || 221), swell: 1.4, swellS: 0.55, amb: 1 });
     C.size = function (w, anim, done) {
       var w0 = el.offsetWidth || w, h1 = Math.round(w / 1.586);
-      var go = function (v) { var ww = w0 + (w - w0) * v; el.style.setProperty('--w', ww.toFixed(2) + 'px'); el.classList.toggle('is-small', ww <= 240.5); if (!C.covered) { C.F.depth(bandH(ww / 1.586)); C.F.lv = C.F.tg; } };
+      var go = function (v) { var ww = w0 + (w - w0) * v; el.style.setProperty('--w', ww.toFixed(2) + 'px'); el.classList.toggle('is-small', ww <= 240.5); tinyCls(el, ww); if (!C.covered) { C.F.depth(bandH(ww / 1.586)); C.F.lv = C.F.tg; } };
       if (!anim || calm) { go(1); if (done) { done(); } return; }
       present(go, done, 21, 0.8);
     };
@@ -1081,7 +1085,7 @@
   function bump(el, s) { if (!el || calm) { return; } KT.spring({ x0: s, x1: 1, k: 420, c: 2 * 0.6 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { el.style.transform = 'scale(' + v.toFixed(4) + ')'; }, done: function () { el.style.transform = ''; } }); }
   /* ---------- Invite with a link: the share sheet (navigator.share), or the link copied ---------- */
   function shareLink(name, from) {
-    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=18c', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
+    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=18d', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
     tick(); log('share');
     if (navigator.share && !still) { navigator.share(data).catch(function () {}); return; }
     try { if (navigator.clipboard) { navigator.clipboard.writeText(url).catch(function () {}); } } catch (e) {}
@@ -1146,7 +1150,7 @@
       w._r18v = 1; w.style.webkitMaskImage = m; w.style.maskImage = m; c.classList.add('r18-veiled');
     });
   }
-  function placeGhost(G, x, y, w) { G.ghost.style.left = x.toFixed(2) + 'px'; G.ghost.style.top = y.toFixed(2) + 'px'; G.el.style.setProperty('--w', w.toFixed(2) + 'px'); if (!G.covered) { G.F.depth(bandH(w / 1.586)); G.F.lv = G.F.tg; } }
+  function placeGhost(G, x, y, w) { G.ghost.style.left = x.toFixed(2) + 'px'; G.ghost.style.top = y.toFixed(2) + 'px'; G.el.style.setProperty('--w', w.toFixed(2) + 'px'); tinyCls(G.el, w); if (!G.covered) { G.F.depth(bandH(w / 1.586)); G.F.lv = G.F.tg; } }
   /* from Home: the card grows to 350 × 221 and lifts (Card present's spring) while the sheet drops away (240ms); Home is behind with its
      Wallet; the card glides into the front slot while the old front card folds back into the stack (Home's FLIP), a thump. 500ms later the
      new Pool opens, Home's own way into a Pool (Apple Wallet adding a card: it drops into the stack) */
