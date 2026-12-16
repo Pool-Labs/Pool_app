@@ -12,10 +12,10 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=17h';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var V = '?v=17i';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
   var KEY = 'r17h-ratings';                           /* where the ratings live in localStorage (the final lock's own) */
   var APP = function () { return window.R17; };       /* the round's API: .play(kind) */
-  var LINK = function (opt, extra) { return location.pathname + '?s=discover' + (extra || '') + '&v=17h'; };
+  var LINK = function (opt, extra) { return location.pathname + '?s=discover' + (extra || '') + '&v=17i'; };
   var CUR1 = function () { return '17h'; };
   var LINK2 = LINK, CUR2 = CUR1;
   var NEEDS = {};
@@ -27,7 +27,7 @@
   /* each change: 17g | 17h of the same state. marks: [x, y, note] in the image's own points (w × h), on the After side */
   var CHANGES = [
     { title: 'A friend’s page: Message is the button', w: 390, h: 844, before: 'x-friend-before', after: 'x-friend-after', play: 'message',
-      marks: [[300, 801, 'One sun: Message Nia. It opens You and Nia, a Pool of two (money optional). Make a plan and its sheet are gone; Imani gets the same']] },
+      marks: [[300, 801, 'One sun: Message Nia. It opens a DM with Nia. Make a plan and its sheet are gone; Imani gets the same']] },
     { title: 'Discover: one search, and no rank row', w: 390, h: 1160, before: 'x-dx-before', after: 'x-dx-after', play: 'search',
       marks: [[340, 126, 'The filter is one search: “Find a plan”, For you under it'], [195, 1012, 'The rank row (Friends’ Pools this month) is cut; leaderboards move to You (R20)']] },
     { title: 'A plan you joined: Reminders', w: 390, h: 844, before: 'x-joined-before', after: 'x-joined-after', play: 'reminders', clips: ['k-notify'], caps: ['How reminders arrive (example)'],

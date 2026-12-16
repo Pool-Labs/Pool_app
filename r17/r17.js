@@ -559,7 +559,7 @@
       '<img src="' + tileSrc(m) + '" alt="" draggable="false">' + st + '</button>';
   }
   /* 17h · the friend’s action, final (his board note, 16 Dec: "Change the button to message ‘name’ because if they are already in several pools
-     then that’s already done"): one sun, "Message Nia", opening "You and Nia", the Pool of two (money optional). Everyone gets it, Imani too.
+     then that’s already done"): one sun, "Message Nia", opening a DM with Nia. Chat in every Pool and DMs with anyone were always the plan (16 Dec). Everyone gets it, Imani too.
      Plans and money start inside that chat (R18). */
   function actHTML(id) { return '<button type="button" class="r17-sun" data-r17="dm">Message ' + esc(nm(id)) + '</button>'; }
   function friendHTML(id) {
@@ -627,16 +627,16 @@
     };
     s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
   }
-  /* "Message Nia": a Pool of two with no money needed (a Pool page shell: the header, an empty state, the composer with Drippy’s button) */
+  /* "Message Nia": a DM (the Pool chat's locked parts: the header, an empty state, the composer). DMs with anyone are core (16 Dec); the inbox is R18's */
   function pushDM(now) {
     var id = FR.who; if (!id) { return; }
     var app = $('#app'), s = sec('dm'), name = esc(nm(id));
     if (!s) { s = document.createElement('section'); s.id = 's-dm'; s.className = 'k-screen p8-scr p8-pushed r17-dm'; app.insertBefore(s, $('#tabbar')); }
-    s.setAttribute('aria-label', 'You and ' + nm(id));
+    s.setAttribute('aria-label', 'Message ' + nm(id));
     s.innerHTML = '<header class="b-head r17-dmhead"><div class="b-bar"><button class="b-circ" data-r17="dmback" aria-label="Back to ' + name + '">' + ico('back') + '</button><span></span></div>' +
-      '<div class="b-ctr"><h1 class="b-name">You and ' + name + '</h1><p class="b-cline">A Pool of two · Example</p></div></header>' +
+      '<div class="b-ctr"><h1 class="b-name">' + name + '</h1><p class="b-cline">Example</p></div></header>' +
       '<div class="r17-dmbody"><span class="r17-dmf"><img src="' + faceSrc(id) + '" alt=""><img src="' + faceSrc('you') + '" alt=""></span>' +
-      '<p class="r17-dmempty">Say hi, share a moment or plan something. Money is optional here.</p></div>' +
+      '<p class="r17-dmempty">Say hi, send a sticker or plan something.</p></div>' +
       '<div class="b-comp r17-dmcomp"><form class="b-form" data-r17form autocomplete="off">' +
       '<button type="button" class="b-plus" data-r17="dmplus" aria-label="Add money to this Pool">' + ico('plus') + '</button>' +
       '<input type="text" placeholder="Message ' + name + '" aria-label="Message ' + name + '" enterkeyhint="send">' +
@@ -1327,7 +1327,7 @@
     else if (k === 'sealed') { openPool('fd', 'sealed'); }
     else if (k === 'dm') { tick(); pushDM(); }
     else if (k === 'dmback') { popDM(); }
-    else if (k === 'dmplus') { tick(); toast('Example · money is optional in a Pool of two'); }
+    else if (k === 'dmplus') { tick(); toast('Example · start a Pool from here: name it, then add people'); }
     else if (k === 'dmdri') { tick(); toast('Example · Drippy helps plan in here too'); }
     else if (k === 'stk') { var it = itemOf(t); if (M.pop && M.pop.item === it) { closeStickers(); } else { openStickers(it, e.detail === 0, 'btn'); } }
     else if (k === 'tb') { pickTapback(t); }

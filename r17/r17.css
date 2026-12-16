@@ -350,7 +350,7 @@ html.r6-still.r17 .r17-pin, html.r6-still.r17 .r17-orow, html.r6-still.r17 .dx-l
 #s-friend.r14-back.is-back { transform: scale(.94); border-radius: var(--rounded-card); overflow: hidden; }
 #s-friend.r14-back::after { content: ""; position: absolute; z-index: 20; inset: 0; background: color-mix(in srgb, var(--color-ink) 10%, transparent); opacity: 0; pointer-events: none; transition: opacity var(--duration-slow) var(--ease); }
 #s-friend.r14-back.is-back::after { opacity: 1; }
-/* option 2: a Pool of two (the Pool page's header and composer, on the sky tint; no water: money is optional) */
+/* the DM (the Pool page's header and composer, on the sky tint; no water: a DM holds no money) */
 #s-dm { --b-bg: var(--color-pool-sky-tint); background: var(--b-bg); z-index: 14; box-shadow: -14px 0 40px -26px color-mix(in srgb, var(--color-ink) 45%, transparent); }
 #s-dm .b-i, #s-dm .b-bar svg, #s-dm .b-form svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 #s-dm .b-head::after { opacity: 0; }
