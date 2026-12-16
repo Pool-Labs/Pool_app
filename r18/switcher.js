@@ -12,16 +12,16 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=18b';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var V = '?v=18c';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
   var KEY = 'r18-ratings';                            /* where the ratings live in localStorage */
   var APP = function () { return window.R18; };       /* the round's API: .play(kind) */
-  var LINK = function (opt, extra) { return location.pathname + '?msg=' + opt + '&s=' + (opt === '1' ? 'moments' : 'home') + (extra || '') + '&v=18b&review=1'; };
+  var LINK = function (opt, extra) { return location.pathname + '?msg=' + opt + '&s=' + (opt === '1' ? 'moments' : 'home') + (extra || '') + '&v=18c&review=1'; };
   var CUR1 = function () { return window.R18 ? window.R18.msg : '1'; };
   var LINK2 = LINK, CUR2 = CUR1;
   var NEEDS = {};
   /* Round 18 (BRIEF.md): the inbox is the only thing with options; New Pool, the invite and DMs are shared by all three. Only what's new */
   var ROUND = { title: 'Round 18 · New Pool, joining and DMs', status: 'Start a Pool (the card is the progress), the other end of the invite, and DMs. Where messages live is the one choice: three options. Everything else is the same in all three.',
-                optsTitle: 'Where messages live', optsSub: 'Tap one to open it. My pick is 3: people look for a conversation in one place (WhatsApp, Messages and Snapchat list groups and people together), Pools are group chats, and Instagram moved its own inbox from the top right into its tab bar in 2025. Against it: Home gets longer and a Pool shows twice (card and row). 1 keeps money and chatting apart but splits conversations across two tabs.',
+                optsTitle: 'Where messages live', optsSub: 'Tap one to open it. My pick is 3: people look for a conversation in one place (WhatsApp, Messages and Snapchat list groups and people together), Pools are group chats, and Instagram moved its own inbox from the top right into its tab bar in 2025. Against it: Home gets longer and a Pool shows twice (card and row). 1 keeps money and chatting apart but puts conversations in two tabs.',
                 topTitle: 'What’s new', topSub: 'Each piece moving, cropped to what moves. Replay, or try it in the prototype.',
                 changesTitle: 'Before | after', changesSub: 'Only where a before exists. Drag across each picture: R17 on the left, R18 on the right.' };
   var OPTS = [{ id: '1', name: 'Messages on Moments', state: 'Instagram’s feed inbox', img: 'p-o1' }, { id: '2', name: 'Every chat behind one button', state: 'Pools and DMs together', img: 'p-o2' }, { id: '3', name: 'Chats on Pools', state: 'My pick · WhatsApp, Messages', img: 'p-o3' }];

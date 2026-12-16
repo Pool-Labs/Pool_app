@@ -242,6 +242,7 @@
 .r18-step { padding-top: var(--spacing-xl); }
 .r18-np__h { font: var(--font-weight-display) var(--text-display-pool) / var(--leading-display-pool) var(--font-display); letter-spacing: var(--tracking-display); font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; color: var(--color-ink); }
 .r18-npsh.is-short .r18-np__h, .r18-npsh.is-noideas .r18-ideas { display: none; }
+@media (max-height: 699.98px) { .r18-npsh.is-s3 .r18-step[data-step="3"] .r18-np__h { display: none; } .r18-npsh.is-s3 .r18-step[data-step="3"] { padding-top: var(--spacing-xs); } }
 /* 18b: the keyboard up: tighter, so the whole card, the field and Next fit a 390 × 330 view */
 .r18-npsh.is-short .r15-top { margin-top: 10px; } /* the two-line title clears the grabber */
 .r18-npsh.is-short .r18-npb { padding: var(--spacing-xs) 0; }
@@ -327,6 +328,8 @@ button.r18-set__r:active { opacity: .6; }
 .r18-inv__who img { width: 40px; height: 40px; border-radius: var(--rounded-full); object-fit: cover; }
 .r18-inv__who p { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
 .r18-inv__cw { width: 100%; margin-top: var(--spacing-lg); }
+.r18-inv__slot { position: relative; display: flex; flex-direction: column; align-items: center; width: 100%; margin-top: var(--spacing-md); }
+.r18-inv__slot .r18-inv__yours { position: absolute; left: 0; right: 0; top: 0; margin: 0; }
 .r18-inv__yours { margin-top: var(--spacing-md); font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
 .r18-going { display: flex; align-items: center; gap: var(--spacing-sm); margin-top: var(--spacing-lg); }
 .r18-going__f { display: inline-flex; }
@@ -336,7 +339,7 @@ button.r18-set__r:active { opacity: .6; }
 .r18-gf--gap + .r18-gf { margin-left: 0; }
 .r18-gf.is-me + .r18-gf { margin-left: -8px; }
 .r18-going__t { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
-.r18-inv__trust { max-width: 320px; margin-top: var(--spacing-md); font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r18-inv__trust { max-width: 320px; margin-top: 0; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
 .r18-inv__dock { width: 100%; margin-top: var(--spacing-xl); display: flex; flex-direction: column; gap: var(--spacing-sm); }
 .r18-textbtn { height: var(--spacing-touch); border: 0; background: none; color: var(--color-ink); font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
 .r18-fx--sheet { position: absolute; z-index: 9; inset: 0; }
@@ -396,10 +399,10 @@ button.r18-set__r:active { opacity: .6; }
 .r18-wdc[aria-checked="true"] { background: var(--color-ink); color: var(--color-bg); }
 .r18-wdc:active { transform: scale(.94); }
 /* 18b: the start screen's header takes the page colour blurred (82%), with the 8pt fade under it (DESIGN.md's header rule) */
-.r18-startl .dx-ltop { background: color-mix(in srgb, var(--color-bg) 82%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); }
-.r18-startl .dx-ltop::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: linear-gradient(rgba(255, 255, 255, .82), rgba(255, 255, 255, 0)); pointer-events: none; }
+.r18-startl .dx-ltop { background: color-mix(in srgb, var(--t-surface) 93%, transparent); -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5); }
+.r18-startl .dx-ltop::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px; background: linear-gradient(color-mix(in srgb, var(--t-surface) 93%, transparent), color-mix(in srgb, var(--t-surface) 0%, transparent)); pointer-events: none; }
 /* the low toast: just above the tab bar */
-#app .r16-toast.r18-low { top: auto; }
+#app .r16-toast.r18-low { top: auto; box-shadow: var(--shadow-float); }
 
 @media (prefers-reduced-motion: reduce) {
   .r18-seg.is-anim .r18-seg__t, .r18-card__cov, .r18-card__mul, .r18-sw { transition: none; }
@@ -422,7 +425,8 @@ button.r18-set__r:active { opacity: .6; }
 /* 18b · the Pool's card, small (240): in a DM as your message, and as the creator's first moment */
 .r18-mount { display: block; }
 .r18-dmc .r18-card { margin: 0; }
-.r18-firstcard { display: flex; justify-content: center; margin: var(--spacing-md) 0 var(--spacing-xs); }
+.r18-firstcard { display: flex; flex-direction: column; align-items: center; margin: var(--spacing-md) 0 var(--spacing-xs); }
+.r18-firstcard__c { margin-top: var(--spacing-sm); font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
 /* 18b · Chats' Pool rows: Messages' group avatar (two faces at 30 with a 2pt white ring, the second down-right) and the mini Pool card as a badge */
 .r18-gav { position: relative; display: block; background: none; overflow: visible; }
 .r18-gav__f { position: absolute; width: 30px; height: 30px; border-radius: var(--rounded-full); object-fit: cover; box-shadow: 0 0 0 2px var(--color-bg); background: var(--color-soft); }
@@ -430,10 +434,13 @@ button.r18-set__r:active { opacity: .6; }
 .r18-gav__f--1 { left: 14px; top: 14px; }
 .r18-gav__m { position: absolute; right: -4px; bottom: -1px; box-shadow: 0 0 0 2px var(--color-bg); }
 /* 18b · the invite card's words left-aligned as on Home; its faces said once (the going row carries them) */
-.r18-inv .r18-card { text-align: left; }
+/* 18c: every Pool card the round draws reads left-aligned, as on Home (a right-aligned message or a centred sheet never leaks in) */
+.r18-card { text-align: left; }
+/* 18c: a small card's cover is cropped faces-first */
+.r18-card.is-small .r18-card__ph, .r18-card.is-small .r18-card__mul img { object-position: 50% 30%; }
 .r18-inv .r18-card__faces { display: none; }
 .r18-inv__trust[hidden] { display: none; }
 /* 18b: Search people is the search-field part exactly (white, the hairline-soft shadow, no 1px outline) */
-.r18-npsh .r18-srch .r17-srch__f { box-shadow: var(--shadow-hairline); }
-.r18-npsh .r18-srch .r17-srch__f:focus-within { box-shadow: var(--shadow-float); }
-#s-home .r18-veiled .p10-wtop, #s-home .r18-veiled > .k-card__in { visibility: hidden; }
+/* 18c: on a white sheet the search field takes the soft fill, no shadow (iOS's search bar on white); on sky pages it stays white with the shadow */
+.r18-sheet .r18-srch .r17-srch__f, .r18-sheet .r18-srch .r17-srch__f:focus-within { background: var(--color-soft); box-shadow: none; }
+/* 18c: the cards behind dim under the moving card with a mask (veil() in r18.js), never hide */

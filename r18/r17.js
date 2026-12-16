@@ -1078,7 +1078,8 @@
   function whenShort(o) { return rep(o) ? o.next.split(',')[0] + ' ' + o.time : o.short; }
   function planRowHTML() {
     var l = myPlans(); if (!l.length) { return ''; }
-    return '<button type="button" class="r17-yp" id="r17yp" data-r17="plans"><span class="r17-t"><b>Your plans</b><span>' + esc(l[0].title + ' · ' + whenShort(l[0])) + '</span></span>' + ico('chev', 'r17-chev') + '</button>';
+    var o = l[0], line = rep(o) ? esc(o.title + ' · ') + REPEAT + esc(o.ev + ' · ' + o.time) : esc(o.title + ' · ' + whenShort(o)); /* R18 patch (18c): a repeating plan reads as in the list it opens */
+    return '<button type="button" class="r17-yp" id="r17yp" data-r17="plans"><span class="r17-t"><b>Your plans</b><span>' + line + '</span></span>' + ico('chev', 'r17-chev') + '</button>';
   }
   function refreshPlans() {
     var hd = $('#r17dxb .dx-page'), old = $('#r17yp'), html = planRowHTML(), sr = $('#r17srch');

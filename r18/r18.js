@@ -113,7 +113,7 @@
   function toast(m, low) {
     if (R16 && R16.toast) { R16.toast(m); }
     var t = $('#app .r16-toast'), tb = $('#tabbar');
-    if (t) { clearTimeout(t._r18); if (low && tb) { t.classList.add('r18-low'); t.style.bottom = (appRect().bottom - tb.getBoundingClientRect().top + 12) + 'px'; t._r18 = setTimeout(function () { t.classList.remove('r18-low'); t.style.bottom = ''; }, still ? 600000 : 2900); } else { t.classList.remove('r18-low'); t.style.bottom = ''; } }
+    if (t) { clearTimeout(t._r18); if (low && tb) { var top = $$('*', tb).concat([tb]).reduce(function (m, e) { var r = e.getBoundingClientRect(); return r.height ? Math.min(m, r.top) : m; }, 1e9); t.classList.add('r18-low'); t.style.bottom = (appRect().bottom - top + 8) + 'px'; t._r18 = setTimeout(function () { t.classList.remove('r18-low'); t.style.bottom = ''; }, still ? 600000 : 2900); } else { t.classList.remove('r18-low'); t.style.bottom = ''; } }
     log('toast:' + m);
   }
   function wait(ms, fn) { if (still || ms <= 0) { fn(); return; } var t = 0; KT.anim(function (dt) { t += dt * 1000; if (t >= ms) { fn(); return false; } return true; }); }
@@ -424,7 +424,7 @@
   function introHTML(id) {
     var shared = sharedPools(id);
     return '<div class="r18-intro" id="r18intro"><span class="r17-dmf r18-dmf"><img src="' + faceSrc('you') + '" alt=""><img src="' + faceSrc(id) + '" alt=""></span>' +
-      '<p class="r18-empty__t">You and ' + esc(nm(id)) + '</p><p class="r18-empty__s">' + (shared.length ? 'In ' + esc(shared[0].name) + ' together' : 'No Pools together yet') + '</p></div>';
+      '<p class="r18-empty__t">You and ' + esc(nm(id)) + '</p></div>'; /* 18c: said once: the header carries "No Pools together yet" */
   }
   function emptyHTML(id) {
     var stranger = id === 'dani' || id === 'marcus';
@@ -451,7 +451,7 @@
   }
   /* a request (Instagram's): the composer is replaced by who they are to you, Accept (sun) and Delete (quiet) */
   function reqBarHTML() {
-    return '<div class="r18-reqbar" id="r18reqbar"><p>Dani wants to message you. You’re both regulars at Pickup basketball.</p>' +
+    return '<div class="r18-reqbar" id="r18reqbar"><p>Dani wants to message you.</p>' +
       '<button type="button" class="r17-sun" data-r18="accept">Accept</button><button type="button" class="r17-quiet" data-r18="delete">Delete</button></div>';
   }
   function pushDM(id, now) {
@@ -697,7 +697,8 @@
   var NP = null;
   var IDEAS = ['Cabin weekend', 'Friday dinners', 'House stuff'];
   var NPPEOPLE = ['ana', 'leo', 'maya', 'jo', 'sam', 'kai'];
-  function npCardW() { var short = window.innerHeight < 700; return NP && NP.step === 3 ? (short ? 200 : 240) : (short ? 280 : 350); } /* 18b: step 3 at 200 × 126 under 700 tall */
+  function npCardW() { var short = window.innerHeight < 700; return NP && NP.step === 3 ? (short ? 168 : 240) : (short ? 280 : 350); } /* 18c: step 3 at 168 × 106 under 700 tall (four friends and Start show) */
+  function npS3Short() { return !!NP && NP.step === 3 && window.innerHeight < 700; }
   function bandH(h) { return Math.max(80, Math.round(h * 0.41)); }
   /* ---------- the card being made: Home's front card as it will look in your Wallet (k-card: the cover above, its top scrim, the Pool's
      water band at the bottom with the name, the amount in Titan One and the faces stack with "1 in"). No photo yet: the card is the Pool's
@@ -713,6 +714,7 @@
       (o.pool ? '' : '<span class="r18-card__cov" aria-hidden="true"><span class="r18-card__ct"><b class="r18-card__cn r18-w" data-w="name"></b><span class="r18-card__wm r18-w" data-w="pool">Pool</span></span><span class="r18-card__cb"><span class="r18-w" data-w="holder">' + ME.name + '</span><span class="r18-w" data-w="l4">•• ' + (o.l4 || ME.l4) + '</span></span></span>') +
       '</div>';
     var el = C.el = $('.r18-card', host), sea = $('.r18-card__sea', el), fx = $('.r18-card__fx', el);
+    el.classList.toggle('is-small', (o.w || 350) <= 240); /* 18c: a small card's cover is cropped faces-first */
     C.paint = function () {
       var c = COLS[C.col];
       el.style.setProperty('--c', c.c); el.style.setProperty('--cd', c.band); el.style.setProperty('--ck', c.dark); el.style.setProperty('--cw', c.word);
@@ -727,7 +729,7 @@
     C.F = KT.Fluid(sea, { cls: 'r18-card__fl', color: COLS[C.col].c, deep: COLS[C.col].band, line: 'rgba(255,255,255,.42)', lineW: 1.1, c: 430, damp: 2.4, tiltK: 0.1, depth: bandH(el.offsetHeight || 221), swell: 1.4, swellS: 0.55, amb: 1 });
     C.size = function (w, anim, done) {
       var w0 = el.offsetWidth || w, h1 = Math.round(w / 1.586);
-      var go = function (v) { var ww = w0 + (w - w0) * v; el.style.setProperty('--w', ww.toFixed(2) + 'px'); if (!C.covered) { C.F.depth(bandH(ww / 1.586)); C.F.lv = C.F.tg; } };
+      var go = function (v) { var ww = w0 + (w - w0) * v; el.style.setProperty('--w', ww.toFixed(2) + 'px'); el.classList.toggle('is-small', ww <= 240.5); if (!C.covered) { C.F.depth(bandH(ww / 1.586)); C.F.lv = C.F.tg; } };
       if (!anim || calm) { go(1); if (done) { done(); } return; }
       present(go, done, 21, 0.8);
     };
@@ -872,7 +874,7 @@
   function npTop() {
     var back = NP.step > 1;
     return '<div class="r15-top r16-top r18-nptop"><button type="button" class="r15-circ" data-r18="' + (back ? 'npback' : 'npx') + '" aria-label="' + (back ? 'Back' : 'Close') + '">' + gl(back ? 'back' : 'close') + '</button>' +
-      '<span class="r18-ttl"><h1 class="r15-title" id="r18npt" tabindex="-1">New Pool</h1><span class="r18-ttl__s">Example</span></span><span class="r16-top__sp" aria-hidden="true"></span></div>';
+      '<span class="r18-ttl"><h1 class="r15-title" id="r18npt" tabindex="-1">' + (npS3Short() ? 'Who’s in?' : 'New Pool') + '</h1><span class="r18-ttl__s">Example</span></span><span class="r16-top__sp" aria-hidden="true"></span></div>'; /* 18c: under 700 tall, step 3's question takes the title slot */
   }
   function step1HTML() {
     return '<div class="r18-step" data-step="1"><h2 class="r18-np__h" id="r18nph1">Name your Pool</h2>' +
@@ -897,8 +899,8 @@
     var list = NPPEOPLE.slice(); if (NP.who && list.indexOf(NP.who) > 0) { list.splice(list.indexOf(NP.who), 1); list.unshift(NP.who); }
     return '<div class="r18-step" data-step="3"><h2 class="r18-np__h">Who’s in?</h2>' +
       '<label class="r17-srch r18-srch"><span class="r17-srch__f">' + gl('search', 'r17-srch__i') + '<input type="search" id="r18npq" placeholder="Search people" aria-label="Search people" autocomplete="off" enterkeyhint="search"></span></label>' +
-      '<button type="button" class="r18-row r18-row--link" data-r18="share"><span class="r18-row__f r18-soft">' + gl('link') + '</span><span class="r18-row__t"><span class="r18-row__n"><b>Invite with a link</b></span><span class="r18-row__l">Anyone with it can join · turn it off any time</span></span></button>' +
-      '<h3 class="r18-sect r18-sect--l">Friends on Pool</h3><ul class="r18-rows" id="r18npl">' + list.map(function (id) { return peopleRow(id); }).join('') + '</ul></div>';
+      '<h3 class="r18-sect r18-sect--l">Friends on Pool</h3><ul class="r18-rows" id="r18npl">' + list.map(function (id) { return peopleRow(id); }).join('') + '</ul>' +
+      '<button type="button" class="r18-row r18-row--link" data-r18="share"><span class="r18-row__f r18-soft">' + gl('link') + '</span><span class="r18-row__t"><span class="r18-row__n"><b>Invite with a link</b></span><span class="r18-row__l">Anyone with it can join · turn it off any time</span></span></button></div>'; /* 18c: the friends first, the link after them */
   }
   function npDock() {
     var t = NP.step < 3 ? 'Next' : 'Start ' + (NP.name || 'New Pool'), off = NP.step === 1 && !NP.name.trim();
@@ -1079,7 +1081,7 @@
   function bump(el, s) { if (!el || calm) { return; } KT.spring({ x0: s, x1: 1, k: 420, c: 2 * 0.6 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { el.style.transform = 'scale(' + v.toFixed(4) + ')'; }, done: function () { el.style.transform = ''; } }); }
   /* ---------- Invite with a link: the share sheet (navigator.share), or the link copied ---------- */
   function shareLink(name, from) {
-    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=18b', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
+    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=18c', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
     tick(); log('share');
     if (navigator.share && !still) { navigator.share(data).catch(function () {}); return; }
     try { if (navigator.clipboard) { navigator.clipboard.writeText(url).catch(function () {}); } } catch (e) {}
@@ -1105,8 +1107,9 @@
   /* the creator's first minute: "You started …", the Pool's card (240, centred) as the first moment, who's in, then the invite row
      (Instagram's new group chat: "Invite link · Add people") */
   function firstItems(id, name, members) {
-    var out = [{ k: 'html', h: '<p class="r18-sys">You started ' + esc(name) + '</p>' }, { k: 'html', h: '<div class="r18-firstcard">' + poolCardSlot(id, 240) + '</div>' }];
-    if (members.length) { out.push({ k: 'html', h: '<p class="r18-sys r18-sys--f"><span class="r18-sys__f">' + members.slice(0, 4).map(function (m) { return '<img src="' + faceSrc(m) + '" alt="">'; }).join('') + '</span>' + esc(names(members.map(nm))) + (members.length === 1 ? ' is in' : ' are in') + '</p>' }); }
+    /* 18c: said once: the card's own faces carry who's in; the caption under it names them (as the DM card's) */
+    var cap = members.length ? names(members.map(nm)) + (members.length === 1 ? ' is in' : ' are in') : 'Just you so far';
+    var out = [{ k: 'html', h: '<p class="r18-sys">You started ' + esc(name) + '</p>' }, { k: 'html', h: '<div class="r18-firstcard">' + poolCardSlot(id, 240) + '<p class="r18-firstcard__c">' + esc(cap) + '</p></div>' }];
     out.push({ k: 'html', h: inviteRowHTML(id) });
     return out;
   }
@@ -1130,13 +1133,17 @@
     G.el.classList.add('is-lifted'); C.el.style.visibility = 'hidden';
     G.ghost = ghost; return G;
   }
-  /* 18b: the words of the cards behind the moving card hide while it passes over them (they showed through its edges) */
+  /* 18c: while the moving card passes, the words of the cards behind dim to 25% only where it overlaps them (a mask band that follows its
+     edges), and come back as it leaves; never blank slabs */
   function veil(G, off) {
     var g = G && G.ghost && G.ghost.getBoundingClientRect();
     $$('#s-home #stack [data-pid]').forEach(function (c) {
       var w = $('.p10-wtop', c) || $('.k-card__in', c); if (!w) { return; }
-      var r = w.getBoundingClientRect(), hit = !off && g && r.bottom > g.top - 2 && r.top < g.bottom + 2 && r.right > g.left && r.left < g.right;
-      c.classList.toggle('r18-veiled', !!hit);
+      var r = w.getBoundingClientRect(), hit = !off && g && r.bottom > g.top && r.top < g.bottom && r.right > g.left && r.left < g.right;
+      if (!hit) { if (w._r18v) { w._r18v = 0; w.style.webkitMaskImage = w.style.maskImage = ''; c.classList.remove('r18-veiled'); } return; }
+      var a = Math.max(0, g.top - r.top), b = Math.min(r.height, g.bottom - r.top), D = 'rgba(0,0,0,.25)';
+      var m = 'linear-gradient(to bottom, #000 0, #000 ' + a.toFixed(1) + 'px, ' + D + ' ' + a.toFixed(1) + 'px, ' + D + ' ' + b.toFixed(1) + 'px, #000 ' + b.toFixed(1) + 'px, #000 100%)';
+      w._r18v = 1; w.style.webkitMaskImage = m; w.style.maskImage = m; c.classList.add('r18-veiled');
     });
   }
   function placeGhost(G, x, y, w) { G.ghost.style.left = x.toFixed(2) + 'px'; G.ghost.style.top = y.toFixed(2) + 'px'; G.el.style.setProperty('--w', w.toFixed(2) + 'px'); if (!G.covered) { G.F.depth(bandH(w / 1.586)); G.F.lv = G.F.tg; } }
@@ -1245,10 +1252,9 @@
     return '<div class="r18-inv' + (web ? ' r18-inv--web' : '') + '">' + (web ? '<p class="r18-web__logo">Pool</p>' : '') +
       '<div class="r18-inv__who"><img src="' + faceSrc('maya') + '" alt=""><p>Kayla invited you · Example</p></div>' +
       '<div class="r18-inv__cw" id="r18invcw"></div>' +
-      '<p class="r18-inv__yours" id="r18yours" hidden>Your card for Cabin weekend</p>' +
       '<div class="r18-going" id="r18going"><span class="r18-going__f" id="r18gf">' + who.map(function (id) { return '<img class="r18-gf" src="' + faceSrc(id) + '" alt="" data-f="' + id + '">'; }).join('') + '</span>' +
       '<span class="r18-going__t" id="r18gt">' + esc(names(who.map(nm))) + ' are in</span></div>' +
-      '<p class="r18-inv__trust">You get your own card. Your money moves only when you add it, and you can leave any time.</p>' +
+      '<div class="r18-inv__slot"><p class="r18-inv__trust">You get your own card. Your money moves only when you add it, and you can leave any time.</p>' + (web ? '' : '<p class="r18-inv__yours" id="r18yours" hidden>Your card for Cabin weekend</p>') + '</div>' + /* 18c: one slot, so the sheet keeps its height */
       '<div class="r18-inv__dock" id="r18invdock">' + (web ? '<button type="button" class="r17-sun" data-r18="getpool">Get Pool to jump in</button>' :
         '<button type="button" class="r17-sun" data-r18="jump" id="r18jump">Jump in</button><button type="button" class="r18-textbtn" data-r18="notnow">Not now</button>') + '</div></div>';
   }
@@ -1279,15 +1285,15 @@
       /* 2 · your card fills: 250ms later the card's water rises from its band and covers the whole card */
       wait(250, function () {
         C.fill(function () {
-          var y = $('#r18yours', el); y.hidden = false;
-          if (!calm) { y.style.opacity = '0'; tween(0.16, function (v) { y.style.opacity = String(v); }); }
-          /* 3 · the buttons cross-fade (160ms) */
+          var y = $('#r18yours', el);
+          /* 3 · the buttons cross-fade (160ms); the trust line goes with them and "Your card for Cabin weekend" takes its place (18c) */
           var dock = $('#r18invdock', el), nu = '<button type="button" class="r17-sun" data-r18="openpool" data-id="cabin" data-first="1">Open Cabin weekend</button><button type="button" class="r17-quiet" data-r18="wallet">Add to Apple Wallet</button>';
           /* 18b: the trust line goes with the old buttons (160ms): "Your card for Cabin weekend" and the going row are enough */
           var tr = $('.r18-inv__trust', el);
-          var swap = function () { dock.innerHTML = nu; if (tr) { tr.hidden = true; } JN.done = true; JN.busy = false; log('join:buttons'); };
+          var h0 = dock.offsetHeight;
+          var swap = function () { dock.innerHTML = nu; dock.style.minHeight = h0 + 'px'; if (tr) { tr.style.opacity = '0'; tr.style.visibility = 'hidden'; } y.hidden = false; JN.done = true; JN.busy = false; log('join:buttons'); };
           if (calm) { swap(); return; }
-          tween(0.08, function (v) { dock.style.opacity = String(1 - v); if (tr) { tr.style.opacity = String(1 - v); } }, function () { swap(); tween(0.08, function (v) { dock.style.opacity = String(v); }, function () { dock.style.opacity = ''; }); }, function (u) { return u; });
+          tween(0.08, function (v) { dock.style.opacity = String(1 - v); if (tr) { tr.style.opacity = String(1 - v); } }, function () { swap(); y.style.opacity = '0'; tween(0.08, function (v) { dock.style.opacity = String(v); y.style.opacity = String(v); }, function () { dock.style.opacity = ''; y.style.opacity = ''; }); }, function (u) { return u; });
         });
       });
     };
