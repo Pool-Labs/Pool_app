@@ -12,10 +12,10 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=18a';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var V = '?v=18b';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
   var KEY = 'r18-ratings';                            /* where the ratings live in localStorage */
   var APP = function () { return window.R18; };       /* the round's API: .play(kind) */
-  var LINK = function (opt, extra) { return location.pathname + '?msg=' + opt + '&s=' + (opt === '1' ? 'moments' : 'home') + (extra || '') + '&v=18a&review=1'; };
+  var LINK = function (opt, extra) { return location.pathname + '?msg=' + opt + '&s=' + (opt === '1' ? 'moments' : 'home') + (extra || '') + '&v=18b&review=1'; };
   var CUR1 = function () { return window.R18 ? window.R18.msg : '1'; };
   var LINK2 = LINK, CUR2 = CUR1;
   var NEEDS = {};
@@ -30,7 +30,7 @@
   var TOP = [
     { title: 'New Pool from Home', clipsOnly: true, clips: ['k-nphome'], caps: ['Name it, make it yours, who’s in, then it glides into your Wallet'], play: 'create' },
     { title: 'New Pool from a DM', clipsOnly: true, clips: ['k-npdm'], caps: ['The + in Nia’s DM: Start a Pool with Nia; the card lands in the chat'], play: 'dmpool' },
-    { title: 'The colour drop', clipsOnly: true, clips: ['k-colourdrop'], caps: ['Tap a colour: it drops into the band and blooms out'], play: 'colourdrop' },
+    { title: 'The color drop', clipsOnly: true, clips: ['k-colourdrop'], caps: ['Tap a color: it drops into the band and blooms out'], play: 'colourdrop' },
     { title: 'Faces onto the card', clipsOnly: true, clips: ['k-facesdrop'], caps: ['Tick a friend: their face lands on the card'], play: 'facesdrop' },
     { title: 'The card into the Wallet', clipsOnly: true, clips: ['k-intowallet'], caps: ['It takes the front slot; the old front card folds back'], play: 'intowallet' },
     { title: 'The invite: Messages, Jump in, your card fills', clipsOnly: true, clips: ['k-invite'], caps: ['The link in Messages, the sheet, your face joins, the water covers your card'], play: 'join' },
@@ -47,10 +47,10 @@
       marks: [[195, 44, 'Nia, and how you know each other; the name opens her page'], [160, 450, 'Photos, bubbles and stickers, as in a Pool'], [42, 804, '+ holds Start a Pool with Nia']] },
     { title: 'Start an open Pool: How often', w: 390, h: 844, before: 'x-start-before', after: 'x-start-after', play: 'often',
       marks: [[195, 90, 'How often: once, weekly or monthly'], [195, 300, 'Weekly swaps the dates for weekdays: “Every Saturday”']] }];
-  var SEE = [['create', 'New Pool from Home'], ['dmpool', 'New Pool from Nia’s DM'], ['colourdrop', 'The colour drop'], ['facesdrop', 'Faces onto the card'], ['imsg', 'The invite in Messages'], ['join', 'Jump in'], ['sayhi', 'Say hi in the first minute'],
+  var SEE = [['create', 'New Pool from Home'], ['dmpool', 'New Pool from Nia’s DM'], ['colourdrop', 'The color drop'], ['facesdrop', 'Faces onto the card'], ['imsg', 'The invite in Messages'], ['join', 'Jump in'], ['sayhi', 'Say hi in the first minute'],
              ['inbox', 'Your inbox (this option)'], ['newmsg', 'New message'], ['newdm', 'A new DM'], ['requests', 'A request'], ['plusmenu', 'The DM’s +'], ['often', 'An open Pool, weekly']];
   var RATE = [['OPT-1', 'Option 1 · Messages on Moments'], ['OPT-2', 'Option 2 · Every chat behind one button'], ['OPT-3', 'Option 3 · Chats on Pools'], ['NEW', 'Starting a Pool'], ['INVITE', 'The link and the invite sheet'], ['JOIN', 'Jump in and the first minute'], ['DM', 'DMs: the thread, New message, a Pool from a DM']];
-  var KEEPS = [['colourdrop', 'The colour drops in', 'k-colourdrop'], ['facesdrop', 'Faces land on the card', 'k-facesdrop'], ['intowallet', 'The card glides into the Wallet', 'k-intowallet'], ['cardfill', 'Your card fills as you jump in', 'k-cardfill'],
+  var KEEPS = [['colourdrop', 'The color drops in', 'k-colourdrop'], ['facesdrop', 'Faces land on the card', 'k-facesdrop'], ['intowallet', 'The card glides into the Wallet', 'k-intowallet'], ['cardfill', 'Your card fills as you jump in', 'k-cardfill'],
                ['sayhi', 'Say hi with a sticker', 'k-sayhi'], ['plusmenu', 'The DM’s + (Start a Pool with Nia)', 'k-plusmenu'], ['requests', 'Requests from people you share no Pool with', 's-requests'], ['dmcard', 'The Pool’s card in the DM', 's-dmcard'], ['often', 'How often (once, weekly, monthly)', 'k-often']];
   var PLAY = { colourdrop: 'colourdrop', facesdrop: 'facesdrop', intowallet: 'intowallet', cardfill: 'join', sayhi: 'sayhi', plusmenu: 'plusmenu', requests: 'requests', dmcard: 'dmpool', often: 'often' };
   var PICKS = null;

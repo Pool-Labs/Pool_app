@@ -1087,7 +1087,7 @@
   }
   function ypRowHTML(o, when) {
     var line = when ? esc(when + ' · ' + o.time + ' · ' + o.area) : rep(o) ? REPEAT + esc(o.ev + ' · ' + o.time + ' · ' + o.area) : esc(shortDay(o.day) + ' · ' + o.time + ' · ' + o.area);
-    if (o.hosting && !when) { line = (rep(o) ? REPEAT : '') + esc('You’re hosting · ' + (rep(o) ? o.ev : shortDay(o.day)) + ' · ' + o.time); } /* R18 patch: a plan you host says so */
+    if (o.hosting && !when) { line = esc('You’re hosting · ') + (rep(o) ? REPEAT + esc(o.ev) : esc(shortDay(o.day))) + esc(' · ' + o.time); } /* R18 patch: a plan you host says so (18b: the repeat glyph by "Every", as the other repeating rows) */
     return '<li><button type="button" class="r17-orow" data-r17="open" data-id="' + o.id + '"><span class="r17-orow__ph">' + photoOf(o) + '</span><span class="r17-t"><span class="r17-orow__top"><b>' + esc(o.title) + '</b></span>' +
       '<span class="r17-orow__s">' + line + '</span></span>' + ico('chev', 'r17-chev') + '</button></li>';
   }

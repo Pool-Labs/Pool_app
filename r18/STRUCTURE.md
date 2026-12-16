@@ -1,6 +1,32 @@
 # Round 18 · New Pool, joining and DMs
 
-`r18/` is a copy of `r17/` (the R17 final, 17h/17i) without its round docs, `verdicts/` and `review/`. Everything new lives in `r18.js` and `r18.css`, loaded after `r17.*` and before `switcher.js`; `index.html` versions every file `?v=18a`. `r17/` is untouched. Brief: `BRIEF.md`. References: `REFS.md`. Names, photos, places and amounts are examples, labelled once per screen.
+## 18b · fix pass 1
+`FIXES-1.md` (three blind judges and a real iPhone 15 Safari check), done in its order; the sections below describe 18a and this one wins where they differ. Still all in `r18.js` / `r18.css`, plus one line in `r17.js`. Everything is `?v=18b` (`index.html`, the panel's `V` and `LINK`, `/r18/j/`'s og:url and forward, the share link).
+1. **The DM card is the Pool's card**: `dmCardRowHTML()` mounts `Card(…, { pool: true })` through `poolCardSlot()`/`mountCards()`: Home's front-card look at 240 (cover, band, name, "$0", faces, "2 in"), radius 22, right-aligned; caption `inLineOf()` from who was actually ticked ("You started Cabin weekend · Nia is in"). A `pool` card has no holder or card number in its markup at all. The DM flow no longer fills the card.
+2. **The creator's first minute** (`firstItems()`): "You started Cabin weekend", the same 240 card centred (`.r18-firstcard`), the faces line, the invite row.
+3. **Chats' Pool rows** (`gavHTML()`): Messages' group avatar: two of the Pool's people (30, 2pt white ring, the second down-right in the 44 slot) and `r17-mini` (24 × 15) as the badge at the bottom right.
+4–5. **The invite card**: words left-aligned (`.r18-inv .r18-card`); the card's faces hidden on the sheet and the web page (the going row carries them); Kayla's face stays at the top.
+6. **The og image**: `showOg()` is the card edge to edge (the cover filling the frame, the band with "Cabin weekend" 72px and "$340" 120px in the 1200 frame), no white ground, no "Kayla invited you"; Kayla's bubble says "get\u00a0in".
+7. **Jump in**: `C.fill` keeps "Cabin weekend" on every frame (the band's name hands over to the covered name as the water passes it); only "$340" and the faces fade; "Pool", "Jordan", "•• 4417" write in as the water covers them (the 120ms wipe, `fill:word:*`). Then `C.slosh` (one R15b tilt slosh: the level drops on one side and shows the cover for about 420ms, `slosh:start/open/close/end`) and `C.live` (the card follows the phone's tilt, up to a third of the card).
+8. The trust line fades out with the old buttons (160ms) and stays gone.
+9. **Step 1, keyboard up**: `fit()` scales the card to fit whole (350/280 down to 200 × 126), hides the ideas, then the heading; `.is-short` spacing so the two-line title clears the grabber at 390 × 330.
+10. **Step 2**: "Color" (US spelling in the words and the log, `color:`) with a 22 drop glyph lined up with Cover photo's and Goal's; swatches 40 in 44 targets, the chosen ring inside the 20pt padding; the drop about 20pt; the bloom drawn into the water's own canvas, so it is clipped to the band's rounded shape.
+11. **Step 3**: the card 200 × 126 under 700 tall; Search people in the `search-field` look (white, the hairline-soft shadow, no outline); "Friends on Pool". A deep link to step 3 now gets step 3's sticky card too (`is-s3`). **Not met:** four people rows at 390 × 664 (see Checks).
+12. **Into the Wallet**: `veil()` hides the words of the cards the moving card passes over.
+13. **Sheet headers**: "Example" on the second line, centred under "New Pool" / "New message" (`.r18-ttl__s`, 13 ink 3).
+14. **DM bubbles**: no ring; the DM page ends at sky 3 (#DDF4FF), header, fade and request bar to match.
+15. **A new DM after the first sticker**: `introHTML()` (the two faces, "You and Imani", "No Pools together yet") stays at the top; only `emptyHTML()` (Say hi, the pill, Start a Pool together) goes.
+16. **DM header second line** is context: `poolsWith(id) || inLine(id)` ("No Pools together yet", "Regular at Pickup basketball"); "Example" once above the first message.
+17. **Long-press**: the held bubble on its white plate (`.r18-held .b-col::after`), the pill above it (under it only when there's no room).
+18. **Drippy in a DM**: Find a time for you two · Find a spot near you both · Plan something together (example toasts).
+19. **Photos**: the trail is the cover and Nia's DM photo ("this trail is 20 min from the cabin"); Tess's moment is `img/laugh.webp`, "last year’s trip".
+20. **Option 1**: Moments' message button is `k-ibtn p8-ibtn` (icon-button-soft, as Home's New Pool).
+21. **Option 3**: "See all chats" is a text button (`.r18-seeall`: 14 body-strong ink, 44 tall, right-aligned under the last row).
+22. **Weekly**: one row of seven 44 circles, S M T W T F S (`.r18-wd` / `.r18-wdc`, Sunday first, aria-labels with full names, the chosen day in ink); "Every Saturday".
+23. **Start's header** (`.r18-startl .dx-ltop`): the page colour at 82%, blurred, with the 8pt fade under it.
+24. **After Post**: "Posted · Example" sits just above the tab bar (`toast(m, true)` → `.r16-toast.r18-low`, cleared for the next toast). `r17.js`: the hosted row reads "You’re hosting · Every Fri · 8 pm" with the iOS repeat glyph (14, ink 3) by "Every" as the other repeating rows.
+
+`r18/` is a copy of `r17/` (the R17 final, 17h/17i) without its round docs, `verdicts/` and `review/`. Everything new lives in `r18.js` and `r18.css`, loaded after `r17.*` and before `switcher.js`; `index.html` versions every file `?v=18b` (18a before fix pass 1). `r17/` is untouched. Brief: `BRIEF.md`. References: `REFS.md`. Names, photos, places and amounts are examples, labelled once per screen.
 
 One choice has options: **where messages live**, `?msg=1|2|3` (default 1; never `?opt=`, and no older file reads `msg`). Everything else is shared by all three.
 
@@ -44,7 +70,7 @@ One choice has options: **where messages live**, `?msg=1|2|3` (default 1; never 
 - **Starting it, from a DM**: the card presents, the water covers it (your card), and it shrinks into the thread as your newest message (the covered card at 240 × 151, radius 22) with "You started Cabin weekend · Nia, Tess and Kayla are in"; 1.2s later Nia answers with a sticker, a thump. Tapping the card opens the Pool.
 
 **The invite**
-- **The link page** `/r18/j/`: static, Open Graph tags (og:title "Kayla invited you to Cabin weekend", og:description "Jump in on Pool · Example", og:image the absolute `https://pool-app-prototypes.vercel.app/r18/img/og-cabin.png`, 1200 × 630), forwarding to `/r18/?s=invite&v=18a`. The og image is rendered by the harness from `?s=og` (the card on white, "Kayla invited you" above it).
+- **The link page** `/r18/j/`: static, Open Graph tags (og:title "Kayla invited you to Cabin weekend", og:description "Jump in on Pool · Example", og:image the absolute `https://pool-app-prototypes.vercel.app/r18/img/og-cabin.png`, 1200 × 630), forwarding to `/r18/?s=invite&v=18b`. The og image is rendered by the harness from `?s=og` (18b: the card edge to edge).
 - **In Messages** (`?s=imsg`): iOS Messages' system look (white, grey bubbles #E9E9EB, 16 for its 17): the rich link (the og image, "Kayla invited you to Cabin weekend" 14 bold, "poolapp.co" 13 ink 3) and "made us a Pool for the cabin, get in"; "Example · how the invite arrives" at the top. Tap the link: the app opens to the invite sheet (`&app=0`: the web page).
 - **The invite sheet** (`?s=invite`; Luma's and Discord's): over Home, never over the Pool's chat. Kayla's face 40 and "Kayla invited you · Example"; the card; the going row (faces 28, "Kayla, Tess and Jules are in"); the trust line (13 ink 3); sun Jump in, quiet text "Not now".
 - **Jump in**: (1) your face lifts from the button's centre (a tick), comes up the left gutter into a gap opening at the front of the going row (the row stays centred), lands with the crown in the Pool's deep colour, a thump; "You, Kayla, Tess and Jules are in". (2) 250ms later the water rises from the band and covers the whole card: your card ("Cabin weekend", "Pool", "Jordan", "•• 4417", the cover at 6%), ticks every 10%, a thump at the top; "Your card for Cabin weekend" fades in. (3) The buttons cross-fade (160ms): sun Open Cabin weekend, quiet Add to Apple Wallet (the example toast).
@@ -64,21 +90,23 @@ One choice has options: **where messages live**, `?msg=1|2|3` (default 1; never 
 - **The goal keypad** keeps the locked R9 keypad as it is: its digits are 28, the one size outside 16 / 14 / 13 (the check allows it on that sheet only).
 
 ## Patches to older files (all in `r18/`)
-- **`r17.js`**: `myPlans()` also lists plans you host (`o.hosting`, radar or not); a hosted plan's row reads "You’re hosting · …"; `window.R17.refreshPlans` is exported for Post.
+- **`r17.js`**: `myPlans()` also lists plans you host (`o.hosting`, radar or not); a hosted plan's row reads "You’re hosting · …" (18b: the repeat glyph by "Every"); `window.R17.refreshPlans` is exported for Post.
 - **`switcher.js`**: config, plus two generic hooks: `ROUND.topTitle`/`topSub` (a heading over `TOP`) and `ROUND.changesSub`.
-- **`index.html`**: loads `r18.css` and `r18.js`, `?v=18a`, the title and the deep links comment; the old `?lock=0` redirect is gone.
+- **`index.html`**: loads `r18.css` and `r18.js`, `?v=18b`, the title and the deep links comment; the old `?lock=0` redirect is gone.
 - **`tools/`**: `judge.py` is Round 18's; R17's `lock.py` and `audit.py` are removed.
 
 ## Deep links (each takes `&still=1` and `&review=1`)
 `?msg=1|2|3&s=home` · `s=moments` · `s=inbox` · `s=requests` · `s=newmsg` · `s=dm&who=nia|imani|dani` · `s=new&step=1|2|3` · `&r18=create` (the whole Home flow) · `&r18=dmpool` (from Nia's DM) · `s=imsg` · `s=invite` (`&app=0`) · `&r18=join` · `s=pool&p=cabin&first=1` · `s=pool&p=mine&first=1` (the creator's first minute) · `s=dx-start` (`&often=weekly|monthly`). `R18.play(kind)` runs each piece for the panel's Try it.
 
-## The review panel (`switcher.js`, `?v=18a`, `r18-ratings`)
+## The review panel (`switcher.js`, `?v=18b`, `r18-ratings`)
 The three options as phone previews with my recommendation (3) and its case against; **What's new** as clips cropped to what moves (New Pool from Home, from a DM, the colour drop, faces onto the card, into the Wallet, the invite → Jump in → your card fills, say hi, a new DM, How often); **Before | after** where a before exists (Home "Just now" vs option 3's Chats, Moments' header, R17 17i's empty DM vs the thread, Start an open Pool vs How often), with markers; Play it rows; Rate OPT-1, OPT-2, OPT-3, NEW, INVITE, JOIN, DM; Keep or cut, each with its own clip or still: colourdrop, facesdrop, intowallet, cardfill, sayhi, plusmenu, requests, dmcard, often. One sun: Copy my ratings. Assets: `r18/review/`.
 
 ## The harness (`tools/judge.py`, Before = `/r17/`)
 `python3 r18/tools/judge.py [stills clips review checks og] [only=…]` writes to `/home/claude/judge/r18/`: stills `after-*` (every state, 390 × 844 @2x), `before-*`, `s664-*`, `kb-*` (390 × 330), the flow frames (`after-wallet-1..3`, `after-drop-1..3`, `after-join-1..2`, `after-face-1`), clips `ex-*.webp` with six-frame strips `ex-*-strip.png`, the og image, and `checks.json`.
 
-## Checks: 386 of 386 pass (`/home/claude/judge/r18/checks.json`)
+## Checks: 403 of 404 pass at 18b (`/home/claude/judge/r18/checks.json`; 18a: 386 of 386)
+- **18b's new and changed checks**: no card number or holder name in a DM or a chat (the DM after Start, the creator's and the joiner's first minute); the DM card is the Pool's card (240, radius 22, "$0", "2 in", the caption from who was ticked) and the creator's first minute holds it; Pool rows as Messages' group avatar; option 1's button icon-button-soft; option 3's See all chats a text button; the invite card's words left-aligned and one faces group on the sheet; the og image edge to edge (no white edge pixels) with the name at 72px and the amount at 120px in the 1200 frame, and "get\u00a0in"; Jump in frame by frame ("Cabin weekend" visible on every frame of the fill, the slosh showing the cover for 300–500ms, measured 417ms; the words writing in; the trust line gone at the end); step 1 at 390 × 330 (the whole card inside the view, at least 200 × 126, under the header and clear of the grabber); step 2's "Color", glyphs, 40 swatches and the ring inside the padding; step 3's search-field look and "Friends on Pool"; "Example" on the sheet headers' second line; no ring on DM bubbles and the page ending at sky 3; the new DM's context staying after the first sticker; Imani's and Dani's header lines; the long-press pill above the held bubble on its plate; Drippy's three rows; Weekly's seven circles on one row; Start's header; the Posted toast above the tab bar and back at the top after; the hosted row's repeat glyph.
+- **The one that fails: 390 × 664 · step 3, four people rows above Start.** With the card at 200 × 126 as item 11 says, one row shows whole and the second is cut by Start: the header (to 90), the card (96–222), "Who’s in?", Search, Invite with a link and "Friends on Pool" end at 465, and Start's dock starts at 592. Four rows need about 133pt more, which only hiding "Who’s in?" and Search, or shorter rows, would give; the fix list doesn't ask for those, so I left them.
 - **Every state, as rendered** (42 states across the three options, each read by hit-testing what shows; R17's set): text sizes only Figtree 16 / 14 / 13, Fraunces 26 / 34, Titan One 20 / 34 (and the locked keypad's 28 on the goal sheet only); nothing under 13; touch targets ≥ 44; every word ≥ 4.5:1 against the pixels under it; no banned words, no emoji, Pool with a capital P; no console errors, no sideways overflow; at most one sun; "Example" once where a screen shows examples.
 - **390 × 664**: each sheet's and page's one sun is fully in view; the card is 280 × 177 under 700 tall. **390 × 330** (the keyboard up): the name field, the shrunk card with its name, and Next all show.
 - **The options**: option 1's button on Moments (44, white, the hairline shadow, the dot) pushes Messages with people only; reading a DM clears its dot and the button's; option 1 leaves Home as it is; option 2's two buttons 8 apart push Chats (every Pool and DM, newest first, in the brief's order); a Pool row's 44 × 28 card and last line; search narrows with bold letters; option 3's Chats section (title, New message, Requests, six rows, See all chats → Chats).
@@ -96,5 +124,5 @@ The three options as phone previews with my recommendation (3) and its case agai
 - **Not checked on a real iPhone** (no device here; not deployed, as asked). The keyboard is emulated by a 390 × 330 view.
 - **The DM's long-press popover is this round's own** (R17's is bound to Moments' feed): the same look and focus, tap to stick; no drag or flick from it.
 - **`navigator.share`** isn't in desktop Chromium, so the harness sees the copy fallback; on iPhone it opens the share sheet.
-- **Tilt** moves the card's water (R14's engine, tiltK 0.1, gentle so the band's words stay clear); it isn't R15b's level-dropping covered-card tilt, which needs a covered card.
-- **The DM card is your card** (Jordan, •• 4417) for everyone in the thread; Nia would see her own.
+- **Tilt** moves the card's water (R14's engine, tiltK 0.1, gentle so the band's words stay clear); 18b: once you've jumped in, your covered card follows the phone's tilt as the card screen's does (R15b's level drop).
+- ~~The DM card is your card~~ (18b: it is the Pool's card; no holder or card number in a DM or a chat).
