@@ -1,0 +1,506 @@
+/* Pool · Round 17 · Moments and Discover, a light review (r17- prefix). Loaded last, before the review panel.
+   Every value comes from tokens.css (DESIGN.md): body 16 / 14 / 13, display 34 / 26, money 20; radii 4 (the mini card), 6, 12, 22, 24, full;
+   the 4px grid; transitions 140–240ms on --ease. Light only. Familiar patterns are named where they're used. */
+
+/* ---------- Shared ---------- */
+html.r17 { --r17-page: #A9E4FF; }
+.r17-lede { margin-top: var(--spacing-xs); font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-ex { margin-top: var(--spacing-xl); font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r17-h { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r17-cap { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r17-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.r17 button { -webkit-tap-highlight-color: transparent; }
+.r17-sun { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; padding: 0 var(--spacing-xl); border-radius: var(--rounded-full);
+  background: var(--color-primary); color: var(--color-on-primary); font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body);
+  transition: transform var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease); }
+.r17-sun:active { background: var(--color-primary-pressed); transform: scale(.98); }
+.r17-quiet { display: flex; align-items: center; justify-content: center; width: 100%; height: var(--spacing-touch); padding: 0 var(--spacing-xl); border-radius: var(--rounded-full);
+  background: var(--color-soft); color: var(--color-ink); font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body);
+  transition: transform var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease); }
+.r17-quiet:active { transform: scale(.98); }
+:where(.r17-fr, #s-moments, .r17-dx, .r17-op, .r17-dm, .r17-sheet) :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+/* the mini Pool card (24 × 15, radius 4): the Pool's water with the card face's deepening, a 1px white 16% top edge, no text. Its water stands
+   a little under the brim (the glass above is the Pool's colour, lighter), so a friend's drop can raise it a hair */
+.r17-mini { position: relative; flex: none; display: inline-block; width: 24px; height: 15px; border-radius: 4px; overflow: hidden; isolation: isolate;
+  background: color-mix(in srgb, var(--mc-a) 34%, var(--color-bg)); vertical-align: middle; }
+.r17-mini > i { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--lv, .8) * 100%); background: linear-gradient(var(--mc-a), var(--mc-b)); }
+.r17-mini::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-bg) 16%, transparent); pointer-events: none; }
+/* fix 2-4: as the water rises, its surface shows as a lighter line for 600ms */
+.r17-mini > i::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1.5px; background: color-mix(in srgb, var(--mc-a) 45%, var(--color-bg)); opacity: 0; transition: opacity 240ms var(--ease); }
+.r17-mini.is-rise > i::before { opacity: 1; transition-duration: 80ms; }
+
+/* the Pool page's line icons, as on the Pool page */
+#s-moments .b-i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* the map art inside a circle, a tile or a crop */
+:is(.r17-pin__c, .r17-orow__ph, .r17-map, .r17-cover) .dx-msvg { position: static; display: block; width: 100%; height: 100%; }
+
+/* the tab bar's frost a little whiter (88%, was 72%), so its labels keep 4.5:1 over the feed's photos (a contrast fix, same look) */
+html.r17[data-look="1"] .p8 .p8-tabbar { background: color-mix(in srgb, var(--color-bg) 88%, transparent); --k-ink-3: var(--color-ink-3); } /* and its labels in ink 3 (DESIGN.md's lightest text; was #6B7686) */
+
+/* fix 1-10: on the sky, the top 15pt is sky 2, where ink 3 is 4.4:1; the Moments feed's 13pt lines that scroll through it are ink 2 */
+#s-moments .r17-l2, #s-moments .b-pm__n { color: var(--color-ink-2); }
+
+/* fix 2-9: the money sign is Titan One's own (it has U+2212, the same bar as its plus, at the digits' middle) */
+.r17-sg { font: inherit; }
+
+/* faces (avatars) */
+.r17-av { flex: none; display: block; width: 40px; height: 40px; border-radius: var(--rounded-full); object-fit: cover; background: var(--color-soft); }
+
+/* ---------- 1 · The Moments tab (the page and header behaviour of Home: the sky, the title in the scroll) ---------- */
+#s-moments.r17-m .k-scroll { overscroll-behavior-y: none; }
+#s-moments .r17-mpage { position: relative; }
+.r17-mbody { will-change: transform; }
+/* faces row (Instagram stories, f8fa1b7f): 64 circles, names 13 ink 2 under, a 2.5pt sky ring while new */
+.r17-faces { display: flex; gap: var(--spacing-md); overflow-x: auto; overflow-y: hidden; margin: var(--spacing-lg) calc(-1 * var(--spacing-page)) 0; padding: var(--spacing-xs) var(--spacing-page);
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.r17-faces::-webkit-scrollbar { display: none; }
+.r17-face { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-sm); width: 72px; padding-top: var(--spacing-xs);
+  font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r17-face img { display: block; width: 64px; height: 64px; border-radius: var(--rounded-full); object-fit: cover; background: var(--color-soft); box-shadow: 0 0 0 0 transparent;
+  transition: box-shadow var(--duration) var(--ease); }
+.r17-face.is-new img { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4.5px var(--color-sky); }
+.r17-face span { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r17-face:active img { transform: scale(.96); }
+
+/* the feed: newest first, one continuous feed, no section headers */
+.r17-feed { margin-top: var(--spacing-xl); }
+.r17-feed > .b-pm { margin: 0; }
+.r17-feed > * + *, .r17-feed > .b-pm + * , .r17-feed > * + .b-pm { margin-top: var(--spacing-xl); }
+.r17-feed > .r17-row + .r17-row { margin-top: 0; }
+/* a new row's slot opens from 0 (the rows under it move down with it; nothing draws over them) */
+.r17-slot { overflow: hidden; }
+
+/* the receipt-row header (56): avatar 40, who and what (16), the mini card and the Pool · when (13 ink 3), the amount (money row, ink) */
+.r17-rr, .r17-rowb { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 56px; text-align: left; color: var(--color-ink);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.r17-row { position: relative; }
+.r17-rowb { padding: var(--spacing-sm) 0; touch-action: pan-y; }
+.r17-row + .r17-row::before { content: ""; position: absolute; left: 52px; right: 0; top: 0; height: 1px; background: var(--color-line); }
+/* the lock: a money row's amount sits on its first line, its sticker button at the far right of the second */
+.r17-row .r17-amt { align-self: flex-start; margin-top: 1px; }
+/* the one quiet sticker button (the Pool page's icon, ink 3, 44 to touch), the same on a photo's caption line and a money row */
+.r17-stk { flex: none; display: grid; place-items: center; width: var(--spacing-touch); height: var(--spacing-touch); margin-right: -12px; border-radius: var(--rounded-full); color: var(--color-ink-3);
+  transition: transform var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease); }
+.r17-stk .b-i { width: 22px; height: 22px; stroke-width: 1.8; }
+.r17-stk:active { color: var(--color-ink); transform: scale(.92); }
+.r17-stk[aria-expanded="true"] { color: var(--color-ink); }
+.r17-stk--row { position: absolute; z-index: 2; right: 0; bottom: -6px; }
+.r17-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.r17-l1 { font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r17-l1 b { font-weight: var(--font-weight-body-strong); }
+.r17-l2 { display: flex; align-items: center; gap: 6px; min-width: 0; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r17-l2 > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-money.r17-amt { flex: none; font-size: var(--text-money-row); line-height: var(--leading-money); color: var(--color-ink); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.r17-avw { position: relative; flex: none; width: 40px; height: 40px; }
+/* the photo: page-padded, radius 24, at most 4:5 (the Pool page's photo moment: 296 tall), the stickers already stuck on it, tilted */
+.r17-pm .b-ph { margin-top: var(--spacing-sm); touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.r17-pm .b-pm__f { margin-top: var(--spacing-sm); }
+/* the vinyl sheen (tilt): a soft diagonal white band, 0 to 18%, about 30% of the sticker wide, cut to the sticker's own shape */
+.r17-pm .b-stk { filter: drop-shadow(calc(var(--sx, 0) * 1.5px) calc(1px + 9px * var(--lift) + var(--sy, 0) * 1.5px) calc(1.5px + 13.5px * var(--lift)) var(--shadow-ink-float)); }
+.r17-sh { position: absolute; inset: 0; pointer-events: none; -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center;
+  background: linear-gradient(115deg, transparent calc(var(--shx, 50%) - 15%), color-mix(in srgb, var(--color-bg) 18%, transparent) var(--shx, 50%), transparent calc(var(--shx, 50%) + 15%)); }
+
+/* the sealed look moment (R16): the Pool's covered card under the white peel cover, 240 wide, its corner turned up */
+.r17-sl .r17-sl__o { display: block; margin-top: var(--spacing-sm); padding: 0; border-radius: var(--rounded-card); }
+
+/* a sticker stuck on a money row (tapback): a 28 die-cut at the avatar's bottom-right */
+.r17-tbk { position: absolute; right: -6px; bottom: -7px; width: 28px; height: 28px; pointer-events: none; transform: rotate(var(--r, 0deg));
+  filter: drop-shadow(0 1px 1.5px var(--shadow-ink-float)); }
+.r17-tbk img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* the tapback tray (Messages tapback, d5f6630c): the sticker set in a white pill floating above the row, the float shadow, radius full */
+/* fix 2-5: iOS's context-menu focus: the rest of the feed dims (white 60%), the pressed row stays sharp, lifted on white; nothing moves */
+.r17-mbody { position: relative; }
+.r17-dim { position: absolute; z-index: 4; top: -50vh; bottom: -50vh; left: calc(-1 * var(--spacing-page)); right: calc(-1 * var(--spacing-page)); background: color-mix(in srgb, var(--color-bg) 60%, transparent); opacity: 0; }
+.r17-tb { position: absolute; z-index: 6; display: flex; align-items: center; height: 56px; padding: 0 var(--spacing-xs); border-radius: var(--rounded-full);
+  background: var(--color-bg); box-shadow: var(--shadow-float); transform-origin: 40px 100%; }
+.r17-tb .b-ts { touch-action: auto; cursor: pointer; }
+/* the held moment stays sharp on a white plate above the dim (a row: radius 12; a photo moment: radius 30, concentric with the photo's 24) */
+.r17-held { position: relative; z-index: 5; }
+.r17-held::after { content: ""; position: absolute; z-index: -1; inset: 0 calc(-1 * var(--spacing-sm)); border-radius: var(--rounded-sm); background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+.r17-pm.r17-held::after { inset: calc(-1 * var(--spacing-sm)); border-radius: var(--rounded-sheet); }
+.r17-row.r17-held::before { opacity: 0; }
+/* the popover: the recent four, then "+" (the Pool page's make button) */
+.r17-tb__r { display: flex; align-items: center; }
+.r17-tb .b-mk { margin-left: var(--spacing-xs); }
+.r17-fly { position: absolute; z-index: 40; left: 0; top: 0; pointer-events: none; will-change: transform; --lift: 0;
+  filter: drop-shadow(0 calc(1px + 9px * var(--lift)) calc(1.5px + 13.5px * var(--lift)) var(--shadow-ink-float)); }
+.r17-fly img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* pull to refresh: the familiar iOS spinner (eight spokes, ink 3), revealed above the title as the page is pulled */
+.r17-ptr { position: absolute; z-index: 2; left: 50%; top: calc(var(--k-safe-t) + 14px); width: 28px; height: 28px; margin-left: -14px; opacity: 0; pointer-events: none; color: var(--color-ink-3); }
+.r17-ptr svg { display: block; width: 100%; height: 100%; }
+.r17-ptr.is-spin svg { animation: r17-spin .8s steps(8) infinite; }
+@keyframes r17-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .r17-ptr.is-spin svg { animation-duration: 1.6s; } }
+/* the drop's layer (canvas over the screen, never takes a tap) */
+.r17-fx { position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; }
+
+/* ---------- 2 · A friend's page (pushed from Moments: "‹ Moments", swipe-back, no tab bar) ---------- */
+#s-friend { --t-bg: radial-gradient(90% 46% at 100% 0%, rgba(255, 216, 58, .14) 0%, rgba(255, 216, 58, 0) 100%), linear-gradient(180deg, #A9E4FF 0%, #DDF4FF 30%, #FFFFFF 62%);
+  z-index: 12; box-shadow: -14px 0 40px -26px color-mix(in srgb, var(--color-ink) 45%, transparent); }
+#s-friend.is-pushing { transition: transform var(--duration-slow) var(--ease); }
+.r17-ftop { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: calc(var(--k-safe-t) + 52px); padding: var(--k-safe-t) var(--spacing-md) 0 var(--spacing-xs);
+  display: flex; align-items: center; }
+.r17-ftop::before { content: ""; position: absolute; inset: 0 0 -8px; z-index: -1; opacity: 0; transition: opacity var(--duration) var(--ease);
+  background: linear-gradient(color-mix(in srgb, var(--r17-page) 82%, transparent) calc(100% - 8px), transparent);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); -webkit-mask-image: linear-gradient(#000 calc(100% - 8px), transparent); mask-image: linear-gradient(#000 calc(100% - 8px), transparent); }
+.r17-ftop::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--color-line-tint); opacity: 0; transition: opacity var(--duration) var(--ease); }
+#s-friend.is-scrolled .r17-ftop::before, #s-friend.is-scrolled .r17-ftop::after { opacity: 1; }
+.r17-back { display: inline-flex; align-items: center; gap: 2px; height: var(--spacing-touch); padding: 0 var(--spacing-md) 0 var(--spacing-xs); border-radius: var(--rounded-full);
+  font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); color: var(--color-ink); }
+.r17-back svg { width: 24px; height: 24px; stroke-width: 2.2; }
+.r17-back:active { opacity: .6; }
+.r17-fsc { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  padding: calc(var(--k-safe-t) + 56px) 0 calc(var(--k-safe-b) + 112px); }
+.r17-fhead { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: var(--spacing-sm); }
+.r17-fhead img { width: 88px; height: 88px; border-radius: var(--rounded-full); object-fit: cover; background: var(--color-soft); box-shadow: 0 0 0 3px var(--color-bg), var(--shadow-hairline); }
+.r17-fname { margin-top: var(--spacing-md); font: var(--font-weight-display) var(--text-display-pool) / var(--leading-display-pool) var(--font-display); letter-spacing: var(--tracking-display);
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; color: var(--color-ink); }
+.r17-fhead p { margin-top: var(--spacing-sm); font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-fsec { margin-top: var(--spacing-xxl); }
+.r17-fsec .r17-h { margin-bottom: var(--spacing-xs); }
+/* Pools you share: rows (64) */
+.r17-prow { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 64px; text-align: left; color: var(--color-ink); }
+.r17-prows li + li .r17-prow::before { content: ""; position: absolute; left: 56px; right: 0; top: 0; height: 1px; background: var(--color-line); }
+/* the covered card face at 44 × 28: the Pool's water with its deepening, a 1px white 16% top edge (friends' Pools, the ranks) */
+.r17-cf { flex: none; display: block; width: 44px; height: 28px; border-radius: 6px; background: linear-gradient(var(--mc-a), var(--mc-b));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-bg) 16%, transparent), var(--shadow-hairline); }
+/* the streak mark as DESIGN.md has it: the drop, the number in Titan One 13, one space, "weeks" in 13 ink 3 */
+.r17-prow .r16-mk--meta .r16-mk__v { gap: 0; }
+.r17-prow .r16-mk--meta .r16-drop { margin-right: 4px; }
+.r17-prow .r16-mk--meta .r16-mk__n { font: var(--font-weight-money) var(--text-caption) / 1 var(--font-money); color: var(--color-ink); }
+.r17-prow .r16-mk--meta .r16-mk__w { font: var(--font-weight-caption) var(--text-caption) / 1 var(--font-body); color: var(--color-ink-3); }
+.r17-prow .r17-t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r17-prow .r17-mkl { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r17-prow .r16-mk--meta { color: var(--color-ink-3); }
+.r17-chev { flex: none; width: 20px; height: 20px; color: var(--color-ink-3); stroke-width: 2.2; }
+/* Moments together: the Instagram profile grid (effb2924): 3 columns, 4pt gaps, square crops, radius 12, the stuck stickers small */
+.r17-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--spacing-xs); margin-top: var(--spacing-sm); }
+.r17-grid--2 { grid-template-columns: repeat(2, 1fr); } /* fix 2-6: four in a 2 × 2 (same gaps and radius) */
+.r17-tile { position: relative; display: block; aspect-ratio: 1; padding: 0; border-radius: var(--rounded-sm); overflow: hidden; background: var(--color-soft); }
+.r17-tile > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.r17-tile .r17-ts { position: absolute; width: 24px; height: 24px; transform: translate(-50%, -50%) rotate(var(--r, 0deg)); filter: drop-shadow(0 1px 1px var(--shadow-ink-float)); }
+.r17-tile .r17-ts img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.r17-grid + .r17-cap { margin-top: var(--spacing-sm); }
+/* one action, sun, low in the thumb zone; the page scrolls under it with the 8pt fade */
+.r17-dock { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; padding: var(--spacing-sm) var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-lg)); background: var(--dock, var(--color-bg)); }
+.r17-dock::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 8px; background: linear-gradient(transparent, var(--dock, var(--color-bg))); pointer-events: none; }
+.r17-dock .r17-cap { margin-top: var(--spacing-sm); text-align: center; }
+
+/* ---------- 3 · Discover: one hero, the light radar ---------- */
+.r17-dxb { will-change: transform; }
+.r17-dx .r17-dxsc { padding-bottom: calc(var(--k-tab-h) + var(--k-safe-b) + 48px); }
+.r17-radar { position: relative; height: 340px; margin-top: var(--spacing-lg); }
+/* the field: white at the centre to sky 3 at the edges, feathered into the page top and bottom (no box) */
+.r17-field { position: absolute; inset: 0; background: radial-gradient(farthest-side at 50% 50%, var(--color-bg) 0%, color-mix(in srgb, var(--color-bg) 50%, var(--color-sky-3)) 55%, var(--color-sky-3) 100%);
+  -webkit-mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 40px), transparent); } /* fix 2-2: the bottom blends into the page over 40pt */
+.r17-ring { position: absolute; left: 50%; top: 50%; border-radius: var(--rounded-full); box-shadow: inset 0 0 0 1px var(--color-line-tint); pointer-events: none; transform: translate(-50%, -50%); }
+.r17-rl { position: absolute; left: 50%; transform: translateX(-50%); font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); pointer-events: none; white-space: nowrap; }
+.r17-rcv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 40px), transparent); }
+.r17-me { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: var(--rounded-full); box-shadow: 0 0 0 3px var(--color-bg), var(--shadow-float); }
+.r17-me img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+/* pins: a 44 photo circle, a 2pt white ring, the hairline-soft shadow, the name under (13, 600, ink, one line) */
+.r17-pin { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; width: 128px; margin-left: -64px; margin-top: -22px; padding: 0 0 var(--spacing-xs);
+  transition: opacity 300ms var(--ease), transform 300ms cubic-bezier(.34, 1.4, .64, 1);
+  transition-timing-function: var(--ease), linear(0, .2 8%, .58 20%, .9 32%, 1.05 44%, 1.06 54%, 1.02 68%, 1); }
+/* 17g: as the ring reaches it, a pin that doesn't match sinks 8pt, scales to 0.92 and fades on a spring (about 300ms); a match rises from 8pt below */
+.r17-pin.is-out { transform: translateY(8px) scale(.92); }
+.r17-sunk { position: absolute; z-index: 1; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: var(--rounded-full); box-shadow: inset 0 0 0 1.5px var(--color-sky-2); pointer-events: none;
+  animation: r17-sunk 700ms var(--ease) forwards; }
+@keyframes r17-sunk { from { transform: scale(.5); opacity: .9; } to { transform: scale(1.15); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .r17-sunk { display: none; } }
+/* no match: one line inside the radar, under your face */
+.r17-rnone { position: absolute; z-index: 3; left: 50%; top: calc(50% + 40px); transform: translateX(-50%); margin: 0; white-space: nowrap; text-align: center;
+  font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r17-rnone[hidden] { display: none; }
+.r17-radar.is-none .r17-rl { visibility: hidden; }
+.r17-dx.r17-f1 .r17-radar { height: 300px; }
+.r17-pin__in { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-xs); will-change: transform; }
+.r17-pin__c { display: block; width: 44px; height: 44px; border-radius: var(--rounded-full); overflow: hidden; background: var(--color-soft); box-shadow: 0 0 0 2px var(--color-bg), var(--shadow-hairline); }
+.r17-pin__c img, .r17-pin__c svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.r17-pin__n { max-width: 128px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink); }
+.r17-pin.is-out, .r17-orow.is-out { opacity: 0; pointer-events: none; }
+/* This week near you: rows (72), hairlines, no box */
+.r17-sech { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-md); margin-top: var(--spacing-xl); }
+.r17-sech span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r17-olist { margin-top: var(--spacing-xs); }
+.r17-orow { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 72px; padding: var(--spacing-sm) 0; text-align: left; color: var(--color-ink);
+  transition: opacity 160ms var(--ease); }
+/* fix 2-3: a hairline only between two rows that show, so a filter leaves no stray line */
+.r17-olist li:not(.is-gone) ~ li:not(.is-gone) .r17-orow::before { content: ""; position: absolute; left: 68px; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r17-olist li.is-gone { display: none; }
+.r17-orow__ph { flex: none; width: 56px; height: 56px; border-radius: var(--rounded-sm); overflow: hidden; background: var(--color-soft); }
+.r17-orow__ph img, .r17-orow__ph svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.r17-orow .r17-t { gap: 2px; }
+.r17-orow__top { display: flex; align-items: baseline; gap: var(--spacing-sm); min-width: 0; }
+.r17-orow__top b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r17-orow__top span, .r17-orow__s { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); white-space: nowrap; }
+.r17-orow__s { overflow: hidden; text-overflow: ellipsis; }
+.r17-dx .r17-quiet { margin-top: var(--spacing-lg); }
+/* the one rank row (never money) */
+.r17-rank { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 64px; margin-top: var(--spacing-xl); padding: var(--spacing-sm) 0; text-align: left; color: var(--color-ink); }
+.r17-rank::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r17-rank .r17-t > span:last-child { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+
+/* ---------- 4 · An open Pool (pushed; the page is the open Pool's own light tint) and joining it ---------- */
+.dx-layer.r17-op { background: var(--op-tint); box-shadow: -14px 0 40px -26px color-mix(in srgb, var(--color-ink) 45%, transparent); transition: transform var(--duration-slow) var(--ease); }
+.r17-opsc { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: calc(var(--k-safe-b) + 76px + var(--spacing-lg)); } /* the dock's height (52 + 8 + 16) and a step: Requested never covers the host row */
+.r17-cover { position: relative; height: calc(var(--k-safe-t) + 300px); background: var(--color-soft); }
+@media (max-height: 699px) { .r17-cover { height: calc(var(--k-safe-t) + 240px); } } /* fix 2-7: Safari's view with its toolbar (about 390 × 664) */
+.r17-cover > img, .r17-cover > svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+.r17-optop { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: calc(var(--k-safe-t) + 60px); padding: var(--k-safe-t) var(--spacing-page) 0; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.r17-optop > * { pointer-events: auto; }
+.r17-optop::before { content: ""; position: absolute; inset: 0 0 -8px; z-index: -1; opacity: 0; transition: opacity var(--duration) var(--ease);
+  background: color-mix(in srgb, var(--op-tint) 82%, transparent); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 8px), transparent); mask-image: linear-gradient(#000 calc(100% - 8px), transparent); }
+.r17-op.is-solid .r17-optop::before { opacity: 1; }
+.r17-optop .b-circ svg { width: 22px; height: 22px; margin-left: -2px; stroke-width: 2.3; }
+.r17-optop .b-circ { box-shadow: var(--shadow-hairline), 0 4px 12px -6px color-mix(in srgb, var(--color-ink) 30%, transparent); }
+.r17-exl { display: inline-flex; align-items: center; height: 28px; padding: 0 var(--spacing-md); border-radius: var(--rounded-full); background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font: 600 var(--text-caption) / 1 var(--font-body); color: var(--color-ink-2); }
+.r17-opb { padding: var(--spacing-xl) var(--spacing-page) 0; }
+.r17-opt { font: var(--font-weight-display) var(--text-display-pool) / var(--leading-display-pool) var(--font-display); letter-spacing: var(--tracking-display); font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; color: var(--color-ink); }
+.r17-opb > .r17-cap { margin-top: var(--spacing-sm); }
+.r17-lock { display: flex; gap: 6px; margin-top: var(--spacing-md); font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-lock svg { flex: none; width: 16px; height: 16px; margin-top: 1px; stroke-width: 2; }
+.r17-desc { margin-top: var(--spacing-md); font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r17-facts { margin-top: var(--spacing-lg); }
+.r17-fact { position: relative; display: flex; align-items: flex-start; gap: var(--spacing-md); min-height: 56px; padding: var(--spacing-md) 0; }
+.r17-fact::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--color-line-tint); }
+.r17-fact:last-child::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--color-line-tint); }
+.r17-fact__i { flex: none; width: 22px; height: 22px; margin-top: 1px; color: var(--color-ink-2); stroke-width: 1.9; }
+.r17-fact .r17-t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r17-fact .r17-t > span { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-map { flex: none; width: 64px; height: 48px; border-radius: var(--rounded-sm); overflow: hidden; position: relative; box-shadow: var(--shadow-hairline); }
+.r17-map svg { display: block; width: 100%; height: 100%; }
+.r17-map i { position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: var(--rounded-full); background: var(--color-ink); box-shadow: 0 0 0 2px var(--color-bg); }
+/* who is going: the faces overlapping (28) on the line under (Partiful, f67fc557); people you haven't met show as initials */
+.r17-going { position: relative; display: flex; align-items: center; height: 32px; margin-top: var(--spacing-sm); }
+.r17-gf { position: relative; flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-right: -6px; border-radius: var(--rounded-full); overflow: hidden;
+  background: var(--color-bg); box-shadow: 0 0 0 2px var(--op-tint); font: var(--font-weight-body-strong) var(--text-caption) / 1 var(--font-body); color: var(--color-ink-2); will-change: transform; }
+.r17-gf img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.r17-opdock { --dock: var(--op-tint); }
+.r17-opdock .r17-quiet { height: 52px; background: var(--color-bg); box-shadow: var(--shadow-hairline); } /* on a tinted page, quiet is white */
+/* your face on its way into the going row: inside the open Pool's layer, above everything on it */
+.r17-joinf { position: absolute; z-index: 20; left: 0; top: 0; width: 28px; height: 28px; border-radius: var(--rounded-full); pointer-events: none; will-change: transform; --lift: 0;
+  box-shadow: 0 0 0 2px var(--color-bg), 0 calc(10px * var(--lift)) calc(30px * var(--lift)) calc(-12px * var(--lift)) color-mix(in srgb, var(--color-ink) 28%, transparent); }
+.r17-joinf img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.r17-gf.is-under { z-index: -1; }
+.r17-going { isolation: isolate; }
+.r17-gmore { position: relative; z-index: 1; display: inline-block; margin-left: 14px; padding: 2px 0; background: var(--op-tint); font: var(--font-weight-caption) var(--text-caption) / 1 var(--font-body); color: var(--color-ink-2); }
+
+/* ---------- The existing start and ranks screens, conformed (sizes only; the ranks' boxed card and bar become the rank row) ---------- */
+html.r17 .dx-layer--ranks, html.r17 .dx-layer--start { background: var(--color-bg); }
+html.r17 .dx-ltop__t { font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+html.r17 .dx-back { font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+html.r17 .dx-exchip { height: auto; padding: 0 var(--spacing-sm); border-radius: 0; background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important;
+  font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); letter-spacing: 0; color: var(--color-ink-3); } /* "Example" as plain 13 ink 3 text */
+html.r17 .dx-layer--ranks .r17-rank { margin-top: 0; }
+html.r17 .dx-layer--ranks .r17-rank::before { display: none; }
+html.r17 .dx-layer .dx-sec { margin: var(--spacing-xl) 0 var(--spacing-xs); }
+html.r17 .dx-layer .dx-sec__t { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+html.r17 .dx-layer .dx-seg button, html.r17 .dx-layer .dx-sort, html.r17 .dx-layer .dx-chip { font-size: var(--text-secondary); }
+html.r17 .dx-layer .dx-card.dx-list { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+html.r17 .dx-layer .dx-lrow { padding-left: 0; padding-right: 0; border-radius: 0; }
+html.r17 .dx-layer .dx-lrow.is-you { background: none; }
+html.r17 .dx-layer .dx-rk { font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink-2); }
+html.r17 .dx-layer .dx-t { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+html.r17 .dx-layer .dx-s { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+html.r17 .dx-layer .dx-v b { font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+html.r17 .dx-layer .dx-v small { font: var(--font-weight-caption) var(--text-caption) / 1.25 var(--font-body); color: var(--color-ink-3); }
+html.r17 .dx-layer .dx-ex, html.r17 .dx-layer .dx-lnote, html.r17 .dx-layer .dx-fine, html.r17 .dx-layer .dx-hint { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+html.r17 .dx-layer--start .dx-otitle { margin-top: 0; font: var(--font-weight-display) var(--text-display) / var(--leading-display) var(--font-display); letter-spacing: var(--tracking-display); }
+html.r17 .dx-layer--start .dx-oplan { font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); }
+html.r17 .dx-layer .dx-rule { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+html.r17 .dx-layer--start .dx-label { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+html.r17 .dx-layer--start .dx-input, html.r17 .dx-layer--start .dx-select { font: var(--font-weight-body) var(--text-body) / 1.2 var(--font-body); }
+html.r17 .dx-layer--start .dx-step output { font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+html.r17 .dx-layer--start .dx-step span { font: var(--font-weight-secondary) var(--text-secondary) / 1.3 var(--font-body); color: var(--color-ink-2); }
+html.r17 .dx-layer .dx-btn { font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+html.r17 .dx-layer .dx-act { background: linear-gradient(180deg, transparent 0, var(--color-bg) 8px); padding-top: var(--spacing-lg); }
+
+/* "Example" once per screen: the top bar already says it */
+html.r17 .dx-layer .dx-ex { display: none; }
+/* 44 to touch without changing the look: the visible pill stays, a transparent border reaches 44 */
+html.r17 .dx-layer :is(.dx-chip, .dx-seg button, .dx-sort, .dx-info, .dx-step button) { min-height: 44px; border: 4px solid transparent; background-clip: padding-box; box-sizing: border-box; }
+
+/* the ranks list (fix 1-8): rank, the covered card, name and who's in it, the count with its unit; aligned, a hairline between each */
+html.r17 .dx-layer--ranks .dx-lscroll { padding-top: calc(var(--k-safe-t) + 64px); }
+.r17-rk { margin: var(--spacing-sm) 0 0; padding: 0; list-style: none; }
+.r17-rkrow { position: relative; display: flex; align-items: center; gap: var(--spacing-md); min-height: 64px; padding: var(--spacing-sm) 0; }
+.r17-rkrow::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r17-rkn { flex: none; width: 24px; font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); color: var(--color-ink); font-variant-numeric: tabular-nums; }
+.r17-rkrow .r17-t { gap: 2px; }
+.r17-rkrow .r17-t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r17-rkrow .r17-t span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r17-rkv { flex: none; min-width: 64px; text-align: right; font: var(--font-weight-secondary) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink-2); font-variant-numeric: tabular-nums; }
+
+/* reduced motion: 200ms crossfades, no ripples (the canvas stays still) */
+@media (prefers-reduced-motion: reduce) {
+  .dx-layer.r17-op, #s-friend.is-pushing { transition: opacity var(--duration) var(--ease); }
+}
+html.r6-still.r17 .r17-pin, html.r6-still.r17 .r17-orow, html.r6-still.r17 .dx-layer.r17-op { transition: none !important; }
+
+/* ---------- The lock (17d) ---------- */
+/* a friend you share no Pool with: one line in place of the Pools and the grid */
+.r17-none { margin-top: var(--spacing-xxl); text-align: center; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-cap--c { margin-top: var(--spacing-sm); text-align: center; }
+/* option 1's sheet: the Pools you share and, last, a new Pool (the R15 sheet as is) */
+.r17-plan { margin: var(--spacing-sm) 0 0; padding: 0 var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-xl)); list-style: none; }
+.r17-plan li + li .r17-prow::before { content: ""; position: absolute; left: 56px; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r17-cf--new { display: grid; place-items: center; background: var(--color-soft); box-shadow: none; color: var(--color-ink); }
+.r17-cf--new svg { width: 18px; height: 18px; stroke-width: 2.2; }
+#s-friend.r14-back { transform-origin: 50% 100%; transition: transform var(--duration-slow) var(--ease), border-radius var(--duration-slow) var(--ease); }
+#s-friend.r14-back.is-back { transform: scale(.94); border-radius: var(--rounded-card); overflow: hidden; }
+#s-friend.r14-back::after { content: ""; position: absolute; z-index: 20; inset: 0; background: color-mix(in srgb, var(--color-ink) 10%, transparent); opacity: 0; pointer-events: none; transition: opacity var(--duration-slow) var(--ease); }
+#s-friend.r14-back.is-back::after { opacity: 1; }
+/* option 2: a Pool of two (the Pool page's header and composer, on the sky tint; no water: money is optional) */
+#s-dm { --b-bg: var(--color-pool-sky-tint); background: var(--b-bg); z-index: 14; box-shadow: -14px 0 40px -26px color-mix(in srgb, var(--color-ink) 45%, transparent); }
+#s-dm .b-i, #s-dm .b-bar svg, #s-dm .b-form svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#s-dm .b-head::after { opacity: 0; }
+#s-dm .b-plus svg { width: 22px; height: 22px; stroke-width: 2.2; }
+.r17-dmbody { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-lg); padding: 0 var(--spacing-xxl) 80px; text-align: center; }
+.r17-dmf { display: flex; }
+.r17-dmf img { width: 56px; height: 56px; border-radius: var(--rounded-full); object-fit: cover; box-shadow: 0 0 0 3px var(--b-bg); }
+.r17-dmf img + img { margin-left: -12px; }
+.r17-dmempty { max-width: 280px; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-dmcomp { bottom: calc(var(--k-safe-b) + var(--spacing-lg)); }
+/* the iOS repeat glyph (two arrows in a loop), 14, ink 3, before "Every" */
+.r17-rep { display: inline-block; width: 14px; height: 14px; margin: 0 4px -2px 0; fill: none; stroke: var(--color-ink-3); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.k-app.r17-planning #s-moments { visibility: hidden; }
+
+/* ===================== 17e · a better filter (FILTER.md) ===================== */
+/* option 1 · the interest row (Google Maps' category row): 36 pills inside 44 targets, 14 body-strong, white with the hairline shadow; ink when
+   chosen. It scrolls sideways with the page's 20pt inset and a fade at the right edge while there is more */
+.r17-ints { display: flex; gap: var(--spacing-sm); margin-top: var(--spacing-md); padding: 0 var(--spacing-page); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-padding-inline: var(--spacing-page);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
+.r17-ints::-webkit-scrollbar { display: none; }
+.r17-plus { flex: none; display: grid; place-items: center; width: var(--spacing-touch); height: var(--spacing-touch); padding: 0; border: 0; background: none; color: var(--color-ink); }
+.r17-plus > span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--rounded-full); background: var(--color-bg); box-shadow: var(--shadow-hairline), 0 0 0 1px var(--color-line); }
+.r17-plus svg { width: 20px; height: 20px; stroke-width: 2.2; }
+.r17-plus:active > span { transform: scale(.94); }
+.r17-pill--more svg { width: 14px; height: 14px; stroke-width: 2.4; margin-right: -4px; }
+.r17-addb { padding: var(--spacing-sm) var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-xl)); }
+.r17-cats { display: flex; flex-wrap: wrap; gap: 0 var(--spacing-sm); }
+.r17-addb .r17-addf { margin: var(--spacing-lg) 0 0; }
+.r17-lbl { display: block; margin-bottom: var(--spacing-sm); font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink); }
+.r17-ideas { display: flex; flex-wrap: wrap; gap: 0 var(--spacing-sm); margin-top: var(--spacing-xs); }
+.r17-idea { height: var(--spacing-touch); padding: 0 var(--spacing-xs); border: 0; background: none; color: var(--color-ink-2); font: var(--font-weight-secondary) var(--text-secondary) / 1 var(--font-body); text-decoration: underline; text-decoration-color: var(--color-line); text-underline-offset: 4px; }
+.r17-ints.is-end { -webkit-mask-image: none; mask-image: none; }
+.r17-pill { flex: none; display: flex; align-items: center; height: var(--spacing-touch); padding: 0; border: 0; background: none; color: var(--color-ink); -webkit-tap-highlight-color: transparent; }
+.r17-pill > span { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 var(--spacing-lg); border-radius: var(--rounded-full); background: var(--color-bg); box-shadow: var(--shadow-hairline), 0 0 0 1px var(--color-line);
+  font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); white-space: nowrap; transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease); }
+.r17-pill[aria-checked="true"] > span { background: var(--color-ink); color: var(--color-bg); box-shadow: none; }
+.r17-pill:active > span { transform: scale(.96); }
+.r17-pill svg { width: 16px; height: 16px; stroke-width: 2.2; }
+.r17-pill:focus-visible { outline: none; }
+.r17-pill:focus-visible > span { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+/* the small sheets: Done at the right of the header (iOS), a 48 field, ideas as rows */
+.r17-done { flex: none; height: var(--spacing-touch); min-width: var(--spacing-touch); padding: 0 var(--spacing-xs); border: 0; background: none; color: var(--color-ink); font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+.r17-done:disabled { color: var(--color-ink-3); }
+.r17-addf { margin: var(--spacing-lg) var(--spacing-page) 0; }
+.r17-addf input, .r17-it__p--f input { width: 100%; height: 48px; padding: 0 var(--spacing-lg); border: 0; border-radius: var(--rounded-sm); background: var(--color-soft); color: var(--color-ink); font: var(--font-weight-body) var(--text-body) / 1 var(--font-body); }
+.r17-addf input::placeholder, .r17-it__p--f input::placeholder, .r17-srch input::placeholder { color: var(--color-ink-3); opacity: 1; }
+.r17-sugs { margin: var(--spacing-sm) 0 0; padding: 0 var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-xl)); list-style: none; }
+.r17-sug { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 52px; padding: 0; border: 0; background: none; text-align: left; color: var(--color-ink); font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); }
+.r17-sugs li + li .r17-sug::before, .r17-sp li + li .r17-sprow::before { content: ""; position: absolute; left: 36px; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r17-sug__i, .r17-sp__i, .r17-save__i { flex: none; width: 22px; height: 22px; color: var(--color-ink-3); stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#s-discover.r14-back { transform-origin: 50% 100%; transition: transform var(--duration-slow) var(--ease), border-radius var(--duration-slow) var(--ease); }
+#s-discover.r14-back.is-back { transform: scale(.94); border-radius: var(--rounded-card); overflow: hidden; }
+#s-discover.r14-back::after { content: ""; position: absolute; z-index: 20; inset: 0; background: color-mix(in srgb, var(--color-ink) 10%, transparent); opacity: 0; pointer-events: none; transition: opacity var(--duration-slow) var(--ease); }
+#s-discover.r14-back.is-back::after { opacity: 1; }
+/* a custom interest with no match yet: never a dead end */
+.r17-empty { padding: var(--spacing-xl) 0 var(--spacing-sm); text-align: center; }
+.r17-empty p { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-empty .r17-quiet { margin-top: var(--spacing-lg); }
+.r17-dx #r17start[hidden], .r17-empty[hidden], .r17-save[hidden] { display: none; }
+/* option 2 · one search (Apple Maps): a 48 field, radius full, white, the hairline shadow, the magnifier; Cancel at its right while searching */
+.r17-srch { display: flex; align-items: center; gap: var(--spacing-md); margin-top: var(--spacing-lg); }
+.r17-srch__f { position: relative; flex: 1; display: flex; align-items: center; gap: var(--spacing-sm); height: 48px; padding: 0 var(--spacing-xs) 0 var(--spacing-lg); border-radius: var(--rounded-full); background: var(--color-bg); box-shadow: var(--shadow-hairline), 0 0 0 1px var(--color-line); cursor: text; }
+.r17-srch__i { flex: none; width: 20px; height: 20px; color: var(--color-ink-3); }
+.r17-srch input { flex: 1; min-width: 0; height: 100%; border: 0; padding: 0; background: none; color: var(--color-ink); font: var(--font-weight-body) var(--text-body) / 1 var(--font-body); -webkit-appearance: none; appearance: none; outline: none; }
+.r17-srch input::-webkit-search-cancel-button, .r17-srch input::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+.r17-srch__f:focus-within { box-shadow: var(--shadow-float); } /* 17g: white with the float shadow, no ink outline (Apple Maps) */
+.r17-srch input:focus, .r17-srch input:focus-visible { outline: none; }
+.r17-qrest { margin-top: var(--spacing-sm); font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); } /* FIXES asks ink 3; on the sky ink 3 is under 4.5:1 (the DESIGN.md note), so ink 2 */
+.r17-srching .r17-qrest { display: none; }
+.r17-qx { flex: none; display: grid; place-items: center; width: var(--spacing-touch); height: var(--spacing-touch); padding: 0; border: 0; background: none; }
+.r17-qx[hidden] { display: none; }
+.r17-qx span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: var(--rounded-full); background: var(--color-ink-3); color: var(--color-bg); }
+.r17-qx .r15-i { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+.r17-cancel { display: none; flex: none; height: var(--spacing-touch); padding: 0; border: 0; background: none; color: var(--color-ink); font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+.r17-srching .r17-cancel { display: block; }
+.r17-dx.r17-f2 .p8-head, .r17-dx.r17-f2 .r17-lede { max-height: 80px; overflow: hidden; transition: max-height var(--duration-slow) var(--ease), margin var(--duration-slow) var(--ease), opacity var(--duration-slow) var(--ease); }
+.r17-srching .p8-head, .r17-srching .r17-lede { max-height: 0 !important; margin: 0 !important; opacity: 0; visibility: hidden; }
+.r17-srching .r17-srch { margin-top: 0; }
+.r17-sp { position: absolute; z-index: 6; left: 0; right: 0; bottom: var(--r17-kb, 0px); background: var(--t-bg, var(--color-bg)); }
+.r17-srching .r17-dxsc { padding-bottom: calc(var(--r17-kb, 0px) + 48px); }
+.r17-sp[hidden] { display: none; }
+.r17-spsc { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--spacing-page) var(--spacing-xxl); }
+.r17-sp .r17-h { margin: var(--spacing-lg) 0 var(--spacing-xs); }
+.r17-sp ul { list-style: none; margin: 0; padding: 0; }
+.r17-sprow { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 48px; padding: 0; border: 0; background: none; text-align: left; color: var(--color-ink); font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); }
+.r17-orow__top b.r17-q { font-weight: var(--font-weight-body); }
+.r17-orow__top b.r17-q strong { font-weight: var(--font-weight-body-strong); }
+.r17-save { position: relative; display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 52px; padding: 0; border: 0; background: none; text-align: left; color: var(--color-ink); font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); }
+.r17-save::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--color-line); }
+.r17-save:disabled { color: var(--color-ink-2); }
+/* option 3 · set it on you: one quiet line under the radar (14 ink 2), "For you" a quiet switch, Edit (14 body-strong ink) at its right */
+.r17-fy { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); min-height: var(--spacing-touch); margin-top: var(--spacing-xs); }
+.r17-fy__l { display: flex; align-items: center; min-width: 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-fy__t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r17-fy__w { flex: none; display: flex; align-items: center; gap: 2px; height: var(--spacing-touch); padding: 0; border: 0; background: none; color: var(--color-ink); font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); }
+.r17-fy__s { width: 14px; height: 14px; fill: none; stroke: var(--color-ink-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.r17-fy__e { flex: none; height: var(--spacing-touch); min-width: var(--spacing-touch); padding: 0; border: 0; background: none; color: var(--color-ink); font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); text-align: right; }
+button.r17-me { padding: 0; border: 0; background: none; cursor: pointer; }
+/* What are you into? (Pinterest's interest tiles): two columns, a photo (or a plain colour for your own), the name under, a check when on */
+.r17-its { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-lg) var(--spacing-md); padding: var(--spacing-lg) var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-xl)); overflow-y: auto; }
+.r17-it { display: flex; flex-direction: column; gap: var(--spacing-xs); min-width: 0; padding: 0; border: 0; background: none; text-align: left; color: var(--color-ink); }
+.r17-it__p { position: relative; display: block; width: 100%; height: 96px; border-radius: var(--rounded-sm); overflow: hidden; background: var(--color-soft); box-shadow: none; }
+.r17-it__p img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.r17-it__p--c { background: var(--color-sky-3); }
+.r17-it[aria-pressed="true"] .r17-it__p { box-shadow: inset 0 0 0 3px var(--color-ink); }
+.r17-it[aria-pressed="true"] .r17-it__p img { opacity: .92; }
+.r17-tk { position: absolute; z-index: 1; top: 8px; right: 8px; display: none; place-items: center; width: 24px; height: 24px; border-radius: var(--rounded-full); background: var(--color-ink); box-shadow: 0 0 0 2px var(--color-bg); }
+.r17-tk svg { width: 16px; height: 16px; fill: none; stroke: var(--color-bg); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.r17-it[aria-pressed="true"] .r17-tk { display: grid; }
+.r17-it__n { font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); }
+.r17-it__p--add { display: grid; place-items: center; border: 0; padding: 0; color: var(--color-ink); }
+.r17-it__p--add svg { width: 24px; height: 24px; stroke-width: 2; }
+.r17-it__p--f { display: flex; align-items: center; padding: 0 var(--spacing-sm); }
+.r17-it--add.is-typing { grid-column: 1 / -1; }
+.r17-it__p--f input { height: 48px; padding: 0 var(--spacing-md); background: var(--color-bg); }
+
+/* 17f · the friend's dock: Message, the quiet second action, on the left of the sun (Instagram's profile: Follow, then Message) */
+.r17-dock--two { display: flex; align-items: center; gap: var(--spacing-md); }
+.r17-dock--two .r17-sun { flex: 1; min-width: 0; }
+.r17-msg { flex: none; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: var(--rounded-full); background: var(--color-bg); color: var(--color-ink);
+  box-shadow: var(--shadow-hairline), 0 0 0 1px var(--color-line); transition: transform var(--duration-fast) var(--ease); -webkit-tap-highlight-color: transparent; }
+.r17-msg:active { transform: scale(.94); }
+.r17-msg__i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; }
+
+/* 17g · option 3: "For you | Everything" as a segmented control (36 inside 44), Edit at its right; your list under it, each name tappable */
+.r17-fy { display: block; }
+.r17-fy__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); }
+.r17-seg { display: flex; padding: 0 4px; border-radius: var(--rounded-full); background: var(--color-soft); }
+.r17-seg button { height: 44px; padding: 4px 0; border: 0; background: none; color: var(--color-ink-2); font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); }
+.r17-seg button span { display: flex; align-items: center; justify-content: center; height: 36px; min-width: 96px; padding: 0 var(--spacing-lg); border-radius: var(--rounded-full); transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease); }
+.r17-seg button[aria-checked="true"] { color: var(--color-ink); }
+.r17-seg button[aria-checked="true"] span { background: var(--color-bg); box-shadow: var(--shadow-hairline), 0 0 0 1px var(--color-line); }
+.r17-fy__n { display: flex; flex-wrap: wrap; align-items: center; margin-top: 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r17-fyn { min-width: var(--spacing-touch); height: var(--spacing-touch); padding: 0 8px 0 0; border: 0; background: none; color: var(--color-ink-2); font: inherit; text-align: left; }
+.r17-fyn__w { text-decoration: underline; text-decoration-color: var(--color-line); text-underline-offset: 4px; }
+.r17-fyn[aria-pressed="true"] { color: var(--color-ink); font-weight: var(--font-weight-body-strong); }
+.r17-fyn[aria-pressed="true"] .r17-fyn__w { text-decoration-color: var(--color-ink); }
+/* the tiles: a check when on, no ink outline; your own are white with the hairline shadow, the word inside in 16 body-strong; "+ Add your own" white too */
+.r17-it[aria-pressed="true"] .r17-it__p { box-shadow: none; }
+.r17-it[aria-pressed="true"] .r17-it__p img { opacity: 1; }
+.r17-it__p--w, .r17-it__p--add { background: var(--color-bg); box-shadow: var(--shadow-hairline), 0 0 0 1px var(--color-line) !important; }
+.r17-it__p--w { display: grid; place-items: center; padding: 0 var(--spacing-md); }
+.r17-it__p--w b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); text-align: center; }
+.r17-it__p--f { display: flex; align-items: center; padding: 0 var(--spacing-lg); }
+.r17-it__p--f input { height: 48px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--color-ink); font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); outline: none; }
+
+.r17-dx .r17-ex { color: var(--color-ink-2); } /* 17g: the footnote can sit in the tab bar's shadow on a short list */

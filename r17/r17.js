@@ -1,15 +1,15 @@
 /* Pool · Round 17 · Moments and Discover, a light review (12 Dec 2026). Built on the R16 lock (r16.js OPT 4, app.js OPT 1).
    One version each, on DESIGN.md, with the locked physics folded in:
-     1 · the Moments tab (?s=moments): Home's page and header, the faces row, photo moments with the receipt-row header and the mini Pool card,
-         the Pool page's caption row and stickers as the reactions (drag, flick, double-tap, tilt sheen), money rows with a long-press tapback,
-         a friend's add arriving with the locked drop (&r17=live, or pull to refresh), the sealed look moment from R16
-     2 · a friend's page (?s=friend&who=nia): pushed from Moments, the Pools you share with the streak mark, the moments grid, one sun action
+     1 · the Moments tab (?s=moments): Home’s page and header, the faces row, photo moments with the receipt-row header and the mini Pool card,
+         the Pool page’s caption row and stickers as the reactions (drag, flick, double-tap, tilt sheen), money rows with a long-press tapback,
+         a friend’s add arriving with the locked drop (&r17=live, or pull to refresh), the sealed look moment from R16
+     2 · a friend’s page (?s=friend&who=nia): pushed from Moments, the Pools you share with the streak mark, the moments grid, one sun action
      3 · Discover (?s=discover): the light radar (the drop, ripples, pins that bob like buoys, tilt drift), one pull-down filter, the list, one rank row
      4 · an open Pool (?s=dx-open or ?s=open&id=court) on its own light tint, and joining it (the face falls as the locked drop into the going faces)
-   The app renders its screens; Round 17 replaces Moments' and Discover's content as they appear (a MutationObserver, before paint) and adds the
-   friend's page and the open Pool page as its own pushed layers. Reuses: R13B's stickers (the set, the tray, grab, flick, slap, make one),
+   The app renders its screens; Round 17 replaces Moments’ and Discover’s content as they appear (a MutationObserver, before paint) and adds the
+   friend’s page and the open Pool page as its own pushed layers. Reuses: R13B’s stickers (the set, the tray, grab, flick, slap, make one),
    R12.kit (tick, thump, spring, anim, the gyroscope T), R16 (the sealed card, its resting curl, the streak mark, the toast), R8Discover (the map
-   art, the start and ranks screens). Familiar patterns are from Mobbin (r17/REFS.md), named where they're used.
+   art, the start and ranks screens). Familiar patterns are from Mobbin (r17/REFS.md), named where they’re used.
    Names, photos, places, amounts and plans are examples. */
 (function () {
   'use strict';
@@ -20,7 +20,7 @@
   function sec(n) { return document.getElementById('s-' + n); }
 
   /* ---------- the lock (17d): example data, set before the app boots ----------
-     Imani is the smart rule's example (a friend you share no Pool with): she leaves Spring trip and her Monday add there becomes Kayla's.
+     Imani is the smart rule’s example (a friend you share no Pool with): she leaves Spring trip and her Monday add there becomes Kayla’s.
      Open Pools repeat or happen once (his note: "those hangouts could be continuous or once"). */
   (function (D0) {
     if (!D0) { return; }
@@ -39,10 +39,12 @@
     var INTOF = { mic: ['music'], games: ['games'], court: ['sports', 'basketball'], trail: ['outdoors'], study: ['study'], food: ['food'], soccer: ['sports', 'soccer'],
                   pickle: ['sports', 'pickleball'], jam: ['music'] };
     var REP = { court: ['weekly', 'Saturday', 'Every Sat', 'Sat, Dec 19'], trail: ['weekly', 'Sunday', 'Every Sun', 'Sun, Dec 20'], food: ['monthly', '2nd Wednesday', 'Monthly', 'Wed, Jan 13'] };
-    ((D0.dx && D0.dx.open) || []).forEach(function (o) { var r = REP[o.id]; if (r) { o.repeat = r[0]; o.every = r[1]; o.ev = r[2]; o.next = r[3]; } else { o.repeat = 'once'; } o.ints = INTOF[o.id] || [o.vibe]; });
+    /* 17h: the one-time ones fall in the coming week, so "Your plans" reads in date order (the example’s today is Wed, Dec 16; "Tonight" is the open mic) */
+    var DAY = { games: 'Saturday, Dec 19', study: 'Sunday, Dec 20', pickle: 'Sunday, Dec 20', jam: 'Friday, Dec 18' };
+    ((D0.dx && D0.dx.open) || []).forEach(function (o) { var r = REP[o.id]; if (r) { o.repeat = r[0]; o.every = r[1]; o.ev = r[2]; o.next = r[3]; } else { o.repeat = 'once'; } o.ints = INTOF[o.id] || [o.vibe]; if (DAY[o.id]) { o.day = DAY[o.id]; } });
   })(window.POOL_DATA);
 
-  /* ---------- deep links the app doesn't know: rewritten before its boot, played after it ---------- */
+  /* ---------- deep links the app doesn’t know: rewritten before its boot, played after it ---------- */
   var WHO = { nia: 'ana', tess: 'leo', kayla: 'maya', jules: 'jo', owen: 'sam', imani: 'kai' };
   var BOOT = { s: qs.get('s') || '', who: qs.get('who') || 'nia', id: qs.get('id') || 'court', r: qs.get('r17') || '' };
   (function () {
@@ -59,7 +61,7 @@
     /* fix 1-6: Pickup soccer is gone from the examples (it had no photo; its map tile read as missing) */
     if (D.dx && D.dx.open) { D.dx.open = D.dx.open.filter(function (o) { return o.id !== 'soccer'; }); }
     if (D.dx) { D.dx.line = 'Plans only. Money stays in private Pools.'; } /* the same line on the start screen as on an open Pool */
-    /* the lock: Imani's line in the Spring trip chat is Kayla's now; Imani has no new moments in your Pools, so no ring */
+    /* the lock: Imani’s line in the Spring trip chat is Kayla’s now; Imani has no new moments in your Pools, so no ring */
     X.chatList('st').forEach(function (it) { if (it.who === 'kai') { it.who = 'maya'; } }); S.seen.kai = true;
     html.classList.add('r17');
     return true;
@@ -83,8 +85,8 @@
   var LOG = [];
   function log(k) { LOG.push([k, Math.round(performance.now())]); if (LOG.length > 200) { LOG.shift(); } }
 
-  /* the true minus, drawn in Figtree (Titan One's minus is its hyphen): the Pool page's money() */
-  /* fix 2-9: Titan One has U+2212 (the same bar as its plus's, at the digits' middle), so the sign is the font's own glyph, in Titan One */
+  /* the true minus, drawn in Figtree (Titan One’s minus is its hyphen): the Pool page’s money() */
+  /* fix 2-9: Titan One has U+2212 (the same bar as its plus’s, at the digits’ middle), so the sign is the font’s own glyph, in Titan One */
   function money(n, sign) { return '<span class="r17-sg">' + (sign > 0 ? '+' : '\u2212') + '</span>' + X.fmt(n); }
   function ico(n, cls) { return '<svg class="' + (cls || '') + '" aria-hidden="true" focusable="false"><use href="#k-i-' + n + '"/></svg>'; }
   function dxi(n, cls) { return '<svg class="' + (cls || '') + '" aria-hidden="true" focusable="false"><use href="#dx-i-' + n + '"/></svg>'; }
@@ -94,7 +96,7 @@
      1 · The Moments tab
      ===================================================================================================================================== */
   var M = { live: [], tb: {}, lv: {}, held: null, ptr: null, busy: false, n: 0 };
-  /* where a flicked sticker lands without covering a face (% of the photo) for the photos the Pool page doesn't carry */
+  /* where a flicked sticker lands without covering a face (% of the photo) for the photos the Pool page doesn’t carry */
   var SPOTS17 = { m2: [[12, 15], [88, 16], [50, 84], [86, 84]], m3: [[82, 16], [66, 12], [90, 74]] };
   function lvOf(pid) { return M.lv[pid] || 0.8; }
   function allMoments() { return M.live.concat(S.live || [], S.mine || [], D.moments); }
@@ -110,7 +112,7 @@
   }
   function label(m) { var p = P(m.pool); return nm(m.who) + (m.kind === 'add' ? ' added ' : ' spent ') + '$' + m.amount + (m.what && m.kind !== 'add' ? ' on ' + m.what : '') + ' in ' + (p ? p.name : '') + ', ' + (m.ago || 'just now') + '. Open ' + nm(m.who) + '’s page'; }
   function tbHTML(id) { var k = M.tb[id], st = k && R13.STK[k]; return st ? '<span class="r17-tbk" style="--r:' + (R13.TILT[k] || 0) + 'deg"><img src="' + st.src + '" alt="" draggable="false"></span>' : ''; }
-  /* the lock: one quiet sticker button per moment (the Pool page's icon, ink 3, 44 to touch), the only way into stickers: it opens the popover */
+  /* the lock: one quiet sticker button per moment (the Pool page’s icon, ink 3, 44 to touch), the only way into stickers: it opens the popover */
   function stkBtn(m, photo) { return '<button type="button" class="r17-stk' + (photo ? '' : ' r17-stk--row') + '" data-r17="stk" data-m="' + m.id + '" aria-label="Stickers for ' + esc(nm(m.who)) + '’s ' + (photo ? 'photo' : 'moment') + '" aria-haspopup="menu" aria-expanded="false">' + R13.ic('sticker') + '</button>'; }
   /* a photo moment: the receipt-row header, the photo with its stickers, then the caption with the sticker button at its right. The lock removes
      "… stuck one on" (the stickers say it). */
@@ -127,8 +129,8 @@
     var me = m.who === 'you';
     return '<div class="r17-row" data-pid="' + m.pool + '" data-who="' + m.who + '" data-m="' + m.id + '"><button type="button" class="r17-rowb" data-r17="' + (me ? 'pool' : 'friend') + '" data-pid="' + m.pool + '" data-who="' + m.who + '" aria-label="' + esc(label(m)) + '">' + headInner(m) + '</button>' + stkBtn(m, false) + '</div>';
   }
-  /* the one group moment from R16 (fix 1-5): the receipt-row header (the Pool's own photo as its avatar, "Friday dinners unlocked a new look", the
-     mini card and "Anyone in it can open it" 13 ink 3), then the Pool's covered card under the white peel cover, 240 wide, its corner up 15% */
+  /* the one group moment from R16 (fix 1-5): the receipt-row header (the Pool’s own photo as its avatar, "Friday dinners unlocked a new look", the
+     mini card and "Anyone in it can open it" 13 ink 3), then the Pool’s covered card under the white peel cover, 240 wide, its corner up 15% */
   function sealedHTML() {
     var p = P('fd');
     return '<article class="r17-sl" data-m="sealed"><button type="button" class="r17-rr" data-r17="sealed" aria-label="Friday dinners unlocked a new look. Anyone in it can open it. Open it in Friday dinners">' +
@@ -197,7 +199,7 @@
     tiltLoop();
   }
 
-  /* ---------- the vinyl sheen: each stuck sticker carries a faint diagonal white band that slides with the phone's tilt; its shadow shifts up to
+  /* ---------- the vinyl sheen: each stuck sticker carries a faint diagonal white band that slides with the phone’s tilt; its shadow shifts up to
      1.5pt. Nothing else on the page moves with tilt. ---------- */
   function decorateStickers(root) {
     $$('.r17-pm .b-stk', root || document).forEach(function (st) {
@@ -222,8 +224,8 @@
     });
   }
 
-  /* ---------- double-tap the photo: your most recent sticker (Drippy by default, your own once you've made one) slaps where you tapped, from 1.25
-     to 1 on a spring with its tilt, thump (Instagram's double-tap, done as a Pool sticker) ---------- */
+  /* ---------- double-tap the photo: your most recent sticker (Drippy by default, your own once you’ve made one) slaps where you tapped, from 1.25
+     to 1 on a spring with its tilt, thump (Instagram’s double-tap, done as a Pool sticker) ---------- */
   function wireDouble(s) {
     var last = null;
     s.addEventListener('pointerup', function (e) {
@@ -263,11 +265,11 @@
     }, done: function () { el.style.transform = ''; el.style.removeProperty('--lift'); } });
   }
 
-  /* ---------- the sticker popover (the lock; his note: "one option for stickers, then if it's selected it shows options"): the sticker button
-     or a long-press (450ms, a tick; Messages tapback) opens it as iOS's context-menu focus (Messages): nothing moves, the rest of the feed dims
+  /* ---------- the sticker popover (the lock; his note: "one option for stickers, then if it’s selected it shows options"): the sticker button
+     or a long-press (450ms, a tick; Messages tapback) opens it as iOS’s context-menu focus (Messages): nothing moves, the rest of the feed dims
      (white 60%), the moment stays sharp on a white plate, and a white pill with the float shadow floats above the button (under the moment when
      words sit above it) with your recent four and "+" to make one. On a photo, tap one and it flies onto a free spot, or drag it on, or flick it
-     (the Pool page's own grab, lift, slap and flick); on a row, tap one and it slaps onto the avatar as a 28 die-cut. Tap anywhere to close. ---------- */
+     (the Pool page’s own grab, lift, slap and flick); on a row, tap one and it slaps onto the avatar as a 28 die-cut. Tap anywhere to close. ---------- */
   function itemOf(el) { return el && el.closest ? el.closest('#r17feed .r17-pm, #r17feed .r17-row') : null; }
   function wireHolds(s) {
     var H = null;
@@ -297,7 +299,7 @@
     }
     return false;
   }
-  /* the popover's recent four: on a photo they are the Pool page's own grabbable stickers; on a row, a tap sticks one on the avatar */
+  /* the popover’s recent four: on a photo they are the Pool page’s own grabbable stickers; on a row, a tap sticks one on the avatar */
   function fillPop(row, id) {
     var item = $('#r17feed [data-m="' + id + '"]'), photo = !!(item && item.classList.contains('r17-pm')), keys = (R13.trayFor(id) || []).slice(0, 4);
     if (photo) { row.innerHTML = keys.map(R13.slotHTML).join(''); $$('.b-ts', row).forEach(R13.grabbable); }
@@ -315,7 +317,7 @@
       '<div class="r17-tb__r" id="btrayr"></div><button type="button" class="b-mk" data-b="make" aria-label="Make a sticker from a photo">' + R13.ic('make') + '</button></div>');
     var pop = $('#btray'); fillPop($('#btrayr', pop), id);
     var br = body.getBoundingClientRect(), bb = btn.getBoundingClientRect(), ir = item.getBoundingClientRect(), w = pop.offsetWidth, right = br.right;
-    /* a photo: above its button, over the photo; a money row: above the row (as iMessage's tapbacks, the held row stays readable); under it when there's no room */
+    /* a photo: above its button, over the photo; a money row: above the row (as iMessage’s tapbacks, the held row stays readable); under it when there’s no room */
     var top0 = (sc || body).getBoundingClientRect().top + 8, under, at;
     if (photo) { var above = { left: right - w, right: right, top: bb.top - 8 - 56, bottom: bb.top - 4 }; under = textHits(above, body, item) || above.top < top0; at = bb.top - br.top - 64; }
     else { under = ir.top - 8 - 56 < top0; at = ir.top - br.top - 8 - 56; }
@@ -324,7 +326,7 @@
     pop.style.transformOrigin = '90% ' + (under ? '0%' : '100%');
     if (sc) { sc.style.overflowY = 'hidden'; }
     M.pop = { item: item, el: pop, dim: dim, btn: btn, photo: photo }; M.popAt = performance.now(); M.popBy = by || 'btn'; M.holdDown = by === 'hold'; M.eat = false;
-    /* the Pool page's tray code closes it after a slap (900ms) or on an outside tap: follow it */
+    /* the Pool page’s tray code closes it after a slap (900ms) or on an outside tap: follow it */
     KT.anim(function () { if (!M.pop || M.pop.el !== pop) { return false; } if (pop.id !== 'btray' || !pop.isConnected) { closeStickers(); return false; } return true; });
     if (kb) { var b0 = $('button', pop); if (b0) { b0.focus(); } }
     if (calm) { dim.style.opacity = '1'; return; }
@@ -347,7 +349,7 @@
     var o = M.pop; if (!o || o.photo) { return; }
     var k = btn.getAttribute('data-k'), row = o.item, id = row.getAttribute('data-m'), avw = $('.r17-avw', row), ar = appRect();
     var im = $('img', btn).getBoundingClientRect(), aw = avw.getBoundingClientRect();
-    /* to the avatar's bottom-right, where the 28 die-cut sits (right −6, bottom −7) */
+    /* to the avatar’s bottom-right, where the 28 die-cut sits (right −6, bottom −7) */
     var x0 = im.left + im.width / 2 - ar.left, y0 = im.top + im.height / 2 - ar.top, x1 = aw.right - ar.left + 6 - 14, y1 = aw.bottom - ar.top + 7 - 14;
     var fly = document.createElement('div'); fly.className = 'r17-fly'; fly.innerHTML = '<img src="' + R13.STK[k].src + '" alt="">';
     fly.style.width = '44px'; fly.style.height = '44px'; $('#app').appendChild(fly);
@@ -373,7 +375,7 @@
     });
   }
 
-  /* ---------- pull to refresh (the familiar iOS spinner): pull past 64pt at the top and let go; the spinner turns, then a friend's add arrives ---------- */
+  /* ---------- pull to refresh (the familiar iOS spinner): pull past 64pt at the top and let go; the spinner turns, then a friend’s add arrives ---------- */
   function wirePullOn(sc, body, sp, act) {
     if (!sc || !body || !sp) { return null; }
     var C = { pull: 0, busy: false }, P0 = null;
@@ -412,10 +414,10 @@
     return C;
   }
 
-  /* ---------- a friend's add arrives (&r17=live, or pull to refresh), fix 1-3: the slot at the top of the feed opens from 0 to the row's height
+  /* ---------- a friend’s add arrives (&r17=live, or pull to refresh), fix 1-3: the slot at the top of the feed opens from 0 to the row’s height
      as the row fades in (the rows under it move down with it, nothing draws over them); in the faces row the faces ahead of Kayla spring aside
-     and her face comes in at the front once there's room. Then the locked drop (12pt) forms on the new row's avatar and lets go within
-     150ms (it never rests there: fix 2-4), falls on gravity under the name into the row's mini Pool card: a tiny crown and a white ripple at
+     and her face comes in at the front once there’s room. Then the locked drop (12pt) forms on the new row’s avatar and lets go within
+     150ms (it never rests there: fix 2-4), falls on gravity under the name into the row’s mini Pool card: a tiny crown and a white ripple at
      its surface, and its water rises 0.80 → 0.95 with a lighter surface line for 600ms. A tick as it lets go, a soft thump as it lands. ---------- */
   function live() {
     var feed = $('#r17feed'), sc = $('#r17msc'); if (!feed || M.living) { return; }
@@ -464,12 +466,12 @@
       dropInto(av, card, pc('fd'), function () { M.lv.fd = lv1; riseMini(card, lv0, lv1); M.living = false; log('live:landed'); });
     });
   }
-  /* the rise reads at arm's length: the level eases up over 0.6s with a lighter surface line that shows for 600ms */
+  /* the rise reads at arm’s length: the level eases up over 0.6s with a lighter surface line that shows for 600ms */
   function riseMini(card, a, b) {
     card.classList.add('is-rise'); clearTimeout(card._rh); card._rh = setTimeout(function () { card.classList.remove('is-rise'); }, still ? 0 : 600);
     tween(0.6, function (v) { card.style.setProperty('--lv', (a + (b - a) * v).toFixed(4)); });
   }
-  /* the locked drop (the Pool page's: a bead swells and necks, a teardrop falls under gravity, about 11pt) */
+  /* the locked drop (the Pool page’s: a bead swells and necks, a teardrop falls under gravity, about 11pt) */
   function tear(c, x, y, r, L) {
     var tip = y - r - L;
     c.beginPath(); c.moveTo(x, tip);
@@ -486,8 +488,8 @@
   function dropInto(av, card, col, done) {
     var cv = $('#r17mfx'); if (!cv) { done(); return; }
     var fx = fxCanvas(cv), ar = av.getBoundingClientRect(), cr = card.getBoundingClientRect(), R = 6, G = 1900, ox = fx.r.left, oy = fx.r.top;
-    /* it forms on the avatar's right rim, just under the middle (under the name's baseline), and lets go at once; it falls on gravity
-       (rising about 3pt first) into the middle of the card's surface, so it crosses no word */
+    /* it forms on the avatar’s right rim, just under the middle (under the name’s baseline), and lets go at once; it falls on gravity
+       (rising about 3pt first) into the middle of the card’s surface, so it crosses no word */
     var rad = ar.width / 2, my = 5, bx = ar.left + ar.width / 2 + Math.sqrt(rad * rad - my * my) - ox, by = ar.top + ar.height / 2 + my - oy;
     var xs = cr.left + cr.width / 2 - ox, surf = cr.top + cr.height * (1 - lvOf('fd')) - oy;
     var t = 0, phase = 0, x = 0, y = 0, vx = 0, vy = 0, crown = null, ring = null;
@@ -517,7 +519,7 @@
         }
         return true;
       }
-      /* the crown (a few flat droplets thrown up from the surface, falling back) and a white ripple, inside the card's width */
+      /* the crown (a few flat droplets thrown up from the surface, falling back) and a white ripple, inside the card’s width */
       var any = false;
       crown.forEach(function (d) { d.vy += G * 0.8 * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.y < surf + 1) { any = true; c.beginPath(); c.arc(d.x, d.y, d.r, 0, 2 * Math.PI); c.fill(); } });
       ring.t += dt; var u = cl(ring.t / 0.5, 0, 1);
@@ -527,23 +529,23 @@
     });
   }
   /* =====================================================================================================================================
-     2 · A friend's page (pushed from Moments: a face, an avatar or a name in the feed)
+     2 · A friend’s page (pushed from Moments: a face, an avatar or a name in the feed)
      ===================================================================================================================================== */
   var FR = { who: null, from: null };
   function shared(id) { return D.pools.filter(function (p) { return p.members.indexOf(id) >= 0 && p.members.indexOf('you') >= 0; }); }
-  /* square crops of a 350 × 296 frame: where a sticker stuck on the feed's photo sits on the square tile (object-fit: cover both ways) */
+  /* square crops of a 350 × 296 frame: where a sticker stuck on the feed’s photo sits on the square tile (object-fit: cover both ways) */
   var AR = { hotpot: 1, flash: 1, peace: 1, laugh: 640 / 427 };
-  /* older photo moments from the same Pools (examples), so the grid shows two rows (fix 1-9); they live only on friends' pages */
-  /* fix 2-6: only moments from the Pools you share, never photos that show up as strangers' open Pools in Discover. The repo has three such
+  /* older photo moments from the same Pools (examples), so the grid shows two rows (fix 1-9); they live only on friends’ pages */
+  /* fix 2-6: only moments from the Pools you share, never photos that show up as strangers’ open Pools in Discover. The repo has three such
      photos plus a closer one from the Spring trip afternoon (an example), so the grid is four in a 2 × 2 */
   var OLDER = [{ id: 'g1', who: 'kai', pool: 'st', src: 'img/st-close.webp', cap: 'a closer one' }];
   function tileSrc(m) { return m.src || D.photos[m.photo]; }
-  /* the covered card face at 44 × 28 (radius 6): the Pool's water with its deepening and a 1px white 16% top edge, no words */
+  /* the covered card face at 44 × 28 (radius 6): the Pool’s water with its deepening and a 1px white 16% top edge, no words */
   function cardFace(top, deep, cls) { return '<span class="r17-cf' + (cls ? ' ' + cls : '') + '" style="--mc-a:' + top + ';--mc-b:' + deep + '" aria-hidden="true"></span>'; }
   function toTile(photo, px, py) {
     var a = AR[photo] || 1, fa = 350 / 296;
-    var fw = a > fa ? fa / a : 1, fh = a > fa ? 1 : a / fa; /* the frame's visible part of the image (fractions) */
-    var tw = a > 1 ? 1 / a : 1, th = a > 1 ? 1 : a;          /* the square's visible part */
+    var fw = a > fa ? fa / a : 1, fh = a > fa ? 1 : a / fa; /* the frame’s visible part of the image (fractions) */
+    var tw = a > 1 ? 1 / a : 1, th = a > 1 ? 1 : a;          /* the square’s visible part */
     var ix = (1 - fw) / 2 + fw * px / 100, iy = (1 - fh) / 2 + fh * py / 100;
     return [((ix - (1 - tw) / 2) / tw) * 100, ((iy - (1 - th) / 2) / th) * 100];
   }
@@ -556,16 +558,10 @@
     return '<button type="button" class="r17-tile" data-r17="tile" data-pid="' + m.pool + '" data-mid="' + m.id + '" aria-label="' + esc(nm(m.who) + '’s photo in ' + (p ? p.name : '') + (m.cap ? ', ' + m.cap : '')) + '">' +
       '<img src="' + tileSrc(m) + '" alt="" draggable="false">' + st + '</button>';
   }
-  /* 17f · the friend's actions, locked (his 17d ratings: Make a plan yes 8, Message yes 7, Start a Pool no, the no-shared-Pool rule no). The sun
-     "Make a plan with Nia" opens the sheet of the Pools you share; Message is the quiet second action on its left in the same dock, a 52 round
-     white button with a speech bubble (Instagram's profile: Follow, then Message), and opens the Pool of two. Everyone gets the same two;
-     with no shared Pool (Imani) the sheet lists only "A new Pool with Imani". */
-  var BUBBLE = '<svg class="r17-msg__i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4.5c4.7 0 8.5 3.1 8.5 7s-3.8 7-8.5 7c-1 0-1.9-.1-2.8-.4L5 19.5l1.2-3.6C4.5 14.6 3.5 13.1 3.5 11.5c0-3.9 3.8-7 8.5-7z"/></svg>';
-  function actHTML(id) {
-    var name = esc(nm(id));
-    return '<button type="button" class="r17-msg" data-r17="dm" aria-label="Message ' + name + '">' + BUBBLE + '</button>' +
-      '<button type="button" class="r17-sun" data-r17="plan" aria-haspopup="dialog">Make a plan with ' + name + '</button>';
-  }
+  /* 17h · the friend’s action, final (his board note, 16 Dec: "Change the button to message ‘name’ because if they are already in several pools
+     then that’s already done"): one sun, "Message Nia", opening "You and Nia", the Pool of two (money optional). Everyone gets it, Imani too.
+     Plans and money start inside that chat (R18). */
+  function actHTML(id) { return '<button type="button" class="r17-sun" data-r17="dm">Message ' + esc(nm(id)) + '</button>'; }
   function friendHTML(id) {
     var pools = shared(id), ids = pools.map(function (p) { return p.id; }), name = nm(id);
     var ms = allMoments().filter(function (m) { return m.photo && D.photos[m.photo] && ids.indexOf(m.pool) >= 0; })
@@ -585,7 +581,7 @@
       '<div class="r17-fsc" id="r17fsc"><div class="k-page">' +
       '<div class="r17-fhead"><img src="' + faceSrc(id) + '" alt=""><h1 class="r17-fname">' + esc(name) + '</h1>' + (pools.length ? '<p>In ' + pools.length + ' Pool' + (pools.length === 1 ? '' : 's') + ' with you</p>' : '') + '</div>' +
       body + '</div></div>' +
-      '<div class="r17-dock r17-dock--two">' + actHTML(id) + '</div>';
+      '<div class="r17-dock">' + actHTML(id) + '</div>';
   }
   function pushFriend(id, now) {
     if (!init()) { return; }
@@ -606,7 +602,7 @@
       function () { if (under) { under.style.transform = ''; under.inert = true; } });
   }
   function popFriend(now, after) {
-    popDM(true); if (FR.sheet) { closePlan(); }
+    popDM(true);
     var s = sec('friend'); if (!s || s.hidden) { if (after) { after(); } return; }
     var under = sec('moments'); if (under) { under.inert = false; }
     var fin = function () { s.hidden = true; s.style.transform = ''; s.style.opacity = ''; if (under) { under.style.transform = ''; } FR.who = null; if (after) { after(); } };
@@ -631,20 +627,7 @@
     };
     s.addEventListener('pointerup', up); s.addEventListener('pointercancel', up);
   }
-  /* option 1 · "Plan with Nia in…": the R15 sheet (as is) listing the Pools you share (the 44 × 28 card, the name) and, last, a new Pool */
-  function openPlan(from) {
-    var id = FR.who, R15K = window.R15 && window.R15.kit; if (!id || !R15K || R15K.top()) { return; }
-    var name = esc(nm(id)), page = sec('friend');
-    var html = '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r17="planx" aria-label="Close"><svg class="r15-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h1 class="r15-title" id="r17pt" tabindex="-1">Plan with ' + name + ' in…</h1><span class="r16-top__sp" aria-hidden="true"></span></div>' +
-      '<ul class="r17-plan">' + shared(id).map(function (p) { var c = pc(p.id); return '<li><button type="button" class="r17-prow" data-r17="planin" data-pid="' + p.id + '">' + cardFace(c.top, c.deep) + '<span class="r17-t"><b>' + esc(p.name) + '</b></span>' + ico('chev', 'r17-chev') + '</button></li>'; }).join('') +
-      '<li><button type="button" class="r17-prow" data-r17="plannew"><span class="r17-cf r17-cf--new" aria-hidden="true">' + ico('plus') + '</span><span class="r17-t"><b>A new Pool with ' + name + '</b></span>' + ico('chev', 'r17-chev') + '</button></li></ul>';
-    /* the page behind steps back as an iOS page sheet, on R16's neutral frame; Moments under it stays out of sight */
-    $('#app').classList.add('r16-behind', 'r17-planning');
-    var SH = R15K.openSheet({ cls: 'r15-sheet--fit r17-sheet', page: page, from: from, labelledby: 'r17pt', html: html, onClose: function () { FR.sheet = null; /* the page scales back first (its transition), then Moments may show again */ setTimeout(function () { if (!R15K.top()) { $('#app').classList.remove('r16-behind', 'r17-planning'); } }, calm ? 0 : 450); } });
-    FR.sheet = SH; R15K.riseSheet(SH); tick(); log('plan:open');
-  }
-  function closePlan(after) { var R15K = window.R15 && window.R15.kit, SH = FR.sheet; FR.sheet = null; if (R15K && SH) { R15K.closeSheet(SH, after); } else if (after) { after(); } }
-  /* option 2 · "Message Nia": a Pool of two with no money needed (a Pool page shell: the header, an empty state, the composer with Drippy’s button) */
+  /* "Message Nia": a Pool of two with no money needed (a Pool page shell: the header, an empty state, the composer with Drippy’s button) */
   function pushDM(now) {
     var id = FR.who; if (!id) { return; }
     var app = $('#app'), s = sec('dm'), name = esc(nm(id));
@@ -682,11 +665,11 @@
     if (window.R6SW) { window.R6SW.at('friend'); }
   }
   function urlBack() { if (FR.url) { try { history.replaceState(null, '', FR.url.replace(/s=friend(&who=[a-z]+)?/, 's=moments')); } catch (e) {} } FR.url = null; if (window.R6SW) { window.R6SW.at('moments'); } }
-  /* open a Pool from Moments or a friend's page; its back comes home to Moments */
+  /* open a Pool from Moments or a friend’s page; its back comes home to Moments */
   function openPool(pid, at) {
     var fs = sec('friend'), fromFriend = fs && !fs.hidden;
     closeStickers(true); if (R13.closeTray) { R13.closeTray(true); }
-    /* from a friend's page the Pool slides in over it (the friend's page drops under the pushed Pool), then it goes */
+    /* from a friend’s page the Pool slides in over it (the friend’s page drops under the pushed Pool), then it goes */
     if (fromFriend) { FR.leaving = true; fs.style.zIndex = '9'; }
     window.P8.showPool(pid || 'fd'); S.poolFrom = 'moments'; S.tab = 'moments';
     if (fromFriend) { wait(calm ? 0 : 460, function () { FR.leaving = false; fs.style.zIndex = ''; popFriend(true, function () { FR.url = null; }); }); }
@@ -703,9 +686,9 @@
      3 · Discover: the light radar, one filter, the list, one rank row
      ===================================================================================================================================== */
   /* example positions on the radar: pt from you at the centre (1 mi = 84pt); the distance in the list is read from the same numbers. Laid out
-     by a search (fix 2-1): nothing between 5 and 7 o'clock, Finals study session in the top quarter, Pickup basketball at about 8 o'clock, Hot
-     pot night at 9; every name inside the page padding, 8pt off the rings, the field's 40pt bottom blend and the filter; "0.5 mi" and "1 mi" stand
-     alone under their rings, 24pt clear of every pin; every pin inside the ripples' reach. Morning trail loop shows only under Outdoors.
+     by a search (fix 2-1): nothing between 5 and 7 o’clock, Finals study session in the top quarter, Pickup basketball at about 8 o’clock, Hot
+     pot night at 9; every name inside the page padding, 8pt off the rings, the field’s 40pt bottom blend and the filter; "0.5 mi" and "1 mi" stand
+     alone under their rings, 24pt clear of every pin; every pin inside the ripples’ reach. Morning trail loop shows only under Outdoors.
      Each open Pool has one of the Pool colours, shown only inside its page: sky or red for now (fix 2-8; the ink tint reads grey and the sun
      tint cream as full pages, both at the gate). */
   var MI = 84;
@@ -717,6 +700,8 @@
   var TINT = { red: '--color-pool-red-tint', sky: '--color-pool-sky-tint', ink: '--color-pool-ink-tint', sun: '--color-pool-sun-tint' };
   var WCOL = { red: '#D93042', sky: '#86CBEB', ink: '#172B47', sun: '#FFD83A' };
   var DX = { vibe: '', R: null, opts: null, asked: {} };
+  /* deep links for the review: &in=court (comma list) starts with you already let in */
+  (qs.get('in') || '').split(',').forEach(function (id) { if (id) { DX.asked[id] = 2; } });
   function dxData() { return D.dx; }
   function miOf(id) { var r = RAD[id]; return r ? Math.round(Math.hypot(r[0], r[1]) / MI * 10) / 10 : 1; }
   function openList() { return (dxData().open || []).filter(function (o) { return RAD[o.id]; }); }
@@ -734,7 +719,7 @@
   function going(o) { return (o.friends || []).length + (o.mine ? 1 : 0) + (o.host ? 1 : 0) + (o.others || []).length + (DX.asked[o.id] ? 1 : 0); }
   function pinHTML(o) {
     var r = RAD[o.id];
-    return '<button type="button" class="r17-pin" data-r17="open" data-id="' + o.id + '" data-vibe="' + o.vibe + '" style="left:calc(50% + ' + (r[0] * SC).toFixed(1) + 'px);top:calc(50% + ' + (r[1] * SC).toFixed(1) + 'px)" aria-label="' + esc(o.title + ', ' + miOf(o.id) + ' miles away, ' + o.short) + '">' +
+    return '<button type="button" class="r17-pin" data-r17="open" data-id="' + o.id + '" data-vibe="' + o.vibe + '" style="left:calc(50% + ' + r[0] + 'px);top:calc(50% + ' + r[1] + 'px)" aria-label="' + esc(o.title + ', ' + miOf(o.id) + ' miles away, ' + o.short) + '">' +
       '<span class="r17-pin__in"><span class="r17-pin__c">' + photoOf(o) + '</span><span class="r17-pin__n">' + esc(o.title) + '</span></span></button>';
   }
   /* the lock: an open Pool repeats (weekly, monthly) or happens once. A repeating one reads "Every Sat · 10 am", with the iOS repeat glyph */
@@ -759,28 +744,27 @@
     var list = openList(), n = list.length;
     return '<div class="r17-ptr" id="r17dptr" aria-hidden="true">' + SPIN + '</div>' +
       '<div class="dx-scroll dx-scroll--root r17-dxsc" id="r17dxsc"><div class="r17-dxb" id="r17dxb"><div class="dx-page"><div class="p8-head"><h1 class="k-title">Discover</h1></div>' +
-      '<p class="r17-lede">Plans near you. Money stays in private Pools.</p>' + (FL.opt === '2' ? srchHTML() : '') + '</div>' + (FL.opt === '1' ? pillsHTML() : '') +
+      '<p class="r17-lede">Plans near you. Money stays in private Pools.</p>' + planRowHTML() + srchHTML() + '</div>' +
       '<div class="r17-radar" id="r17radar" role="group" aria-label="Open Pools around you">' +
-        '<div class="r17-field" aria-hidden="true"><span class="r17-ring" style="width:' + (MI * SC) + 'px;height:' + (MI * SC) + 'px"></span><span class="r17-ring" style="width:' + (2 * MI * SC) + 'px;height:' + (2 * MI * SC) + 'px"></span></div>' +
-        '<span class="r17-rl" style="top:calc(50% + ' + (MI * SC / 2 + 3) + 'px)" aria-hidden="true">0.5 mi</span><span class="r17-rl" style="top:calc(50% + ' + (MI * SC + 3) + 'px)" aria-hidden="true">1 mi</span>' +
+        '<div class="r17-field" aria-hidden="true"><span class="r17-ring" style="width:' + MI + 'px;height:' + MI + 'px"></span><span class="r17-ring" style="width:' + (2 * MI) + 'px;height:' + (2 * MI) + 'px"></span></div>' +
+        '<span class="r17-rl" style="top:calc(50% + ' + (MI / 2 + 3) + 'px)" aria-hidden="true">0.5 mi</span><span class="r17-rl" style="top:calc(50% + ' + (MI + 3) + 'px)" aria-hidden="true">1 mi</span>' +
         '<p class="r17-rnone" id="r17rnone" aria-live="polite" hidden></p>' +
         '<canvas class="r17-rcv" id="r17rcv" aria-hidden="true"></canvas>' +
         '<span class="r17-me"><img src="' + faceSrc('you') + '" alt="You"></span>' +
         list.map(pinHTML).join('') +
       '</div>' +
-      '<div class="dx-page">' + (FL.opt === '3' ? fyHTML() : '') + '<div class="r17-sech"><h2 class="r17-h">This week near you</h2><span id="r17cnt" aria-live="polite">' + n + ' open Pool' + (n === 1 ? '' : 's') + '</span></div>' +
+      '<div class="dx-page"><div class="r17-sech"><h2 class="r17-h">This week near you</h2><span id="r17cnt" aria-live="polite">' + n + ' open Pool' + (n === 1 ? '' : 's') + '</span></div>' +
       '<ul class="r17-olist" id="r17ol">' + list.map(orowHTML).join('') + '</ul>' +
       '<div class="r17-empty" id="r17empty" hidden><button type="button" class="r17-quiet" data-r17="startk"></button></div>' +
-      (FL.opt === '2' ? '<button type="button" class="r17-save" id="r17save" data-r17="qsave" hidden></button>' : '') +
-      '<button type="button" class="r17-quiet" id="r17start" data-dx-start>Start an open Pool</button>' + rankRowHTML(true) +
+      '<button type="button" class="r17-save" id="r17save" data-r17="qsave" hidden></button>' +
+      '<button type="button" class="r17-quiet" id="r17start" data-dx-start>Start an open Pool</button>' + /* 17h: the rank row is cut (his board: rankrow=cut); the ranks screen stays in the code, unreachable; leaderboards need a new home (You, R20) */
       '<p class="r17-ex">Names, photos, places and plans are examples.</p></div></div></div>';
   }
   function paintDx(root) {
     if (!root) { return; }
-    if (FL.opt === '2' && typeof FL.sel === 'object') { FL.sel = 'foryou'; FL.q = ''; }
-    root.classList.add('r17-dx'); root.classList.toggle('r17-f1', FL.opt === '1'); root.classList.toggle('r17-f2', FL.opt === '2'); root.classList.toggle('r17-f3', FL.opt === '3'); root.innerHTML = dxHTML();
-    if (FL.opt === '2') { root.insertAdjacentHTML('beforeend', sgHTML()); wireSearch(root); }
-    if (FL.opt === '1') { wirePills(root); }
+    if (typeof FL.sel === 'object') { FL.sel = 'foryou'; FL.q = ''; }
+    root.classList.add('r17-dx'); root.innerHTML = dxHTML();
+    root.insertAdjacentHTML('beforeend', sgHTML()); wireSearch(root);
     applyFilter(FL.sel, { now: true }); Radar($('#r17radar', root));
     DX.pullC = wirePullOn($('#r17dxsc', root), $('#r17dxb', root), $('#r17dptr', root), function (back) { ripple(); log('dx:refresh'); wait(calm ? 300 : 800, function () { back(); }); });
   }
@@ -790,24 +774,14 @@
     $$('#r17radar .r17-pin').forEach(function (p) { var on = near.indexOf(p.getAttribute('data-id')) >= 0; p.classList.toggle('is-out', !on); p.tabIndex = on ? 0 : -1; p.setAttribute('aria-hidden', String(!on)); });
   }
 
-  /* ---------- 17e · a better filter (FILTER.md; his note: "we would want to have one, just not in that way ... and then we need something a bit
-     custom as well"). Three options, switchable with &flt=1|2|3, each with your own one the person types and keeps:
-       1 · a row of what you’re into under the subtitle (Google Maps’ category row, Airbnb’s filter row)
-       2 · one search that understands anything (Apple Maps’ search, Airbnb’s "Where?")
-       3 · set it on you: one quiet line under the radar and a sheet of tiles of what you’re into (Plike’s and Zalando’s pickers of what you’re into)
-     For you is the default: plans matched to your likes (example: Sports, Food, Music; onboarding sets them first in R19). Applying a
-     filter: one ripple from you, pins that don’t match sink and fade (160ms, down 6pt, like going under water), matching ones rise in, the
-     list and its count follow, a tick. Your own one with no match yet is never a dead end: "Nothing for karaoke nearby yet. Be the
-     first?" and a quiet "Start a karaoke Pool" (the start screen, the name filled in). ---------- */
+  /* ---------- the filter: one search (17e FILTER.md, 17g FIXES-FILTER.md; locked in 17h from his board: "for the filter change it to the
+     ‘one search’ option 2"). For you is the default: plans matched to what you’re into (example: Sports, Food, Music; onboarding sets them
+     first in R19). A filter answers with one ripple from you: as the ring reaches each pin it bobs, a non-match sinks and fades, a match rises;
+     the list and its count follow, a tick. Your own word with no match yet is never a dead end: "Nothing for karaoke nearby yet" in the radar
+     and a quiet "Start a karaoke Pool" (the start screen, the name filled in). ---------- */
   var INTS = [['sports', 'Sports'], ['food', 'Food'], ['music', 'Music'], ['outdoors', 'Outdoors'], ['games', 'Games'], ['study', 'Study']];
-  var INTPH = { sports: 'court', food: 'hotpot', music: 'openmic', outdoors: 'trail', games: 'games', study: 'study' };
   var IDEAS = ['pickleball', 'run club', 'karaoke'];
-  var FL = { opt: /^[123]$/.test(qs.get('flt') || '') ? qs.get('flt') : '1', sel: 'foryou', on: ['sports', 'food', 'music'], custom: [], every: false, q: '', sheet: null, draft: null, sig: '' };
-  FL.vis = [];
-  /* 17g · option 1 trims the radar field to 300 (so the list starts above the fold at 390×664). The places stay where they are (a uniform
-     scale brought names onto the rings); the ripple still reaches every pin (it grows as if the field were 340 tall, and the field’s top and
-     bottom blends fade it out) */
-  var SC = 1;
+  var FL = { sel: 'foryou', on: ['sports', 'food', 'music'], custom: [], q: '', sig: '', vis: [], ret: false };
   try { var FL0 = JSON.parse(sessionStorage.getItem('r17e-ints') || 'null'); if (FL0 && FL0.on) { FL.on = FL0.on; FL.custom = FL0.custom || []; } } catch (e) {}
   function keepInts() { try { sessionStorage.setItem('r17e-ints', JSON.stringify({ on: FL.on, custom: FL.custom })); } catch (e) {} }
   function intName(k) { var b = INTS.filter(function (x) { return x[0] === k; })[0]; return b ? b[1] : k.charAt(0).toUpperCase() + k.slice(1); }
@@ -825,7 +799,7 @@
   /* a pin’s rest box in radar points (the 44 circle, then the name under it), for "never two on one spot" */
   var MEAS = null;
   function nameW(t) { if (!MEAS) { MEAS = document.createElement('canvas').getContext('2d'); } MEAS.font = '600 13px Figtree, system-ui, sans-serif'; return Math.min(128, MEAS.measureText(t).width); }
-  function boxOf(o) { var r = RAD[o.id], x = r[0] * SC, y = r[1] * SC, w = nameW(o.title) / 2; return { l: x - Math.max(22, w), r: x + Math.max(22, w), t: y - 22, b: y + 22 + 4 + 18 }; }
+  function boxOf(o) { var r = RAD[o.id], x = r[0], y = r[1], w = nameW(o.title) / 2; return { l: x - Math.max(22, w), r: x + Math.max(22, w), t: y - 22, b: y + 22 + 4 + 18 }; }
   function shownOf(on) {
     var out = [], bx = [];
     on.slice().sort(function (a, b) { return Math.hypot(RAD[a.id][0], RAD[a.id][1]) - Math.hypot(RAD[b.id][0], RAD[b.id][1]); }).forEach(function (o) {
@@ -840,7 +814,7 @@
     return title.split(/(\s+)/).map(function (w) { var lw = w.toLowerCase(), t = tk.filter(function (x) { return lw.indexOf(x) === 0; }).sort(function (a, b) { return b.length - a.length; })[0];
       return t ? '<strong>' + esc(w.slice(0, t.length)) + '</strong>' + esc(w.slice(t.length)) : esc(w); }).join('');
   }
-  /* 17g: the answer is timed to the ripple. As the ring reaches each pin it bobs 3pt; then a pin that doesn't match sinks 8pt, scales to 0.92
+  /* 17g: the answer is timed to the ripple. As the ring reaches each pin it bobs 3pt; then a pin that doesn’t match sinks 8pt, scales to 0.92
      and fades on a spring (about 300ms), leaving a small ring at its spot, and a match rises from 8pt below as the ring passes, 40ms apart */
   function pinSet(p, v) { p.classList.toggle('is-out', !v); p.tabIndex = v ? 0 : -1; p.setAttribute('aria-hidden', String(!v)); }
   function sunkRing(p) {
@@ -897,68 +871,9 @@
     var X8 = window.R8Discover, st = X8 && X8.state && X8.state(); if (!st) { return; }
     st.form.plan = name.charAt(0).toUpperCase() + name.slice(1); X8.push('start'); log('start:' + name);
   }
-  function sheetOn(SH) { FL.sheet = SH; $('#app').classList.add('r16-behind'); }
-  function sheetOff() { FL.sheet = null; setTimeout(function () { var R15K = window.R15 && window.R15.kit; if (!R15K || !R15K.top()) { $('#app').classList.remove('r16-behind'); } }, calm ? 0 : 450); }
-  function closeFl(after) { var R15K = window.R15 && window.R15.kit, SH = FL.sheet; if (R15K && SH) { R15K.closeSheet(SH, after); } else if (after) { after(); } }
   var XI = '<svg class="r15-i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
-  /* option 1 · the row (17g): For you, a 44 round "+", then yours (your own first, then Sports, Food, Music), then More. "+" and More
-     both open a medium sheet with every category and "Add your own" (its label above the field). One choice at a time; the chosen pill stays
-     in view; a 24pt fade at the right edge while there is more */
-  function rowKeys() {
-    var mine = FL.custom.filter(function (k) { return FL.on.indexOf(k) >= 0; }).concat(FL.on.filter(function (k) { return builtin(k); }));
-    if (typeof FL.sel === 'string' && FL.sel !== 'foryou' && FL.sel !== 'all' && mine.indexOf(FL.sel) < 0) { mine.unshift(FL.sel); } /* a category picked in the sheet joins the row while chosen */
-    return mine;
-  }
-  function pillHTML(k, label) { var on = FL.sel === k; return '<button type="button" class="r17-pill" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-r17="flt" data-k="' + esc(k) + '"><span>' + esc(label) + '</span></button>'; }
-  function pillsHTML() {
-    return '<div class="r17-ints" id="r17ints" role="radiogroup" aria-label="Show plans for">' + pillHTML('foryou', 'For you') +
-      '<button type="button" class="r17-plus" data-r17="fltadd" aria-label="Add your own"><span>' + ico('plus') + '</span></button>' +
-      rowKeys().map(function (k) { return pillHTML(k, intName(k)); }).join('') +
-      '<button type="button" class="r17-pill r17-pill--more" data-r17="fltmore" aria-haspopup="dialog"><span>More' + ico('down') + '</span></button></div>';
-  }
-  function edgeFade(row) { if (row) { row.classList.toggle('is-end', row.clientWidth > 0 && row.scrollLeft + row.clientWidth >= row.scrollWidth - 2); } }
-  function inView(b) { var row = b && b.parentNode; if (!row || !row.clientWidth) { return; } var l = b.offsetLeft - 20, r = b.offsetLeft + b.offsetWidth + 28; if (l < row.scrollLeft) { row.scrollLeft = l; } else if (r > row.scrollLeft + row.clientWidth) { row.scrollLeft = r - row.clientWidth; } edgeFade(row); }
-  function wirePills(root) {
-    var row = $('#r17ints', root); if (!row) { return; }
-    row.addEventListener('scroll', function () { edgeFade(row); }, { passive: true }); edgeFade(row);
-    if (window.ResizeObserver) { new ResizeObserver(function () { edgeFade(row); }).observe(row); } /* laid out only once Discover shows */
-    row.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') { return; }
-      var rs = $$('.r17-pill[role=radio]', row), i = rs.indexOf(document.activeElement); if (i < 0) { return; }
-      e.preventDefault(); var nx = rs[(i + (e.key === 'ArrowRight' ? 1 : -1) + rs.length) % rs.length]; nx.focus(); pickPill(nx.getAttribute('data-k'));
-    });
-  }
-  function pickPill(k) {
-    var inRow = !!$('#r17ints .r17-pill[data-k="' + k + '"]');
-    if (!inRow) { FL.sel = k; repaintPills(k); applyFilter(k); return; }
-    $$('#r17ints .r17-pill[role=radio]').forEach(function (b) { var on = b.getAttribute('data-k') === k; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; });
-    applyFilter(k); inView($('#r17ints .r17-pill[data-k="' + k + '"]'));
-  }
-  function repaintPills(k) {
-    var row = $('#r17ints'); if (!row) { return; }
-    var sl = row.scrollLeft; FL.sel = k; row.outerHTML = pillsHTML(); row = $('#r17ints'); row.scrollLeft = sl; wirePills($('#s-discover')); inView($('#r17ints .r17-pill[data-k="' + k + '"]'));
-  }
-  function openAdd(from, focus) {
-    var R15K = window.R15 && window.R15.kit; if (!R15K || R15K.top()) { return; }
-    var cats = INTS.map(function (x) { return x[0]; }).concat(FL.custom);
-    var html = '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r17="addx" aria-label="Close">' + XI + '</button><h1 class="r15-title" id="r17at" tabindex="-1">Show plans for</h1>' +
-      '<button type="button" class="r17-done" data-r17="adddone">Done</button></div>' +
-      '<div class="r17-addb"><div class="r17-cats" role="radiogroup" aria-label="Every category">' + cats.map(function (k) { return pillHTML(k, intName(k)).replace('data-r17="flt"', 'data-r17="addcat"'); }).join('') + '</div>' +
-      '<form class="r17-addf" id="r17addf" autocomplete="off"><label class="r17-lbl" for="r17ai">Add your own</label><input type="text" id="r17ai" placeholder="What are you into?" maxlength="24" enterkeyhint="done" spellcheck="false"></form>' +
-      '<div class="r17-ideas" aria-label="Ideas">' + IDEAS.map(function (k) { return '<button type="button" class="r17-idea" data-r17="addsug" data-k="' + k + '">' + esc(k) + '</button>'; }).join('') + '</div></div>';
-    var SH = R15K.openSheet({ cls: 'r15-sheet--fit r17-sheet r17-addsh', page: sec('discover'), from: from, labelledby: 'r17at', html: html, onClose: sheetOff });
-    sheetOn(SH); R15K.riseSheet(SH); tick(); log('add:open');
-    $('#r17addf', SH.el).addEventListener('submit', function (e) { e.preventDefault(); addDone(); });
-    if (focus) { try { $('#r17ai', SH.el).focus({ preventScroll: true }); } catch (e) {} }
-  }
-  function addDone() {
-    var inp = FL.sheet && $('#r17ai', FL.sheet.el), v = inp && inp.value.trim();
-    if (!v) { closeFl(); return; }
-    var k = addCustom(v); closeFl(); repaintPills(k); applyFilter(k, { force: true });
-  }
-
-  /* option 2 · one search: a 48 field under the subtitle. Tap it and the field moves up (the title folds away), the keyboard comes in, and the
+  /* one search: a 48 field under the subtitle. Tap it and the field moves up (the title folds away), the keyboard comes in, and the
      search state shows what you’re into, three popular near you and recent searches. Typing narrows the radar and the list live (the words that
      match in bold). Anything typed is a search; "Save to what you’re into" is the last row when it isn’t one of yours yet */
   var CLOCK = '<svg class="r17-sp__i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
@@ -995,7 +910,7 @@
       '<h2 class="r17-h">Recent</h2><ul>' + ['study', 'hot pot'].map(function (t) { return row('data-r17="qq" data-q="' + t + '"', t, CLOCK); }).join('') + '</ul>';
   }
   function sgHTML() { return '<div class="r17-sp" id="r17sg" hidden><div class="r17-spsc" id="r17sgsc">' + sgRows() + '</div></div>'; }
-  /* the panel starts under the field and continues the page's own background, so there is no band edge (its gradient is laid out on the whole screen) */
+  /* the panel starts under the field and continues the page’s own background, so there is no band edge (its gradient is laid out on the whole screen) */
   function placeSg() { var sg = $('#r17sg'), f = $('#r17srch'), root = $('#s-discover .r17-dx'); if (!sg || !f || !root) { return; } var rr = root.getBoundingClientRect(), top = f.getBoundingClientRect().bottom - rr.top + 8; sg.style.top = top + 'px'; sg.style.backgroundSize = '100% ' + rr.height + 'px'; sg.style.backgroundPosition = '0 ' + (-top) + 'px'; }
   function srchOn(on) {
     var root = $('#s-discover .r17-dx'); if (!root) { return; }
@@ -1020,62 +935,6 @@
   if (window.visualViewport) { (function () { var vv = window.visualViewport, kb = function () { document.documentElement.style.setProperty('--r17-kb', Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + 'px'); }; vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); })(); }
   function qCancel() { var inp = $('#r17q'); showSg(false); if (inp) { inp.blur(); } setQ('', null); srchOn(false); }
 
-  /* option 3 · set it on you (17g): "For you | Everything" as a segmented control, Edit at its right; under it your list, "Sports, Food,
-     Music", each name tappable to show just that one (your list stays as it is). Edit opens "What are you into?": the choices as large tiles,
-     two columns, a check when on, and "+ Add your own" last (it becomes a field; adding never unticks the others). Done closes it and the radar
-     ripples to the new set */
-  var CHK = '<span class="r17-tk" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>';
-  function fyHTML() {
-    var ev = FL.every, seg = function (v, label) { var on = (v === 'all') === ev; return '<button type="button" role="radio" aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-r17="fyseg" data-v="' + v + '"><span>' + label + '</span></button>'; };
-    return '<div class="r17-fy" id="r17fy"><div class="r17-fy__top"><div class="r17-seg" role="radiogroup" aria-label="Show">' + seg('foryou', 'For you') + seg('all', 'Everything') + '</div>' +
-      '<button type="button" class="r17-fy__e" data-r17="edit">Edit</button></div>' +
-      (ev ? '' : '<p class="r17-fy__n">' + FL.on.map(function (k, i, a) { var on = FL.sel === k; return '<button type="button" class="r17-fyn" data-r17="fyname" data-k="' + esc(k) + '" aria-pressed="' + on + '" aria-label="' + esc(intName(k)) + '"><span class="r17-fyn__w">' + esc(intName(k)) + '</span>' + (i < a.length - 1 ? '<span aria-hidden="true">,</span>' : '') + '</button>'; }).join('') + '</p>') + '</div>';
-  }
-  function repaintFy() { var f = $('#r17fy'); if (f) { f.outerHTML = fyHTML(); } }
-  function itTileHTML(k) {
-    var on = FL.draft.indexOf(k) >= 0, ph = INTPH[k], src = ph && dxData().photos[ph];
-    if (!src) { /* your own: a white tile with the hairline shadow, the word inside in 16 body-strong */
-      return '<button type="button" class="r17-it r17-it--own" data-r17="itile" data-k="' + esc(k) + '" aria-pressed="' + on + '"><span class="r17-it__p r17-it__p--w"><b>' + esc(intName(k)) + '</b>' + CHK + '</span></button>';
-    }
-    return '<button type="button" class="r17-it" data-r17="itile" data-k="' + esc(k) + '" aria-pressed="' + on + '"><span class="r17-it__p"><img src="' + src + '" alt="" draggable="false">' + CHK + '</span><span class="r17-it__n">' + esc(intName(k)) + '</span></button>';
-  }
-  function itTilesHTML() {
-    var keys = INTS.map(function (x) { return x[0]; }).concat(FL.custom);
-    return keys.map(itTileHTML).join('') + '<div class="r17-it r17-it--add" id="r17itadd"><button type="button" class="r17-it__p r17-it__p--add" data-r17="tileadd" aria-label="Add your own">' + ico('plus') + '</button><span class="r17-it__n">Add your own</span></div>';
-  }
-  function openEdit(from) {
-    var R15K = window.R15 && window.R15.kit; if (!R15K || R15K.top()) { return; }
-    FL.draft = FL.on.slice();
-    var html = '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r17="editx" aria-label="Close">' + XI + '</button><h1 class="r15-title" id="r17et" tabindex="-1">What are you into?</h1>' +
-      '<button type="button" class="r17-done" data-r17="editdone">Done</button></div><div class="r17-its" id="r17its" role="group" aria-label="What you’re into">' + itTilesHTML() + '</div>';
-    var SH = R15K.openSheet({ cls: 'r15-sheet--fit r17-sheet r17-editsh', page: sec('discover'), from: from, labelledby: 'r17et', html: html, onClose: sheetOff });
-    sheetOn(SH); R15K.riseSheet(SH); tick(); log('edit:open');
-  }
-  function tileAdd() {
-    var box = FL.sheet && $('#r17itadd', FL.sheet.el); if (!box || $('input', box)) { return; }
-    box.classList.add('is-typing'); box.innerHTML = '<form class="r17-it__p r17-it__p--w r17-it__p--f" id="r17itf" autocomplete="off"><input type="text" id="r17iti" placeholder="What are you into?" aria-label="Add your own" maxlength="24" enterkeyhint="done" spellcheck="false"></form>';
-    var inp = $('#r17iti', box); try { inp.focus({ preventScroll: true }); } catch (e) {}
-    $('#r17itf', box).addEventListener('submit', function (e) { e.preventDefault(); tileCommit(); });
-  }
-  function tileCommit() {
-    var inp = FL.sheet && $('#r17iti', FL.sheet.el), v = inp && inp.value.trim(); if (!v) { return; }
-    var had = FL.on.slice(), k = addCustom(v); FL.on = had; keepInts(); /* kept on your list now; it joins For you when you tap Done */
-    if (FL.draft.indexOf(k) < 0) { FL.draft.push(k); }
-    var g = $('#r17its', FL.sheet.el); g.innerHTML = itTilesHTML(); doneState(); tick(); /* the others stay as they were */
-  }
-  function doneState() { var d = FL.sheet && $('[data-r17="editdone"]', FL.sheet.el); if (d) { d.disabled = !(FL.draft && FL.draft.length); } }
-  function tileToggle(t) {
-    var k = t.getAttribute('data-k'), i = FL.draft.indexOf(k);
-    if (i >= 0) { FL.draft.splice(i, 1); } else { FL.draft.push(k); }
-    t.setAttribute('aria-pressed', String(i < 0)); doneState(); tick();
-  }
-  function editDone() {
-    if (FL.sheet && $('#r17iti', FL.sheet.el) && $('#r17iti', FL.sheet.el).value.trim()) { tileCommit(); }
-    if (!FL.draft || !FL.draft.length) { return; }
-    FL.on = FL.draft.slice(); FL.draft = null; FL.every = false; keepInts();
-    closeFl(); repaintFy(); applyFilter('foryou', { force: true });
-  }
-
   /* ---------- the radar: it is water (fix 1-7: no idle loop). On arrival the locked drop falls onto your face and three ripples leave it; after
      that it is still. A filter change or a pull to refresh sends one ripple. Each ripple is a 2pt sky ring at 70%, fading to 0 as it grows to
      the field’s corners (2.4s, ease-out). Each fades out before the field’s edge (fix 2-2). A ripple passing a pin bobs it like a buoy (down about 3pt and back on a spring, ζ 0.5) with a tick (at
@@ -1086,14 +945,14 @@
     if (!el) { return; }
     var cv = $('#r17rcv', el), pins = $$('.r17-pin', el).map(function (p, i) {
       var id = p.getAttribute('data-id'), r = RAD[id];
-      return { el: p, in: $('.r17-pin__in', p), id: id, d: Math.hypot(r[0], r[1]) * SC, y: 0, v: 0, dx: 0, dy: 0, w: 0.62 + 0.38 * ((i * 37) % 10) / 10, k: 2.2 + ((i * 53) % 10) / 10 * 1.6 };
+      return { el: p, in: $('.r17-pin__in', p), id: id, d: Math.hypot(r[0], r[1]), y: 0, v: 0, dx: 0, dy: 0, w: 0.62 + 0.38 * ((i * 37) % 10) / 10, k: 2.2 + ((i * 53) % 10) / 10 * 1.6 };
     });
     var R = DX.R = { el: el, cv: cv, pins: pins, ripples: [], t: 0, queue: [], lastTick: -1, drop: null, alive: true, ticks: 0, bobs: 0, sent: 0 };
     if (calm) { return; }
     var W = 0, H = 0, c = null, dpr = Math.min(2, window.devicePixelRatio || 1);
     var size = function () { var r = el.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) { W = Math.round(r.width); H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr; } c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); };
     size();
-    var Rmax = function () { return Math.min(W, Math.max(H, 340)) / 2 - 6; }; /* fix 2-2: it fades to 0 before it reaches the field's sides, so no arc is cut */
+    var Rmax = function () { return Math.min(W, H) / 2 - 6; }; /* fix 2-2: it fades to 0 before it reaches the field’s sides, so no arc is cut */
     R.drop = { y: -20, vy: 0, t: 0, hit: false, crown: null };
     var G = 1900, face = 28;
     var kick = function (p) {
@@ -1103,7 +962,7 @@
     };
     KT.anim(function (dt) {
       if (!el.isConnected) { R.alive = false; return false; }
-      /* paused (no ripples, no ticks) while it isn't showing: another tab, or a page pushed over it */
+      /* paused (no ripples, no ticks) while it isn’t showing: another tab, or a page pushed over it */
       var scr = el.closest('.k-screen'); if ((scr && scr.hidden) || OP.el || $('.dx-layer.is-in')) { return true; }
       dt = dt || 0; R.t += dt; size(); c.clearRect(0, 0, W, H);
       var cx = W / 2, cy = H / 2;
@@ -1144,7 +1003,7 @@
      ===================================================================================================================================== */
   var OP = { el: null, id: null };
   function findOpen(id) { return (dxData().open || []).filter(function (o) { return o.id === id; })[0]; }
-  /* who's going, as real faces (fix 1-2): friends first, then you once you've asked, then everyone else; people you haven't met show their
+  /* who’s going, as real faces (fix 1-2): friends first, then you once you’ve asked, then everyone else; people you haven’t met show their
      photos too (example photos in img/go-*.webp, cut from the example open-Pool photos). At most five faces, then "+3" (13 ink 2) */
   var GO = ['img/go-dani.webp', 'img/go-marcus.webp', 'img/go-ama.webp', 'img/go-rio.webp'], SHOWN = 5;
   function goingFaces(o) {
@@ -1161,7 +1020,7 @@
   function everyWord(o) { return o.repeat === 'monthly' ? 'every month' : 'every ' + o.every; }
   function opDockHTML(o) {
     var st = DX.asked[o.id] || 0, host = o.host ? o.host[0] : 'The host';
-    if (st === 2) { return '<button type="button" class="r17-sun" data-r17="cal" data-id="' + o.id + '">Add to calendar</button>'; }
+    if (st === 2) { return '<button type="button" class="r17-sun" data-r17="cal" data-id="' + o.id + '">Add to calendar</button>' + remRowHTML(o); }
     if (st === 1) { return '<button type="button" class="r17-quiet" data-r17="requested" aria-disabled="true">Requested</button>'; } /* the host row already says who approves (fix 2-7: said once) */
     return '<button type="button" class="r17-sun" data-r17="join" data-id="' + o.id + '">Ask to join</button>';
   }
@@ -1187,7 +1046,8 @@
     popOpen(true);
     var el = document.createElement('section'); el.className = 'dx-layer r17-op'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', o.title);
     el.style.setProperty('--op-tint', 'var(' + TINT[c] + ')'); el.style.setProperty('--op-c', WCOL[c]);
-    el.innerHTML = opHTML(o); app.appendChild(el); OP.el = el; OP.id = o.id; OP.c = c;
+    el.innerHTML = opHTML(o); app.appendChild(el); OP.el = el; OP.id = o.id; OP.c = c; el.classList.toggle('is-member', DX.asked[o.id] === 2);
+    if (YP.el) { YP.el.inert = true; }
     var sc = $('#r17opsc', el); sc.addEventListener('scroll', function () { el.classList.toggle('is-solid', sc.scrollTop > 230); }, { passive: true });
     if (DX.opts && DX.opts.tabbar) { DX.opts.tabbar(false); } else { tabs(false); }
     var under = sec('discover'); if (under) { under.inert = true; }
@@ -1197,17 +1057,130 @@
     el.getBoundingClientRect(); requestAnimationFrame(function () { el.classList.add('is-in'); });
   }
   function popOpen(now) {
-    var el = OP.el; if (!el) { return; } OP.el = null; OP.id = null;
-    var under = sec('discover'); if (under) { under.inert = false; }
-    if (!now) { if (DX.opts && DX.opts.tabbar) { DX.opts.tabbar(true); } else { tabs(true); } urlDx(); }
+    var el = OP.el; if (!el) { return; } OP.el = null; OP.id = null; closeRem(true);
+    if (YP.el) { YP.el.inert = false; YP.el.innerHTML = ypHTML(); urlPlans(); } /* back to Your plans, which stays under it */
+    else { var under = sec('discover'); if (under) { under.inert = false; } if (!now) { if (DX.opts && DX.opts.tabbar) { DX.opts.tabbar(true); } else { tabs(true); } urlDx(); } }
     if (now || calm) { el.remove(); return; }
     el.classList.remove('is-in'); setTimeout(function () { el.remove(); }, 260);
   }
   function urlOpen(id) { try { var u = new URL(location.href); u.searchParams.set('s', 'dx-open'); u.searchParams.set('id', id); ['p', 'who'].forEach(function (k) { u.searchParams.delete(k); }); history.replaceState(null, '', u.pathname + u.search); } catch (e) {} if (window.R6SW) { window.R6SW.at('dx-open'); } }
+  /* ---------- 17h · joined hangouts live in the app and on the phone’s calendar, with reminders (his board note on JOIN) ----------
+     "Your plans": once you’re in, one row at the top of Discover above the search ("Your plans", 16 body-strong; the next one under it, 14
+     ink 2; a chevron), only while you have one. It pushes the list of your upcoming plans in date order (72 rows like Discover’s) with "Past"
+     collapsed at the end; a plan opens its open Pool page, whose back returns to the list. */
+  var YP = { el: null, past: false };
+  var PAST = [{ id: 'food', when: 'Wed, Dec 9' }]; /* example: last month’s hot pot night */
+  function hourOf(t) { var m = /(\d+)(?::(\d+))?\s*(am|pm)/.exec(t || ''); if (!m) { return 12; } var h = +m[1] % 12 + (m[3] === 'pm' ? 12 : 0); return h + (m[2] ? +m[2] / 60 : 0); }
+  function dayKey(o) { var d = rep(o) ? o.next : o.day, m = /(Dec|Jan)\w* (\d+)/.exec(d || ''); var n = /Tonight|Today/.test(d) ? 16 : m ? (m[1] === 'Jan' ? 31 + +m[2] : +m[2]) : 99; return n * 100 + hourOf(o.time); }
+  function shortDay(d) { return String(d).replace(/^(\w{3})\w*,/, '$1,'); }
+  function myPlans() { return openList().filter(function (o) { return DX.asked[o.id] === 2; }).sort(function (a, b) { return dayKey(a) - dayKey(b); }); }
+  function whenShort(o) { return rep(o) ? o.next.split(',')[0] + ' ' + o.time : o.short; }
+  function planRowHTML() {
+    var l = myPlans(); if (!l.length) { return ''; }
+    return '<button type="button" class="r17-yp" id="r17yp" data-r17="plans"><span class="r17-t"><b>Your plans</b><span>' + esc(l[0].title + ' · ' + whenShort(l[0])) + '</span></span>' + ico('chev', 'r17-chev') + '</button>';
+  }
+  function refreshPlans() {
+    var hd = $('#r17dxb .dx-page'), old = $('#r17yp'), html = planRowHTML(), sr = $('#r17srch');
+    if (old) { if (html) { old.outerHTML = html; } else { old.remove(); } } else if (html && hd && sr) { sr.insertAdjacentHTML('beforebegin', html); }
+    if (YP.el && !OP.el) { YP.el.innerHTML = ypHTML(); }
+  }
+  function ypRowHTML(o, when) {
+    var line = when ? esc(when + ' · ' + o.time + ' · ' + o.area) : rep(o) ? REPEAT + esc(o.ev + ' · ' + o.time + ' · ' + o.area) : esc(shortDay(o.day) + ' · ' + o.time + ' · ' + o.area);
+    return '<li><button type="button" class="r17-orow" data-r17="open" data-id="' + o.id + '"><span class="r17-orow__ph">' + photoOf(o) + '</span><span class="r17-t"><span class="r17-orow__top"><b>' + esc(o.title) + '</b></span>' +
+      '<span class="r17-orow__s">' + line + '</span></span>' + ico('chev', 'r17-chev') + '</button></li>';
+  }
+  function ypHTML() {
+    var up = myPlans(), past = PAST.map(function (x) { return [findOpen(x.id), x.when]; }).filter(function (x) { return x[0]; });
+    return '<header class="r17-ftop r17-yptop"><button type="button" class="r17-back" data-r17="ypback" aria-label="Back to Discover">' + ico('back') + '<span>Discover</span></button></header>' +
+      '<div class="r17-ypsc" id="r17ypsc"><div class="dx-page"><div class="p8-head"><h1 class="k-title" id="r17ypt" tabindex="-1">Your plans</h1></div>' +
+      (up.length ? '<ul class="r17-olist r17-ypl" aria-label="Upcoming">' + up.map(function (o) { return ypRowHTML(o); }).join('') + '</ul>' : '<p class="r17-none">No plans yet</p>') +
+      (past.length ? '<button type="button" class="r17-past" data-r17="past" aria-expanded="' + YP.past + '" aria-controls="r17pastl"><span>Past</span>' + ico('chev', 'r17-past__i') + '</button>' +
+        '<ul class="r17-olist r17-ypl" id="r17pastl" aria-label="Past"' + (YP.past ? '' : ' hidden') + '>' + past.map(function (x) { return ypRowHTML(x[0], x[1]); }).join('') + '</ul>' : '') +
+      '<p class="r17-cap r17-cap--c">Example</p></div></div>';
+  }
+  function urlPlans() { try { var u = new URL(location.href); u.searchParams.set('s', 'discover'); u.searchParams.delete('id'); u.searchParams.set('r17', 'plans'); history.replaceState(null, '', u.pathname + u.search); } catch (e) {} }
+  function pushPlans(now) {
+    if (YP.el) { return; }
+    var el = document.createElement('section'); el.className = 'dx-layer r17-ypl-page'; el.setAttribute('role', 'region'); el.setAttribute('aria-labelledby', 'r17ypt');
+    el.innerHTML = ypHTML(); $('#app').appendChild(el); YP.el = el;
+    if (DX.opts && DX.opts.tabbar) { DX.opts.tabbar(false); } else { tabs(false); }
+    var under = sec('discover'); if (under) { under.inert = true; }
+    urlPlans(); log('plans:open'); tick();
+    if (now || still || calm) { el.classList.add('is-in'); return; }
+    el.getBoundingClientRect(); requestAnimationFrame(function () { el.classList.add('is-in'); });
+  }
+  function popPlans(now) {
+    var el = YP.el; if (!el) { return; } YP.el = null; YP.past = false;
+    var under = sec('discover'); if (under) { under.inert = false; }
+    if (DX.opts && DX.opts.tabbar) { DX.opts.tabbar(true); } else { tabs(true); }
+    urlDx(); refreshPlans(); log('plans:close');
+    if (now || calm) { el.remove(); return; }
+    el.classList.remove('is-in'); setTimeout(function () { el.remove(); }, 260);
+  }
+
+  /* Reminders, on the open Pool page once you’re in: under the sun "Add to calendar" (the phone’s calendar), one quiet row (the bell,
+     "Reminders", "Day before · 2 hours before"). It opens an options sheet as Calendar’s Alert picker: At the start, 1 hour before, 2 hours
+     before, Day before (checks, several allowed) and, for a repeating Pool, "Every week" (on: remind for each Saturday).
+     The default mix is on approval + day before + 2 hours before. Three reminders in one day (24/2/1 hours) is the spam line, and the
+     2-hour one carries the leave-by time, so it covers what the 1-hour one would; 1 hour and at the start can be switched on. */
+  var REM = {}, REMK = [['start', 'At the start'], ['h1', '1 hour before'], ['h2', '2 hours before'], ['day', 'Day before']];
+  function remOf(id) { return REM[id] || (REM[id] = { start: false, h1: false, h2: true, day: true, every: true }); }
+  function remLine(id) { var r = remOf(id), on = REMK.slice().reverse().filter(function (k) { return r[k[0]]; }).map(function (k) { return k[1]; }); return on.length ? on.join(' · ') : 'None'; }
+  var BELL = ico('bell', 'r17-rem__i');
+  function remRowHTML(o) {
+    return '<button type="button" class="r17-rem" data-r17="rem" data-id="' + o.id + '" aria-haspopup="dialog">' + BELL + '<span class="r17-rem__l">Reminders</span><span class="r17-rem__v">' + esc(remLine(o.id)) + '</span>' + ico('chev', 'r17-chev') + '</button>';
+  }
+  function remSheetHTML(o) {
+    var r = remOf(o.id);
+    return '<div class="r15-top r16-top"><span class="r16-top__sp" aria-hidden="true"></span><h1 class="r15-title" id="r17rt" tabindex="-1">Reminders</h1><button type="button" class="r17-done" data-r17="remdone">Done</button></div>' +
+      '<div class="r17-remb"><ul class="r17-rems" role="group" aria-labelledby="r17rt">' + REMK.map(function (k) { return '<li><button type="button" class="r17-remo" data-r17="remo" data-k="' + k[0] + '" role="checkbox" aria-checked="' + !!r[k[0]] + '"><span>' + k[1] + '</span>' + ico('check', 'r17-remo__c') + '</button></li>'; }).join('') + '</ul>' +
+      (rep(o) ? '<ul class="r17-rems"><li><button type="button" class="r17-remo r17-remo--sw" data-r17="remevery" role="switch" aria-checked="' + !!r.every + '"><span class="r17-t"><span>' + (o.repeat === 'monthly' ? 'Every month' : 'Every week') + '</span><span>Remind me for each ' + esc(o.repeat === 'monthly' ? o.every : o.every) + '</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li></ul>' : '') +
+      '<p class="r17-remf">Pool also tells you when you’re let in, and if the time or place changes.</p></div>';
+  }
+  var RS = { sheet: null };
+  function openRem(from) {
+    var R15K = window.R15 && window.R15.kit, o = findOpen(OP.id); if (!R15K || R15K.top() || !o || !OP.el) { return; }
+    $('#app').classList.add('r16-behind', 'r17-remming'); /* behind the page sheet: R16’s neutral frame, never Discover or the list under the open Pool */
+    var SH = R15K.openSheet({ cls: 'r15-sheet--fit r17-sheet r17-remsh', page: OP.el, from: from, labelledby: 'r17rt', html: remSheetHTML(o), onClose: function () { RS.sheet = null; setTimeout(function () { if (!R15K.top()) { $('#app').classList.remove('r16-behind', 'r17-remming'); } }, calm ? 0 : 450); var v = OP.el && $('.r17-rem__v', OP.el); if (v && OP.id) { v.textContent = remLine(OP.id); } } });
+    RS.sheet = SH; R15K.riseSheet(SH); tick(); log('rem:open');
+  }
+  function closeRem(now) { var R15K = window.R15 && window.R15.kit, SH = RS.sheet; RS.sheet = null; if (R15K && SH) { R15K.closeSheet(SH, null, !!now); } }
+
+  /* the notifications, as iOS’s own banner (the system pattern: the app icon 20, "Pool", "now", the title, the body). &r17=notify plays them
+     in order on the joined page: on approval, the day before, two hours before, and a change from the host */
+  var AT = { court: 'the Tower Grove courts' };
+  function leaveBy(t) { var h = hourOf(t) - 25 / 60, hh = Math.floor(h), mm = Math.round((h - hh) * 60); return (hh % 12 || 12) + ':' + (mm < 10 ? '0' : '') + mm; }
+  function plusHour(t) { var h = hourOf(t) + 1; return (h % 12 || 12) + (h >= 12 && h < 24 ? ' pm' : ' am'); }
+  function notes(o) {
+    var host = o.host ? o.host[0] : 'The host', when = (rep(o) ? o.every : shortDay(o.day)) + ' ' + o.time;
+    return [['You’re in · ' + o.title, host + ' let you in. ' + when + ' at ' + o.area + '.'],
+            ['Tomorrow · ' + o.title, o.time + ' at ' + (AT[o.id] || o.place) + '. ' + (going(o) - 1) + ' ' + whoWord(o) + ' going.'],
+            ['In 2 hours · ' + o.title, 'Leave around ' + leaveBy(o.time) + ' to make it.'],
+            ['Time changed · ' + o.title, 'Now ' + plusHour(o.time) + '.']];
+  }
+  var NB = { on: false };
+  function banner(n, done) {
+    var app = $('#app'), b = document.createElement('div');
+    b.className = 'r17-ban'; b.setAttribute('role', 'status');
+    b.innerHTML = '<div class="r17-ban__h"><img class="r17-ban__ic" src="img/app-icon.png" alt=""><span>Pool</span><span class="r17-ban__t">now</span></div><b class="r17-ban__ti">' + esc(n[0]) + '</b><p class="r17-ban__b">' + esc(n[1]) + '</p>';
+    app.appendChild(b); tick(); log('notify:' + n[0].split(' · ')[0]);
+    var out = function () { if (calm) { b.remove(); done(); return; } tween(0.24, function (v) { b.style.transform = 'translateY(' + (-140 * v).toFixed(1) + 'px)'; b.style.opacity = String(1 - v); }, function () { b.remove(); done(); }); };
+    if (calm) { b.style.opacity = '0'; tween(0.2, function (v) { b.style.opacity = String(v); }, function () { wait(2400, out); }); return; }
+    b.style.transform = 'translateY(-140px)';
+    KT.spring({ x0: -140, x1: 0, k: 260, c: 2 * 0.82 * Math.sqrt(260), eps: 0.2, veps: 2, set: function (v) { b.style.transform = 'translateY(' + v.toFixed(2) + 'px)'; } });
+    wait(2600, out);
+  }
+  function playNotify(id) {
+    var o = findOpen(id); if (!o || NB.on) { return; } NB.on = true;
+    var dock = OP.el && $('#r17opdock', OP.el); if (dock && !$('.r17-ncap', dock)) { dock.insertAdjacentHTML('afterbegin', '<p class="r17-ncap">Example · how reminders arrive</p>'); }
+    var l = notes(o), i = 0;
+    var next = function () { if (i >= l.length) { NB.on = false; var c = $('.r17-ncap'); if (c) { c.remove(); } log('notify:end'); return; } banner(l[i++], function () { wait(300, next); }); };
+    next();
+  }
   function urlDx() { try { var u = new URL(location.href); u.searchParams.set('s', 'discover'); u.searchParams.delete('id'); history.replaceState(null, '', u.pathname + u.search); } catch (e) {} if (window.R6SW) { window.R6SW.at('discover'); } }
   /* Ask to join (fix 1-1): your face (28) lifts from the button (to 1.1, the float shadow; a tick), arcs up the left gutter clear of every word
      and comes down into the gap that opens in the going row (the faces after your friend spring aside). It stays a face the whole way, inside
-     the open Pool's layer, and lands with a small crown in the Pool's deep colour (a thump), as your face in the row: "8 going · 2 spots left".
+     the open Pool’s layer, and lands with a small crown in the Pool’s deep colour (a thump), as your face in the row: "8 going · 2 spots left".
      The button turns quiet and white ("Requested", "Dani approves everyone who joins"). About 1.6s later (example) Dani lets you in: a toast,
      and Add to calendar (sun). */
   function join(btn) {
@@ -1219,16 +1192,17 @@
       DX.asked[o.id] = 1;
       gf.innerHTML = goingRow(o); $('#r17gl', el).textContent = goingLine(o);
       dock.innerHTML = opDockHTML(o);
-      var ol = $('#r17ol [data-id="' + o.id + '"] .r17-orow__top span'); if (ol) { ol.textContent = going(o) + ' going'; }
+      var ol = $('#r17ol [data-id="' + o.id + '"] .r17-orow__top span'); if (ol) { ol.textContent = going(o) + ' ' + whoWord(o); } /* 17h: a weekly one counts regulars here too */
       log('join:requested');
       wait(1600, function () {
         if (DX.asked[o.id] !== 1) { return; }
         DX.asked[o.id] = 2; toast((o.host ? o.host[0] : 'The host') + ' let you in' + (rep(o) ? ' · see you ' + everyWord(o) : '')); log('join:in');
-        if (OP.el === el) { dock.innerHTML = opDockHTML(o); tick(true); }
+        if (OP.el === el) { dock.innerHTML = opDockHTML(o); el.classList.add('is-member'); tick(true); }
+        refreshPlans();
       });
     };
     if (calm) { tick(true); finish(); return; }
-    /* fix 2-7: first bring the going faces into view above the button (240ms; on Safari's 664pt-tall view they start below the fold), then lift */
+    /* fix 2-7: first bring the going faces into view above the button (240ms; on Safari’s 664pt-tall view they start below the fold), then lift */
     var dr = dock.getBoundingClientRect(), rr = $('#r17gf', el).getBoundingClientRect(), need = Math.min(sc.scrollHeight - sc.clientHeight - sc.scrollTop, rr.bottom - (dr.top - 20));
     if (need > 0) { var s0 = sc.scrollTop; tween(0.24, function (v) { sc.scrollTop = s0 + need * v; }); }
     wait(need > 0 ? 260 : 0, function () {
@@ -1241,8 +1215,8 @@
       after.forEach(function (f) { KT.spring({ x0: 0, x1: 22, k: 300, c: 2 * 0.62 * Math.sqrt(300), eps: 0.2, veps: 2, set: function (v) { f.style.transform = 'translateX(' + v.toFixed(2) + 'px)'; } }); });
       if (last && more) { last.classList.add('is-under'); var mr = more.getBoundingClientRect(), lr0 = last.getBoundingClientRect(), far = mr.left + mr.width / 2 - (lr0.left + lr0.width / 2); tween(0.34, function (v) { last.style.transform = 'translateX(' + (far * v).toFixed(2) + 'px) scale(' + (1 - 0.3 * v).toFixed(3) + ')'; last.style.opacity = String(1 - v); }); }
       var fly = document.createElement('div'); fly.className = 'r17-joinf'; fly.innerHTML = '<img src="' + faceSrc('you') + '" alt="">'; el.appendChild(fly);
-      var x0 = br.left - lr.left + br.width / 2, y0 = br.top - lr.top + br.height / 2, t = 0, phase = 0; /* from the button's centre */
-      /* the path: left along the button, up the left gutter (left of every row's icon and words), then across at the going row's height into the
+      var x0 = br.left - lr.left + br.width / 2, y0 = br.top - lr.top + br.height / 2, t = 0, phase = 0; /* from the button’s centre */
+      /* the path: left along the button, up the left gutter (left of every row’s icon and words), then across at the going row’s height into the
          gap; it never crosses a word */
       var P0 = [x0, y0], C1 = [4, y0 - 10], C2 = [4, gy], P3 = [gx, gy];
       var bez = function (u) { var a = 1 - u; return [a * a * a * P0[0] + 3 * a * a * u * C1[0] + 3 * a * u * u * C2[0] + u * u * u * P3[0], a * a * a * P0[1] + 3 * a * a * u * C1[1] + 3 * a * u * u * C2[1] + u * u * u * P3[1]]; };
@@ -1273,11 +1247,11 @@
     });
   }
   /* =====================================================================================================================================
-     The start and ranks screens (existing, conformed): the ranks' boxed card and bar become the rank row
+     The start and ranks screens (existing, conformed): the ranks’ boxed card and bar become the rank row
      ===================================================================================================================================== */
   function decoLayers() {
-    /* ranks (fix 1-8): the rank row, then one aligned list: the rank (16 bold, a fixed column), the Pool's covered card 44 × 28, the name and
-       who's in it, the count with its unit at the right; a hairline between each. No segment, no "Ranked by", no info button, no icon tiles. */
+    /* ranks (fix 1-8): the rank row, then one aligned list: the rank (16 bold, a fixed column), the Pool’s covered card 44 × 28, the name and
+       who’s in it, the count with its unit at the right; a hairline between each. No segment, no "Ranked by", no info button, no icon tiles. */
     $$('.dx-layer--ranks').forEach(function (L) {
       if (L._r17) { return; } var sc = $('.dx-lscroll', L); if (!sc) { return; } L._r17 = 1;
       var b = dxData().board.friends.plans, COL = { sky: ['#86CBEB', '#3F86A9'], navy: ['#172B47', '#0B1626'], sun: ['#FFD83A', '#D9A900'], red: ['#D93042', '#730816'] };
@@ -1313,23 +1287,22 @@
     decoLayers();
     var f = sec('friend'); if (f && !f.hidden && S.screen !== 'moments' && !FR.leaving) { popFriend(true, function () { FR.url = null; }); }
   }
-  /* the app's URL rewrite keeps our parameters (who, id) */
+  /* the app’s URL rewrite keeps our parameters (who, id) */
   function keepParams() {
     if (K._r17) { return; } K._r17 = 1; var at = K.at;
     K.at = function (s) {
       try { if (FR.who && s === 'moments') { var k = Object.keys(WHO).filter(function (x) { return WHO[x] === FR.who; })[0]; history.replaceState(null, '', location.pathname + '?s=friend&who=' + k + (qs.get('v') ? '&v=' + qs.get('v') : '')); }
-            if (OP.id && /discover|dx-open/.test(s)) { var u = new URL(location.href); u.searchParams.set('s', 'dx-open'); u.searchParams.set('id', OP.id); history.replaceState(null, '', u.pathname + u.search); }
-            if (FL.opt !== '1' && !/[?&]flt=/.test(location.search)) { history.replaceState(null, '', location.pathname + location.search + (location.search ? '&' : '?') + 'flt=' + FL.opt); } } catch (e) {}
+            if (OP.id && /discover|dx-open/.test(s)) { var u = new URL(location.href); u.searchParams.set('s', 'dx-open'); u.searchParams.set('id', OP.id); history.replaceState(null, '', u.pathname + u.search); } } catch (e) {}
       return at.apply(this, arguments);
     };
   }
-  /* the sticker popover, as iOS's context menu: the click that ends a long-press does nothing, and while it's open a tap anywhere else only
-     closes it (on window, before the page's own handlers) */
+  /* the sticker popover, as iOS’s context menu: the click that ends a long-press does nothing, and while it’s open a tap anywhere else only
+     closes it (on window, before the page’s own handlers) */
   /* only the click made by lifting the finger that held it open is eaten */
   window.addEventListener('pointerdown', function () { M.eat = false; }, true);
   window.addEventListener('pointerup', function () { if (M.holdDown) { M.holdDown = false; M.eat = !!M.pop; } }, true);
   window.addEventListener('click', function (e) {
-    if (!M.pop || !e.target.closest || e.target.closest('.r12-hz')) { return; } /* the haptic switch's own click is not a tap */
+    if (!M.pop || !e.target.closest || e.target.closest('.r12-hz')) { return; } /* the haptic switch’s own click is not a tap */
     if (M.eat) { M.eat = false; if (!e.target.closest('#btray')) { e.stopImmediatePropagation(); e.preventDefault(); return; } }
     if (e.target.closest('#btray, .r17-tb, #r9p, #r9h, .b-make')) { return; }
     e.stopImmediatePropagation(); e.preventDefault(); closeStickers();
@@ -1343,33 +1316,15 @@
     if (k === 'friend') { pushFriend(t.getAttribute('data-who')); }
     else if (k === 'back') { popFriend(); }
     /* 17e · the filter */
-    else if (k === 'flt') { pickPill(t.getAttribute('data-k')); }
-    else if (k === 'fltadd') { openAdd(t, true); }
-    else if (k === 'fltmore') { openAdd(t, false); }
-    else if (k === 'addcat') { var ck = t.getAttribute('data-k'); closeFl(); FL.sel = ck; repaintPills(ck); applyFilter(ck); }
-    else if (k === 'addx') { closeFl(); }
-    else if (k === 'addsug') { var ai = FL.sheet && $('#r17ai', FL.sheet.el); if (ai) { ai.value = t.getAttribute('data-k'); ai.dispatchEvent(new Event('input')); tick(); } }
-    else if (k === 'adddone') { addDone(); }
     else if (k === 'qclear') { var qi = $('#r17q'); setQ('', null); showSg(true); if (qi) { qi.focus({ preventScroll: true }); } }
     else if (k === 'qcancel') { qCancel(); }
     else if (k === 'qpick') { var pk = t.getAttribute('data-k'); showSg(false); setQ(intName(pk), pk); var qi2 = $('#r17q'); if (qi2) { qi2.blur(); } }
     else if (k === 'qq') { showSg(false); setQ(t.getAttribute('data-q'), null); var qi3 = $('#r17q'); if (qi3) { qi3.blur(); } }
     else if (k === 'qsave') { var kq = addCustom(t.getAttribute('data-w') || FL.q); if (kq) { t.innerHTML = ico('check', 'r17-save__i') + '<span>In For you</span>'; t.disabled = true; tick(); toast(intName(kq) + ' is in For you'); var rest = $('#r17qrest'); if (rest) { rest.textContent = 'For you · ' + FL.on.map(intName).join(', '); } } }
-    else if (k === 'fyseg') { var ev = t.getAttribute('data-v') === 'all'; if (ev !== FL.every || FL.sel !== (ev ? 'all' : 'foryou')) { FL.every = ev; FL.sel = ev ? 'all' : 'foryou'; repaintFy(); applyFilter(FL.sel); var fs = $('#r17fy [data-r17="fyseg"][data-v="' + t.getAttribute('data-v') + '"]'); if (fs) { fs.focus({ preventScroll: true }); } } }
-    else if (k === 'fyname') { var nk = t.getAttribute('data-k'), only = FL.sel === nk ? 'foryou' : nk; FL.sel = only; repaintFy(); applyFilter(only); var fn = $('#r17fy [data-r17="fyname"][data-k="' + nk + '"]'); if (fn) { fn.focus({ preventScroll: true }); } }
-    else if (k === 'edit') { openEdit(t); }
-    else if (k === 'editx') { FL.draft = null; closeFl(); }
-    else if (k === 'itile') { tileToggle(t); }
-    else if (k === 'tileadd') { tileAdd(); }
-    else if (k === 'editdone') { editDone(); }
     else if (k === 'startk') { startWith(t.getAttribute('data-name') || 'new'); }
     else if (k === 'pool') { openPool(t.getAttribute('data-pid')); }
     else if (k === 'tile') { openPool(t.getAttribute('data-pid'), t.getAttribute('data-mid')); }
     else if (k === 'sealed') { openPool('fd', 'sealed'); }
-    else if (k === 'plan') { openPlan(t); }
-    else if (k === 'planx') { closePlan(); }
-    else if (k === 'planin') { tick(); closePlan(); toast('Example · plans open in that Pool’s chat'); log('plan:in:' + t.getAttribute('data-pid')); }
-    else if (k === 'plannew') { tick(); closePlan(); toast('Example · starting a Pool comes in the next round'); log('plan:new'); }
     else if (k === 'dm') { tick(); pushDM(); }
     else if (k === 'dmback') { popDM(); }
     else if (k === 'dmplus') { tick(); toast('Example · money is optional in a Pool of two'); }
@@ -1378,6 +1333,13 @@
     else if (k === 'tb') { pickTapback(t); }
     else if (k === 'open') { pushOpen(t.getAttribute('data-id')); }
     else if (k === 'opback') { popOpen(); }
+    else if (k === 'plans') { pushPlans(); }
+    else if (k === 'ypback') { popPlans(); }
+    else if (k === 'past') { YP.past = !YP.past; t.setAttribute('aria-expanded', String(YP.past)); var pl = $('#r17pastl'); if (pl) { pl.hidden = !YP.past; } tick(); }
+    else if (k === 'rem') { openRem(t); }
+    else if (k === 'remdone') { closeRem(); }
+    else if (k === 'remo') { var ro = remOf(OP.id), rk = t.getAttribute('data-k'); ro[rk] = !ro[rk]; t.setAttribute('aria-checked', String(ro[rk])); tick(); var rv = OP.el && $('.r17-rem__v', OP.el); if (rv) { rv.textContent = remLine(OP.id); } }
+    else if (k === 'remevery') { var re = remOf(OP.id); re.every = !re.every; t.setAttribute('aria-checked', String(re.every)); tick(); }
     else if (k === 'join') { join(t); }
     else if (k === 'cal') { var oc = findOpen(t.getAttribute('data-id') || OP.id); tick(); toast(oc && rep(oc) ? 'Added ' + everyWord(oc) + ' to your calendar' : 'Added to your calendar'); log('cal'); }
     else if (k === 'requested') { tick(); }
@@ -1385,16 +1347,16 @@
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || (window.R15 && window.R15.kit && window.R15.kit.top())) { return; }
     /* 17e: Esc leaves the search */
-    if ($('#s-discover .r17-srching') && !OP.el) { qCancel(); return; }
+    if ($('#s-discover .r17-srching') && !OP.el && !YP.el) { qCancel(); return; }
     /* Esc closes the sticker popover first (focus back on its button), wherever focus is */
     if (M.pop) { var pb = M.pop.btn; closeStickers(); if (pb) { pb.focus({ preventScroll: true }); } return; }
     /* Esc on a pushed page goes back */
-    if (OP.el) { popOpen(); } else if (sec('dm') && !sec('dm').hidden) { popDM(); } else if (sec('friend') && !sec('friend').hidden && !M.pop) { popFriend(); }
+    if (OP.el) { popOpen(); } else if (YP.el) { popPlans(); } else if (sec('dm') && !sec('dm').hidden) { popDM(); } else if (sec('friend') && !sec('friend').hidden && !M.pop) { popFriend(); }
   });
 
   /* ---------- the review panel and the judge ---------- */
-  /* the screen showing, as the review panel numbers them: 1 Moments, 2 a friend's page, 3 Discover, 4 an open Pool */
-  /* the lock's panel rates the friend's action: the option showing (1 plan, 2 message, 3 start; Imani's page is the smart rule) */
+  /* the screen showing, as the review panel numbers them: 1 Moments, 2 a friend’s page, 3 Discover, 4 an open Pool */
+  /* the lock’s panel rates the friend’s action: the option showing (1 plan, 2 message, 3 start; Imani’s page is the smart rule) */
   function cur() { return FR.who === 'kai' ? 'R' : '1'; }
   function goTab(n) { var b = $('#tabbar [data-tab="' + n + '"]'); if (S.screen === n) { return; } if (b && !$('#tabbar').classList.contains('is-hidden')) { b.click(); } else { window.P8.go(n); } }
   function on(scr, fn) {
@@ -1412,7 +1374,7 @@
     else if (kind === 'tapback') { on('moments', function () { toMoment('#r17feed .r17-row'); wait(calm ? 0 : 500, function () { var r = $('#r17feed .r17-row[data-m="m5"]') || $('#r17feed .r17-row'); if (r) { openStickers(r, false, 'hold'); wait(calm ? 0 : 1000, function () { var b = $('#btray .b-ts[data-k="drippy"]') || $('#btray .b-ts'); if (b) { pickTapback(b); } }); } }); }); }
     else if (kind === 'sealed') { on('moments', function () { toMoment('#r17feed .r17-sl'); }); }
     else if (kind === 'friend' || kind === 'grid') { on('moments', function () { pushFriend('ana'); if (kind === 'grid') { wait(calm ? 0 : 400, function () { var sc = $('#r17fsc'); if (sc) { sc.scrollTop = 260; } }); } }); }
-    else if (kind === 'plan' || kind === 'message') { on('moments', function () { pushFriend('ana'); wait(calm ? 0 : 500, function () { var b = $(kind === 'plan' ? '#s-friend .r17-dock .r17-sun' : '#s-friend .r17-dock .r17-msg'); if (b) { b.click(); } }); }); }
+    else if (kind === 'message') { on('moments', function () { pushFriend('ana'); wait(calm ? 0 : 500, function () { var b = $('#s-friend .r17-dock .r17-sun'); if (b) { b.click(); } }); }); }
     else if (kind === 'imani') { on('moments', function () { pushFriend('kai'); }); }
     else if (kind === 'ripple' || kind === 'radar' || kind === 'bob') { on('discover', function () { var r = $('#s-discover .dx-root'); if (r) { paintDx(r); } }); }
     else if (kind === 'drift') { on('discover', function () { var T = KT.T, t = 0, g0 = T.g, on0 = T.on; T.on = true; KT.anim(function (dt) { t += dt; T.g = 0.4 * Math.sin(t * 1.6); T.b = 0.3 * Math.sin(t * 1.1 + 0.6); if (t > 5) { T.g = g0; T.b = 0; T.on = on0; return false; } return true; }); }); }
@@ -1420,27 +1382,28 @@
     else if (kind === 'join' || kind === 'joindrop') { on('discover', function () { DX.asked.court = 0; pushOpen('court', true); wait(calm ? 0 : 500, function () { var b = OP.el && $('[data-r17="join"]', OP.el); if (b) { join(b); } }); }); }
     else if (kind === 'rank' || kind === 'rankrow') { on('discover', function () { var X8 = window.R8Discover; if (X8 && X8.push) { X8.push('ranks'); } }); }
     else if (kind === 'faces' || kind === 'mini') { on('moments', function () { var sc = $('#r17msc'); if (sc) { sc.scrollTop = 0; } }); }
-    else if (kind === 'f-pick') { on('discover', function () { var sc = $('#r17dxsc'); if (sc) { sc.scrollTop = 0; } if (FL.opt === '1') { pickPill('sports'); } else if (FL.opt === '2') { setQ('Sports', 'sports'); srchOn(true); } else { FL.every = !FL.every; FL.sel = FL.every ? 'all' : 'foryou'; repaintFy(); applyFilter(FL.sel); } }); }
+    else if (kind === 'plans') { on('discover', function () { pushPlans(true); }); }
+    else if (kind === 'notify' || kind === 'reminders') { on('discover', function () { var id = OP.id || qs.get('id') || 'court'; DX.asked[id] = 2; refreshPlans(); if (!OP.el || OP.id !== id) { pushOpen(id, true); } else { $('#r17opdock', OP.el).innerHTML = opDockHTML(findOpen(id)); OP.el.classList.add('is-member'); } wait(calm ? 0 : 500, function () { if (kind === 'notify') { playNotify(id); } else { openRem($('#r17opdock .r17-rem')); } }); }); }
+    else if (kind === 'search') { on('discover', function () { var qi = $('#r17q'); if (qi) { qi.focus({ preventScroll: true }); } }); }
+    else if (kind === 'f-pick') { on('discover', function () { var sc = $('#r17dxsc'); if (sc) { sc.scrollTop = 0; } setQ('Sports', 'sports'); srchOn(true); }); }
     else if (kind === 'f-karaoke' || kind === 'f-pickle') { on('discover', function () { demoCustom(kind === 'f-karaoke' ? 'karaoke' : 'pickleball'); }); }
   }
   /* the panel’s "Try it": your own one, the way each option takes one */
   function demoCustom(k) {
     var sc = $('#r17dxsc'); if (sc) { sc.scrollTop = 0; }
-    if (FL.opt === '1') { openAdd(); wait(calm ? 0 : 500, function () { var ai = FL.sheet && $('#r17ai', FL.sheet.el); if (ai) { ai.value = k; ai.dispatchEvent(new Event('input')); } wait(calm ? 0 : 600, addDone); }); }
-    else if (FL.opt === '2') { var qi = $('#r17q'); if (qi) { qi.focus({ preventScroll: true }); } wait(calm ? 0 : 400, function () { showSg(false); setQ(k, null); }); }
-    else { openEdit(); wait(calm ? 0 : 500, function () { tileAdd(); var ti = FL.sheet && $('#r17iti', FL.sheet.el); if (ti) { ti.value = k; } tileCommit(); wait(calm ? 0 : 700, function () { editDone(); wait(calm ? 0 : 600, function () { FL.sel = k; repaintFy(); applyFilter(k); }); }); }); }
+    var qi = $('#r17q'); if (qi) { qi.focus({ preventScroll: true }); } wait(calm ? 0 : 400, function () { showSg(false); setQ(k, null); });
   }
   window.R17 = {
-    get opt() { return ready ? cur() : '1'; }, get flt() { return FL.opt; }, FL: FL, filter: function (sel) { applyFilter(sel); }, custom: addCustom,
+    get opt() { return ready ? cur() : '1'; }, FL: FL, filter: function (sel) { applyFilter(sel); }, custom: addCustom,
     play: play, live: live, friend: pushFriend, back: popFriend, open: pushOpen, close: popOpen, join: function () { var b = OP.el && $('[data-r17="join"]', OP.el); if (b) { join(b); } },
     stick: stickAt, pop: function (id) { var it = $('#r17feed [data-m="' + (id || 'm1') + '"]'); if (it) { openStickers(it, false, 'btn'); } }, unpop: function () { closeStickers(); },
     tapback: function (id) { var r = $('#r17feed .r17-row[data-m="' + (id || 'm5') + '"]'); if (r) { openStickers(r, false, 'hold'); } }, pick: function (k) { var b = $('#btray .b-ts[data-k="' + k + '"]') || $('#btray .b-ts'); if (b) { pickTapback(b); } },
-    plan: function () { openPlan(); }, dm: function () { pushDM(); }, FR: FR,
+    dm: function () { pushDM(); }, FR: FR,
     refresh: function () { var C = M.pullC; if (C) { C.setPull(80); C.refresh(80); } }, dxRefresh: function () { var C = DX.pullC; if (C) { C.setPull(80); C.refresh(80); } }, ripple: ripple, M: M, DX: DX, OP: OP, RAD: RAD, log: LOG, radar: function () { return DX.R; },
     feel: function () { var i = 0; var go = function () { tick(true); if (++i < 4) { setTimeout(go, 400); } }; go(); }
   };
 
-  /* wrap Discover now, before the app's boot mounts it */
+  /* wrap Discover now, before the app’s boot mounts it */
   try { if (init()) { wrapDiscover(); } } catch (e) {}
   document.addEventListener('DOMContentLoaded', function () {
     if (!init()) { return; }

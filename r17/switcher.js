@@ -12,70 +12,34 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=17g';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
-  var KEY = 'r17e-ratings';                           /* where the ratings live in localStorage (17e's, kept in 17f: the same three filters to rate) */
-  var APP = function () { return window.R17; };       /* the round's API: .flt (the filter showing), .opt (the friend's action), .play(kind), .feel() */
-  /* 17e: the filter is the first thing to rate, as options (1 interest row, 2 one search, 3 set it on you) */
-  var HOME = { '1': 's=discover&flt=1', '2': 's=discover&flt=2', '3': 's=discover&flt=3' };
-  var LINK = function (opt, extra) { return location.pathname + '?' + (HOME[opt] || HOME['1']) + (extra || '') + '&v=17g'; };
-  var CUR1 = function () { var A = APP(); return (A && A.flt) || '1'; };
-  /* 17f: the friend's action is locked (Make a plan, with Message beside it), so the second options group is gone; a still shows the result */
-  var LINK2 = function () { return location.pathname + '?s=friend&who=nia&v=17g'; };
-  var CUR2 = function () { var A = APP(); return (A && A.opt) || '1'; };
+  var V = '?v=17h';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var KEY = 'r17h-ratings';                           /* where the ratings live in localStorage (the final lock's own) */
+  var APP = function () { return window.R17; };       /* the round's API: .play(kind) */
+  var LINK = function (opt, extra) { return location.pathname + '?s=discover' + (extra || '') + '&v=17h'; };
+  var CUR1 = function () { return '17h'; };
+  var LINK2 = LINK, CUR2 = CUR1;
   var NEEDS = {};
-  var ROUND = { title: 'Round 17 · the filter (17g)', status: 'Your note: a filter after all, just a better one, with room for your own. Three ideas, each with a custom interest. 17g applies the judges’ fixes to all three (you decide). The friend’s action is locked: Make a plan, with Message beside it. Before is 17d.',
-                optsTitle: 'The filter', optsSub: 'Three ideas, each with a custom interest. Tap one to open it; rate each below.',
-                changesTitle: 'What changed in the lock (17c | 17d), and the friend’s action, locked (17f)' };
-  var OPTS = [{ id: '1', name: 'Interest row', state: 'Google Maps’ row: For you, Sports… and + Add your own', img: 'flt-1' },
-              { id: '2', name: 'One search', state: 'Apple Maps’ search: type anything, save it to what you’re into', img: 'flt-2' },
-              { id: '3', name: 'Set it on you', state: 'One line under the radar; Edit opens interest tiles', img: 'flt-3' }];
-  var OPTS2 = null; /* 17f: locked; see the last change below */
-  /* 17e: right after the filter's options: each one choosing a filter, then karaoke (nothing yet: be the first) and pickleball (a match);
-     then Before (17d, no filter) | After for the option that is open */
-  var FMARKS = {
-    '1': [[366, 119, 'One row under the subtitle: For you, a round + to add your own, then yours (Sports, Food, Music), then More (every category). A 24pt fade at the right'],
-          [195, 290, 'The radar is trimmed to 300, so the list starts above the fold. A filter answers with the ring: pins that don’t match sink as it reaches them, matches rise']],
-    '2': [[352, 128, 'One search, “Find a plan”: typing narrows the radar and the list; it offers to save whole words as one of yours'],
-          [250, 165, 'At rest, what For you means: Sports, Food, Music']],
-    '3': [[240, 467, 'For you | Everything as a segmented control; Edit opens the tiles of what you’re into'],
-          [120, 511, 'Each name shows just that one; your list stays as it is']] };
-  var TOP = [{ title: 'Each one: a filter, then karaoke and pickleball', clipsOnly: true, clips: ['k-flt1', 'k-flt2', 'k-flt3'], caps: ['Option 1', 'Option 2', 'Option 3'], play: 'f-karaoke' },
-             { title: 'Discover: 17d (no filter) | the option that is open', w: 390, h: 844, before: 'f-before', after: 'f-after-1', play: 'f-pick', marks: FMARKS['1'], dyn: true }];
-  /* the lock's changes: 17c | 17d of the same state. marks: [x, y, note] in the image's own points (w × h), on the After side */
+  /* 17h, the final lock (FINAL.md): his board said everything shown should be new and relevant, so the panel shows only the four changes,
+     each as 17g | 17h of the same state, the notifications clip, and four ratings. Nothing he has rated, no Keep/Cut */
+  var ROUND = { title: 'Round 17 · the final lock (17h)', status: 'Your board notes, applied: Message is the friend’s button, one search is the filter, the rank row is cut, and the plans you join live in the app and your calendar, with reminders. Only these four are new. Before is 17g.',
+                changesTitle: 'The four changes' };
+  var OPTS = [], OPTS2 = null, TOP = [], FMARKS = {};
+  /* each change: 17g | 17h of the same state. marks: [x, y, note] in the image's own points (w × h), on the After side */
   var CHANGES = [
-    { title: 'Moments, a photo moment', w: 390, h: 844, before: 'c-mom-before', after: 'c-mom-after', play: 'pop',
-      marks: [[322, 615, 'One quiet sticker button per moment, photo or money row (ink 3, 44 to touch), the only way into stickers'],
-              [80, 632, '“Tess stuck one on” is gone: the stickers say it']] },
-    { title: 'Moments, the sticker popover (before: the inline tray)', w: 390, h: 844, before: 'c-pop-before', after: 'c-pop-after', play: 'pop', clips: ['k-pop-before', 'k-pop'],
-      marks: [[250, 330, 'A small popover above the button: your recent four, then + to make one. Tap one and it lands on a free spot; drag or flick it'],
-              [120, 600, 'As iOS’s context menu: the rest dims (white 60%), the moment stays sharp, nothing moves. Tap anywhere to close'],
-              [178, 420, 'The caption stays put: the tray no longer takes its place']] },
-    { title: 'Discover, the top (the vibe filter is cut)', w: 390, h: 844, before: 'c-dx-before', after: 'c-dx-after', play: 'ripple',
-      marks: [[320, 128, 'No “All vibes” menu'], [195, 272, 'The radar: the nearest five; three ripples on arrival, one on pull to refresh']] },
-    { title: 'An open Pool that repeats', w: 390, h: 844, before: 'c-open-before', after: 'c-open-after', play: 'open',
-      marks: [[164, 364, 'Sports · 18+ · Weekly (or One time, or Monthly)'], [242, 476, 'Every Saturday · 10 am, then Next: Sat, Dec 19 · about 2 hours'],
-              [242, 615, 'A repeating Pool has regulars: 7 regulars · 3 spots left'], [300, 802, 'Joining: “Dani let you in · see you every Saturday”, then “Added every Saturday to your calendar”']] },
-    { title: 'The list: Pools that repeat', w: 390, h: 844, before: 'c-list-before', after: 'c-list-after', play: 'open',
-      marks: [[366, 302, 'Repeating ones read “Every Sat · 10 am”, with the iOS repeat glyph; once ones keep their date'], [284, 282, 'Regulars on a repeating Pool, going on a one-time one']] },
-    { title: 'The friend’s action, locked (17f): Make a plan, with Message beside it', play: 'friend',
-      steps: [['act-locked', 'Nia’s page: Message (the round button) on the left, the sun Make a plan with Nia'], ['act-1', 'Make a plan: Plan with Nia in… (the Pools you share, then a new one)'],
-              ['act-2', 'Message: You and Nia, a Pool of two (money optional)'], ['act-r', 'Imani (no Pool together): the same two'], ['act-rp', 'Her sheet lists only A new Pool with Imani']] }];
-  var SEE = [['f-pick', 'The filter: choose one'], ['f-karaoke', 'Add karaoke: nothing yet, be the first'], ['f-pickle', 'Add pickleball: a match'], ['pop', 'The sticker popover on a photo'], ['tapback', 'Long-press a money row: the popover'], ['dbl', 'Double-tap a photo: your sticker slaps on'],
-             ['live', 'A friend’s add arrives'], ['plan', 'Make a plan with Nia'], ['message', 'Message Nia (the round button)'],
-             ['imani', 'Imani’s page: the same two actions'], ['ripple', 'The radar'], ['open', 'An open Pool that repeats'], ['join', 'Join it: see you every Saturday']];
-  var RATE = [['FLT-1', 'Filter 1 · Interest row'], ['FLT-2', 'Filter 2 · One search'], ['FLT-3', 'Filter 3 · Set it on you']];
-  var KEEPS = [['faces', 'Faces row: a tap opens their page', 'p-faces'], ['mini', 'The mini Pool card on every moment', 'p-mini'],
-               ['stickers', 'Stickers: one button, then the popover', 'p-stickers'], ['dbl', 'Double-tap: your sticker slaps on', 'k-dbl'],
-               ['tapback', 'Long-press: the same popover', 'k-tapback'], ['live', 'A friend’s add: the drop into the mini card', 'k-live'],
-               ['sealed', 'The sealed look moment in the feed', 'p-sealed'], ['friend', 'A friend’s page', 'k-friend'], ['grid', 'Moments together grid', 'p-grid'],
-               ['radar', 'The light radar', 'p-radar'], ['bob', 'Ripples bob the pins (on arrival and refresh)', 'k-radar'], ['drift', 'Tilt drift of the pins', 'k-drift'],
-               ['tint', 'The open Pool on its own tint', 'p-tint'], ['joindrop', 'Joining as the drop', 'k-join'], ['rankrow', 'One rank row, never money', 'p-rankrow']];
-  var PLAY = { faces: 'friend', mini: 'live', stickers: 'pop', dbl: 'dbl', tapback: 'tapback', live: 'live', sealed: 'sealed', friend: 'friend', grid: 'grid',
-               radar: 'ripple', bob: 'ripple', drift: 'drift', tint: 'open', joindrop: 'join', rankrow: 'rank' };
+    { title: 'A friend’s page: Message is the button', w: 390, h: 844, before: 'x-friend-before', after: 'x-friend-after', play: 'message',
+      marks: [[300, 801, 'One sun: Message Nia. It opens You and Nia, a Pool of two (money optional). Make a plan and its sheet are gone; Imani gets the same']] },
+    { title: 'Discover: one search, and no rank row', w: 390, h: 1160, before: 'x-dx-before', after: 'x-dx-after', play: 'search',
+      marks: [[340, 126, 'The filter is one search: “Find a plan”, For you under it'], [195, 1012, 'The rank row (Friends’ Pools this month) is cut; leaderboards move to You (R20)']] },
+    { title: 'A plan you joined: Reminders', w: 390, h: 844, before: 'x-joined-before', after: 'x-joined-after', play: 'reminders', clips: ['k-notify'], caps: ['How reminders arrive (example)'],
+      marks: [[330, 745, 'Add to calendar puts it on your phone’s calendar'], [355, 801, 'Reminders: day before and 2 hours before by default; tap for 1 hour, at the start, every week']] },
+    { title: 'Discover: Your plans', w: 390, h: 844, before: 'x-plans-before', after: 'x-plans-after', play: 'plans',
+      marks: [[300, 130, 'Once you’re in, Your plans sits above the search: your next plan, and a tap lists them all in date order']] }];
+  var SEE = [['message', 'Message Nia'], ['search', 'Search Discover'], ['plans', 'Your plans'], ['reminders', 'Reminders on a plan you joined'], ['notify', 'How reminders arrive']];
+  var RATE = [['FRIEND-MSG', 'Message as the friend’s button'], ['SEARCH', 'One search as the filter (and no rank row)'], ['PLANS', 'Your plans'], ['REMINDERS', 'Reminders and notifications']];
+  var KEEPS = [];
+  var PLAY = {};
   var PICKS = null;
-  /* feel it: the haptics */
-  var FEEL = { title: 'Feel it', rows: [['feel', 'Feel the ticks']], sw: 'Tap this switch: you should feel a tick',
-               note: 'Feel the switch but not the ticks? Your iPhone is on iOS 26.5 or later, where Apple stopped haptics from a page. The app will use real haptics.' };
+  var FEEL = null;
   /* ======================= end of config ======================= */
   var R = {};
   try { R = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { R = {}; }
@@ -200,7 +164,7 @@
         return '<button type="button" class="op' + (cur === o.id ? ' on' : '') + (o.state === 'Cut' || o.before ? ' cut' : '') + '" ' + attr + '="' + o.id + '" aria-pressed="' + (cur === o.id) + '"><span class="ph"><img src="' + src(o.img) + '" alt="Option ' + o.id + ', ' + esc(o.name) + '"></span><b>' + o.id + ' · ' + esc(o.name) + '</b><em>' + esc(o.state) + '</em></button>';
       }).join('') + '</div>';
     };
-    var opsH = group(OPTS, op, 'data-opt', ROUND.optsTitle, ROUND.optsSub) + TOP.map(function (c, i) { return change(c, i); }).join('');
+    var opsH = (OPTS.length ? group(OPTS, op, 'data-opt', ROUND.optsTitle, ROUND.optsSub) : '') + TOP.map(function (c, i) { return change(c, i); }).join('');
     var ops2H = OPTS2 ? group(OPTS2, op2, 'data-opt2', ROUND.opts2Title, ROUND.opts2Sub) : '';
     var chH = '<h3>' + esc(ROUND.changesTitle || 'What changed') + '</h3><p class="sub">Drag across each picture: before on the left, after on the right. The numbers mark exactly what changed.</p>' + CHANGES.map(change).join('');
     panel.innerHTML = '<div class="t"><div><h2>' + esc(ROUND.title) + '</h2><p class="st">' + esc(ROUND.status) + '</p></div><button type="button" class="x" data-x aria-label="Close">×</button></div>' +

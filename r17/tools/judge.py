@@ -26,6 +26,7 @@ CSS_SYNC = "document.getAnimations().forEach(function(a){if(a.timeline!==documen
 A = 'r17/?'
 B = 'r17c/?'  # the pinned 17c: the Before of the lock
 D = 'r17d/?'  # the pinned 17d: the Before of the filter (17e)
+G = 'r17g/?'  # the pinned 17g: the Before of the final lock (17h)
 RES = []
 SRC = (ROOT / 'r17' / 'r17.js').read_text()
 
@@ -150,10 +151,6 @@ def ask(S, snap=False):
     b = S.box('[data-r17="join"]'); S.tap(b[0] + b[2] / 2, b[1] + b[3] / 2, snap=snap)
 
 
-def msg(S, snap=False):
-    b = S.box('#s-friend .r17-dock .r17-msg'); S.tap(b[0] + b[2] / 2, b[1] + b[3] / 2, snap=snap); S.run(700, snap)
-
-
 def act(S, snap=False):
     b = S.box('#s-friend .r17-dock .r17-sun'); S.tap(b[0] + b[2] / 2, b[1] + b[3] / 2, snap=snap); S.run(700, snap)
 
@@ -170,28 +167,6 @@ def typ(S, text, snap=False, per=90):
         S.pg.keyboard.type(ch); S.run(per, snap)
 
 
-def f_pill(S, k, snap=False):
-    S.ev("(function(){var r=document.getElementById('r17ints'),b=r.querySelector('[data-k=\"%s\"]');if(b.offsetLeft+b.offsetWidth>r.scrollLeft+r.clientWidth-20||b.offsetLeft<r.scrollLeft)r.scrollLeft=Math.max(0,b.offsetLeft-20)})()" % k); S.run(60, snap)
-    tapc(S, '#r17ints .r17-pill[data-k="%s"]' % k, snap, 2000)
-
-
-def f_openadd(S, snap=False, more=False):
-    if more:
-        S.ev("document.getElementById('r17ints').scrollLeft=9999"); S.run(120, snap)
-    else:
-        S.ev("document.getElementById('r17ints').scrollLeft=0"); S.run(60, snap)
-    tapc(S, '#r17ints ' + ('.r17-pill--more' if more else '.r17-plus'), snap, 700)
-
-
-def f_add1(S, word, snap=False):
-    f_openadd(S, snap)
-    if S.box('.r17-sheet [data-r17="addsug"][data-k="%s"]' % word):
-        tapc(S, '.r17-sheet [data-r17="addsug"][data-k="%s"]' % word, snap, 400)
-    else:
-        typ(S, word, snap, 60)
-    tapc(S, '.r17-sheet [data-r17="adddone"]', snap, 900); S.run(1400, snap)  # the answer rides the ripple
-
-
 def f_focus(S, snap=False):
     tapc(S, '#r17q', snap, 500)
 
@@ -200,38 +175,13 @@ def f_type(S, text, snap=False):
     S.ev("(function(){var q=document.getElementById('r17q');if(document.activeElement!==q){q.focus()}q.select()})()"); S.pg.keyboard.press('Backspace'); S.run(200, snap); typ(S, text, snap, 80); S.run(500, snap)
 
 
-def f_edit(S, snap=False):
-    tapc(S, '#r17fy [data-r17="edit"]', snap, 800)
+def join_in(S, snap=False):
+    """the real flow: Ask to join, wait for the host (about 1.6s) to let you in"""
+    ask(S, snap); S.run(3600, snap)
 
 
-def f_tileadd(S, word, snap=False):
-    S.ev("document.getElementById('r17its').scrollTop=9999"); S.run(60, snap)
-    tapc(S, '#r17its [data-r17="tileadd"]', snap, 300); typ(S, word, snap, 60); S.pg.keyboard.press('Enter'); S.run(400, snap)
-
-
-def f_tile(S, k, snap=False):
-    S.ev("(function(){var t=document.querySelector('#r17its [data-k=\"%s\"]'),g=document.getElementById('r17its');g.scrollTop=Math.max(0,t.offsetTop-20)})()" % k); S.run(60, snap)
-    tapc(S, '#r17its [data-k="%s"]' % k, snap, 250)
-
-
-def f_done3(S, snap=False):
-    tapc(S, '.r17-sheet [data-r17="editdone"]', snap, 900)
-
-
-def f_name3(S, k, snap=False):
-    tapc(S, '#r17fy [data-r17="fyname"][data-k="%s"]' % k, snap, 2000)
-
-
-def f_karaoke3(S, snap=False):
-    f_edit(S, snap); f_tileadd(S, 'karaoke', snap); f_done3(S, snap); S.run(600, snap); f_name3(S, 'karaoke', snap)
-
-
-def f_pickle3(S, snap=False):
-    f_edit(S, snap); f_tileadd(S, 'pickleball', snap); f_done3(S, snap); S.run(600, snap); f_name3(S, 'pickleball', snap)
-
-
-def f_seg(S, v, snap=False):
-    tapc(S, '#r17fy [data-r17="fyseg"][data-v="%s"]' % v, snap, 2000)
+def back_dx(S, snap=False):
+    tapc(S, '[data-r17="opback"]', snap, 700)
 
 
 def to_list(S, snap=False):
@@ -257,7 +207,7 @@ def stills(b):
         print(' ', name, '' if not errs else errs[:2])
 
     for f in OUT.glob('*.png'):
-        if f.name.startswith(('after-', 'before-', 's664-', 'd17-')) and not ONLY:
+        if f.name.startswith(('after-', 'before-', 's664-', 'd17-', 'g-')) and not ONLY:
             f.unlink()
     # 1 · Moments
     still('after-mom', A + 's=moments')
@@ -273,38 +223,30 @@ def stills(b):
     still('after-mom-live-2', A + 's=moments', ["R17.live()", 760])
     still('after-mom-live-3', A + 's=moments', ["R17.live()", 2200])
     still('after-mom-sealed', A + 's=moments', [lambda S: to(S, '#r17feed .r17-sl', 200), 300])
-    # 2 · a friend's page: the three actions, the smart rule
+    # 2 · a friend's page: one sun, Message (17h)
     still('after-friend', A + 's=friend&who=nia')
-    still('after-friend-plan', A + 's=friend&who=nia', [act, 300])
-    still('after-friend-message', A + 's=friend&who=nia', [msg, 300])
-    still('after-friend-imani-plan', A + 's=friend&who=imani', [act, 300])
+    still('after-friend-message', A + 's=friend&who=nia', [act, 300])
     still('after-friend-imani', A + 's=friend&who=imani')
     still('after-friend-grid', A + 's=friend&who=nia', ["document.querySelector('#r17fsc').scrollTop=400", 300])
     still('after-friend-tess', A + 's=friend&who=tess')
-    # 3 · Discover
+    # 3 · Discover: one search (locked), no rank row
     still('after-dx', A + 's=discover', ms=2600)
     still('after-dx-list', A + 's=discover', ["document.querySelector('#r17dxsc').scrollTop=420", 400], ms=2600)
-    # 3e · the filter (17e): each option closed, filtering, its custom sheet, the custom empty state, a custom match
-    F1, F2, F3 = A + 's=discover&flt=1', A + 's=discover&flt=2', A + 's=discover&flt=3'
-    still('after-f1', F1, ms=2600)
-    still('after-f1-flt', F1, [lambda S: f_pill(S, 'sports'), 600], ms=2600)
-    still('after-f1-sheet', F1, [lambda S: f_openadd(S, more=True), lambda S: tapc(S, '.r17-sheet [data-r17="addsug"][data-k="karaoke"]', ms=400)], ms=2600)
-    still('after-f1-empty', F1, [lambda S: f_add1(S, 'karaoke'), 600], ms=2600)
-    still('after-f1-match', F1, [lambda S: f_add1(S, 'pickleball'), 600], ms=2600)
-    still('after-f2', F2, ms=2600)
-    still('after-f2-sheet', F2, [f_focus, 400], ms=2600)
-    still('after-f2-flt', F2, [f_focus, lambda S: f_type(S, 'pick')], ms=2600)
-    still('after-f2-empty', F2, [f_focus, lambda S: f_type(S, 'karaoke'), lambda S: to_list(S)], ms=2600)
-    still('after-f2-match', F2, [f_focus, lambda S: f_type(S, 'pickleball')], ms=2600)
-    still('after-f3', F3, ms=2600)
-    still('after-f3-flt', F3, [lambda S: f_seg(S, 'all')], ms=2600)
-    still('after-f3-sheet', F3, [f_edit, lambda S: (S.ev("document.getElementById('r17its').scrollTop=9999"), tapc(S, '#r17its [data-r17="tileadd"]', ms=300), typ(S, 'karaoke', per=40))], ms=2600)
-    still('after-f3-empty', F3, [f_karaoke3, 600], ms=2600)
-    still('after-f3-match', F3, [f_pickle3, 600], ms=2600)
-    still('before-f', D + 's=discover', ms=2600)
-    still('d17-dx-list', D + 's=discover', ["document.querySelector('#r17dxsc').scrollTop=420", 400], ms=2600)
+    still('after-dx-full', A + 's=discover', h=1160, ms=2600)
+    still('after-f2-sheet', A + 's=discover', [f_focus, 400], ms=2600)
+    still('after-f2-flt', A + 's=discover', [f_focus, lambda S: f_type(S, 'pick'), 1600], ms=2600)
+    still('after-f2-empty', A + 's=discover', [f_focus, lambda S: f_type(S, 'karaoke'), 1600, lambda S: to_list(S)], ms=2600)
+    still('after-f2-match', A + 's=discover', [f_focus, lambda S: f_type(S, 'pickleball'), 1600], ms=2600)
     still('after-ranks', A + 's=dx-ranks')
     still('after-start', A + 's=dx-start')
+    # 3h · plans you joined: Your plans, the list, reminders, the notifications
+    still('after-plans-row', A + 's=dx-open', [join_in, 2600, back_dx, 600], ms=2000)
+    still('after-plans', A + 's=discover&in=court,mic&r17=plans', [1200], ms=2000)
+    still('after-plans-past', A + 's=discover&in=court,mic&r17=plans', [1200, lambda S: tapc(S, '[data-r17="past"]', ms=400)], ms=2000)
+    still('after-joined', A + 's=dx-open', [join_in, 2600], ms=2000)
+    still('after-rem-sheet', A + 's=dx-open&in=court', [lambda S: tapc(S, '#r17opdock .r17-rem', ms=900)], ms=2000)
+    for k, t in enumerate((900, 3800, 6700, 9600)):
+        still('after-notify-%d' % (k + 1), A + 's=dx-open&in=court&r17=notify', [t], ms=1400)
     # 4 · open Pools: one that repeats (Pickup basketball, weekly), one that happens once (Open mic night)
     still('after-open', A + 's=dx-open')
     still('after-join-1', A + 's=dx-open', [lambda S: ask(S), 600])
@@ -312,22 +254,21 @@ def stills(b):
     still('after-join-3', A + 's=dx-open', [lambda S: ask(S), 3600])
     still('after-open-mic', A + 's=open&id=mic')
     still('after-open-mic-in', A + 's=open&id=mic', [lambda S: ask(S), 3600])
-    # Before: the pinned 17c, the same states
-    still('before-mom', B + 's=moments')
-    still('before-pop', B + 's=moments', [tray17c, 300])
-    still('before-dx', B + 's=discover', ms=2600)
-    still('before-dx-list', B + 's=discover', ["document.querySelector('#r17dxsc').scrollTop=420", 400], ms=2600)
-    still('before-open', B + 's=dx-open')
+    # Before: the pinned 17g, the same states (the final lock's panel)
+    still('g-friend', G + 's=friend&who=nia')
+    still('g-dx-full', G + 's=discover', h=1160, ms=2600)
+    still('g-joined', G + 's=dx-open', [join_in, 2600], ms=2000)
+    still('g-plans-row', G + 's=dx-open', [join_in, 2600, back_dx, 600], ms=2000)
     # 390 x 664 (Safari's visible area with its toolbar)
     still('s664-friend', A + 's=friend&who=nia', h=664)
     still('s664-imani', A + 's=friend&who=imani', h=664)
     still('s664-open', A + 's=dx-open', h=664)
     still('s664-dx', A + 's=discover', h=664, ms=2600)
     still('s664-mom', A + 's=moments', h=664)
-    still('s664-f1', F1, h=664, ms=2600)
-    still('s664-f1-empty', F1, [lambda S: f_add1(S, 'karaoke'), 400], h=664, ms=2600)
-    still('s664-f3', F3, h=664, ms=2600)
-    still('s664-f2-kb', F2, [f_focus, 400], h=330, ms=2600)  # the keyboard up in Safari's 664 view: about 330 left to see
+    still('s664-f2-kb', A + 's=discover', [f_focus, 400], h=330, ms=2600)  # the keyboard up in Safari's 664 view: about 330 left to see
+    still('s664-joined', A + 's=dx-open&in=court', h=664, ms=2000)
+    still('s664-plans', A + 's=discover&in=court,mic&r17=plans', [1200], h=664, ms=2000)
+    still('s664-plans-row', A + 's=discover&in=court', h=664, ms=2600)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------
@@ -414,13 +355,17 @@ def c_friend(S, rec):
     S.ev("document.querySelector('#r17fsc').scrollTop=300"); S.run(600, True)
 
 
-def c_plan(S, rec):
-    rec(); S.run(300, True); act(S, True); S.run(500, True)
-    r = S.box('.r17-plan [data-r17="planin"]'); S.tap(r[0] + 100, r[1] + 30, snap=True); S.run(1200, True)
-
-
 def c_message(S, rec):
-    rec(); S.run(300, True); msg(S, True); S.run(900, True)
+    rec(); S.run(300, True); act(S, True); S.run(900, True)
+
+
+def c_notify(S, rec):
+    rec(); S.run(300, True); S.ev("R17.play('notify')"); S.run(12400, True)
+
+
+def c_plans(S, rec):
+    rec(); S.run(300, True); tapc(S, '#r17yp', True, 900); tapc(S, '[data-r17="past"]', True, 700); tapc(S, '.r17-ypl-page [data-r17="open"][data-id="court"]', True, 1000)
+    tapc(S, '#r17opdock .r17-rem', True, 1200); tapc(S, '.r17-sheet [data-r17="remo"][data-k="h1"]', True, 600); tapc(S, '.r17-sheet [data-r17="remdone"]', True, 900)
 
 
 def c_open(S, rec):
@@ -428,24 +373,9 @@ def c_open(S, rec):
     S.ev("document.querySelector('#r17opsc').scrollTop=220"); S.run(500, True)
 
 
-def c_rank(S, rec):
-    S.ev("document.querySelector('#r17dxsc').scrollTop=900"); S.run(200); rec(); S.run(300, True)
-    b = S.box('.r17-rank'); S.tap(b[0] + 100, b[1] + 30, snap=True); S.run(1000, True)
-
-
-def c_flt1(S, rec):
-    rec(); S.run(400, True); f_pill(S, 'sports', True); S.run(1000, True)
-    f_add1(S, 'karaoke', True); S.run(1400, True); f_add1(S, 'pickleball', True); S.run(1400, True)
-
-
-def c_flt2(S, rec):
+def c_search(S, rec):
     rec(); S.run(400, True); f_focus(S, True); S.run(700, True); f_type(S, 'pick', True); S.run(900, True)
     f_type(S, 'karaoke', True); S.run(700, True); tapc(S, '#r17save', True, 900); f_type(S, 'pickleball', True); S.run(1200, True)
-
-
-def c_flt3(S, rec):
-    rec(); S.run(400, True); f_seg(S, 'all', True); f_seg(S, 'foryou', True); f_name3(S, 'sports', True); f_name3(S, 'sports', True)
-    f_karaoke3(S, True); S.run(1400, True); f_pickle3(S, True); S.run(1400, True)
 
 
 def clips(b):
@@ -464,13 +394,11 @@ def clips(b):
     clip(b, 'drift', A + 's=discover', c_drift, (100, 380))
     clip(b, 'join', A + 's=dx-open', c_join, (360, 484))
     clip(b, 'friend', A + 's=moments', c_friend, None)
-    clip(b, 'plan', A + 's=friend&who=nia', c_plan, None)
     clip(b, 'message', A + 's=friend&who=nia', c_message, None)
     clip(b, 'open', A + 's=discover', c_open, None)
-    clip(b, 'rank', A + 's=discover', c_rank, None)
-    clip(b, 'flt1', A + 's=discover&flt=1', c_flt1, None)
-    clip(b, 'flt2', A + 's=discover&flt=2', c_flt2, None)
-    clip(b, 'flt3', A + 's=discover&flt=3', c_flt3, None)
+    clip(b, 'search', A + 's=discover', c_search, None)
+    clip(b, 'notify', A + 's=dx-open&in=court', c_notify, None)
+    clip(b, 'plans', A + 's=discover&in=court', c_plans, None)
 
 
 # ------------------------------------------------------------------------------------------------------------------------------------
@@ -488,23 +416,12 @@ def review(b):
     for f in REV.glob('*.webp'):
         f.unlink()
     S = lambda n: OUT / (n + '.png')
-    # the friend's action: the three options (each as what it opens) and Imani's page
-    webp(S('after-friend'), 'act-locked'); webp(S('after-friend-plan'), 'act-1'); webp(S('after-friend-message'), 'act-2'); webp(S('after-friend-imani'), 'act-r'); webp(S('after-friend-imani-plan'), 'act-rp')
-    # what changed in the lock: 17c | 17d of the same state
-    for k, bf, af in [('mom', 'before-mom', 'after-mom'), ('pop', 'before-pop', 'after-mom-pop'), ('dx', 'before-dx', 'before-f'), ('open', 'before-open', 'after-open'), ('list', 'before-dx-list', 'd17-dx-list')]:
-        webp(S(bf), 'c-%s-before' % k); webp(S(af), 'c-%s-after' % k)
-    # 17e · the filter: the three options as previews (closed), Before (17d) | After per option, a clip of each
-    for n in ('1', '2', '3'):
-        webp(S('after-f' + n), 'flt-' + n); webp(S('after-f' + n), 'f-after-' + n)
-    webp(S('before-f'), 'f-before')
-    for c in ('pop', 'pop-before', 'dbl', 'drag', 'tapback', 'live', 'pull', 'radar', 'drift', 'join', 'friend', 'plan', 'message', 'open', 'rank', 'flt1', 'flt2', 'flt3'):
+    # 17h, the final lock: only the four changes, 17g | 17h of the same state, and the notifications clip
+    for k, bf, af in [('friend', 'g-friend', 'after-friend'), ('dx', 'g-dx-full', 'after-dx-full'), ('joined', 'g-joined', 'after-joined'), ('plans', 'g-plans-row', 'after-plans-row')]:
+        webp(S(bf), 'x-%s-before' % k); webp(S(af), 'x-%s-after' % k)
+    for c in ('notify',):
         if (OUT / ('ex-%s.webp' % c)).exists():
             shutil.copy(OUT / ('ex-%s.webp' % c), REV / ('k-%s.webp' % c))
-    # keep or cut: each piece alone
-    webp(S('after-mom'), 'p-faces', (0, 100, 390, 250)); webp(S('after-mom'), 'p-mini', (0, 220, 390, 290))
-    webp(S('after-mom-pop'), 'p-stickers', (0, 0, 390, 460)); webp(S('after-mom-sealed'), 'p-sealed', (0, 180, 390, 420))
-    webp(S('after-friend'), 'p-friend'); webp(S('after-friend-grid'), 'p-grid')
-    webp(S('after-dx'), 'p-radar', (0, 110, 390, 470)); webp(S('after-open'), 'p-tint'); webp(S('after-dx-list'), 'p-rankrow')
     print('  review assets:', len(list(REV.glob('*.webp'))))
 
 
@@ -605,20 +522,19 @@ def check(b):
         ('Moments top', A + 's=moments', []), ('Moments feed', A + 's=moments', [lambda S: to(S, '#r17feed [data-m="m2"]', 60)]),
         ('Moments rows', A + 's=moments', [lambda S: to(S, '#r17feed .r17-row', 220)]), ('Moments end', A + 's=moments', ["document.querySelector('#r17msc').scrollTop=99999"]),
         ('Moments, the popover on a photo', A + 's=moments', [pop]), ('Moments, the popover on a row', A + 's=moments', [hold]),
-        ("Friend's page (option 1)", A + 's=friend&who=nia', []), ("Friend's page, scrolled", A + 's=friend&who=nia', ["document.querySelector('#r17fsc').scrollTop=999"]),
-        ('Make a plan · Plan with Nia in…', A + 's=friend&who=nia', [act]), ('Message · You and Nia', A + 's=friend&who=nia', [msg]),
-        ("Imani's page (no Pool together)", A + 's=friend&who=imani', []), ('Imani · Plan with Imani in…', A + 's=friend&who=imani', [act]),
+        ("Friend's page", A + 's=friend&who=nia', []), ("Friend's page, scrolled", A + 's=friend&who=nia', ["document.querySelector('#r17fsc').scrollTop=999"]),
+        ('Message · You and Nia', A + 's=friend&who=nia', [act]), ("Imani's page (no Pool together)", A + 's=friend&who=imani', []),
         ('Discover top', A + 's=discover', []), ('Discover list', A + 's=discover', ["document.querySelector('#r17dxsc').scrollTop=99999"]),
         ('Open Pool (weekly)', A + 's=dx-open', []), ('Open Pool (one time)', A + 's=open&id=mic', []), ('Open Pool (monthly)', A + 's=open&id=food', []), ('Open Pool, scrolled', A + 's=dx-open', ["document.querySelector('#r17opsc').scrollTop=99999"]),
-        ('Open Pool, requested', A + 's=dx-open', [ask, 1200]), ('Open Pool, let in', A + 's=dx-open', [ask, 3600]),
-        ('Ranks', A + 's=dx-ranks', []), ('Start an open Pool', A + 's=dx-start', []),
-        ('Filter 1 · Sports', A + 's=discover&flt=1', [lambda S: f_pill(S, 'sports')]), ('Filter 1 · Add your own', A + 's=discover&flt=1', [f_openadd]),
-        ('Filter 1 · karaoke, nothing yet', A + 's=discover&flt=1', [lambda S: f_add1(S, 'karaoke'), lambda S: to_list(S)]), ('Filter 1 · pickleball', A + 's=discover&flt=1', [lambda S: f_add1(S, 'pickleball')]),
-        ('Filter 2 · closed', A + 's=discover&flt=2', []), ('Filter 2 · searching', A + 's=discover&flt=2', [f_focus]), ('Filter 2 · typing "pick"', A + 's=discover&flt=2', [f_focus, lambda S: f_type(S, 'pick')]),
-        ('Filter 2 · karaoke, nothing yet', A + 's=discover&flt=2', [f_focus, lambda S: f_type(S, 'karaoke'), lambda S: to_list(S)]),
-        ('Filter 3 · closed', A + 's=discover&flt=3', []), ('Filter 3 · Everything', A + 's=discover&flt=3', [lambda S: f_seg(S, 'all')]),
-        ('Filter 3 · What are you into?', A + 's=discover&flt=3', [f_edit]), ('Filter 3 · karaoke, nothing yet', A + 's=discover&flt=3', [f_karaoke3, lambda S: to_list(S)]),
-        ('Filter 3 · pickleball', A + 's=discover&flt=3', [f_pickle3]), ('Filter 1 · More', A + 's=discover&flt=1', [lambda S: f_openadd(S, more=True)])]:
+        ('Open Pool, requested', A + 's=dx-open', [ask, 1200]), ('Open Pool, let in (Reminders)', A + 's=dx-open', [ask, 3600]),
+        ('Ranks (unreachable, deep link only)', A + 's=dx-ranks', []), ('Start an open Pool', A + 's=dx-start', []),
+        ('Search · searching', A + 's=discover', [f_focus]), ('Search · typing "pick"', A + 's=discover', [f_focus, lambda S: f_type(S, 'pick'), 1600]),
+        ('Search · karaoke, nothing yet', A + 's=discover', [f_focus, lambda S: f_type(S, 'karaoke'), 1600, lambda S: to_list(S)]),
+        ('Discover with Your plans', A + 's=discover&in=court', []), ('Your plans', A + 's=discover&in=court,mic&r17=plans', [1200]),
+        ('Your plans, Past open', A + 's=discover&in=court,mic&r17=plans', [1200, lambda S: tapc(S, '[data-r17="past"]', ms=400)]),
+        ('A plan you joined, scrolled', A + 's=dx-open&in=court', ["document.querySelector('#r17opsc').scrollTop=99999"]),
+        ('Reminders sheet', A + 's=dx-open&in=court', [lambda S: tapc(S, '#r17opdock .r17-rem', ms=900)]),
+        ('A notification', A + 's=dx-open&in=court&r17=notify', [1000])]:
         S = Session(b, link, scale=1); S.run(2400)
         for st in steps:
             if callable(st):
@@ -629,12 +545,12 @@ def check(b):
                 S.ev(st)
         S.run(500)
         ex = screen(S, label)
-        if label in ('Moments end', "Friend's page, scrolled", 'Discover list', 'Open Pool (weekly)', 'Ranks', 'Start an open Pool', "Imani's page (no Pool together)", 'Message · You and Nia'):
+        if label in ('Moments end', "Friend's page, scrolled", 'Discover list', 'Open Pool (weekly)', 'Ranks (unreachable, deep link only)', 'Start an open Pool', "Imani's page (no Pool together)", 'Message · You and Nia', 'Your plans'):
             ok('%s: "Example" said once' % label, ex == 1, ex)
         S.close()
 
     # ---- fix 1-10: the top of the sky, swept (every word that scrolls through the top 60pt, at 12pt steps) ----
-    for label, link, scs in (('Moments', A + 's=moments', '#r17msc'), ('Discover (filter 1)', A + 's=discover', '#r17dxsc'), ('Discover (filter 2)', A + 's=discover&flt=2', '#r17dxsc'), ('Discover (filter 3)', A + 's=discover&flt=3', '#r17dxsc')):
+    for label, link, scs in (('Moments', A + 's=moments', '#r17msc'), ('Discover', A + 's=discover', '#r17dxsc'), ('Discover with Your plans', A + 's=discover&in=court', '#r17dxsc')):
         S = Session(b, link, scale=1); S.run(2400); worst = []
         H = S.ev("document.querySelector('%s').scrollHeight" % scs)
         for y in range(0, int(H), 12):
@@ -761,28 +677,19 @@ def check(b):
     S.ev("document.querySelector('#s-pool [data-back]').click()"); S.run(800)
     ok("…and back from the Pool lands on Moments", S.ev("P8.screen()") == 'moments')
     S.close()
-    # 17f · the friend's actions, locked: the sun Make a plan, Message beside it on the left; everyone gets the same two
+    # 17h · the friend's action, final: one sun, "Message Nia", opening the Pool of two; Imani too
     S = Session(b, A + 's=friend&who=nia', scale=1); S.run(2000)
-    ok('17f: one dock: Message on the left (a 52 round white button, the hairline shadow, a speech bubble, "Message Nia"), then the sun "Make a plan with Nia"; no Start a Pool, no options', S.ev("""(function(){var d=document.querySelector('#s-friend .r17-dock'),k=d.children,m=d.querySelector('.r17-msg'),cs=getComputedStyle(m),r=m.getBoundingClientRect(),sn=d.querySelector('.r17-sun');
-      return k.length===2&&k[0]===m&&k[1]===sn&&Math.round(r.width)===52&&Math.round(r.height)===52&&cs.backgroundColor==='rgb(255, 255, 255)'&&parseFloat(cs.borderTopLeftRadius)>=26&&/rgba?\\(/.test(cs.boxShadow)&&!!m.querySelector('svg')&&m.getAttribute('aria-label')==='Message Nia'&&sn.textContent==='Make a plan with Nia'&&Math.abs(r.top+r.height/2-(sn.getBoundingClientRect().top+sn.getBoundingClientRect().height/2))<1&&document.querySelectorAll('#s-friend .r17-sun').length===1})()""") and 'startwith' not in SRC and "qs.get('act')" not in SRC)
+    ok('17h: the dock holds one sun, "Message Nia"; no Make a plan, no sheet, no round Message button', S.ev("""(function(){var d=document.querySelector('#s-friend .r17-dock'),sn=d.querySelector('.r17-sun');return d.children.length===1&&!!sn&&sn.textContent==='Message Nia'&&sn.getAttribute('data-r17')==='dm'&&!d.querySelector('.r17-msg')&&Math.round(sn.getBoundingClientRect().height)===52})()""") and 'openPlan' not in SRC and 'r17-msg' not in SRC)
     act(S)
-    ok('Make a plan opens the sheet "Plan with Nia in…": the Pools you share (the 44 × 28 card, the name), then "A new Pool with Nia"', S.ev("""(function(){var sh=document.querySelector('.r15-sheet.r17-sheet');if(!sh)return false;var rows=[].map.call(sh.querySelectorAll('.r17-prow'),function(r){return r.textContent.trim()}),cf=sh.querySelector('.r17-prow .r17-cf');
-      return sh.querySelector('#r17pt').textContent==='Plan with Nia in…'&&rows.join('|')==='Friday dinners|Spring trip|A new Pool with Nia'&&sh.querySelectorAll('.r17-cf').length===3&&cf.offsetWidth===44&&cf.offsetHeight===28})()"""), S.ev("[].map.call(document.querySelectorAll('.r17-sheet .r17-prow'),function(r){return r.textContent.trim()})"))
-    r1 = S.box('.r17-sheet [data-r17="planin"]'); S.tap(r1[0] + 100, r1[1] + 30); S.run(900)
-    ok('…picking a Pool closes it with the toast "Example · plans open in that Pool’s chat"', 'plans open in that Pool’s chat' in S.ev("(document.querySelector('.r16-toast')||{}).textContent||''") and S.ev("!document.querySelector('.r15-sheet.r17-sheet.is-up')"))
-    S.close()
-    S = Session(b, A + 's=friend&who=nia', scale=1); S.run(2000); msg(S)
     ok('Message opens the Pool of two, "You and Nia": the Pool page header, the empty state, the composer with + and Drippy\'s button; no balance, no water', S.ev("""(function(){var d=document.getElementById('s-dm');if(!d||d.hidden)return false;
       return d.querySelector('.b-name').textContent==='You and Nia'&&d.querySelector('.r17-dmempty').textContent==='Say hi, share a moment or plan something. Money is optional here.'&&!!d.querySelector('.b-comp .b-plus')&&!!d.querySelector('.b-comp .b-dri img')&&!d.querySelector('.b-bal,.b-sea,canvas')})()"""))
     bk = S.box('#s-dm [data-r17="dmback"]'); S.tap(bk[0] + 20, bk[1] + 20); S.run(600)
     ok("…its back returns to Nia's page", S.ev("document.getElementById('s-dm').hidden&&!document.getElementById('s-friend').hidden"))
     S.close()
     S = Session(b, A + 's=friend&who=imani', scale=1); S.run(2000)
-    ok('17f · the rule is gone: Imani (no Pool together) gets the same two actions (Message Imani, Make a plan with Imani); still no "Pools you share", no grid, and "No Pools together yet" (14 ink 2)', S.ev("""(function(){var f=document.getElementById('s-friend'),n=f.querySelector('.r17-none');return !f.querySelector('.r17-prow,.r17-grid,.r17-tile,.r17-fhead p')&&!!n&&n.textContent==='No Pools together yet'&&getComputedStyle(n).fontSize==='14px'&&getComputedStyle(n).color===(function(e){var x=document.createElement('span');x.style.color='var(--color-ink-2)';e.appendChild(x);var c=getComputedStyle(x).color;x.remove();return c})(f)&&f.querySelector('.r17-dock .r17-msg').getAttribute('aria-label')==='Message Imani'&&f.querySelector('.r17-dock .r17-sun').textContent==='Make a plan with Imani'})()"""))
+    ok('17h: Imani (no Pool together) gets the same sun, "Message Imani"; "No Pools together yet" (14 ink 2) stays; no grid', S.ev("""(function(){var f=document.getElementById('s-friend'),n=f.querySelector('.r17-none');return !f.querySelector('.r17-prow,.r17-grid,.r17-tile,.r17-fhead p')&&!!n&&n.textContent==='No Pools together yet'&&getComputedStyle(n).fontSize==='14px'&&f.querySelector('.r17-dock').children.length===1&&f.querySelector('.r17-dock .r17-sun').textContent==='Message Imani'})()"""))
     act(S)
-    ok('…her sheet "Plan with Imani in…" lists only "A new Pool with Imani"', S.ev("(function(){var sh=document.querySelector('.r15-sheet.r17-sheet');return !!sh&&sh.querySelector('#r17pt').textContent==='Plan with Imani in…'&&[].map.call(sh.querySelectorAll('.r17-prow'),function(r){return r.textContent.trim()}).join('|')==='A new Pool with Imani'})()"))
-    tapc(S, '.r17-sheet [data-r17="planx"]', ms=700); msg(S)
-    ok('…and Message opens "You and Imani"', S.ev("(function(){var d=document.getElementById('s-dm');return !!d&&!d.hidden&&d.querySelector('.b-name').textContent==='You and Imani'})()"))
+    ok('…and it opens "You and Imani"', S.ev("(function(){var d=document.getElementById('s-dm');return !!d&&!d.hidden&&d.querySelector('.b-name').textContent==='You and Imani'})()"))
     S.close()
     S = Session(b, A + 's=moments', scale=1); S.run(2000)
     ok("Imani is reachable from the faces row (last, no ring: no new moments from her)", S.ev("(function(){var f=document.querySelectorAll('#r17faces .r17-face'),l=f[f.length-1];return l.getAttribute('data-who')==='kai'&&!l.classList.contains('is-new')})()"))
@@ -809,8 +716,8 @@ def check(b):
       var st=ck(document.querySelector('.r17-pin[data-id=study]')),co=ck(document.querySelector('.r17-pin[data-id=court]'));if(!(st>=300||st<=60))bad.push('study '+st);if(Math.abs(co-240)>30)bad.push('court '+co);if(low>1)bad.push('low '+low);
       var ls=[].map.call(document.querySelectorAll('.r17-rl'),function(l){return l.getBoundingClientRect()}),pins=[].map.call(document.querySelectorAll('.r17-pin:not(.is-out) .r17-pin__c, .r17-pin:not(.is-out) .r17-pin__n'),function(e){return e.getBoundingClientRect()});
       ls.forEach(function(l){pins.forEach(function(q){if(q.right+24>l.left&&q.left-24<l.right&&q.bottom+24>l.top&&q.top-24<l.bottom)bad.push('label crowded')})});
-      return bad.length?bad.join(','):true})()""") is True, 'Rmax = function () { return Math.min(W, Math.max(H, 340)) / 2 - 6; }' in SRC)
-    ok('fix 2-2: each ripple fades to 0 before the field\'s sides (it stops growing 6pt inside the shorter side); the field and the ripples blend into the page over 40pt at the bottom', 'Rmax = function () { return Math.min(W, Math.max(H, 340)) / 2 - 6; }' in SRC and S.ev("getComputedStyle(document.querySelector('.r17-field')).maskImage.indexOf('40px')>=0&&getComputedStyle(document.querySelector('.r17-rcv')).maskImage.indexOf('40px')>=0"))
+      return bad.length?bad.join(','):true})()""") is True, 'Rmax = function () { return Math.min(W, H) / 2 - 6; }' in SRC)
+    ok('fix 2-2: each ripple fades to 0 before the field\'s sides (it stops growing 6pt inside the shorter side); the field and the ripples blend into the page over 40pt at the bottom', 'Rmax = function () { return Math.min(W, H) / 2 - 6; }' in SRC and S.ev("getComputedStyle(document.querySelector('.r17-field')).maskImage.indexOf('40px')>=0&&getComputedStyle(document.querySelector('.r17-rcv')).maskImage.indexOf('40px')>=0"))
     ok('a ripple passing a pin bobs it like a buoy, with a tick at most every 400ms', R['ticks'] >= 2 and R['ticks'] <= R['t'] / 0.4 + 1, R)
     ok('each ripple is visible: a 2pt sky ring at 70%, fading as it grows', '0.7 * (1 - u)' in SRC and 'c.lineWidth = 2;' in SRC)
     S.ev("R17.ripple()"); bob = []
@@ -830,8 +737,10 @@ def check(b):
     ok('a pin opens its open Pool (pushed, on its own light tint: Pickup basketball is sky this round)', S.ev("(function(){var l=document.querySelector('.r17-op');return !!l&&getComputedStyle(l).backgroundColor==='rgb(228, 245, 252)'&&/Pickup basketball/.test(l.textContent)})()"))
     S.ev("document.querySelector('.r17-op [data-r17=opback]').click()"); S.run(600)
     S.ev("document.querySelector('#r17dxsc').scrollTop=99999"); S.run(200)
-    b4 = S.box('.r17-rank'); S.tap(b4[0] + 100, b4[1] + 20); S.run(800)
-    ok('the rank row opens the ranks screen: no boxed card, no progress bar, never money', S.ev("(function(){var l=document.querySelector('.dx-layer--ranks');return !!l&&!l.querySelector('.dx-rank,.dx-bar,.dx-prog')&&!!l.querySelector('.r17-rank')&&!/\\$/.test(l.textContent)})()"))
+    ok('17h: the rank row is cut from Discover (nothing links to the ranks screen; it stays in the code, deep link only)', S.ev("!document.querySelector('#s-discover .r17-rank,#s-discover [data-dx-seeall]')&&!/Friends’ Pools this month/.test(document.getElementById('s-discover').textContent)"))
+    S.close()
+    S = Session(b, A + 's=dx-ranks', scale=1); S.run(2000)
+    ok('the ranks screen (deep link only): no boxed card, no progress bar, never money', S.ev("(function(){var l=document.querySelector('.dx-layer--ranks');return !!l&&!l.querySelector('.dx-rank,.dx-bar,.dx-prog')&&!!l.querySelector('.r17-rank')&&!/\\$/.test(l.textContent)})()"))
     ok('fix 1-8: ranks drops the segment, Ranked by, the info button and the icon tiles; each row: rank, the covered card 44×28, name and who, "7 plans"; aligned, a hairline between each; Example as plain text', S.ev("""(function(){var l=document.querySelector('.dx-layer--ranks'),rows=l.querySelectorAll('.r17-rkrow');if(l.querySelector('.dx-seg,.dx-sort,.dx-info,.dx-tile')||rows.length!==8)return false;
       var x=null,r=null,ok=true;[].forEach.call(rows,function(w){var n=w.querySelector('.r17-rkn').getBoundingClientRect(),v=w.querySelector('.r17-rkv').getBoundingClientRect();if(x===null){x=n.left;r=v.right;}if(Math.abs(n.left-x)>0.5||Math.abs(v.right-r)>0.5)ok=false;if(!w.querySelector('.r17-cf')||getComputedStyle(w,'::before').height!=='1px')ok=false;});
       var ex=l.querySelector('.dx-exchip'),cs=getComputedStyle(ex);return ok&&rows[0].querySelector('.r17-rkv').textContent==='7 plans'&&cs.backgroundColor==='rgba(0, 0, 0, 0)'&&cs.fontSize==='13px'})()"""))
@@ -867,7 +776,7 @@ def check(b):
     ok('Add to calendar → toast "Added every Saturday to your calendar"', 'Added every Saturday to your calendar' in S.ev("document.querySelector('.r16-toast').textContent"))
     ok('fix 2-8: every open Pool\'s tint is sky or red', S.ev("(function(){return Object.keys(R17.RAD).every(function(k){return /^(sky|red)$/.test(R17.RAD[k][2])})})()"))
     S.close()
-    # ---- 17e/17g · the filter: three options, each with a custom interest; 17g applies the judges' fixes to all three ----
+    # ---- the filter: one search (17e, 17g; locked in 17h) ----
     PINS = "[].filter.call(document.querySelectorAll('.r17-pin'),function(p){return !p.classList.contains('is-out')}).map(function(p){return p.getAttribute('data-id')}).sort().join(',')"
     ROWS = "[].filter.call(document.querySelectorAll('#r17ol > li'),function(l){return !l.classList.contains('is-gone')}).map(function(l){return l.querySelector('.r17-orow').getAttribute('data-id')}).join(',')"
     CNT = "document.getElementById('r17cnt').textContent"
@@ -877,106 +786,130 @@ def check(b):
       return [r.textContent,cs.fontSize,cs.color,rr.top>=me.bottom&&rr.bottom<=rad.bottom&&Math.abs(rr.left+rr.width/2-(me.left+me.width/2))<1,b.textContent,getComputedStyle(b).backgroundColor,b.getBoundingClientRect().top>=rad.bottom-1,!!document.getElementById('r17start').hidden,document.getElementById('r17cnt').textContent,!e.querySelector('p'),getComputedStyle(document.querySelector('.r17-rl')).visibility]})()"""
     def empty_ok(e, word):
         return e and e[0] == 'Nothing for %s nearby yet' % word and e[1] == '13px' and e[2] == S.ev(INK2) and e[3] and e[4] == 'Start a %s Pool' % word and e[5] == 'rgb(244, 246, 248)' and e[6] and e[7] and e[8] == '' and e[9] and e[10] == 'hidden'
-    # option 1
-    S = Session(b, A + 's=discover&flt=1', scale=1); S.run(2400)
+    # the answer rides the ripple (17g), now through the search: tap "Sports" under What you're into
+    S = Session(b, A + 's=discover', scale=1); S.run(2400)
     ok('17g: eight example open Pools, no two on the same photo (the two new photos are Unsplash, credited in img/r8/CREDITS.md); each with one or two interests and "repeat or once"', S.ev("(function(){var o=R17.RAD,l=POOL_DATA.dx.open.filter(function(x){return o[x.id]}),ph=l.map(function(x){return POOL_DATA.dx.photos[x.photo]});return l.length===8&&Object.keys(o).length===8&&ph.every(function(x,i){return !!x&&ph.indexOf(x)===i})&&l.every(function(x){return x.ints&&x.ints.length>=1&&x.ints.length<=2&&/^(weekly|monthly|once)$/.test(x.repeat)})})()") and all((ROOT / 'img' / 'r8' / f).exists() for f in ('pickleball.webp', 'jam.webp')) and 'pickleball.webp' in (ROOT / 'img' / 'r8' / 'CREDITS.md').read_text())
-    ok('17g filter 1: one row under the subtitle: For you (chosen), a 44 round "+", then yours (Sports, Food, Music), then More; one choice at a time (radios)', S.ev("""(function(){var r=document.getElementById('r17ints'),k=[].map.call(r.children,function(b){return b.classList.contains('r17-plus')?'+':b.textContent.trim()}).join('|'),pl=r.querySelector('.r17-plus'),pr=pl.getBoundingClientRect(),ps=pl.querySelector('span').getBoundingClientRect(),l=document.querySelector('.r17-lede').getBoundingClientRect();
-      return r.getAttribute('role')==='radiogroup'&&k==='For you|+|Sports|Food|Music|More'&&Math.round(pr.width)===44&&Math.round(pr.height)===44&&Math.round(ps.width)===44&&pl.getAttribute('aria-label')==='Add your own'&&getComputedStyle(pl.querySelector('span')).backgroundColor==='rgb(255, 255, 255)'&&r.querySelectorAll('[aria-checked=true]').length===1&&r.querySelector('[aria-checked=true]').getAttribute('data-k')==='foryou'&&r.getBoundingClientRect().top>l.bottom})()"""), S.ev("[].map.call(document.getElementById('r17ints').children,function(b){return b.textContent.trim()})"))
-    ok('filter 1: pills 36 tall inside 44 targets, 14 body-strong; white with the hairline shadow, ink with white text when chosen', S.ev("""(function(){var b=document.querySelectorAll('#r17ints .r17-pill'),s0=b[0].querySelector('span'),s1=b[1].querySelector('span'),c0=getComputedStyle(s0),c1=getComputedStyle(s1);
-      return [].every.call(b,function(x){return Math.round(x.getBoundingClientRect().height)===44&&Math.round(x.querySelector('span').getBoundingClientRect().height)===36})&&c1.fontSize==='14px'&&c1.fontWeight==='700'&&c1.backgroundColor==='rgb(255, 255, 255)'&&/rgba?\\(/.test(c1.boxShadow)&&c0.backgroundColor==='rgb(23, 43, 71)'&&c0.color==='rgb(255, 255, 255)'})()"""))
-    ok('17g filter 1: the row scrolls sideways at the 20pt inset with a 24pt fade at the right edge while there is more (gone at the end)', S.ev("""(function(){var r=document.getElementById('r17ints'),cs=getComputedStyle(r),m=cs.webkitMaskImage||cs.maskImage,a=/24px/.test(m)&&cs.overflowX==='auto'&&cs.paddingLeft==='20px'&&r.scrollWidth>r.clientWidth&&Math.round(r.querySelector('.r17-pill').getBoundingClientRect().left)===20;r.scrollLeft=9999;r.dispatchEvent(new Event('scroll'));var cs2=getComputedStyle(r);var e=r.classList.contains('is-end')&&!/gradient/.test(cs2.webkitMaskImage||cs2.maskImage);r.scrollLeft=0;r.dispatchEvent(new Event('scroll'));return a&&e})()"""))
-    ok('17g filter 1: the radar field is trimmed to 300 (places unchanged; the ripple still reaches every pin)', S.ev("Math.round(document.getElementById('r17radar').getBoundingClientRect().height)") == 300 and 'Math.min(W, Math.max(H, 340)) / 2 - 6' in SRC)
-    sent0 = S.ev("R17.radar().sent"); b1 = S.box('#r17ints .r17-pill[data-k="sports"]'); S.tap(b1[0] + b1[2] / 2, b1[1] + 22); S.run(80)
+    f_focus(S); S.run(200); sent0 = S.ev("R17.radar().sent"); b1 = S.box('#r17sg [data-r17="qpick"][data-k="sports"]'); S.tap(b1[0] + 100, b1[1] + 20); S.run(80)
     early = S.ev(PINS)
     S.run(2000)
     lg = S.ev("R17.log.map(function(l){return l[0]})")
     sunk = S.ev("(function(){var p=document.querySelector('.r17-pin[data-id=mic]'),m=/matrix\\(([^)]+)\\)/.exec(getComputedStyle(p).transform),v=m?m[1].split(',').map(Number):[];return [getComputedStyle(p).opacity,v[0],v[5],getComputedStyle(p).transitionDuration]})()")
-    ok('17g · the answer is timed to the ripple: one ripple from you; nothing changes until the ring reaches a pin (80ms in, all five still up); then each pin bobs and the ones that don\'t match sink 8pt, scale to 0.92 and fade (300ms), leaving a small ring; Pickup basketball and Pickleball stay', early == 'court,food,jam,mic,pickle' and S.ev("R17.radar().sent") == sent0 + 1 and S.ev(PINS) == 'court,pickle' and sunk[0] == '0' and abs(sunk[1] - 0.92) < 0.005 and abs(sunk[2] - 8) < 0.01 and '0.3s' in sunk[3] and lg.index('sink:mic') > lg.index('flt:sports') and any(x.startswith('bob:') for x in lg[lg.index('flt:sports'):]) and 'r17-sunk' in (ROOT / 'r17' / 'r17.css').read_text(), (early, sunk, S.ev(PINS)))
+    ok('17g · the answer rides the ripple: one ripple from you; nothing changes until the ring reaches a pin (80ms in, all five still up); then each pin bobs and the ones that don\'t match sink 8pt, scale to 0.92 and fade (300ms), leaving a small ring; Pickup basketball and Pickleball stay', early == 'court,food,jam,mic,pickle' and S.ev("R17.radar().sent") == sent0 + 1 and S.ev(PINS) == 'court,pickle' and sunk[0] == '0' and abs(sunk[1] - 0.92) < 0.005 and abs(sunk[2] - 8) < 0.01 and '0.3s' in sunk[3] and lg.index('sink:mic') > lg.index('flt:sports') and any(x.startswith('bob:') for x in lg[lg.index('flt:sports'):]) and 'r17-sunk' in (ROOT / 'r17' / 'r17.css').read_text(), (early, sunk, S.ev(PINS)))
     ok('…the list follows at once (2 open Pools), a tick', S.ev(ROWS) == 'court,pickle' and S.ev(CNT) == '2 open Pools')
-    f_pill(S, 'foryou'); S.run(300)
+    S.ev("document.getElementById('r17dxsc').scrollTop=0"); S.run(100); tapc(S, '.r17-cancel', ms=2400)
     rises = S.ev("R17.log.filter(function(l){return /^rise:/.test(l[0])}).slice(-3).map(function(l){return l[1]})")
-    ok('…back to For you: the matches rise from 8pt below as the ring passes, at least 40ms apart (the five, the nearest five on the radar)', S.ev(CNT) == '5 open Pools' and S.ev(PINS) == 'court,food,jam,mic,pickle' and len(rises) == 3 and all(rises[k + 1] - rises[k] >= 39 for k in range(len(rises) - 1)), rises)
-    f_openadd(S, more=True)
-    ok('17g filter 1 · More opens a medium sheet "Show plans for": every category (Sports, Food, Music, Outdoors, Games, Study), then "Add your own" with its label above the field, three ideas, Done', S.ev("""(function(){var sh=document.querySelector('.r15-sheet.r17-addsh');if(!sh)return false;var c=[].map.call(sh.querySelectorAll('.r17-cats .r17-pill'),function(b){return b.textContent}).join(','),lb=sh.querySelector('.r17-lbl'),i=sh.querySelector('#r17ai'),h=sh.getBoundingClientRect().height;
-      return sh.querySelector('#r17at').textContent==='Show plans for'&&c==='Sports,Food,Music,Outdoors,Games,Study'&&lb.textContent==='Add your own'&&lb.getAttribute('for')==='r17ai'&&lb.getBoundingClientRect().bottom<=i.getBoundingClientRect().top&&getComputedStyle(i).fontSize==='16px'&&sh.querySelectorAll('.r17-idea').length===3&&h<innerHeight*0.62&&h>innerHeight*0.3})()"""), S.ev("Math.round(document.querySelector('.r15-sheet.r17-addsh').getBoundingClientRect().height)"))
-    tapc(S, '.r17-sheet [data-r17="addcat"][data-k="outdoors"]', ms=2700)
-    ok('…choosing Outdoors there closes it; Outdoors joins the row after "+", chosen and in view; Morning trail loop rises', S.ev("(function(){var b=document.querySelector('#r17ints .r17-pill[data-k=outdoors]'),r=document.getElementById('r17ints'),x=b&&b.getBoundingClientRect();return !!b&&b.getAttribute('aria-checked')==='true'&&b.previousElementSibling.classList.contains('r17-plus')&&x.left>=0&&x.right<=r.getBoundingClientRect().right-20&&!document.querySelector('.r15-sheet.r17-addsh.is-up')})()") and S.ev(PINS) == 'trail')
+    ok('…Cancel, back to For you: the matches rise from 8pt below as the ring passes, at least 40ms apart (the nearest five)', S.ev(CNT) == '5 open Pools' and S.ev(PINS) == 'court,food,jam,mic,pickle' and len(rises) == 3 and all(rises[k + 1] - rises[k] >= 39 for k in range(len(rises) - 1)), rises)
     S.close()
-    S = Session(b, A + 's=discover&flt=1', scale=1); S.run(2400); f_openadd(S)
-    ok('17g filter 1 · "+" opens the same sheet with the field ready', S.ev("!!document.querySelector('.r15-sheet.r17-addsh')&&document.activeElement.id==='r17ai'"))
-    tapc(S, '.r17-sheet [data-r17="addsug"][data-k="karaoke"]', ms=300); sent1 = S.ev("R17.radar().sent"); tapc(S, '.r17-sheet [data-r17="adddone"]', ms=2200)
-    e1 = S.ev(EMPTY)
-    ok('17g filter 1 · karaoke: Done adds it right after "+", chosen; no match: "Nothing for karaoke nearby yet" (13, ink 2) inside the radar under your face, the ring labels step aside; the quiet "Start a karaoke Pool" under the radar; no count and no "None yet"; every pin sinks; one ripple', S.ev("(function(){var b=document.querySelector('#r17ints .r17-pill[data-k=karaoke]');return !!b&&b.textContent==='Karaoke'&&b.getAttribute('aria-checked')==='true'&&b.previousElementSibling.classList.contains('r17-plus')})()") and empty_ok(e1, 'karaoke') and S.ev(PINS) == '' and S.ev("R17.radar().sent") == sent1 + 1 and 'None yet' not in SRC, e1)
-    to_list(S); tapc(S, '#r17empty button', ms=900)
-    ok('…"Start a karaoke Pool" opens the existing start screen with the name filled in', S.ev("(function(){var l=document.querySelector('.dx-layer.is-in [data-dx-plan]')||document.querySelector('[data-dx-plan]');return !!l&&l.value==='Karaoke'})()"), S.ev("(document.querySelector('[data-dx-plan]')||{}).value"))
-    S.close()
-    S = Session(b, A + 's=discover&flt=1', h=664, scale=1); S.run(2400)
+    S = Session(b, A + 's=discover', h=664, scale=1); S.run(2400)
     fold = S.ev("(function(){var r=document.querySelector('#r17ol > li:not(.is-gone) .r17-orow').getBoundingClientRect(),t=document.getElementById('tabbar').getBoundingClientRect();return [Math.round(r.top),Math.round(r.bottom),Math.round(t.top)]})()")
-    ok('17g filter 1 at 390×664: the list starts above the fold (the first row clear of the tab bar)', fold[1] <= fold[2], fold)
+    ok('390×664: Discover\'s list starts in view (the heading and count above the tab bar)', S.ev("(function(){var h=document.querySelector('#s-discover .r17-sech').getBoundingClientRect(),t=document.getElementById('tabbar').getBoundingClientRect();return h.bottom<=t.top})()"), fold)
     S.close()
-    S = Session(b, A + 's=discover&flt=1', scale=1); S.run(2400); f_add1(S, 'pickleball')
-    ok('filter 1 · pickleball: a match: its pill after "+", chosen; Pickleball rises in on the radar and in the list (1 open Pool)', S.ev("document.querySelector('#r17ints .r17-plus').nextElementSibling.textContent") == 'Pickleball' and S.ev(PINS) == 'pickle' and S.ev(ROWS) == 'pickle' and S.ev(CNT) == '1 open Pool')
-    f_add1(S, 'karaoke')
-    ok('filter 1: your own are kept (on your list and in For you) and show without scrolling: For you, +, Karaoke, Pickleball, Sports…', S.ev("(function(){var t=[].map.call(document.querySelectorAll('#r17ints .r17-pill'),function(b){return b.textContent.trim()}),r=document.getElementById('r17ints');r.scrollLeft=0;var k=r.querySelector('[data-k=pickleball]').getBoundingClientRect();return t[1]==='Karaoke'&&t[2]==='Pickleball'&&k.right<=r.getBoundingClientRect().right&&R17.FL.on.indexOf('karaoke')>=0&&R17.FL.on.indexOf('pickleball')>=0&&/karaoke/.test(sessionStorage.getItem('r17e-ints'))})()"))
-    S.close()
-    # option 2
-    S = Session(b, A + 's=discover&flt=2', scale=1); S.run(2400)
-    ok('17g filter 2: the field (48, radius full, white, the hairline shadow, the magnifier) reads "Find a plan"; at rest "For you · Sports, Food, Music" (13; ink 2, since ink 3 is under 4.5:1 on the sky) sits under it', S.ev("""(function(){var f=document.querySelector('.r17-srch__f'),cs=getComputedStyle(f),r=f.getBoundingClientRect(),i=document.getElementById('r17q'),q=document.getElementById('r17qrest'),qc=getComputedStyle(q);
+    # the search, locked (17h): what it does
+    S = Session(b, A + 's=discover', scale=1); S.run(2400)
+    ok('search: the field (48, radius full, white, the hairline shadow, the magnifier) reads "Find a plan"; at rest "For you · Sports, Food, Music" (13; ink 2, since ink 3 is under 4.5:1 on the sky) sits under it', S.ev("""(function(){var f=document.querySelector('.r17-srch__f'),cs=getComputedStyle(f),r=f.getBoundingClientRect(),i=document.getElementById('r17q'),q=document.getElementById('r17qrest'),qc=getComputedStyle(q);
       return Math.round(r.height)===48&&parseFloat(cs.borderTopLeftRadius)>=24&&cs.backgroundColor==='rgb(255, 255, 255)'&&!!f.querySelector('.r17-srch__i')&&i.placeholder==='Find a plan'&&getComputedStyle(i).fontSize==='16px'&&q.textContent==='For you · Sports, Food, Music'&&qc.fontSize==='13px'&&qc.color===%s&&q.getBoundingClientRect().top>=r.bottom})()""" % INK2) and S.ev(CNT) == '5 open Pools')
     f_focus(S); S.run(300)
-    ok('17g filter 2 · tap it: no ink outline, white with the float shadow (Apple Maps); the title folds away, Cancel, the rest line steps aside; What you\'re into, Popular near you, Recent; the panel continues the page\'s background (no band edge); the placeholder never clips beside Cancel', S.ev("""(function(){var f=document.querySelector('.r17-srch__f'),cs=getComputedStyle(f),sg=document.getElementById('r17sg'),h=[].map.call(sg.querySelectorAll('h2'),function(x){return x.textContent}).join('|'),i=document.getElementById('r17q');
+    ok('search · tap it: no ink outline, white with the float shadow (Apple Maps); the title folds away, Cancel, the rest line steps aside; What you\'re into, Popular near you, Recent; the panel continues the page\'s background (no band edge); the placeholder never clips beside Cancel', S.ev("""(function(){var f=document.querySelector('.r17-srch__f'),cs=getComputedStyle(f),sg=document.getElementById('r17sg'),h=[].map.call(sg.querySelectorAll('h2'),function(x){return x.textContent}).join('|'),i=document.getElementById('r17q');
       var c=document.createElement('canvas').getContext('2d');c.font='400 16px Figtree, system-ui, sans-serif';var pw=c.measureText(i.placeholder).width;
       return cs.boxShadow.indexOf('-12px')>=0&&!/0px 0px 0px 2px/.test(cs.boxShadow)&&f.getBoundingClientRect().top<80&&getComputedStyle(document.querySelector('.r17-cancel')).display!=='none'&&getComputedStyle(document.getElementById('r17qrest')).display==='none'&&!sg.hidden&&h==='What you’re into|Popular near you|Recent'&&/px/.test(sg.style.backgroundSize)&&parseFloat(sg.style.backgroundPosition.split(' ')[1])<0&&pw<i.clientWidth})()"""))
     typ(S, 'pick', per=80); S.run(500)
-    ok('17g filter 2 · typing narrows the radar and the list live: "pick" leaves Pickup basketball and Pickleball, matches in bold; the save row offers the whole word: "Save “pickleball” as one of yours", never "pick"', S.ev("document.getElementById('r17sg').hidden") and S.ev(ROWS) == 'court,pickle' and S.ev("[].map.call(document.querySelectorAll('#r17ol > li:not(.is-gone) .r17-orow__top b strong'),function(s){return s.textContent}).join(',')") == 'Pick,Pick' and S.ev("(function(){var s=document.getElementById('r17save');return !s.hidden&&s.textContent==='Save “pickleball” as one of yours'})()"), S.ev("document.getElementById('r17save').textContent"))
+    ok('search · typing narrows the radar and the list live: "pick" leaves Pickup basketball and Pickleball, matches in bold; the save row offers the whole word: "Save “pickleball” as one of yours", never "pick"', S.ev("document.getElementById('r17sg').hidden") and S.ev(ROWS) == 'court,pickle' and S.ev("[].map.call(document.querySelectorAll('#r17ol > li:not(.is-gone) .r17-orow__top b strong'),function(s){return s.textContent}).join(',')") == 'Pick,Pick' and S.ev("(function(){var s=document.getElementById('r17save');return !s.hidden&&s.textContent==='Save “pickleball” as one of yours'})()"), S.ev("document.getElementById('r17save').textContent"))
     S.run(1500)
     ok('…and the radar answers with the ring (Pickup basketball and Pickleball)', S.ev(PINS) == 'court,pickle', S.ev(PINS))
     f_type(S, 'xylo')
-    ok('17g filter 2 · a word nobody knows ("xylo") offers no save until Return; after Return: "Save “xylo” as one of yours"', S.ev("document.getElementById('r17save').hidden") and (S.pg.keyboard.press('Enter') or True) and (S.run(200) or True) and S.ev("(function(){var s=document.getElementById('r17save');return !s.hidden&&s.textContent==='Save “xylo” as one of yours'})()"))
+    ok('search · a word nobody knows ("xylo") offers no save until Return; after Return: "Save “xylo” as one of yours"', S.ev("document.getElementById('r17save').hidden") and (S.pg.keyboard.press('Enter') or True) and (S.run(200) or True) and S.ev("(function(){var s=document.getElementById('r17save');return !s.hidden&&s.textContent==='Save “xylo” as one of yours'})()"))
     f_focus(S); f_type(S, 'karaoke'); S.run(1800); e2 = S.ev(EMPTY)
-    ok('filter 2 · "karaoke": nothing matches: the same line in the radar, "Start a karaoke Pool" under it, and the save row offers karaoke', empty_ok(e2, 'karaoke') and S.ev("(function(){var s=document.getElementById('r17save');return !s.hidden&&s.textContent==='Save “karaoke” as one of yours'})()"), e2)
+    ok('search · "karaoke": nothing matches: the same line in the radar, "Start a karaoke Pool" under it, and the save row offers karaoke', empty_ok(e2, 'karaoke') and S.ev("(function(){var s=document.getElementById('r17save');return !s.hidden&&s.textContent==='Save “karaoke” as one of yours'})()"), e2)
     S.pg.keyboard.press('Enter'); S.run(200); to_list(S); tapc(S, '#r17save', ms=300)
     ok('17g …saving says "Karaoke is in For you" (a toast); the row says In For you; karaoke is kept', 'Karaoke is in For you' in S.ev("(document.querySelector('.r16-toast')||{}).textContent||''") and S.ev("document.getElementById('r17save').textContent") == 'In For you' and S.ev("R17.FL.on.indexOf('karaoke')>=0"))
     S.ev("document.getElementById('r17dxsc').scrollTop=0"); S.run(100); tapc(S, '.r17-cancel', ms=500)
-    ok('filter 2 · Cancel: the field empties, the title and the rest line come back (now with Karaoke), For you again (5)', S.ev("document.getElementById('r17q').value") == '' and S.ev("getComputedStyle(document.querySelector('#s-discover .p8-head')).visibility") == 'visible' and S.ev("document.getElementById('r17qrest').textContent") == 'For you · Sports, Food, Music, Karaoke' and S.ev(CNT) == '5 open Pools' and not S.ev("document.getElementById('tabbar').classList.contains('is-hidden')"))
+    ok('search · Cancel: the field empties, the title and the rest line come back (now with Karaoke), For you again (5)', S.ev("document.getElementById('r17q').value") == '' and S.ev("getComputedStyle(document.querySelector('#s-discover .p8-head')).visibility") == 'visible' and S.ev("document.getElementById('r17qrest').textContent") == 'For you · Sports, Food, Music, Karaoke' and S.ev(CNT) == '5 open Pools' and not S.ev("document.getElementById('tabbar').classList.contains('is-hidden')"))
     f_focus(S); S.run(200); tapc(S, '#r17sg [data-r17="qpick"][data-k="sports"]', ms=500)
-    ok('filter 2 · tapping one of yours searches for it: the field reads Sports, the keyboard goes, 2 open Pools', S.ev("document.getElementById('r17q').value") == 'Sports' and S.ev("document.activeElement.id") != 'r17q' and S.ev(CNT) == '2 open Pools')
+    ok('search · tapping one of yours searches for it: the field reads Sports, the keyboard goes, 2 open Pools', S.ev("document.getElementById('r17q').value") == 'Sports' and S.ev("document.activeElement.id") != 'r17q' and S.ev(CNT) == '2 open Pools')
     S.close()
-    S = Session(b, A + 's=discover&flt=2', h=330, scale=1); S.run(2400); f_focus(S); S.run(300)
+    S = Session(b, A + 's=discover', h=330, scale=1); S.run(2400); f_focus(S); S.run(300)
     kb = S.ev("""(function(){var f=document.querySelector('.r17-srch__f').getBoundingClientRect(),c=document.querySelector('.r17-cancel').getBoundingClientRect(),rows=[].filter.call(document.querySelectorAll('#r17sg .r17-sprow'),function(b){var r=b.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}).length,sc=document.getElementById('r17sgsc');
       return [Math.round(f.top),Math.round(f.bottom),Math.round(c.right),rows,sc.scrollHeight>sc.clientHeight,getComputedStyle(sc).overflowY]})()""")
-    ok('filter 2 at 390×664 with the keyboard up (about 330 left to see): the field and Cancel at the top, at least three rows showing, the rest scrolls above the keyboard', kb[0] >= 0 and kb[1] < 120 and kb[2] <= 390 and kb[3] >= 3 and kb[4] and kb[5] == 'auto', kb)
-    S.close()
-    # option 3
-    S = Session(b, A + 's=discover&flt=3', scale=1); S.run(2400)
-    ok('17g filter 3: under the radar "For you | Everything" as a segmented control (radios, 44 to touch, For you chosen) with Edit at its right; under it your list "Sports, Food, Music", each name a button (14, ink 2); your face no longer opens Edit', S.ev("""(function(){var f=document.getElementById('r17fy'),sg=f.querySelectorAll('.r17-seg [role=radio]'),n=[].map.call(f.querySelectorAll('.r17-fyn'),function(b){return b.getAttribute('aria-label')}).join(','),e=f.querySelector('.r17-fy__e'),rad=document.getElementById('r17radar').getBoundingClientRect(),c=getComputedStyle(f.querySelector('.r17-fyn'));
-      return sg.length===2&&sg[0].textContent==='For you'&&sg[0].getAttribute('aria-checked')==='true'&&sg[1].textContent==='Everything'&&[].every.call(sg,function(b){return b.getBoundingClientRect().height>=44})&&n==='Sports,Food,Music'&&c.fontSize==='14px'&&c.color===%s&&[].every.call(f.querySelectorAll('.r17-fyn'),function(b){return b.getBoundingClientRect().height>=44})&&Math.round(e.getBoundingClientRect().right)===370&&f.getBoundingClientRect().top>=rad.bottom-1&&document.querySelector('.r17-me').tagName==='SPAN'})()""" % INK2))
-    tapc(S, '#r17fy [data-r17="fyname"][data-k="sports"]', ms=1800)
-    ok('17g filter 3 · tap "Sports": just that one (2 open Pools, Sports marked), and your list stays Sports, Food, Music', S.ev(CNT) == '2 open Pools' and S.ev(PINS) == 'court,pickle' and S.ev("document.querySelector('#r17fy [data-k=sports]').getAttribute('aria-pressed')") == 'true' and S.ev("R17.FL.on.join(',')") == 'sports,food,music')
-    tapc(S, '#r17fy [data-r17="fyname"][data-k="sports"]', ms=1800)
-    ok('…tap it again: For you (5)', S.ev(CNT) == '5 open Pools')
-    sent3 = S.ev("R17.radar().sent"); f_seg(S, 'all')
-    ok('filter 3 · Everything: all eight listed, the nearest five on the radar that never sit on one spot, one ripple', S.ev("document.querySelector('#r17fy [data-v=all]').getAttribute('aria-checked')") == 'true' and S.ev(CNT) == '8 open Pools' and len(S.ev(PINS).split(',')) == 5 and S.ev("R17.radar().sent") == sent3 + 1)
-    f_seg(S, 'foryou')
-    ok('…For you again (5)', S.ev(CNT) == '5 open Pools')
-    f_edit(S)
-    ok('filter 3 · Edit opens "What are you into?": two columns of photo tiles, the name under each, a check on Sports, Food and Music and no ink outline; "Add your own" last, white', S.ev("""(function(){var sh=document.querySelector('.r15-sheet.r17-editsh');if(!sh)return false;var t=sh.querySelectorAll('.r17-it[data-k]'),g=getComputedStyle(sh.querySelector('#r17its')),on=[].filter.call(t,function(x){return x.getAttribute('aria-pressed')==='true'}).map(function(x){return x.getAttribute('data-k')}).join(','),a=sh.querySelector('#r17itadd .r17-it__p--add');
-      return g.gridTemplateColumns.split(' ').length===2&&t.length===6&&[].every.call(t,function(x){return !!x.querySelector('img')})&&on==='sports,food,music'&&[].every.call(t,function(x){return getComputedStyle(x.querySelector('.r17-it__p')).boxShadow==='none'})&&getComputedStyle(a).backgroundColor==='rgb(255, 255, 255)'})()"""))
-    S.ev("document.getElementById('r17its').scrollTop=9999"); S.run(60); tapc(S, '#r17its [data-r17="tileadd"]', ms=300)
-    ok('17g filter 3 · "Add your own" becomes a field in a white tile (no grey box)', S.ev("(function(){var i=document.getElementById('r17iti'),f=i.closest('.r17-it__p');return getComputedStyle(i).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(f).backgroundColor==='rgb(255, 255, 255)'&&getComputedStyle(i).fontSize==='16px'})()"))
-    typ(S, 'karaoke', per=40); S.pg.keyboard.press('Enter'); S.run(400)
-    ok('17g filter 3 · Enter adds a karaoke tile: white with the hairline shadow, the word inside in 16 body-strong, checked; adding never unticks the others', S.ev("(function(){var t=document.querySelector('#r17its .r17-it[data-k=karaoke]'),p=t&&t.querySelector('.r17-it__p'),w=t&&t.querySelector('b'),on=[].filter.call(document.querySelectorAll('#r17its .r17-it[data-k]'),function(x){return x.getAttribute('aria-pressed')==='true'}).map(function(x){return x.getAttribute('data-k')}).join(',');return !!t&&t.getAttribute('aria-pressed')==='true'&&getComputedStyle(p).backgroundColor==='rgb(255, 255, 255)'&&/rgba?\\(/.test(getComputedStyle(p).boxShadow)&&w.textContent==='Karaoke'&&getComputedStyle(w).fontSize==='16px'&&getComputedStyle(w).fontWeight==='700'&&on==='sports,food,music,karaoke'})()"))
-    sent4 = S.ev("R17.radar().sent"); f_done3(S); S.run(400)
-    ok('filter 3 · Done closes it and the radar ripples to the new set; the list reads Sports, Food, Music, Karaoke', S.ev("[].map.call(document.querySelectorAll('#r17fy .r17-fyn'),function(b){return b.getAttribute('aria-label')}).join(',')") == 'Sports,Food,Music,Karaoke' and S.ev("R17.radar().sent") >= sent4 + 1 and S.ev(CNT) == '5 open Pools')
-    f_name3(S, 'karaoke'); e3 = S.ev(EMPTY)
-    ok('17g filter 3 · tap "Karaoke": "Nothing for karaoke nearby yet" in the radar and "Start a karaoke Pool" under it', empty_ok(e3, 'karaoke') and S.ev(PINS) == '', e3)
-    S.close()
-    S = Session(b, A + 's=discover&flt=3', scale=1); S.run(2400); f_pickle3(S)
-    ok('filter 3 · add pickleball and tap it: Pickleball rises in (1 open Pool); it stays on your list', S.ev(PINS) == 'pickle' and S.ev(CNT) == '1 open Pool' and S.ev("R17.FL.on.indexOf('pickleball')>=0"))
+    ok('search at 390×664 with the keyboard up (about 330 left to see): the field and Cancel at the top, at least three rows showing, the rest scrolls above the keyboard', kb[0] >= 0 and kb[1] < 120 and kb[2] <= 390 and kb[3] >= 3 and kb[4] and kb[5] == 'auto', kb)
     S.close()
     # reduced motion: the filter still answers, at once, without the ripple
-    S = Session(b, A + 's=discover&flt=1', reduced=True, scale=1); S.run(1500); f_pill(S, 'sports')
+    S = Session(b, A + 's=discover', reduced=True, scale=1); S.run(1500); f_focus(S); tapc(S, '#r17sg [data-r17="qpick"][data-k="sports"]', ms=400)
     ok('reduced motion: a filter still applies at once (no ripple, no sinking motion)', S.ev(PINS) == 'court,pickle' and S.ev("R17.radar().ripples.length") == 0)
+    S.close()
+    # ---- 17h · plans you join: Your plans, the phone's calendar, reminders, notifications ----
+    S = Session(b, A + 's=discover', scale=1); S.run(2400)
+    ok('17h: with no plans, no "Your plans" row', S.ev("!document.getElementById('r17yp')"))
+    S.close()
+    S = Session(b, A + 's=dx-open', scale=1); S.run(2000); join_in(S)
+    jp = S.ev("""(function(){var d=document.getElementById('r17opdock'),k=d.children,sn=d.querySelector('.r17-sun'),r=d.querySelector('.r17-rem');if(!sn||!r)return null;var rr=r.getBoundingClientRect(),sr=sn.getBoundingClientRect(),cs=getComputedStyle(r.querySelector('.r17-rem__l')),cv=getComputedStyle(r.querySelector('.r17-rem__v'));
+      return [sn.textContent,k[0]===sn&&k[1]===r,rr.top>=sr.bottom,Math.round(rr.height)>=52,!!r.querySelector('.r17-rem__i'),r.querySelector('.r17-rem__l').textContent,cs.fontSize,r.querySelector('.r17-rem__v').textContent,cv.fontSize,cv.color,!!r.querySelector('.r17-chev'),getComputedStyle(r).backgroundColor,rr.bottom<=innerHeight]})()""")
+    ok('17h · once you\'re in: the sun is "Add to calendar" (the phone\'s calendar); under it, quiet, the Reminders row (52, the bell, "Reminders" 16, "Day before · 2 hours before" 14 ink 2, a chevron, no box)', jp and jp[0] == 'Add to calendar' and jp[1] and jp[2] and jp[3] and jp[4] and jp[5] == 'Reminders' and jp[6] == '16px' and jp[7] == 'Day before · 2 hours before' and jp[8] == '14px' and jp[9] == S.ev(INK2) and jp[10] and jp[11] == 'rgba(0, 0, 0, 0)' and jp[12], jp)
+    hr = S.ev("(function(){var h=document.querySelectorAll('.r17-fact')[3].getBoundingClientRect(),d=document.getElementById('r17opdock').getBoundingClientRect();document.getElementById('r17opsc').scrollTop=99999;h=document.querySelectorAll('.r17-fact')[3].getBoundingClientRect();return [Math.round(h.bottom),Math.round(d.top)]})()")
+    ok('…scrolled to the end, the taller dock never covers the host row', hr[0] <= hr[1], hr)
+    back_dx(S); S.run(300)
+    yp = S.ev("""(function(){var y=document.getElementById('r17yp');if(!y)return null;var s=document.getElementById('r17srch').getBoundingClientRect(),r=y.getBoundingClientRect(),b=y.querySelector('b'),l=y.querySelector('.r17-t > span');
+      return [b.textContent,getComputedStyle(b).fontSize,getComputedStyle(b).fontWeight,l.textContent,getComputedStyle(l).fontSize,getComputedStyle(l).color,!!y.querySelector('.r17-chev'),r.bottom<=s.top,r.top>=document.querySelector('.r17-lede').getBoundingClientRect().bottom,r.height>=44]})()""")
+    ok('17h · the list row counts you in as a regular (8 regulars)', S.ev("document.querySelector('#r17ol [data-id=court] .r17-orow__top span').textContent") == '8 regulars')
+    ok('17h · back on Discover, "Your plans" sits above the search: "Your plans" (16 body-strong), "Pickup basketball · Sat 10 am" (14 ink 2), a chevron', yp and yp[0] == 'Your plans' and yp[1] == '16px' and yp[2] == '700' and yp[3] == 'Pickup basketball · Sat 10 am' and yp[4] == '14px' and yp[5] == S.ev(INK2) and all(yp[6:]), yp)
+    S.close()
+    S = Session(b, A + 's=discover&in=court,mic', scale=1); S.run(2400)
+    ok('…with two plans it names the next one (Open mic night, tonight)', S.ev("document.querySelector('#r17yp .r17-t > span').textContent") == 'Open mic night · Tonight 8 pm')
+    tapc(S, '#r17yp', ms=900)
+    pl = S.ev("""(function(){var p=document.querySelector('.r17-ypl-page');if(!p)return null;var up=p.querySelectorAll('.r17-ypl')[0],rows=[].map.call(up.querySelectorAll('.r17-orow'),function(r){return [r.querySelector('b').textContent,r.querySelector('.r17-orow__s').textContent,Math.round(r.getBoundingClientRect().height),!!r.querySelector('.r17-orow__ph img'),!!r.querySelector('.r17-orow__s .r17-rep')]}),pb=p.querySelector('.r17-past'),pl=document.getElementById('r17pastl');
+      return [p.querySelector('.r17-back').textContent,p.querySelector('#r17ypt').textContent,rows,pb.textContent,pb.getAttribute('aria-expanded'),pl.hidden,document.getElementById('tabbar').classList.contains('is-hidden'),document.getElementById('s-discover').inert]})()""")
+    ok('17h · Your plans: pushed ("‹ Discover", no tab bar); the large title; upcoming plans in date order as 72 rows like Discover\'s (photo, title, "Every Sat · 10 am" with the repeat glyph, or the date; place); "Past" collapsed at the end', pl and pl[0] == 'Discover' and pl[1] == 'Your plans' and [r[0] for r in pl[2]] == ['Open mic night', 'Pickup basketball'] and pl[2][0][1] == 'Tonight · 8 pm · Cherokee St' and pl[2][1][1] == 'Every Sat · 10 am · Tower Grove' and all(r[2] >= 72 and r[3] for r in pl[2]) and pl[2][1][4] and not pl[2][0][4] and pl[3] == 'Past' and pl[4] == 'false' and pl[5] and pl[6] and pl[7], pl)
+    tapc(S, '[data-r17="past"]', ms=300)
+    ok('…"Past" opens: Hot pot night · Wed, Dec 9', S.ev("(function(){var l=document.getElementById('r17pastl');return !l.hidden&&l.querySelector('b').textContent==='Hot pot night'&&l.querySelector('.r17-orow__s').textContent==='Wed, Dec 9 · 7 pm · South Grand'&&document.querySelector('[data-r17=past]').getAttribute('aria-expanded')==='true'})()"))
+    tapc(S, '.r17-ypl-page [data-r17="open"][data-id="court"]', ms=900)
+    ok('…a plan opens its open Pool page (you\'re in: Add to calendar and Reminders)', S.ev("(function(){var l=document.querySelector('.r17-op');return !!l&&/Pickup basketball/.test(l.querySelector('.r17-opt').textContent)&&!!l.querySelector('#r17opdock .r17-rem')})()"))
+    back_dx(S)
+    ok('…its back returns to Your plans (still pushed, no tab bar)', S.ev("!document.querySelector('.r17-op')&&!!document.querySelector('.r17-ypl-page')&&!document.querySelector('.r17-ypl-page').inert&&document.getElementById('tabbar').classList.contains('is-hidden')"))
+    tapc(S, '.r17-ypl-page [data-r17="ypback"]', ms=700)
+    ok('…and "‹ Discover" goes back to Discover (tab bar back)', S.ev("!document.querySelector('.r17-ypl-page')&&!document.getElementById('tabbar').classList.contains('is-hidden')&&!document.getElementById('s-discover').inert"))
+    S.close()
+    # reminders: the options sheet
+    S = Session(b, A + 's=dx-open&in=court', scale=1); S.run(2000); tapc(S, '#r17opdock .r17-rem', ms=900)
+    rs = S.ev("""(function(){var sh=document.querySelector('.r15-sheet.r17-remsh');if(!sh)return null;var o=[].map.call(sh.querySelectorAll('[data-r17=remo]'),function(b){return [b.textContent,b.getAttribute('aria-checked'),getComputedStyle(b.querySelector('.r17-remo__c')).opacity,Math.round(b.getBoundingClientRect().height)]}),w=sh.querySelector('[data-r17=remevery]');
+      return [sh.querySelector('#r17rt').textContent,o,!!w&&w.getAttribute('role'),w&&w.getAttribute('aria-checked'),w&&w.textContent,!!sh.querySelector('[data-r17=remdone]'),sh.querySelector('.r17-remf').textContent,document.querySelector('.r17-op').classList.contains('is-back')]})()""")
+    ok('17h · Reminders opens an options sheet (Calendar\'s Alert picker): At the start, 1 hour before, 2 hours before (checked), Day before (checked), each 52 with a check when on; "Every week" with a standard switch, on (remind for each Saturday); Done; the page steps back', rs and rs[0] == 'Reminders' and [x[0] for x in rs[1]] == ['At the start', '1 hour before', '2 hours before', 'Day before'] and [x[1] for x in rs[1]] == ['false', 'false', 'true', 'true'] and [x[2] for x in rs[1]] == ['0', '0', '1', '1'] and all(x[3] >= 52 for x in rs[1]) and rs[2] == 'switch' and rs[3] == 'true' and rs[4] == 'Every weekRemind me for each Saturday' and rs[5] and rs[7], rs)
+    tapc(S, '.r17-sheet [data-r17="remo"][data-k="h1"]', ms=200); tapc(S, '.r17-sheet [data-r17="remo"][data-k="day"]', ms=200)
+    ok('…several allowed: 1 hour on, Day before off; the row behind says "2 hours before · 1 hour before"', S.ev("document.querySelector('.r17-sheet [data-k=h1]').getAttribute('aria-checked')") == 'true' and S.ev("document.querySelector('.r17-sheet [data-k=day]').getAttribute('aria-checked')") == 'false' and S.ev("document.querySelector('#r17opdock .r17-rem__v').textContent") == '2 hours before · 1 hour before')
+    tapc(S, '.r17-sheet [data-r17="remevery"]', ms=200)
+    ok('…the Every week switch turns off', S.ev("document.querySelector('.r17-sheet [data-r17=remevery]').getAttribute('aria-checked')") == 'false')
+    tapc(S, '.r17-sheet [data-r17="remdone"]', ms=900)
+    ok('…Done closes it; the row keeps the new mix', S.ev("!document.querySelector('.r15-sheet.r17-remsh.is-up')&&!document.querySelector('.r17-op').classList.contains('is-back')") and S.ev("document.querySelector('#r17opdock .r17-rem__v').textContent") == '2 hours before · 1 hour before')
+    S.close()
+    S = Session(b, A + 's=open&id=mic&in=mic', scale=1); S.run(2000); tapc(S, '#r17opdock .r17-rem', ms=900)
+    ok('17h · a one-time plan has no "Every week" row', S.ev("!!document.querySelector('.r15-sheet.r17-remsh')&&!document.querySelector('.r17-sheet [data-r17=remevery]')"))
+    S.close()
+    ok('17h · the default mix is on approval + day before + 2 hours before, with the reason in the code (24/2/1 is the spam line; the 2-hour one carries the leave-by time)', "h2: true, day: true" in SRC and 'spam line' in SRC and 'leave-by time' in SRC)
+    # the notifications
+    S = Session(b, A + 's=dx-open&in=court&r17=notify', scale=1); S.run(1400)
+    seen = []; t0 = None
+    for k in range(int(13000 / 42)):
+        S.frame()
+        if k % 6 == 0:
+            n = S.ev("(function(){var b=document.querySelector('.r17-ban');if(!b)return null;var r=b.getBoundingClientRect();return [b.querySelector('.r17-ban__ti').textContent,b.querySelector('.r17-ban__b').textContent,Math.round(r.top)]})()")
+            if n and (not seen or seen[-1][0] != n[0]):
+                seen.append(n)
+    ok('17h · &r17=notify plays them in order as iOS banners: "You\'re in · Pickup basketball" (Dani let you in. Saturday 10 am at Tower Grove.), "Tomorrow" (10 am at the Tower Grove courts. 7 regulars going.), "In 2 hours" (Leave around 9:35 to make it.), "Time changed" (Now 11 am.)',
+       [x[0] for x in seen] == ['You’re in · Pickup basketball', 'Tomorrow · Pickup basketball', 'In 2 hours · Pickup basketball', 'Time changed · Pickup basketball'] and [x[1] for x in seen] == ['Dani let you in. Saturday 10 am at Tower Grove.', '10 am at the Tower Grove courts. 7 regulars going.', 'Leave around 9:35 to make it.', 'Now 11 am.'], seen)
+    nl = S.ev("R17.log.filter(function(l){return /^notify:/.test(l[0])}).map(function(l){return l[0]})")
+    ok('…each with a tick, then they end; the caption goes', nl[:4] == ['notify:You’re in', 'notify:Tomorrow', 'notify:In 2 hours', 'notify:Time changed'] and 'notify:end' in nl and S.ev("!document.querySelector('.r17-ncap')&&!document.querySelector('.r17-ban')"), nl)
+    S.close()
+    S = Session(b, A + 's=dx-open&in=court&r17=notify', scale=1); S.run(2600)
+    bn = S.ev("""(function(){var b=document.querySelector('.r17-ban'),c=document.querySelector('.r17-ncap');if(!b||!c)return null;var ic=b.querySelector('.r17-ban__ic').getBoundingClientRect(),h=b.querySelector('.r17-ban__h'),cs=getComputedStyle(b),cc=getComputedStyle(c);
+      return [Math.round(ic.width),h.textContent,parseFloat(cs.borderTopLeftRadius),/blur/.test(cs.backdropFilter||cs.webkitBackdropFilter),getComputedStyle(b.querySelector('.r17-ban__ti')).fontWeight,c.textContent,cc.fontSize,cc.color,b.getBoundingClientRect().top>=0]})()""")
+    ok('…the banner: the app icon 20, "Pool" and "now", frosted, radius 24, the title in body-strong; a quiet caption "Example · how reminders arrive" (13 ink 3)', bn and bn[0] == 20 and bn[1] == 'Poolnow' and bn[2] >= 22 and bn[3] and bn[4] == '700' and bn[5] == 'Example · how reminders arrive' and bn[6] == '13px' and bn[7] == S.ev(INK3) and bn[8], bn)
+    S.close()
+    # 390 × 664: the joined page and Your plans
+    S = Session(b, A + 's=dx-open&in=court', h=664, scale=1); S.run(2000)
+    v = S.ev("(function(){var r=document.querySelector('#r17opdock .r17-rem').getBoundingClientRect(),s=document.querySelector('#r17opdock .r17-sun').getBoundingClientRect();return [Math.round(s.top),Math.round(r.bottom)]})()")
+    ok('17h at 390×664: the joined page shows Add to calendar and the Reminders row in full', v[0] >= 0 and v[1] <= 664, v)
+    S.close()
+    S = Session(b, A + 's=discover&in=court,mic&r17=plans', h=664, scale=1); S.run(3200)
+    v = S.ev("(function(){var r=document.querySelectorAll('.r17-ypl-page .r17-orow'),p=document.querySelector('.r17-past').getBoundingClientRect();return [Math.round(r[r.length-1].getBoundingClientRect().bottom),Math.round(p.bottom)]})()")
+    ok('17h at 390×664: Your plans shows its rows and "Past" without scrolling', v[0] <= 664 and v[1] <= 664, v)
     S.close()
     # the lock · a one-time open Pool keeps today's copy; a monthly one says so
     S = Session(b, A + 's=open&id=mic', scale=1); S.run(2000)
@@ -1000,7 +933,7 @@ def check(b):
     ok('fix 2-7: scrolled to the end, the dock never covers the host row (the page is padded by its height)', hr[0] <= hr[1], hr)
     S.close()
     # 390 x 664: the sun buttons stay visible
-    for link, sel in ((A + 's=friend&who=nia', '#s-friend .r17-sun'), (A + 's=dx-open', '#r17opdock .r17-sun'), (A + 's=friend&who=imani', '#s-friend .r17-sun'), (A + 's=friend&who=nia', '#s-friend .r17-msg'), (A + 's=discover&flt=2', '#r17q'), (A + 's=discover&flt=3', '#r17fy .r17-fy__e'), (A + 's=dx-start', '.dx-btn--sun')):
+    for link, sel in ((A + 's=friend&who=nia', '#s-friend .r17-sun'), (A + 's=dx-open', '#r17opdock .r17-sun'), (A + 's=friend&who=imani', '#s-friend .r17-sun'), (A + 's=discover', '#r17q'), (A + 's=dx-open&in=court', '#r17opdock .r17-rem'), (A + 's=dx-start', '.dx-btn--sun')):
         S = Session(b, link, h=664, scale=1); S.run(2000); bx = S.box(sel)
         ok('390×664: %s is fully visible (%s)' % (sel, link.split('?')[1]), bx and bx[1] >= 0 and bx[1] + bx[3] <= 664, bx)
         S.close()
@@ -1018,7 +951,7 @@ def check(b):
     # deep links and still
     for link in ('s=moments&r17=live', 's=moments&r17=dbl', 's=moments&r17=tapback', 's=moments&r17=pop', 's=moments&r17=pull', 's=friend&who=tess', 's=friend&who=nia&r17=message',
                  's=friend&who=imani', 's=discover&r17=ripple', 's=discover&r17=drift', 's=dx-open', 's=open&id=mic', 's=open&id=food', 's=dx-open&r17=join',
-                 's=discover&flt=2', 's=discover&flt=3', 's=discover&flt=1&r17=f-karaoke', 's=discover&flt=2&r17=f-karaoke', 's=discover&flt=3&r17=f-pickle',
+                 's=discover&r17=f-karaoke', 's=discover&in=court', 's=discover&in=court,mic&r17=plans', 's=dx-open&in=court&r17=notify', 's=dx-open&in=court&r17=reminders', 's=discover&r17=search',
                  's=moments&still=1', 's=friend&who=nia&still=1', 's=friend&who=imani&still=1', 's=discover&still=1', 's=dx-open&still=1'):
         S = Session(b, A + link, scale=1); S.run(3500); errs, over = S.bad()
         ok('deep link ?%s: loads, plays, no errors' % link, not errs and over <= 0, errs[:2] or over)
@@ -1035,7 +968,7 @@ def check(b):
     try:
         r = subprocess.run(['npx', '-y', '@google/design.md', 'lint', str(ROOT / 'DESIGN.md')], capture_output=True, text=True, timeout=240, cwd=str(ROOT))
         t = (r.stdout + r.stderr)
-        ok('DESIGN.md through the gate (rounded.xs, tab-bar-label, fill-card-mini, radar, radar-pin, photo-tile, sticker-popover): lint 0 errors 0 warnings', all(k in DM for k in ('xs: 4px', 'tab-bar-label:', 'fill-card-mini:', 'radar:', 'radar-pin:', 'photo-tile:', 'sticker-popover:')) and r.returncode == 0 and ('"errors": 0' in t or '0 error' in t.lower()), t.strip().splitlines()[-3:] if t.strip() else '')
+        ok('DESIGN.md through the gate (rounded.xs, tab-bar-label, fill-card-mini, radar, radar-pin, photo-tile, sticker-popover; 17h: search-field, list-row, Discover without the rank row): lint 0 errors 0 warnings', all(k in DM for k in ('xs: 4px', 'tab-bar-label:', 'fill-card-mini:', 'radar:', 'radar-pin:', 'photo-tile:', 'sticker-popover:', 'search-field:', 'list-row:', 'No rank row')) and r.returncode == 0 and ('"errors": 0' in t or '0 error' in t.lower()), t.strip().splitlines()[-3:] if t.strip() else '')
     except Exception as e:
         ok('DESIGN.md lint ran', False, e)
     print('CHECKS: %d of %d passed' % (sum(1 for r in RES if r[1]), len(RES)))

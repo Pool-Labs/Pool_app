@@ -1,5 +1,28 @@
 # Round 17 · Moments and Discover, a light review
 
+## 17h · final (`FINAL.md`, his board of 16 Dec: MOM yes 8 · FRIEND yes 7 · DX yes 7 · JOIN yes; rankrow=cut; this section wins over everything below)
+17g is pinned in `/r17g/` as the Before. Four changes, nothing else:
+1. **A friend's page: the sun is "Message Nia".** It opens "You and Nia", the Pool of two (money optional), as before. "Make a plan", its sheet, the round Message button and `&act=` are gone. Imani gets "Message Imani". Plans and money start inside that chat in R18.
+2. **The filter is one search, locked.** Options 1 and 3 and `&flt=` are removed with their code and CSS; 17g's fixes stay.
+3. **The rank row is cut from Discover.** The ranks screen stays in the code, reachable only by the `s=dx-ranks` deep link. **Leaderboards need a new home (You, R20).**
+4. **Plans you join live in the app and on the phone's calendar, with reminders.**
+   - **"Your plans":** a list row at the top of Discover, above the search, only while you have a plan. It pushes the list of your upcoming plans in date order (72 rows like Discover's), with "Past" collapsed at the end (example: Hot pot night, Wed, Dec 9). A plan opens its open Pool page, and that page's back returns to the list.
+   - **The joined page:** the sun "Add to calendar", then a quiet Reminders row ("Day before · 2 hours before"). The row opens an options sheet like Calendar's Alert picker: At the start, 1 hour before, 2 hours before, Day before, and "Every week" for repeating plans. The default mix is on approval + day before + 2 hours before; the reason is in the code.
+   - **Notifications** are iOS banners (icon 20, "Pool", "now", title, body). `&r17=notify` plays the four in order, with the caption "Example · how reminders arrive". The icon is the favicon as a PNG (`r17/img/app-icon.png`).
+- **DESIGN.md through the gate (lint 0/0):**
+  - New `search-field` part.
+  - `list-row` added to the components: FINAL.md says to reuse it, but it was not in DESIGN.md, so I named the rows already in use rather than make a new part.
+  - Discover listed top to bottom without the rank row; the notification banner as a system pattern; the reminders.
+  - The friend's page says Message; the friend's-action open question is closed.
+- **Example data:** the one-time open Pools now fall in the coming week (today is Wed, Dec 16 in the example), so Your plans reads in date order. Deep link `&in=court,mic` starts with you already in.
+- **Fixed on the way:** after joining a weekly Pool, Discover's row said "8 going"; it now says "8 regulars".
+- **The panel** (`?v=17h`, `r17h-ratings`) shows only the four changes as 17g | 17h of the same state, plus the notifications clip. It rates FRIEND-MSG, SEARCH, PLANS and REMINDERS. Nothing he has already rated, no Keep/Cut, no Feel it.
+- **The harness:** new stills (Your plans row, list and Past; the joined page; the reminders sheet; the four notifications; 390×664 of the joined page and Your plans) and clips `notify` and `plans`. Checks: 338 of 338 pass.
+- **Doubts:**
+  - Plans you host (Finals study session) are not in Your plans yet; that belongs with new Pools (R18).
+  - The 1-hour and at-the-start reminders are options only; nothing plays them.
+  - Not checked on a real iPhone.
+
 ## 17g · the filter, one fix loop (`FIXES-FILTER.md`; blind judges: F1 6.5/6.5/6.5, F2 6/7/6, F3 5.5/5.5/5; all three fixed, he decides; this section wins over everything below)
 - **All three:**
   - **The answer is timed to the ripple.** The ring carries it: as it reaches each pin, the pin bobs 3pt. A non-match then sinks 8pt, scales to 0.92 and fades (300ms, spring easing), leaving a small ring at its spot. Matches rise from 8pt below, at least 40ms apart. Any pin the ring never reaches changes when the ring ends. The list still changes at once.

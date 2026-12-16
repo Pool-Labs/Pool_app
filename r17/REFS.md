@@ -32,6 +32,12 @@ Familiar patterns come from these shipped screens (Mobbin `search_screens`, iOS,
 - Snap Map: friends and places as round pins with names: [fcf39c09](https://mobbin.com/screens/fcf39c09-41bc-4a0d-9630-44bcb448a0b4); Rodeo: places as round pins with labels, a filter row: [990a7f50](https://mobbin.com/screens/990a7f50-f867-498b-bd84-9557125ec1e9)
 - Take: you in the middle as your face, places as round photo pins with one-line names. Leave: the street map itself (the radar is Pool's water, not a map), dark map styles, chips.
 
+## 17h · plans you join: reminders and notifications (FINAL.md)
+- Reminders options: iOS Calendar's event Alert picker (system app, not on Mobbin): rows with a check on the chosen ones. Timeleft groups an event app's reminder settings the same way, as grouped rows with standard switches: [7f472349](https://mobbin.com/screens/7f472349-5b02-4524-9b90-e595f1c065aa)
+- Take: rows that are 52 tall with a check at the right when on (several allowed), one switch row for "Every week", Done in the sheet's header. Leave: email/SMS channels and the Save button; it applies as you tap.
+- Notifications: iOS's own banner (system, no screen needed): frosted, radius about 24, the app icon, the app name and "now", a bold title, the body.
+- Your plans: Partiful's and Luma's "upcoming" list (an event row per plan, date order, past collapsed), drawn as Discover's own 72 rows.
+
 ## 17e · a better filter (FILTER.md): three options, each with a custom interest
 ### Option 1 · Interest row (Google Maps' category row, Airbnb's filter row)
 - Google Maps: one row of white pills under the search field, scrolling sideways, cut off at the right edge so you see there's more: [d165c06a](https://mobbin.com/screens/d165c06a-4bf8-4568-81ca-83abe1a8654b)
