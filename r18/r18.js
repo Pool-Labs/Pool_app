@@ -112,10 +112,11 @@
   function tick(force) { if (!still && !typingNow()) { KT.tick(force); } log('tick'); }
   function thump() { if (!still && !typingNow()) { KT.thump(); } log('thump'); }
   /* the toast (R16's); low: just above the tab bar (18b: "Posted" covered Discover's title) */
+  /* 18f: low may be an element: the toast sits 8pt above it (the share toast just above the sheet's sun, never over its title) */
   function toast(m, low) {
     if (R16 && R16.toast) { R16.toast(m); }
-    var t = $('#app .r16-toast'), tb = $('#tabbar');
-    if (t) { clearTimeout(t._r18); if (low && tb) { var top = $$('*', tb).concat([tb]).reduce(function (m, e) { var r = e.getBoundingClientRect(); return r.height ? Math.min(m, r.top) : m; }, 1e9); t.classList.add('r18-low'); t.style.bottom = (appRect().bottom - top + 8) + 'px'; t._r18 = setTimeout(function () { t.classList.remove('r18-low'); t.style.bottom = ''; }, still ? 600000 : 2900); } else { t.classList.remove('r18-low'); t.style.bottom = ''; } }
+    var t = $('#app .r16-toast'), tb = low && low.nodeType === 1 ? low : $('#tabbar');
+    if (t) { clearTimeout(t._r18); if (low && tb) { var top = (low.nodeType === 1 ? [tb] : $$('*', tb).concat([tb])).reduce(function (m, e) { var r = e.getBoundingClientRect(); return r.height ? Math.min(m, r.top) : m; }, 1e9); t.classList.add('r18-low'); t.style.bottom = (appRect().bottom - top + 8) + 'px'; t._r18 = setTimeout(function () { t.classList.remove('r18-low'); t.style.bottom = ''; }, still ? 600000 : 2900); } else { t.classList.remove('r18-low'); t.style.bottom = ''; } }
     log('toast:' + m);
   }
   function wait(ms, fn) { if (still || ms <= 0) { fn(); return; } var t = 0; KT.anim(function (dt) { t += dt * 1000; if (t >= ms) { fn(); return false; } return true; }); }
@@ -670,6 +671,9 @@
   var STEPQ = { 3: 'Who’s in?', 4: 'How money works' };
   /* the water band's depth; 18d: a card under 130 tall (the step 3 sticky card, step 1's with the keyboard up) keeps half of it for the
      photo, so the name sits wholly on the photo, well above the water */
+  /* 18f: the air above a no-cover card's water: the Pool's colour, 40% lighter */
+  function mixHex(a, b, w) { var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), ch = function (v, s) { return (v >> s) & 255; }; return '#' + [16, 8, 0].map(function (sh) { return ('0' + Math.round(ch(x, sh) + (ch(y, sh) - ch(x, sh)) * w).toString(16)).slice(-2); }).join(''); }
+  function airOf(c) { return mixHex(c.c, '#FFFFFF', 0.4); }
   function bandH(h) { return h < 130 ? Math.max(56, Math.round(h * 0.5)) : Math.max(80, Math.round(h * 0.41)); }
   function tinyCls(el, w) { el.classList.toggle('is-tiny', w / 1.586 < 130); }
   /* ---------- the card being made: Home's front card as it will look in your Wallet (k-card: the cover above, its top scrim, the Pool's
@@ -677,13 +681,14 @@
      colour with the water's deepening. The water is R14's engine (the Pool page's own), so it tilts with the phone and takes the drop ---------- */
   function Card(host, o) {
     var C = { o: o, col: o.col || 'red', cover: o.cover || null, members: o.members || ['you'], name: o.name || '', amt: o.amt || 0, covered: false };
-    /* 18e: no cover and o.water: the card is the Pool's water edge to edge (Home's back-card look, the water's deepening and its slow swell),
-       the surface just under the top edge; only the name and the amount on it */
-    C.depthFor = function (h) { return o.water && !C.cover ? h - 7 : bandH(h); };
-    host.innerHTML = '<div class="r18-card k-card' + (C.cover ? '' : ' is-solid') + (o.water && !C.cover ? ' is-water' : '') + '" style="--w:' + (o.w || 350) + 'px">' +
+    /* 18f: a card with no cover reads as water, one look everywhere (New Pool, the cover prompt, the invite, the og image): the surface about
+       25% down with its slow swell and the lighter surface line, the water deepening to the bottom, a lighter air above it; the name, the
+       amount, the faces and "N in" sit on the water */
+    C.depthFor = function (h) { return !C.cover ? Math.round(h * 0.75) : bandH(h); };
+    host.innerHTML = '<div class="r18-card k-card' + (C.cover ? '' : ' is-solid is-water') + '" style="--w:' + (o.w || 350) + 'px">' +
       '<span class="r18-card__bg" aria-hidden="true"></span><img class="k-card__photo r18-card__ph" alt="" draggable="false"' + (C.cover ? ' src="' + C.cover + '"' : ' hidden') + '>' +
       '<span class="r18-card__sea" aria-hidden="true"></span><span class="r18-card__mul" aria-hidden="true"><img alt="" draggable="false"' + (C.cover ? ' src="' + C.cover + '"' : '') + '></span>' +
-      '<canvas class="r18-card__fx" aria-hidden="true"></canvas>' +
+      '<canvas class="r18-card__fx" aria-hidden="true"></canvas><span class="r18-card__edge" aria-hidden="true"></span>' +
       '<span class="k-card__in r18-card__in"><span class="k-card__top"><span class="k-card__name r18-card__name"></span></span>' +
       '<span class="p8-cbot"><span class="p8-cmoney"><span class="k-card__amt k-money r18-card__amt"></span><span class="k-card__meta r18-card__meta"></span></span><span class="k-faces r18-card__faces"></span></span></span>' +
       (o.pool ? '' : '<span class="r18-card__cov" aria-hidden="true"><span class="r18-card__ct"><b class="r18-card__cn r18-w" data-w="name"></b><span class="r18-card__wm r18-w" data-w="pool">Pool</span></span><span class="r18-card__cb"><span class="r18-w" data-w="holder">' + ME.name + '</span><span class="r18-w" data-w="l4">•• ' + (o.l4 || ME.l4) + '</span></span></span>') +
@@ -693,7 +698,7 @@
     tinyCls(el, o.w || 350); el._r18C = C; /* 18d: under 130 tall: 10/14 padding, money-row amount, smaller faces */
     C.paint = function () {
       var c = COLS[C.col];
-      el.style.setProperty('--c', c.c); el.style.setProperty('--cd', c.band); el.style.setProperty('--ck', c.dark); el.style.setProperty('--cw', c.word);
+      el.style.setProperty('--c', c.c); el.style.setProperty('--cd', c.band); el.style.setProperty('--ck', c.dark); el.style.setProperty('--cw', c.word); el.style.setProperty('--ca', airOf(c));
       el.classList.toggle('is-light', c.word !== '#FFFFFF');
       $('.r18-card__name', el).textContent = C.name || 'New Pool';
       if (!o.pool) { $('.r18-card__cn', el).textContent = C.name || 'New Pool'; }
@@ -713,7 +718,9 @@
     C.setCover = function (src, anim) {
       var im = $('.r18-card__ph', el), mul = $('.r18-card__mul img', el); C.cover = src;
       mul.src = src; im.hidden = false;
-      if (!anim || calm) { im.src = src; el.classList.remove('is-solid'); im.style.opacity = ''; return; }
+      /* 18f: the water drains from the water look (25% down) to the band as the photo comes in */
+      el.classList.remove('is-water'); C.F.depth(C.depthFor(el.offsetHeight || 221), calm ? 0 : 6);
+      if (!anim || calm) { im.src = src; el.classList.remove('is-solid'); im.style.opacity = ''; C.F.lv = C.F.tg; return; }
       im.style.opacity = '0'; im.src = src; el.classList.remove('is-solid');
       tween(0.2, function (v) { im.style.opacity = String(v); }, function () { im.style.opacity = ''; }, function (u) { return u; });
     };
@@ -760,7 +767,7 @@
         var off = C._off || (C._off = document.createElement('canvas'));
         if (off.width !== g2.canvas.width || off.height !== g2.canvas.height) { off.width = g2.canvas.width; off.height = g2.canvas.height; }
         var o2 = off.getContext('2d'); o2.setTransform(1, 0, 0, 1, 0, 0); o2.clearRect(0, 0, off.width, off.height); o2.setTransform(d, 0, 0, d, 0, 0);
-        if (!C.cover) { var gb = o2.createLinearGradient(0, 0, Wd * 0.6, Hd); gb.addColorStop(0, c1.c); gb.addColorStop(1, c1.dark); o2.fillStyle = gb; o2.fillRect(0, 0, Wd, Hd); }
+        if (!C.cover) { var gb = o2.createLinearGradient(0, 0, 0, top + 8); gb.addColorStop(0, airOf(c1)); gb.addColorStop(1, mixHex(c1.c, '#FFFFFF', 0.2)); o2.fillStyle = gb; o2.fillRect(0, 0, Wd, Hd); } /* 18f: the air above the water */
         var g = o2.createLinearGradient(0, top, 0, Hd); g.addColorStop(0, c1.c); g.addColorStop(1, c1.band);
         o2.beginPath(); o2.moveTo(0, Hd + 2); for (var xx = 0; xx <= Wd; xx += 3) { o2.lineTo(xx, F.sy(xx)); } o2.lineTo(Wd, F.sy(Wd)); o2.lineTo(Wd, Hd + 2); o2.closePath(); o2.fillStyle = g; o2.fill();
         var rg2 = o2.createRadialGradient(bx, land, 0, bx, land, Math.max(1, r + fe)); rg2.addColorStop(0, 'rgba(0,0,0,1)'); rg2.addColorStop(cl(r / (r + fe), 0, 0.999), 'rgba(0,0,0,1)'); rg2.addColorStop(1, 'rgba(0,0,0,0)');
@@ -881,7 +888,7 @@
   /* ---------- 4 · How money works (18e, his words: who can spend, a start amount, and if people opt in, money added automatically; a toggle
      and a custom option "instead of showing a million options"). No dates or times on a private Pool. iOS controls throughout: segmented
      controls (as How often), a standard switch (R17's), list rows to the locked keypad ---------- */
-  var FREQ = [['weekly', 'Weekly'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Monthly']];
+  var FREQ = [['weekly', 'Weekly'], ['biweekly', '2 weeks'], ['monthly', 'Monthly'], ['custom', 'Custom']]; /* 18f: Custom is the fourth segment */
   var UNITS = [['days', 'Days'], ['weeks', 'Weeks'], ['months', 'Months']];
   function segHTML(name, opts, v, label) {
     return '<div class="r18-seg" role="radiogroup" aria-label="' + esc(label) + '" style="--n:' + opts.length + ';--i:' + Math.max(0, opts.map(function (o) { return o[0]; }).indexOf(v)) + '">' +
@@ -914,14 +921,14 @@
     return '<div class="r18-step" data-step="4"><h2 class="r18-np__h">How money works</h2>' +
       '<h3 class="r18-sect r18-sect--m" id="r18spl">Who can spend</h3>' + segHTML('spend', [['all', 'Everyone'], ['some', 'Some people']], m.spend, 'Who can spend') +
       '<div class="r18-sps" id="r18sps"' + (m.spend === 'some' ? '' : ' hidden') + ' role="group" aria-label="Who can spend">' + spendersHTML() + '</div>' +
-      '<p class="r18-note">Everyone who can spend gets their own card. Everyone can add.</p>' +
+      '<p class="r18-note">Each person who can spend gets a card. Anyone can add.</p>' +
       '<ul class="r18-set r18-mset">' +
         '<li><button type="button" class="r18-set__r" data-r18="mstart"><span class="r18-set__t r18-set__t--row"><span>Start with</span><span id="r18startv">' + (m.start ? money(m.start) + ' each' : 'Optional') + '</span></span>' + gl('chev', 'r18-chev') + '</button></li>' +
         '<li><button type="button" class="r18-set__r r18-swrow" role="switch" data-r18="mauto" aria-checked="' + m.auto + '"><span class="r18-set__t"><span>Add automatically</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li></ul>' +
-      '<div class="r18-auto" id="r18auto"' + (m.auto ? '' : ' hidden') + '>' + segHTML('freq', FREQ, m.freq === 'custom' ? '' : m.freq, 'How often') +
-        '<button type="button" class="r18-textbtn r18-custom' + (m.freq === 'custom' ? ' is-on' : '') + '" data-r18="mcustom" id="r18custom">' + (m.freq === 'custom' ? 'Custom · ' + esc(every(m).replace(/^every/, 'Every')) : 'Custom') + '</button>' +
-        '<ul class="r18-set r18-mset"><li><button type="button" class="r18-set__r" data-r18="meach"><span class="r18-set__t r18-set__t--row"><span>Each time</span><span id="r18eachv">' + money(m.each) + ' each</span></span>' + gl('chev', 'r18-chev') + '</button></li></ul></div>' +
-      '<p class="r18-note">Each person opts in when they join. Nobody is charged without saying yes.</p></div>';
+      '<div class="r18-auto" id="r18auto"' + (m.auto ? '' : ' hidden') + '>' + segHTML('freq', FREQ, m.freq, 'How often') +
+        /* 18f: Each time right under the control; a custom interval is its second line */
+        '<ul class="r18-set r18-mset r18-mset--each"><li><button type="button" class="r18-set__r" data-r18="meach"><span class="r18-set__t"><span class="r18-each__r"><span>Each time</span><span id="r18eachv">' + money(m.each) + ' each</span></span><span id="r18eachs"' + (m.freq === 'custom' ? '' : ' hidden') + '>' + esc(every(m).replace(/^every/, 'Every')) + '</span></span>' + gl('chev', 'r18-chev') + '</button></li></ul></div>' +
+      '<p class="r18-note r18-optin">Each person opts in when they join. Nobody is charged without saying yes.</p></div>';
   }
   /* the card's line under it, once something is set (13 ink 2): "$50 each to start · then $20 every week" */
   function paintSum() {
@@ -937,8 +944,8 @@
     $('#r18startv', el).textContent = m.start ? money(m.start) + ' each' : 'Optional';
     $('[data-r18="mauto"]', el).setAttribute('aria-checked', String(m.auto));
     var au = $('#r18auto', el); au.hidden = !m.auto;
-    setSeg($('[data-r18="freq"]', el) && $('[data-r18="freq"]', el).parentNode, m.freq === 'custom' ? '' : m.freq, anim);
-    var cu = $('#r18custom', el); cu.classList.toggle('is-on', m.freq === 'custom'); cu.textContent = m.freq === 'custom' ? 'Custom · ' + every(m).replace(/^every/, 'Every') : 'Custom';
+    setSeg($('[data-r18="freq"]', el) && $('[data-r18="freq"]', el).parentNode, m.freq, anim);
+    var es = $('#r18eachs', el); es.hidden = m.freq !== 'custom'; es.textContent = every(m).replace(/^every/, 'Every');
     $('#r18eachv', el).textContent = money(m.each) + ' each';
     paintSum();
   }
@@ -964,7 +971,7 @@
     $('#app').classList.add('r16-behind');
     var SH = K15.openSheet({ cls: 'r18-sheet r18-npsh', page: pageUnder(), labelledby: 'r18npt', tall: true, html: npHTML(),
       onClose: function () { if (NP && NP.sheet === SH) { NP.sheet = null; } setTimeout(function () { if (!R15K().top()) { $('#app').classList.remove('r16-behind'); } }, calm ? 0 : 450); } });
-    NP.sheet = SH; SH.el.classList.toggle('is-s3', NP.step >= 3); /* 18b: a deep link to step 3 gets step 3's sticky card too */
+    NP.sheet = SH; SH.el.classList.toggle('is-s3', NP.step >= 3); SH.el.classList.toggle('is-s4', NP.step === 4); /* 18b: a deep link to step 3 gets step 3's sticky card too */
     NP.card = Card($('#r18npcard', SH.el), { name: NP.name, col: NP.col, cover: NP.cover, members: ['you'].concat(NP.people), amt: 0, w: npCardW() });
     NP.m.spenders = NP.m.spenders.length ? NP.m.spenders : NP.people.slice();
     fit(); paintSum(); K15.riseSheet(SH, function () { fit(); });
@@ -1016,14 +1023,14 @@
     $('.r15-top', el).outerHTML = npTop(); $('#r18npdock', el).innerHTML = npDock();
     var nu = document.createElement('div'); nu.innerHTML = stepHTML(n); nu = nu.firstElementChild;
     var w = npCardW();
-    if (calm) { box.innerHTML = ''; box.appendChild(nu); NP.card.size(w, false); el.classList.toggle('is-s3', n >= 3); wireStep(); fit(); paintSum(); focusStep(); return; }
+    if (calm) { box.innerHTML = ''; box.appendChild(nu); NP.card.size(w, false); el.classList.toggle('is-s3', n >= 3); el.classList.toggle('is-s4', n === 4); wireStep(); fit(); paintSum(); focusStep(); return; }
     box.appendChild(nu); nu.style.position = 'absolute'; nu.style.top = '0'; nu.style.left = '0'; nu.style.right = '0';
     var W = box.offsetWidth || 350, sgn = dir < 0 ? -1 : 1;
     nu.style.transform = 'translateX(' + (sgn * W) + 'px)';
     tween(0.24, function (v) { nu.style.transform = 'translateX(' + (sgn * W * (1 - v)).toFixed(1) + 'px)'; old.style.transform = 'translateX(' + (-sgn * W * 0.3 * v).toFixed(1) + 'px)'; old.style.opacity = String(1 - v); },
       function () { old.remove(); nu.style.position = ''; nu.style.transform = ''; wireStep(); fit(); focusStep(); });
     /* step 3: the card shrinks to 240 × 151 on Card present's spring (ζ 0.8) to make room; back from 3, it grows again; step 4 keeps it */
-    el.classList.toggle('is-s3', n >= 3); paintSum();
+    el.classList.toggle('is-s3', n >= 3); el.classList.toggle('is-s4', n === 4); paintSum();
     if (Math.abs((NP.card.el.offsetWidth || 0) - w) > 1) { NP.sizing = true; NP.card.size(w, true, function () { NP.sizing = false; }); }
   }
   function focusStep() { if (NP.step === 1 && !still) { var i = $('#r18npname', NP.sheet.el); if (i) { i.focus({ preventScroll: true }); } } }
@@ -1082,8 +1089,8 @@
     var K15 = R15K(); if (!K15) { return; }
     var p = t.pid ? P(t.pid) : null, name = p ? p.name : (NP && NP.name) || 'New Pool', col = p ? (p.colour || 'red') : (NP ? NP.col : 'red');
     var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r18-cpsh', page: pageUnder(), labelledby: 'r18cpt',
-      html: '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r18="cpx" aria-label="Close">' + gl('close') + '</button><span class="r18-ttl"><span class="r18-ttl__s">Example</span></span><span class="r16-top__sp" aria-hidden="true"></span></div>' +
-        '<div class="r18-sbody r18-cp"><h1 class="r18-np__h" id="r18cpt" tabindex="-1">Add a cover first?</h1><p class="r18-cp__s">Friends see it in the invite.</p><div class="r18-cp__cw" id="r18cpcw"></div>' +
+      html: '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r18="cpx" aria-label="Close">' + gl('close') + '</button><span class="r16-top__sp" aria-hidden="true"></span></div>' +
+        '<div class="r18-sbody r18-cp"><h1 class="r18-np__h" id="r18cpt" tabindex="-1">Add a cover first?</h1><p class="r18-cp__s">Friends see it in the invite.</p><p class="r18-ex2">Example</p><div class="r18-cp__cw" id="r18cpcw"></div>' +
         '<button type="button" class="r17-sun" data-r18="cpchoose">Choose a photo</button><button type="button" class="r17-quiet" data-r18="cpskip">Share without one</button></div>',
       onClose: function () { CP = null; } });
     CP = { sheet: SH, t: t, name: name };
@@ -1146,7 +1153,7 @@
         '<div class="r18-stpr" role="group" aria-label="How many"><button type="button" class="r18-stp" data-r18="cuminus" aria-label="Fewer">' + gl('minus') + '</button><span class="r18-stp__n" id="r18cun" aria-live="polite">' + CU.n + '</span><button type="button" class="r18-stp" data-r18="cuplus" aria-label="More">' + gl('plus') + '</button></div>' +
         segHTML('cuunit', UNITS, CU.u, 'Unit') +
         '<button type="button" class="r17-sun" data-r18="cuset">Set</button></div>',
-      onClose: function () { CU = null; } });
+      onClose: function () { CU = null; setTimeout(function () { paintMoney(true); }, 0); } }); /* closed without Set: the last choice comes back */
     CU.sheet = SH; K15.riseSheet(SH); focusTitle(SH, 'r18cut'); tick(); log('custom:open');
   }
   function paintCustom(anim) { if (!CU) { return; } var el = CU.sheet.el; $('#r18cut', el).textContent = customHTML(); $('#r18cun', el).textContent = CU.n; setSeg($('[data-r18="cuunit"]', el).parentNode, CU.u, anim); $('[data-r18="cuminus"]', el).disabled = CU.n <= 1; }
@@ -1194,11 +1201,13 @@
   function bump(el, s) { if (!el || calm) { return; } KT.spring({ x0: s, x1: 1, k: 420, c: 2 * 0.6 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { el.style.transform = 'scale(' + v.toFixed(4) + ')'; }, done: function () { el.style.transform = ''; } }); }
   /* ---------- Invite with a link: the share sheet (navigator.share), or the link copied ---------- */
   function shareLink(name, from) {
-    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=18e', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
+    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=18f', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
     tick(); log('share');
     if (navigator.share && !still) { navigator.share(data).catch(function () {}); return; }
     try { if (navigator.clipboard) { navigator.clipboard.writeText(url).catch(function () {}); } } catch (e) {}
-    toast('Invite link copied');
+    /* above the sun of the sheet in front, or the composer on a Pool page */
+    var sh = R15K() && R15K().top(), sun = sh ? $$('.r17-sun', sh.el).filter(function (b) { return b.offsetWidth; }).pop() : null;
+    toast('Invite link copied', sun || $('#s-pool:not([hidden]) #bcomp') || true);
   }
 
   /* ---------- Starting it ---------- */
@@ -1352,6 +1361,7 @@
     mountCards(s);
     var h = $('#bhead', s); if (!h || h._r18) { return; } h._r18 = 1;
     var cl2 = $('.b-cline', h); if (cl2) { cl2.textContent = 'Example'; }
+    var sea = $('#bsea', s), mc = COLS[MADE[pid].col]; if (sea && sea._F && mc && MADE[pid].col !== 'red') { sea._F.o.deeper = mc.dark; } /* 18f: the on-its-way layer's settled water in the Pool's own colour */
     if (pid === 'cabin' && JN.first) { firstMinuteCabin(); }
   }
 
@@ -1365,13 +1375,13 @@
   function invCls() { return ' is-' + CABIN.col + (CABIN.cover ? '' : ' is-nocover'); }
   function inviteBody(web) {
     var who = CABIN.members;
-    return '<div class="r18-inv' + (web ? ' r18-inv--web' : '') + '">' + (web ? '<p class="r18-web__logo">Pool</p>' : '') +
+    return '<div class="r18-inv' + (web ? ' r18-inv--web' : '') + '"><div class="r18-inv__body">' + (web ? '<p class="r18-web__logo">Pool</p>' : '') +
       '<div class="r18-inv__who"><img src="' + faceSrc('maya') + '" alt=""><p>Kayla invited you · Example</p></div>' +
       '<div class="r18-inv__cw" id="r18invcw"></div>' +
       '<div class="r18-going" id="r18going"><span class="r18-going__f" id="r18gf">' + who.map(function (id) { return '<img class="r18-gf" src="' + faceSrc(id) + '" alt="" data-f="' + id + '">'; }).join('') + '</span>' +
       '<span class="r18-going__t" id="r18gt">' + esc(names(who.map(nm))) + ' are in</span></div>' +
       '<p class="r18-inv__plan" id="r18invplan">' + esc(moneyLine(CABIN.plan)) + ', if you opt in</p>' +
-      '<p class="r18-inv__trust">You get your own card. Your money moves only when you add it, and you can leave any time.</p>' +
+      '<p class="r18-inv__trust">Your own card. Money moves only when you add it.</p></div>' + /* 18f: one 13 line, nothing else */
       '<div class="r18-inv__dock" id="r18invdock">' + (web ? '<button type="button" class="r17-sun" data-r18="getpool">Get Pool to jump in</button>' :
         '<button type="button" class="r17-sun" data-r18="jump" id="r18jump">Jump in</button><button type="button" class="r18-textbtn" data-r18="notnow">Not now</button>') + '</div></div>';
   }
@@ -1433,9 +1443,21 @@
   /* the line and the first minute, after the splash settles */
   function jumpedLine() {
     var l = X.chatList('cabin'); if (l._r18line) { return; } l._r18line = 1;
+    /* 18f: the room made for the flight closes as the line arrives (the chat settles back to just above the water) */
+    var st = $('#cstream'), sc = $('#bscroll'), p0 = st ? parseFloat(st.style.paddingBottom) || 0 : 0;
+    if (p0) { if (calm) { st.style.paddingBottom = ''; } else { tween(0.36, function (v) { st.style.paddingBottom = (p0 * (1 - v)).toFixed(1) + 'px'; if (!sc._g) { sc.scrollTop = sc.scrollHeight; } }, function () { st.style.paddingBottom = ''; }); } }
     R13.push('cabin', { k: 'html', h: '<p class="r18-sys r18-sys--f"><span class="r18-sys__f"><img src="' + faceSrc('you') + '" alt=""></span>You jumped in</p>' }, true);
     R13.push('cabin', { k: 'html', h: '<div class="r18-hi" id="r18hi"><p>Say hi with a sticker</p>' + pillHTML('pool') + '</div>' }, true);
     JN.done = true; JN.busy = false; log('jump:line');
+  }
+  function clearChat() {
+    var s = sec('pool'), st = s && $('#cstream', s), sc = s && $('#bscroll', s), sea = s && $('#bsea', s), F = sea && sea._F; if (!st || !sc || !sea) { return; }
+    st.style.paddingBottom = ''; sc.scrollTop = sc.scrollHeight;
+    var items = $$(':scope > *', st).filter(function (e) { return e.getBoundingClientRect().height > 0; }), last = items[items.length - 1]; if (!last) { return; }
+    var surf = sea.getBoundingClientRect().bottom - (F ? Math.max(F.tg, F.lv) : 140) - 6; /* the surface at rest, less its swell */
+    var need = Math.ceil(last.getBoundingClientRect().bottom - (surf - 160));
+    if (need > 0) { st.style.paddingBottom = need + 'px'; sc.scrollTop = sc.scrollHeight; }
+    log('jump:clear:' + Math.max(0, need));
   }
   function jumpIn(btn) {
     if (!JN.sheet || JN.busy || JN.done) { return; }
@@ -1449,6 +1471,9 @@
       if (pg && !still) { pg.style.opacity = '0'; tween(0.2, function (v) { pg.style.opacity = String(v); }, function () { pg.style.opacity = ''; }, function (u) { return u; }); }
       jumpedLine(); return;
     }
+    /* 18f: the Pool page is shown under the sheet first, and its chat scrolls so its last item sits at least 160pt above the water's surface:
+       the arc passes only through clear space, never across words */
+    var page = cabinUnder(); clearChat();
     /* your face (56, a 3pt white ring, the float shadow) lifts from the button's centre; a wrapper, upright, carries the water's clip */
     var wrap = document.createElement('div'); wrap.className = 'r18-cb'; wrap.innerHTML = '<img src="' + faceSrc('you') + '" alt="" draggable="false">'; $('#app').appendChild(wrap);
     var img = $('img', wrap), x0 = br.left + br.width / 2 - ar.left, y0 = br.top + br.height / 2 - ar.top, x = x0, y = y0, vx = 0, vy = 0, t = 0, ph = 0, rot = 0, G = 2800, T = 0.56, H1 = 140;
@@ -1457,7 +1482,7 @@
     put(0.4, 0); log('jump:lift');
     wait(80, function () { btn.style.transform = ''; });
     /* the sheet slides down and away (240ms) while the Pool page rises behind it */
-    var page = cabinUnder(); JN.sheet = null; R15K().closeSheet(SH, null, false); log('jump:sheet');
+    JN.sheet = null; R15K().closeSheet(SH, null, false); log('jump:sheet');
     if (page) { page.style.transform = 'translateY(28px)'; tween(0.32, function (v) { page.style.transform = v >= 1 ? '' : 'translateY(' + (28 * (1 - v)).toFixed(2) + 'px)'; }); }
     var water = function () { var h = $('#bsea'); return h && h._F; };
     /* the surface under x (in #app's points) */
@@ -1503,88 +1528,116 @@
       return true;
     });
   }
-  /* the splash, at the entry: the cavity and the rings (the water's own engine), the crown and its droplets (drawn here), the jet 160ms later
-     (the engine's own), the composer's bob, a heavy thump and the sound */
+  /* the splash, at the entry (18f: water, not a drawing; fills only, no stroked outline anywhere): the cavity and the rings (the page water's
+     own engine, reflecting once at the walls); a Worthington crown, a filled translucent sheet of the Pool's water with its deepening and a
+     white 40% lit rim, about 1.3× the face's width and 60pt tall at its peak, its 10 uneven tines pinching off into droplets, then
+     collapsing back into the surface; the droplets as filled teardrops stretched along their flight, each leaving a small ring; 160ms later
+     one tapered jet (about 90pt) that pinches off one drop at its tip and falls back; the composer's bob; a heavy thump and the sound */
+  var SPL = { peak: 0, crown: 0, drops: 0, jet: 0, jetDrop: 0, t: -1, done: false };
+  function teardrop(c, x, y, r, vx, vy) {
+    var sp = Math.sqrt(vx * vx + vy * vy), L = r * (1.4 + Math.min(2.2, sp / 260));
+    c.save(); c.translate(x, y); c.rotate(Math.atan2(vy, vx));
+    c.beginPath(); c.moveTo(-L, 0); c.bezierCurveTo(-L * 0.5, -r * 0.3, -r * 0.7, -r, 0, -r); c.arc(0, 0, r, -Math.PI / 2, Math.PI / 2); c.bezierCurveTo(-r * 0.7, r, -L * 0.5, r * 0.3, -L, 0); c.closePath(); c.fill();
+    c.restore();
+  }
   function splash(xa, vin) {
     var ar = appRect(), hs = $('#bsea'), F = hs && hs._F, pg = sec('pool'); if (!F || !pg) { return; }
     var fr = F.cv.getBoundingClientRect(), lx = xa - (fr.left - ar.left);
     thump(); log('jump:entry'); splashSound(); /* the heavy thump (R12.kit) at the impact */
     F.push(lx, 5200, 16);
-    /* the jet: shoots up from the entry about 60pt, thins and drops back (the engine's jet, as R14's drop makes) */
-    wait(160, function () { if (!F.host.isConnected) { return; } F.jets.push({ x: lx, j: 0, v: 0, t: 0, v0: Math.sqrt(2 * 2600 * 60), k: 1.35, rb: 4.4, pinched: false }); log('jump:jet'); });
     /* the composer floats: the rings reach it and it bobs down about 4pt (a spring, ζ 0.5) and settles */
     wait(110, function () {
       var bar = $('#bcomp'); if (!bar) { return; } log('jump:bob');
       var w = 2 * Math.PI * 1.7, z = 0.5, wd = w * Math.sqrt(1 - z * z), A = 4 / Math.exp(-z * w * (Math.atan(wd / (z * w)) / wd)) / Math.sin(Math.atan(wd / (z * w))), tt = 0;
       KT.anim(function (dt) { if (!bar.isConnected) { return false; } tt += dt; var yb = A * Math.exp(-z * w * tt) * Math.sin(wd * tt); bar.style.translate = '0 ' + yb.toFixed(2) + 'px'; if (tt > 2.2) { bar.style.translate = ''; return false; } return true; });
     });
-    /* the crown and its droplets on their own canvas, over the page and over your face (the water closes in front of it) */
     var app = $('#app'), cv = document.createElement('canvas'); cv.className = 'r18-cbfx'; app.appendChild(cv);
     var pr = pg.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); cv.style.left = (pr.left - ar.left) + 'px'; cv.style.top = (pr.top - ar.top) + 'px'; cv.style.width = pr.width + 'px'; cv.style.height = pr.height + 'px';
     cv.width = Math.round(pr.width * dpr); cv.height = Math.round(pr.height * dpr);
     var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var col = (COLS[(MADE.cabin && MADE.cabin.col) || 'sky'] || COLS.sky), cx = xa - (pr.left - ar.left);
+    var col = COLS[(MADE.cabin && MADE.cabin.col) || 'sky'] || COLS.sky, lit = mixHex(col.c, '#FFFFFF', 0.22), cx = xa - (pr.left - ar.left);
     var sY = function (xx) { var r = F.cv.getBoundingClientRect(); return r.top - pr.top + F.sy(xx + pr.left - r.left); };
-    var drops = [], rings = [], t = 0, spawned = false, NSP = 10;
-    log('jump:crown');
-    /* a Worthington crown seen from the side: a thin cylindrical sheet of the Pool's water flaring out from the entry, denser at its two edges
-       (you look through more water there), a lit rim, and points on the rim with a bead on each that pinch off as droplets */
-    var crown = function (base, h, rb, rt, beads) {
-      var L0 = [cx - rb, base + 1], L1 = [cx - rt, base - h], R0x = cx + rb, R1x = cx + rt;
-      var wall = function (sg) { c.beginPath(); c.moveTo(cx + sg * rb, base + 1); c.bezierCurveTo(cx + sg * (rb + 1.5), base - h * 0.45, cx + sg * (rt - 3), base - h * 0.85, cx + sg * rt, base - h); };
-      var g = c.createLinearGradient(0, base - h, 0, base); g.addColorStop(0, 'rgba(255,255,255,.7)'); g.addColorStop(0.12, col.c); g.addColorStop(1, col.band);
-      /* the sheet: the silhouette, light */
-      c.beginPath(); c.moveTo(L0[0], L0[1]); c.bezierCurveTo(cx - rb - 1.5, base - h * 0.45, cx - rt + 3, base - h * 0.85, L1[0], L1[1]);
-      c.ellipse(cx, base - h, rt, Math.max(1.5, rt * 0.16), 0, Math.PI, 0, false);
-      c.bezierCurveTo(cx + rt - 3, base - h * 0.85, cx + rb + 1.5, base - h * 0.45, R0x, base + 1); c.closePath();
-      c.globalAlpha = 0.42; c.fillStyle = g; c.fill(); c.globalAlpha = 1;
-      /* its edges, dense */
-      c.lineCap = 'round'; c.strokeStyle = g; c.lineWidth = 3.4; wall(-1); c.stroke(); wall(1); c.stroke();
-      /* the lit rim: the back half faint, the front half bright */
-      c.lineWidth = 1.6; c.strokeStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(cx, base - h, rt, Math.max(1.5, rt * 0.16), 0, Math.PI, 2 * Math.PI); c.stroke();
-      c.lineWidth = 2.2; c.strokeStyle = col.c; c.beginPath(); c.ellipse(cx, base - h, rt, Math.max(1.5, rt * 0.16), 0, 0, Math.PI); c.stroke();
-      /* the points, each with its bead */
-      if (beads) {
-        c.fillStyle = col.c;
-        for (var k = 0; k < NSP; k++) {
-          var a = Math.PI * (k + 0.5) / NSP, px = cx - rt * Math.cos(a), py = base - h + Math.sin(a) * rt * 0.16, ln = 3 + 3.5 * Math.abs(Math.sin(k * 1.9)) ;
-          c.beginPath(); c.moveTo(px - 1.6, py); c.lineTo(px, py - ln); c.lineTo(px + 1.6, py); c.closePath(); c.fill();
-          c.beginPath(); c.arc(px, py - ln - 1.2, 1.5 + 0.8 * Math.abs(Math.sin(k * 2.3)), 0, 2 * Math.PI); c.fill();
-        }
-      }
+    var G = 2600, NT = 10, RB = 24, RT = 1.3 * 56 / 2, HMAX = 60, drops = [], rings = [], t = 0, spawned = false;
+    /* the tines: uneven heights and spacing (seeded, so every jump looks alike), each with a bead at its tip */
+    var tines = []; for (var k = 0; k < NT; k++) { var j1 = Math.sin(k * 12.9898 + 4.1) * 43758.5453; j1 -= Math.floor(j1); var j2 = Math.sin(k * 78.233 + 1.7) * 12543.21; j2 -= Math.floor(j2); tines.push({ a: Math.PI * (k + 0.2 + 0.6 * j1) / NT, h: 6 + 8 * j2, r: 1.7 + 1.6 * j1 }); }
+    var V0 = Math.sqrt(2 * G * 90), jet = { j: 0, v: 0, on: false, done: false, pinched: false };
+    SPL.peak = 0; SPL.t = 0; SPL.done = false; log('jump:crown');
+    var crown = function (bL, bR, h, rt, tk) {
+      var yT = Math.min(bL, bR) - h, ey = Math.max(1, Math.min(rt * 0.2, h * 0.22)), rb = RB, fade = cl(h / 18, 0, 1); /* low, it sinks into the surface */
+      var g = c.createLinearGradient(0, yT - ey, 0, Math.max(bL, bR)); g.addColorStop(0, lit); g.addColorStop(0.35, col.c); g.addColorStop(1, col.band);
+      /* the far side of the sheet, seen through the opening: the water's deep colour */
+      c.globalAlpha = 0.55 * fade; c.fillStyle = col.band; c.beginPath(); c.ellipse(cx, yT, rt, ey, 0, Math.PI, 2 * Math.PI); c.lineTo(cx + rt, yT); c.ellipse(cx, yT, rt * 0.92, ey * 0.7, 0, 0, Math.PI); c.closePath(); c.fill();
+      /* the back tines */
+      c.globalAlpha = 0.8 * fade; c.fillStyle = col.c;
+      tines.forEach(function (T) { var px = cx - rt * Math.cos(T.a), py = yT - ey * Math.sin(T.a), th = T.h * tk; if (th < 0.5) { return; } c.beginPath(); c.moveTo(px - 1.7, py + 1); c.lineTo(px, py - th); c.lineTo(px + 1.7, py + 1); c.closePath(); c.fill(); if (!spawned) { c.beginPath(); c.arc(px, py - th - T.r * 0.6, T.r, 0, 2 * Math.PI); c.fill(); } });
+      /* the front of the sheet: filled, translucent, flaring out from the entry to the rim */
+      c.globalAlpha = 0.9 * fade; c.fillStyle = g; c.beginPath(); c.moveTo(cx - rb - 5, bL + 3);
+      c.bezierCurveTo(cx - rb - 1, bL - h * 0.4, cx - rt + 2, yT + h * 0.2, cx - rt, yT);
+      c.ellipse(cx, yT, rt, ey, 0, Math.PI, 0, true);
+      c.bezierCurveTo(cx + rt - 2, yT + h * 0.2, cx + rb + 1, bR - h * 0.4, cx + rb + 5, bR + 3); c.closePath(); c.fill();
+      /* its two edges, where you look through more water: denser */
+      c.globalAlpha = 0.5 * fade; c.fillStyle = col.band;
+      [-1, 1].forEach(function (sg) { var b0 = sg < 0 ? bL : bR; c.beginPath(); c.moveTo(cx + sg * (rb + 5), b0 + 3); c.bezierCurveTo(cx + sg * (rb + 1), b0 - h * 0.4, cx + sg * (rt - 2), yT + h * 0.2, cx + sg * rt, yT); c.lineTo(cx + sg * (rt - 4), yT + ey * 0.6); c.bezierCurveTo(cx + sg * (rt - 6), yT + h * 0.25, cx + sg * (rb - 3), b0 - h * 0.35, cx + sg * (rb - 1), b0 + 3); c.closePath(); c.fill(); });
+      /* the lit rim: a white 40% band along the front of the rim */
+      c.globalAlpha = fade; c.fillStyle = 'rgba(255,255,255,0.4)'; c.beginPath(); c.ellipse(cx, yT, rt, ey, 0, Math.PI, 0, true); c.ellipse(cx, yT - 2.4, rt - 0.6, ey, 0, 0, Math.PI, false); c.closePath(); c.fill();
+      /* the front tines and their beads */
+      c.fillStyle = col.c; c.globalAlpha = 0.95 * fade;
+      tines.forEach(function (T) { var px = cx - rt * Math.cos(T.a), py = yT + ey * Math.sin(T.a), th = T.h * tk; if (th < 0.5) { return; } c.beginPath(); c.moveTo(px - 2, py + 1); c.lineTo(px, py - th); c.lineTo(px + 2, py + 1); c.closePath(); c.fill(); if (!spawned) { c.beginPath(); c.arc(px, py - th - T.r * 0.6, T.r, 0, 2 * Math.PI); c.fill(); } });
+      c.globalAlpha = 1;
+      return yT;
     };
     KT.anim(function (dt) {
       if (!cv.isConnected) { return false; }
-      t += dt; c.clearRect(0, 0, pr.width, pr.height);
-      var base = sY(cx);
-      /* it rises about 30pt in 130ms, its rim flaring out, then falls back into the water by 360ms */
-      if (t < 0.38) {
-        var up = t < 0.13 ? 1 - Math.pow(1 - t / 0.13, 2.2) : 1 - Math.pow((t - 0.13) / 0.25, 1.5), h = 30 * cl(up, 0, 1), k2 = cl(t / 0.2, 0, 1), rb = 12 + 6 * k2, rt = rb + 4 + 16 * (1 - Math.pow(1 - cl(t / 0.18, 0, 1), 2));
-        if (h > 0.6) { crown(base, h, rb, rt, !spawned); }
-        /* at its height the points pinch off into droplets (10) that arc out and fall back */
-        if (!spawned && t >= 0.12) {
-          spawned = true;
-          for (var q = 0; q < NSP; q++) {
-            var a = Math.PI * (q + 0.5) / NSP, f = -Math.cos(a), r = 1.5 + 0.8 * Math.abs(Math.sin(q * 2.3)) + 0.4, ln = 3 + 3.5 * Math.abs(Math.sin(q * 1.9));
-            drops.push({ x: cx + f * rt, y: base - h + Math.sin(a) * rt * 0.16 - ln - 1.2, vx: f * (80 + 50 * Math.abs(Math.sin(q * 1.7))), vy: -(210 + 120 * Math.sin(a) + 25 * Math.sin(q * 3.1)), r: r });
-          }
+      t += dt; SPL.t = t; c.clearRect(0, 0, pr.width, pr.height);
+      var bL = sY(cx - RB), bR = sY(cx + RB), h = 0, rt = RB, tk = 0;
+      /* the crown: it rises to 60pt in 170ms, its rim flaring to 1.3× the face, then collapses back into the surface by 450ms */
+      if (t < 0.17) { var u = t / 0.17; h = HMAX * (1 - Math.pow(1 - u, 2.2)); rt = RB + (RT - RB) * (1 - Math.pow(1 - Math.min(1, t / 0.15), 2)); tk = Math.min(1, u * 1.4); }
+      else if (t < 0.45) { var u2 = (t - 0.17) / 0.28; h = HMAX * Math.pow(1 - u2, 1.6); rt = RB + (RT - RB) * (1 - u2) - 6 * u2; tk = Math.max(0, 0.7 * (1 - u2 * 1.6)); }
+      SPL.crown = h; SPL.peak = Math.max(SPL.peak, h);
+      if (h > 0.4) {
+        var yT = crown(bL, bR, h, rt, tk);
+        /* at its height the beads pinch off: droplets thrown up and out */
+        if (!spawned && t >= 0.15) {
+          spawned = true; log('jump:droplets');
+          tines.forEach(function (T, i) {
+            var f = -Math.cos(T.a), front = i % 2 === 0, px = cx + f * rt, py = yT + (front ? 1 : -1) * Math.max(1.2, rt * 0.2) * Math.sin(T.a) - T.h - T.r * 0.6;
+            drops.push({ x: px, y: py, vx: f * (70 + 70 * Math.abs(Math.sin(i * 1.7))) + (Math.random() - 0.5) * 12, vy: -(150 + 120 * Math.sin(T.a) + 40 * Math.abs(Math.sin(i * 3.1))), r: T.r * 1.1 + 0.4 });
+          });
+          drops.push({ x: cx - 6, y: yT - 4, vx: -40, vy: -300, r: 1.6 }); drops.push({ x: cx + 8, y: yT - 3, vx: 46, vy: -280, r: 1.4 });
         }
       }
+      /* the jet, 160ms after the entry: one tapered column, about 90pt; it pinches one drop off its tip, then falls back */
+      if (!jet.on && !jet.done && t >= 0.16) { jet.on = true; jet.v = V0; F.push(cx + pr.left - fr.left, -480, 7); log('jump:jet'); }
+      if (jet.on) {
+        jet.v -= G * dt; jet.j += jet.v * dt;
+        if (!jet.pinched && jet.v < 60) { jet.pinched = true; drops.push({ x: cx, y: sY(cx) - jet.j - 4, vx: (Math.random() - 0.5) * 8, vy: -40, r: 4.4, jet: true }); jet.j -= 8; log('jump:jetdrop'); }
+        if (jet.j <= 0 && jet.v < 0) { jet.on = false; jet.done = true; jet.j = 0; F.push(cx + pr.left - fr.left, 330, 7); }
+        else {
+          var s0 = sY(cx), jj = jet.j, rb2 = jet.pinched ? 2 : 3.6, wb = 10, wn = jet.pinched ? 1.6 : 2.4, ty = s0 - jj + rb2;
+          var gj = c.createLinearGradient(0, s0 - jj, 0, s0); gj.addColorStop(0, lit); gj.addColorStop(0.4, col.c); gj.addColorStop(1, col.band);
+          c.fillStyle = gj; c.globalAlpha = 0.95; c.beginPath(); c.moveTo(cx - wb, s0 + 3);
+          c.bezierCurveTo(cx - wb * 0.3, s0, cx - wn, s0 - jj * 0.4, cx - wn, ty + rb2 * 1.2);
+          c.arc(cx, ty, rb2, Math.PI, 0);
+          c.bezierCurveTo(cx + wn, s0 - jj * 0.4, cx + wb * 0.3, s0, cx + wb, s0 + 3); c.closePath(); c.fill();
+          c.fillStyle = 'rgba(255,255,255,0.4)'; c.beginPath(); c.moveTo(cx - wn * 0.5, ty + rb2); c.lineTo(cx - wn * 0.5 - 0.9, ty + rb2); c.lineTo(cx - wb * 0.45 - 0.9, s0 - 2); c.lineTo(cx - wb * 0.45, s0 - 2); c.closePath(); c.fill();
+          c.globalAlpha = 1;
+        }
+      }
+      SPL.jet = jet.on ? jet.j : 0;
+      /* the droplets: filled teardrops along their flight; each lands with a small ring and a ripple */
       c.fillStyle = col.c;
       drops = drops.filter(function (P) {
-        P.vy += 2600 * dt; P.x += P.vx * dt; P.y += P.vy * dt;
-        if (P.vy > 0 && P.y >= sY(P.x)) { rings.push({ x: P.x, t: 0, r: P.r }); F.push(P.x + pr.left - fr.left, 120 + 60 * P.r, 6); return false; }
-        /* a falling drop stretches a little along its path */
-        var sp = Math.min(1.5, 1 + Math.abs(P.vy) / 900);
-        c.beginPath(); c.ellipse(P.x, P.y, P.r, P.r * sp, Math.atan2(P.vy, P.vx) - Math.PI / 2, 0, 2 * Math.PI); c.fill(); return true;
+        P.vy += G * dt; P.x += P.vx * dt; P.y += P.vy * dt;
+        if (P.vy > 0 && P.y + P.r * 0.5 >= sY(P.x)) { rings.push({ x: P.x, t: 0, r: P.r, jet: !!P.jet }); F.push(P.x + pr.left - fr.left, 110 + 60 * P.r, 6); return false; }
+        teardrop(c, P.x, P.y, P.r, P.vx, P.vy); return true;
       });
-      /* a tiny ring where each drop lands */
+      SPL.drops = drops.filter(function (P) { return !P.jet; }).length; SPL.jetDrop = drops.some(function (P) { return P.jet; }) ? 1 : 0;
       rings = rings.filter(function (Rg) {
-        Rg.t += dt; var u = Rg.t / 0.34; if (u >= 1) { return false; }
-        var rx = 2 + 8 * (1 - Math.pow(1 - u, 2)) * (Rg.r / 2); c.beginPath(); c.ellipse(Rg.x, sY(Rg.x) + 0.5, rx, rx * 0.28, 0, 0, 2 * Math.PI);
-        c.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - u)).toFixed(3) + ')'; c.lineWidth = 1.1; c.stroke(); return true;
+        Rg.t += dt; var u = Rg.t / 0.36; if (u >= 1) { return false; }
+        var rx = 2 + 9 * (1 - Math.pow(1 - u, 2)) * Math.min(1.4, Rg.r / 2.2), ry = Math.min(2.6, rx * 0.28), y0 = sY(Rg.x) + 0.8; /* a flat ring on the surface */
+        c.fillStyle = 'rgba(255,255,255,' + (0.7 * (1 - u)).toFixed(3) + ')'; c.beginPath(); c.ellipse(Rg.x, y0, rx + 1.3, ry + 0.6, 0, 0, 2 * Math.PI); c.ellipse(Rg.x, y0, rx, ry, 0, 0, 2 * Math.PI); c.fill('evenodd'); return true;
       });
-      if (t > 0.4 && !drops.length && !rings.length) { cv.remove(); return false; }
+      if (t > 0.5 && jet.done && !drops.length && !rings.length) { cv.remove(); SPL.done = true; return false; }
       return true;
     });
     wait(500, function () { jumpedLine(); });
@@ -1644,8 +1697,8 @@
     log('mine:offer');
   }
   function mineHTML() {
-    return '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r18="minex" aria-label="Close">' + gl('close') + '</button><span class="r18-ttl"><span class="r18-ttl__s">Example</span></span><span class="r16-top__sp" aria-hidden="true"></span></div>' +
-      '<div class="r18-sbody r18-mp"><h1 class="r18-np__h" id="r18mpt" tabindex="-1">Your part</h1>' +
+    return '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r18="minex" aria-label="Close">' + gl('close') + '</button><span class="r16-top__sp" aria-hidden="true"></span></div>' +
+      '<div class="r18-sbody r18-mp"><h1 class="r18-np__h" id="r18mpt" tabindex="-1">Your part</h1><p class="r18-ex2">Example</p>' +
       '<div class="r18-mp__v"><p class="k-money r18-mp__a" id="r18mpa">' + money(MP.amt) + '</p><button type="button" class="r17-quiet r18-mp__c" data-r18="minechange">Change</button></div>' +
       '<ul class="r18-set r18-mset"><li><button type="button" class="r18-set__r r18-swrow" role="switch" data-r18="mineauto" aria-checked="' + MP.auto + '"><span class="r18-set__t"><span>Add ' + esc(money(CABIN.plan.each) + ' ' + every(CABIN.plan)) + '</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li></ul>' +
       '<p class="r18-note">You can stop any time.</p>' +
@@ -1657,6 +1710,9 @@
     MP.sheet = SH; K15.riseSheet(SH); focusTitle(SH, 'r18mpt'); tick(); log('mine:open');
   }
   function paintMine() { var el = MP.sheet && MP.sheet.el; if (!el) { return; } $('#r18mpa', el).textContent = money(MP.amt); $('#r18mpgo', el).textContent = 'Add ' + money(MP.amt); $('[data-r18="mineauto"]', el).setAttribute('aria-checked', String(MP.auto)); }
+  /* 18f: Add lands like every add (the locked landing, R14 option 2): "+$50" rises from the composer as your money bubble with "On its way ·
+     lands when your bank sends it" (and "· then $20 every week" when the switch is on), your face drops the locked teardrop into the water,
+     and the on-its-way layer shows the new money on top. The balance stays $340 until it lands */
   function addMine() {
     var SH = MP.sheet; if (!SH || MP.done) { return; }
     MP.done = true; MP.sheet = null; tick(true); log('mine:add');
@@ -1664,18 +1720,19 @@
     R15K().closeSheet(SH, function () {
       var l = X.chatList('cabin'), i = l.findIndex(function (x) { return x.h && x.h.indexOf('r18mine') >= 0; }); if (i >= 0) { l.splice(i, 1); }
       if (offer) { if (calm) { offer.remove(); } else { tween(0.16, function (v) { offer.style.opacity = String(1 - v); }, function () { offer.remove(); }); } }
-      var faces = $$('#cstream .r18-sys--f .r18-sys__f img'), from = faces[faces.length - 1];
-      var land = function () {
-        var F = $('#bsea') && $('#bsea')._F; S.bal.cabin += amt; KT.CONTR.you = (KT.CONTR.you || 0) + amt;
-        if (F) { F.depth(R13.level('cabin'), 3); if (!calm) { F.shove(46); } }
-        var pb = $('#pbal'); if (pb) { pb.textContent = money(S.bal.cabin); }
-        log('mine:landed');
-        R13.push('cabin', { k: 'm', m: { id: 'cmine', who: 'you', kind: 'add', amount: amt, pool: 'cabin', sub: auto ? 'and ' + money(CABIN.plan.each) + ' ' + every(CABIN.plan) : 'Just now' } }, true);
-        log('mine:row');
-      };
-      log('mine:drop');
-      if (calm || still || !from || !R13.drip) { land(); return; }
-      R13.drip(from, amt, function () { land(); });
+      S.pend.cabin = Math.round(((S.pend.cabin || 0) + amt) * 100) / 100; S.n = (S.n || 0) + 1;
+      var m = { id: 'cmine', who: 'you', kind: 'add', amount: amt, pool: 'cabin', when: 'Just now', ago: 'Just now', photo: null, cap: null, note: '', react: [], pend: true };
+      if (S.mine) { S.mine.unshift(m); }
+      if (R13.holdPend) { R13.holdPend('cabin', true); }
+      var row = R13.push('cabin', { k: 'mine', m: m }, true);
+      var cap = row && $('.r14-mb__c', row); if (cap && auto) { cap.textContent = 'On its way · lands when your bank sends it · then ' + money(CABIN.plan.each) + ' ' + every(CABIN.plan); }
+      log('mine:bubble');
+      var settle = function () { if (R13.holdPend) { R13.holdPend('cabin', false, 3); } log('mine:landed'); };
+      if (!row || calm || still || !R13.sent) { settle(); log('mine:drop'); return; }
+      R13.sent(row, function () {
+        var f = $('.r14-mb__f', row) || $('.b-av', row); log('mine:drop');
+        R13.drip(f, amt, function () { settle(); setTimeout(function () { if (f) { f.classList.add('is-gone'); } }, 600); });
+      });
     });
   }
 
@@ -1712,12 +1769,12 @@
      bottom with the name and the amount big enough to read at bubble width; no white ground and no "Kayla invited you" (Messages prints the
      title under the image) */
   function showOg() {
-    var app = $('#app'), s = document.createElement('section'), c = COLS[CABIN.col]; s.id = 's-r18og'; s.className = 'k-screen r18-og' + (CABIN.cover ? '' : ' is-water'); app.appendChild(s);
+    var app = $('#app'), s = document.createElement('section'), c = COLS[CABIN.col]; s.id = 's-r18og'; s.className = 'k-screen r18-og' + (CABIN.cover ? '' : ' is-water'); s.style.setProperty('--ca', airOf(c)); app.appendChild(s);
     s.innerHTML = '<div class="r18-og__st" id="r18og" style="--c:' + c.c + ';--cd:' + c.band + ';--cw:' + c.word + '">' + (CABIN.cover ? '<img class="r18-og__ph" src="' + D.photos[CABIN.cover] + '" alt="">' : '') + '<span class="r18-og__sea" id="r18ogsea"></span>' +
-      '<span class="r18-og__w"><b class="r18-og__n">Cabin weekend</b><span class="r18-og__a">$340</span></span></div>';
+      '<span class="r18-og__w"><b class="r18-og__n">Cabin weekend</b><span class="r18-og__a">$340</span>' + (CABIN.cover ? '' : '<span class="r18-og__m">3 in</span><span class="r18-og__f">' + CABIN.members.map(function (id) { return '<img src="' + faceSrc(id) + '" alt="">'; }).join('') + '</span>') + '</span></div>';
     tabs(false);
     /* 18e: with no cover, the water fills the frame edge to edge (its surface just under the top, the slow swell) */
-    KT.Fluid($('#r18ogsea', s), { cls: 'r18-card__fl', color: c.c, deep: c.band, line: 'rgba(255,255,255,.5)', lineW: 1.4, c: 430, damp: 2.4, tiltK: 0, tilt: false, depth: CABIN.cover ? 150 : 306, swell: 2.2, swellS: 0.55, amb: 0, still: true });
+    KT.Fluid($('#r18ogsea', s), { cls: 'r18-card__fl', color: c.c, deep: c.band, line: 'rgba(255,255,255,.5)', lineW: 1.4, c: 430, damp: 2.4, tiltK: 0, tilt: false, depth: CABIN.cover ? 150 : 236, swell: 2.2, swellS: 0.55, amb: 0, still: true });
   }
 
   /* =====================================================================================================================================
@@ -1868,8 +1925,10 @@
     else if (k === 'spender') { var sid = t.getAttribute('data-id'); if (NP && sid !== 'you') { NP.m.touched = true; var on2 = NP.m.spenders.indexOf(sid) < 0; NP.m.spenders = on2 ? NP.m.spenders.concat([sid]) : NP.m.spenders.filter(function (x) { return x !== sid; }); tick(); paintMoney(false); log('spender:' + sid + ':' + on2); } }
     else if (k === 'mstart') { if (NP) { openAmt({ key: 'start', title: 'Start with', sub: 'Each person, when they join', v: NP.m.start, none: 'No start amount', onSet: function (n) { NP.m.start = n; paintMoney(false); } }); } }
     else if (k === 'mauto') { if (NP) { NP.m.auto = !NP.m.auto; tick(true); paintMoney(false); log('auto:' + NP.m.auto); } }
-    else if (k === 'freq') { if (NP) { NP.m.freq = t.getAttribute('data-v'); tick(); paintMoney(true); log('freq:' + NP.m.freq); } }
-    else if (k === 'mcustom') { openCustom(); }
+    else if (k === 'freq') { if (NP) { var fv = t.getAttribute('data-v'); tick();
+        /* Custom opens the stepper sheet; it stays selected once set (and goes back to the last choice if the sheet closes without Set) */
+        if (fv === 'custom') { setSeg(t.parentNode, 'custom', true); openCustom(); log('freq:custom:open'); }
+        else { NP.m.freq = fv; paintMoney(true); log('freq:' + NP.m.freq); } } }
     else if (k === 'meach') { if (NP) { openAmt({ key: 'each', title: 'Each time', sub: 'Each person, ' + every(NP.m), v: NP.m.each, onSet: function (n) { NP.m.each = n; paintMoney(false); } }); } }
     else if (k === 'akey') { amtKey(t.getAttribute('data-k')); }
     else if (k === 'amset') { if (!t.disabled && AM) { amtDone(+AM.v || 0); } }
@@ -1879,7 +1938,7 @@
     else if (k === 'cuplus') { if (CU && CU.n < 30) { CU.n += 1; tick(); paintCustom(false); } }
     else if (k === 'cuunit') { if (CU) { CU.u = t.getAttribute('data-v'); tick(); paintCustom(true); } }
     else if (k === 'cuset') { if (CU && NP) { NP.m.freq = 'custom'; NP.m.cn = CU.n; NP.m.cu = CU.u; var C2 = CU; CU = null; R15K().closeSheet(C2.sheet); tick(); paintMoney(false); log('custom:' + NP.m.cn + ':' + NP.m.cu); } }
-    else if (k === 'cux') { if (CU) { var C3 = CU; CU = null; R15K().closeSheet(C3.sheet); } }
+    else if (k === 'cux') { if (CU) { var C3 = CU; CU = null; R15K().closeSheet(C3.sheet); paintMoney(true); } }
     else if (k === 'share') { invite({}); }
     else if (k === 'invshare') { invite({ pid: t.getAttribute('data-id') }); }
     else if (k === 'cpchoose') { if (CP) { var cp = CP; CP = null; log('cprompt:choose'); CVT = { pid: cp.t.pid || null, share: true }; R15K().closeSheet(cp.sheet, function () { openCover(); }); } }
@@ -1980,7 +2039,7 @@
     else if (kind === 'invite' || kind === 'imsg') { home(function () { showImsg(); }); }
     else if (kind === 'join' || kind === 'cannonball' || kind === 'jump') { playJoin(); }
     else if (kind === 'mine' || kind === 'setupmine') { playMine(); }
-    else if (kind === 'money' || kind === 'step4') { home(function () { openNewPool({ from: 'home', step: 3, name: 'Cabin weekend', col: 'sky', cover: D.photos.r18trail, people: ['ana', 'leo', 'maya'] }); wait(calm ? 0 : 800, function () { npNext(); wait(calm ? 0 : 900, function () { clickEl($('[data-r18="mstart"]', NP.sheet.el)); wait(calm ? 0 : 600, function () { ['5', '0'].forEach(function (k2, i3) { wait(calm ? 0 : 160 * (i3 + 1), function () { clickEl(AM && $('[data-r18="akey"][data-k="' + k2 + '"]', AM.sheet.el)); }); }); wait(calm ? 0 : 700, function () { clickEl(AM && $('#r18amset', AM.sheet.el)); wait(calm ? 0 : 700, function () { clickEl($('[data-r18="mauto"]', NP.sheet.el)); wait(calm ? 0 : 900, function () { clickEl($('#r18custom', NP.sheet.el)); wait(calm ? 0 : 800, function () { clickEl(CU && $('[data-r18="cuunit"][data-v="days"]', CU.sheet.el)); wait(calm ? 0 : 400, function () { clickEl(CU && $('[data-r18="cuplus"]', CU.sheet.el)); wait(calm ? 0 : 500, function () { clickEl(CU && $('[data-r18="cuset"]', CU.sheet.el)); }); }); }); }); }); }); }); }); }); }); }
+    else if (kind === 'money' || kind === 'step4') { home(function () { openNewPool({ from: 'home', step: 3, name: 'Cabin weekend', col: 'sky', cover: D.photos.r18trail, people: ['ana', 'leo', 'maya'] }); wait(calm ? 0 : 800, function () { npNext(); wait(calm ? 0 : 900, function () { clickEl($('[data-r18="mstart"]', NP.sheet.el)); wait(calm ? 0 : 600, function () { ['5', '0'].forEach(function (k2, i3) { wait(calm ? 0 : 160 * (i3 + 1), function () { clickEl(AM && $('[data-r18="akey"][data-k="' + k2 + '"]', AM.sheet.el)); }); }); wait(calm ? 0 : 700, function () { clickEl(AM && $('#r18amset', AM.sheet.el)); wait(calm ? 0 : 700, function () { clickEl($('[data-r18="mauto"]', NP.sheet.el)); wait(calm ? 0 : 900, function () { clickEl($('[data-r18="freq"][data-v="custom"]', NP.sheet.el)); wait(calm ? 0 : 800, function () { clickEl(CU && $('[data-r18="cuunit"][data-v="days"]', CU.sheet.el)); wait(calm ? 0 : 400, function () { clickEl(CU && $('[data-r18="cuplus"]', CU.sheet.el)); wait(calm ? 0 : 500, function () { clickEl(CU && $('[data-r18="cuset"]', CU.sheet.el)); }); }); }); }); }); }); }); }); }); }); }
     else if (kind === 'coverprompt') { home(function () { openNewPool({ from: 'home', step: 3, name: 'Cabin weekend', col: 'sky', cover: null, people: ['ana', 'leo', 'maya'] }); wait(calm ? 0 : 800, function () { var b = $('[data-r18="share"]', NP.sheet.el), sb = $('#r18npb', NP.sheet.el); if (sb) { sb.scrollTop = sb.scrollHeight; } wait(calm ? 0 : 400, function () { clickEl(b); }); }); }); }
     else if (kind === 'sayhi') { home(function () { joinCabin(); openFirst('cabin'); wait(calm ? 0 : 900, function () { var b = $('#r18hi .r18-pill__s'); if (b) { b.click(); } }); }); }
     else if (kind === 'newdm') { home(function () { pushDM('kai', true); wait(calm ? 0 : 700, function () { var b = $('#r18empty .r18-pill__s'); if (b) { b.click(); } }); }); }
@@ -1995,7 +2054,7 @@
     }
   }
   window.R18 = {
-    btn: BTN, MP: MP, CABIN: CABIN, play: play, log: LOG, NP: function () { return NP; }, JN: JN, DM: DM, TH: TH, OF: OF, STACK: STACK, MADE: MADE, COLS: COLS,
+    btn: BTN, MP: MP, CABIN: CABIN, SPL: SPL, play: play, log: LOG, NP: function () { return NP; }, JN: JN, DM: DM, TH: TH, OF: OF, STACK: STACK, MADE: MADE, COLS: COLS,
     inbox: pushInbox, dm: pushDM, newmsg: openNewMsg, newpool: openNewPool, invite: openInvite, imsg: showImsg, web: showWeb, jump: function () { var b = JN.sheet && $('#r18jump', JN.sheet.el); if (b) { jumpIn(b); } },
     start: startPool, next: npNext, colour: function (k) { var b = NP && $('.r18-sw[data-c="' + k + '"]', NP.sheet.el); if (b) { pickColour(b); } }, cover: setCover, pop: popPage, popAll: popAll,
     feel: function () { var i = 0; var go = function () { tick(true); if (++i < 4) { setTimeout(go, 400); } }; go(); }

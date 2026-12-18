@@ -495,18 +495,17 @@ button.r18-set__r:active { opacity: .6; }
 /* ---------- 18e · the invite is colourful (his note: "colors that grab attention, pop ... not white and bland"): the sheet and the web page
    take the Pool's own colour, bold. A sky Pool: sky at the top to sky 2 at the bottom, every word ink; a red Pool: the glossy red, every word
    white (the sun Jump in keeps its ink). Kayla's face gets a 3pt white ring ---------- */
-.r15-sheet.r18-invsh.is-sky, .r18-web.is-sky { background: linear-gradient(180deg, var(--color-sky) 0%, var(--color-sky-2) 100%); }
+.r15-sheet.r18-invsh.is-sky, .r18-web.is-sky { background: linear-gradient(180deg, var(--color-sky-2) 0%, var(--color-sky-3) 100%); } /* 18f: one step lighter than the card's sky band, so the card stands out */
 .r15-sheet.r18-invsh.is-red, .r18-web.is-red { background: linear-gradient(180deg, var(--color-red) 0%, var(--color-red-2) 100%); }
 .r18-invsh .r18-inv__who img, .r18-web .r18-inv__who img { box-shadow: 0 0 0 3px #fff; }
 .r18-invsh .r18-inv, .r18-web .r18-inv { color: var(--color-ink); }
-.r18-invsh :is(.r18-inv__who p, .r18-going__t, .r18-inv__plan, .r18-inv__trust), .r18-web :is(.r18-inv__who p, .r18-going__t, .r18-inv__plan, .r18-inv__trust, .r18-web__logo) { color: var(--color-ink); }
+.r18-invsh :is(.r18-inv__who p, .r18-going__t, .r18-inv__trust), .r18-web :is(.r18-inv__who p, .r18-going__t, .r18-inv__trust, .r18-web__logo) { color: var(--color-ink); }
+.r18-invsh .r18-inv__plan, .r18-web .r18-inv__plan { color: var(--color-ink-2); } /* 18f: the plan line in ink 2 */
 .r18-invsh.is-red :is(.r18-inv__who p, .r18-going__t, .r18-inv__plan, .r18-inv__trust, .r18-textbtn), .r18-web.is-red :is(.r18-inv__who p, .r18-going__t, .r18-inv__plan, .r18-inv__trust, .r18-web__logo) { color: #fff; }
 .r18-invsh.is-red .r15-grab { background: rgba(255, 255, 255, .45); }
 .r18-inv__plan { margin: var(--spacing-sm) 0 var(--spacing-sm); font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); }
 .r18-inv .r18-inv__trust { margin-top: 0; }
 /* the no-cover card: the Pool's water edge to edge, "Cabin weekend" and "$340" on it, nothing else */
-.r18-card.is-water .r18-card__meta, .r18-card.is-water .r18-card__faces { display: none; }
-.r18-card.is-water .k-card__amt { margin-bottom: 0; }
 .r18-og.is-water .r18-og__w { color: var(--cw, var(--color-ink)); }
 /* ---------- 18e · the cover prompt (a small sky sheet) ---------- */
 .r18-cp { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-sm); padding-top: var(--spacing-sm); text-align: center; }
@@ -532,3 +531,53 @@ button.r18-set__r:active { opacity: .6; }
 .r18-mp__go { margin-top: var(--spacing-xl); }
 /* on the sky, a quiet button is white with the hairline-soft shadow (R17: "on a tinted page, quiet is white") */
 .r18-sheet:not(.r18-invsh) .r17-quiet, .r18-mine .r17-quiet { background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+
+/* ---------- 18f · cards lift off colour sheets: the card screen's float shadow and a 1px white 16% top edge (an edge layer over the photo) ---------- */
+.r18-card__edge { position: absolute; inset: 0; z-index: 5; border-radius: inherit; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); pointer-events: none; }
+.r18-sheet .r18-card, .r18-web .r18-card { box-shadow: var(--shadow-float); }
+/* ---------- 18f · a card with no cover reads as water: a lighter air above, the surface 25% down (the engine's water and line), the words on
+   the water under it ---------- */
+.r18-card.is-water .r18-card__bg { background: linear-gradient(180deg, var(--ca) 0%, color-mix(in srgb, var(--c) 80%, #fff) 25%, var(--c) 60%); }
+.r18-card.is-water .k-card__in, .r18-card.is-water.is-tiny .k-card__in { padding-top: calc(var(--w, 350px) / 1.586 * 0.25 + 14px); } /* wholly on the water, clear of the swell and the tilt */
+.r18-inv .r18-card.is-water .r18-card__faces { display: flex; }
+.r18-og.is-water .r18-og__st { background: linear-gradient(180deg, var(--ca) 0%, var(--c) 30%); }
+.r18-og.is-water .r18-og__w { top: 98px; bottom: 26px; justify-content: flex-start; }
+.r18-og__m { font: 700 22px/1.1 var(--font-body); }
+.r18-og__f { position: absolute; right: 0; bottom: 0; display: flex; }
+.r18-og__f img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--c); }
+.r18-og__f img + img { margin-left: -14px; }
+
+/* ---------- 18f · the web page: the sun docked at the bottom safe area, the group above it centred in the space left (no empty field) ---------- */
+.r18-inv__body { display: flex; flex-direction: column; align-items: center; width: 100%; }
+.r18-web__sc { display: flex; flex-direction: column; min-height: 100%; }
+.r18-inv--web { flex: 1; min-height: 100%; box-sizing: border-box; padding-bottom: 0; }
+.r18-inv--web .r18-inv__body { flex: 1; justify-content: center; }
+.r18-inv--web .r18-inv__dock { position: sticky; bottom: 0; margin-top: 0; padding: var(--spacing-sm) 0 calc(var(--k-safe-b) + var(--spacing-lg)); }
+.r18-inv--web .r18-web__logo { margin-bottom: var(--spacing-xl); }
+/* ---------- 18f · on the sky, a sheet's X and back buttons are white with the hairline-soft shadow (as Change) ---------- */
+.r18-sheet .r15-circ { background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+/* ---------- 18f · "Example" as the line under a sheet's title, never alone in the header ---------- */
+.r18-ex2 { margin-top: 2px; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r18-cp .r18-ex2 { margin-top: 0; }
+
+/* ---------- 18f · step 4, tighter: one-line rows at 52 (list-row), Each time right under the control, the opt-in line right under the block ---------- */
+.r18-mset .r18-set__r { min-height: 52px; padding: var(--spacing-xs) 0; }
+.r18-mset { margin-top: var(--spacing-sm); }
+.r18-mset--each { margin-top: var(--spacing-xs); }
+.r18-each__r { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); }
+.r18-each__r > span + span { color: var(--color-ink-2); }
+.r18-mset--each .r18-set__t > span + span { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r18-mset--each [hidden] { display: none; }
+.r18-auto { margin-top: var(--spacing-sm); }
+.r18-optin { margin-top: var(--spacing-xs); }
+.r18-step[data-step="4"] .r18-sect--m { margin: var(--spacing-md) 0 var(--spacing-xs); }
+.r18-step[data-step="4"] .r18-seg__b span { white-space: nowrap; }
+/* 18f · step 4 under 700 tall: a little tighter, so the opt-in line sits above the dock with Add automatically on */
+@media (max-height: 699.98px) {
+  .r18-npsh.is-s4 .r18-npcw { padding-bottom: var(--spacing-xs); }
+  .r18-npsh.is-s4 .r18-npsum { margin-top: var(--spacing-xs); }
+  .r18-npsh.is-s4 .r18-step[data-step="4"] .r18-sect--m { margin: var(--spacing-sm) 0 var(--spacing-xs); }
+  .r18-npsh.is-s4 .r18-step[data-step="4"] .r18-note { margin-top: var(--spacing-xs); }
+  .r18-npsh.is-s4 .r18-step[data-step="4"] .r18-mset { margin-top: var(--spacing-xs); }
+  .r18-npsh.is-s4 .r18-auto { margin-top: var(--spacing-xs); }
+}

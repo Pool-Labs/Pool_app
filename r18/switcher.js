@@ -12,21 +12,21 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=18e';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var V = '?v=18f';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
   var KEY = 'r18e-ratings';                           /* where the ratings live in localStorage (the lock's own) */
   var APP = function () { return window.R18; };       /* the round's API: .play(kind) */
-  var LINK = function (opt, extra) { return location.pathname + '?s=moments' + (extra || '') + '&v=18e&review=1'; };
-  var CUR1 = function () { return '18e'; };
+  var LINK = function (opt, extra) { return location.pathname + '?s=moments' + (extra || '') + '&v=18f&review=1'; };
+  var CUR1 = function () { return '18f'; };
   var LINK2 = LINK, CUR2 = CUR1;
   var NEEDS = {};
   /* Round 18 · the lock (18e, LOCK.md, from his ratings of 17 Dec): no options; only what is new since 18d and still unrated */
-  var ROUND = { title: 'Round 18 · the lock (18e)', status: 'Your ratings, built: messages on Moments behind a button you can’t miss, no white pages or sheets, a money step in New Pool, a colourful invite that works without a photo, and Jump in as a cannonball. Only what’s new is here.',
+  var ROUND = { title: 'Round 18 · the lock (18f)', status: 'Your ratings, built: messages on Moments behind a button you can’t miss, no white pages or sheets, a money step in New Pool, a colourful invite that works without a photo, and Jump in as a cannonball. Only what’s new is here.',
                 optsTitle: '', optsSub: '',
-                topTitle: 'Before | after', topSub: 'The same state in 18d and 18e. Drag across each picture: 18d on the left, 18e on the right. The numbers mark what changed.',
+                topTitle: 'Before | after', topSub: 'The same state in 18d and 18f. Drag across each picture: 18d on the left, 18f on the right. The numbers mark what changed.',
                 changesTitle: 'New', changesSub: 'No before: these are new. Each with its clip or its steps.' };
   var OPTS = [];
   var OPTS2 = null, FMARKS = {};
-  /* before | after (18d → 18e, the same state) */
+  /* before | after (18d → 18f, the same state) */
   var TOP = [
     { title: 'Moments’ messages button', w: 390, h: 844, before: 'x-mom-before', after: 'x-mom-after', play: 'inbox',
       marks: [[340, 50, 'The button in its own colour (glossy red, a white glyph), same corner'], [376, 14, 'The unread count: a sun pill with the number']] },
@@ -34,7 +34,7 @@
       marks: [[195, 40, 'The sheet takes the app’s sky (sky 2 to sky 3), as Home'], [195, 790, 'No white anywhere behind it; fields and cards stay white on top']] },
     { title: 'The invite: white → the Pool’s colour', w: 390, h: 844, before: 'x-invite-before', after: 'x-invite-after', play: 'invite',
       marks: [[36, 420, 'The sheet in the Pool’s own colour, bold'], [232, 312, 'Kayla’s face with a white ring'], [195, 653, 'Kayla’s plan: $50 to start, then $20 a week, if you opt in']] },
-    { title: 'Jump in: the card fill → the cannonball', clipsOnly: true, clips: ['k-cardfill-18d', 'k-cannonball'], caps: ['18d · your card fills', '18e · the cannonball'], play: 'cannonball' }];
+    { title: 'Jump in: the card fill → the cannonball', clipsOnly: true, clips: ['k-cardfill-18d', 'k-cannonball'], caps: ['18d · your card fills', '18f · the cannonball'], play: 'cannonball' }];
   /* new (no before) */
   var CHANGES = [
     { title: 'New Pool · 4 How money works', fresh: true, steps: [['s-np4-start', 'Step 4 as you arrive: Everyone can spend, no start amount, nothing automatic'], ['s-np4', 'Set: $50 each to start, then $20 every week (the card says it)'], ['s-np4-some', 'Some people: tick who can spend (you always can)'], ['s-np4-custom', 'Custom: every 3 days, weeks or months']],

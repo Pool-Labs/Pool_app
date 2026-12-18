@@ -189,7 +189,7 @@ def np4_some(S):
 
 
 def np4_custom(S):
-    tapc(S, '#r18custom', ms=800); tapc(S, '[data-r18="cuunit"][data-v="days"]', ms=300); tapc(S, '[data-r18="cuplus"]', ms=300)
+    tapc(S, '[data-r18="freq"][data-v="custom"]', ms=800); tapc(S, '[data-r18="cuunit"][data-v="days"]', ms=300); tapc(S, '[data-r18="cuplus"]', ms=300)
 
 
 def states():
@@ -387,7 +387,7 @@ def c_money(S, rec):
     for k in '50':
         tapc(S, '[data-r18="akey"][data-k="%s"]' % k, True, 160)
     tapc(S, '#r18amset', True, 800); tapc(S, '[data-r18="mauto"]', True, 900); tapc(S, '[data-r18="freq"][data-v="biweekly"]', True, 600)
-    tapc(S, '#r18custom', True, 800); tapc(S, '[data-r18="cuplus"]', True, 300); tapc(S, '[data-r18="cuset"]', True, 900)
+    tapc(S, '[data-r18="freq"][data-v="custom"]', True, 800); tapc(S, '[data-r18="cuplus"]', True, 300); tapc(S, '[data-r18="cuset"]', True, 900)
 
 
 def c_cprompt(S, rec):
@@ -608,6 +608,9 @@ def check(b):
         if n in ('np4', 'np4-start'):
             v = S.ev("(function(){var s=document.querySelector('.r18-npsh'),c=s.querySelector('.r18-card').getBoundingClientRect();return [Math.round(c.width),Math.round(c.height),s.querySelector('.r15-title').textContent,s.querySelector('.r18-step[data-step=\\'4\\'] .r18-np__h').offsetHeight]})()")
             ok('390 × 664 · %s: the sticky card 168 × 106 and "How money works" in the header\'s title slot (the 26 title dropped at this height)' % n, v[0] == 168 and v[1] == 106 and v[2] == 'How money works' and v[3] == 0, v)
+            if n == 'np4':
+                o = S.ev("(function(){return [document.querySelector('.r18-optin').getBoundingClientRect().bottom,document.getElementById('r18npdock').getBoundingClientRect().top,!document.getElementById('r18auto').hidden]})()")
+                ok('18f · 390 × 664 · step 4 with Add automatically on: the opt-in line sits right under the block, above the dock', o[2] and o[0] <= o[1], o)
         if n == 'np3':
             v = S.ev("(function(){var s=document.querySelector('.r18-npsh'),cd=s.querySelector('.r18-card'),c=cd.getBoundingClientRect(),d=document.getElementById('r18npdock').getBoundingClientRect(),h=s.querySelector('.r18-step[data-step=\\'3\\'] .r18-np__h');var rows=[].filter.call(document.querySelectorAll('#r18npl .r18-prow'),function(r){var b=r.getBoundingClientRect();return b.top>=c.bottom&&b.bottom<=d.top+2});return [Math.round(c.width),Math.round(c.height),rows.length,s.querySelector('.r15-title').textContent,s.querySelector('.r18-ttl__s').textContent,h?h.offsetHeight:-1,getComputedStyle(cd.querySelector('.r18-card__ph')).objectPosition]})()")
             ok('390 × 664 · step 3: "Who’s in?" in the header\'s title slot with "Example" under it (the 26 title dropped at this height); the sticky card 168 × 106, its cover faces-first (50% 30%); four friends show above Start', v[0] == 168 and v[1] == 106 and v[2] >= 4 and v[3] == 'Who’s in?' and v[4] == 'Example' and v[5] == 0 and v[6] == '50% 30%', v)
@@ -620,8 +623,8 @@ def check(b):
 
     # ---- 18d: every small card the round draws: the name wholly on the photo, its bottom ≥ 6pt above the water's surface, at rest and
     # through the swell and the tilt (the phone tilted 25° each way) ----
-    GAPJS = """(function(){return [].filter.call(document.querySelectorAll('#app .r18-card'),function(c){return c.offsetWidth&&c.offsetWidth<=240.5&&c._r18C&&!c.classList.contains('is-covered')&&c.getBoundingClientRect().width>0}).map(function(c){var C=c._r18C,F=C.F,n=c.querySelector('.r18-card__name'),r=c.getBoundingClientRect(),k=r.height/c.offsetHeight,nb=(n.getBoundingClientRect().bottom-r.top)/k,m=1e9;
-      for(var x=0;x<=c.offsetWidth;x+=2){m=Math.min(m,F.sy(x))}return [Math.round(c.offsetWidth),Math.round(c.offsetHeight),+(m-nb).toFixed(2),c.classList.contains('is-tiny')]})})()"""
+    GAPJS = """(function(){return [].filter.call(document.querySelectorAll('#app .r18-card'),function(c){return c.offsetWidth&&c.offsetWidth<=240.5&&c._r18C&&!c.classList.contains('is-covered')&&c.getBoundingClientRect().width>0}).map(function(c){var C=c._r18C,F=C.F,n=c.querySelector('.r18-card__name'),r=c.getBoundingClientRect(),k=r.height/c.offsetHeight,nb=(n.getBoundingClientRect().bottom-r.top)/k,nt=(n.getBoundingClientRect().top-r.top)/k,m=1e9,mx=0,wa=c.classList.contains('is-water');
+      for(var x=0;x<=c.offsetWidth;x+=2){m=Math.min(m,F.sy(x));mx=Math.max(mx,F.sy(x))}return [Math.round(c.offsetWidth),Math.round(c.offsetHeight),+(wa?(nt-mx):(m-nb)).toFixed(2),c.classList.contains('is-tiny'),wa]})})()"""
     def small_cards(S):
         worst = {}
         for g, on in ((0, False), (0.436, True), (-0.436, True), (0, False)):
@@ -629,7 +632,7 @@ def check(b):
             for _ in range(int(1000 / STEP)):
                 S.frame()
                 for c in S.ev(GAPJS):
-                    k = (c[0], c[1], c[3]); worst[k] = min(worst.get(k, 1e9), c[2])
+                    k = (c[0], c[1], c[3], c[4]); worst[k] = min(worst.get(k, 1e9), c[2])
         S.ev("(function(){var T=R12.kit.T;T.on=false;T.g=0})()")
         return worst
     for label, link, h, steps in (('step 3 at 390 × 664 (168 × 106)', A + 's=new&step=3', 664, None), ('step 1, the keyboard up at 390 × 330 (200 × 126)', A + 's=new&step=1', 330, 'name'),
@@ -641,7 +644,7 @@ def check(b):
             S.run(15000)
         w = small_cards(S)
         tiny = [k for k in w if k[1] < 130]
-        ok('small cards · %s: the name sits wholly on the photo, its bottom ≥ 6pt above the surface at rest, through the swell and tilted 25° each way (closest %s pt)' % (label, min(w.values()) if w else '–'), bool(w) and all(v >= 6 for v in w.values()) and all(k[2] for k in tiny), w)
+        ok('small cards · %s: the name sits wholly on the photo, its bottom ≥ 6pt above the surface (18f: on a no-cover water card, wholly on the water, its top ≥ 4pt under the surface) at rest, through the swell and tilted 25° each way (closest %s pt)' % (label, min(w.values()) if w else '–'), bool(w) and all(v >= (4 if k[3] else 6) for k, v in w.items()) and all(k[2] for k in tiny), w)
         S.close()
     S = Session(b, A + 's=new&step=3', h=664, scale=1); S.run(2200)
     v = S.ev("(function(){var c=document.querySelector('.r18-npsh .r18-card'),a=getComputedStyle(c.querySelector('.r18-card__amt')),i=getComputedStyle(c.querySelector('.k-card__in')),f=c.querySelector('.r18-card__faces .k-av').getBoundingClientRect(),F=c._r18C.F;return [a.fontFamily,a.fontSize,i.paddingTop,i.paddingLeft,Math.round(f.width),Math.round(F.lv),c.offsetHeight]})()")
@@ -662,6 +665,31 @@ def check(b):
         px = [im.getpixel((int(g['top'][0]), int(g['top'][1]))), im.getpixel((int(g['bot'][0]), int(g['bot'][1])))] if g else []
         ok('no white background · %s: its %s is alive at the top and the bottom (%s)' % (n, g['k'] if g else '?', ' '.join('#%02X%02X%02X' % c for c in px)), bool(px) and all(min(c) < 246 for c in px), px)
         S.close()
+
+    # ---- 18f · cards lift off colour sheets; no lone "Example" in a header; the share toast above the sun; the red web page ----
+    for n in ('np1', 'np2', 'np3', 'np4', 'cprompt', 'invite', 'invite-red', 'invite-water', 'web', 'web-red'):
+        st = [x for x in states() if x[0] == n][0]
+        S = Session(b, st[1], scale=1); S.run(2200); run_steps(S, st[2]); S.run(400)
+        v = S.ev("""(function(){var cs=[].filter.call(document.querySelectorAll('.r15-sheet[open] .r18-card, .r18-web:not([hidden]) .r18-card'),function(c){return c.offsetWidth&&getComputedStyle(c).visibility!=='hidden'});return cs.map(function(c){var e=c.querySelector('.r18-card__edge');return /-12px/.test(getComputedStyle(c).boxShadow)&&!!e&&/rgba\\(255, 255, 255, 0\\.16\\) 0px 1px 0px 0px inset/.test(getComputedStyle(e).boxShadow)})})()""")
+        ok('18f · %s: every card on the sheet lifts off it (the float shadow and a 1px white 16%% top edge)' % n, bool(v) and all(v), v)
+        S.close()
+    for n in ('np1', 'np3', 'np4', 'np4-amt', 'np4-custom', 'np2-cover', 'np2-goal', 'cprompt', 'mine', 'newmsg'):
+        st = [x for x in states() if x[0] == n][0]
+        S = Session(b, st[1], scale=1); S.run(2200); run_steps(S, st[2]); S.run(400)
+        v = S.ev("""(function(){var bad=[];[].forEach.call(document.querySelectorAll('.r15-sheet[open] .r15-top'),function(t){var tt=t.querySelector('.r15-title'),ex=t.querySelector('.r18-ttl__s');if(ex&&!tt)bad.push('alone');if(!tt&&/Example/.test(t.textContent))bad.push('alone')});
+          [].forEach.call(document.querySelectorAll('.r15-sheet[open] .r18-ex2'),function(e){var p=e.previousElementSibling;if(!p)bad.push('first')});return bad})()""")
+        ok('18f · %s: "Example" is never alone in a header\'s title slot (it is the line under a title)' % n, v == [], v)
+        S.close()
+    S = Session(b, A + 's=new&step=3', scale=1); S.run(2200)
+    S.ev("(function(){var b=document.getElementById('r18npb');b.scrollTop=b.scrollHeight})()"); S.run(200); tapc(S, '[data-r18="share"]', ms=300)
+    v = S.ev("(function(){var t=document.querySelector('#app .r16-toast'),r=t.getBoundingClientRect(),s=document.getElementById('r18npgo').getBoundingClientRect(),h=document.querySelector('.r18-npsh .r15-top').getBoundingClientRect();return [t.textContent,t.classList.contains('is-on'),r.top,r.bottom,s.top,h.bottom]})()")
+    ok('18f · the share toast ("Invite link copied") shows just above the sun, never over the sheet\'s title', v[0] == 'Invite link copied' and v[1] and v[3] <= v[4] - 4 and v[4] - v[3] <= 16 and v[2] > v[5], v)
+    S.close()
+    S = Session(b, A + 's=invite&app=0&col=red', scale=1); S.run(2200)
+    v = S.ev("""(function(){var w=document.getElementById('s-r18web'),sun=w.querySelector('.r17-sun').getBoundingClientRect(),bd=w.querySelector('.r18-inv__body'),items=[].slice.call(bd.children).map(function(e){return e.getBoundingClientRect()}),top=Math.min.apply(null,items.map(function(r){return r.top})),bot=Math.max.apply(null,items.map(function(r){return r.bottom})),br=bd.getBoundingClientRect();
+      return [sun.bottom,innerHeight,top-br.top,br.bottom-bot,sun.top-bot]})()""")
+    ok('18f · the red web page: the sun docked at the bottom safe area, the group above it centred in the space left (no empty red field)', v[1] - v[0] <= 40 and abs(v[2] - v[3]) <= 12, v)
+    S.close()
 
     # ---- where messages live (18e, locked): Moments' messages button, glossy red with a white glyph and the unread count; Home keeps "Just now" ----
     S = Session(b, A + 's=moments', scale=1); S.run(2200)
@@ -799,7 +827,7 @@ def check(b):
     tapc(S, '#r18npgo', ms=1100)
     ok('step 4 "How money works" (26): the card stays (240 × 151); Who can spend as an iOS segmented control (Everyone · Some people, 36 tall in a 44 target), Everyone chosen; the line under it; Start with "Optional"; Add automatically a standard switch, off; the line "Each person opts in…"; sun "Start Cabin weekend"; no dates or times', S.ev("""(function(){var s=document.querySelector('.r18-npsh'),st=s.querySelector('.r18-step[data-step="4"]');if(!st)return false;var c=s.querySelector('.r18-card').getBoundingClientRect(),sg=st.querySelector('.r18-seg'),b=sg.querySelectorAll('.r18-seg__b'),th=sg.querySelector('.r18-seg__t').getBoundingClientRect(),sw=st.querySelector('[data-r18=mauto]'),notes=[].map.call(st.querySelectorAll('.r18-note'),function(n){return n.textContent});
       return st.querySelector('.r18-np__h').textContent==='How money works'&&getComputedStyle(st.querySelector('.r18-np__h')).fontSize==='26px'&&Math.round(c.width)===240&&[].map.call(b,function(x){return x.textContent}).join('|')==='Everyone|Some people'&&Math.round(b[0].getBoundingClientRect().height)===44&&Math.round(th.height)===32&&b[0].getAttribute('aria-checked')==='true'&&
-        notes.join('|')==='Everyone who can spend gets their own card. Everyone can add.|Each person opts in when they join. Nobody is charged without saying yes.'&&document.getElementById('r18startv').textContent==='Optional'&&sw.getAttribute('role')==='switch'&&sw.getAttribute('aria-checked')==='false'&&Math.round(sw.querySelector('.r17-sw').getBoundingClientRect().width)===51&&document.getElementById('r18auto').hidden&&
+        notes.join('|')==='Each person who can spend gets a card. Anyone can add.|Each person opts in when they join. Nobody is charged without saying yes.'&&document.getElementById('r18startv').textContent==='Optional'&&sw.getAttribute('role')==='switch'&&sw.getAttribute('aria-checked')==='false'&&Math.round(sw.querySelector('.r17-sw').getBoundingClientRect().width)===51&&document.getElementById('r18auto').hidden&&
         document.getElementById('r18npgo').textContent==='Start Cabin weekend'&&document.getElementById('r18npsum').hidden&&!/\\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun|Dec|Jan)\\b|\\d ?(am|pm)\\b/.test(st.textContent)})()"""))
     tapc(S, '[data-r18="spend"][data-v="some"]', ms=500)
     ok('Some people: who\'s in as faces (44, the name under in 13) in one row, each with a round check; you always on', S.ev("""(function(){var r=document.getElementById('r18sps');if(r.hidden)return false;var f=[].slice.call(r.querySelectorAll('.r18-sp')),tops=f.map(function(x){return Math.round(x.getBoundingClientRect().top)});
@@ -814,18 +842,21 @@ def check(b):
     tapc(S, '#r18amset', ms=800)
     ok('Set: "Start with · $50 each", and under the card the line "$50 each to start" (13 ink 2)', S.ev("document.getElementById('r18startv').textContent==='$50 each'&&document.getElementById('r18npsum').textContent==='$50 each to start'&&!document.getElementById('r18npsum').hidden&&getComputedStyle(document.getElementById('r18npsum')).fontSize==='13px'&&getComputedStyle(document.getElementById('r18npsum')).color==='rgb(78, 91, 110)'"))
     tapc(S, '[data-r18="mauto"]', ms=700)
-    ok('Add automatically on: the switch fills; Weekly · Every 2 weeks · Monthly (a segmented control, Weekly chosen), a quiet text button Custom, "Each time · $20 each"; the card\'s line "$50 each to start · then $20 every week"', S.ev("""(function(){var a=document.getElementById('r18auto');if(a.hidden)return false;var sw=document.querySelector('[data-r18=mauto]'),b=a.querySelectorAll('.r18-seg__b'),cu=document.getElementById('r18custom');
-      return sw.getAttribute('aria-checked')==='true'&&getComputedStyle(sw.querySelector('.r17-sw')).backgroundColor==='rgb(23, 43, 71)'&&[].map.call(b,function(x){return x.textContent}).join('|')==='Weekly|Every 2 weeks|Monthly'&&b[0].getAttribute('aria-checked')==='true'&&cu.textContent==='Custom'&&Math.round(cu.getBoundingClientRect().height)===44&&getComputedStyle(cu).backgroundColor==='rgba(0, 0, 0, 0)'&&
-        document.getElementById('r18eachv').textContent==='$20 each'&&document.getElementById('r18npsum').textContent==='$50 each to start · then $20 every week'})()"""))
+    ok('18f · Add automatically on: the switch fills; Weekly · 2 weeks · Monthly · Custom (one segmented control, Custom its fourth segment, Weekly chosen); "Each time · $20 each" right under the control; the opt-in line right under the block; the card\'s line "$50 each to start · then $20 every week"', S.ev("""(function(){var a=document.getElementById('r18auto');if(a.hidden)return false;var sw=document.querySelector('[data-r18=mauto]'),sg=a.querySelector('.r18-seg'),b=sg.querySelectorAll('.r18-seg__b'),ea=a.querySelector('[data-r18=meach]').getBoundingClientRect(),op=document.querySelector('.r18-optin').getBoundingClientRect(),ar=a.getBoundingClientRect(),sr=sg.getBoundingClientRect();
+      return sw.getAttribute('aria-checked')==='true'&&getComputedStyle(sw.querySelector('.r17-sw')).backgroundColor==='rgb(23, 43, 71)'&&[].map.call(b,function(x){return x.textContent}).join('|')==='Weekly|2 weeks|Monthly|Custom'&&b[0].getAttribute('aria-checked')==='true'&&!document.getElementById('r18custom')&&
+        ea.top-sr.bottom<=12&&op.top-ar.bottom<=12&&op.top>=ar.bottom-1&&op.bottom<=document.getElementById('r18npdock').getBoundingClientRect().top&&document.getElementById('r18eachv').textContent==='$20 each'&&document.getElementById('r18eachs').hidden&&document.getElementById('r18npsum').textContent==='$50 each to start · then $20 every week'})()"""))
     tapc(S, '[data-r18="freq"][data-v="biweekly"]', ms=500)
-    ok('Every 2 weeks: the line reads "then $20 every 2 weeks"', S.ev("document.getElementById('r18npsum').textContent==='$50 each to start · then $20 every 2 weeks'"))
-    tapc(S, '#r18custom', ms=800)
-    ok('Custom opens a small sheet: "Every 3 weeks" (26), a stepper (− and + 44 round, the number between), the unit as a segmented control (Days · Weeks · Months), sun Set', S.ev("""(function(){var s=document.querySelector('.r18-cush');if(!s)return false;var st=s.querySelectorAll('.r18-stp');return s.querySelector('#r18cut').textContent==='Every 3 weeks'&&st.length===2&&[].every.call(st,function(x){var r=x.getBoundingClientRect();return Math.round(r.width)===44&&Math.round(r.height)===44})&&document.getElementById('r18cun').textContent==='3'&&
+    ok('2 weeks: the line reads "then $20 every 2 weeks"', S.ev("document.getElementById('r18npsum').textContent==='$50 each to start · then $20 every 2 weeks'"))
+    tapc(S, '[data-r18="freq"][data-v="custom"]', ms=800)
+    ok('18f · Custom (the fourth segment) opens a small sheet: "Every 3 weeks" (26), a stepper (− and + 44 round, the number between), the unit as a segmented control (Days · Weeks · Months), sun Set', S.ev("""(function(){var s=document.querySelector('.r18-cush');if(!s)return false;var st=s.querySelectorAll('.r18-stp');return s.querySelector('#r18cut').textContent==='Every 3 weeks'&&st.length===2&&[].every.call(st,function(x){var r=x.getBoundingClientRect();return Math.round(r.width)===44&&Math.round(r.height)===44})&&document.getElementById('r18cun').textContent==='3'&&
       [].map.call(s.querySelectorAll('.r18-seg__b'),function(x){return x.textContent}).join('|')==='Days|Weeks|Months'&&s.querySelector('[data-r18=cuunit][data-v=weeks]').getAttribute('aria-checked')==='true'&&s.querySelector('[data-r18=cuset]').textContent==='Set'})()"""))
+    tapc(S, '[data-r18="cux"]', ms=700)
+    ok('18f · closing Custom without Set goes back to the last choice (2 weeks)', S.ev("document.querySelector('[data-r18=freq][data-v=biweekly]').getAttribute('aria-checked')==='true'&&document.querySelector('[data-r18=freq][data-v=custom]').getAttribute('aria-checked')==='false'"))
+    tapc(S, '[data-r18="freq"][data-v="custom"]', ms=800)
     tapc(S, '[data-r18="cuplus"]', ms=200); tapc(S, '[data-r18="cuunit"][data-v="days"]', ms=400)
     ok('…+ counts up and the unit changes the title: "Every 4 days"', S.ev("document.getElementById('r18cut').textContent==='Every 4 days'"))
     tapc(S, '[data-r18="cuset"]', ms=800)
-    ok('Set: Custom shows its choice ("Custom · Every 4 days"), the segmented control lets go, and the card\'s line reads "then $20 every 4 days"', S.ev("document.getElementById('r18custom').textContent==='Custom · Every 4 days'&&!document.querySelector('[data-r18=freq][aria-checked=true]')&&document.getElementById('r18npsum').textContent==='$50 each to start · then $20 every 4 days'"))
+    ok('18f · after Set, Custom stays selected and its interval is the second line of Each time ("Every 4 days"); the card\'s line reads "then $20 every 4 days"; no underlined link', S.ev("document.querySelector('[data-r18=freq][data-v=custom]').getAttribute('aria-checked')==='true'&&!document.querySelector('[data-r18=freq][data-v=weekly][aria-checked=true]')&&!document.getElementById('r18eachs').hidden&&document.getElementById('r18eachs').textContent==='Every 4 days'&&document.getElementById('r18npsum').textContent==='$50 each to start · then $20 every 4 days'&&!document.getElementById('r18custom')"))
     tapc(S, '[data-r18="freq"][data-v="weekly"]', ms=500)
     ok('the example: Everyone · $50 each · weekly $20 (the line "$50 each to start · then $20 every week")', S.ev("document.getElementById('r18npsum').textContent==='$50 each to start · then $20 every week'&&document.querySelector('[data-r18=spend][data-v=all]').getAttribute('aria-checked')==='true'"))
     S.ev("R18.log.length=0"); tapc(S, '#r18npgo'); vf = []
@@ -862,25 +893,52 @@ def check(b):
       return getComputedStyle(l).backgroundColor==='rgb(233, 233, 235)'&&b.textContent==='Kayla invited you to Cabin weekend'&&getComputedStyle(b).fontSize==='14px'&&getComputedStyle(b).fontWeight==='700'&&d.textContent==='poolapp.co'&&getComputedStyle(d).fontSize==='13px'&&i.naturalWidth===1200&&s.querySelector('.r18-im__bub').textContent==='made us a Pool for the cabin, get\\u00a0in'&&s.querySelector('.r18-im__cap').textContent==='Example · how the invite arrives'})()"""))
     tapc(S, '[data-r18="imlink"]', ms=1000)
     ok('tap the link: with Pool, the app opens to the invite sheet over Home (stepped back, dimmed), never over the Pool\'s chat', S.ev("!!document.querySelector('.r18-invsh')&&document.getElementById('s-home').classList.contains('is-back')&&P8.screen()==='home'"))
-    ok('the invite sheet: Kayla\'s face 40 and "Kayla invited you", the card (the trail cover, the sky band, "Cabin weekend", $340, "3 in"), the going row (faces 28), the trust line (13, ink on the Pool\'s colour), sun Jump in, quiet "Not now"', S.ev("""(function(){var s=document.querySelector('.r18-invsh'),f=s.querySelector('.r18-inv__who img').getBoundingClientRect(),c=s.querySelector('.r18-card');var t=s.querySelector('.r18-inv__trust');
+    ok('the invite sheet: Kayla\'s face 40 and "Kayla invited you", the card (the trail cover, the sky band, "Cabin weekend", $340, "3 in"), the going row (faces 28), the one 13 line "Your own card. Money moves only when you add it.", sun Jump in, quiet "Not now"', S.ev("""(function(){var s=document.querySelector('.r18-invsh'),f=s.querySelector('.r18-inv__who img').getBoundingClientRect(),c=s.querySelector('.r18-card');var t=s.querySelector('.r18-inv__trust');
       return Math.round(f.width)===40&&/^Kayla invited you/.test(s.querySelector('.r18-inv__who p').textContent)&&/trail/.test(c.querySelector('.r18-card__ph').src)&&c.querySelector('.r18-card__name').textContent==='Cabin weekend'&&c.querySelector('.r18-card__amt').textContent==='$340'&&c.querySelector('.r18-card__meta').textContent==='3 in'&&
-        s.querySelectorAll('.r18-gf').length===3&&Math.round(s.querySelector('.r18-gf').getBoundingClientRect().width)===28&&s.querySelector('#r18gt').textContent==='Kayla, Tess and Jules are in'&&t.textContent==='You get your own card. Your money moves only when you add it, and you can leave any time.'&&getComputedStyle(t).fontSize==='13px'&&getComputedStyle(t).color==='rgb(23, 43, 71)'&&
+        s.querySelectorAll('.r18-gf').length===3&&Math.round(s.querySelector('.r18-gf').getBoundingClientRect().width)===28&&s.querySelector('#r18gt').textContent==='Kayla, Tess and Jules are in'&&t.textContent==='Your own card. Money moves only when you add it.'&&getComputedStyle(t).fontSize==='13px'&&getComputedStyle(t).color==='rgb(23, 43, 71)'&&
         s.querySelector('#r18jump').textContent==='Jump in'&&s.querySelector('[data-r18=notnow]').textContent==='Not now'})()"""))
     ok('the invite card\'s words left-aligned as on Home ("3 in" under "$340", not centred); one faces group on the sheet (the card\'s stack hidden, the going row carries the faces)', S.ev("""(function(){var s=document.querySelector('.r18-invsh'),c=s.querySelector('.r18-card'),cr=c.getBoundingClientRect(),a=c.querySelector('.r18-card__amt').getBoundingClientRect(),m=c.querySelector('.r18-card__meta').getBoundingClientRect(),n=c.querySelector('.r18-card__name').getBoundingClientRect();
       var groups=[].filter.call(s.querySelectorAll('.r18-card__faces,.r18-going__f,.k-faces'),function(g){return g.offsetWidth>0&&getComputedStyle(g).display!=='none'&&getComputedStyle(g).visibility!=='hidden'});
       return Math.abs(m.left-a.left)<2&&Math.abs(n.left-a.left)<2&&a.left-cr.left<30&&getComputedStyle(c.querySelector('.r18-card__meta')).textAlign!=='center'&&groups.length===1&&groups[0].classList.contains('r18-going__f')})()"""))
-    ok('the invite sheet is the Pool\'s own colour: a sky Pool is sky (#86CBEB) at the top to sky 2 (#A9E4FF) at the bottom; every word ink; Kayla\'s face with a 3pt white ring; under the going row, Kayla\'s plan "$50 each to start · then $20 every week, if you opt in" (14)', S.ev("""(function(){var s=document.querySelector('.r18-invsh'),bg=getComputedStyle(s).backgroundImage,f=getComputedStyle(s.querySelector('.r18-inv__who img')),pl=s.querySelector('.r18-inv__plan');
-      var words=[].map.call(s.querySelectorAll('.r18-inv__who p, .r18-going__t, .r18-inv__plan, .r18-inv__trust, .r18-textbtn'),function(e){return getComputedStyle(e).color});
-      return /rgb\\(134, 203, 235\\).*rgb\\(169, 228, 255\\)/.test(bg)&&words.every(function(c){return c==='rgb(23, 43, 71)'})&&/rgb\\(255, 255, 255\\) 0px 0px 0px 3px/.test(f.boxShadow)&&pl.textContent==='$50 each to start · then $20 every week, if you opt in'&&getComputedStyle(pl).fontSize==='14px'&&pl.getBoundingClientRect().top>s.querySelector('#r18going').getBoundingClientRect().bottom})()"""))
-    # 18e · Jump in is the cannonball: the order, frame by frame, and nothing above the water after the entry
-    S.ev("R18.log.length=0"); tapc(S, '#r18jump'); fr = []
+    ok('18f · the invite sheet is the Pool\'s own colour one step lighter than the card\'s band (a sky Pool: sky 2 #A9E4FF → sky 3 #DDF4FF), its top pixel lighter than the band; the card lifts off it (the float shadow and a 1px white 16% top edge); Kayla\'s face with a 3pt white ring; under the card the going row, the plan line in ink 2 (14) "$50 each to start · then $20 every week, if you opt in", then one 13 line "Your own card. Money moves only when you add it." and nothing else', S.ev("""(function(){var s=document.querySelector('.r18-invsh'),bg=getComputedStyle(s).backgroundImage,f=getComputedStyle(s.querySelector('.r18-inv__who img')),pl=s.querySelector('.r18-inv__plan'),tr=s.querySelector('.r18-inv__trust'),c=s.querySelector('.r18-card'),cs=getComputedStyle(c),ed=getComputedStyle(c.querySelector('.r18-card__edge'));
+      var ink=[].map.call(s.querySelectorAll('.r18-inv__who p, .r18-going__t, .r18-inv__trust, .r18-textbtn'),function(e){return getComputedStyle(e).color});var body=s.querySelector('.r18-inv__body'),kids=[].slice.call(body.children).map(function(e){return e.className.split(' ')[0]});
+      return /rgb\\(169, 228, 255\\).*rgb\\(221, 244, 255\\)/.test(bg)&&ink.every(function(x){return x==='rgb(23, 43, 71)'})&&getComputedStyle(pl).color==='rgb(78, 91, 110)'&&/rgb\\(255, 255, 255\\) 0px 0px 0px 3px/.test(f.boxShadow)&&pl.textContent==='$50 each to start · then $20 every week, if you opt in'&&getComputedStyle(pl).fontSize==='14px'&&
+        tr.textContent==='Your own card. Money moves only when you add it.'&&getComputedStyle(tr).fontSize==='13px'&&kids.join(',')==='r18-inv__who,r18-inv__cw,r18-going,r18-inv__plan,r18-inv__trust'&&/-12px/.test(cs.boxShadow)&&/rgba\\(255, 255, 255, 0\\.16\\) 0px 1px 0px 0px inset/.test(ed.boxShadow)})()"""))
+    import io as _io
+    im = Image.open(_io.BytesIO(S.pg.screenshot())).convert('RGB'); bx = S.ev("(function(){var s=document.querySelector('.r18-invsh').getBoundingClientRect(),c=document.querySelector('.r18-invsh .r18-card').getBoundingClientRect();return [s.top+24,c.left+c.width*0.7,c.bottom-14]})()")
+    top_px, band_px = im.getpixel((6, int(bx[0]))), im.getpixel((int(bx[1]), int(bx[2])))
+    ok('…the sheet\'s top pixel (%s) is lighter than the card\'s band (%s), so the card stands out' % ('#%02X%02X%02X' % top_px, '#%02X%02X%02X' % band_px), lum(top_px) > lum(band_px) + 0.08, (top_px, band_px))
+
+    # 18e/18f · Jump in is the cannonball: the order, frame by frame; the flight clear of words; the splash as water (fills only, the crown's
+    # peak, nothing left above the surface 900ms after the entry but the jet's last drop); nothing of the face above the water after it
+    S.ev("""(function(){window.__strokes=0;var P=CanvasRenderingContext2D.prototype;['stroke','strokeRect','strokeText'].forEach(function(n){var o=P[n];P[n]=function(){if(this.canvas&&this.canvas.classList&&this.canvas.classList.contains('r18-cbfx')){window.__strokes++}return o.apply(this,arguments)}})})()""")
+    S.ev("R18.log.length=0"); tapc(S, '#r18jump'); fr = []; hits = []; spl = []; px900 = None; tent = None
+    TEXTBOX = """(function(){var w=document.querySelector('.r18-cb');if(!w||R18.log.some(function(l){return l[0]==='jump:entry'}))return null;var im=w.querySelector('img').getBoundingClientRect(),cx=im.left+im.width/2,cy=im.top+im.height/2,R=im.width/2;
+      var out=[],tw=document.createTreeWalker(document.getElementById('s-pool'),NodeFilter.SHOW_TEXT,null),n;while((n=tw.nextNode())){if(!n.textContent.trim())continue;var e=n.parentElement;if(e.closest('[aria-hidden=true],svg,.b-comp'))continue;var rg=document.createRange();rg.selectNodeContents(n);
+        [].forEach.call(rg.getClientRects(),function(r){if(!r.width)return;var dx=Math.max(r.left-cx,0,cx-r.right),dy=Math.max(r.top-cy,0,cy-r.bottom);if(dx*dx+dy*dy<R*R)out.push(n.textContent.trim().slice(0,24))})}
+      return out})()"""
     for k in range(int(2600 / STEP)):
-        S.frame(); fr.append(S.ev("""(function(){var w=document.querySelector('.r18-cb');if(!w)return [0,0,0];var img=w.querySelector('img').getBoundingClientRect(),h=document.getElementById('bsea'),F=h&&h._F;if(!F||!F.W)return [1,0,0];
-          var r=F.cv.getBoundingClientRect(),cp=getComputedStyle(w).clipPath,top=1e9;for(var x=img.left;x<=img.right;x+=4){top=Math.min(top,r.top+F.sy(x-r.left))}
-          /* how much of the face shows above the water: its box above the surface, inside the clip */
+        S.frame()
+        fr.append(S.ev("""(function(){var w=document.querySelector('.r18-cb');if(!w)return [0,0,0];var img=w.querySelector('img').getBoundingClientRect(),h=document.getElementById('bsea'),F=h&&h._F;if(!F||!F.W)return [1,0,0];
+          var r=F.cv.getBoundingClientRect(),top=1e9;for(var x=img.left;x<=img.right;x+=4){top=Math.min(top,r.top+F.sy(x-r.left))}
           return [1,Math.max(0,top-img.top),R18.log.some(function(l){return l[0]==='jump:entry'})?1:0]})()"""))
+        tb = S.ev(TEXTBOX)
+        if tb:
+            hits += tb
+        st = S.ev("(function(){var s=R18.SPL;return [s.t,s.crown,s.drops,s.jet,s.jetDrop,s.peak,s.done]})()")
+        spl.append(st)
+        if px900 is None and st[0] >= 0.9 and not st[6]:
+            px900 = S.ev("""(function(){var cv=document.querySelector('.r18-cbfx');if(!cv)return {n:0,gone:true};var h=document.getElementById('bsea'),F=h._F,fr=F.cv.getBoundingClientRect(),cr=cv.getBoundingClientRect(),d=cv.width/cr.width,c=cv.getContext('2d'),img=c.getImageData(0,0,cv.width,cv.height).data,n=0,jet=0;
+              for(var X=0;X<cv.width;X+=2){var sx=cr.left+X/d,surf=fr.top+F.sy(sx-fr.left)-cr.top-4;for(var Y=0;Y<Math.max(0,surf*d);Y+=2){if(img[(Y*cv.width+X)*4+3]>20){n++;}}}
+              return {n:n,jetDrop:R18.SPL.jetDrop}})()""")
     L = S.ev(LOGJS)
-    ok('Jump in, in order: the sun squashes (a tick), your face lifts from it, the sheet slides away as the Pool rises behind, the face flies one arc and enters the water (a heavy thump, the splash sound), the crown, the jet 160ms later, the composer bobs, then "You jumped in"', 0 <= idx(L, 'jump:squash') < idx(L, 'jump:lift') <= idx(L, 'jump:sheet') < idx(L, 'jump:fly') < idx(L, 'jump:entry') <= idx(L, 'jump:crown') and idx(L, 'jump:entry') < idx(L, 'jump:jet') and idx(L, 'jump:entry') < idx(L, 'jump:bob') < idx(L, 'jump:line') and idx(L, 'jump:entry') < idx(L, 'jump:sound') and 'thump' in L and 'tick' in L, L)
+    ok('Jump in, in order: the sun squashes (a tick), the chat clears the flight, your face lifts from the button, the sheet slides away as the Pool rises behind, the face flies one arc and enters the water (a heavy thump, the splash sound), the crown, the jet 160ms later, the composer bobs, then "You jumped in"', 0 <= idx(L, 'jump:squash') < min([i for i, x in enumerate(L) if x.startswith('jump:clear')] or [99]) < idx(L, 'jump:lift') <= idx(L, 'jump:sheet') < idx(L, 'jump:fly') < idx(L, 'jump:entry') <= idx(L, 'jump:crown') and idx(L, 'jump:entry') < idx(L, 'jump:jet') and idx(L, 'jump:entry') < idx(L, 'jump:bob') < idx(L, 'jump:line') and idx(L, 'jump:entry') < idx(L, 'jump:sound') and 'thump' in L and 'tick' in L, L)
+    ok('18f · the flight never crosses words: before the lift the chat scrolls so its last item sits at least 160pt above the water, and on every frame of the arc the face\'s circle meets no text box', not hits, sorted(set(hits))[:6])
+    ok('18f · the splash is water, not a drawing: no stroked outline anywhere in it (fills only)', S.ev('window.__strokes') == 0, S.ev('window.__strokes'))
+    peak = max(st[5] for st in spl if st)
+    ok('18f · the crown: a filled sheet of the Pool\'s water about 1.3× the face\'s width, its peak 50–70pt (%dpt), then it collapses back into the surface' % round(peak), 50 <= peak <= 70 and any(st[1] == 0 and st[0] > 0.45 for st in spl), peak)
+    ok('18f · …its 10 tines pinch off into droplets (filled teardrops along their flight, each leaving a ring), and the jet (one tapered column, about 90pt) pinches one drop off its tip', 'jump:droplets' in L and 'jump:jetdrop' in L and max(st[3] for st in spl) >= 80 and max(st[2] for st in spl) >= 8, (max(st[3] for st in spl), max(st[2] for st in spl)))
+    ok('18f · 900ms after the entry nothing of the splash is above the surface except the jet\'s last drop falling (pixels on the splash canvas above the surface: %s)' % (px900 or {}).get('n'), px900 is not None and (px900.get('n', 0) == 0 or (px900.get('jetDrop') and px900.get('n', 0) < 120)) and all((not st or st[0] < 0.9 or (st[1] == 0 and st[2] == 0 and st[3] == 0)) for st in spl), px900)
     after = [f for f in fr if f[0] and f[2]]
     ok('…the face pierces the surface and sinks out of sight: after the entry nothing of it shows above the water, and it is gone (nothing floats)', S.ev("!document.querySelector('.r18-cb')") and 'jump:under' in L and all(f[1] <= 0.5 or (k < 6) for k, f in enumerate(after)), [round(f[1], 1) for f in after][:12])
     ok('…no card fill: no surge, no slosh, no "Your card for Cabin weekend", no Add to Apple Wallet; the level doesn\'t change (a face adds no money)', not any(x.startswith(('fill:', 'slosh:')) for x in L) and S.ev("document.querySelector('#s-pool #pbal').textContent==='$340'&&!document.querySelector('.r18-invsh')"))
@@ -898,7 +956,7 @@ def check(b):
       return s.querySelector('#r18mpt').textContent==='Your part'&&a.textContent==='$50'&&getComputedStyle(a).fontFamily.indexOf('Titan One')>=0&&getComputedStyle(a).fontSize==='34px'&&s.querySelector('[data-r18=minechange]').textContent==='Change'&&sw.getAttribute('aria-checked')==='false'&&/Add \\$20 every week/.test(sw.textContent)&&n.textContent==='You can stop any time.'&&getComputedStyle(n).fontSize==='13px'&&document.getElementById('r18mpgo').textContent==='Add $50'&&/rgb\\(169, 228, 255\\)/.test(getComputedStyle(s).backgroundImage)})()"""))
     tapc(S, '[data-r18="mineauto"]', ms=300)
     S.ev("R18.log.length=0"); tapc(S, '#r18mpgo'); S.run(3400); L = S.ev(LOGJS)
-    ok('Add $50: the sheet drops, the locked drop falls from your face into the water, your receipt row "+$50" with "and $20 every week", and the balance reads $390; the water rose (0.3pt per dollar)', 0 <= idx(L, 'mine:add') < idx(L, 'mine:drop') < idx(L, 'mine:landed') < idx(L, 'mine:row') and S.ev("""(function(){var st=document.getElementById('cstream'),r=st.querySelector('[data-m=cmine]');return !!r&&/\\+\\$50/.test(r.textContent)&&/and \\$20 every week/.test(r.textContent)&&document.querySelector('#s-pool #pbal').textContent==='$390'&&!document.getElementById('r18mine')&&!document.querySelector('.r18-mpsh')&&Math.abs(document.getElementById('bsea')._F.tg-R13B.level('cabin'))<0.5})()"""), L)
+    ok('18f · Add $50 lands like every add (the locked landing): the sheet drops, "+$50" rises as your money bubble with "On its way · lands when your bank sends it · then $20 every week", your face drops the locked teardrop, the on-its-way layer shows it, and the balance stays $340 (no receipt row)', 0 <= idx(L, 'mine:add') < idx(L, 'mine:bubble') < idx(L, 'mine:drop') < idx(L, 'mine:landed') and S.ev("""(function(){var st=document.getElementById('cstream'),b=st.querySelector('.b-mb[data-m=cmine] .r14-mb'),cap=st.querySelector('.b-mb[data-m=cmine] .r14-mb__c');return !!b&&/\\+\\$50/.test(b.textContent)&&cap.textContent==='On its way · lands when your bank sends it · then $20 every week'&&document.querySelector('#s-pool #pbal').textContent==='$340'&&!st.querySelector('.b-rc[data-m=cmine]')&&!document.getElementById('r18mine')&&!document.querySelector('.r18-mpsh')&&S.pend.cabin===50&&Math.abs(document.getElementById('bsea')._F.tg-R13B.level('cabin'))<0.5})()""".replace('S.pend', 'P8.x().S.pend')), L)
     S.close()
     # the invite in a red Pool's colour, and with no cover
     S = Session(b, A + 's=invite&col=red', scale=1); S.run(2200)
@@ -906,8 +964,8 @@ def check(b):
       return s.classList.contains('is-red')&&/rgb\\(217, 48, 66\\).*rgb\\(163, 16, 31\\)/.test(bg)&&words.every(function(c){return c==='rgb(255, 255, 255)'})&&getComputedStyle(document.getElementById('r18jump')).color==='rgb(23, 43, 71)'&&R18.MADE&&true})()"""))
     S.close()
     S = Session(b, A + 's=invite&cover=0', scale=1); S.run(2200)
-    ok('&cover=0: the card is the Pool\'s water edge to edge (no photo, the surface just under its top edge, its slow swell), "Cabin weekend" and "$340" on it and nothing else', S.ev("""(function(){var c=document.querySelector('.r18-invsh .r18-card');if(!c)return false;var F=c._r18C.F,ph=c.querySelector('.r18-card__ph');
-      return c.classList.contains('is-water')&&ph.hidden&&F.lv>c.offsetHeight-12&&c.querySelector('.r18-card__name').textContent==='Cabin weekend'&&c.querySelector('.r18-card__amt').textContent==='$340'&&getComputedStyle(c.querySelector('.r18-card__meta')).display==='none'&&getComputedStyle(c.querySelector('.r18-card__faces')).display==='none'})()"""))
+    ok('18f · &cover=0: the card reads as water: its surface line 20–30% down (with its slow swell and the lighter line), the water deepening to the bottom, a lighter air above; "Cabin weekend", "$340", the faces and "3 in" on the water, under the surface', S.ev("""(function(){var c=document.querySelector('.r18-invsh .r18-card');if(!c)return false;var C=c._r18C,F=C.F,H=c.offsetHeight,ph=c.querySelector('.r18-card__ph'),k=(H-F.lv)/H,n=c.querySelector('.r18-card__name').getBoundingClientRect(),cr=c.getBoundingClientRect(),mx=0;for(var x=0;x<=F.W;x+=2){mx=Math.max(mx,F.sy(x))}
+      return c.classList.contains('is-water')&&ph.hidden&&k>=0.2&&k<=0.3&&!!F.o.line&&F.o.deep!==F.o.color&&n.top-cr.top>=mx+4&&c.querySelector('.r18-card__name').textContent==='Cabin weekend'&&c.querySelector('.r18-card__amt').textContent==='$340'&&c.querySelector('.r18-card__meta').textContent==='3 in'&&getComputedStyle(c.querySelector('.r18-card__faces')).display!=='none'&&c.querySelectorAll('.r18-card__faces img').length===3})()"""), S.ev("(function(){var c=document.querySelector('.r18-invsh .r18-card'),F=c._r18C.F;return [(c.offsetHeight-F.lv)/c.offsetHeight]})()"))
     S.close()
     S = Session(b, A + 's=imsg&cover=0', scale=1); S.run(2200)
     ok('…and in Messages its bubble carries the water og image (img/og-cabin-water.png)', S.ev("/og-cabin-water\\.png/.test(document.querySelector('.r18-im__link img').src)&&document.querySelector('.r18-im__link img').naturalWidth===1200"))
@@ -927,14 +985,14 @@ def check(b):
     ok('…and from the creator\'s invite row too (a Pool with no cover): the prompt first; Share without one goes straight to the share', 0 <= idx(L, 'cprompt:open') < idx(L, 'cprompt:skip') < idx(L, 'share'), L)
     S.close()
     S = Session(b, A + 's=invite&app=0', scale=1); S.run(2200)
-    ok('without Pool (&app=0): the web page in the Pool\'s colour (sky to sky 2): "Pool" in Titan One 20, Kayla\'s face and "Kayla invited you", the same card, the going row, Kayla\'s plan, the trust line, sun "Get Pool to jump in"; nothing else', S.ev("""(function(){var s=document.getElementById('s-r18web');if(!s||s.hidden)return false;var l=s.querySelector('.r18-web__logo');return l.textContent==='Pool'&&getComputedStyle(l).fontFamily.indexOf('Titan One')>=0&&getComputedStyle(l).fontSize==='20px'&&!!s.querySelector('.r18-card')&&!!s.querySelector('.r18-going')&&s.querySelectorAll('button').length===1&&s.querySelector('.r17-sun').textContent==='Get Pool to jump in'&&/rgb\\(134, 203, 235\\)/.test(getComputedStyle(s).backgroundImage)&&!!s.querySelector('.r18-inv__plan')})()"""))
+    ok('without Pool (&app=0): the web page in the Pool\'s colour (sky 2 to sky 3): "Pool" in Titan One 20, Kayla\'s face and "Kayla invited you", the same card, the going row, Kayla\'s plan, the trust line, sun "Get Pool to jump in"; nothing else', S.ev("""(function(){var s=document.getElementById('s-r18web');if(!s||s.hidden)return false;var l=s.querySelector('.r18-web__logo');return l.textContent==='Pool'&&getComputedStyle(l).fontFamily.indexOf('Titan One')>=0&&getComputedStyle(l).fontSize==='20px'&&!!s.querySelector('.r18-card')&&!!s.querySelector('.r18-going')&&s.querySelectorAll('button').length===1&&s.querySelector('.r17-sun').textContent==='Get Pool to jump in'&&/rgb\\(169, 228, 255\\)/.test(getComputedStyle(s).backgroundImage)&&!!s.querySelector('.r18-inv__plan')})()"""))
     tapc(S, '.r18-web .r17-sun', ms=300)
     ok('…its button: the toast "Example · sign-up is Round 19"', 'toast:Example · sign-up is Round 19' in S.ev(LOGJS))
     S.close()
     jp = (ROOT / 'r18' / 'j' / 'index.html').read_text() if (ROOT / 'r18' / 'j' / 'index.html').exists() else ''
-    ok('the link page /r18/j/: og:title "Kayla invited you to Cabin weekend", og:description "Jump in on Pool · Example", og:image the absolute 1200 × 630 og-cabin.png, forwarding to /r18/?s=invite&v=18e', 'content="Kayla invited you to Cabin weekend"' in jp and 'content="Jump in on Pool · Example"' in jp and 'https://pool-app-prototypes.vercel.app/r18/img/og-cabin.png' in jp and 's=invite&amp;v=18e' in jp.replace('s=invite&v=18e', 's=invite&amp;v=18e') and not any(('v=18' + x) in jp for x in 'abcd') and Image.open(ROOT / 'r18' / 'img' / 'og-cabin.png').size == (1200, 630))
+    ok('the link page /r18/j/: og:title "Kayla invited you to Cabin weekend", og:description "Jump in on Pool · Example", og:image the absolute 1200 × 630 og-cabin.png, forwarding to /r18/?s=invite&v=18f', 'content="Kayla invited you to Cabin weekend"' in jp and 'content="Jump in on Pool · Example"' in jp and 'https://pool-app-prototypes.vercel.app/r18/img/og-cabin.png' in jp and 's=invite&amp;v=18f' in jp.replace('s=invite&v=18f', 's=invite&amp;v=18f') and not any(('v=18' + x) in jp for x in 'abcde') and Image.open(ROOT / 'r18' / 'img' / 'og-cabin.png').size == (1200, 630))
     jp2 = (ROOT / 'r18' / 'j2' / 'index.html').read_text() if (ROOT / 'r18' / 'j2' / 'index.html').exists() else ''
-    ok('18e · /r18/j2/ (the no-photo invite: a query can\'t change Open Graph tags): og:image the absolute og-cabin-water.png, forwarding to /r18/?s=invite&cover=0&v=18e', 'https://pool-app-prototypes.vercel.app/r18/img/og-cabin-water.png' in jp2 and 'content="Kayla invited you to Cabin weekend"' in jp2 and 's=invite&amp;cover=0&amp;v=18e' in jp2 and Image.open(ROOT / 'r18' / 'img' / 'og-cabin-water.png').size == (1200, 630))
+    ok('18e · /r18/j2/ (the no-photo invite: a query can\'t change Open Graph tags): og:image the absolute og-cabin-water.png, forwarding to /r18/?s=invite&cover=0&v=18f', 'https://pool-app-prototypes.vercel.app/r18/img/og-cabin-water.png' in jp2 and 'content="Kayla invited you to Cabin weekend"' in jp2 and 's=invite&amp;cover=0&amp;v=18f' in jp2 and Image.open(ROOT / 'r18' / 'img' / 'og-cabin-water.png').size == (1200, 630))
     for ogn in ('og-cabin', 'og-cabin-water'):
         im = Image.open(ROOT / 'r18' / 'img' / (ogn + '.png')).convert('RGB'); W, H = im.size
         edge = [im.getpixel((x, y)) for x in range(0, W, 6) for y in (0, 1, H - 2, H - 1)] + [im.getpixel((x, y)) for y in range(0, H, 6) for x in (0, 1, W - 2, W - 1)]
@@ -943,7 +1001,7 @@ def check(b):
     for q in ('', '&cover=0'):
         c = b.new_context(viewport={'width': 600, 'height': 315}, device_scale_factor=2); pg = c.new_page(); pg.route('http://pool.local/**', handle); pg.route('https://**', lambda r: r.abort())
         pg.goto('http://pool.local/' + A + 's=og&still=1' + q); pg.wait_for_timeout(1500)
-        m = pg.evaluate("(function(){var n=document.querySelector('.r18-og__n'),a=document.querySelector('.r18-og__a'),r=n.getBoundingClientRect(),st=document.getElementById('r18og');return {fs:parseFloat(getComputedStyle(n).fontSize)*2,h:r.height*2,afs:parseFloat(getComputedStyle(a).fontSize)*2,t:n.textContent+'|'+a.textContent,inv:/invited/.test(st.textContent),cover:!!st.querySelector('img')}})()"); c.close()
+        m = pg.evaluate("(function(){var n=document.querySelector('.r18-og__n'),a=document.querySelector('.r18-og__a'),r=n.getBoundingClientRect(),st=document.getElementById('r18og');return {fs:parseFloat(getComputedStyle(n).fontSize)*2,h:r.height*2,afs:parseFloat(getComputedStyle(a).fontSize)*2,t:n.textContent+'|'+a.textContent,inv:/invited/.test(st.textContent),cover:!!st.querySelector('.r18-og__ph')}})()"); c.close()
         ok('…%s: the name text at least 60px tall in the 1200 frame (the name %dpx, the amount %dpx); no "Kayla invited you" inside it%s' % ('og-cabin' if not q else 'og-cabin-water', m['fs'], m['afs'], '' if not q else '; no photo, the water edge to edge'), m['fs'] >= 60 and m['h'] >= 60 and m['afs'] >= 100 and m['t'] == 'Cabin weekend|$340' and not m['inv'] and m['cover'] == (not q), m)
     imh = (ROOT / 'r18' / 'r18.js').read_text()
     ok('Kayla\'s bubble never leaves "in" alone: a non-breaking space before "in" ("get\\u00a0in")', 'get\\u00a0in' in imh or 'get\u00a0in' in imh)
@@ -979,7 +1037,7 @@ def check(b):
     # ---- reduced motion: the flows complete with crossfades, no drops or flights, no splash ----
     for label, link, wait_ms, js in (('New Pool from Home (four steps)', A + 's=home&r18=create', 16000, "P8.screen()==='pool'&&R18.log.some(function(l){return l[0]==='wallet:front:np1'})&&!R18.log.some(function(l){return l[0]==='drop:fall'})"),
                                      ('Jump in (the sheet crossfades to the Pool page; no flight, no splash)', A + 's=invite&r18=join', 6000, "P8.screen()==='pool'&&R18.log.some(function(l){return l[0]==='jump:fade'})&&R18.log.some(function(l){return l[0]==='jump:line'})&&!R18.log.some(function(l){return /^jump:(lift|fly|entry|crown|jet)/.test(l[0])})&&!document.querySelector('.r18-cb,.r18-cbfx')"),
-                                     ('Set up mine (the drop falls at once)', A + 's=home&r18=mine', 9000, "R18.log.some(function(l){return l[0]==='mine:row'})&&document.querySelector('#s-pool #pbal').textContent==='$390'")):
+                                     ('Set up mine (it lands as your money bubble, the balance held)', A + 's=home&r18=mine', 9000, "R18.log.some(function(l){return l[0]==='mine:landed'})&&document.querySelector('#s-pool #pbal').textContent==='$340'&&!!document.querySelector('#cstream .b-mb[data-m=cmine] .r14-mb')")):
         S = Session(b, link, scale=1, reduced=True); S.run(wait_ms)
         ok('reduced motion · %s completes' % label, S.ev(js))
         S.close()
