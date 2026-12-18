@@ -1,11 +1,10 @@
-/* Pool · Round 18 · New Pool, joining and DMs (16 Dec 2026). Built on the R17 final (17h/17i): r17.js and everything under it, as locked.
-   Three things, one round (BRIEF.md; the design is decided there):
-     1 · Starting a Pool: a sheet over the current screen, three steps, and the card is the progress (name it, make it yours, who's in), from
-         Home, from New message, from a DM's + and from Drippy in a DM; an open Pool from Discover asks How often (once, weekly, monthly)
-     2 · The other end of the invite: the link in Messages (?s=imsg), the invite sheet (?s=invite, &app=0 the web page), Jump in (your face
-         joins, your card fills), and a new member's first minute (?s=pool&p=cabin&first=1)
-     3 · DMs: the thread (the Pool chat's locked parts, no money, no water), New message, requests, starting a Pool from a DM, and where the
-         inbox lives: ?msg=1 Messages on Moments · ?msg=2 every chat behind one button on Pools · ?msg=3 Chats right on Pools (default 1)
+/* Pool · Round 18 · New Pool, joining and DMs (16 Dec 2026; 18e, the lock, from his ratings of 17 Dec, LOCK.md). Built on the R17 final
+   (17h/17i): r17.js and everything under it, as locked.
+     1 · Starting a Pool: a sky sheet over the current screen, four steps, and the card is the progress (name it, make it yours, who's in,
+         how money works), from Home, from New message, from a DM's + and from Drippy in a DM; an open Pool from Discover asks How often
+     2 · The other end of the invite: the link in Messages (?s=imsg), the invite sheet in the Pool's own colour (?s=invite, &app=0 the web
+         page, &cover=0 no photo, &col=red a red Pool), Jump in (the cannonball), and a new member's first minute (Set up mine)
+     3 · DMs: the thread, New message, requests, starting a Pool from a DM; messages live on Moments (its red messages button, &btn=red|sun|ink)
    Familiar patterns come from shipped apps (r18/REFS.md, Mobbin), named where they're used. Reuses: R12.kit (tick, thump, springs, the frame
    loop, the gyroscope, the water engine Fluid), R15.kit (the sheet, stacked sheets), R16 (the toast, the covered card colours), R17 (the friend's
    page, the sticker popover's look, Your plans), R13B (the Pool page and its chat, the stickers). Names, photos, places and amounts are examples. */
@@ -17,17 +16,17 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function sec(n) { return document.getElementById('s-' + n); }
 
-  /* ---------- the option: where messages live. ?msg=, never ?opt= (R16 lesson: older rounds' copied files read opt) ---------- */
-  var MSG = /^[123]$/.test(qs.get('msg') || '') ? qs.get('msg') : '1';
-  html.setAttribute('data-msg', MSG);
+  /* ---------- 18e: messages live on Moments (option 1 locked); the button's colour is his to pick on his phone: &btn=red|sun|ink ---------- */
+  var BTN = /^(red|sun|ink)$/.test(qs.get('btn') || '') ? qs.get('btn') : 'red';
+  html.setAttribute('data-btn', BTN);
   var VQ = qs.get('v') || '';
   var BOOT = { s: qs.get('s') || '', who: qs.get('who') || 'nia', step: +(qs.get('step') || 1), r: qs.get('r18') || '', p: qs.get('p') || '', first: qs.get('first') === '1',
-               app: qs.get('app') !== '0', often: qs.get('often') || '' };
-  /* the app rewrites the address on every screen (app.js at()), dropping what it doesn't know: keep ?msg= and ?v= on every rewrite */
+               app: qs.get('app') !== '0', often: qs.get('often') || '', cover: qs.get('cover') !== '0', col: qs.get('col') === 'red' ? 'red' : 'sky' };
+  /* the app rewrites the address on every screen (app.js at()), dropping what it doesn't know: keep ?v=, &btn=, &cover= and &col= */
   (function () {
     var RS0 = history.replaceState.bind(history);
     history.replaceState = function (st, t, url) {
-      try { if (url != null) { var u = new URL(url, location.href); if (!u.searchParams.has('msg')) { u.searchParams.set('msg', MSG); } if (VQ && !u.searchParams.has('v')) { u.searchParams.set('v', VQ); } url = u.pathname + u.search + u.hash; } } catch (e) {}
+      try { if (url != null) { var u = new URL(url, location.href); ['btn', 'cover', 'col'].forEach(function (k) { if (qs.get(k) && !u.searchParams.has(k)) { u.searchParams.set(k, qs.get(k)); } }); if (VQ && !u.searchParams.has('v')) { u.searchParams.set('v', VQ); } url = u.pathname + u.search + u.hash; } } catch (e) {}
       return RS0(st, t, url);
     };
   })();
@@ -49,9 +48,12 @@
   var COVERS = [['trail', IMG + 'r8/trail.webp', 'On the trail'], ['laugh', IMG + 'laugh.webp', 'Golden hour'], ['peace', IMG + 'peace.webp', 'Couch day'],
                 ['court', IMG + 'r8/court.webp', 'The courts'], ['jam', IMG + 'r8/jam.webp', 'Jam night'], ['study', IMG + 'r8/study.webp', 'Study break']];
   /* the Pool you're invited to: Kayla's Cabin weekend (sky, the trail photo); $340 when you're invited */
-  var CABIN = { id: 'cabin', name: 'Cabin weekend', col: 'sky', cover: 'r18trail', members: ['maya', 'leo', 'jo'], amount: 340, l4: '4417' };
+  /* 18e: &col=red shows a red Pool's invite; &cover=0 the no-photo invite (the card is the Pool's water edge to edge). Kayla's plan: $50 each to
+     start, then $20 every week, for whoever opts in */
+  var CABIN = { id: 'cabin', name: 'Cabin weekend', col: BOOT.col, cover: BOOT.cover ? 'r18trail' : null, members: ['maya', 'leo', 'jo'], amount: 340, l4: '4417',
+                plan: { spend: 'all', start: 50, auto: true, freq: 'weekly', cn: 3, cu: 'weeks', each: 20 } };
   /* the example a creator made (?s=pool&p=mine&first=1, for the judges' stills): Cabin weekend, sky, the trail cover, Nia, Tess and Kayla in */
-  var MINE = { id: 'mine', name: 'Cabin weekend', col: 'sky', cover: 'r18trail', people: ['ana', 'leo', 'maya'] };
+  var MINE = { id: 'mine', name: 'Cabin weekend', col: 'sky', cover: BOOT.cover ? 'r18trail' : null, people: ['ana', 'leo', 'maya'] };
   (function (D0) {
     if (!D0) { return; }
     D0.people.dani = { id: 'dani', name: 'Dani', face: 'img/go-dani.webp' };
@@ -67,12 +69,12 @@
   function addCabinData(D0, joined) {
     if (D0.pool('cabin')) { return; }
     D0.pools.push({ id: 'cabin', name: CABIN.name, short: 'Cabin', amount: CABIN.amount, goal: null, goalLabel: null, members: CABIN.members.concat(joined ? ['you'] : []), inCount: CABIN.members.length + (joined ? 1 : 0),
-      size: 4, line: '', when: 'Cabin weekend', look: 'sky', cover: 'r18trail', colour: 'sky', moments: [] });
-    regColours(D0, 'cabin', 'sky', CABIN.l4);
+      size: 4, line: '', when: 'Cabin weekend', look: CABIN.cover ? 'sky' : COLS[CABIN.col].look, cover: CABIN.cover, colour: CABIN.col, moments: [], plan: CABIN.plan });
+    regColours(D0, 'cabin', CABIN.col, CABIN.l4);
   }
   function addMineData(D0) {
     if (D0.pool('mine')) { return; }
-    D0.pools.unshift({ id: 'mine', name: MINE.name, short: 'Cabin', amount: 0, goal: null, goalLabel: null, members: ['you'].concat(MINE.people), inCount: 4, size: 4, line: '', when: '', look: 'sky', cover: 'r18trail', colour: 'sky', moments: [] });
+    D0.pools.unshift({ id: 'mine', name: MINE.name, short: 'Cabin', amount: 0, goal: null, goalLabel: null, members: ['you'].concat(MINE.people), inCount: 4, size: 4, line: '', when: '', look: 'sky', cover: MINE.cover, colour: 'sky', moments: [] });
     regColours(D0, 'mine', 'sky', ME.l4);
   }
   /* a Pool made this round needs what every Pool has: its colour (R8), its plan line, its card, its water's deep colour (R12), its
@@ -87,7 +89,7 @@
   }
 
   /* ---------- deep links the app doesn't know: rewrite them to the screen underneath before its boot, play them after it ---------- */
-  var BASE = { inbox: MSG === '1' ? 'moments' : 'home', newmsg: MSG === '1' ? 'moments' : 'home', dm: MSG === '1' ? 'moments' : 'home', requests: MSG === '1' ? 'moments' : 'home',
+  var BASE = { inbox: 'moments', newmsg: 'moments', dm: 'moments', requests: 'moments',
                'new': 'home', invite: 'home', imsg: 'home', og: 'home', web: 'home' };
   (function () {
     var b = BASE[BOOT.s]; if (!b) { return; }
@@ -155,6 +157,7 @@
     back: '<path d="M14.5 5.5L8 12l6.5 6.5"/>',
     chev: '<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
+    minus: '<path d="M5 12h14"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',
     share: '<path d="M12 15V4M8 7.5l4-4 4 4"/><path d="M6 11.5v7a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-7"/>',
     repeat: '<path d="M17 4.5l2.5 2.5L17 9.5"/><path d="M4.5 12V10a3 3 0 0 1 3-3h12"/><path d="M7 19.5L4.5 17 7 14.5"/><path d="M19.5 12v2a3 3 0 0 1-3 3h-12"/>'
@@ -169,7 +172,7 @@
   var TH = {
     ana: { msgs: [['in', 'ph', IMG + 'r8/trail.webp', 'this trail is 20 min from the cabin'], ['me', 'we HAVE to go in march'], ['in', 'start a Pool for it?']], at: '2 min', unread: true,
            stuck: { at: 0, k: 'drippy' } },
-    leo: { msgs: [['in', 'that hot pot was elite'], ['me', 'tess you ate the whole tray'], ['in', 'send me the hot pot pic']], at: '1 h' },
+    leo: { msgs: [['in', 'that hot pot was elite'], ['me', 'tess you ate the whole tray'], ['in', 'send me the hot pot pic']], at: '1 h', unread: true }, /* 18e: two unread, so the count reads "2" */
     sam: { msgs: [['in', 'courts at 10?'], ['me', 'see you saturday']], at: 'Sun' },
     jo: { msgs: [['me', 'thanks for covering the balloons'], ['in', 'you’re welcome']], at: 'Fri' },
     dani: { msgs: [['in', 'hey! you’re at pickup most saturdays right? we need one more on saturday']], at: '20 min', request: true }
@@ -193,47 +196,28 @@
     var m = t.msgs[t.msgs.length - 1], txt = m[1] === 'ph' ? 'Sent a photo' : m[1] === 'stk' ? 'Sent a sticker' : m[1];
     return (m[0] === 'me' ? 'You: ' : '') + txt;
   }
-  /* the Pools' last lines, from their own chats (the last thing said in each) */
-  var POOLROWS = [['fd', '12 min'], ['bd', '40 min'], ['st', '1 h'], ['ap', 'Sun']];
-  function poolLast(pid) {
-    var l = X.chatList(pid), it = null;
-    for (var i = l.length - 1; i >= 0; i--) { if (l[i].k === 'msg' || l[i].k === 'dri' || l[i].k === 'm') { it = l[i]; break; } }
-    if (!it) { return ''; }
-    if (it.k === 'dri') { return 'Drippy: ' + it.t; }
-    if (it.k === 'm') { var m = it.m || D.moment(it.id); return nm(m.who) + (m.kind === 'add' ? ' added ' + money(m.amount) : ' spent ' + money(m.amount) + ' on ' + m.what); }
-    return (it.who === 'you' ? 'You' : nm(it.who)) + ': ' + it.t;
-  }
   /* newest first: Nia (DM), Friday dinners, Nia's birthday, Spring trip, Tess (DM), Owen (DM), Apartment 4B, Jules (DM) */
   var ORDER = [['dm', 'ana'], ['pool', 'fd'], ['pool', 'bd'], ['pool', 'st'], ['dm', 'leo'], ['dm', 'sam'], ['pool', 'ap'], ['dm', 'jo']];
   var EXTRA = []; /* rows that arrive this session: a DM you start, a Pool you make, Dani once accepted */
-  /* option 1 lists people only (Pool chats stay in their Pools); options 2 and 3 list every Pool and every DM */
+  /* Messages lists people only (Pool chats stay in their Pools) */
   function rows() {
     var l = EXTRA.concat(ORDER).filter(function (r, i, a) { return a.findIndex(function (q) { return q[0] === r[0] && q[1] === r[1]; }) === i; });
-    l = l.filter(function (r) { return r[0] === 'dm' ? !(r[1] === 'dani' && !REQ.accepted) : !!P(r[1]); });
-    return MSG === '1' ? l.filter(function (r) { return r[0] === 'dm'; }) : l;
+    return l.filter(function (r) { return r[0] === 'dm' && !(r[1] === 'dani' && !REQ.accepted); });
   }
-  function rowTime(r) { if (r[0] === 'dm') { return (TH[r[1]] && TH[r[1]].at) || 'Now'; } var q = POOLROWS.filter(function (x) { return x[0] === r[1]; })[0]; return q ? q[1] : 'Now'; }
+  function rowTime(r) { return (TH[r[1]] && TH[r[1]].at) || 'Now'; }
   function unread(r) { return r[0] === 'dm' && TH[r[1]] && TH[r[1]].unread; }
   function anyUnread() { return rows().some(unread); }
+  function unreadN() { return rows().filter(unread).length; }
   function hl(text, q) {
     if (!q) { return esc(text); }
     var i = text.toLowerCase().indexOf(q.toLowerCase()); if (i < 0) { return esc(text); }
     return esc(text.slice(0, i)) + '<strong>' + esc(text.slice(i, i + q.length)) + '</strong>' + esc(text.slice(i + q.length));
   }
-  /* the covered card at 44 × 28 (R17's .r17-cf: the water's deepening, a 1px white 16% top edge), in the avatar slot of a Pool's row */
-  function cf(pid, cls) { var c = (R16.POOLC && R16.POOLC[pid]) || { top: '#D93042', deep: '#730816' }; return '<span class="r17-cf' + (cls ? ' ' + cls : '') + '" style="--mc-a:' + c.top + ';--mc-b:' + c.deep + '" aria-hidden="true"></span>'; }
-  /* a Pool's avatar (Messages' group avatar): two of its people as overlapping faces (30, a 2pt white ring, the second down-right), and the
-     mini Pool card (fill-card-mini, as is: the locked "which Pool" mark from Moments) as a badge at the slot's bottom right */
-  function gavHTML(pid) {
-    var p = P(pid), two = p.members.filter(function (m) { return m !== 'you'; }).slice(0, 2), c = (R16.POOLC && R16.POOLC[pid]) || { top: '#D93042', deep: '#730816' };
-    return '<span class="r18-row__f r18-gav" aria-hidden="true">' + two.map(function (m, i) { return '<img class="r18-gav__f r18-gav__f--' + i + '" src="' + faceSrc(m) + '" alt="" draggable="false">'; }).join('') +
-      '<span class="r17-mini r18-gav__m" style="--mc-a:' + c.top + ';--mc-b:' + c.deep + '"><i></i></span></span>';
-  }
   /* a row (list-row at 64, hairlines between, no boxes; WhatsApp's Chats [fd4810a9]) */
   function rowHTML(r, q) {
-    var dm = r[0] === 'dm', id = r[1], un = unread(r), name = dm ? nm(id) : P(id).name, last = dm ? lastOf(id) : poolLast(id);
+    var id = r[1], un = unread(r), name = nm(id), last = lastOf(id);
     return '<li><button type="button" class="r18-row' + (un ? ' is-unread' : '') + '" data-r18="open" data-k="' + r[0] + '" data-id="' + id + '" aria-label="' + esc(name + '. ' + last + '. ' + rowTime(r) + (un ? '. Unread' : '')) + '">' +
-      (dm ? '<img class="r18-row__f" src="' + faceSrc(id) + '" alt="" draggable="false">' : gavHTML(id)) +
+      '<img class="r18-row__f" src="' + faceSrc(id) + '" alt="" draggable="false">' +
       '<span class="r18-row__t"><span class="r18-row__n">' + hl(name, q) + '</span><span class="r18-row__l">' + esc(last) + '</span></span>' +
       '<span class="r18-row__e"><span class="r18-row__at">' + esc(rowTime(r)) + '</span>' + (un ? '<i class="r18-row__dot" aria-hidden="true"></i>' : '') + '</span></button></li>';
   }
@@ -242,56 +226,40 @@
     return '<button type="button" class="r18-row r18-row--req" data-r18="requests"><span class="r18-row__f r18-soft">' + gl('person') + '</span>' +
       '<span class="r18-row__t"><span class="r18-row__n"><b>Requests</b></span><span class="r18-row__l">Dani from Pickup basketball</span></span>' + gl('chev', 'r18-chev') + '</button>';
   }
-  function dotHTML() { return anyUnread() ? '<i class="r18-dot" aria-hidden="true"></i>' : ''; }
-  function msgBtnHTML(cls) {
-    return '<button type="button" class="r18-msgbtn ' + (cls || '') + '" data-r18="inbox" aria-label="' + (MSG === '1' ? 'Messages' : 'Chats') + (anyUnread() ? ', 1 unread' : '') + '">' + gl('chat') + dotHTML() + '</button>';
+  /* the unread count (18e): a 20-tall sun pill with the number in ink (13, 700), a 2pt white ring, at the button's top right */
+  function cntHTML() { var n = unreadN(); return n ? '<i class="r18-cnt" aria-hidden="true">' + n + '</i>' : ''; }
+  function msgLabel() { var n = unreadN(); return 'Messages' + (n ? ', ' + n + ' unread' : ''); }
+  function msgBtnHTML() {
+    return '<button type="button" class="r18-msgbtn r18-msgbtn--' + BTN + '" data-r18="inbox" aria-label="' + msgLabel() + '">' + gl('chat') + cntHTML() + '</button>';
   }
   function refreshDots() {
-    $$('.r18-msgbtn').forEach(function (b) { var d = $('.r18-dot', b); if (anyUnread() && !d) { b.insertAdjacentHTML('beforeend', '<i class="r18-dot" aria-hidden="true"></i>'); } else if (!anyUnread() && d) { d.remove(); } b.setAttribute('aria-label', (MSG === '1' ? 'Messages' : 'Chats') + (anyUnread() ? ', 1 unread' : '')); });
+    $$('.r18-msgbtn').forEach(function (b) { var d = $('.r18-cnt', b); if (d) { d.remove(); } b.insertAdjacentHTML('beforeend', cntHTML()); b.setAttribute('aria-label', msgLabel()); });
     var l = $('#r18ibl'); if (l) { l.innerHTML = rows().map(function (r) { return rowHTML(r, IB.q); }).join(''); }
-    var h = $('#r18chats'); if (h) { h.outerHTML = chatsHTML(); }
   }
 
   /* =====================================================================================================================================
-     Where messages live: the three options
+     Where messages live (18e, locked): Moments carries the messages button; Home keeps "Just now"
      ===================================================================================================================================== */
-  /* option 3 · Chats right on Pools: Home's "Just now" becomes "Chats" (WhatsApp, Messages: one list of every conversation) */
-  function chatsHTML() {
-    return '<section class="r18-chats" id="r18chats" aria-labelledby="r18cht"><div class="r18-chats__h"><h2 class="r18-sect" id="r18cht">Chats</h2>' +
-      '<button type="button" class="r18-ib r18-ib--soft" data-r18="newmsg" aria-label="New message">' + gl('pencil') + '</button></div>' +
-      reqRowHTML() + '<ul class="r18-rows">' + rows().slice(0, 6).map(function (r) { return rowHTML(r); }).join('') + '</ul>' +
-      '<button type="button" class="r18-seeall" data-r18="inbox">See all chats</button></section>';
-  }
   function decorateHome() {
     var s = sec('home'); if (!s || s.hidden) { return; }
-    var head = $('.p8-head', s); if (!head) { return; }
-    /* every option: Home's New Pool button opens the New Pool sheet (below) */
-    if (MSG === '2' && !$('.r18-msgbtn', head)) {
-      var np = $('[data-t="newPool"]', head);
-      var w = document.createElement('span'); w.className = 'r18-hbtns'; head.insertBefore(w, np); w.insertAdjacentHTML('beforeend', msgBtnHTML('k-ibtn p8-ibtn')); w.appendChild(np);
-    }
-    if (MSG === '3' && !$('#r18chats', s)) {
-      var sc = $('.k-sec', s), jn = $('#p11jn', s);
-      if (sc && jn) { sc.insertAdjacentHTML('beforebegin', chatsHTML()); sc.remove(); jn.remove(); }
-    }
     homeBand();
   }
-  /* option 1 · Messages on Moments: one round white button at the right of Moments' title (Instagram's feed, inbox at its top right) */
+  /* Moments' messages button: a 44 round button at the right of the title row (Instagram's feed, its inbox at the top right), in the
+     messages button's own colour (glossy red, a white glyph) so it reads as a button at a glance, with the unread count */
   function decorateMoments() {
-    if (MSG !== '1') { return; }
     var s = sec('moments'); if (!s || s.hidden) { return; }
     var head = $('#r17mb .p8-head', s); if (!head || $('.r18-msgbtn', head)) { return; }
-    head.insertAdjacentHTML('beforeend', msgBtnHTML('k-ibtn p8-ibtn')); /* 18b: icon-button-soft, like Home's New Pool button */
+    head.insertAdjacentHTML('beforeend', msgBtnHTML());
   }
 
   /* =====================================================================================================================================
-     The inbox: Messages (option 1, people only) or Chats (options 2 and 3, every Pool and DM). Pushed: ‹ Moments or ‹ Pools, swipe-back
+     The inbox: Messages (people only). Pushed: ‹ Moments, swipe-back
      ===================================================================================================================================== */
   var IB = { q: '' }, STACK = []; /* the pushed pages of this round, in order */
-  function inboxTitle() { return MSG === '1' ? 'Messages' : 'Chats'; }
-  function rootName() { return MSG === '1' ? 'moments' : 'home'; }
+  function inboxTitle() { return 'Messages'; }
+  function rootName() { return 'moments'; }
   function inboxHTML() {
-    return '<header class="r17-ftop r18-ptop"><button type="button" class="r17-back" data-r18="pop" aria-label="Back to ' + (MSG === '1' ? 'Moments' : 'Pools') + '">' + gl('back') + '<span>' + (MSG === '1' ? 'Moments' : 'Pools') + '</span></button></header>' +
+    return '<header class="r17-ftop r18-ptop"><button type="button" class="r17-back" data-r18="pop" aria-label="Back to Moments">' + gl('back') + '<span>Moments</span></button></header>' +
       '<div class="r18-psc" id="r18ibsc"><div class="k-page">' +
       '<div class="p8-head"><h1 class="k-title" id="r18ibt" tabindex="-1">' + inboxTitle() + '</h1><button type="button" class="r18-ib r18-ib--soft" data-r18="newmsg" aria-label="New message">' + gl('pencil') + '</button></div>' +
       '<label class="r17-srch r18-srch"><span class="r17-srch__f">' + gl('search', 'r17-srch__i') + '<input type="search" id="r18ibq" placeholder="Search" aria-label="Search ' + inboxTitle().toLowerCase() + '" autocomplete="off" enterkeyhint="search"></span></label>' +
@@ -301,7 +269,7 @@
       '<p class="r17-cap r18-foot">Names, photos and messages are examples.</p></div></div>';
   }
   function filterInbox(q) {
-    IB.q = q; var l = rows().filter(function (r) { var n = r[0] === 'dm' ? nm(r[1]) : P(r[1]).name; return !q || n.toLowerCase().indexOf(q.toLowerCase()) >= 0; });
+    IB.q = q; var l = rows().filter(function (r) { var n = nm(r[1]); return !q || n.toLowerCase().indexOf(q.toLowerCase()) >= 0; });
     $('#r18ibl').innerHTML = l.map(function (r) { return rowHTML(r, q); }).join('');
     var none = $('#r18ibnone'); none.hidden = !!l.length; none.textContent = l.length ? '' : 'No chats with “' + q + '” yet';
     $('#r18ibreq').hidden = !!q;
@@ -697,8 +665,9 @@
   var NP = null;
   var IDEAS = ['Cabin weekend', 'Friday dinners', 'House stuff'];
   var NPPEOPLE = ['ana', 'leo', 'maya', 'jo', 'sam', 'kai'];
-  function npCardW() { var short = window.innerHeight < 700; return NP && NP.step === 3 ? (short ? 168 : 240) : (short ? 280 : 350); } /* 18c: step 3 at 168 × 106 under 700 tall (four friends and Start show) */
-  function npS3Short() { return !!NP && NP.step === 3 && window.innerHeight < 700; }
+  function npCardW() { var short = window.innerHeight < 700; return NP && NP.step >= 3 ? (short ? 168 : 240) : (short ? 280 : 350); } /* 18c: steps 3 and 4 at 168 × 106 under 700 tall */
+  function npS3Short() { return !!NP && NP.step >= 3 && window.innerHeight < 700; }
+  var STEPQ = { 3: 'Who’s in?', 4: 'How money works' };
   /* the water band's depth; 18d: a card under 130 tall (the step 3 sticky card, step 1's with the keyboard up) keeps half of it for the
      photo, so the name sits wholly on the photo, well above the water */
   function bandH(h) { return h < 130 ? Math.max(56, Math.round(h * 0.5)) : Math.max(80, Math.round(h * 0.41)); }
@@ -708,7 +677,10 @@
      colour with the water's deepening. The water is R14's engine (the Pool page's own), so it tilts with the phone and takes the drop ---------- */
   function Card(host, o) {
     var C = { o: o, col: o.col || 'red', cover: o.cover || null, members: o.members || ['you'], name: o.name || '', amt: o.amt || 0, covered: false };
-    host.innerHTML = '<div class="r18-card k-card' + (C.cover ? '' : ' is-solid') + '" style="--w:' + (o.w || 350) + 'px">' +
+    /* 18e: no cover and o.water: the card is the Pool's water edge to edge (Home's back-card look, the water's deepening and its slow swell),
+       the surface just under the top edge; only the name and the amount on it */
+    C.depthFor = function (h) { return o.water && !C.cover ? h - 7 : bandH(h); };
+    host.innerHTML = '<div class="r18-card k-card' + (C.cover ? '' : ' is-solid') + (o.water && !C.cover ? ' is-water' : '') + '" style="--w:' + (o.w || 350) + 'px">' +
       '<span class="r18-card__bg" aria-hidden="true"></span><img class="k-card__photo r18-card__ph" alt="" draggable="false"' + (C.cover ? ' src="' + C.cover + '"' : ' hidden') + '>' +
       '<span class="r18-card__sea" aria-hidden="true"></span><span class="r18-card__mul" aria-hidden="true"><img alt="" draggable="false"' + (C.cover ? ' src="' + C.cover + '"' : '') + '></span>' +
       '<canvas class="r18-card__fx" aria-hidden="true"></canvas>' +
@@ -730,10 +702,10 @@
       C.faces();
     };
     C.faces = function () { $('.r18-card__faces', el).innerHTML = C.members.slice(0, 4).map(function (id) { return '<img class="k-av" src="' + faceSrc(id) + '" alt="" data-f="' + id + '" draggable="false">'; }).join(''); };
-    C.F = KT.Fluid(sea, { cls: 'r18-card__fl', color: COLS[C.col].c, deep: COLS[C.col].band, line: 'rgba(255,255,255,.42)', lineW: 1.1, c: 430, damp: 2.4, tiltK: 0.1, depth: bandH(el.offsetHeight || 221), swell: 1.4, swellS: 0.55, amb: 1 });
+    C.F = KT.Fluid(sea, { cls: 'r18-card__fl', color: COLS[C.col].c, deep: COLS[C.col].band, line: 'rgba(255,255,255,.42)', lineW: 1.1, c: 430, damp: 2.4, tiltK: 0.1, depth: C.depthFor(el.offsetHeight || 221), swell: 1.4, swellS: 0.55, amb: 1 });
     C.size = function (w, anim, done) {
       var w0 = el.offsetWidth || w, h1 = Math.round(w / 1.586);
-      var go = function (v) { var ww = w0 + (w - w0) * v; el.style.setProperty('--w', ww.toFixed(2) + 'px'); el.classList.toggle('is-small', ww <= 240.5); tinyCls(el, ww); if (!C.covered) { C.F.depth(bandH(ww / 1.586)); C.F.lv = C.F.tg; } };
+      var go = function (v) { var ww = w0 + (w - w0) * v; el.style.setProperty('--w', ww.toFixed(2) + 'px'); el.classList.toggle('is-small', ww <= 240.5); tinyCls(el, ww); if (!C.covered) { C.F.depth(C.depthFor(ww / 1.586)); C.F.lv = C.F.tg; } };
       if (!anim || calm) { go(1); if (done) { done(); } return; }
       present(go, done, 21, 0.8);
     };
@@ -878,7 +850,7 @@
   function npTop() {
     var back = NP.step > 1;
     return '<div class="r15-top r16-top r18-nptop"><button type="button" class="r15-circ" data-r18="' + (back ? 'npback' : 'npx') + '" aria-label="' + (back ? 'Back' : 'Close') + '">' + gl(back ? 'back' : 'close') + '</button>' +
-      '<span class="r18-ttl"><h1 class="r15-title" id="r18npt" tabindex="-1">' + (npS3Short() ? 'Who’s in?' : 'New Pool') + '</h1><span class="r18-ttl__s">Example</span></span><span class="r16-top__sp" aria-hidden="true"></span></div>'; /* 18c: under 700 tall, step 3's question takes the title slot */
+      '<span class="r18-ttl"><h1 class="r15-title" id="r18npt" tabindex="-1">' + (npS3Short() ? STEPQ[NP.step] : 'New Pool') + '</h1><span class="r18-ttl__s">Example</span></span><span class="r16-top__sp" aria-hidden="true"></span></div>'; /* 18c: under 700 tall, step 3's question takes the title slot */
   }
   function step1HTML() {
     return '<div class="r18-step" data-step="1"><h2 class="r18-np__h" id="r18nph1">Name your Pool</h2>' +
@@ -906,30 +878,96 @@
       '<h3 class="r18-sect r18-sect--l">Friends on Pool</h3><ul class="r18-rows" id="r18npl">' + list.map(function (id) { return peopleRow(id); }).join('') + '</ul>' +
       '<button type="button" class="r18-row r18-row--link" data-r18="share"><span class="r18-row__f r18-soft">' + gl('link') + '</span><span class="r18-row__t"><span class="r18-row__n"><b>Invite with a link</b></span><span class="r18-row__l">Anyone with it can join · turn it off any time</span></span></button></div>'; /* 18c: the friends first, the link after them */
   }
+  /* ---------- 4 · How money works (18e, his words: who can spend, a start amount, and if people opt in, money added automatically; a toggle
+     and a custom option "instead of showing a million options"). No dates or times on a private Pool. iOS controls throughout: segmented
+     controls (as How often), a standard switch (R17's), list rows to the locked keypad ---------- */
+  var FREQ = [['weekly', 'Weekly'], ['biweekly', 'Every 2 weeks'], ['monthly', 'Monthly']];
+  var UNITS = [['days', 'Days'], ['weeks', 'Weeks'], ['months', 'Months']];
+  function segHTML(name, opts, v, label) {
+    return '<div class="r18-seg" role="radiogroup" aria-label="' + esc(label) + '" style="--n:' + opts.length + ';--i:' + Math.max(0, opts.map(function (o) { return o[0]; }).indexOf(v)) + '">' +
+      opts.map(function (o) { return '<button type="button" class="r18-seg__b" role="radio" data-r18="' + name + '" data-v="' + o[0] + '" aria-checked="' + (o[0] === v) + '"><span>' + esc(o[1]) + '</span></button>'; }).join('') + '<i class="r18-seg__t" aria-hidden="true"></i></div>';
+  }
+  function setSeg(seg, v, anim) {
+    if (!seg) { return; }
+    var bs = $$('.r18-seg__b', seg), i = bs.map(function (b) { return b.getAttribute('data-v'); }).indexOf(v);
+    bs.forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-v') === v)); });
+    seg.classList.toggle('is-anim', !!anim && !calm); seg.style.setProperty('--i', Math.max(0, i));
+  }
+  function every(m) {
+    if (m.freq === 'custom') { var n = m.cn, u = m.cu; return 'every ' + n + ' ' + (n === 1 ? u.replace(/s$/, '') : u); }
+    return { weekly: 'every week', biweekly: 'every 2 weeks', monthly: 'every month' }[m.freq];
+  }
+  function moneyLine(m) {
+    var a = m.start ? money(m.start) + ' each to start' : '', b = m.auto && m.each ? (a ? 'then ' : '') + money(m.each) + ' ' + every(m) : '';
+    return [a, b].filter(Boolean).join(' · ');
+  }
+  function spendersHTML() {
+    var who = ['you'].concat(NP.people);
+    return who.map(function (id) {
+      var on = id === 'you' || NP.m.spenders.indexOf(id) >= 0;
+      return '<button type="button" class="r18-sp" role="checkbox" aria-checked="' + on + '" data-r18="spender" data-id="' + id + '"' + (id === 'you' ? ' aria-disabled="true"' : '') + ' aria-label="' + esc(id === 'you' ? 'You, always' : nm(id)) + '">' +
+        '<span class="r18-sp__f"><img src="' + faceSrc(id) + '" alt="" draggable="false"><span class="r18-chk" aria-hidden="true">' + gl('check') + '</span></span><span class="r18-sp__n">' + esc(nm(id)) + '</span></button>';
+    }).join('');
+  }
+  function step4HTML() {
+    var m = NP.m;
+    return '<div class="r18-step" data-step="4"><h2 class="r18-np__h">How money works</h2>' +
+      '<h3 class="r18-sect r18-sect--m" id="r18spl">Who can spend</h3>' + segHTML('spend', [['all', 'Everyone'], ['some', 'Some people']], m.spend, 'Who can spend') +
+      '<div class="r18-sps" id="r18sps"' + (m.spend === 'some' ? '' : ' hidden') + ' role="group" aria-label="Who can spend">' + spendersHTML() + '</div>' +
+      '<p class="r18-note">Everyone who can spend gets their own card. Everyone can add.</p>' +
+      '<ul class="r18-set r18-mset">' +
+        '<li><button type="button" class="r18-set__r" data-r18="mstart"><span class="r18-set__t r18-set__t--row"><span>Start with</span><span id="r18startv">' + (m.start ? money(m.start) + ' each' : 'Optional') + '</span></span>' + gl('chev', 'r18-chev') + '</button></li>' +
+        '<li><button type="button" class="r18-set__r r18-swrow" role="switch" data-r18="mauto" aria-checked="' + m.auto + '"><span class="r18-set__t"><span>Add automatically</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li></ul>' +
+      '<div class="r18-auto" id="r18auto"' + (m.auto ? '' : ' hidden') + '>' + segHTML('freq', FREQ, m.freq === 'custom' ? '' : m.freq, 'How often') +
+        '<button type="button" class="r18-textbtn r18-custom' + (m.freq === 'custom' ? ' is-on' : '') + '" data-r18="mcustom" id="r18custom">' + (m.freq === 'custom' ? 'Custom · ' + esc(every(m).replace(/^every/, 'Every')) : 'Custom') + '</button>' +
+        '<ul class="r18-set r18-mset"><li><button type="button" class="r18-set__r" data-r18="meach"><span class="r18-set__t r18-set__t--row"><span>Each time</span><span id="r18eachv">' + money(m.each) + ' each</span></span>' + gl('chev', 'r18-chev') + '</button></li></ul></div>' +
+      '<p class="r18-note">Each person opts in when they join. Nobody is charged without saying yes.</p></div>';
+  }
+  /* the card's line under it, once something is set (13 ink 2): "$50 each to start · then $20 every week" */
+  function paintSum() {
+    if (!NP || !NP.sheet) { return; }
+    var l = $('#r18npsum', NP.sheet.el), t = NP.step >= 4 ? moneyLine(NP.m) : '';
+    if (l) { l.textContent = t; l.hidden = !t; }
+  }
+  function paintMoney(anim) {
+    if (!NP || !NP.sheet || NP.step !== 4) { return; }
+    var el = NP.sheet.el, m = NP.m;
+    setSeg($('[data-r18="spend"]', el) && $('[data-r18="spend"]', el).parentNode, m.spend, anim);
+    var sps = $('#r18sps', el); if (sps) { sps.hidden = m.spend !== 'some'; sps.innerHTML = spendersHTML(); }
+    $('#r18startv', el).textContent = m.start ? money(m.start) + ' each' : 'Optional';
+    $('[data-r18="mauto"]', el).setAttribute('aria-checked', String(m.auto));
+    var au = $('#r18auto', el); au.hidden = !m.auto;
+    setSeg($('[data-r18="freq"]', el) && $('[data-r18="freq"]', el).parentNode, m.freq === 'custom' ? '' : m.freq, anim);
+    var cu = $('#r18custom', el); cu.classList.toggle('is-on', m.freq === 'custom'); cu.textContent = m.freq === 'custom' ? 'Custom · ' + every(m).replace(/^every/, 'Every') : 'Custom';
+    $('#r18eachv', el).textContent = money(m.each) + ' each';
+    paintSum();
+  }
   function npDock() {
-    var t = NP.step < 3 ? 'Next' : 'Start ' + (NP.name || 'New Pool'), off = NP.step === 1 && !NP.name.trim();
+    var t = NP.step < 4 ? 'Next' : 'Start ' + (NP.name || 'New Pool'), off = NP.step === 1 && !NP.name.trim();
     return '<button type="button" class="r17-sun r18-npgo" id="r18npgo" data-r18="npnext"' + (off ? ' disabled' : '') + '>' + esc(t) + '</button>';
   }
   function npHTML() {
-    return npTop() + '<div class="r18-npb" id="r18npb"><div class="r18-npcw" id="r18npcw"></div><div class="r18-steps" id="r18steps">' + stepHTML(NP.step) + '</div></div>' +
+    return npTop() + '<div class="r18-npb" id="r18npb"><div class="r18-npcw" id="r18npcw"><div id="r18npcard"></div><p class="r18-npsum" id="r18npsum" hidden></p></div><div class="r18-steps" id="r18steps">' + stepHTML(NP.step) + '</div></div>' +
       '<div class="r18-npdock" id="r18npdock">' + npDock() + '</div>';
   }
-  function stepHTML(n) { return n === 1 ? step1HTML() : n === 2 ? step2HTML() : step3HTML(); }
+  function stepHTML(n) { return n === 1 ? step1HTML() : n === 2 ? step2HTML() : n === 3 ? step3HTML() : step4HTML(); }
   function openNewPool(o) {
     if (!init()) { return; }
     o = o || {};
     var K15 = R15K(); if (!K15) { return; }
     if (K15.top()) { var t = K15.top(); if (NM.sheet === t) { closeNewMsg(null, true); } else { return; } }
     closePops(true); closeStk(true);
-    NP = { step: o.step || 1, name: o.name || '', col: o.col || 'red', cover: o.cover || null, coverKey: null, goal: o.goal || 0, people: [], from: o.from || 'home', who: o.who || null, sheet: null };
+    NP = { step: o.step || 1, name: o.name || '', col: o.col || 'red', cover: o.cover || null, coverKey: null, goal: o.goal || 0, people: [], from: o.from || 'home', who: o.who || null, sheet: null,
+           m: o.m || { spend: 'all', spenders: [], start: 0, auto: false, freq: 'weekly', cn: 3, cu: 'weeks', each: 20 } };
     if (NP.who) { NP.people.push(NP.who); }
     (o.people || []).forEach(function (id) { if (NP.people.indexOf(id) < 0) { NP.people.push(id); } });
     $('#app').classList.add('r16-behind');
     var SH = K15.openSheet({ cls: 'r18-sheet r18-npsh', page: pageUnder(), labelledby: 'r18npt', tall: true, html: npHTML(),
       onClose: function () { if (NP && NP.sheet === SH) { NP.sheet = null; } setTimeout(function () { if (!R15K().top()) { $('#app').classList.remove('r16-behind'); } }, calm ? 0 : 450); } });
-    NP.sheet = SH; SH.el.classList.toggle('is-s3', NP.step === 3); /* 18b: a deep link to step 3 gets step 3's sticky card too */
-    NP.card = Card($('#r18npcw', SH.el), { name: NP.name, col: NP.col, cover: NP.cover, members: ['you'].concat(NP.people), amt: 0, w: npCardW() });
-    fit(); K15.riseSheet(SH, function () { fit(); });
+    NP.sheet = SH; SH.el.classList.toggle('is-s3', NP.step >= 3); /* 18b: a deep link to step 3 gets step 3's sticky card too */
+    NP.card = Card($('#r18npcard', SH.el), { name: NP.name, col: NP.col, cover: NP.cover, members: ['you'].concat(NP.people), amt: 0, w: npCardW() });
+    NP.m.spenders = NP.m.spenders.length ? NP.m.spenders : NP.people.slice();
+    fit(); paintSum(); K15.riseSheet(SH, function () { fit(); });
     wireStep(); log('np:open:' + NP.from + ':' + NP.step);
     focusTitle(SH, 'r18npt');
     if (NP.step === 1 && !still) { var i = $('#r18npname', SH.el); if (i) { i.focus({ preventScroll: true }); } }
@@ -944,9 +982,16 @@
   }
   /* 18b: on a short view (the keyboard up), the card scales to fit whole (down to 200 × 126); the ideas go when there's no room for them
      above the keyboard, then the title, so the field, the whole card and Next all show */
+  /* 18e: the sticky card's background is the sheet's own sky at its height (sky 2 → sky 3 by 40%), so nothing white shows behind it */
+  function skyVars(el) {
+    var b = $('#r18npb', el), cw = $('#r18npcw', el); if (!b || !cw) { return; }
+    var H = el.offsetHeight || 800, y = b.offsetTop + (b.scrollTop > 0 ? 0 : parseFloat(getComputedStyle(b).paddingTop) || 0);
+    el.style.setProperty('--sh-h', H + 'px'); el.style.setProperty('--sh40', Math.round(H * 0.4) + 'px'); el.style.setProperty('--cw-y', Math.round(y) + 'px'); el.style.setProperty('--cw-h', cw.offsetHeight + 'px');
+  }
   function fit() {
     if (!NP || !NP.sheet) { return; }
     var el = NP.sheet.el, b = $('#r18npb', el), steps = $('#r18steps', el), base = npCardW();
+    skyVars(el); if (!b._r18sky) { b._r18sky = 1; b.addEventListener('scroll', function () { skyVars(el); }, { passive: true }); }
     if (NP.step !== 1) { el.classList.remove('is-short', 'is-noideas'); if (NP.card && Math.abs((NP.card.el.offsetWidth || 0) - base) > 1 && !NP.sizing) { NP.card.size(base, false); } return; }
     var room = function () { var cs = getComputedStyle(b); return b.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - steps.offsetHeight - 4; };
     el.classList.remove('is-short', 'is-noideas');
@@ -971,14 +1016,14 @@
     $('.r15-top', el).outerHTML = npTop(); $('#r18npdock', el).innerHTML = npDock();
     var nu = document.createElement('div'); nu.innerHTML = stepHTML(n); nu = nu.firstElementChild;
     var w = npCardW();
-    if (calm) { box.innerHTML = ''; box.appendChild(nu); NP.card.size(w, false); el.classList.toggle('is-s3', n === 3); wireStep(); fit(); focusStep(); return; }
+    if (calm) { box.innerHTML = ''; box.appendChild(nu); NP.card.size(w, false); el.classList.toggle('is-s3', n >= 3); wireStep(); fit(); paintSum(); focusStep(); return; }
     box.appendChild(nu); nu.style.position = 'absolute'; nu.style.top = '0'; nu.style.left = '0'; nu.style.right = '0';
     var W = box.offsetWidth || 350, sgn = dir < 0 ? -1 : 1;
     nu.style.transform = 'translateX(' + (sgn * W) + 'px)';
     tween(0.24, function (v) { nu.style.transform = 'translateX(' + (sgn * W * (1 - v)).toFixed(1) + 'px)'; old.style.transform = 'translateX(' + (-sgn * W * 0.3 * v).toFixed(1) + 'px)'; old.style.opacity = String(1 - v); },
       function () { old.remove(); nu.style.position = ''; nu.style.transform = ''; wireStep(); fit(); focusStep(); });
-    /* step 3: the card shrinks to 240 × 151 on Card present's spring (ζ 0.8) to make room; back from 3, it grows again */
-    el.classList.toggle('is-s3', n === 3);
+    /* step 3: the card shrinks to 240 × 151 on Card present's spring (ζ 0.8) to make room; back from 3, it grows again; step 4 keeps it */
+    el.classList.toggle('is-s3', n >= 3); paintSum();
     if (Math.abs((NP.card.el.offsetWidth || 0) - w) > 1) { NP.sizing = true; NP.card.size(w, true, function () { NP.sizing = false; }); }
   }
   function focusStep() { if (NP.step === 1 && !still) { var i = $('#r18npname', NP.sheet.el); if (i) { i.focus({ preventScroll: true }); } } }
@@ -986,6 +1031,7 @@
     if (!NP) { return; }
     if (NP.step === 1) { if (!NP.name.trim()) { return; } var i = $('#r18npname', NP.sheet.el); if (i) { i.blur(); } NP.name = NP.name.trim(); tick(); goStep(2, 1); return; }
     if (NP.step === 2) { tick(); goStep(3, 1); return; }
+    if (NP.step === 3) { tick(); NP.m.spenders = NP.m.touched ? NP.m.spenders.filter(function (x) { return NP.people.indexOf(x) >= 0; }) : NP.people.slice(); goStep(4, 1); return; }
     startPool();
   }
   function npBack() { if (!NP || NP.step < 2) { return; } tick(); goStep(NP.step - 1, -1); }
@@ -999,26 +1045,55 @@
     NP.card.setColour(k, [0.38, 0.46, 0.54, 0.62][+b.getAttribute('data-i')] || 0.5);
   }
   /* ---------- Cover photo: a small sheet (Monzo's and Partiful's cover pickers): Your photos (the system photo picker) and Examples ---------- */
-  var CV = null;
+  var CV = null, CVT = null; /* 18e: CVT, the cover's target when it isn't the New Pool sheet: a made Pool (its invite row) and/or a share after */
   function openCover() {
-    var K15 = R15K(); if (!K15 || !NP) { return; }
+    var K15 = R15K(); if (!K15 || !(NP || (CVT && CVT.pid))) { return; }
     var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r18-cvsh', page: pageUnder(), labelledby: 'r18cvt',
       html: '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r18="cvx" aria-label="Close">' + gl('close') + '</button><h1 class="r15-title" id="r18cvt" tabindex="-1">Cover photo</h1><span class="r16-top__sp" aria-hidden="true"></span></div>' +
         '<div class="r18-sbody"><label class="r18-row r18-row--file"><span class="r18-row__f r18-soft">' + gl('photo') + '</span><span class="r18-row__t"><span class="r18-row__n"><b>Your photos</b></span><span class="r18-row__l">Pick one from your library</span></span>' + gl('chev', 'r18-chev') +
         '<input type="file" accept="image/*" id="r18cvf" aria-label="Your photos"></label>' +
         '<h2 class="r18-sect r18-sect--l">Examples</h2><div class="r17-grid r18-grid">' + COVERS.map(function (c) {
-          return '<button type="button" class="r17-tile r18-tile" data-r18="cvpick" data-src="' + c[1] + '" aria-label="' + esc(c[2]) + '"' + (NP.cover === c[1] ? ' aria-pressed="true"' : '') + '><img src="' + c[1] + '" alt="" draggable="false"></button>';
+          return '<button type="button" class="r17-tile r18-tile" data-r18="cvpick" data-src="' + c[1] + '" aria-label="' + esc(c[2]) + '"' + (NP && NP.cover === c[1] ? ' aria-pressed="true"' : '') + '><img src="' + c[1] + '" alt="" draggable="false"></button>';
         }).join('') + '</div></div>',
       onClose: function () { CV = null; } });
     CV = SH; K15.riseSheet(SH); focusTitle(SH, 'r18cvt'); tick(); log('cover:open');
     $('#r18cvf', SH.el).addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; if (f) { setCover(URL.createObjectURL(f), 'Your photo'); } });
   }
   function setCover(src) {
+    var T = CVT; CVT = null;
+    if (T && T.pid) {
+      /* a made Pool (from its invite row): its cover is set, its card in the chat takes it, then the share opens */
+      var p = P(T.pid); if (!p) { return; } var key = 'r18c' + T.pid; D.photos[key] = src; p.cover = key; p.look = 'photo';
+      var go2 = function () { $$('.r18-mount[data-pid="' + T.pid + '"]').forEach(function (m) { m.classList.remove('is-on'); m.innerHTML = ''; }); mountCards(); log('cover:set'); if (T.share) { shareLink(p.name); } };
+      if (CV) { R15K().closeSheet(CV, go2); CV = null; } else { go2(); }
+      tick(); return;
+    }
     if (!NP) { return; }
     NP.cover = src; var v = $('#r18covv'); if (v) { v.textContent = coverName(); }
-    var go = function () { NP.card.setCover(src, true); log('cover:set'); };
+    var go = function () { NP.card.setCover(src, true); log('cover:set'); if (T && T.share) { shareLink(NP.name); } };
     if (CV) { R15K().closeSheet(CV, go); CV = null; } else { go(); }
     tick();
+  }
+  /* ---------- 18e · the cover prompt: inviting with no cover, a small sky sheet first (his note: "if there's no picture, add an option for
+     the person that's going to invite to add a picture"): "Add a cover first?", the card as friends will see it (the water), sun Choose a
+     photo (the cover picker, then the share), quiet Share without one ---------- */
+  var CP = null;
+  function openCoverPrompt(t) {
+    var K15 = R15K(); if (!K15) { return; }
+    var p = t.pid ? P(t.pid) : null, name = p ? p.name : (NP && NP.name) || 'New Pool', col = p ? (p.colour || 'red') : (NP ? NP.col : 'red');
+    var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r18-cpsh', page: pageUnder(), labelledby: 'r18cpt',
+      html: '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r18="cpx" aria-label="Close">' + gl('close') + '</button><span class="r18-ttl"><span class="r18-ttl__s">Example</span></span><span class="r16-top__sp" aria-hidden="true"></span></div>' +
+        '<div class="r18-sbody r18-cp"><h1 class="r18-np__h" id="r18cpt" tabindex="-1">Add a cover first?</h1><p class="r18-cp__s">Friends see it in the invite.</p><div class="r18-cp__cw" id="r18cpcw"></div>' +
+        '<button type="button" class="r17-sun" data-r18="cpchoose">Choose a photo</button><button type="button" class="r17-quiet" data-r18="cpskip">Share without one</button></div>',
+      onClose: function () { CP = null; } });
+    CP = { sheet: SH, t: t, name: name };
+    Card($('#r18cpcw', SH.el), { name: name, col: col, cover: null, water: true, members: ['you'], amt: 0, w: 240, pool: true });
+    K15.riseSheet(SH); focusTitle(SH, 'r18cpt'); tick(); log('cprompt:open');
+  }
+  function invite(t) {
+    var p = t.pid ? P(t.pid) : null, has = p ? !!p.cover : !!(NP && NP.cover);
+    if (has) { shareLink(p ? p.name : NP && NP.name); return; }
+    openCoverPrompt(t);
   }
   /* ---------- Goal: a sheet with the locked Amount screen's keypad as it is (R9; Cash App's amount entry) ---------- */
   var GO = null;
@@ -1041,6 +1116,40 @@
     if (!NP) { return; } NP.goal = n; var v = $('#r18goalv'); if (v) { v.textContent = n ? money(n) : 'Optional'; }
     if (GO) { R15K().closeSheet(GO.sheet); GO = null; } tick(); log('goal:' + n);
   }
+  /* ---------- 18e · an amount on the locked keypad (the goal sheet's, as is): Start with, Each time, and Your part's Change ---------- */
+  var AM = null;
+  function openAmt(o) {
+    var K15 = R15K(); if (!K15) { return; }
+    AM = { v: o.v ? String(o.v) : '', o: o };
+    var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r18-gosh r18-amsh', page: pageUnder(), labelledby: 'r18amt',
+      html: '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r18="amx" aria-label="Close">' + gl('close') + '</button><span class="r16-top__sp" aria-hidden="true"></span></div>' +
+        '<div class="r18-sbody r18-goal"><h1 class="r18-np__h r18-goal__h" id="r18amt" tabindex="-1">' + esc(o.title) + '</h1><p class="k-money r18-goal__v" id="r18amv" aria-live="polite">$0</p>' + (o.sub ? '<p class="r18-amsub">' + esc(o.sub) + '</p>' : '') +
+        '<div class="p8-keys r18-keys">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map(function (k) {
+          return k === '' ? '<span aria-hidden="true"></span>' : '<button type="button" class="p8-key" data-r18="akey" data-k="' + k + '"' + (k === 'del' ? ' aria-label="Delete"' : '') + '>' + (k === 'del' ? K.icon('delete') : k) + '</button>';
+        }).join('') + '</div>' +
+        '<button type="button" class="r17-sun" data-r18="amset" id="r18amset">Set</button>' + (o.none ? '<button type="button" class="r17-quiet r18-nogoal" data-r18="amnone">' + esc(o.none) + '</button>' : '') + '</div>',
+      onClose: function () { AM = null; } });
+    AM.sheet = SH; K15.riseSheet(SH); focusTitle(SH, 'r18amt'); paintAmt(); tick(); log('amount:open:' + (o.key || ''));
+  }
+  function paintAmt() { if (!AM) { return; } var v = $('#r18amv', AM.sheet.el), n = +AM.v || 0; v.textContent = money(n); v.classList.toggle('is-0', !n); $('#r18amset', AM.sheet.el).disabled = !n; }
+  function amtKey(k) { if (!AM) { return; } if (k === 'del') { AM.v = AM.v.slice(0, -1); } else if (AM.v.length < 5 && !(AM.v === '' && k === '0')) { AM.v += k; } paintAmt(); }
+  function amtDone(n) { var A = AM; if (!A) { return; } AM = null; R15K().closeSheet(A.sheet); tick(); log('amount:' + (A.o.key || '') + ':' + n); if (A.o.onSet) { A.o.onSet(n); } }
+  /* ---------- 18e · Custom: a small sheet, a stepper "Every 3 weeks" (− and + 44) and the unit as a segmented control; sun Set ---------- */
+  var CU = null;
+  function customHTML() { return 'Every ' + CU.n + ' ' + (CU.n === 1 ? CU.u.replace(/s$/, '') : CU.u); }
+  function openCustom() {
+    var K15 = R15K(); if (!K15 || !NP) { return; }
+    CU = { n: NP.m.cn || 3, u: NP.m.cu || 'weeks' };
+    var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r18-cush', page: pageUnder(), labelledby: 'r18cut',
+      html: '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r18="cux" aria-label="Close">' + gl('close') + '</button><span class="r16-top__sp" aria-hidden="true"></span></div>' +
+        '<div class="r18-sbody r18-cu"><h1 class="r18-np__h" id="r18cut" tabindex="-1">' + customHTML() + '</h1>' +
+        '<div class="r18-stpr" role="group" aria-label="How many"><button type="button" class="r18-stp" data-r18="cuminus" aria-label="Fewer">' + gl('minus') + '</button><span class="r18-stp__n" id="r18cun" aria-live="polite">' + CU.n + '</span><button type="button" class="r18-stp" data-r18="cuplus" aria-label="More">' + gl('plus') + '</button></div>' +
+        segHTML('cuunit', UNITS, CU.u, 'Unit') +
+        '<button type="button" class="r17-sun" data-r18="cuset">Set</button></div>',
+      onClose: function () { CU = null; } });
+    CU.sheet = SH; K15.riseSheet(SH); focusTitle(SH, 'r18cut'); tick(); log('custom:open');
+  }
+  function paintCustom(anim) { if (!CU) { return; } var el = CU.sheet.el; $('#r18cut', el).textContent = customHTML(); $('#r18cun', el).textContent = CU.n; setSeg($('[data-r18="cuunit"]', el).parentNode, CU.u, anim); $('[data-r18="cuminus"]', el).disabled = CU.n <= 1; }
   /* ---------- Who's in: ticking a person drops their face onto the card (Instagram's round checks) ---------- */
   function toggle(b) {
     if (!NP || NP.flying) { return; }
@@ -1085,7 +1194,7 @@
   function bump(el, s) { if (!el || calm) { return; } KT.spring({ x0: s, x1: 1, k: 420, c: 2 * 0.6 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { el.style.transform = 'scale(' + v.toFixed(4) + ')'; }, done: function () { el.style.transform = ''; } }); }
   /* ---------- Invite with a link: the share sheet (navigator.share), or the link copied ---------- */
   function shareLink(name, from) {
-    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=18d', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
+    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=18e', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
     tick(); log('share');
     if (navigator.share && !still) { navigator.share(data).catch(function () {}); return; }
     try { if (navigator.clipboard) { navigator.clipboard.writeText(url).catch(function () {}); } } catch (e) {}
@@ -1099,7 +1208,7 @@
     var coverKey = null; if (o.cover) { coverKey = 'r18c' + id; D.photos[coverKey] = o.cover; }
     var members = o.members;
     var p = { id: id, name: o.name, short: o.name, amount: 0, goal: o.goal || null, goalLabel: null, members: members.concat(['you']), inCount: members.length + 1, size: members.length + 1,
-      line: '', when: '', look: o.cover ? 'photo' : c.look, cover: coverKey, colour: o.col, moments: [] };
+      line: '', when: '', look: o.cover ? 'photo' : c.look, cover: coverKey, colour: o.col, moments: [], plan: o.m ? JSON.parse(JSON.stringify(o.m)) : null };
     D.pools.unshift(p); S.bal[id] = 0; S.pend[id] = 0;
     regColours(D, id, o.col, ME.l4); MADE[id].fresh = true;
     /* the creator's first minute: centred system lines, who's in, then the invite row (Instagram's new group chat: "Invite link · Add people") */
@@ -1124,7 +1233,7 @@
   function startPool() {
     if (!NP || NP.starting) { return; }
     NP.starting = true; tick(true);
-    var p = makePool({ name: NP.name || 'New Pool', col: NP.col, cover: NP.cover, goal: NP.goal, members: NP.people.slice() });
+    var p = makePool({ name: NP.name || 'New Pool', col: NP.col, cover: NP.cover, goal: NP.goal, members: NP.people.slice(), m: NP.m });
     log('np:start:' + NP.from);
     if (NP.from === 'dm') { intoDM(p); } else { intoWallet(p); }
   }
@@ -1250,7 +1359,10 @@
      The invite: the link in Messages, the invite sheet, Jump in, the new member's first minute
      ===================================================================================================================================== */
   var JN = { sheet: null, done: false, first: false };
-  /* the card on the invite (Home's front-card look: the trail cover, the sky band, "Cabin weekend", "$340", the faces stack "3 in") */
+  /* the card on the invite (Home's front-card look: the trail cover, the band, "Cabin weekend", "$340"; with no cover, the Pool's water edge
+     to edge); 18e: the going row, then Kayla's plan ("$50 each to start · then $20 every week, if you opt in"), the trust line, Jump in */
+  function cabinCard(host, w) { return Card(host, { name: CABIN.name, col: CABIN.col, cover: CABIN.cover ? D.photos[CABIN.cover] : null, water: true, members: CABIN.members, amt: CABIN.amount, w: w, l4: CABIN.l4 }); }
+  function invCls() { return ' is-' + CABIN.col + (CABIN.cover ? '' : ' is-nocover'); }
   function inviteBody(web) {
     var who = CABIN.members;
     return '<div class="r18-inv' + (web ? ' r18-inv--web' : '') + '">' + (web ? '<p class="r18-web__logo">Pool</p>' : '') +
@@ -1258,7 +1370,8 @@
       '<div class="r18-inv__cw" id="r18invcw"></div>' +
       '<div class="r18-going" id="r18going"><span class="r18-going__f" id="r18gf">' + who.map(function (id) { return '<img class="r18-gf" src="' + faceSrc(id) + '" alt="" data-f="' + id + '">'; }).join('') + '</span>' +
       '<span class="r18-going__t" id="r18gt">' + esc(names(who.map(nm))) + ' are in</span></div>' +
-      '<div class="r18-inv__slot"><p class="r18-inv__trust">You get your own card. Your money moves only when you add it, and you can leave any time.</p>' + (web ? '' : '<p class="r18-inv__yours" id="r18yours" hidden>Your card for Cabin weekend</p>') + '</div>' + /* 18c: one slot, so the sheet keeps its height */
+      '<p class="r18-inv__plan" id="r18invplan">' + esc(moneyLine(CABIN.plan)) + ', if you opt in</p>' +
+      '<p class="r18-inv__trust">You get your own card. Your money moves only when you add it, and you can leave any time.</p>' +
       '<div class="r18-inv__dock" id="r18invdock">' + (web ? '<button type="button" class="r17-sun" data-r18="getpool">Get Pool to jump in</button>' :
         '<button type="button" class="r17-sun" data-r18="jump" id="r18jump">Jump in</button><button type="button" class="r18-textbtn" data-r18="notnow">Not now</button>') + '</div></div>';
   }
@@ -1268,86 +1381,223 @@
     popAll(true); if (S.screen !== 'home') { window.P8.go('home'); }
     JN.done = false;
     $('#app').classList.add('r16-behind');
-    var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r18-invsh', page: sec('home'), label: 'Kayla invited you to Cabin weekend', html: inviteBody(false),
+    var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r18-invsh' + invCls(), page: sec('home'), label: 'Kayla invited you to Cabin weekend', html: inviteBody(false),
       onClose: function () { JN.sheet = null; setTimeout(function () { if (!R15K().top()) { $('#app').classList.remove('r16-behind'); } }, calm ? 0 : 450); } });
     JN.sheet = SH;
-    JN.card = Card($('#r18invcw', SH.el), { name: CABIN.name, col: 'sky', cover: D.photos.r18trail, members: CABIN.members, amt: CABIN.amount, w: window.innerHeight < 700 ? 280 : 350, l4: CABIN.l4 });
+    JN.card = cabinCard($('#r18invcw', SH.el), window.innerHeight < 700 ? 280 : 350);
     K15.riseSheet(SH); SH.el.tabIndex = -1; SH.el.focus({ preventScroll: true }); log('invite:open');
     return SH;
   }
-  /* Jump in: one continuous beat in the sheet, then the Pool */
+  /* =====================================================================================================================================
+     18e · Jump in is the cannonball (his call, 17 Dec; the card fill on joining is cut). The sun squashes; your face lifts from it while the
+     sheet slides down and away and the Pool page rises behind; the face flies one gravity arc and cannonballs into the Pool's water left of
+     the composer's middle: it pierces the surface and sinks out of sight (the water clips it), a crown of the Pool's water rises and breaks
+     into droplets (each a tiny ring where it lands), a jet 160ms later, rings to both walls, the composer bobs; a heavy thump and a splash.
+     The level doesn't change: a face adds no money. Then "You jumped in" and the first minute.
+     ===================================================================================================================================== */
+  var AC = null;
+  /* the splash's sound, unlocked by the tap itself (Web Audio; ambient, so it follows the silent switch) */
+  function audio() {
+    if (still) { return null; }
+    try { if (!AC) { if (navigator.audioSession) { navigator.audioSession.type = 'ambient'; } var A = window.AudioContext || window.webkitAudioContext; if (A) { AC = new A(); } } if (AC && AC.state === 'suspended') { AC.resume(); } } catch (e) { AC = null; }
+    return AC;
+  }
+  /* a short band-passed noise burst (the splash) over a low knock (the body entering), then a few bright plinks (the droplets); quiet */
+  function splashSound() {
+    var a = AC; log('jump:sound'); if (!a) { return; }
+    try {
+      var t = a.currentTime + 0.005, len = Math.round(a.sampleRate * 0.5), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0), i;
+      for (i = 0; i < len; i++) { d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
+      var n = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(); n.buffer = buf;
+      bp.type = 'bandpass'; bp.Q.value = 0.8; bp.frequency.setValueAtTime(1600, t); bp.frequency.exponentialRampToValueAtTime(520, t + 0.38);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.46);
+      n.connect(bp); bp.connect(g); g.connect(a.destination); n.start(t); n.stop(t + 0.5);
+      var o = a.createOscillator(), go = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.2);
+      go.gain.setValueAtTime(0.0001, t); go.gain.exponentialRampToValueAtTime(0.28, t + 0.006); go.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+      o.connect(go); go.connect(a.destination); o.start(t); o.stop(t + 0.28);
+      [0.21, 0.29, 0.36, 0.44, 0.53, 0.61].forEach(function (dt, k) {
+        var q = a.createOscillator(), qg = a.createGain(), f = 1400 + 160 * ((k * 3) % 6);
+        q.type = 'sine'; q.frequency.setValueAtTime(f, t + dt); q.frequency.exponentialRampToValueAtTime(f * 1.7, t + dt + 0.045);
+        qg.gain.setValueAtTime(0.0001, t + dt); qg.gain.exponentialRampToValueAtTime(0.045, t + dt + 0.004); qg.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.1);
+        q.connect(qg); qg.connect(a.destination); q.start(t + dt); q.stop(t + dt + 0.11);
+      });
+    } catch (e) {}
+  }
+  /* the Pool behind the sheet: you're in, its page shown at once under the sheet (no push), so the sheet slides away to reveal it rising */
+  function cabinUnder() {
+    joinCabin(true);
+    S.pool = 'cabin'; S.poolFrom = 'home'; S.tab = 'home';
+    X.renderPool(); X.show('pool', '');
+    return sec('pool');
+  }
+  /* the line and the first minute, after the splash settles */
+  function jumpedLine() {
+    var l = X.chatList('cabin'); if (l._r18line) { return; } l._r18line = 1;
+    R13.push('cabin', { k: 'html', h: '<p class="r18-sys r18-sys--f"><span class="r18-sys__f"><img src="' + faceSrc('you') + '" alt=""></span>You jumped in</p>' }, true);
+    R13.push('cabin', { k: 'html', h: '<div class="r18-hi" id="r18hi"><p>Say hi with a sticker</p>' + pillHTML('pool') + '</div>' }, true);
+    JN.done = true; JN.busy = false; log('jump:line');
+  }
   function jumpIn(btn) {
     if (!JN.sheet || JN.busy || JN.done) { return; }
-    JN.busy = true; log('join:tap');
-    var el = JN.sheet.el, gf = $('#r18gf', el), C = JN.card, ar = appRect();
-    var land = function () {
-      var me = $('.r18-gf--gap', gf);
-      if (!me) { me = document.createElement('img'); me.src = faceSrc('you'); me.alt = ''; gf.insertBefore(me, gf.firstChild); }
-      me.className = 'r18-gf is-me'; me.setAttribute('data-f', 'you'); me.style.marginRight = '';
-      $('#r18gt', el).textContent = 'You, ' + names(CABIN.members.map(nm)) + ' are in';
-      thump(); log('join:land'); bump(me, 1.1); crown(me);
-      /* 2 · your card fills: 250ms later the card's water rises from its band and covers the whole card */
-      wait(250, function () {
-        C.fill(function () {
-          var y = $('#r18yours', el);
-          /* 3 · the buttons cross-fade (160ms); the trust line goes with them and "Your card for Cabin weekend" takes its place (18c) */
-          var dock = $('#r18invdock', el), nu = '<button type="button" class="r17-sun" data-r18="openpool" data-id="cabin" data-first="1">Open Cabin weekend</button><button type="button" class="r17-quiet" data-r18="wallet">Add to Apple Wallet</button>';
-          /* 18b: the trust line goes with the old buttons (160ms): "Your card for Cabin weekend" and the going row are enough */
-          var tr = $('.r18-inv__trust', el);
-          var h0 = dock.offsetHeight;
-          var swap = function () { dock.innerHTML = nu; dock.style.minHeight = h0 + 'px'; if (tr) { tr.style.opacity = '0'; tr.style.visibility = 'hidden'; } y.hidden = false; JN.done = true; JN.busy = false; log('join:buttons'); };
-          if (calm) { swap(); return; }
-          tween(0.08, function (v) { dock.style.opacity = String(1 - v); if (tr) { tr.style.opacity = String(1 - v); } }, function () { swap(); y.style.opacity = '0'; tween(0.08, function (v) { dock.style.opacity = String(v); y.style.opacity = String(v); }, function () { dock.style.opacity = ''; y.style.opacity = ''; }); }, function (u) { return u; });
-        });
-      });
+    JN.busy = true; log('join:tap'); audio();
+    var SH = JN.sheet, ar = appRect(), br = btn.getBoundingClientRect();
+    /* the sun squashes (0.96, 80ms), a tick */
+    btn.style.transition = 'transform 80ms cubic-bezier(.2,.8,.2,1)'; btn.style.transform = 'scale(.96)'; tick(true); log('jump:squash');
+    if (calm) {
+      /* reduced motion: the sheet crossfades to the Pool page; no flight, no splash */
+      var pg = cabinUnder(); JN.sheet = null; R15K().closeSheet(SH, null, true); log('jump:fade');
+      if (pg && !still) { pg.style.opacity = '0'; tween(0.2, function (v) { pg.style.opacity = String(v); }, function () { pg.style.opacity = ''; }, function (u) { return u; }); }
+      jumpedLine(); return;
+    }
+    /* your face (56, a 3pt white ring, the float shadow) lifts from the button's centre; a wrapper, upright, carries the water's clip */
+    var wrap = document.createElement('div'); wrap.className = 'r18-cb'; wrap.innerHTML = '<img src="' + faceSrc('you') + '" alt="" draggable="false">'; $('#app').appendChild(wrap);
+    var img = $('img', wrap), x0 = br.left + br.width / 2 - ar.left, y0 = br.top + br.height / 2 - ar.top, x = x0, y = y0, vx = 0, vy = 0, t = 0, ph = 0, rot = 0, G = 2800, T = 0.56, H1 = 140;
+    var R0 = 31; /* the face's radius with its ring */
+    var put = function (sc, lift) { wrap.style.transform = 'translate(' + (x - 40).toFixed(2) + 'px,' + (y - 40).toFixed(2) + 'px)'; img.style.transform = 'rotate(' + rot.toFixed(2) + 'deg) scale(' + sc.toFixed(4) + ')'; img.style.setProperty('--lift', lift.toFixed(3)); };
+    put(0.4, 0); log('jump:lift');
+    wait(80, function () { btn.style.transform = ''; });
+    /* the sheet slides down and away (240ms) while the Pool page rises behind it */
+    var page = cabinUnder(); JN.sheet = null; R15K().closeSheet(SH, null, false); log('jump:sheet');
+    if (page) { page.style.transform = 'translateY(28px)'; tween(0.32, function (v) { page.style.transform = v >= 1 ? '' : 'translateY(' + (28 * (1 - v)).toFixed(2) + 'px)'; }); }
+    var water = function () { var h = $('#bsea'); return h && h._F; };
+    /* the surface under x (in #app's points) */
+    var surf = function (xx) { var F = water(); if (!F || !F.W) { return 1e9; } var r = F.cv.getBoundingClientRect(); return r.top - ar.top + F.sy(xx - (r.left - ar.left)); };
+    var clip = function () {
+      /* keep only what is above the water: a polygon along the surface across the wrapper (80 wide), in its own points */
+      var pts = [], k, xx, sy;
+      for (k = 0; k <= 8; k++) { xx = x - 40 + k * 10; sy = surf(xx) - (y - 40); pts.push(k * 10 + 'px ' + cl(sy, -1, 81).toFixed(1) + 'px'); }
+      wrap.style.clipPath = 'polygon(0 -40px, 80px -40px, ' + pts.reverse().join(', ') + ')';
     };
-    if (calm) { tick(true); land(); return; }
-    /* 1 · your face joins (R17's locked join, as is): it lifts from the button's centre (1.1, the float shadow, a tick), comes up the left
-       gutter into a gap that opens at the front of the going row, lands with the small crown in the Pool's deep colour, a thump */
-    /* the gap opens at the front of the row on a spring (the row stays centred, so the faces and the line make room together); your face
-       aims for where the gap ends up */
-    var br = btn.getBoundingClientRect();
-    var gap = document.createElement('img'); gap.className = 'r18-gf r18-gf--gap'; gap.src = faceSrc('you'); gap.alt = ''; gf.insertBefore(gap, gf.firstChild);
-    gap.style.marginRight = '-8px'; var f0 = gap.getBoundingClientRect(); gap.style.marginRight = '-28px';
-    KT.spring({ x0: -28, x1: -8, k: 300, c: 2 * 0.62 * Math.sqrt(300), eps: 0.05, veps: 1, set: function (v) { gap.style.marginRight = v.toFixed(2) + 'px'; } });
-    var fly = document.createElement('img'); fly.className = 'r18-ff r18-ff--28'; fly.src = faceSrc('you'); fly.alt = ''; $('#app').appendChild(fly);
-    var x0 = br.left + br.width / 2 - ar.left, y0 = br.top + br.height / 2 - ar.top, gx = f0.left - ar.left + 14, gy = f0.top - ar.top + 14;
-    var P0 = [x0, y0], C1 = [8, y0 - 10], C2 = [8, gy], P3 = [gx, gy], t = 0, phase = 0;
-    var bez = function (u) { var a = 1 - u; return [a * a * a * P0[0] + 3 * a * a * u * C1[0] + 3 * a * u * u * C2[0] + u * u * u * P3[0], a * a * a * P0[1] + 3 * a * a * u * C1[1] + 3 * a * u * u * C2[1] + u * u * u * P3[1]]; };
-    var put = function (x, y, s, l) { fly.style.transform = 'translate(' + (x - 14).toFixed(2) + 'px,' + (y - 14).toFixed(2) + 'px) scale(' + s.toFixed(4) + ')'; fly.style.setProperty('--lift', l.toFixed(3)); };
-    put(x0, y0, 1, 0); tick(true); log('join:lift');
+    var xe = 0, entered = false, gone = false, te = 0;
     KT.anim(function (dt) {
+      if (!wrap.isConnected) { return false; }
       t += dt;
-      if (phase === 0) { var u = cl(t / 0.16, 0, 1); put(x0, y0 - 10 * u, 1 + 0.1 * u, u); if (u >= 1) { phase = 1; t = 0; } return true; }
-      var u1 = cl(t / 0.62, 0, 1), e = u1 < 0.5 ? 2 * u1 * u1 : 1 - Math.pow(-2 * u1 + 2, 2) / 2, q = bez(e);
-      put(q[0], q[1] - 10 * (1 - e), 1.1 - 0.1 * Math.max(0, (e - 0.7) / 0.3), 1 - 0.6 * Math.max(0, (e - 0.6) / 0.4));
-      if (u1 >= 1) { fly.remove(); land(); return false; }
+      if (ph === 0) {
+        /* the lift: it grows out of the button (0.4 → 1, 120ms, the float shadow growing) */
+        var u = cl(t / 0.12, 0, 1), e = 1 - Math.pow(1 - u, 3); y = y0 - 8 * e; put(0.4 + 0.6 * e, e);
+        if (u >= 1) {
+          /* aim: left of the composer's middle; one arc, its apex about 140pt above the button, about 560ms in the air */
+          var comp = $('#bcomp'), cr = comp ? comp.getBoundingClientRect() : { left: ar.left + 20, width: ar.width - 40 };
+          xe = cr.left - ar.left + cr.width * 0.32;
+          var ys = surf(xe), h1 = H1 + (y0 - y), h2 = Math.max(24, h1 + (ys - R0 * 0.55) - y0);
+          G = 2 * Math.pow(Math.sqrt(h1) + Math.sqrt(h2), 2) / (T * T); vy = -Math.sqrt(2 * G * h1); vx = (xe - x) / T;
+          ph = 1; t = 0; log('jump:fly');
+        }
+        clip(); return true;
+      }
+      if (ph === 1) {
+        vy += G * dt; x += vx * dt; y += vy * dt; rot = cl(t / T, 0, 1) * 18 * (vx < 0 ? -1 : 1);
+        put(1, 1);
+        /* it meets the water: the lower part of the face touches the surface */
+        if (vy > 0 && y + R0 * 0.55 >= surf(x)) {
+          entered = true; ph = 2; te = 0; splash(x, vy); vy *= 0.5; vx *= 0.35;
+        }
+        clip(); return true;
+      }
+      /* under the surface: the water slows it hard; it sinks out of sight and is gone (nothing floats) */
+      te += dt; vy = vy * Math.exp(-4.2 * dt) + 600 * dt; x += vx * dt; y += vy * dt; rot += (vx < 0 ? -1 : 1) * 10 * dt;
+      put(1, Math.max(0, 1 - te * 6)); clip();
+      var top = y - R0, under = true;
+      for (var k = -3; k <= 3; k++) { if (top < surf(x + k * 9) + 1) { under = false; } }
+      if (under || te > 1.2) { wrap.remove(); gone = true; log('jump:under'); return false; }
       return true;
     });
   }
-  /* the small crown in the Pool's deep colour where your face lands */
-  function crown(me) {
-    if (calm || !JN.sheet) { return; }
-    var el = JN.sheet.el, cv = document.createElement('canvas'); cv.className = 'r18-fx r18-fx--sheet'; el.appendChild(cv);
-    var r = el.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
-    var c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
-    var fr = me.getBoundingClientRect(), gx = fr.left - r.left + 14, gy = fr.top - r.top;
-    var drops = [-1, -0.4, 0.4, 1].map(function (k) { return { x: gx + k * 6, y: gy + 2, vx: k * 50, vy: -120 - (1 - Math.abs(k)) * 50 }; });
-    KT.anim(function (dt) {
-      c.clearRect(0, 0, r.width, r.height); c.fillStyle = COLS.sky.dark; var any = false;
-      drops.forEach(function (q) { q.vy += 1900 * dt; q.x += q.vx * dt; q.y += q.vy * dt; if (q.y < gy + 6) { any = true; c.beginPath(); c.arc(q.x, q.y, 1.8, 0, 2 * Math.PI); c.fill(); } });
-      if (!any) { cv.remove(); return false; } return true;
+  /* the splash, at the entry: the cavity and the rings (the water's own engine), the crown and its droplets (drawn here), the jet 160ms later
+     (the engine's own), the composer's bob, a heavy thump and the sound */
+  function splash(xa, vin) {
+    var ar = appRect(), hs = $('#bsea'), F = hs && hs._F, pg = sec('pool'); if (!F || !pg) { return; }
+    var fr = F.cv.getBoundingClientRect(), lx = xa - (fr.left - ar.left);
+    thump(); log('jump:entry'); splashSound(); /* the heavy thump (R12.kit) at the impact */
+    F.push(lx, 5200, 16);
+    /* the jet: shoots up from the entry about 60pt, thins and drops back (the engine's jet, as R14's drop makes) */
+    wait(160, function () { if (!F.host.isConnected) { return; } F.jets.push({ x: lx, j: 0, v: 0, t: 0, v0: Math.sqrt(2 * 2600 * 60), k: 1.35, rb: 4.4, pinched: false }); log('jump:jet'); });
+    /* the composer floats: the rings reach it and it bobs down about 4pt (a spring, ζ 0.5) and settles */
+    wait(110, function () {
+      var bar = $('#bcomp'); if (!bar) { return; } log('jump:bob');
+      var w = 2 * Math.PI * 1.7, z = 0.5, wd = w * Math.sqrt(1 - z * z), A = 4 / Math.exp(-z * w * (Math.atan(wd / (z * w)) / wd)) / Math.sin(Math.atan(wd / (z * w))), tt = 0;
+      KT.anim(function (dt) { if (!bar.isConnected) { return false; } tt += dt; var yb = A * Math.exp(-z * w * tt) * Math.sin(wd * tt); bar.style.translate = '0 ' + yb.toFixed(2) + 'px'; if (tt > 2.2) { bar.style.translate = ''; return false; } return true; });
     });
+    /* the crown and its droplets on their own canvas, over the page and over your face (the water closes in front of it) */
+    var app = $('#app'), cv = document.createElement('canvas'); cv.className = 'r18-cbfx'; app.appendChild(cv);
+    var pr = pg.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); cv.style.left = (pr.left - ar.left) + 'px'; cv.style.top = (pr.top - ar.top) + 'px'; cv.style.width = pr.width + 'px'; cv.style.height = pr.height + 'px';
+    cv.width = Math.round(pr.width * dpr); cv.height = Math.round(pr.height * dpr);
+    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var col = (COLS[(MADE.cabin && MADE.cabin.col) || 'sky'] || COLS.sky), cx = xa - (pr.left - ar.left);
+    var sY = function (xx) { var r = F.cv.getBoundingClientRect(); return r.top - pr.top + F.sy(xx + pr.left - r.left); };
+    var drops = [], rings = [], t = 0, spawned = false, NSP = 10;
+    log('jump:crown');
+    /* a Worthington crown seen from the side: a thin cylindrical sheet of the Pool's water flaring out from the entry, denser at its two edges
+       (you look through more water there), a lit rim, and points on the rim with a bead on each that pinch off as droplets */
+    var crown = function (base, h, rb, rt, beads) {
+      var L0 = [cx - rb, base + 1], L1 = [cx - rt, base - h], R0x = cx + rb, R1x = cx + rt;
+      var wall = function (sg) { c.beginPath(); c.moveTo(cx + sg * rb, base + 1); c.bezierCurveTo(cx + sg * (rb + 1.5), base - h * 0.45, cx + sg * (rt - 3), base - h * 0.85, cx + sg * rt, base - h); };
+      var g = c.createLinearGradient(0, base - h, 0, base); g.addColorStop(0, 'rgba(255,255,255,.7)'); g.addColorStop(0.12, col.c); g.addColorStop(1, col.band);
+      /* the sheet: the silhouette, light */
+      c.beginPath(); c.moveTo(L0[0], L0[1]); c.bezierCurveTo(cx - rb - 1.5, base - h * 0.45, cx - rt + 3, base - h * 0.85, L1[0], L1[1]);
+      c.ellipse(cx, base - h, rt, Math.max(1.5, rt * 0.16), 0, Math.PI, 0, false);
+      c.bezierCurveTo(cx + rt - 3, base - h * 0.85, cx + rb + 1.5, base - h * 0.45, R0x, base + 1); c.closePath();
+      c.globalAlpha = 0.42; c.fillStyle = g; c.fill(); c.globalAlpha = 1;
+      /* its edges, dense */
+      c.lineCap = 'round'; c.strokeStyle = g; c.lineWidth = 3.4; wall(-1); c.stroke(); wall(1); c.stroke();
+      /* the lit rim: the back half faint, the front half bright */
+      c.lineWidth = 1.6; c.strokeStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(cx, base - h, rt, Math.max(1.5, rt * 0.16), 0, Math.PI, 2 * Math.PI); c.stroke();
+      c.lineWidth = 2.2; c.strokeStyle = col.c; c.beginPath(); c.ellipse(cx, base - h, rt, Math.max(1.5, rt * 0.16), 0, 0, Math.PI); c.stroke();
+      /* the points, each with its bead */
+      if (beads) {
+        c.fillStyle = col.c;
+        for (var k = 0; k < NSP; k++) {
+          var a = Math.PI * (k + 0.5) / NSP, px = cx - rt * Math.cos(a), py = base - h + Math.sin(a) * rt * 0.16, ln = 3 + 3.5 * Math.abs(Math.sin(k * 1.9)) ;
+          c.beginPath(); c.moveTo(px - 1.6, py); c.lineTo(px, py - ln); c.lineTo(px + 1.6, py); c.closePath(); c.fill();
+          c.beginPath(); c.arc(px, py - ln - 1.2, 1.5 + 0.8 * Math.abs(Math.sin(k * 2.3)), 0, 2 * Math.PI); c.fill();
+        }
+      }
+    };
+    KT.anim(function (dt) {
+      if (!cv.isConnected) { return false; }
+      t += dt; c.clearRect(0, 0, pr.width, pr.height);
+      var base = sY(cx);
+      /* it rises about 30pt in 130ms, its rim flaring out, then falls back into the water by 360ms */
+      if (t < 0.38) {
+        var up = t < 0.13 ? 1 - Math.pow(1 - t / 0.13, 2.2) : 1 - Math.pow((t - 0.13) / 0.25, 1.5), h = 30 * cl(up, 0, 1), k2 = cl(t / 0.2, 0, 1), rb = 12 + 6 * k2, rt = rb + 4 + 16 * (1 - Math.pow(1 - cl(t / 0.18, 0, 1), 2));
+        if (h > 0.6) { crown(base, h, rb, rt, !spawned); }
+        /* at its height the points pinch off into droplets (10) that arc out and fall back */
+        if (!spawned && t >= 0.12) {
+          spawned = true;
+          for (var q = 0; q < NSP; q++) {
+            var a = Math.PI * (q + 0.5) / NSP, f = -Math.cos(a), r = 1.5 + 0.8 * Math.abs(Math.sin(q * 2.3)) + 0.4, ln = 3 + 3.5 * Math.abs(Math.sin(q * 1.9));
+            drops.push({ x: cx + f * rt, y: base - h + Math.sin(a) * rt * 0.16 - ln - 1.2, vx: f * (80 + 50 * Math.abs(Math.sin(q * 1.7))), vy: -(210 + 120 * Math.sin(a) + 25 * Math.sin(q * 3.1)), r: r });
+          }
+        }
+      }
+      c.fillStyle = col.c;
+      drops = drops.filter(function (P) {
+        P.vy += 2600 * dt; P.x += P.vx * dt; P.y += P.vy * dt;
+        if (P.vy > 0 && P.y >= sY(P.x)) { rings.push({ x: P.x, t: 0, r: P.r }); F.push(P.x + pr.left - fr.left, 120 + 60 * P.r, 6); return false; }
+        /* a falling drop stretches a little along its path */
+        var sp = Math.min(1.5, 1 + Math.abs(P.vy) / 900);
+        c.beginPath(); c.ellipse(P.x, P.y, P.r, P.r * sp, Math.atan2(P.vy, P.vx) - Math.PI / 2, 0, 2 * Math.PI); c.fill(); return true;
+      });
+      /* a tiny ring where each drop lands */
+      rings = rings.filter(function (Rg) {
+        Rg.t += dt; var u = Rg.t / 0.34; if (u >= 1) { return false; }
+        var rx = 2 + 8 * (1 - Math.pow(1 - u, 2)) * (Rg.r / 2); c.beginPath(); c.ellipse(Rg.x, sY(Rg.x) + 0.5, rx, rx * 0.28, 0, 0, 2 * Math.PI);
+        c.strokeStyle = 'rgba(255,255,255,' + (0.8 * (1 - u)).toFixed(3) + ')'; c.lineWidth = 1.1; c.stroke(); return true;
+      });
+      if (t > 0.4 && !drops.length && !rings.length) { cv.remove(); return false; }
+      return true;
+    });
+    wait(500, function () { jumpedLine(); });
   }
-  /* "Open Cabin weekend": the Pool, the new member's first minute */
-  function joinCabin() {
+  /* you're in Cabin weekend: the Pool, the new member's first minute (bare: the cannonball adds "You jumped in" and Say hi after its splash) */
+  function joinCabin(bare) {
     addCabinData(D, true); var p = P('cabin');
     if (p.members.indexOf('you') < 0) { p.members.push('you'); p.inCount += 1; }
     if (S.bal.cabin == null) { S.bal.cabin = CABIN.amount; S.pend.cabin = 0; }
-    MADE.cabin = MADE.cabin || { col: 'sky', l4: CABIN.l4 };
-    cabinChat(); JN.first = true;
+    MADE.cabin = MADE.cabin || { col: CABIN.col, l4: CABIN.l4 };
+    cabinChat(bare); JN.first = true;
   }
-  function cabinChat() {
+  function cabinChat(bare) {
     if (S.ch.cabin && S.ch.cabin._r18) { return; }
     var tess = '<div class="b-row b-pm r18-cph" data-who="leo" data-g="0"><div class="b-rc__r b-pm__h"><img class="b-rc__f b-face" src="' + faceSrc('leo') + '" alt="Tess" draggable="false"><span class="b-rc__t"><span class="b-rc__l"><b>Tess</b> shared a photo</span><span class="b-rc__s">Yesterday · 4:20 pm</span></span></div>' +
       '<div class="b-ph" data-ph="c3"><img src="' + IMG + 'laugh.webp" alt="Tess’s photo" draggable="false"></div><div class="b-pm__f"><div class="b-pm__t"><p class="b-pm__c">last year’s trip</p></div></div></div>';
@@ -1358,6 +1608,7 @@
       { k: 'm', m: { id: 'c2', who: 'jo', kind: 'add', amount: 140, pool: 'cabin', sub: 'Yesterday · 6:05 pm' } },
       { k: 'html', h: '<p class="r18-sys r18-sys--f"><span class="r18-sys__f"><img src="' + faceSrc('you') + '" alt=""></span>You jumped in</p>' },
       { k: 'html', h: '<div class="r18-hi" id="r18hi"><p>Say hi with a sticker</p>' + pillHTML('pool') + '</div>' }];
+    if (bare) { S.ch.cabin.splice(-2, 2); }
     S.ch.cabin._r18 = 1;
   }
   function firstMinuteCabin() { log('first:cabin'); }
@@ -1372,12 +1623,60 @@
       var h2 = $('#r18hi'); if (h2) { h2.remove(); }
       var el = R13.push('cabin', it, false); var img = el && $('.r18-stkm', el); thump(); log('hi:pool:landed');
       if (img) { bump(img, 1.18); }
-      wait(1400, function () { if (S.pool === 'cabin') { R13.push('cabin', { k: 'msg', who: 'maya', t: 'JORDAN' }, true); tick(); log('hi:reply'); } });
+      wait(1400, function () { if (S.pool === 'cabin') { R13.push('cabin', { k: 'msg', who: 'maya', t: 'JORDAN' }, true); tick(); log('hi:reply'); wait(700, mineOffer); } });
     };
     if (calm) { land(); return; }
     tween(0.2, function (v) { hi.style.opacity = String(1 - v); });
     var comp = $('#bcomp'), cr = comp ? comp.getBoundingClientRect() : { top: ar.bottom - 90 };
     flyTo(k, im, ar.width - 20 - 48, cr.top - ar.top - 70, 96, land);
+  }
+
+  /* =====================================================================================================================================
+     18e · The first minute offers your part, quietly: under Kayla's reply one centred line and a quiet "Set up mine"; nothing sun, no push.
+     "Your part": $50 (Titan One 34) with Change (the locked keypad), "Add $20 every week" (a standard switch, off), sun Add $50. Add: the
+     sheet drops, the locked drop falls from your face into the water (it rises 0.3pt per dollar), your receipt row, the balance $390
+     ===================================================================================================================================== */
+  var MP = { amt: 50, auto: false, done: false, sheet: null };
+  function mineOffer() {
+    if (S.pool !== 'cabin' || MP.done || $('#r18mine')) { return; }
+    var pl = CABIN.plan;
+    R13.push('cabin', { k: 'html', h: '<div class="r18-mine" id="r18mine"><p>Kayla set ' + esc(money(pl.start)) + ' each to start, then ' + esc(money(pl.each) + ' ' + every(pl)) + '</p><button type="button" class="r17-quiet r18-mine__b" data-r18="mine">Set up mine</button></div>' }, true);
+    log('mine:offer');
+  }
+  function mineHTML() {
+    return '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r18="minex" aria-label="Close">' + gl('close') + '</button><span class="r18-ttl"><span class="r18-ttl__s">Example</span></span><span class="r16-top__sp" aria-hidden="true"></span></div>' +
+      '<div class="r18-sbody r18-mp"><h1 class="r18-np__h" id="r18mpt" tabindex="-1">Your part</h1>' +
+      '<div class="r18-mp__v"><p class="k-money r18-mp__a" id="r18mpa">' + money(MP.amt) + '</p><button type="button" class="r17-quiet r18-mp__c" data-r18="minechange">Change</button></div>' +
+      '<ul class="r18-set r18-mset"><li><button type="button" class="r18-set__r r18-swrow" role="switch" data-r18="mineauto" aria-checked="' + MP.auto + '"><span class="r18-set__t"><span>Add ' + esc(money(CABIN.plan.each) + ' ' + every(CABIN.plan)) + '</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li></ul>' +
+      '<p class="r18-note">You can stop any time.</p>' +
+      '<button type="button" class="r17-sun r18-mp__go" data-r18="mineadd" id="r18mpgo">Add ' + money(MP.amt) + '</button></div>';
+  }
+  function openMine() {
+    var K15 = R15K(); if (!K15 || MP.done) { return; }
+    var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r18-mpsh', page: sec('pool'), labelledby: 'r18mpt', html: mineHTML(), onClose: function () { MP.sheet = null; } });
+    MP.sheet = SH; K15.riseSheet(SH); focusTitle(SH, 'r18mpt'); tick(); log('mine:open');
+  }
+  function paintMine() { var el = MP.sheet && MP.sheet.el; if (!el) { return; } $('#r18mpa', el).textContent = money(MP.amt); $('#r18mpgo', el).textContent = 'Add ' + money(MP.amt); $('[data-r18="mineauto"]', el).setAttribute('aria-checked', String(MP.auto)); }
+  function addMine() {
+    var SH = MP.sheet; if (!SH || MP.done) { return; }
+    MP.done = true; MP.sheet = null; tick(true); log('mine:add');
+    var amt = MP.amt, auto = MP.auto, offer = $('#r18mine');
+    R15K().closeSheet(SH, function () {
+      var l = X.chatList('cabin'), i = l.findIndex(function (x) { return x.h && x.h.indexOf('r18mine') >= 0; }); if (i >= 0) { l.splice(i, 1); }
+      if (offer) { if (calm) { offer.remove(); } else { tween(0.16, function (v) { offer.style.opacity = String(1 - v); }, function () { offer.remove(); }); } }
+      var faces = $$('#cstream .r18-sys--f .r18-sys__f img'), from = faces[faces.length - 1];
+      var land = function () {
+        var F = $('#bsea') && $('#bsea')._F; S.bal.cabin += amt; KT.CONTR.you = (KT.CONTR.you || 0) + amt;
+        if (F) { F.depth(R13.level('cabin'), 3); if (!calm) { F.shove(46); } }
+        var pb = $('#pbal'); if (pb) { pb.textContent = money(S.bal.cabin); }
+        log('mine:landed');
+        R13.push('cabin', { k: 'm', m: { id: 'cmine', who: 'you', kind: 'add', amount: amt, pool: 'cabin', sub: auto ? 'and ' + money(CABIN.plan.each) + ' ' + every(CABIN.plan) : 'Just now' } }, true);
+        log('mine:row');
+      };
+      log('mine:drop');
+      if (calm || still || !from || !R13.drip) { land(); return; }
+      R13.drip(from, amt, function () { land(); });
+    });
   }
 
   /* ---------- the link in Messages (iMessage's rich link, system look: a white page, the sender's grey bubbles, the Open Graph image on
@@ -1386,7 +1685,7 @@
     return '<header class="r18-im__top"><button type="button" class="r18-im__back" aria-label="Back to Messages" data-r18="imback">' + gl('back') + '</button>' +
       '<span class="r18-im__who"><img src="' + faceSrc('maya') + '" alt=""><span>Kayla</span></span><span class="r18-im__sp"></span></header>' +
       '<div class="r18-im__sc"><p class="r18-im__cap">Example · how the invite arrives</p><p class="r18-im__time">Today 7:41 PM</p>' +
-      '<button type="button" class="r18-im__link" data-r18="imlink" aria-label="Kayla invited you to Cabin weekend, poolapp.co"><img src="img/og-cabin.png" alt="" draggable="false"><span class="r18-im__lt"><b>Kayla invited you to Cabin weekend</b><span>poolapp.co</span></span></button>' +
+      '<button type="button" class="r18-im__link" data-r18="imlink" aria-label="Kayla invited you to Cabin weekend, poolapp.co"><img src="img/og-cabin' + (CABIN.cover ? '' : '-water') + '.png" alt="" draggable="false"><span class="r18-im__lt"><b>Kayla invited you to Cabin weekend</b><span>poolapp.co</span></span></button>' +
       '<p class="r18-im__bub">made us a Pool for the cabin, get\u00a0in</p></div>' +
       '<div class="r18-im__comp" aria-hidden="true"><span class="r18-im__plus">' + gl('plus') + '</span><span class="r18-im__field">iMessage</span></div>';
   }
@@ -1404,20 +1703,21 @@
   /* without Pool: the web page at poolapp.co (the website's type: "Pool" in Titan One), the same card, the going row and the trust line */
   function showWeb() {
     var app = $('#app'), s = sec('r18web');
-    if (!s) { s = document.createElement('section'); s.id = 's-r18web'; s.className = 'k-screen r18-web'; s.setAttribute('aria-label', 'Kayla invited you to Cabin weekend'); app.appendChild(s); }
+    if (!s) { s = document.createElement('section'); s.id = 's-r18web'; s.className = 'k-screen r18-web' + invCls(); s.setAttribute('aria-label', 'Kayla invited you to Cabin weekend'); app.appendChild(s); }
     s.innerHTML = '<div class="r18-web__sc">' + inviteBody(true) + '</div>'; s.hidden = false; tabs(false);
-    Card($('#r18invcw', s), { name: CABIN.name, col: 'sky', cover: D.photos.r18trail, members: CABIN.members, amt: CABIN.amount, w: window.innerHeight < 700 ? 280 : 350 });
+    cabinCard($('#r18invcw', s), window.innerHeight < 700 ? 280 : 350);
     log('web');
   }
   /* the og image's stage (?s=og): 18b, the card edge to edge (1200 × 630 at 2x): the cover fills the frame, the Pool's water band at the
      bottom with the name and the amount big enough to read at bubble width; no white ground and no "Kayla invited you" (Messages prints the
      title under the image) */
   function showOg() {
-    var app = $('#app'), s = document.createElement('section'); s.id = 's-r18og'; s.className = 'k-screen r18-og'; app.appendChild(s);
-    s.innerHTML = '<div class="r18-og__st" id="r18og" style="--c:' + COLS.sky.c + ';--cd:' + COLS.sky.band + '"><img class="r18-og__ph" src="' + D.photos.r18trail + '" alt=""><span class="r18-og__sea" id="r18ogsea"></span>' +
+    var app = $('#app'), s = document.createElement('section'), c = COLS[CABIN.col]; s.id = 's-r18og'; s.className = 'k-screen r18-og' + (CABIN.cover ? '' : ' is-water'); app.appendChild(s);
+    s.innerHTML = '<div class="r18-og__st" id="r18og" style="--c:' + c.c + ';--cd:' + c.band + ';--cw:' + c.word + '">' + (CABIN.cover ? '<img class="r18-og__ph" src="' + D.photos[CABIN.cover] + '" alt="">' : '') + '<span class="r18-og__sea" id="r18ogsea"></span>' +
       '<span class="r18-og__w"><b class="r18-og__n">Cabin weekend</b><span class="r18-og__a">$340</span></span></div>';
     tabs(false);
-    KT.Fluid($('#r18ogsea', s), { cls: 'r18-card__fl', color: COLS.sky.c, deep: COLS.sky.band, line: 'rgba(255,255,255,.5)', lineW: 1.4, c: 430, damp: 2.4, tiltK: 0, tilt: false, depth: 150, swell: 2.2, swellS: 0.55, amb: 0, still: true });
+    /* 18e: with no cover, the water fills the frame edge to edge (its surface just under the top, the slow swell) */
+    KT.Fluid($('#r18ogsea', s), { cls: 'r18-card__fl', color: c.c, deep: c.band, line: 'rgba(255,255,255,.5)', lineW: 1.4, c: 430, damp: 2.4, tiltK: 0, tilt: false, depth: CABIN.cover ? 150 : 306, swell: 2.2, swellS: 0.55, amb: 0, still: true });
   }
 
   /* =====================================================================================================================================
@@ -1545,9 +1845,9 @@
     else if (k === 'stkpick') { var o = SK; if (!o) { return; } var b = t.getBoundingClientRect(), m = o.m, ph = $('.r18-ph', m), tr = ph ? ph.getBoundingClientRect() : null; closeStk(); stickOn(m, t.getAttribute('data-k'), tr ? tr.left + tr.width * 0.5 : 0, tr ? tr.top + tr.height * 0.18 : 0, true, { x: b.left + b.width / 2, y: b.top + b.height / 2 }); }
     else if (k === 'stkmake') { closeStk(); toast('Example · make a sticker from a photo'); }
     else if (k === 'accept') { REQ.accepted = true; REQ.on = false; tick(true); addExtra(['dm', 'dani']); var dock = $('#r18dmdock'); log('accept');
-      var sw = function () { dock.innerHTML = composerHTML('dani'); wireComposer(sec('r18dm')); refreshDots(); var rr = $('#r18ibreq'); if (rr) { rr.innerHTML = ''; } var ch = $('#r18chats'); if (ch) { ch.outerHTML = chatsHTML(); } };
+      var sw = function () { dock.innerHTML = composerHTML('dani'); wireComposer(sec('r18dm')); refreshDots(); var rr = $('#r18ibreq'); if (rr) { rr.innerHTML = ''; } };
       if (calm) { sw(); } else { tween(0.12, function (v) { dock.style.opacity = String(1 - v); }, function () { sw(); tween(0.12, function (v) { dock.style.opacity = String(v); }, function () { dock.style.opacity = ''; }); }, function (u) { return u; }); } }
-    else if (k === 'delete') { REQ.on = false; tick(); toast('Request deleted'); popPage(false, function () { if (STACK[STACK.length - 1] === 'requests') { popPage(); } var rr = $('#r18ibreq'); if (rr) { rr.innerHTML = ''; } var ch = $('#r18chats'); if (ch) { ch.outerHTML = chatsHTML(); } }); }
+    else if (k === 'delete') { REQ.on = false; tick(); toast('Request deleted'); popPage(false, function () { if (STACK[STACK.length - 1] === 'requests') { popPage(); } var rr = $('#r18ibreq'); if (rr) { rr.innerHTML = ''; } }); }
     /* New Pool */
     else if (k === 'npx') { npClose(); }
     else if (k === 'npback') { npBack(); }
@@ -1555,7 +1855,7 @@
     else if (k === 'idea') { var i = $('#r18npname'); if (i) { i.value = t.getAttribute('data-n'); i.dispatchEvent(new Event('input')); } tick(); log('idea'); }
     else if (k === 'col') { pickColour(t); }
     else if (k === 'cover') { openCover(); }
-    else if (k === 'cvx') { if (CV) { R15K().closeSheet(CV); CV = null; } }
+    else if (k === 'cvx') { CVT = null; if (CV) { R15K().closeSheet(CV); CV = null; } }
     else if (k === 'cvpick') { setCover(t.getAttribute('data-src')); }
     else if (k === 'goal') { openGoal(); }
     else if (k === 'gox') { if (GO) { R15K().closeSheet(GO.sheet); GO = null; } }
@@ -1563,13 +1863,38 @@
     else if (k === 'goset') { if (!t.disabled && GO) { setGoal(+GO.v || 0); } }
     else if (k === 'gonone') { setGoal(0); }
     else if (k === 'tick') { toggle(t); }
-    else if (k === 'share') { shareLink(NP && NP.name); }
-    else if (k === 'invshare') { var pp = P(t.getAttribute('data-id')); shareLink(pp && pp.name); }
+    /* 18e · step 4, How money works */
+    else if (k === 'spend') { if (NP) { NP.m.spend = t.getAttribute('data-v'); tick(); paintMoney(true); log('spend:' + NP.m.spend); } }
+    else if (k === 'spender') { var sid = t.getAttribute('data-id'); if (NP && sid !== 'you') { NP.m.touched = true; var on2 = NP.m.spenders.indexOf(sid) < 0; NP.m.spenders = on2 ? NP.m.spenders.concat([sid]) : NP.m.spenders.filter(function (x) { return x !== sid; }); tick(); paintMoney(false); log('spender:' + sid + ':' + on2); } }
+    else if (k === 'mstart') { if (NP) { openAmt({ key: 'start', title: 'Start with', sub: 'Each person, when they join', v: NP.m.start, none: 'No start amount', onSet: function (n) { NP.m.start = n; paintMoney(false); } }); } }
+    else if (k === 'mauto') { if (NP) { NP.m.auto = !NP.m.auto; tick(true); paintMoney(false); log('auto:' + NP.m.auto); } }
+    else if (k === 'freq') { if (NP) { NP.m.freq = t.getAttribute('data-v'); tick(); paintMoney(true); log('freq:' + NP.m.freq); } }
+    else if (k === 'mcustom') { openCustom(); }
+    else if (k === 'meach') { if (NP) { openAmt({ key: 'each', title: 'Each time', sub: 'Each person, ' + every(NP.m), v: NP.m.each, onSet: function (n) { NP.m.each = n; paintMoney(false); } }); } }
+    else if (k === 'akey') { amtKey(t.getAttribute('data-k')); }
+    else if (k === 'amset') { if (!t.disabled && AM) { amtDone(+AM.v || 0); } }
+    else if (k === 'amnone') { amtDone(0); }
+    else if (k === 'amx') { if (AM) { var A2 = AM; AM = null; R15K().closeSheet(A2.sheet); } }
+    else if (k === 'cuminus') { if (CU && CU.n > 1) { CU.n -= 1; tick(); paintCustom(false); } }
+    else if (k === 'cuplus') { if (CU && CU.n < 30) { CU.n += 1; tick(); paintCustom(false); } }
+    else if (k === 'cuunit') { if (CU) { CU.u = t.getAttribute('data-v'); tick(); paintCustom(true); } }
+    else if (k === 'cuset') { if (CU && NP) { NP.m.freq = 'custom'; NP.m.cn = CU.n; NP.m.cu = CU.u; var C2 = CU; CU = null; R15K().closeSheet(C2.sheet); tick(); paintMoney(false); log('custom:' + NP.m.cn + ':' + NP.m.cu); } }
+    else if (k === 'cux') { if (CU) { var C3 = CU; CU = null; R15K().closeSheet(C3.sheet); } }
+    else if (k === 'share') { invite({}); }
+    else if (k === 'invshare') { invite({ pid: t.getAttribute('data-id') }); }
+    else if (k === 'cpchoose') { if (CP) { var cp = CP; CP = null; log('cprompt:choose'); CVT = { pid: cp.t.pid || null, share: true }; R15K().closeSheet(cp.sheet, function () { openCover(); }); } }
+    else if (k === 'cpskip') { if (CP) { var cq = CP; CP = null; log('cprompt:skip'); R15K().closeSheet(cq.sheet, function () { shareLink(cq.name); }); } }
+    else if (k === 'cpx') { if (CP) { var cx = CP; CP = null; R15K().closeSheet(cx.sheet); } }
     else if (k === 'openpool') { var pid = t.getAttribute('data-id'); tick(); if (pid === 'cabin') { joinCabin(); if (JN.sheet) { var SH = JN.sheet; JN.sheet = null; R15K().closeSheet(SH, null, true); } } openFirst(pid); }
     /* the invite */
     else if (k === 'imlink') { imsgTap(); }
     else if (k === 'imback') { tick(); }
     else if (k === 'jump') { jumpIn(t); }
+    else if (k === 'mine') { openMine(); }
+    else if (k === 'minex') { if (MP.sheet) { var M2 = MP.sheet; MP.sheet = null; R15K().closeSheet(M2); } }
+    else if (k === 'minechange') { openAmt({ key: 'mine', title: 'Your part', v: MP.amt, onSet: function (n) { MP.amt = n; paintMine(); } }); }
+    else if (k === 'mineauto') { MP.auto = !MP.auto; tick(true); paintMine(); log('mine:auto:' + MP.auto); }
+    else if (k === 'mineadd') { addMine(); }
     else if (k === 'notnow') { tick(); if (JN.sheet) { R15K().closeSheet(JN.sheet); } }
     else if (k === 'wallet') { tick(); toast('Example · opens Apple Wallet'); }
     else if (k === 'getpool') { tick(); toast('Example · sign-up is Round 19'); }
@@ -1614,7 +1939,18 @@
             setCover(D.photos.r18trail); wait(900, function () {
               npNext(); wait(800, function () {
                 var pick = fromDM ? [] : ['ana', 'leo', 'maya'], n = 0;
-                var nx = function () { if (n >= pick.length) { wait(700, startPool); return; } clickEl($('#r18npl [data-id="' + pick[n++] + '"]', NP.sheet.el)); wait(calm ? 0 : 900, nx); };
+                /* 4 · How money works: Everyone (as it is), $50 each to start, Add automatically on, weekly, $20 each; then Start */
+                var money4 = function () {
+                  npNext(); wait(calm ? 0 : 900, function () {
+                    clickEl($('[data-r18="mstart"]', NP.sheet.el)); wait(calm ? 0 : 600, function () {
+                      ['5', '0'].forEach(function (k, i2) { wait(calm ? 0 : 160 * (i2 + 1), function () { clickEl(AM && $('[data-r18="akey"][data-k="' + k + '"]', AM.sheet.el)); }); });
+                      wait(calm ? 0 : 700, function () { clickEl(AM && $('#r18amset', AM.sheet.el)); wait(calm ? 0 : 700, function () {
+                        clickEl($('[data-r18="mauto"]', NP.sheet.el)); wait(calm ? 0 : 1100, startPool);
+                      }); });
+                    });
+                  });
+                };
+                var nx = function () { if (n >= pick.length) { wait(700, money4); return; } clickEl($('#r18npl [data-id="' + pick[n++] + '"]', NP.sheet.el)); wait(calm ? 0 : 900, nx); };
                 nx();
               });
             });
@@ -1626,8 +1962,13 @@
     else { home(function () { openNewPool({ from: 'home' }); wait(calm ? 0 : 500, steps); }); }
   }
   function playJoin() {
-    var go = function () { wait(calm ? 0 : 600, function () { var b = JN.sheet && $('#r18jump', JN.sheet.el); if (b) { jumpIn(b); } KT.anim(function () { if (!JN.done) { return true; } wait(calm ? 300 : 900, function () { var o = JN.sheet && $('[data-r18="openpool"]', JN.sheet.el); if (o) { o.click(); } }); return false; }); }); };
+    var go = function () { wait(calm ? 0 : 600, function () { var b = JN.sheet && $('#r18jump', JN.sheet.el); if (b) { jumpIn(b); } }); };
     if (!JN.sheet) { home(function () { openInvite(); go(); }); } else { go(); }
+  }
+  /* the first minute's offer: you're in, say hi; after Kayla's reply, Set up mine; Add $50 */
+  function playMine() {
+    var when = function (ok, fn) { KT.anim(function () { if (!ok()) { return true; } fn(); return false; }); };
+    home(function () { joinCabin(); openFirst('cabin'); wait(calm ? 0 : 900, function () { var b = $('#r18hi .r18-pill__s'); if (b) { b.click(); } when(function () { return !!$('[data-r18="mine"]'); }, function () { wait(calm ? 100 : 600, function () { clickEl($('[data-r18="mine"]')); wait(calm ? 100 : 900, function () { clickEl(MP.sheet && $('[data-r18="mineauto"]', MP.sheet.el)); wait(calm ? 100 : 700, function () { clickEl(MP.sheet && $('#r18mpgo', MP.sheet.el)); }); }); }); }); }); });
   }
   function play(kind) {
     if (!init()) { return; }
@@ -1637,11 +1978,14 @@
     else if (kind === 'colourdrop') { home(function () { openNewPool({ from: 'home', step: 2, name: 'Cabin weekend' }); wait(calm ? 0 : 900, function () { clickEl($('.r18-sw[data-c="sky"]', NP.sheet.el)); wait(1500, function () { clickEl($('.r18-sw[data-c="sun"]', NP.sheet.el)); }); }); }); }
     else if (kind === 'facesdrop') { home(function () { openNewPool({ from: 'home', step: 3, name: 'Cabin weekend', col: 'sky', cover: D.photos.r18trail }); var n = 0, pick = ['ana', 'leo', 'maya']; var nx = function () { if (n >= pick.length) { return; } clickEl($('#r18npl [data-id="' + pick[n++] + '"]', NP.sheet.el)); wait(900, nx); }; wait(calm ? 0 : 800, nx); }); }
     else if (kind === 'invite' || kind === 'imsg') { home(function () { showImsg(); }); }
-    else if (kind === 'join' || kind === 'cardfill') { playJoin(); }
+    else if (kind === 'join' || kind === 'cannonball' || kind === 'jump') { playJoin(); }
+    else if (kind === 'mine' || kind === 'setupmine') { playMine(); }
+    else if (kind === 'money' || kind === 'step4') { home(function () { openNewPool({ from: 'home', step: 3, name: 'Cabin weekend', col: 'sky', cover: D.photos.r18trail, people: ['ana', 'leo', 'maya'] }); wait(calm ? 0 : 800, function () { npNext(); wait(calm ? 0 : 900, function () { clickEl($('[data-r18="mstart"]', NP.sheet.el)); wait(calm ? 0 : 600, function () { ['5', '0'].forEach(function (k2, i3) { wait(calm ? 0 : 160 * (i3 + 1), function () { clickEl(AM && $('[data-r18="akey"][data-k="' + k2 + '"]', AM.sheet.el)); }); }); wait(calm ? 0 : 700, function () { clickEl(AM && $('#r18amset', AM.sheet.el)); wait(calm ? 0 : 700, function () { clickEl($('[data-r18="mauto"]', NP.sheet.el)); wait(calm ? 0 : 900, function () { clickEl($('#r18custom', NP.sheet.el)); wait(calm ? 0 : 800, function () { clickEl(CU && $('[data-r18="cuunit"][data-v="days"]', CU.sheet.el)); wait(calm ? 0 : 400, function () { clickEl(CU && $('[data-r18="cuplus"]', CU.sheet.el)); wait(calm ? 0 : 500, function () { clickEl(CU && $('[data-r18="cuset"]', CU.sheet.el)); }); }); }); }); }); }); }); }); }); }); }
+    else if (kind === 'coverprompt') { home(function () { openNewPool({ from: 'home', step: 3, name: 'Cabin weekend', col: 'sky', cover: null, people: ['ana', 'leo', 'maya'] }); wait(calm ? 0 : 800, function () { var b = $('[data-r18="share"]', NP.sheet.el), sb = $('#r18npb', NP.sheet.el); if (sb) { sb.scrollTop = sb.scrollHeight; } wait(calm ? 0 : 400, function () { clickEl(b); }); }); }); }
     else if (kind === 'sayhi') { home(function () { joinCabin(); openFirst('cabin'); wait(calm ? 0 : 900, function () { var b = $('#r18hi .r18-pill__s'); if (b) { b.click(); } }); }); }
     else if (kind === 'newdm') { home(function () { pushDM('kai', true); wait(calm ? 0 : 700, function () { var b = $('#r18empty .r18-pill__s'); if (b) { b.click(); } }); }); }
     else if (kind === 'requests') { home(function () { pushInbox(true); wait(calm ? 0 : 400, function () { pushRequests(); wait(calm ? 0 : 600, function () { pushDM('dani'); }); }); }); }
-    else if (kind === 'inbox') { home(function () { if (MSG === '1') { window.P8.go('moments'); wait(calm ? 0 : 400, function () { pushInbox(); }); } else { pushInbox(); } }); }
+    else if (kind === 'inbox') { home(function () { window.P8.go('moments'); wait(calm ? 0 : 400, function () { pushInbox(); }); }); }
     else if (kind === 'newmsg') { home(function () { openNewMsg(); }); }
     else if (kind === 'dm') { home(function () { pushDM('ana'); }); }
     else if (kind === 'often' || kind === 'openpool') {
@@ -1651,7 +1995,7 @@
     }
   }
   window.R18 = {
-    get msg() { return MSG; }, play: play, log: LOG, NP: function () { return NP; }, JN: JN, DM: DM, TH: TH, OF: OF, STACK: STACK, MADE: MADE, COLS: COLS,
+    btn: BTN, MP: MP, CABIN: CABIN, play: play, log: LOG, NP: function () { return NP; }, JN: JN, DM: DM, TH: TH, OF: OF, STACK: STACK, MADE: MADE, COLS: COLS,
     inbox: pushInbox, dm: pushDM, newmsg: openNewMsg, newpool: openNewPool, invite: openInvite, imsg: showImsg, web: showWeb, jump: function () { var b = JN.sheet && $('#r18jump', JN.sheet.el); if (b) { jumpIn(b); } },
     start: startPool, next: npNext, colour: function (k) { var b = NP && $('.r18-sw[data-c="' + k + '"]', NP.sheet.el); if (b) { pickColour(b); } }, cover: setCover, pop: popPage, popAll: popAll,
     feel: function () { var i = 0; var go = function () { tick(true); if (++i < 4) { setTimeout(go, 400); } }; go(); }
@@ -1667,11 +2011,12 @@
       if (s === 'og') { showOg(); return; }
       if (s === 'inbox') { pushInbox(true); }
       else if (s === 'requests') { pushInbox(true); pushRequests(true); }
-      else if (s === 'dm') { if (MSG !== '3') { pushInbox(true); } if (BOOT.who === 'dani') { pushRequests(true); } pushDM(BOOT.who, true); }
-      else if (s === 'newmsg') { if (MSG !== '3') { pushInbox(true); } openNewMsg(); }
+      else if (s === 'dm') { pushInbox(true); if (BOOT.who === 'dani') { pushRequests(true); } pushDM(BOOT.who, true); }
+      else if (s === 'newmsg') { pushInbox(true); openNewMsg(); }
       else if (s === 'new') {
-        var st = cl(BOOT.step, 1, 3);
-        openNewPool({ from: 'home', step: st, name: st > 1 ? 'Cabin weekend' : '', col: st > 1 ? 'sky' : 'red', cover: st > 1 ? D.photos.r18trail : null, people: st === 3 ? ['ana', 'leo', 'maya'] : [] });
+        var st = cl(BOOT.step, 1, 4);
+        openNewPool({ from: 'home', step: st, name: st > 1 ? 'Cabin weekend' : '', col: st > 1 ? 'sky' : 'red', cover: st > 1 && BOOT.cover ? D.photos.r18trail : null, people: st >= 3 ? ['ana', 'leo', 'maya'] : [],
+          m: st === 4 ? { spend: 'all', spenders: [], start: 50, auto: true, freq: 'weekly', cn: 3, cu: 'weeks', each: 20 } : null }); /* the example: Everyone · $50 each · weekly $20 */
       }
       else if (s === 'imsg') { showImsg(); }
       else if (s === 'invite') { if (BOOT.app) { openInvite(); } else { showWeb(); } }

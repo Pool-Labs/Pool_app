@@ -123,6 +123,17 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.full}"
     size: 44px
+  icon-button-messages:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.on-red}"
+    rounded: "{rounded.full}"
+    size: 44px
+  count-pill:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.full}"
+    height: 20px
   toast:
     backgroundColor: "{colors.ink}"
     textColor: "{colors.bg}"
@@ -182,6 +193,11 @@ components:
     backgroundColor: "{colors.bg}"
     width: 14px
     height: 2px
+  fill-card-water:
+    backgroundColor: "{colors.pool-sky}"
+    textColor: "{colors.ink}"
+    typography: "{typography.money-hero}"
+    rounded: "{rounded.card}"
   sticker:
     size: 56px
   path-node:
@@ -194,9 +210,35 @@ components:
     width: 104px
     height: 66px
   sheet:
-    backgroundColor: "{colors.bg}"
+    backgroundColor: "{colors.sky-2}"
     textColor: "{colors.ink}"
     rounded: "{rounded.sheet}"
+  card-builder:
+    backgroundColor: "{colors.sky-2}"
+    textColor: "{colors.ink}"
+    typography: "{typography.display-pool}"
+    rounded: "{rounded.sheet}"
+  invite-sheet:
+    backgroundColor: "{colors.pool-sky}"
+    textColor: "{colors.ink}"
+    typography: "{typography.secondary}"
+    rounded: "{rounded.sheet}"
+  invite-sheet-red:
+    backgroundColor: "{colors.pool-red}"
+    textColor: "{colors.on-red}"
+    typography: "{typography.secondary}"
+    rounded: "{rounded.sheet}"
+  segmented-control:
+    backgroundColor: "{colors.soft}"
+    textColor: "{colors.ink}"
+    typography: "{typography.secondary}"
+    rounded: "{rounded.sm}"
+    height: 36px
+  switch:
+    backgroundColor: "{colors.ink}"
+    rounded: "{rounded.full}"
+    width: 51px
+    height: 31px
   tab-bar:
     backgroundColor: "{colors.bg}"
     textColor: "{colors.ink}"
@@ -308,9 +350,9 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 
 - **Ink** (#172B47) is all primary text, ink buttons and icons. **Ink 2** (#4E5B6E) is secondary text. **Ink 3** (#56627A) is the lightest text allowed; it passes 4.5:1 on white and on sky-3. Nothing lighter carries words. On sky 2, the very top of the page sky (Home, Moments, Discover, You), ink 3 is 4.45:1: a line that can scroll through the top of the sky uses ink 2 (R17).
 - **Sun** (#FFD83A) is the one action colour: at most one sun button per screen. Pressed: #F2C80F.
-- **White** (#FFFFFF) is every surface: bubbles, cards, sheets, the composer. **Soft** (#F4F6F8) is the only grey surface, used rarely (quiet buttons). **Line** (#E9ECF0) is every hairline.
+- **White** (#FFFFFF) is every surface on top: bubbles, cards, fields, the composer, popovers, the tab bar. **No white page or sheet backgrounds** (locked R18, his rule 17 Dec: "I don't want a white background anywhere ... always needs to be alive"): pages are the app's sky or a Pool's tint; sheets are the app's sky (`sheet`: sky 2 at the top to sky 3 by 40%, as Home's page); invite surfaces take the Pool's own colour. On the sky, quiet buttons are white with the hairline-soft shadow and hairlines are line-tint. **Soft** (#F4F6F8) is the only grey surface, used rarely (quiet buttons on white). **Line** (#E9ECF0) is every hairline on white.
 - **Sky** (#86CBEB, #A9E4FF, #DDF4FF) is Pool's day palette: highlights, the sky page option, Drippy's name colour (#1F6B94).
-- **Glossy red** (#D93042 → #A3101F → #730816) is the glossy card and a red Pool's water, always as a vertical deepening, never as a glow.
+- **Glossy red** (#D93042 → #A3101F → #730816) is the glossy card and a red Pool's water, always as a vertical deepening, never as a glow. Outside a Pool it is one thing only: **the messages button's own colour** (R18, `icon-button-messages`), the first red outside a Pool.
 - **Pool colours** (red, sky, ink, sun, each with a light tint) belong to one Pool and appear only inside it: its water, its hold glass, its tint.
 - **Never**: dark screens, gradient washes, glows, beige or cream, neon purple, decorative colour. Red is never used for a money amount (it reads as a loss); amounts are ink.
 - **The Pool page background is the Pool's own light tint** (locked 9 Dec, R13c option 2 after the system: "slightly darker colors … sharper and cleaner", yes 8). Sky and Photo-led pages were rejected. On a tinted page, hairlines use line-tint (ink at 12%) so receipt rows stay visible.
@@ -384,7 +426,18 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 - **Reminders** (R17 17h): on a joined open Pool, under the sun "Add to calendar" (the phone's calendar), a quiet list row: the bell, "Reminders", "Day before · 2 hours before". It opens an options sheet as Calendar's Alert picker: At the start, 1 hour before, 2 hours before, Day before (checks, several allowed) and, for a repeating Pool, "Every week" with a standard switch. The default mix is on approval, the day before and 2 hours before (the 2-hour one carries the leave-by time; three in one day is the spam line).
 - **Notifications** are iOS's own banner (familiar, system, not a part): the app icon 20, "Pool", "now", the title in 14 body-strong ("You're in · Pickup basketball") and the body in 14.
 - **Open Pools** (R17): plans only, said once ("Plans only. Money stays in private Pools."). An open Pool repeats (weekly, monthly) or happens once: a repeating one reads "Every Sat · 10 am" in lists, with the iOS repeat glyph (14, ink 3), and "Every Saturday · 10 am" / "Next: Sat, Dec 19 · about 2 hours" on its page; its people are "regulars"; joining one makes you one of them ("see you every Saturday", "Added every Saturday to your calendar"). Its page is the Pool's own light tint, sky or red for now (see the open questions). Joining: your face (28) lifts from the button's centre and comes up the left gutter into the gap in the going faces, with a crown in the Pool's deep colour.
-- Not yet designed: new Pool and joining (R18), onboarding (R19), the rest (R20); whole-app pass R21. Each round adds its parts here through the gate.
+- **Sheets** (`sheet`, changed R18): the R15 page sheet as is (the page behind at 0.94, ink 10% dim, 30 radius, stacked sheets for a second step), on **the app's sky** (sky 2 at the top to sky 3 by 40%), never white. Words at the top of a sheet use ink 2 at the least (ink 3 is 4.3:1 on sky 2). Fields on a sheet are the normal white `search-field` with the hairline-soft shadow; rows sit on the sky with line-tint hairlines; a sticky part (the card on New Pool) carries the sky at its own height and fades out over 8pt.
+- **Where messages live** (locked R18, option 1, his yes 7; Instagram's feed with its inbox top right): **Moments' messages button** (`icon-button-messages`, a variant of `icon-button`): 44 round at the right of Moments' title row, the glossy red (#D93042 → #A3101F, the float shadow, a 1px white 16% top edge), the speech-bubble line glyph in white (22, 2pt line); his note: "similar to the other buttons ... hot red ... keep it in the same corner". Unread is a count, never a dot: the `count-pill`, 20 tall, sun with the number in ink (13, 700), a 2pt white ring, at the button's top right ("2"). It pushes **Messages** (‹ Moments, no tab bar): the title (34), a soft 44 New message button (pencil), the search field, Requests (a `list-row` with a soft 44 person glyph), then people only as `list-row`s (face 44, the name in 16, bold when unread, the last line in 14 ink 2 with "You: " when yours, the time at the right in 13 ink 3, the sun dot 10 under it when unread). Pool chats stay in their Pools. **Home keeps "Just now"** (cut R18: every chat on Home, and every chat behind one button on Pools). Messages may get its own tab one day; not now.
+- **A DM** (locked R18, his yes 7; a composition of locked parts, no new part): the app's sky to sky 3 as its page; the header in the page colour blurred, the 44 round back, the name in 26 and how you know each other (13: "In 2 Pools with you", "No Pools together yet", "Regular at Pickup basketball"), never "Example" there; white bubbles with the hairline-soft shadow and no ring, yours ink, a face 28 at the foot of their run; photo moments at 240; stickers as in a Pool (long-press focus on a white plate with the pill above it, double-tap to stick). The composer floats with **+** and Drippy's button: the + opens the `drippy-popover` with Start a Pool with [name] · Photo · Make a sticker (iMessage's + is where Apple Cash lives); Drippy's own rows are Find a time · Find a spot · Plan something together. **A new DM**: the two faces (56, overlapping 12) and "You and [name]" at the top of the thread (they stay after the first message), "Say hi with a sticker" over the `sticker-popover` pill (four, no +), a quiet "Start a Pool together". **New message** (a sheet): "To: name or @username" (a `search-field`), New Pool as the first row, then In your Pools and From your plans, filtering live with the matching letters bold. **Requests** (Instagram's): someone you share no Pool with lands in Requests; their thread shows "Dani wants to message you." with sun Accept and quiet Delete where the composer goes.
+- **New Pool** (`card-builder`, new, locked R18, his yes 7; Monzo's Create Pot with the card on top, Instagram's new group chat): a tall sheet over the current screen where **the card is the progress** (no dots, no bar): Home's front card at 350 × 221 (280 under 700 tall; 200 × 126 with the keyboard up) that you build as you go, then 240 × 151 (168 × 106 under 700 tall, its cover faces-first) from step 3, sticky, with its line under it once money is set (13 ink 2: "$50 each to start · then $20 every week"). Four steps, each a 26 title (under 700 tall, steps 3 and 4 move their title into the header's title slot): **1 Name** (the field, three ideas); **2 Make it yours** (Color as four 40 swatches in 44 targets, tapping one drops the locked teardrop in its colour onto the band and the colour blooms out through the water; Cover photo and Goal as rows, the goal on the locked keypad); **3 Who's in** (search, "Friends on Pool" with round checks, ticking a face flies it onto the card's faces; Invite with a link after the friends); **4 How money works** (his words: "who can spend from it ... how much the initial contribution is ... a toggle ... and a custom toggle instead of showing a million options"): Who can spend as a `segmented-control` (Everyone · Some people; Some people shows who's in as faces 44 with names in 13 and round checks, you always on) with "Everyone who can spend gets their own card. Everyone can add." (13 ink 3); **Start with** (a `list-row`: "$50 each" or "Optional", to the locked keypad, sun Set, quiet "No start amount"); **Add automatically** (a `list-row` with a standard `switch`, off): on, a `segmented-control` Weekly · Every 2 weeks · Monthly, a quiet text button **Custom** (a small sheet: "Every 3 weeks" as its title, a stepper with − and + 44 and the unit as a segmented control Days · Weeks · Months, sun Set) and "Each time · $20 each"; "Each person opts in when they join. Nobody is charged without saying yes." (13 ink 3). Step 3's sun is Next; step 4's is "Start [name]". From Home the card glides into the Wallet's front slot (the cards behind dim to 25% only where it passes over them); from a DM it shrinks into the thread as the Pool's card. **Private Pools have no dates or times**; Once · Weekly · Monthly stays on Discover's open Pool start.
+- **The segmented control** (`segmented-control`, new, R18; iOS's): 36 tall in a 44 target, a track at ink 8% on the sky (soft on white), a white thumb with the hairline-soft shadow that slides on `--duration`, labels 14 at 700 in ink. **The switch** (`switch`, named R18 for R17's standard switch): 51 × 31, ink 16% off, ink on, a white knob.
+- **The Pool's card in a chat** (a stretch of `photo-moment`, locked R18): Home's front-card look at 240 (the cover faces-first, the band with the name, the amount, the faces and "N in"), radius 22, words left-aligned, never a holder name or a card number; captioned under it with who started it and who's in (13 ink 3: "You started Cabin weekend · Nia is in"); a tap opens the Pool. It is also the creator's first moment ("You started Cabin weekend", the card captioned "Nia, Tess and Kayla are in", then the invite row with a quiet Share).
+- **The invite** (`invite-sheet` and `invite-sheet-red`, new, locked R18, his yes 8; Luma's and Discord's invite sheets; his note: "colors that grab attention, pop ... not white and bland"): the link arrives in Messages as a rich link (the og image: the card edge to edge, the name about 72pt and the amount about 120pt in the 1200 frame; Messages prints "Kayla invited you to Cabin weekend" under it). With Pool, it opens the invite sheet over Home (never over the Pool's chat) **in the Pool's own colour, bold**: a sky Pool is sky at the top to sky 2 at the bottom with every word ink; a red Pool is the glossy red with every word white (the sun keeps its ink). Kayla's face 40 with a 3pt white ring and "Kayla invited you"; the card (words left-aligned, its faces said once by the going row under it); the going row (faces 28); the plan line "$50 each to start · then $20 every week, if you opt in" (14); the trust line; sun **Jump in**, quiet "Not now". Without Pool, the web page is the same in the Pool's colour with "Pool" in Titan One and "Get Pool to jump in". **No cover** (`fill-card-water`, a variant of `fill-card`; his note: "if there's no picture, just have it like the water"): the card is the Pool's water edge to edge (the water's deepening, its slow swell, the surface just under the top edge), the name and the amount on it, nothing else; its og image is the water too. **The cover prompt**: inviting with no cover first opens a small sky sheet, "Add a cover first?" (26), "Friends see it in the invite." (14 ink 2), the card as friends will see it, sun **Choose a photo** (the cover picker, then the share), quiet **Share without one**.
+- **Jump in is the cannonball** (new motion, locked R18; kept 17 Dec, his call; the card fill on joining is cut): the sun squashes (0.96, 80ms, a tick); your face (56, a 3pt white ring, the float shadow growing with the lift) lifts from it while the sheet slides down and away (240ms) and the Pool page rises behind it; the face flies one gravity arc (apex about 140pt above the button, about 560ms in the air, a spin under 20°) and **cannonballs** into the Pool's water left of the composer's middle: it pierces the surface and sinks out of sight (the water clips it; nothing floats), a crown of the Pool's water rises about 30pt round the entry (a thin sheet, denser at its edges, a lit rim) and its points pinch off into 8–12 droplets that arc and fall back, each with a tiny ring where it lands; 160ms later a jet shoots up about 60pt, thins and drops back; rings run to both walls and reflect once; **the composer bobs** (down about 4pt, ζ 0.5); a heavy thump and a splash (a short band-passed noise burst over a low knock, then a few bright plinks; quiet; unlocked by the tap). The level doesn't change: a face adds no money. Reduced motion: the sheet crossfades to the Pool page.
+- **The first minute** (locked R18): 500ms after the splash, the centred line with your face 28, "You jumped in", and "Say hi with a sticker" over the `sticker-popover` pill; your sticker is your first message (96, right-aligned) and the inviter answers. Under the answer, **Set up mine**, quietly: one centred line (14 ink 2, "Kayla set $50 each to start, then $20 every week") and a quiet button (44); nothing sun, no push. It opens "Your part" (a sky sheet, 26): the amount in Titan One 34 with a quiet Change (the locked keypad), a `switch` row "Add $20 every week" (off), "You can stop any time." (13 ink 3), sun **Add $50**. Add: the sheet drops, the locked drop falls from your face into the water (0.3pt per dollar), your receipt row "+$50" (its caption "and $20 every week" when the switch is on), the balance updates.
+- **Open Pools keep Once · Weekly · Monthly** (R18, a `segmented-control` under the plan; weekly as one row of seven 44 circles, S M T W T F S, as iOS Clock's repeat picker, "Every Saturday" under it); private Pools have no dates.
+- Cut in R18: every chat on Home and every chat behind one button on Pools (options 2 and 3) with their Pool-row group avatar; the card fill on joining (the surge, the slosh, "Your card for Cabin weekend" and Add to Apple Wallet there); the soft-fill search field on sheets (18c).
+- Not yet designed: onboarding (R19), the rest (R20); the whole-app pass R21, which starts from R18's list of pages and sheets that are still white (r18/STRUCTURE.md). Each round adds its parts here through the gate.
 
 ## Do's and Don'ts
 

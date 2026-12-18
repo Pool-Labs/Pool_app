@@ -12,48 +12,43 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=18d';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
-  var KEY = 'r18-ratings';                            /* where the ratings live in localStorage */
+  var V = '?v=18e';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var KEY = 'r18e-ratings';                           /* where the ratings live in localStorage (the lock's own) */
   var APP = function () { return window.R18; };       /* the round's API: .play(kind) */
-  var LINK = function (opt, extra) { return location.pathname + '?msg=' + opt + '&s=' + (opt === '1' ? 'moments' : 'home') + (extra || '') + '&v=18d&review=1'; };
-  var CUR1 = function () { return window.R18 ? window.R18.msg : '1'; };
+  var LINK = function (opt, extra) { return location.pathname + '?s=moments' + (extra || '') + '&v=18e&review=1'; };
+  var CUR1 = function () { return '18e'; };
   var LINK2 = LINK, CUR2 = CUR1;
   var NEEDS = {};
-  /* Round 18 (BRIEF.md): the inbox is the only thing with options; New Pool, the invite and DMs are shared by all three. Only what's new */
-  var ROUND = { title: 'Round 18 · New Pool, joining and DMs', status: 'Start a Pool (the card is the progress), the other end of the invite, and DMs. Where messages live is the one choice: three options. Everything else is the same in all three.',
-                optsTitle: 'Where messages live', optsSub: 'Tap one to open it. My pick is 3: people look for a conversation in one place (WhatsApp, Messages and Snapchat list groups and people together), Pools are group chats, and Instagram moved its own inbox from the top right into its tab bar in 2025. Against it: Home gets longer and a Pool shows twice (card and row). 1 keeps money and chatting apart but puts conversations in two tabs.',
-                topTitle: 'What’s new', topSub: 'Each piece moving, cropped to what moves. Replay, or try it in the prototype.',
-                changesTitle: 'Before | after', changesSub: 'Only where a before exists. Drag across each picture: R17 on the left, R18 on the right.' };
-  var OPTS = [{ id: '1', name: 'Messages on Moments', state: 'Instagram’s feed inbox', img: 'p-o1' }, { id: '2', name: 'Every chat behind one button', state: 'Pools and DMs together', img: 'p-o2' }, { id: '3', name: 'Chats on Pools', state: 'My pick · WhatsApp, Messages', img: 'p-o3' }];
+  /* Round 18 · the lock (18e, LOCK.md, from his ratings of 17 Dec): no options; only what is new since 18d and still unrated */
+  var ROUND = { title: 'Round 18 · the lock (18e)', status: 'Your ratings, built: messages on Moments behind a button you can’t miss, no white pages or sheets, a money step in New Pool, a colourful invite that works without a photo, and Jump in as a cannonball. Only what’s new is here.',
+                optsTitle: '', optsSub: '',
+                topTitle: 'Before | after', topSub: 'The same state in 18d and 18e. Drag across each picture: 18d on the left, 18e on the right. The numbers mark what changed.',
+                changesTitle: 'New', changesSub: 'No before: these are new. Each with its clip or its steps.' };
+  var OPTS = [];
   var OPTS2 = null, FMARKS = {};
-  /* what's new: clips only, each cropped to the part that moves */
+  /* before | after (18d → 18e, the same state) */
   var TOP = [
-    { title: 'New Pool from Home', clipsOnly: true, clips: ['k-nphome'], caps: ['Name it, make it yours, who’s in, then it glides into your Wallet'], play: 'create' },
-    { title: 'New Pool from a DM', clipsOnly: true, clips: ['k-npdm'], caps: ['The + in Nia’s DM: Start a Pool with Nia; the card lands in the chat'], play: 'dmpool' },
-    { title: 'The color drop', clipsOnly: true, clips: ['k-colourdrop'], caps: ['Tap a color: it drops into the band and blooms out'], play: 'colourdrop' },
-    { title: 'Faces onto the card', clipsOnly: true, clips: ['k-facesdrop'], caps: ['Tick a friend: their face lands on the card'], play: 'facesdrop' },
-    { title: 'The card into the Wallet', clipsOnly: true, clips: ['k-intowallet'], caps: ['It takes the front slot; the old front card folds back'], play: 'intowallet' },
-    { title: 'The invite: Messages, Jump in, your card fills', clipsOnly: true, clips: ['k-invite'], caps: ['The link in Messages, the sheet, your face joins, the water covers your card'], play: 'join' },
-    { title: 'Say hi, in the first minute', clipsOnly: true, clips: ['k-sayhi'], caps: ['A sticker as your first message; Kayla answers'], play: 'sayhi' },
-    { title: 'A new DM, with a sticker', clipsOnly: true, clips: ['k-newdm'], caps: ['Say hi with a sticker'], play: 'newdm' },
-    { title: 'An open Pool, weekly', clipsOnly: true, clips: ['k-often'], caps: ['How often: once, weekly or monthly'], play: 'often' }];
-  /* before | after: R17 (17i) | R18 of the same state. marks: [x, y, note] in the image's own points (w × h), on the After side */
+    { title: 'Moments’ messages button', w: 390, h: 844, before: 'x-mom-before', after: 'x-mom-after', play: 'inbox',
+      marks: [[340, 50, 'The button in its own colour (glossy red, a white glyph), same corner'], [376, 14, 'The unread count: a sun pill with the number']] },
+    { title: 'A New Pool step: white → sky', w: 390, h: 844, before: 'x-np2-before', after: 'x-np2-after', play: 'create',
+      marks: [[195, 40, 'The sheet takes the app’s sky (sky 2 to sky 3), as Home'], [195, 790, 'No white anywhere behind it; fields and cards stay white on top']] },
+    { title: 'The invite: white → the Pool’s colour', w: 390, h: 844, before: 'x-invite-before', after: 'x-invite-after', play: 'invite',
+      marks: [[36, 420, 'The sheet in the Pool’s own colour, bold'], [232, 312, 'Kayla’s face with a white ring'], [195, 653, 'Kayla’s plan: $50 to start, then $20 a week, if you opt in']] },
+    { title: 'Jump in: the card fill → the cannonball', clipsOnly: true, clips: ['k-cardfill-18d', 'k-cannonball'], caps: ['18d · your card fills', '18e · the cannonball'], play: 'cannonball' }];
+  /* new (no before) */
   var CHANGES = [
-    { title: 'Home: “Just now” becomes “Chats” (option 3)', w: 390, h: 844, before: 'x-home-before', after: 'x-home-after', play: 'inbox',
-      marks: [[60, 612, 'Just now becomes Chats, with New message at its right'], [195, 668, 'Requests, then your Pools and people in one list, newest first']] },
-    { title: 'Moments: the message button (option 1)', w: 390, h: 844, before: 'x-mom-before', after: 'x-mom-after', play: 'inbox',
-      marks: [[348, 38, 'One round button opens Messages; the dot while anything is unread']] },
-    { title: 'A DM: the thread (R17 17i’s empty DM)', w: 390, h: 844, before: 'x-dm-before', after: 'x-dm-after', play: 'dm',
-      marks: [[195, 44, 'Nia, and how you know each other; the name opens her page'], [160, 450, 'Photos, bubbles and stickers, as in a Pool'], [42, 804, '+ holds Start a Pool with Nia']] },
-    { title: 'Start an open Pool: How often', w: 390, h: 844, before: 'x-start-before', after: 'x-start-after', play: 'often',
-      marks: [[195, 90, 'How often: once, weekly or monthly'], [195, 300, 'Weekly swaps the dates for weekdays: “Every Saturday”']] }];
-  var SEE = [['create', 'New Pool from Home'], ['dmpool', 'New Pool from Nia’s DM'], ['colourdrop', 'The color drop'], ['facesdrop', 'Faces onto the card'], ['imsg', 'The invite in Messages'], ['join', 'Jump in'], ['sayhi', 'Say hi in the first minute'],
-             ['inbox', 'Your inbox (this option)'], ['newmsg', 'New message'], ['newdm', 'A new DM'], ['requests', 'A request'], ['plusmenu', 'The DM’s +'], ['often', 'An open Pool, weekly']];
-  var RATE = [['OPT-1', 'Option 1 · Messages on Moments'], ['OPT-2', 'Option 2 · Every chat behind one button'], ['OPT-3', 'Option 3 · Chats on Pools'], ['NEW', 'Starting a Pool'], ['INVITE', 'The link and the invite sheet'], ['JOIN', 'Jump in and the first minute'], ['DM', 'DMs: the thread, New message, a Pool from a DM']];
-  var KEEPS = [['colourdrop', 'The color drops in', 'k-colourdrop'], ['facesdrop', 'Faces land on the card', 'k-facesdrop'], ['intowallet', 'The card glides into the Wallet', 'k-intowallet'], ['cardfill', 'Your card fills as you jump in', 'k-cardfill'],
-               ['sayhi', 'Say hi with a sticker', 'k-sayhi'], ['plusmenu', 'The DM’s + (Start a Pool with Nia)', 'k-plusmenu'], ['requests', 'Requests from people you share no Pool with', 's-requests'], ['dmcard', 'The Pool’s card in the DM', 's-dmcard'], ['often', 'How often (once, weekly, monthly)', 'k-often']];
-  var PLAY = { colourdrop: 'colourdrop', facesdrop: 'facesdrop', intowallet: 'intowallet', cardfill: 'join', sayhi: 'sayhi', plusmenu: 'plusmenu', requests: 'requests', dmcard: 'dmpool', often: 'often' };
-  var PICKS = null;
+    { title: 'New Pool · 4 How money works', fresh: true, steps: [['s-np4-start', 'Step 4 as you arrive: Everyone can spend, no start amount, nothing automatic'], ['s-np4', 'Set: $50 each to start, then $20 every week (the card says it)'], ['s-np4-some', 'Some people: tick who can spend (you always can)'], ['s-np4-custom', 'Custom: every 3 days, weeks or months']],
+      clips: ['k-money'], caps: ['Start with $50, add automatically, Custom'], play: 'money' },
+    { title: 'The no-cover invite and the cover prompt', fresh: true, steps: [['s-invite-water', 'No photo: the card is the Pool’s water'], ['s-invite-red', 'A red Pool’s invite: the glossy red, white words'], ['s-imsg-water', 'In Messages, with the water image'], ['s-cprompt', 'Inviting with no cover: add one first?']],
+      clips: ['k-coverprompt'], caps: ['Invite with a link → Add a cover first? → Choose a photo → the share'], play: 'coverprompt' },
+    { title: 'Set up mine (the first minute, quietly)', fresh: true, steps: [['s-first-hi', 'Under Kayla’s reply: her plan and a quiet Set up mine'], ['s-mine', 'Your part: $50, add $20 every week if you like'], ['s-mine-added', 'The drop, your +$50, the balance $390']],
+      clips: ['k-setupmine'], caps: ['Set up mine → Add $50: the drop falls from your face'], play: 'setupmine' }];
+  var SEE = [['create', 'New Pool from Home (all four steps)'], ['money', 'Step 4, How money works'], ['coverprompt', 'Invite with no cover'], ['invite', 'The invite in Messages'], ['cannonball', 'Jump in (the cannonball)'], ['setupmine', 'Set up mine'], ['inbox', 'Moments’ messages button']];
+  var RATE = [['MSG', 'The messages button on Moments'], ['MONEY', 'New Pool · How money works'], ['INVITE', 'The invite: its colour, no cover, the cover prompt'], ['JUMP', 'Jump in (the cannonball) and Set up mine']];
+  var KEEPS = [['cannonball', 'The cannonball', 'k-cannonball'], ['splashsound', 'The splash sound (Play it with sound on)', 'k-cannonball'], ['coverprompt', 'The cover prompt', 's-cprompt'], ['setupmine', 'Set up mine', 'k-setupmine'],
+               ['msgcolor', 'The button’s colour: red, sun or ink (name one in your note)', 'm-row']];
+  var PLAY = { cannonball: 'cannonball', splashsound: 'cannonball', coverprompt: 'coverprompt', setupmine: 'setupmine', msgcolor: 'inbox' };
+  var PICKS = { title: 'The messages button: red, sun or ink', sub: 'Tap one to open Moments with it, on your phone.', param: 'btn', items: [['red', 'Red', 'm-red'], ['sun', 'Sun', 'm-sun'], ['ink', 'Ink', 'm-ink']] };
   var FEEL = null;
   /* ======================= end of config ======================= */
   var R = {};
@@ -187,7 +182,7 @@
       '<h3>Play it</h3>' + SEE.map(function (d) { return '<button type="button" class="pl" data-see="' + d[0] + '"><span class="pi">' + PLAYI + '</span><span class="tx">' + esc(d[1]) + '</span><span class="cv" aria-hidden="true">›</span></button>'; }).join('') +
       (PICKS ? '<h3>' + esc(PICKS.title) + '</h3><p class="sub">' + esc(PICKS.sub) + '</p><div class="ops ops4">' + PICKS.items.map(function (it) {
         var cur = (new URLSearchParams(location.search).get(PICKS.param) || PICKS.items[0][0]) === it[0];
-        return '<button type="button" class="op' + (cur ? ' on' : '') + '" data-pick="' + it[0] + '" aria-pressed="' + cur + '"><span class="ph"><img src="' + src(it[2]) + '" alt="You, named ' + esc(it[1]) + '" loading="lazy"></span><b>' + esc(it[1]) + '</b></button>';
+        return '<button type="button" class="op' + (cur ? ' on' : '') + '" data-pick="' + it[0] + '" aria-pressed="' + cur + '"><span class="ph"><img src="' + src(it[2]) + '" alt="' + esc(PICKS.title + ': ' + it[1]) + '" loading="lazy"></span><b>' + esc(it[1]) + '</b></button>';
       }).join('') + '</div>' : '') +
       (FEEL ? '<h3>' + esc(FEEL.title) + '</h3>' + FEEL.rows.map(function (d) { return '<button type="button" class="pl" data-feel="' + d[0] + '"><span class="pi">' + PLAYI + '</span><span class="tx">' + esc(d[1]) + '</span><span class="cv" aria-hidden="true">›</span></button>'; }).join('') +
         '<label class="sw"><span>' + esc(FEEL.sw) + '</span><input type="checkbox" switch></label><p class="f">' + esc(FEEL.note) + '</p>' : '') +
