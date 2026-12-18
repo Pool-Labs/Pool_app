@@ -877,9 +877,13 @@ def check(b):
         for hh in (844, 664):
             S = Session(b, A + 's=invite&app=0&col=' + col, h=hh, scale=1); S.run(2400)
             v = S.ev(WEBJS)
-            want = {'red': ('#D93042', 'r17-sun', 'rgb(169, 228, 255)'), 'sky': ('#86CBEB', 'r17-sun', 'rgb(255, 216, 58)'), 'ink': ('#172B47', 'r17-sun', 'rgb(169, 228, 255)'), 'sun': ('#FFD83A', 'r17-ink', 'rgb(169, 228, 255)')}[col]
+            want = {'red': ('#D93042', 'r17-sun', 'rgb(169, 228, 255)'), 'sky': ('#86CBEB', 'r17-sun', 'rgb(255, 216, 58)'), 'ink': ('#3C4D64', 'r17-sun', 'rgb(169, 228, 255)'), 'sun': ('#FFD83A', 'r17-ink', 'rgb(169, 228, 255)')}[col]
             ok('18h · the web page, a %s Pool at 390 × %d: the page %s, the Pool\'s own water (%s) with the Pool page\'s look (a %spx surface line, swell %s, the tilt) in about the bottom 24%% (%s); "Get Pool to jump in" sits in the water, its top %spt under the surface%s; the group centred above the water (%spt above, %spt below)' % (col, hh, 'sun' if col == 'sky' else 'sky', want[0], v['lineW'], v['swell'], v['fifth'], v['under'], ', the ink button on sun water' if col == 'sun' else '', v['gapTop'], v['gapBot']),
-               (0.22 <= v['fifth'] <= 0.26 if hh == 844 else 0.21 <= v['fifth'] <= 0.27) and v['under'] >= 8 and v['btn'] == 'Get Pool to jump in' and want[1] in v['cls'] and v['col'].upper() == want[0] and v['line'] and v['lineW'] >= 1.5 and v['swell'] >= 4 and v['tiltK'] > 0 and want[2] in v['bg'] and v['gapBot'] >= 12 and abs(v['gapTop'] - v['gapBot']) <= 24 and 'rotate' not in v['tr'], v)
+               ((0.16 <= v['fifth'] <= 0.20) if col == 'ink' else (0.22 <= v['fifth'] <= 0.26 if hh == 844 else 0.21 <= v['fifth'] <= 0.27)) and v['under'] >= 8 and v['btn'] == 'Get Pool to jump in' and want[1] in v['cls'] and v['col'].upper() == want[0] and v['line'] and v['lineW'] >= 1.5 and v['swell'] >= 4 and v['tiltK'] > 0 and want[2] in v['bg'] and v['gapBot'] >= 12 and abs(v['gapTop'] - v['gapBot']) <= 24 and 'rotate' not in v['tr'], v)
+            if col == 'ink' and hh == 844:
+                im = Image.open(_io2.BytesIO(S.pg.screenshot())).convert('RGB'); bot = [im.getpixel((x, y)) for x in range(4, 386, 12) for y in (int(v['surf']) + 20, 700, 780, 838)]
+                dark = min(bot, key=lambda c: lum(c)); top = im.getpixel((195, int(v['surf']) + 8))
+                ok('18i · an ink Pool\'s web water never gets darker than ink: its darkest pixel %s (ink #172B47), its top lighter (%s, the Pool page\'s lighter surface layer); about 18%% of the screen (%s)' % ('#%02X%02X%02X' % dark, '#%02X%02X%02X' % top, v['fifth']), lum(dark) >= lum((23, 43, 71)) - 0.0015 and lum(top) > lum((23, 43, 71)) + 0.005 and 0.16 <= v['fifth'] <= 0.20, (dark, top))
             if col == 'sky' and hh == 844:
                 im = Image.open(_io2.BytesIO(S.pg.screenshot())).convert('RGB'); px = im.getpixel((6, int(v['mn']) - 10))
                 ok('18h · the sun page ends sun, not cream: the colour just above the waterline is %s (#FFE680, the sun\'s gloss, ΔE00 %.1f; the sun tint #FFF6CF would be %.1f away)' % ('#%02X%02X%02X' % px, de00(px, (255, 230, 128)), de00(px, (255, 246, 207))), de00(px, (255, 230, 128)) < 4 and de00(px, (255, 246, 207)) > 8, px)
@@ -1263,6 +1267,21 @@ def check(b):
         S = Session(b, A + 's=imsg' + q, scale=1); S.run(2200)
         ok('18g · the Messages mock shows the og image of the Pool it invites to (%s: %s.png)' % (q[1:], f), S.ev("(function(){var i=document.querySelector('.r18-im__link img');return new RegExp('/%s\\\\.png').test(i.src)&&i.naturalWidth===1200})()" % f))
         S.close()
+    # 18i · the no-cover fill rule: the air only where a sky card sits on the app's sky; everywhere else the water fills to the card's top edge
+    FILL = """(function(sel){var c=document.querySelector(sel);if(!c)return null;var C=c._r18C,F=C.F,H=c.offsetHeight,bg=getComputedStyle(c.querySelector('.r18-card__bg')).backgroundImage;return {full:c.classList.contains('is-full'),k:+((H-F.lv)/H).toFixed(3),bg:bg.slice(0,30),col:C.col}})"""
+    for link, sel, full, label in ((A + 's=invite&app=0&cover=0', '.r18-web .r18-card', True, 'the web page, a sky Pool'), (A + 's=invite&app=0&col=red&cover=0', '.r18-web .r18-card', True, 'the web page, a red Pool'),
+                                   (A + 's=invite&col=red&cover=0', '.r18-invsh .r18-card', True, 'the invite sheet, a red Pool'), (A + 's=invite&col=ink&cover=0', '.r18-invsh .r18-card', True, 'the invite sheet, an ink Pool'),
+                                   (A + 's=invite&cover=0', '.r18-invsh .r18-card', False, 'the invite sheet, a sky Pool (sky on the app\'s sky keeps the air)'), (A + 's=og&still=1&cover=0', '.r18-og .r18-card', True, 'the og image, a sky Pool'),
+                                   (A + 's=og&still=1&col=red&cover=0', '.r18-og .r18-card', True, 'the og image, a red Pool')):
+        S = Session(b, link, scale=1); S.run(2400)
+        v = S.ev(FILL + '(%s)' % json.dumps(sel))
+        ok('18i · no-cover fill · %s: %s (the surface %s down)' % (label, 'the water fills to the top edge' if full else 'the air above the water', v and v['k']), bool(v) and v['full'] == full and ((0.08 <= v['k'] <= 0.16 and 'gradient' not in v['bg']) if full else (0.2 <= v['k'] <= 0.3 and 'gradient' in v['bg'])), v)
+        S.close()
+    S = Session(b, A + 's=home', scale=1); S.run(2200); S.ev("R18.demo('np','red',false)"); S.run(1500)
+    v = S.ev(FILL + "('.r18-npsh .r18-card')"); S.ev("R18.colour('sky')"); S.run(2400); v2 = S.ev(FILL + "('.r18-npsh .r18-card')")
+    ok('18i · no-cover fill · New Pool\'s sheet: a red card fills to the top; drop in sky and it takes the air (sky on the app\'s sky)', v and v['full'] and v2 and not v2['full'] and 0.2 <= v2['k'] <= 0.3, (v, v2))
+    S.close()
+
     # the cover prompt: inviting with no cover asks first
     S = Session(b, A + 's=new&step=3&cover=0', scale=1); S.run(2200)
     S.ev("(function(){var b=document.getElementById('r18npb');b.scrollTop=b.scrollHeight})()"); S.run(200); S.ev("R18.log.length=0"); tapc(S, '[data-r18="share"]', ms=900)
@@ -1282,10 +1301,10 @@ def check(b):
     tapc(S, '.r18-web .r17-sun', ms=300)
     ok('…its button: the toast "Example · sign-up is Round 19"', 'toast:Example · sign-up is Round 19' in S.ev(LOGJS))
     S.close()
-    for f, img, fwd in (('j', 'og-cabin', 's=invite&amp;v=18h'), ('j2', 'og-cabin-water', 's=invite&amp;cover=0&amp;v=18h'), ('j3', 'og-cabin-red', 's=invite&amp;col=red&amp;v=18h')):
+    for f, img, fwd in (('j', 'og-cabin', 's=invite&amp;v=18i'), ('j2', 'og-cabin-water', 's=invite&amp;cover=0&amp;v=18i'), ('j3', 'og-cabin-red', 's=invite&amp;col=red&amp;v=18i')):
         jp = (ROOT / 'r18' / f / 'index.html').read_text() if (ROOT / 'r18' / f / 'index.html').exists() else ''
         ok('the link page /r18/%s/: og:title "Kayla invited you to Cabin weekend", og:description "Jump in on Pool · Example", og:image the absolute 1200 × 630 %s.png, forwarding to /r18/?%s' % (f, img, fwd.replace('&amp;', '&')),
-           'content="Kayla invited you to Cabin weekend"' in jp and 'content="Jump in on Pool · Example"' in jp and ('https://pool-app-prototypes.vercel.app/r18/img/%s.png"' % img) in jp and fwd in jp and fwd.replace('&amp;', '&') in jp and not any(('v=18' + x) in jp for x in 'abcdefg') and Image.open(ROOT / 'r18' / 'img' / (img + '.png')).size == (1200, 630))
+           'content="Kayla invited you to Cabin weekend"' in jp and 'content="Jump in on Pool · Example"' in jp and ('https://pool-app-prototypes.vercel.app/r18/img/%s.png"' % img) in jp and fwd in jp and fwd.replace('&amp;', '&') in jp and not any(('v=18' + x) in jp for x in 'abcdefgh') and Image.open(ROOT / 'r18' / 'img' / (img + '.png')).size == (1200, 630))
     # 18h · the og images, bigger and simpler: no text column; the card about 800 wide (740 here), centred, above the water; Kayla's face 140 with
     # a 5px white ring on the card's top-left corner, clear of the name; the water along the bottom about 70px with its surface line; the card's
     # words at least 12pt when Messages shows the picture 268 wide
@@ -1307,8 +1326,8 @@ def check(b):
             # the face's circle (with its ring) clears the name's box
             dx = max(nm[0] - fcx, 0, fcx - nm[2]); dy = max(nm[1] - fcy, 0, fcy - nm[3]); clear = (dx * dx + dy * dy) ** 0.5 - fr
             page = 'is-onsun' if col == 'sky' else 'is-onsky'
-            ok('18h · the og image %s.png: no text column; the card %d wide (about 800), centred (%+.0f), above the water; Kayla\'s face %d with a 5px white ring on the card\'s top-left corner, %.0fpx clear of the name; the water along the bottom (%dpx); the card\'s words at 268 wide: %s' % (ogn, cw, (card[0] + card[2]) / 2 - W / 2, face[2] - face[0], clear, H - m['sea'][1] - 16, ', '.join('%s %spt' % w for w in pts)),
-               im.size == (1200, 630) and page in m['cls'] and not m['text'] and 720 <= cw <= 820 and abs((card[0] + card[2]) / 2 - W / 2) <= 2 and abs(face[2] - face[0] - 140) < 1 and 'rgb(255, 255, 255) 0px 0px 0px 2.5px' in m['ring'] and face[0] < card[0] < face[2] and face[1] < card[1] < face[3] and clear >= 4 and
+            ok('18i · the og image %s.png: no text column; the card %d wide, centred (%+.0f), above the water; Kayla\'s face %d with a 5px white ring on the card\'s top edge (x %d–%d), inside the centre square (285–915), %.0fpx clear of the name; the water along the bottom (%dpx); the card\'s words at 268 wide: %s' % (ogn, cw, (card[0] + card[2]) / 2 - W / 2, face[2] - face[0], face[0], face[2], clear, H - m['sea'][1] - 16, ', '.join('%s %spt' % w for w in pts)),
+               im.size == (1200, 630) and page in m['cls'] and not m['text'] and 660 <= cw <= 820 and abs((card[0] + card[2]) / 2 - W / 2) <= 2 and abs(face[2] - face[0] - 140) < 1 and 'rgb(255, 255, 255) 0px 0px 0px 2.5px' in m['ring'] and face[0] >= 300 and face[0] >= (W - H) / 2 and face[2] <= W - (W - H) / 2 and card[0] < face[0] and face[2] <= card[2] + 40 and face[1] < card[1] < face[3] and clear >= 4 and
                card[3] <= m['sea'][1] + 16 and 50 <= H - m['sea'][1] - 16 <= 90 and all(w[1] >= 12 for w in pts) and len(pts) == 3 and '-12px' in m['csh'] and 'rgb(255, 255, 255) 0px 0px 0px 1px' in m['csh'], m)
     print('  og words at 268:', OGW[0])
     imh = (ROOT / 'r18' / 'r18.js').read_text()
@@ -1333,8 +1352,16 @@ def check(b):
     ok('the start screen\'s header is the page colour at 93% with the blur (as the DM header), and the form fades out over the 8pt under it', S.ev("""(function(){var L=[].filter.call(document.querySelectorAll('.dx-layer'),function(l){return l.querySelector('[data-dx-post]')})[0],h=L.querySelector('.dx-ltop'),cs=getComputedStyle(h),a=getComputedStyle(h,'::after'),pg=getComputedStyle(L).backgroundColor.replace(/^rgba?\\(|\\)$/g,'').split(',').slice(0,3).map(Number),hs=cs.backgroundColor,hb=/^color\\(srgb/.test(hs)?(function(m){return [Math.round(m[0]*255),Math.round(m[1]*255),Math.round(m[2]*255),m.length>3?m[3]:1]})(hs.replace(/^color\\(srgb\\s*|\\)$/g,'').replace('/',' ').trim().split(/\\s+/).map(Number)):hs.replace(/^rgba?\\(|\\)$/g,'').split(',').map(Number);
       return /blur\\(/.test(cs.backdropFilter||cs.webkitBackdropFilter)&&hb[0]===pg[0]&&hb[1]===pg[1]&&hb[2]===pg[2]&&Math.abs(hb[3]-0.93)<0.005&&a.content!=='none'&&a.height==='8px'&&/gradient/.test(a.backgroundImage)&&a.bottom==='-8px'})()"""), S.ev("(function(){var L=[].filter.call(document.querySelectorAll('.dx-layer'),function(l){return l.querySelector('[data-dx-post]')})[0];return [getComputedStyle(L.querySelector('.dx-ltop')).backgroundColor,getComputedStyle(L).backgroundColor]})()"))
     S.close()
+    for hh in (844, 664):
+        S = Session(b, A + 's=dx-start', h=hh, scale=1); S.run(2200)
+        v = S.ev("""(function(){var L=document.querySelector('.r18-startl'),sc=L.querySelector('.dx-lscroll'),cs=getComputedStyle(sc),ch=L.querySelector('.dx-chip:not([aria-pressed=true])'),st=L.querySelector('.dx-step button'),cb=getComputedStyle(ch,'::before'),sb=getComputedStyle(st,'::before');
+          sc.scrollTop=sc.scrollHeight;var act=L.querySelector('.dx-act').getBoundingClientRect(),words=[].filter.call(sc.querySelectorAll('p,span,label,h1,h2,output'),function(e){return e.offsetWidth&&e.textContent.trim()&&!e.children.length}).map(function(e){return e.getBoundingClientRect().bottom}),last=Math.max.apply(null,words.filter(function(y){return y<innerHeight+400}));
+          return {pb:cs.paddingBottom,mask:(cs.maskImage||cs.webkitMaskImage||'').slice(0,40),chip:[getComputedStyle(ch).boxShadow,getComputedStyle(ch).backgroundColor,cb.backgroundColor,cb.boxShadow.slice(0,90)],step:[getComputedStyle(st).boxShadow,sb.backgroundColor],last:last,act:act.top}})()""")
+        ok('18i · Start a hangout at 390 × %d: no pale ring outside the white chips and stepper buttons (the white fill and the hairline-soft shadow sit on the visible pill); 24pt more at the bottom (%s), so scrolled to the end the last line (%.0f) clears Post\'s fade (%.0f); the form fades out under the header (a mask)' % (hh, v['pb'], v['last'], v['act']),
+           v['pb'] == '160px' and 'gradient' in v['mask'] and v['chip'][0] == 'none' and v['chip'][1] == 'rgba(0, 0, 0, 0)' and v['chip'][2] == 'rgb(255, 255, 255)' and '1.5px' in v['chip'][3] and v['step'][0] == 'none' and v['step'][1] == 'rgb(255, 255, 255)' and v['last'] <= v['act'], v)
+        S.close()
     S = Session(b, A + 's=dx-start', scale=1); S.run(2200)
-    ok('18h · Start a hangout is on the app\'s sky (sky 2 → sky 3, as every R18 sheet) with white fields: the plan field, the time, the unselected chips and the stepper\'s buttons white with the hairline-soft shadow; the segmented control\'s track ink 8%', S.ev("""(function(){var L=[].filter.call(document.querySelectorAll('.dx-layer'),function(l){return l.querySelector('[data-dx-post]')})[0],cs=getComputedStyle(L),W='rgb(255, 255, 255)',w=function(e){var c=getComputedStyle(e);return c.backgroundColor===W&&/1\\.5px/.test(c.boxShadow)};
+    ok('18h · Start a hangout is on the app\'s sky (sky 2 → sky 3, as every R18 sheet) with white fields: the plan field, the time, the unselected chips and the stepper\'s buttons white with the hairline-soft shadow; the segmented control\'s track ink 8%', S.ev("""(function(){var L=[].filter.call(document.querySelectorAll('.dx-layer'),function(l){return l.querySelector('[data-dx-post]')})[0],cs=getComputedStyle(L),W='rgb(255, 255, 255)',w=function(e){var c=getComputedStyle(e),b=getComputedStyle(e,'::before');return (c.backgroundColor===W&&/1\\.5px/.test(c.boxShadow))||(b.backgroundColor===W&&/1\\.5px/.test(b.boxShadow)&&c.boxShadow==='none')};
       var ch=[].filter.call(L.querySelectorAll('.dx-chip'),function(x){return x.getAttribute('aria-pressed')!=='true'}),sel=L.querySelector('.dx-chip[aria-pressed="true"]');
       return /rgb\\(169, 228, 255\\).*rgb\\(221, 244, 255\\)/.test(cs.backgroundImage)&&w(L.querySelector('.dx-input'))&&w(L.querySelector('.dx-select'))&&ch.length>3&&ch.every(w)&&[].every.call(L.querySelectorAll('.dx-step button'),w)&&/0\\.08/.test(getComputedStyle(L.querySelector('.r18-seg'),'::before').backgroundColor)&&(!sel||getComputedStyle(sel).backgroundColor==='rgb(23, 43, 71)')})()"""))
     S.close()

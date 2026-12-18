@@ -12,17 +12,17 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=18h';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
-  var KEY = 'r18h-ratings';                           /* where the ratings live in localStorage (this pass's own) */
+  var V = '?v=18i';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var KEY = 'r18i-ratings';                           /* where the ratings live in localStorage (this pass's own) */
   var APP = function () { return window.R18; };       /* the round's API: .play(kind) */
-  var LINK = function (opt, extra) { return location.pathname + '?s=moments&sun=' + opt + (extra || '') + '&v=18h&review=1'; };
+  var LINK = function (opt, extra) { return location.pathname + '?s=moments&sun=' + opt + (extra || '') + '&v=18i&review=1'; };
   var CUR1 = function () { var v = qs.get('sun'); return /^[123]$/.test(v || '') ? v : '1'; };
   var LINK2 = LINK, CUR2 = CUR1;
   var NEEDS = {};
   /* Round 18 · 18h (BRIEF-18g.md, from his ratings of the 18e lock board, 18 Dec; FIXES-18g.md, the judges' fix pass): the Messages sun's three ways, then only what's new */
-  var ROUND = { title: 'Round 18 · 18h', handle: '18h', status: 'Your ratings, built: the Messages button is a glossy sun, with three ways it can come alive; public plans are Hangouts; the invite outside the app has the Pool’s own water and a bigger link preview; a card never sits on its own colour; Set up mine says Add my $50, and its sheet says Add to Cabin weekend. Only what’s new is here.',
+  var ROUND = { title: 'Round 18 · 18i', handle: '18i', status: 'Your ratings, built: the Messages button is a glossy sun, with three ways it can come alive; public plans are Hangouts; the invite outside the app has the Pool’s own water and a bigger link preview; a card never sits on its own colour; Set up mine says Add my $50, and its sheet says Add to Cabin weekend. Only what’s new is here.',
                 optsTitle: 'The Messages sun: three ways it comes alive', optsSub: 'Tap one to open Moments with it, on your phone. Each one moving is under New.',
-                topTitle: 'Before | after', topSub: 'The same state in 18f and now. Drag across each picture: 18f on the left, 18h on the right. The numbers mark what changed.',
+                topTitle: 'Before | after', topSub: 'The same state in 18f and now. Drag across each picture: 18f on the left, 18i on the right. The numbers mark what changed.',
                 changesTitle: 'New', changesSub: 'No before: these are new. Each with its clip or its steps.' };
   var OPTS = [{ id: '1', name: 'Sunlight', state: 'Tilt moves its shine; Messages grows out of it', img: 'o-sun1' },
               { id: '2', name: 'Sunrise', state: 'It rises when a message arrives', img: 'o-sun2' },
@@ -35,7 +35,7 @@
     { title: 'The web page (no app yet)', w: 390, h: 844, before: 'x-web-before', after: 'x-web-after', play: 'web',
       marks: [[195, 30, 'A red Pool sits on the app’s sky (a sky Pool sits on sun)'], [60, 680, 'The Pool’s own water at the bottom, its surface line, moving and tilting'], [195, 742, 'Get Pool to jump in sits in the water, level']] },
     { title: 'The link in Messages', w: 390, h: 844, before: 'x-imsg-before', after: 'x-imsg-after', play: 'imsg',
-      marks: [[60, 175, 'Kayla’s face on the card’s corner'], [160, 220, 'The card, big and centred: its words readable at this size'], [40, 285, 'The page colour (sun for this sky Pool, sky for any other) and the Pool’s water along the bottom']] },
+      marks: [[200, 172, 'Kayla’s face on the card’s top edge, inside the square some apps crop to'], [110, 225, 'The card, big and centred: its words readable at this size'], [40, 285, 'The page colour (sun for this sky Pool, sky for any other) and the Pool’s water along the bottom']] },
     { title: 'Discover: public plans are Hangouts', w: 390, h: 844, before: 'x-dx-before', after: 'x-dx-after', play: 'hangouts',
       marks: [[100, 256, '“Hangouts near you”'], [195, 669, 'Start a hangout']],
       beside: [['s-dx-public', 'With &name=public: Public Pools near you · Start a public Pool']] },
@@ -50,7 +50,7 @@
     { title: 'Messages grows out of the sun (Sunlight)', fresh: true, clipsOnly: true, clips: ['k-zoomopen'], caps: ['Press the sun: it squishes (a light tap), Messages grows out of it (the count fades); back shrinks it home'], play: 'sun' },
     { title: 'Every colour outside the app', fresh: true, steps: [['s-web', 'A sky Pool: on sun, its sky water'], ['s-web-ink', 'An ink Pool: on sky'], ['s-web-sun', 'A sun Pool: the ink button on its sun water']],
       clips: ['k-webwater'], caps: ['The web page’s water: the slow swell, the tilt, the button riding it'], play: 'web' },
-    { title: 'The link preview (the og image, 1200 × 630)', fresh: true, rows: true, steps: [['o-og', 'A sky Pool, its cover (on sun)'], ['o-og-red', 'A red Pool (on sky, /r18/j3/)'], ['o-og-water', 'No cover: the card is the Pool’s water']], play: 'imsg' }];
+    { title: 'The link preview (the og image, 1200 × 630)', fresh: true, rows: true, steps: [['o-og', 'A sky Pool, its cover (on sun)'], ['o-og-red', 'A red Pool (on sky, /r18/j3/)'], ['o-og-water', 'No cover: the Pool’s water fills the card']], play: 'imsg' }];
   var SEE = [['sun', 'Press the sun on Moments'], ['sunrise', 'A message arrives (the sun rises)'], ['web', 'The web page (no app yet)'], ['imsg', 'The invite in Messages'], ['hangouts', 'Discover: Hangouts'], ['addmine', 'The first minute: Add my $50']];
   var RATE = [['MSG', 'The Messages sun (name 1, 2 or 3 in your note)'], ['NAME', 'Hangouts (or Public Pools: say which)'], ['OUTSIDE', 'The invite outside the app: the web page, the link preview, the contrast'], ['WORDS', 'Add my $50 (or Deposit $50)']];
   var KEEPS = [['webwater', 'The web page’s water, the button floating on it', 'k-webwater'], ['ogcard', 'The link preview: face and line at the left, the card at the right', 'o-og'], ['zoomopen', 'Messages grows out of the sun', 'k-zoomopen']];

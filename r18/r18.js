@@ -788,7 +788,11 @@
     /* 18f: a card with no cover reads as water, one look everywhere (New Pool, the cover prompt, the invite, the og image): the surface about
        25% down with its slow swell and the lighter surface line, the water deepening to the bottom, a lighter air above it; the name, the
        amount, the faces and "N in" sit on the water */
-    C.depthFor = function (h) { return !C.cover ? Math.round(h * 0.75) : bandH(h); };
+    /* 18i: the air above a no-cover card's water is kept only where the fill would fail the contrast line: a sky card on the app's sky (every
+       in-app surface). Everywhere else (the web page, the og image and so the Messages preview, any other colour) the water fills to the
+       card's top edge with its surface line about 12% down */
+    C.air = function () { return !C.cover && C.col === 'sky' && !host.closest('.r18-web, .r18-og'); };
+    C.depthFor = function (h) { return !C.cover ? Math.round(h * (C.air() ? 0.75 : 0.88)) : bandH(h); };
     host.innerHTML = '<div class="r18-card k-card' + (C.cover ? '' : ' is-solid is-water') + '" style="--w:' + (o.w || 350) + 'px">' +
       '<span class="r18-card__bg" aria-hidden="true"></span><img class="k-card__photo r18-card__ph" alt="" draggable="false"' + (C.cover ? ' src="' + C.cover + '"' : ' hidden') + '>' +
       '<span class="r18-card__sea" aria-hidden="true"></span><span class="r18-card__mul" aria-hidden="true"><img alt="" draggable="false"' + (C.cover ? ' src="' + C.cover + '"' : '') + '></span>' +
@@ -804,6 +808,8 @@
       var c = COLS[C.col];
       el.style.setProperty('--c', c.c); el.style.setProperty('--cd', c.band); el.style.setProperty('--ck', c.dark); el.style.setProperty('--cw', c.word); el.style.setProperty('--ca', airOf(c));
       el.classList.toggle('is-light', c.word !== '#FFFFFF');
+      el.classList.toggle('is-full', !C.cover && !C.air());
+      if (C.F && !C.cover && !C.covered) { C.F.depth(C.depthFor(el.offsetHeight || 221)); }
       $('.r18-card__name', el).textContent = C.name || 'New Pool';
       if (!o.pool) { $('.r18-card__cn', el).textContent = C.name || 'New Pool'; }
       $('.r18-card__amt', el).textContent = money(C.amt);
@@ -1305,7 +1311,7 @@
   function bump(el, s) { if (!el || calm) { return; } KT.spring({ x0: s, x1: 1, k: 420, c: 2 * 0.6 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { el.style.transform = 'scale(' + v.toFixed(4) + ')'; }, done: function () { el.style.transform = ''; } }); }
   /* ---------- Invite with a link: the share sheet (navigator.share), or the link copied ---------- */
   function shareLink(name, from) {
-    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=18h', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
+    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=18i', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
     tick(); log('share');
     if (navigator.share && !still) { navigator.share(data).catch(function () {}); return; }
     try { if (navigator.clipboard) { navigator.clipboard.writeText(url).catch(function () {}); } } catch (e) {}
@@ -1884,7 +1890,9 @@
     if (CABIN.col === 'sun') { var cta = $('.r17-sun', dock); cta.classList.remove('r17-sun'); cta.classList.add('r17-ink'); }
     var host = $('#r18websea', s), H = host.offsetHeight || 160;
     /* 18h: the Pool page's water look on every colour: the lighter surface line (a touch bolder so it reads on red and ink) and the visible swell */
-    var F = KT.Fluid(host, { cls: 'r18-web__fl', color: c.c, deep: c.band, deeper: c.dark, line: c.word === '#FFFFFF' ? 'rgba(255,255,255,.72)' : 'rgba(255,255,255,.66)', lineW: 2, head: 0, c: 440, damp: 0.45, tiltK: 0.3, depth: H - 40, swell: 4.6, swellS: 0.55 });
+    /* 18i: an ink Pool's water never gets darker than ink (#172B47), with the Pool page's lighter surface layer at its top */
+    var ink = CABIN.col === 'ink', wc = ink ? mixHex(c.c, '#FFFFFF', 0.16) : c.c, wd = ink ? c.c : c.band, wk = ink ? c.c : c.dark;
+    var F = KT.Fluid(host, { cls: 'r18-web__fl', color: wc, deep: wd, deeper: wk, line: c.word === '#FFFFFF' ? 'rgba(255,255,255,.72)' : 'rgba(255,255,255,.66)', lineW: 2, head: 0, c: 440, damp: 0.45, tiltK: 0.3, depth: H - 40, swell: 4.6, swellS: 0.55 });
     host._F = F;
     s.addEventListener('pointerdown', function () { if (KT.askTilt) { KT.askTilt(); } }, { once: true });
     floatOn(s, dock, F);
@@ -1906,20 +1914,25 @@
     });
   }
   /* the og image's stage (?s=og, 600 × 315 at 2x = 1200 × 630). 18h (the judges: bigger, simpler; Messages prints "Kayla invited you to Cabin
-     weekend" under the picture): no text column. The card, 360 wide (720 in the frame), centred above the water (its bottom 18pt clear, so it never sits on its own colour), its words sized for the
-     picture (the name 30, the amount 60, "3 in" 27: each at least 12pt when Messages shows the picture 268 wide); Kayla's face 70 (140) with a
-     2.5 (5) white ring on the card's top-left corner, clear of the name; the Pool's water along the bottom, 32 (64) with its surface line; the
-     page colour (the app's sky; sun for a sky Pool, ending #FFE680) */
+     weekend" under the picture): no text column; the card centred above the water (its bottom 18pt clear, so it never sits on its own colour),
+     its words sized for the picture (the name 30, the amount 60, "3 in" 27: each at least 12pt when Messages shows it 268 wide); the Pool's
+     water along the bottom, 32 (64) with its surface line; the page colour (the app's sky; sun for a sky Pool, ending #FFE680). 18i: the
+     card 344 wide (688); Kayla's face 70 (140) with a 2.5 (5) white ring set on the card's top edge, right of the name and inside the centre
+     square (x 142.5 to 457.5 here), so a square crop keeps it */
   function showOg() {
     var app = $('#app'), s = document.createElement('section'), c = COLS[CABIN.col]; s.id = 's-r18og'; s.className = 'k-screen r18-og' + (onSun() ? ' is-onsun' : ' is-onsky'); app.appendChild(s);
     s.innerHTML = '<div class="r18-og__st" id="r18og"><span class="r18-og__sea" id="r18ogsea"></span>' +
-      '<div class="r18-og__cw" id="r18ogcw"></div><img class="r18-og__face" src="' + faceSrc('maya') + '" alt=""></div>';
+      '<div class="r18-og__cw" id="r18ogcw"></div><img class="r18-og__face" id="r18ogface" src="' + faceSrc('maya') + '" alt=""></div>';
     tabs(false);
-    var C = cabinCard($('#r18ogcw', s), 360); C.el.classList.add('r18-og__card');
-    var H = C.el.offsetHeight || 227; C.F.depth(CABIN.cover ? Math.round(H * 0.54) : Math.round(H * 0.8)); C.F.lv = C.F.tg;
+    var C = cabinCard($('#r18ogcw', s), 344); C.el.classList.add('r18-og__card');
+    var H = C.el.offsetHeight || 217; C.F.depth(CABIN.cover ? Math.round(H * 0.54) : C.depthFor(H)); C.F.lv = C.F.tg;
+    var st = $('#r18og', s).getBoundingClientRect(), nr = $('.r18-card__name', C.el).getBoundingClientRect(), cr = C.el.getBoundingClientRect();
+    var fx = Math.min(457.5 - 40, Math.max(142.5 + 40, nr.right - st.left + 48)), f = $('#r18ogface', s);
+    f.style.left = (fx - 35).toFixed(1) + 'px'; f.style.top = (cr.top - st.top - 35).toFixed(1) + 'px';
     var sea = $('#r18ogsea', s);
     KT.Fluid(sea, { cls: 'r18-card__fl', color: c.c, deep: c.band, deeper: c.dark, line: 'rgba(255,255,255,.66)', lineW: 1.4, c: 430, damp: 2.4, tiltK: 0, depth: 32, swell: 1.8, swellS: 0.55, amb: 0, still: true });
   }
+
 
 
   /* =====================================================================================================================================

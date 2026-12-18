@@ -410,8 +410,8 @@ button.r18-set__r:active { opacity: .6; }
 .r18-og.is-onsun .r18-og__st { background: linear-gradient(180deg, var(--color-primary) 0%, #FFE680 88%); }
 .r18-og__sea { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; }
 .r18-og__sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.r18-og__cw { position: absolute; left: 120px; top: 38px; width: 360px; } /* 18h: its bottom 18pt clear of the water (a card never on its own colour) */
-.r18-og__face { position: absolute; left: 67px; top: 9px; width: 70px; height: 70px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2.5px #fff, var(--shadow-float); z-index: 3; }
+.r18-og__cw { position: absolute; left: 128px; top: 46px; width: 344px; } /* its bottom 18pt clear of the water (a card never on its own colour); 18i: 344 so the face fits above it */
+.r18-og__face { position: absolute; left: 365px; top: 11px; width: 70px; height: 70px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2.5px #fff, var(--shadow-float); z-index: 3; }
 .r18-og__card { box-shadow: var(--shadow-float), 0 0 0 1px #fff; }
 .r18 .r18-og__card .k-card__in { padding: 22px 24px 20px; }
 .r18 .r18-og .r18-og__card .k-card__name { font-size: 30px; line-height: 1.15; }
@@ -419,7 +419,7 @@ button.r18-set__r:active { opacity: .6; }
 .r18 .r18-og .r18-og__card .k-card__meta { font-size: 27px; line-height: 1.15; margin-top: 4px; }
 .r18-og__card .r18-card__faces .k-av { width: 50px; height: 50px; }
 .r18-og__card .r18-card__faces .k-av + .k-av { margin-left: -14px; }
-.r18 .r18-og .r18-og__card.is-water .k-card__in { padding-top: 52px; }
+.r18 .r18-og .r18-og__card.is-water .k-card__in { padding-top: 38px; }
 
 /* ---------- Start an open Pool: How often (an iOS segmented control: 36 tall in a 44 target, a soft track, a white thumb with the
    hairline-soft shadow, 14 body-strong) ---------- */
@@ -561,6 +561,9 @@ button.r18-set__r:active { opacity: .6; }
    the water under it ---------- */
 .r18-card.is-water .r18-card__bg { background: linear-gradient(180deg, var(--ca) 0%, color-mix(in srgb, var(--c) 80%, #fff) 25%, var(--c) 60%); }
 .r18-card.is-water .k-card__in, .r18-card.is-water.is-tiny .k-card__in { padding-top: calc(var(--w, 350px) / 1.586 * 0.25 + 14px); } /* wholly on the water, clear of the swell and the tilt */
+/* 18i: where the air isn't needed, the water fills the card to its top edge; the surface line sits about 12% down */
+.r18-card.is-water.is-full .r18-card__bg { background: var(--c); }
+.r18-card.is-water.is-full .k-card__in, .r18-card.is-water.is-full.is-tiny .k-card__in { padding-top: calc(var(--w, 350px) / 1.586 * 0.12 + 17px); } /* clear of the swell and a 25° tilt */
 /* 18h: on the invite sheet and the web page the going row says who's in, so a no-cover card shows no faces stack either */
 
 /* ---------- 18g · the web page: the page colour above, the Pool's own water at the bottom (the Pool page's engine: its colour, the swell, the
@@ -569,6 +572,7 @@ button.r18-set__r:active { opacity: .6; }
    level, bobbing at most 2pt with the swell. The group is centred in the space above the water; nothing crosses words ---------- */
 .r18-inv__body { display: flex; flex-direction: column; align-items: center; width: 100%; }
 .r18-web { overflow: hidden; --sea: max(150px, 24dvh); }
+.r18-web.is-ink { --sea: max(120px, 18dvh); } /* 18i: ink water is the heaviest thing on a page: about 18% */
 .r18-web__sc { position: absolute; inset: 0; z-index: 1; overflow-y: auto; display: flex; flex-direction: column; }
 .r18-inv--web { flex: 1 0 auto; box-sizing: border-box; padding-bottom: calc(var(--sea) + var(--spacing-lg)); }
 .r18-inv--web .r18-inv__body { flex: 1; justify-content: center; }
@@ -618,3 +622,13 @@ html.r17 .r18-startl .dx-act { background: linear-gradient(180deg, color-mix(in 
 .r18-startl .r18-wdc:not([aria-checked="true"]) { background: var(--color-bg); box-shadow: var(--shadow-hairline); }
 /* on sky 2 (the top of the sky) ink 3 is 4.47:1, so the header's "Example" takes ink 2 (DESIGN.md: a line at the top of the sky uses ink 2) */
 html.r17 .r18-startl .dx-exchip { color: var(--color-ink-2); }
+
+/* ---------- 18i · Start a hangout polish: the white fill and the hairline-soft shadow sit on the visible pill (a layer under it, inside the
+   44 target's transparent border), so no pale ring shows outside; 24pt more room at the bottom so "Area only" clears Post's fade; the form
+   fades out over the 8pt under the header (a mask), so "Plan" never ghosts behind "‹ Discover" ---------- */
+.r18-startl .dx-chip:not([aria-pressed="true"]), .r18-startl .dx-step button { background: transparent; box-shadow: none; }
+.r18-startl .dx-step button { position: relative; }
+.r18-startl .dx-chip:not([aria-pressed="true"])::before, .r18-startl .dx-step button::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+.r18-startl .dx-lscroll { padding-bottom: calc(var(--k-safe-b) + 160px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, transparent calc(var(--k-safe-t) + 56px), #000 calc(var(--k-safe-t) + 64px));
+  mask-image: linear-gradient(180deg, transparent 0, transparent calc(var(--k-safe-t) + 56px), #000 calc(var(--k-safe-t) + 64px)); }

@@ -1,5 +1,15 @@
 # Round 18 · New Pool, joining and DMs
 
+## 18i · last small fixes (FIXES-18h.md)
+Pass 2 (MSG 8 ×3 · NAME 8 ×3 · OUTSIDE 8/8/7.5 · WORDS 8 ×3); no third judging. Everything is `?v=18i` (the panel's ratings key `r18i-ratings`). Not committed.
+1. **og, square crops**: the card is 344 wide (688 in the frame), centred, its bottom 18pt clear of the water; Kayla's face (140, 5px ring) sits on the card's top edge right of "Cabin weekend" (placed from the name's measured right edge, clamped inside the square), inside the centre square (x 765–905 of 285–915). The words at 268: name 13.4pt, "$340" 26.8pt, "3 in" 12.1pt. All 8 and the Messages mock re-rendered.
+2. **No-cover fill rule** (`C.air()`, `.is-full`): the air above a no-cover card's water stays only where a sky card sits on the app's sky (every in-app surface: the invite sheet, New Pool's sheet, the cover prompt, a DM). Everywhere else (the web page, the og image and so the Messages preview, every other colour in the app) the water fills to the card's top edge with its surface line 12% down. Changing colour in New Pool switches it live (red fills, sky takes the air).
+3. **Ink's web water**: about 18% of the screen (`max(120px, 18dvh)`), its top the lighter ink (ink 16% toward white) deepening to ink #172B47 and never darker; the button still seated in it (its top 50pt under the surface).
+4. **Start a hangout**: the white fill and the hairline-soft shadow moved onto the visible pill (a layer inside the 44 target's transparent border), so no pale ring shows around chips, the date pills and the stepper's buttons; 24pt more bottom padding (160); the form masked out under the header, fading over its 8pt, so "Plan" never ghosts behind "‹ Discover".
+5. Panel stills and clips refreshed (the og, the Messages preview, the web pages, the start screen, `ex-often`, `ex-invite`, `ex-webwater`). Checks added: the face inside the square, the fill rule on seven surfaces plus New Pool's live switch, ink's darkest pixel and its lighter top, the start screen's pills, padding, mask and last line at 844 and 664. DESIGN.md updated (lint 0/0).
+
+**18i checks: 783 of 783 pass** (18h: 772). Contrast: every row ≥ 12; the lowest rows: the invite sheet with a sky card and cover 12.9, New Pool's sheet with a sky card and no cover 13.8 (both keep the air), the DM card 17.9; the filled cards outside the app all above 30.
+
 ## 18h · fix pass (FIXES-18g.md)
 The three judges on 18g (MSG 7.5 ×3 · NAME 8 ×3 · OUTSIDE 7/7/6.5 · WORDS 8 ×3; all rank Sunlight > Sunrise > Afloat and pick Hangouts), done in order; it wins over 18g below. Everything is `?v=18h` (`index.html`, j, j2, j3, the panel `r18h-ratings`, the share link). The three sun modes all stay. Not committed.
 1. **Badge 13**: Figtree 13/700, 22 tall, at least 22 wide, the 2pt ring (`.r18-cnt`). DESIGN.md's 11 `badge` size is gone (13 stays the floor); `count-pill` is caption, 22 tall. The size check now reads every visible badge on every screen.
