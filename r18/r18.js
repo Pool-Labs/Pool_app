@@ -3,8 +3,9 @@
      1 · Starting a Pool: a sky sheet over the current screen, four steps, and the card is the progress (name it, make it yours, who's in,
          how money works), from Home, from New message, from a DM's + and from Drippy in a DM; an open Pool from Discover asks How often
      2 · The other end of the invite: the link in Messages (?s=imsg), the invite sheet in the Pool's own colour (?s=invite, &app=0 the web
-         page, &cover=0 no photo, &col=red a red Pool), Jump in (the cannonball), and a new member's first minute (Set up mine)
-     3 · DMs: the thread, New message, requests, starting a Pool from a DM; messages live on Moments (its red messages button, &btn=red|sun|ink)
+         page, &cover=0 no photo, &col=red a red Pool), Jump in (the cannonball), and a new member's first minute (Add my $50)
+     3 · DMs: the thread, New message, requests, starting a Pool from a DM; messages live on Moments behind its sun (18g: &sun=1|2|3, how it
+         comes alive: Sunlight, Sunrise, Afloat)
    Familiar patterns come from shipped apps (r18/REFS.md, Mobbin), named where they're used. Reuses: R12.kit (tick, thump, springs, the frame
    loop, the gyroscope, the water engine Fluid), R15.kit (the sheet, stacked sheets), R16 (the toast, the covered card colours), R17 (the friend's
    page, the sticker popover's look, Your plans), R13B (the Pool page and its chat, the stickers). Names, photos, places and amounts are examples. */
@@ -16,17 +17,20 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function sec(n) { return document.getElementById('s-' + n); }
 
-  /* ---------- 18e: messages live on Moments (option 1 locked); the button's colour is his to pick on his phone: &btn=red|sun|ink ---------- */
-  var BTN = /^(red|sun|ink)$/.test(qs.get('btn') || '') ? qs.get('btn') : 'red';
-  html.setAttribute('data-btn', BTN);
+  /* ---------- 18g: the messages button is the sun (his pick); how it comes alive is his to pick on his phone: &sun=1 Sunlight (the
+     gyroscope's light, Messages grows out of it), 2 Sunrise (it rises when a message arrives), 3 Afloat (it floats on water) ---------- */
+  var SUN = /^[123]$/.test(qs.get('sun') || '') ? +qs.get('sun') : 1;
+  html.setAttribute('data-sun', String(SUN));
+  /* 18g: his first add reads "Add my $50"; &mine=deposit shows "Deposit $50" for his comparison */
+  var MINEW = qs.get('mine') === 'deposit' ? 'deposit' : 'add';
   var VQ = qs.get('v') || '';
   var BOOT = { s: qs.get('s') || '', who: qs.get('who') || 'nia', step: +(qs.get('step') || 1), r: qs.get('r18') || '', p: qs.get('p') || '', first: qs.get('first') === '1',
-               app: qs.get('app') !== '0', often: qs.get('often') || '', cover: qs.get('cover') !== '0', col: qs.get('col') === 'red' ? 'red' : 'sky' };
-  /* the app rewrites the address on every screen (app.js at()), dropping what it doesn't know: keep ?v=, &btn=, &cover= and &col= */
+               app: qs.get('app') !== '0', often: qs.get('often') || '', cover: qs.get('cover') !== '0', col: /^(red|sky|ink|sun)$/.test(qs.get('col') || '') ? qs.get('col') : 'sky' };
+  /* the app rewrites the address on every screen (app.js at()), dropping what it doesn't know: keep ?v=, &cover=, &col=, &name=, &sun=, &mine= */
   (function () {
     var RS0 = history.replaceState.bind(history);
     history.replaceState = function (st, t, url) {
-      try { if (url != null) { var u = new URL(url, location.href); ['btn', 'cover', 'col'].forEach(function (k) { if (qs.get(k) && !u.searchParams.has(k)) { u.searchParams.set(k, qs.get(k)); } }); if (VQ && !u.searchParams.has('v')) { u.searchParams.set('v', VQ); } url = u.pathname + u.search + u.hash; } } catch (e) {}
+      try { if (url != null) { var u = new URL(url, location.href); ['cover', 'col', 'name', 'sun', 'mine'].forEach(function (k) { if (qs.get(k) && !u.searchParams.has(k)) { u.searchParams.set(k, qs.get(k)); } }); if (VQ && !u.searchParams.has('v')) { u.searchParams.set('v', VQ); } url = u.pathname + u.search + u.hash; } } catch (e) {}
       return RS0(st, t, url);
     };
   })();
@@ -227,14 +231,15 @@
     return '<button type="button" class="r18-row r18-row--req" data-r18="requests"><span class="r18-row__f r18-soft">' + gl('person') + '</span>' +
       '<span class="r18-row__t"><span class="r18-row__n"><b>Requests</b></span><span class="r18-row__l">Dani from Pickup basketball</span></span>' + gl('chev', 'r18-chev') + '</button>';
   }
-  /* the unread count (18e): a 20-tall sun pill with the number in ink (13, 700), a 2pt white ring, at the button's top right */
+  /* the unread count (18g): iOS's red badge (glossy red, white 11 bold, a 2pt ring in the page colour) at the sun's top right */
   function cntHTML() { var n = unreadN(); return n ? '<i class="r18-cnt" aria-hidden="true">' + n + '</i>' : ''; }
   function msgLabel() { var n = unreadN(); return 'Messages' + (n ? ', ' + n + ' unread' : ''); }
+  /* the sun: a 44 target; the ball inside it (the gloss, the light, the ink glyph, the badge) is what moves */
   function msgBtnHTML() {
-    return '<button type="button" class="r18-msgbtn r18-msgbtn--' + BTN + '" data-r18="inbox" aria-label="' + msgLabel() + '">' + gl('chat') + cntHTML() + '</button>';
+    return '<button type="button" class="r18-msgbtn r18-sun--' + SUN + '" data-r18="inbox" aria-label="' + msgLabel() + '"><span class="r18-msgbtn__b"><span class="r18-msgbtn__hi" aria-hidden="true"></span>' + gl('chat') + cntHTML() + '</span></button>';
   }
   function refreshDots() {
-    $$('.r18-msgbtn').forEach(function (b) { var d = $('.r18-cnt', b); if (d) { d.remove(); } b.insertAdjacentHTML('beforeend', cntHTML()); b.setAttribute('aria-label', msgLabel()); });
+    $$('.r18-msgbtn').forEach(function (b) { var d = $('.r18-cnt', b); if (d) { d.remove(); } $('.r18-msgbtn__b', b).insertAdjacentHTML('beforeend', cntHTML()); b.setAttribute('aria-label', msgLabel()); });
     var l = $('#r18ibl'); if (l) { l.innerHTML = rows().map(function (r) { return rowHTML(r, IB.q); }).join(''); }
   }
 
@@ -245,12 +250,83 @@
     var s = sec('home'); if (!s || s.hidden) { return; }
     homeBand();
   }
-  /* Moments' messages button: a 44 round button at the right of the title row (Instagram's feed, its inbox at the top right), in the
-     messages button's own colour (glossy red, a white glyph) so it reads as a button at a glance, with the unread count */
+  /* Moments' messages button (18g): the sun, 44 at the right of the title row (Instagram's feed, its inbox at the top right): glossy sun
+     (a top-left highlight #FFE680 → #FFD83A → a #F2C80F lower edge, a 1px white 30% top edge, the float shadow), the ink speech bubble,
+     iOS's red badge. It comes alive one of three ways (&sun=1|2|3); reduced motion: still in all three */
+  var SB = { arrived: false, press: false, armed: false, rise: 0, gen: 0 };
   function decorateMoments() {
     var s = sec('moments'); if (!s || s.hidden) { return; }
     var head = $('#r17mb .p8-head', s); if (!head || $('.r18-msgbtn', head)) { return; }
+    if (SUN === 2 && !SB.arrived && TH.leo) { TH.leo.unread = false; } /* Sunrise: Tess's message hasn't arrived yet */
     head.insertAdjacentHTML('beforeend', msgBtnHTML());
+    var b = $('.r18-msgbtn', head); sunLive(b);
+    if (SUN === 2 && !SB.arrived && !SB.armed) { SB.armed = true; var g = ++SB.gen; wait(still ? 0 : 1200, function () { if (g === SB.gen) { sunrise(); } }); }
+  }
+  /* the press: Sunlight squishes to 0.9; Sunrise sinks 4pt (it sets); Afloat dips 4pt and 0.94 as if pushed into water, a ring ripples */
+  function sunPress(b, on) {
+    if (!b) { return; } var ball = $('.r18-msgbtn__b', b);
+    var was = SB.press; SB.press = on; b.classList.toggle('is-press', on);
+    if (on && !was) { tick(); log('sun:press:' + SUN); if (SUN === 3 && !calm) { sunRing(b, 'r18-sunring--press'); } }
+  }
+  /* the sun alive, every frame: Sunlight's highlight slides opposite the tilt (up to 6pt); Afloat bobs ±1.5pt on a 4s rhythm and drifts up
+     to 3pt with the tilt; Sunrise is still at rest. Without tilt permission 1 rests and 3 only bobs */
+  function sunLive(b) {
+    var ball = $('.r18-msgbtn__b', b), hi = $('.r18-msgbtn__hi', b), hx = 0, hy = 0, dx = 0, t = 0, py = 0;
+    var lastB = '', lastH = '', lastS = '';
+    KT.anim(function (dt) {
+      if (!b.isConnected) { return false; }
+      t += dt; var T = KT.T, on = T.on && !calm, k = 1 - Math.exp(-10 * dt);
+      var tb = 0, th = '';
+      if (SUN === 1) {
+        /* 18h: the highlight travels up to 10pt opposite the tilt; the shadow shifts up to 2pt the other way */
+        var tx = on ? Math.max(-1, Math.min(1, T.g / 0.45)) : 0, ty = on ? Math.max(-1, Math.min(1, T.b / 0.5)) : 0;
+        hx += (-tx * 10 - hx) * k; hy += (-ty * 10 - hy) * k;
+        th = Math.abs(hx) + Math.abs(hy) < 0.05 ? '' : 'translate(' + hx.toFixed(2) + 'px,' + hy.toFixed(2) + 'px)';
+        var sh = (Math.abs(hx) < 0.05 && Math.abs(hy) < 0.05) ? '' : (-hx / 5).toFixed(2) + 'px|' + (-hy / 5).toFixed(2) + 'px';
+        if (sh !== lastS) { lastS = sh; var pr2 = sh.split('|'); ball.style.setProperty('--sunsx', sh ? pr2[0] : '0px'); ball.style.setProperty('--sunsy', sh ? pr2[1] : '0px'); }
+      } else if (SUN === 3 && !calm) {
+        dx += ((on ? T.g / 0.45 * 3 : 0) - dx) * k;
+        tb = 1.5 * Math.sin(2 * Math.PI * t / 4);
+      }
+      var pr = SB.press ? (SUN === 1 ? 'scale(.9)' : SUN === 2 ? 'translateY(4px)' : 'translateY(4px) scale(.94)') : '';
+      var tr = (SUN === 3 && !calm ? 'translate(' + dx.toFixed(2) + 'px,' + tb.toFixed(2) + 'px)' : '') + (SB.rise ? ' translateY(' + SB.rise.toFixed(2) + 'px)' : '') + (pr ? ' ' + pr : '');
+      tr = tr.trim();
+      if (tr !== lastB) { lastB = tr; ball.style.transform = tr; }
+      if (th !== lastH) { lastH = th; hi.style.transform = th; }
+      return true;
+    });
+  }
+  /* one ring from the sun (R17's radar ring: 1pt white 50%, 360ms) */
+  function sunRing(b, cls) {
+    var r = document.createElement('i'); r.className = 'r18-sunring ' + (cls || ''); r.setAttribute('aria-hidden', 'true'); b.appendChild(r);
+    setTimeout(function () { r.remove(); }, still ? 0 : 420);
+  }
+  /* Sunrise: a message arrives: the sun dips 6pt and rises back over ~700ms with one gentle overshoot; then the count drops in from above
+     like the locked drop (120ms), a tick and one tiny ring */
+  function sunrise() {
+    var b = $('#s-moments .r18-msgbtn'); SB.arrived = true;
+    if (TH.leo) { TH.leo.unread = true; }
+    var drop = function () {
+      refreshDots(); var c = b && $('.r18-cnt', b); log('sun:count');
+      if (c && !calm) { c.classList.add('is-drop'); sunRing(b, 'r18-sunring--cnt'); setTimeout(function () { c.classList.remove('is-drop'); }, 160); }
+      tick(); log('sun:arrived');
+    };
+    if (!b || calm) { drop(); return; }
+    log('sun:rise'); var t = 0;
+    KT.anim(function (dt) {
+      if (!b.isConnected) { SB.rise = 0; return false; }
+      t += dt; var u = t / 0.7;
+      /* down 6pt (ease in-out, 240ms), up past the line by 1.2pt (to 520ms), and settle (to 700ms) */
+      SB.rise = t < 0.24 ? 6 * (0.5 - 0.5 * Math.cos(Math.PI * t / 0.24)) : t < 0.52 ? 6 - 7.2 * (0.5 - 0.5 * Math.cos(Math.PI * (t - 0.24) / 0.28)) : t < 0.7 ? -1.2 * (0.5 + 0.5 * Math.cos(Math.PI * (t - 0.52) / 0.18)) : 0;
+      if (u >= 1) { SB.rise = 0; drop(); return false; }
+      return true;
+    });
+  }
+  /* open Messages from the sun: Sunlight grows Messages out of the button (the iOS zoom transition); Sunrise and Afloat open as now */
+  function sunOpen(b) {
+    sunPress(b, false); log('sun:open:' + SUN);
+    if (SUN === 1 && !calm && b) { pushInbox(false, b.getBoundingClientRect()); return; }
+    pushInbox();
   }
 
   /* =====================================================================================================================================
@@ -276,7 +352,7 @@
     $('#r18ibreq').hidden = !!q;
   }
   /* a pushed page of this round: it slides in from the right over the page under it (240ms), the tab bar steps aside; ‹ back, swipe-back and Esc */
-  function pushPage(id, cls, htmlStr, label, now) {
+  function pushPage(id, cls, htmlStr, label, now, zoomFrom) {
     var app = $('#app'), s = sec(id);
     if (!s) { s = document.createElement('section'); s.id = 's-' + id; app.insertBefore(s, $('#tabbar')); }
     s.className = 'k-screen p8-scr p8-pushed r18-page ' + cls; s.setAttribute('aria-label', label); s.innerHTML = htmlStr; s.hidden = false; s.style.transform = ''; s.style.opacity = '';
@@ -287,6 +363,7 @@
     var sc = $('.r18-psc', s); if (sc) { sc.addEventListener('scroll', function () { s.classList.toggle('is-scrolled', sc.scrollTop > 8); }, { passive: true }); }
     log('push:' + id);
     if (now || calm) { if (reduced && !now) { s.style.opacity = '0'; tween(0.2, function (v) { s.style.opacity = String(v); }, function () { s.style.opacity = ''; }, function (u) { return u; }); } return s; }
+    if (zoomFrom) { zoomIn(s, zoomFrom); return s; }
     s.style.transform = 'translateX(100%)'; s.getBoundingClientRect();
     tween(0.24, function (v) { s.style.transform = v >= 1 ? '' : 'translateX(' + (100 * (1 - v)).toFixed(2) + '%)'; if (s._under) { s._under.style.transform = v >= 1 ? '' : 'translateX(' + (-30 * v).toFixed(2) + '%)'; } }, function () { if (s._under) { s._under.style.transform = ''; } });
     return s;
@@ -297,9 +374,34 @@
     if (!STACK.length) { var fp = sec('friend'); tabs(!(fp && !fp.hidden)); } /* back onto a friend's page: it has no tab bar */
     log('pop:' + id);
     var fin = function () { s.hidden = true; s.style.transform = ''; s.style.opacity = ''; if (under) { under.style.transform = ''; } urlNow(); if (after) { after(); } };
+    if (s._zoom && (now || calm || s._dx)) { s._zoom = null; s.style.borderRadius = ''; s.style.overflow = ''; s.style.transformOrigin = ''; $$('.r18-msgbtn.is-zoomed').forEach(function (m) { m.classList.remove('is-zoomed'); }); } /* 18h: popped without the shrink: the badge comes back */
     if (now || calm) { if (reduced && !now) { tween(0.2, function (v) { s.style.opacity = String(1 - v); }, fin, function (u) { return u; }); } else { fin(); } return; }
     var x0 = s._dx || 0; s._dx = 0;
+    if (s._zoom && !x0) { zoomOut(s, fin); return; }
     tween(0.24, function (v) { var x = x0 + (390 - x0) * v; s.style.transform = 'translateX(' + x.toFixed(1) + 'px)'; if (under) { under.style.transform = 'translateX(' + (-117 * (1 - x / 390)).toFixed(1) + 'px)'; } }, fin);
+  }
+  /* 18g · the iOS zoom transition (Sunlight): the page grows out of the button's frame on a spring (~320ms), its corners from the button's
+     round to the page's square; closing shrinks it back into the button */
+  function zoomGeo(s, r) {
+    var ar = appRect(), W = ar.width, H = ar.height, cx = r.left + r.width / 2 - ar.left, cy = r.top + r.height / 2 - ar.top;
+    return { k0: r.width / W, ox: cx, oy: cy, W: W, H: H };
+  }
+  function zoomSet(s, g, u) {
+    var k = g.k0 + (1 - g.k0) * u, ou = Math.min(1, Math.max(0, u));
+    s.style.transformOrigin = g.ox.toFixed(1) + 'px ' + g.oy.toFixed(1) + 'px';
+    s.style.transform = u >= 0.999 ? '' : 'scale(' + k.toFixed(4) + ')';
+    s.style.borderRadius = u >= 0.999 ? '' : (Math.max(0, 22 * (1 - ou)) / Math.max(0.05, k) + 30 * ou).toFixed(1) + 'px';
+    s.style.opacity = String(Math.min(1, ou * 4));
+    s.style.overflow = u >= 0.999 ? '' : 'hidden';
+  }
+  function zoomIn(s, r) {
+    var g = zoomGeo(s, r); s._zoom = g; zoomSet(s, g, 0); log('zoom:open');
+    var mb = $('#s-moments .r18-msgbtn'); if (mb) { mb.classList.add('is-zoomed'); } /* 18h: the badge and the sun's shadow fade as the zoom starts */
+    present(function (u) { zoomSet(s, g, u); }, function () { zoomSet(s, g, 1); s.style.transformOrigin = ''; log('zoom:opened'); }, 16, 0.82);
+  }
+  function zoomOut(s, fin) {
+    var b = $('#s-moments .r18-msgbtn'), g = b ? zoomGeo(s, b.getBoundingClientRect()) : s._zoom; log('zoom:close');
+    present(function (u) { zoomSet(s, g, 1 - u); }, function () { s.style.borderRadius = ''; s.style.overflow = ''; s.style.transformOrigin = ''; s._zoom = null; fin(); s.style.opacity = ''; if (b) { b.classList.remove('is-zoomed'); } log('zoom:closed'); }, 18, 0.9);
   }
   function popAll(now) { while (STACK.length) { popPage(true); } if (!now) { urlNow(); } }
   /* swipe-back from the left edge (iOS): the page follows the finger; past a third (or a flick) it pops, else it springs back */
@@ -333,10 +435,10 @@
   }
   var WHO = { nia: 'ana', tess: 'leo', kayla: 'maya', jules: 'jo', owen: 'sam', imani: 'kai', dani: 'dani', marcus: 'marcus' };
   function keyOf(id) { return Object.keys(WHO).filter(function (k) { return WHO[k] === id; })[0] || id; }
-  function pushInbox(now) {
+  function pushInbox(now, zoomFrom) {
     if (!init()) { return; }
     IB.q = '';
-    var s = pushPage('inbox', 'r18-inbox', inboxHTML(), inboxTitle(), now);
+    var s = pushPage('inbox', 'r18-inbox', inboxHTML(), inboxTitle(), now, zoomFrom);
     var q = $('#r18ibq', s); q.addEventListener('input', function () { filterInbox(q.value.trim()); });
     urlNow(); tick();
   }
@@ -673,7 +775,9 @@
      photo, so the name sits wholly on the photo, well above the water */
   /* 18f: the air above a no-cover card's water: the Pool's colour, 40% lighter */
   function mixHex(a, b, w) { var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), ch = function (v, s) { return (v >> s) & 255; }; return '#' + [16, 8, 0].map(function (sh) { return ('0' + Math.round(ch(x, sh) + (ch(y, sh) - ch(x, sh)) * w).toString(16)).slice(-2); }).join(''); }
-  function airOf(c) { return mixHex(c.c, '#FFFFFF', 0.4); }
+  /* 18g: a sky Pool's air would sit on the app's sky (ΔE00 2.3 on the invite sheet), so its air deepens to its own band at the top, easing
+     lighter to the horizon (the Pool's own colours, no new one); every other colour keeps the 40% lighter air */
+  function airOf(c) { return c.look === 'sky' ? c.band : mixHex(c.c, '#FFFFFF', 0.4); }
   function bandH(h) { return h < 130 ? Math.max(56, Math.round(h * 0.5)) : Math.max(80, Math.round(h * 0.41)); }
   function tinyCls(el, w) { el.classList.toggle('is-tiny', w / 1.586 < 130); }
   /* ---------- the card being made: Home's front card as it will look in your Wallet (k-card: the cover above, its top scrim, the Pool's
@@ -1201,7 +1305,7 @@
   function bump(el, s) { if (!el || calm) { return; } KT.spring({ x0: s, x1: 1, k: 420, c: 2 * 0.6 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { el.style.transform = 'scale(' + v.toFixed(4) + ')'; }, done: function () { el.style.transform = ''; } }); }
   /* ---------- Invite with a link: the share sheet (navigator.share), or the link copied ---------- */
   function shareLink(name, from) {
-    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=18f', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
+    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=18h', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
     tick(); log('share');
     if (navigator.share && !still) { navigator.share(data).catch(function () {}); return; }
     try { if (navigator.clipboard) { navigator.clipboard.writeText(url).catch(function () {}); } } catch (e) {}
@@ -1685,20 +1789,24 @@
   }
 
   /* =====================================================================================================================================
-     18e · The first minute offers your part, quietly: under Kayla's reply one centred line and a quiet "Set up mine"; nothing sun, no push.
-     "Your part": $50 (Titan One 34) with Change (the locked keypad), "Add $20 every week" (a standard switch, off), sun Add $50. Add: the
+     18e · The first minute offers your part, quietly: under Kayla's reply one centred line and a quiet "Add my $50" (18g; "Set up mine" in
+     18e/18f); nothing sun, no push.
+     "Add to Cabin weekend" (18h; "Your part" in 18e–18g read like a share of a bill): $50 (Titan One 34) with Change (the locked keypad), "Add $20 every week" (a standard switch, off), sun Add $50. Add: the
      sheet drops, the locked drop falls from your face into the water (it rises 0.3pt per dollar), your receipt row, the balance $390
      ===================================================================================================================================== */
   var MP = { amt: 50, auto: false, done: false, sheet: null };
+  /* 18g: the button says exactly what happens, in Pool's verb for money in: "Add my $50" (&mine=deposit: "Deposit $50"); never "pay my
+     portion" (a bill between friends) or "put in" */
+  function mineWord(n) { return MINEW === 'deposit' ? 'Deposit ' + money(n) : 'Add my ' + money(n); }
   function mineOffer() {
     if (S.pool !== 'cabin' || MP.done || $('#r18mine')) { return; }
     var pl = CABIN.plan;
-    R13.push('cabin', { k: 'html', h: '<div class="r18-mine" id="r18mine"><p>Kayla set ' + esc(money(pl.start)) + ' each to start, then ' + esc(money(pl.each) + ' ' + every(pl)) + '</p><button type="button" class="r17-quiet r18-mine__b" data-r18="mine">Set up mine</button></div>' }, true);
+    R13.push('cabin', { k: 'html', h: '<div class="r18-mine" id="r18mine"><p>Kayla set ' + esc(money(pl.start)) + ' each to start, then ' + esc(money(pl.each) + ' ' + every(pl)) + '</p><button type="button" class="r17-quiet r18-mine__b" data-r18="mine">' + esc(mineWord(pl.start)) + '</button></div>' }, true);
     log('mine:offer');
   }
   function mineHTML() {
     return '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r18="minex" aria-label="Close">' + gl('close') + '</button><span class="r16-top__sp" aria-hidden="true"></span></div>' +
-      '<div class="r18-sbody r18-mp"><h1 class="r18-np__h" id="r18mpt" tabindex="-1">Your part</h1><p class="r18-ex2">Example</p>' +
+      '<div class="r18-sbody r18-mp"><h1 class="r18-np__h" id="r18mpt" tabindex="-1">Add to ' + esc(CABIN.name) + '</h1><p class="r18-ex2">Example</p>' +
       '<div class="r18-mp__v"><p class="k-money r18-mp__a" id="r18mpa">' + money(MP.amt) + '</p><button type="button" class="r17-quiet r18-mp__c" data-r18="minechange">Change</button></div>' +
       '<ul class="r18-set r18-mset"><li><button type="button" class="r18-set__r r18-swrow" role="switch" data-r18="mineauto" aria-checked="' + MP.auto + '"><span class="r18-set__t"><span>Add ' + esc(money(CABIN.plan.each) + ' ' + every(CABIN.plan)) + '</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li></ul>' +
       '<p class="r18-note">You can stop any time.</p>' +
@@ -1738,11 +1846,13 @@
 
   /* ---------- the link in Messages (iMessage's rich link, system look: a white page, the sender's grey bubbles, the Open Graph image on
      top, the title and the domain under it) ---------- */
+  /* 18g: the og image for this Pool (rendered by the harness): og-cabin (sky, the trail cover), -water (sky, no cover), -red, -ink, -sun */
+  function ogName() { return 'og-cabin' + (CABIN.col === 'sky' ? '' : '-' + CABIN.col) + (CABIN.cover ? '' : '-water'); }
   function imsgHTML() {
     return '<header class="r18-im__top"><button type="button" class="r18-im__back" aria-label="Back to Messages" data-r18="imback">' + gl('back') + '</button>' +
       '<span class="r18-im__who"><img src="' + faceSrc('maya') + '" alt=""><span>Kayla</span></span><span class="r18-im__sp"></span></header>' +
       '<div class="r18-im__sc"><p class="r18-im__cap">Example · how the invite arrives</p><p class="r18-im__time">Today 7:41 PM</p>' +
-      '<button type="button" class="r18-im__link" data-r18="imlink" aria-label="Kayla invited you to Cabin weekend, poolapp.co"><img src="img/og-cabin' + (CABIN.cover ? '' : '-water') + '.png" alt="" draggable="false"><span class="r18-im__lt"><b>Kayla invited you to Cabin weekend</b><span>poolapp.co</span></span></button>' +
+      '<button type="button" class="r18-im__link" data-r18="imlink" aria-label="Kayla invited you to Cabin weekend, poolapp.co"><img src="img/' + ogName() + '.png" alt="" draggable="false"><span class="r18-im__lt"><b>Kayla invited you to Cabin weekend</b><span>poolapp.co</span></span></button>' +
       '<p class="r18-im__bub">made us a Pool for the cabin, get\u00a0in</p></div>' +
       '<div class="r18-im__comp" aria-hidden="true"><span class="r18-im__plus">' + gl('plus') + '</span><span class="r18-im__field">iMessage</span></div>';
   }
@@ -1757,25 +1867,60 @@
     if (calm || !s) { next(); return; }
     tween(0.2, function (v) { s.style.opacity = String(1 - v); }, next);
   }
-  /* without Pool: the web page at poolapp.co (the website's type: "Pool" in Titan One), the same card, the going row and the trust line */
+  /* without Pool: the web page at poolapp.co (the website's type: "Pool" in Titan One), the same card, the going row and the trust line.
+     18g (outside the app, unique and not white): the page colour above (the app's sky; sun for a sky Pool, so the card never sits on its
+     own colour) and at the bottom fifth the Pool's own water (the Pool page's: KT.Fluid in its colour, the slow swell, tilting with the phone
+     once motion is allowed on the first tap); the sun "Get Pool to jump in" floats on it as the composer floats on a Pool's water (the ink
+     button on a sun Pool's water, DESIGN.md's button for the one action on colour). Nothing crosses words */
+  function onSun() { return CABIN.col === 'sky'; }
   function showWeb() {
-    var app = $('#app'), s = sec('r18web');
-    if (!s) { s = document.createElement('section'); s.id = 's-r18web'; s.className = 'k-screen r18-web' + invCls(); s.setAttribute('aria-label', 'Kayla invited you to Cabin weekend'); app.appendChild(s); }
-    s.innerHTML = '<div class="r18-web__sc">' + inviteBody(true) + '</div>'; s.hidden = false; tabs(false);
+    var app = $('#app'), s = sec('r18web'), c = COLS[CABIN.col];
+    if (!s) { s = document.createElement('section'); s.id = 's-r18web'; s.setAttribute('aria-label', 'Kayla invited you to Cabin weekend'); app.appendChild(s); }
+    s.className = 'k-screen r18-web' + invCls() + (onSun() ? ' is-onsun' : ' is-onsky');
+    s.innerHTML = '<div class="r18-web__sc">' + inviteBody(true) + '</div><div class="r18-web__sea" id="r18websea" aria-hidden="true"></div>'; s.hidden = false; tabs(false);
     cabinCard($('#r18invcw', s), window.innerHeight < 700 ? 280 : 350);
+    /* the button leaves the scroll and floats on the water */
+    var dock = $('#r18invdock', s); dock.classList.add('r18-web__float'); s.appendChild(dock);
+    if (CABIN.col === 'sun') { var cta = $('.r17-sun', dock); cta.classList.remove('r17-sun'); cta.classList.add('r17-ink'); }
+    var host = $('#r18websea', s), H = host.offsetHeight || 160;
+    /* 18h: the Pool page's water look on every colour: the lighter surface line (a touch bolder so it reads on red and ink) and the visible swell */
+    var F = KT.Fluid(host, { cls: 'r18-web__fl', color: c.c, deep: c.band, deeper: c.dark, line: c.word === '#FFFFFF' ? 'rgba(255,255,255,.72)' : 'rgba(255,255,255,.66)', lineW: 2, head: 0, c: 440, damp: 0.45, tiltK: 0.3, depth: H - 40, swell: 4.6, swellS: 0.55 });
+    host._F = F;
+    s.addEventListener('pointerdown', function () { if (KT.askTilt) { KT.askTilt(); } }, { once: true });
+    floatOn(s, dock, F);
     log('web');
   }
-  /* the og image's stage (?s=og): 18b, the card edge to edge (1200 × 630 at 2x): the cover fills the frame, the Pool's water band at the
-     bottom with the name and the amount big enough to read at bubble width; no white ground and no "Kayla invited you" (Messages prints the
-     title under the image) */
-  function showOg() {
-    var app = $('#app'), s = document.createElement('section'), c = COLS[CABIN.col]; s.id = 's-r18og'; s.className = 'k-screen r18-og' + (CABIN.cover ? '' : ' is-water'); s.style.setProperty('--ca', airOf(c)); app.appendChild(s);
-    s.innerHTML = '<div class="r18-og__st" id="r18og" style="--c:' + c.c + ';--cd:' + c.band + ';--cw:' + c.word + '">' + (CABIN.cover ? '<img class="r18-og__ph" src="' + D.photos[CABIN.cover] + '" alt="">' : '') + '<span class="r18-og__sea" id="r18ogsea"></span>' +
-      '<span class="r18-og__w"><b class="r18-og__n">Cabin weekend</b><span class="r18-og__a">$340</span>' + (CABIN.cover ? '' : '<span class="r18-og__m">3 in</span><span class="r18-og__f">' + CABIN.members.map(function (id) { return '<img src="' + faceSrc(id) + '" alt="">'; }).join('') + '</span>') + '</span></div>';
-    tabs(false);
-    /* 18e: with no cover, the water fills the frame edge to edge (its surface just under the top, the slow swell) */
-    KT.Fluid($('#r18ogsea', s), { cls: 'r18-card__fl', color: c.c, deep: c.band, line: 'rgba(255,255,255,.5)', lineW: 1.4, c: 430, damp: 2.4, tiltK: 0, tilt: false, depth: CABIN.cover ? 150 : 236, swell: 2.2, swellS: 0.55, amb: 0, still: true });
+  /* 18h: the button sits in the water, level (no roll): it bobs with the mean swell over its length, at most 2pt, critically damped */
+  function floatOn(s, el, F) {
+    var y = 0, v = 0, last = '';
+    KT.anim(function (dt) {
+      if (!s.isConnected || s.hidden) { return !!s.isConnected; }
+      if (!F.W || F.lv < 0) { return true; }
+      var xl = 32, xr = F.W - 32, rest = F.CH - F.lv, n = 13, sum = 0;
+      for (var i = 0; i < n; i++) { sum += rest - F.sy(xl + (xr - xl) * i / (n - 1)); }
+      var tY = Math.max(-2, Math.min(2, 0.5 * sum / n));
+      if (calm) { y = 0; } else if (dt) { v += (110 * (tY - y) - 21 * v) * dt; y += v * dt; y = Math.max(-2, Math.min(2, y)); }
+      var tr = Math.abs(y) < 0.05 ? '' : 'translateY(' + (-y).toFixed(2) + 'px)';
+      if (tr !== last) { last = tr; el.style.transform = tr; }
+      return true;
+    });
   }
+  /* the og image's stage (?s=og, 600 × 315 at 2x = 1200 × 630). 18h (the judges: bigger, simpler; Messages prints "Kayla invited you to Cabin
+     weekend" under the picture): no text column. The card, 360 wide (720 in the frame), centred above the water (its bottom 18pt clear, so it never sits on its own colour), its words sized for the
+     picture (the name 30, the amount 60, "3 in" 27: each at least 12pt when Messages shows the picture 268 wide); Kayla's face 70 (140) with a
+     2.5 (5) white ring on the card's top-left corner, clear of the name; the Pool's water along the bottom, 32 (64) with its surface line; the
+     page colour (the app's sky; sun for a sky Pool, ending #FFE680) */
+  function showOg() {
+    var app = $('#app'), s = document.createElement('section'), c = COLS[CABIN.col]; s.id = 's-r18og'; s.className = 'k-screen r18-og' + (onSun() ? ' is-onsun' : ' is-onsky'); app.appendChild(s);
+    s.innerHTML = '<div class="r18-og__st" id="r18og"><span class="r18-og__sea" id="r18ogsea"></span>' +
+      '<div class="r18-og__cw" id="r18ogcw"></div><img class="r18-og__face" src="' + faceSrc('maya') + '" alt=""></div>';
+    tabs(false);
+    var C = cabinCard($('#r18ogcw', s), 360); C.el.classList.add('r18-og__card');
+    var H = C.el.offsetHeight || 227; C.F.depth(CABIN.cover ? Math.round(H * 0.54) : Math.round(H * 0.8)); C.F.lv = C.F.tg;
+    var sea = $('#r18ogsea', s);
+    KT.Fluid(sea, { cls: 'r18-card__fl', color: c.c, deep: c.band, deeper: c.dark, line: 'rgba(255,255,255,.66)', lineW: 1.4, c: 430, damp: 2.4, tiltK: 0, depth: 32, swell: 1.8, swellS: 0.55, amb: 0, still: true });
+  }
+
 
   /* =====================================================================================================================================
      An open Pool from Discover (R8's start screen as conformed in R17): How often, an iOS segmented control
@@ -1857,6 +2002,9 @@
      ===================================================================================================================================== */
   /* window capture: before the app's, R12's and R17's own handlers (a friend's "Message Nia" opens this round's DM; Home's New Pool opens
      the sheet; Start an open Pool's Post is this round's) */
+  /* 18g · the sun's press follows the finger: down presses it (a light haptic), lifting lets Sunlight spring back; the click opens */
+  window.addEventListener('pointerdown', function (e) { var b = e.target.closest && e.target.closest('.r18-msgbtn'); if (b && init()) { sunPress(b, true); } }, true);
+  ['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function (e) { if (SB.press && SUN === 1 && !(e.type === 'pointerup' && e.target.closest && e.target.closest('.r18-msgbtn'))) { sunPress($('#s-moments .r18-msgbtn'), false); } }, true); });
   window.addEventListener('click', function (e) {
     if (!e.target.closest || !init()) { return; }
     if (e.target.closest('.r12-hz, #r9p, #r9h')) { return; }
@@ -1882,7 +2030,7 @@
   }, true);
   function act(k, t, e) {
     log('tap:' + k);
-    if (k === 'inbox') { pushInbox(); }
+    if (k === 'inbox') { if (t.classList.contains('r18-msgbtn')) { var tb2 = t; if (calm) { sunOpen(tb2); } else { sunPress(tb2, true); wait(SUN === 1 ? 90 : 150, function () { sunOpen(tb2); }); } } else { pushInbox(); } }
     else if (k === 'pop') { tick(); popPage(); }
     else if (k === 'requests') { pushRequests(); }
     else if (k === 'open') {
@@ -1951,7 +2099,7 @@
     else if (k === 'jump') { jumpIn(t); }
     else if (k === 'mine') { openMine(); }
     else if (k === 'minex') { if (MP.sheet) { var M2 = MP.sheet; MP.sheet = null; R15K().closeSheet(M2); } }
-    else if (k === 'minechange') { openAmt({ key: 'mine', title: 'Your part', v: MP.amt, onSet: function (n) { MP.amt = n; paintMine(); } }); }
+    else if (k === 'minechange') { openAmt({ key: 'mine', title: 'Add to ' + CABIN.name, v: MP.amt, onSet: function (n) { MP.amt = n; paintMine(); } }); }
     else if (k === 'mineauto') { MP.auto = !MP.auto; tick(true); paintMine(); log('mine:auto:' + MP.auto); }
     else if (k === 'mineadd') { addMine(); }
     else if (k === 'notnow') { tick(); if (JN.sheet) { R15K().closeSheet(JN.sheet); } }
@@ -2024,7 +2172,7 @@
     var go = function () { wait(calm ? 0 : 600, function () { var b = JN.sheet && $('#r18jump', JN.sheet.el); if (b) { jumpIn(b); } }); };
     if (!JN.sheet) { home(function () { openInvite(); go(); }); } else { go(); }
   }
-  /* the first minute's offer: you're in, say hi; after Kayla's reply, Set up mine; Add $50 */
+  /* the first minute's offer: you're in, say hi; after Kayla's reply, Add my $50; Add $50 */
   function playMine() {
     var when = function (ok, fn) { KT.anim(function () { if (!ok()) { return true; } fn(); return false; }); };
     home(function () { joinCabin(); openFirst('cabin'); wait(calm ? 0 : 900, function () { var b = $('#r18hi .r18-pill__s'); if (b) { b.click(); } when(function () { return !!$('[data-r18="mine"]'); }, function () { wait(calm ? 100 : 600, function () { clickEl($('[data-r18="mine"]')); wait(calm ? 100 : 900, function () { clickEl(MP.sheet && $('[data-r18="mineauto"]', MP.sheet.el)); wait(calm ? 100 : 700, function () { clickEl(MP.sheet && $('#r18mpgo', MP.sheet.el)); }); }); }); }); }); });
@@ -2038,7 +2186,25 @@
     else if (kind === 'facesdrop') { home(function () { openNewPool({ from: 'home', step: 3, name: 'Cabin weekend', col: 'sky', cover: D.photos.r18trail }); var n = 0, pick = ['ana', 'leo', 'maya']; var nx = function () { if (n >= pick.length) { return; } clickEl($('#r18npl [data-id="' + pick[n++] + '"]', NP.sheet.el)); wait(900, nx); }; wait(calm ? 0 : 800, nx); }); }
     else if (kind === 'invite' || kind === 'imsg') { home(function () { showImsg(); }); }
     else if (kind === 'join' || kind === 'cannonball' || kind === 'jump') { playJoin(); }
-    else if (kind === 'mine' || kind === 'setupmine') { playMine(); }
+    else if (kind === 'mine' || kind === 'setupmine' || kind === 'addmine') { playMine(); }
+    else if (kind === 'sun') {
+      /* 18g · press the sun on Moments (its own press in the chosen mode, then Messages) */
+      popAll(true);
+      var press = function () { var bt = $('#s-moments .r18-msgbtn'); if (!bt) { return; } sunPress(bt, true); wait(calm ? 0 : 220, function () { sunOpen(bt); }); };
+      if (S.screen !== 'moments') { window.P8.go('moments'); wait(calm ? 0 : 700, press); } else { wait(calm ? 0 : 300, press); }
+    }
+    else if (kind === 'web') { popAll(true); showWeb(); }
+    else if (kind === 'hangouts') {
+      popAll(true);
+      var toH = function () { var h = [].filter.call(document.querySelectorAll('#s-discover h2, #s-discover .r17-sect'), function (x) { return x.offsetParent && /near you/.test(x.textContent); })[0]; if (!h) { return; } var n = h.parentElement; while (n && !(n.scrollHeight > n.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(n).overflowY))) { n = n.parentElement; } if (n) { n.scrollTo({ top: n.scrollTop + h.getBoundingClientRect().top - n.getBoundingClientRect().top - 110, behavior: calm ? 'auto' : 'smooth' }); } };
+      if (S.screen !== 'discover') { window.P8.go('discover'); wait(calm ? 0 : 500, toH); } else { toH(); }
+    }
+    else if (kind === 'sunrise') {
+      /* 18g · replay a message arriving: Tess's message unread again, then 1.2s later the sun rises with the count */
+      popAll(true);
+      var arrive = function () { SB.arrived = false; SB.armed = true; if (TH.leo) { TH.leo.unread = false; } refreshDots(); var g = ++SB.gen; wait(calm ? 0 : 1200, function () { if (g === SB.gen) { sunrise(); } }); };
+      if (S.screen !== 'moments') { window.P8.go('moments'); wait(calm ? 0 : 500, arrive); } else { arrive(); }
+    }
     else if (kind === 'money' || kind === 'step4') { home(function () { openNewPool({ from: 'home', step: 3, name: 'Cabin weekend', col: 'sky', cover: D.photos.r18trail, people: ['ana', 'leo', 'maya'] }); wait(calm ? 0 : 800, function () { npNext(); wait(calm ? 0 : 900, function () { clickEl($('[data-r18="mstart"]', NP.sheet.el)); wait(calm ? 0 : 600, function () { ['5', '0'].forEach(function (k2, i3) { wait(calm ? 0 : 160 * (i3 + 1), function () { clickEl(AM && $('[data-r18="akey"][data-k="' + k2 + '"]', AM.sheet.el)); }); }); wait(calm ? 0 : 700, function () { clickEl(AM && $('#r18amset', AM.sheet.el)); wait(calm ? 0 : 700, function () { clickEl($('[data-r18="mauto"]', NP.sheet.el)); wait(calm ? 0 : 900, function () { clickEl($('[data-r18="freq"][data-v="custom"]', NP.sheet.el)); wait(calm ? 0 : 800, function () { clickEl(CU && $('[data-r18="cuunit"][data-v="days"]', CU.sheet.el)); wait(calm ? 0 : 400, function () { clickEl(CU && $('[data-r18="cuplus"]', CU.sheet.el)); wait(calm ? 0 : 500, function () { clickEl(CU && $('[data-r18="cuset"]', CU.sheet.el)); }); }); }); }); }); }); }); }); }); }); }
     else if (kind === 'coverprompt') { home(function () { openNewPool({ from: 'home', step: 3, name: 'Cabin weekend', col: 'sky', cover: null, people: ['ana', 'leo', 'maya'] }); wait(calm ? 0 : 800, function () { var b = $('[data-r18="share"]', NP.sheet.el), sb = $('#r18npb', NP.sheet.el); if (sb) { sb.scrollTop = sb.scrollHeight; } wait(calm ? 0 : 400, function () { clickEl(b); }); }); }); }
     else if (kind === 'sayhi') { home(function () { joinCabin(); openFirst('cabin'); wait(calm ? 0 : 900, function () { var b = $('#r18hi .r18-pill__s'); if (b) { b.click(); } }); }); }
@@ -2054,10 +2220,18 @@
     }
   }
   window.R18 = {
-    btn: BTN, MP: MP, CABIN: CABIN, SPL: SPL, play: play, log: LOG, NP: function () { return NP; }, JN: JN, DM: DM, TH: TH, OF: OF, STACK: STACK, MADE: MADE, COLS: COLS,
+    sun: SUN, SB: SB, sunrise: sunrise, MP: MP, CABIN: CABIN, SPL: SPL, play: play, log: LOG, NP: function () { return NP; }, JN: JN, DM: DM, TH: TH, OF: OF, STACK: STACK, MADE: MADE, COLS: COLS,
     inbox: pushInbox, dm: pushDM, newmsg: openNewMsg, newpool: openNewPool, invite: openInvite, imsg: showImsg, web: showWeb, jump: function () { var b = JN.sheet && $('#r18jump', JN.sheet.el); if (b) { jumpIn(b); } },
     start: startPool, next: npNext, colour: function (k) { var b = NP && $('.r18-sw[data-c="' + k + '"]', NP.sheet.el); if (b) { pickColour(b); } }, cover: setCover, pop: popPage, popAll: popAll,
-    feel: function () { var i = 0; var go = function () { tick(true); if (++i < 4) { setTimeout(go, 400); } }; go(); }
+    feel: function () { var i = 0; var go = function () { tick(true); if (++i < 4) { setTimeout(go, 400); } }; go(); },
+    /* 18g · for the contrast matrix (the harness): a Pool in each colour, with or without a cover, as Home's front card or as your card in a DM */
+    demo: function (where, col, cover) {
+      if (where === 'np') { popAll(true); openNewPool({ from: 'home', step: 2, name: 'Cabin weekend', col: col, cover: cover ? D.photos.r18trail : null }); return 'np'; }
+      var p = makePool({ name: 'Cabin weekend', col: col, cover: cover ? D.photos.r18trail : null, members: ['maya', 'leo'] });
+      if (where === 'home') { popAll(true); if (S.screen !== 'home') { window.P8.go('home'); } S.front = p.id; S.switched = true; X.renderHome(); decorateHome(); }
+      else { popAll(true); pushDM('ana', true); appendMsg(['me', 'card', p.id], false); dmScrollEnd(false); }
+      return p.id;
+    }
   };
 
   document.addEventListener('DOMContentLoaded', function () {

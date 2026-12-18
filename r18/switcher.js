@@ -4,7 +4,7 @@
    numbered markers on exactly what changed, plus both clips side by side · play it in the prototype · rate · keep or cut, each with its
    clip · Copy my ratings. Ratings save in localStorage under the config's KEY (wrapped in try/catch). Images load only when it opens.
    Round 16: every round-specific hook (the app's API, the option links, the version) lives in the config at the top. The lock (16c): options
-   marked before are faded; an empty keep-or-cut list hides its section. Round 17: config only (four screens to rate, no options). Round 18: two generic hooks, ROUND.topTitle/topSub (a heading over TOP) and ROUND.changesSub. The lock (17d): two generic hooks, ROUND.optsAfter (the options after What
+   marked before are faded; an empty keep-or-cut list hides its section. Round 17: config only (four screens to rate, no options). Round 18: two generic hooks, ROUND.topTitle/topSub (a heading over TOP) and ROUND.changesSub; 18g: c.beside (pictures under a compare) and ROUND.handle. The lock (17d): two generic hooks, ROUND.optsAfter (the options after What
    changed) and ROUND.changesTitle. 17e: a second options group (OPTS2, its own links and current option), TOP (changes shown right after the
    first options) and a change with clips only (c.caps for their captions). */
 (function () {
@@ -12,44 +12,52 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=18f';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
-  var KEY = 'r18e-ratings';                           /* where the ratings live in localStorage (the lock's own) */
+  var V = '?v=18h';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var KEY = 'r18h-ratings';                           /* where the ratings live in localStorage (this pass's own) */
   var APP = function () { return window.R18; };       /* the round's API: .play(kind) */
-  var LINK = function (opt, extra) { return location.pathname + '?s=moments' + (extra || '') + '&v=18f&review=1'; };
-  var CUR1 = function () { return '18f'; };
+  var LINK = function (opt, extra) { return location.pathname + '?s=moments&sun=' + opt + (extra || '') + '&v=18h&review=1'; };
+  var CUR1 = function () { var v = qs.get('sun'); return /^[123]$/.test(v || '') ? v : '1'; };
   var LINK2 = LINK, CUR2 = CUR1;
   var NEEDS = {};
-  /* Round 18 · the lock (18e, LOCK.md, from his ratings of 17 Dec): no options; only what is new since 18d and still unrated */
-  var ROUND = { title: 'Round 18 · the lock (18f)', status: 'Your ratings, built: messages on Moments behind a button you can’t miss, no white pages or sheets, a money step in New Pool, a colourful invite that works without a photo, and Jump in as a cannonball. Only what’s new is here.',
-                optsTitle: '', optsSub: '',
-                topTitle: 'Before | after', topSub: 'The same state in 18d and 18f. Drag across each picture: 18d on the left, 18f on the right. The numbers mark what changed.',
+  /* Round 18 · 18h (BRIEF-18g.md, from his ratings of the 18e lock board, 18 Dec; FIXES-18g.md, the judges' fix pass): the Messages sun's three ways, then only what's new */
+  var ROUND = { title: 'Round 18 · 18h', handle: '18h', status: 'Your ratings, built: the Messages button is a glossy sun, with three ways it can come alive; public plans are Hangouts; the invite outside the app has the Pool’s own water and a bigger link preview; a card never sits on its own colour; Set up mine says Add my $50, and its sheet says Add to Cabin weekend. Only what’s new is here.',
+                optsTitle: 'The Messages sun: three ways it comes alive', optsSub: 'Tap one to open Moments with it, on your phone. Each one moving is under New.',
+                topTitle: 'Before | after', topSub: 'The same state in 18f and now. Drag across each picture: 18f on the left, 18h on the right. The numbers mark what changed.',
                 changesTitle: 'New', changesSub: 'No before: these are new. Each with its clip or its steps.' };
-  var OPTS = [];
+  var OPTS = [{ id: '1', name: 'Sunlight', state: 'Tilt moves its shine; Messages grows out of it', img: 'o-sun1' },
+              { id: '2', name: 'Sunrise', state: 'It rises when a message arrives', img: 'o-sun2' },
+              { id: '3', name: 'Afloat', state: 'It bobs; a ripple when you press', img: 'o-sun3' }];
   var OPTS2 = null, FMARKS = {};
-  /* before | after (18d → 18f, the same state) */
+  /* before | after (18f → 18g, the same state) */
   var TOP = [
-    { title: 'Moments’ messages button', w: 390, h: 844, before: 'x-mom-before', after: 'x-mom-after', play: 'inbox',
-      marks: [[340, 50, 'The button in its own colour (glossy red, a white glyph), same corner'], [376, 14, 'The unread count: a sun pill with the number']] },
-    { title: 'A New Pool step: white → sky', w: 390, h: 844, before: 'x-np2-before', after: 'x-np2-after', play: 'create',
-      marks: [[195, 40, 'The sheet takes the app’s sky (sky 2 to sky 3), as Home'], [195, 790, 'No white anywhere behind it; fields and cards stay white on top']] },
-    { title: 'The invite: white → the Pool’s colour', w: 390, h: 844, before: 'x-invite-before', after: 'x-invite-after', play: 'invite',
-      marks: [[36, 420, 'The sheet in the Pool’s own colour, bold'], [232, 312, 'Kayla’s face with a white ring'], [195, 653, 'Kayla’s plan: $50 to start, then $20 a week, if you opt in']] },
-    { title: 'Jump in: the card fill → the cannonball', clipsOnly: true, clips: ['k-cardfill-18d', 'k-cannonball'], caps: ['18d · your card fills', '18f · the cannonball'], play: 'cannonball' }];
+    { title: 'The red Pool’s invite: red on red → on the app’s sky', w: 390, h: 844, before: 'x-invred-before', after: 'x-invred-after', play: 'invite',
+      marks: [[30, 480, 'The card no longer sits on its own colour: every invite sheet is the app’s sky'], [195, 667, 'Every word ink again']] },
+    { title: 'The web page (no app yet)', w: 390, h: 844, before: 'x-web-before', after: 'x-web-after', play: 'web',
+      marks: [[195, 30, 'A red Pool sits on the app’s sky (a sky Pool sits on sun)'], [60, 680, 'The Pool’s own water at the bottom, its surface line, moving and tilting'], [195, 742, 'Get Pool to jump in sits in the water, level']] },
+    { title: 'The link in Messages', w: 390, h: 844, before: 'x-imsg-before', after: 'x-imsg-after', play: 'imsg',
+      marks: [[60, 175, 'Kayla’s face on the card’s corner'], [160, 220, 'The card, big and centred: its words readable at this size'], [40, 285, 'The page colour (sun for this sky Pool, sky for any other) and the Pool’s water along the bottom']] },
+    { title: 'Discover: public plans are Hangouts', w: 390, h: 844, before: 'x-dx-before', after: 'x-dx-after', play: 'hangouts',
+      marks: [[100, 256, '“Hangouts near you”'], [195, 669, 'Start a hangout']],
+      beside: [['s-dx-public', 'With &name=public: Public Pools near you · Start a public Pool']] },
+    { title: 'The first minute’s button', w: 390, h: 844, before: 'x-mine-before', after: 'x-mine-after', play: 'addmine',
+      marks: [[195, 633, 'Set up mine → Add my $50']],
+      beside: [['s-mine-deposit', 'With &mine=deposit: Deposit $50'], ['s-mine', 'It opens “Add to Cabin weekend”']] },
+    { title: 'Start a hangout: white → the app’s sky', w: 390, h: 844, before: 'x-start-before', after: 'x-start-after', play: 'often',
+      marks: [[30, 120, 'The page is the app’s sky, as every sheet'], [195, 412, 'Fields and chips white on it']] }];
   /* new (no before) */
   var CHANGES = [
-    { title: 'New Pool · 4 How money works', fresh: true, steps: [['s-np4-start', 'Step 4 as you arrive: Everyone can spend, no start amount, nothing automatic'], ['s-np4', 'Set: $50 each to start, then $20 every week (the card says it)'], ['s-np4-some', 'Some people: tick who can spend (you always can)'], ['s-np4-custom', 'Custom: every 3 days, weeks or months']],
-      clips: ['k-money'], caps: ['Start with $50, add automatically, Custom'], play: 'money' },
-    { title: 'The no-cover invite and the cover prompt', fresh: true, steps: [['s-invite-water', 'No photo: the card is the Pool’s water'], ['s-invite-red', 'A red Pool’s invite: the glossy red, white words'], ['s-imsg-water', 'In Messages, with the water image'], ['s-cprompt', 'Inviting with no cover: add one first?']],
-      clips: ['k-coverprompt'], caps: ['Invite with a link → Add a cover first? → Choose a photo → the share'], play: 'coverprompt' },
-    { title: 'Set up mine (the first minute, quietly)', fresh: true, steps: [['s-first-hi', 'Under Kayla’s reply: her plan and a quiet Set up mine'], ['s-mine', 'Your part: $50, add $20 every week if you like'], ['s-mine-added', 'The drop, your +$50, the balance $390']],
-      clips: ['k-setupmine'], caps: ['Set up mine → Add $50: the drop falls from your face'], play: 'setupmine' }];
-  var SEE = [['create', 'New Pool from Home (all four steps)'], ['money', 'Step 4, How money works'], ['coverprompt', 'Invite with no cover'], ['invite', 'The invite in Messages'], ['cannonball', 'Jump in (the cannonball)'], ['setupmine', 'Set up mine'], ['inbox', 'Moments’ messages button']];
-  var RATE = [['MSG', 'The messages button on Moments'], ['MONEY', 'New Pool · How money works'], ['INVITE', 'The invite: its colour, no cover, the cover prompt'], ['JUMP', 'Jump in (the cannonball) and Set up mine']];
-  var KEEPS = [['cannonball', 'The cannonball', 'k-cannonball'], ['splashsound', 'The splash sound (Play it with sound on)', 'k-cannonball'], ['coverprompt', 'The cover prompt', 's-cprompt'], ['setupmine', 'Set up mine', 'k-setupmine'],
-               ['msgcolor', 'The button’s colour: red, sun or ink (name one in your note)', 'm-row']];
-  var PLAY = { cannonball: 'cannonball', splashsound: 'cannonball', coverprompt: 'coverprompt', setupmine: 'setupmine', msgcolor: 'inbox' };
-  var PICKS = { title: 'The messages button: red, sun or ink', sub: 'Tap one to open Moments with it, on your phone.', param: 'btn', items: [['red', 'Red', 'm-red'], ['sun', 'Sun', 'm-sun'], ['ink', 'Ink', 'm-ink']] };
-  var FEEL = null;
+    { title: 'The three suns, moving', fresh: true, clipsOnly: true, clips: ['k-sun1', 'k-sun2', 'k-sun3'], caps: ['1 · Sunlight', '2 · Sunrise', '3 · Afloat'], play: 'sun' },
+    { title: 'Messages grows out of the sun (Sunlight)', fresh: true, clipsOnly: true, clips: ['k-zoomopen'], caps: ['Press the sun: it squishes (a light tap), Messages grows out of it (the count fades); back shrinks it home'], play: 'sun' },
+    { title: 'Every colour outside the app', fresh: true, steps: [['s-web', 'A sky Pool: on sun, its sky water'], ['s-web-ink', 'An ink Pool: on sky'], ['s-web-sun', 'A sun Pool: the ink button on its sun water']],
+      clips: ['k-webwater'], caps: ['The web page’s water: the slow swell, the tilt, the button riding it'], play: 'web' },
+    { title: 'The link preview (the og image, 1200 × 630)', fresh: true, rows: true, steps: [['o-og', 'A sky Pool, its cover (on sun)'], ['o-og-red', 'A red Pool (on sky, /r18/j3/)'], ['o-og-water', 'No cover: the card is the Pool’s water']], play: 'imsg' }];
+  var SEE = [['sun', 'Press the sun on Moments'], ['sunrise', 'A message arrives (the sun rises)'], ['web', 'The web page (no app yet)'], ['imsg', 'The invite in Messages'], ['hangouts', 'Discover: Hangouts'], ['addmine', 'The first minute: Add my $50']];
+  var RATE = [['MSG', 'The Messages sun (name 1, 2 or 3 in your note)'], ['NAME', 'Hangouts (or Public Pools: say which)'], ['OUTSIDE', 'The invite outside the app: the web page, the link preview, the contrast'], ['WORDS', 'Add my $50 (or Deposit $50)']];
+  var KEEPS = [['webwater', 'The web page’s water, the button floating on it', 'k-webwater'], ['ogcard', 'The link preview: face and line at the left, the card at the right', 'o-og'], ['zoomopen', 'Messages grows out of the sun', 'k-zoomopen']];
+  var PLAY = { webwater: 'web', ogcard: 'imsg', zoomopen: 'sun' };
+  var PICKS = null;
+  var FEEL = { title: 'Feel it', rows: [['feel', 'Feel the press (a light tap)']], sw: 'Tap this switch: you should feel a tick',
+               note: 'Feel the switch but not the taps? Your iPhone is on iOS 26.5 or later, where Apple stopped haptics from a page. The app will use real haptics. The tilt asks for motion on your first tap.' };
   /* ======================= end of config ======================= */
   var R = {};
   try { R = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { R = {}; }
@@ -154,6 +162,8 @@
         c.marks.map(function (m, j) { return '<span class="mk" data-mx="' + (m[0] / c.w * 100).toFixed(2) + '" style="left:' + (m[0] / c.w * 100).toFixed(2) + '%;top:' + (m[1] / c.h * 100).toFixed(2) + '%">' + (j + 1) + '</span>'; }).join('') +
         '<input type="range" min="0" max="100" value="30" aria-label="Drag to compare before and after: ' + esc(c.title) + '"></div>' +
         '<ol class="nt">' + c.marks.map(function (m, j) { return '<li><b>' + (j + 1) + '</b><span>' + esc(m[2]) + '</span></li>'; }).join('') + '</ol>';
+      /* 18g: c.beside, the same state with another wording (a picture each, captioned) */
+      if (c.beside) { h += '<div class="stp" style="margin-top:12px;grid-template-columns:1fr 1fr">' + c.beside.map(function (s) { return '<figure><img src="' + src(s[0]) + '" alt="' + esc(s[1]) + '" loading="lazy"><figcaption><span>' + esc(s[1]) + '</span></figcaption></figure>'; }).join('') + '</div>'; }
     }
     if (c.clips) {
       h += '<div class="cl' + (c.clips.length === 1 ? ' one' : '') + (c.clips.length === 3 ? ' three' : '') + '">' + c.clips.map(function (n, j) {
@@ -241,7 +251,7 @@
   function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
 
   function open(on) { document.documentElement.classList.toggle('r9open', on); if (on) { paint(); } }
-  function paintHandle() { var op = CUR1(); handle.innerHTML = '<span>Review · ' + op + '</span>'; handle.setAttribute('aria-label', 'Open the round review'); }
+  function paintHandle() { var op = ROUND.handle || CUR1(); handle.innerHTML = '<span>Review · ' + op + '</span>'; handle.setAttribute('aria-label', 'Open the round review'); }
   handle.addEventListener('click', function () { open(true); });
   scrim.addEventListener('click', function () { open(false); });
   panel.addEventListener('click', function (e) {

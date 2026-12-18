@@ -594,7 +594,7 @@
       catch (e2) { if (window.console) { console.error(e2); } }
     }
     el.innerHTML = '<div class="k-scroll" data-scroller' + (padTop ? ' style="padding-top:' + padTop + '"' : '') + '><div class="k-page p8-dxph">' + (O.tabs === 'b' ? '' : '<div class="p8-head"><h1 class="k-title">Discover</h1></div>') +
-      '<p class="k-sub">Ranks, the map and open pools show up here.</p></div></div>';
+      '<p class="k-sub">' + PN.empty + '</p></div></div>';
   }
   function dxAt(s) { s = String(s || ''); S.dxDeep = /^dx-/.test(s) ? s : ''; at(s || S.screen); }
   function unmountDx() {

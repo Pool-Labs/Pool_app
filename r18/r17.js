@@ -60,7 +60,7 @@
     calm = X.calm; still = !!K.still; reduced = calm && !still; ready = true;
     /* fix 1-6: Pickup soccer is gone from the examples (it had no photo; its map tile read as missing) */
     if (D.dx && D.dx.open) { D.dx.open = D.dx.open.filter(function (o) { return o.id !== 'soccer'; }); }
-    if (D.dx) { D.dx.line = 'Plans only. Money stays in private Pools.'; } /* the same line on the start screen as on an open Pool */
+    if (D.dx) { D.dx.line = PN.only; } /* 18g: names.js */ /* the same line on the start screen as on an open Pool */
     /* the lock: Imani’s line in the Spring trip chat is Kayla’s now; Imani has no new moments in your Pools, so no ring */
     X.chatList('st').forEach(function (it) { if (it.who === 'kai') { it.who = 'maya'; } }); S.seen.kai = true;
     html.classList.add('r17');
@@ -744,8 +744,8 @@
     var list = openList(), n = list.length;
     return '<div class="r17-ptr" id="r17dptr" aria-hidden="true">' + SPIN + '</div>' +
       '<div class="dx-scroll dx-scroll--root r17-dxsc" id="r17dxsc"><div class="r17-dxb" id="r17dxb"><div class="dx-page"><div class="p8-head"><h1 class="k-title">Discover</h1></div>' +
-      '<p class="r17-lede">Plans near you. Money stays in private Pools.</p>' + planRowHTML() + srchHTML() + '</div>' +
-      '<div class="r17-radar" id="r17radar" role="group" aria-label="Open Pools around you">' +
+      '<p class="r17-lede">' + PN.lede + '</p>' + planRowHTML() + srchHTML() + '</div>' +
+      '<div class="r17-radar" id="r17radar" role="group" aria-label="' + PN.radar + '">' +
         '<div class="r17-field" aria-hidden="true"><span class="r17-ring" style="width:' + MI + 'px;height:' + MI + 'px"></span><span class="r17-ring" style="width:' + (2 * MI) + 'px;height:' + (2 * MI) + 'px"></span></div>' +
         '<span class="r17-rl" style="top:calc(50% + ' + (MI / 2 + 3) + 'px)" aria-hidden="true">0.5 mi</span><span class="r17-rl" style="top:calc(50% + ' + (MI + 3) + 'px)" aria-hidden="true">1 mi</span>' +
         '<p class="r17-rnone" id="r17rnone" aria-live="polite" hidden></p>' +
@@ -753,11 +753,11 @@
         '<span class="r17-me"><img src="' + faceSrc('you') + '" alt="You"></span>' +
         list.map(pinHTML).join('') +
       '</div>' +
-      '<div class="dx-page"><div class="r17-sech"><h2 class="r17-h">This week near you</h2><span id="r17cnt" aria-live="polite">' + n + ' open Pool' + (n === 1 ? '' : 's') + '</span></div>' +
+      '<div class="dx-page"><div class="r17-sech"><h2 class="r17-h">' + PN.head + ' near you</h2><span id="r17cnt" aria-live="polite">' + n + ' this week</span></div>' +
       '<ul class="r17-olist" id="r17ol">' + list.map(orowHTML).join('') + '</ul>' +
       '<div class="r17-empty" id="r17empty" hidden><button type="button" class="r17-quiet" data-r17="startk"></button></div>' +
       '<button type="button" class="r17-save" id="r17save" data-r17="qsave" hidden></button>' +
-      '<button type="button" class="r17-quiet" id="r17start" data-dx-start>Start an open Pool</button>' + /* 17h: the rank row is cut (his board: rankrow=cut); the ranks screen stays in the code, unreachable; leaderboards need a new home (You, R20) */
+      '<button type="button" class="r17-quiet" id="r17start" data-dx-start>' + PN.start + '</button>' + /* 17h: the rank row is cut (his board: rankrow=cut); the ranks screen stays in the code, unreachable; leaderboards need a new home (You, R20) */
       '<p class="r17-ex">Names, photos, places and plans are examples.</p></div></div></div>';
   }
   function paintDx(root) {
@@ -851,7 +851,7 @@
     });
     /* no match: "Nothing for karaoke nearby yet" (13, ink 2) inside the radar under your face; the quiet "Start a karaoke Pool" under the radar */
     var n = ids.length, cnt = $('#r17cnt'), em = $('#r17empty'), st = $('#r17start'), sv = $('#r17save'), rn = $('#r17rnone'), rad = $('#r17radar');
-    if (cnt) { cnt.textContent = n ? n + ' open Pool' + (n === 1 ? '' : 's') : ''; }
+    if (cnt) { cnt.textContent = n ? n + ' this week' : ''; }
     var nm0 = selName(sel), lower = builtin(nm0.toLowerCase()) ? nm0 : nm0.toLowerCase();
     if (rn) { rn.hidden = n > 0; rn.textContent = n ? '' : 'Nothing for ' + lower + ' nearby yet'; }
     if (rad) { rad.classList.toggle('is-none', !n); }
@@ -1029,7 +1029,7 @@
     return '<div class="r17-optop"><button type="button" class="b-circ" data-r17="opback" aria-label="Back to Discover">' + ico('back') + '</button><span class="r17-exl">Example</span></div>' +
       '<div class="r17-opsc" id="r17opsc"><div class="r17-cover">' + (o.photo && dxData().photos[o.photo] ? '<img src="' + dxData().photos[o.photo] + '" alt="">' : mapCrop({ x: o.x, y: o.y + 30 }, 'xMidYMid slice')) + '</div>' +
       '<div class="r17-opb"><h1 class="r17-opt">' + esc(o.title) + '</h1><p class="r17-cap">' + esc(vibe) + ' · 18+ · ' + (o.repeat === 'weekly' ? 'Weekly' : o.repeat === 'monthly' ? 'Monthly' : 'One time') + '</p>' +
-      '<p class="r17-lock">' + ico('lock') + '<span>Plans only. Money stays in private Pools.</span></p>' +
+      '<p class="r17-lock">' + ico('lock') + '<span>' + PN.only + '</span></p>' +
       '<p class="r17-desc">' + esc(o.plan) + '</p>' +
       '<ul class="r17-facts">' +
         '<li class="r17-fact">' + dxi('cal', 'r17-fact__i') + '<span class="r17-t">' + (rep(o) ? '<b>' + esc('Every ' + o.every + ' · ' + o.time) + '</b><span>' + esc('Next: ' + o.next + ' · ' + o.length.charAt(0).toLowerCase() + o.length.slice(1)) + '</span>' : '<b>' + esc(o.day + ' · ' + o.time) + '</b><span>' + esc(o.length) + '</span>') + '</span></li>' +

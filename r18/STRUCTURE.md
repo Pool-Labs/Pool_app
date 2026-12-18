@@ -1,5 +1,115 @@
 # Round 18 · New Pool, joining and DMs
 
+## 18h · fix pass (FIXES-18g.md)
+The three judges on 18g (MSG 7.5 ×3 · NAME 8 ×3 · OUTSIDE 7/7/6.5 · WORDS 8 ×3; all rank Sunlight > Sunrise > Afloat and pick Hangouts), done in order; it wins over 18g below. Everything is `?v=18h` (`index.html`, j, j2, j3, the panel `r18h-ratings`, the share link). The three sun modes all stay. Not committed.
+1. **Badge 13**: Figtree 13/700, 22 tall, at least 22 wide, the 2pt ring (`.r18-cnt`). DESIGN.md's 11 `badge` size is gone (13 stays the floor); `count-pill` is caption, 22 tall. The size check now reads every visible badge on every screen.
+2. **One raised sun**: the Messages sun takes the hairline-soft shadow; the tab bar's + stays the one raised sun (DESIGN.md's tab-bar line and Sun line say so). (A bug found on the way: R17's Moments sheen sets `--shx` on the page, which made the sun's shadow invalid; the sun's own variables are `--sunsx`/`--sunsy`.)
+3. **Sunlight reads at arm's length**: a crisper gloss, 14 × 9, white 70% → 0, travelling up to 10pt opposite the tilt; the shadow shifts up to 2pt the other way (`--shx`, `--shy`).
+4. **Zoom open**: as Messages grows out of the sun, the badge and the sun's shadow fade (80ms, `.is-zoomed`), and come back when it shrinks home (or when Messages is popped without the shrink).
+5. **The sun page ends sun**: #FFD83A at the top to #FFE680 at the waterline (the sky page likewise ends sky 3 at the waterline); never the sun tint. Measured just above the waterline.
+6. **The button sits in the water, level** (`floatOn()`): centred in the water band (its top 70pt+ under the surface at 844), no roll at all, a vertical bob of at most 2pt with the mean swell; ink on a sun Pool's water.
+7. **Water with a surface**: the Pool page's look on every colour: a 2px lighter surface line (white 72% on red and ink, 66% on sky and sun), swell 4.6, damping as the Pool page; about the bottom 24% (`--sea: max(150px, 24dvh)`).
+8. **No dead gap**: the group is centred in the space between the top and the waterline (padding-bottom = the water + 16), at 844 and 664.
+9. **No-cover card**: no faces stack on the card where the going row says who's in (the invite sheet, the web page). Filling the water to the card's top edge was tried on paper: a sky card's water (#86CBEB) against the app's sky sheet is ΔE00 7.4, under the line, so 18g's deepened air stays.
+10. **The link preview, bigger and simpler** (`showOg()`): no text column (Messages prints the line under it); the real card 360 wide (720 in the frame), centred, its bottom 18pt clear of the water (closer, the card's bottom edge read against the Pool's own water: ΔE00 1–7, the very thing the rule forbids), its words sized for the picture (name 30, amount 60, "3 in" 27; ×2 in the frame); Kayla's face 70 (140) with a 2.5 (5) white ring on the card's top-left corner, clear of the name; the water along the bottom, 32 (64) with its surface line. All eight re-rendered; the Messages mock shows them. **At the bubble's 268: the name 13.4pt, "$340" 26.8pt, "3 in" 12.1pt.**
+11. **"Your part" → "Add to Cabin weekend"** (the sheet's title and the Change keypad's title); the sun stays "Add $50", the opener "Add my $50".
+12. **Start a hangout on the app's sky** (`.r18-startl`): sky 2 → sky 3 by 40%; the plan field, the time, the unselected chips, the weekday circles and the stepper's buttons white with the hairline-soft shadow; the segmented control's track ink 8%; the header's 93% blur follows the page colour; the header's "Example" in ink 2 (ink 3 is 4.47:1 on sky 2). Nothing else changed.
+13. Panel: every changed still and clip refreshed, the og at the new layout, plus a before | after for Start a hangout and "Add to Cabin weekend" beside the first minute. DESIGN.md: the sun, the badge, the web page, the og image, the no-cover card, "Add to [Pool]", the start screen; lint 0/0. Checks added: the badge size (everywhere), the sun's shadow and gloss, Sunlight's 10pt and 2pt, the zoom fade, the web page per colour at 844 and 664 (water share, the button's depth, rotation 0 on every frame, bob ≤ 2pt, centred group), the sun page's lowest colour, the og layout and its words at 268, the start screen's sky, the sheet's title.
+
+**18h checks: 772 of 772 pass** (`/home/claude/judge/r18/checks.json`; 18g: 745). The contrast matrix still passes everywhere; its lowest rows did not move (invite sheet sky + cover 12.9, New Pool sheet sky no cover 13.8); the og image and the Messages mock now read the bigger card (lowest: og 31.2, ink no cover; Messages mock 21.6, sun no cover).
+
+## 18g · his ratings of the 18e lock board (18 Dec)
+`BRIEF-18g.md` (MSG yes, MONEY yes 8, INVITE yes 7, JUMP yes 6; KEEPCUT cannonball, splashsound, coverprompt, setupmine all keep; public plans: "Hangouts or Public Pools"). The pinned before is `/r18f/` (a copy of 18f, its own `?v=18f`). Everything here is `?v=18g` (`index.html`, `/r18/j/`, `/r18/j2/`, `/r18/j3/`, the panel, the share link). Not committed.
+1. **MSG · the Messages sun** (`msgBtnHTML()`, `sunLive()`, `sunPress()`, `sunrise()`, `sunOpen()`, `zoomIn()/zoomOut()`; `.r18-msgbtn*` in `r18.css`): a glossy sun 44 at the right of Moments' title row: a radial highlight #FFE680 at the top left through #FFD83A to #F2C80F at the lower edge, a 1px white 30% top edge, the float shadow; a gloss highlight (a white 45% → 0 ellipse) that can move; the speech-bubble glyph in ink (22, 2pt). The unread count is the iOS badge: glossy red, white Figtree 11 bold, a 2pt ring in the page colour (sky 2), top right, `aria-hidden` (the label says "Messages, 2 unread"). No glow, rays or outline. `&btn` and the red and ink variants are gone (code, panel, deep links, harness). **Three ways it comes alive, `&sun=1|2|3`** (default 1): **1 Sunlight** (the highlight slides opposite the tilt, up to 6pt; press squishes to 0.9 with a light haptic; release grows Messages out of the button, the iOS zoom (a spring, about 320ms, from the button's rect, rounded corners easing to 0), and back shrinks it home); **2 Sunrise** (still at rest; Tess's message arrives 1.2s after Moments opens: the sun dips 6pt and rises with one 1.2pt overshoot over 700ms, then the count drops in from above (120ms) with a tick and one tiny ring; press sinks 4pt; `&r18=sunrise` or the panel's Play replays it); **3 Afloat** (bobs ±1.5pt on a 4s rhythm, drifts up to 3pt with the tilt; press dips 4pt and to 0.94, one 1pt white 50% ring over 360ms, a light haptic). Reduced motion: still in all three (the count still arrives). The tilt is the kit's (`R12.kit.T`, asked on the first tap); without it Sunlight rests and Afloat only bobs. Not built: "upside down" (see doubts).
+2. **NAME · Hangouts** (`names.js`, new, loaded first: `window.PN`; `&name=public` switches every string to Public Pools): Discover's section "Hangouts near you" with "N this week", "Start a hangout" (button, title, aria), the radar "Hangouts around you", "Hangouts are 18+. You approve everyone who asks.", "Hangouts are for plans. Money stays in Pools.", "Plans only. Money stays in Pools.", "Money only moves inside Pools, never in hangouts.", the empty line; "Start a Pool with them". `&name=public`: "Public Pools near you", "Start a public Pool", "Money stays in private Pools." Nothing visible says "open Pool" (checked on screen and in the strings of `r17.js`, `discover.js`, `data.js`, `app.js`, the panel). Code names stay.
+3. **OUTSIDE · contrast and the invite outside the app.** A card never sits on its own colour (the table below). Every invite sheet in the app is the app's sky (sky 2 → sky 3, ink words), whatever the Pool's colour (`&col=red|sky|ink|sun`); the red sheet and its white words are gone. Outside the app a red, ink or sun Pool sits on the same sky, a sky Pool on sun (#FFD83A → #FFF6CF). **The web page** (`showWeb()`, `floatOn()`): the page colour above; the Pool's own water in the bottom fifth (`max(120px, 20dvh)`; KT.Fluid in the Pool's colour with its band and dark, the slow swell, `tiltK` 0.3 once motion is allowed on the first tap); "Get Pool to jump in" floats on it like the composer (20 of its 52 under the surface, the best-fit line under its length, critically damped, at most 2°; on a sun Pool's water it is the ink button, `.r17-ink`); the group centred above, 48pt clear of the button. **The og images** (`showOg()`, rendered by `judge.py og` at 600 × 315 @2x): the page colour with the Pool's water along the bottom (55 → 110px, a soft line), at the left Kayla's face 112 with a 4px white ring, "Kayla invited you" (Fraunces 900 56, SOFT 100, WONK 1, opsz 144, two lines) and "Cabin weekend · 3 in" (Figtree 30, ink 2), at the right the real card (500 wide, the float shadow, a 2px white edge) above the water; the face, the line and the card's words inside the centre square (x 285–915). All eight rendered: `og-cabin(-red|-ink|-sun)(-water).png`; the Messages mock shows the one for its Pool (`ogName()`); `/r18/j3/` is the red Pool's link page (j and j2 now flash sun, j3 sky). **The fix the matrix needed**: a sky Pool's no-cover card on the app's sky (18f 2.3): its air is now its band (#5FAFD7) at the top easing lighter to the horizon (`airOf()`), so 13.4 on the invite sheet; the Pool's own colours, no new one.
+4. **WORDS**: "Set up mine" → **"Add my $50"** (`mineWord()`); `&mine=deposit` → "Deposit $50". The line above and "Your part" stay.
+5. **DESIGN.md** through the gate (lint 0/0): `icon-button-messages` in sun; `count-pill` the iOS red badge with a new `badge` type (Figtree 11 700, the one size under 13: digits only, the label says it); the contrast rule under Colors (CIEDE2000, ΔE00 ≥ 12, the pairing, deepen the card's own colours); `invite-sheet` sky 2, `invite-page-sun`, `og-image`; the invite outside the app; Hangouts (Public Pools pending); "Add my $[amount]"; the sun's three motions and Hangouts/Public Pools as open questions. `invite-sheet-red` removed.
+6. **Panel** (`switcher.js`, `r18g-ratings`): the three suns as phone previews (links `&sun=`); Before | after 18f → 18g with markers: the red invite, the red web page, the link in Messages, Discover (Public Pools beside), the first minute's button (Deposit beside); New: the three suns moving, the zoom open, every colour outside the app (+ the web water clip), the og images; Play; Feel it; Rate MSG, NAME, OUTSIDE, WORDS; Keep or cut webwater, ogcard, zoomopen. Two generic hooks: `c.beside`, `ROUND.handle`.
+
+**Contrast, CIEDE2000 worst card edge** (the page 8pt outside each edge against the card 7pt inside, 7 × 7 medians; top, both sides at the band's height, bottom). **Pass line 12**: between 18f's red invite (0.3, red on red, his complaint) and 18f's sky invite (12.9, fine). 18f is measured where 18f had the surface (`/r18f/`: the invite and the web page, red and sky; it had no ink or sun invite); every 18g row passes. `*` = Home's front card top sits under the stack's card above: reported, not counted. Also `/home/claude/judge/r18/contrast.json` and the checks named "18g · contrast · …" in `checks.json`.
+
+| Surface | Pool | Cover | 18f worst edge | 18g worst edge | 18g edges (top · left · right · bottom) |
+|---|---|---|---|---|---|
+| invite sheet | red | cover | 0.3 | **60.3** | 69.7 · 60.7 · 60.3 · 62.3 |
+| web page | red | cover | 0.9 | **60.5** | 69.4 · 60.5 · 60.5 · 62.7 |
+| og image | red | cover | – | **60.6** | 69.0 · 60.7 · 60.6 · 61.5 |
+| Messages mock | red | cover | – | **61.0** | 68.9 · 61.4 · 61.0 · 61.8 |
+| Home front card | red | cover | – | **51.9** | 68.1* · 51.9 · 52.0 · 53.8 |
+| New Pool sheet | red | cover | – | **58.6** | 69.3 · 59.1 · 58.6 · 60.2 |
+| DM card | red | cover | – | **58.0** | 69.8 · 58.3 · 58.0 · 59.5 |
+| invite sheet | red | none | 2.4 | **47.2** | 47.2 · 62.5 · 62.0 · 62.5 |
+| web page | red | none | 1.7 | **46.1** | 46.1 · 62.2 · 62.2 · 63.0 |
+| og image | red | none | – | **47.6** | 47.6 · 61.8 · 61.7 · 61.7 |
+| Messages mock | red | none | – | **48.7** | 48.7 · 62.4 · 62.2 · 62.3 |
+| Home front card | red | none | – | **51.9** | 55.3* · 51.9 · 52.0 · 53.8 |
+| New Pool sheet | red | none | – | **46.7** | 46.7 · 60.9 · 60.5 · 60.5 |
+| DM card | red | none | – | **40.0** | 40.0 · 59.3 · 59.0 · 59.7 |
+| invite sheet | sky | cover | 12.9 | **12.9** | 69.7 · 12.9 · 13.0 · 15.3 |
+| web page | sky | cover | 13.4 | **45.6** | 72.1 · 45.7 · 45.9 · 45.6 |
+| og image | sky | cover | – | **43.5** | 72.1 · 45.1 · 45.2 · 43.5 |
+| Messages mock | sky | cover | – | **43.5** | 71.2 · 45.6 · 45.6 · 43.5 |
+| Home front card | sky | cover | – | **23.8** | 68.1* · 24.5 · 24.7 · 23.8 |
+| New Pool sheet | sky | cover | – | **15.0** | 69.3 · 15.0 · 15.0 · 17.6 |
+| DM card | sky | cover | – | **17.9** | 69.8 · 17.9 · 17.9 · 18.3 |
+| invite sheet | sky | none | 2.3 | **13.4** | 13.4 · 14.6 · 14.6 · 15.6 |
+| web page | sky | none | 2.3 | **46.0** | 50.0 · 46.9 · 47.1 · 46.0 |
+| og image | sky | none | – | **43.2** | 50.3 · 45.8 · 45.8 · 43.2 |
+| Messages mock | sky | none | – | **43.7** | 49.8 · 46.3 · 46.3 · 43.7 |
+| Home front card | sky | none | – | **23.8** | 46.9* · 24.5 · 24.7 · 23.8 |
+| New Pool sheet | sky | none | – | **13.8** | 13.8 · 16.6 · 16.6 · 17.9 |
+| DM card | sky | none | – | **18.3** | 19.2 · 18.6 · 18.7 · 18.3 |
+| invite sheet | ink | cover | – | **69.7** | 69.7 · 78.6 · 78.6 · 79.3 |
+| web page | ink | cover | – | **69.4** | 69.4 · 78.3 · 78.6 · 78.1 |
+| og image | ink | cover | – | **69.0** | 69.0 · 79.6 · 79.6 · 79.2 |
+| Messages mock | ink | cover | – | **68.9** | 68.9 · 81.0 · 81.0 · 82.5 |
+| Home front card | ink | cover | – | **82.3** | 68.1* · 82.7 · 82.8 · 82.3 |
+| New Pool sheet | ink | cover | – | **69.3** | 69.3 · 79.9 · 79.9 · 81.4 |
+| DM card | ink | cover | – | **69.8** | 69.8 · 82.2 · 82.2 · 81.7 |
+| invite sheet | ink | none | – | **31.7** | 31.7 · 80.6 · 80.6 · 79.3 |
+| web page | ink | none | – | **31.4** | 31.4 · 80.2 · 80.6 · 78.0 |
+| og image | ink | none | – | **31.7** | 31.7 · 81.0 · 81.0 · 79.5 |
+| Messages mock | ink | none | – | **34.6** | 34.6 · 82.6 · 82.1 · 82.9 |
+| Home front card | ink | none | – | **82.3** | 77.7* · 82.7 · 82.8 · 82.3 |
+| New Pool sheet | ink | none | – | **31.3** | 31.3 · 82.3 · 82.3 · 81.4 |
+| DM card | ink | none | – | **34.5** | 34.5 · 83.5 · 83.5 · 82.1 |
+| invite sheet | sun | cover | – | **42.1** | 69.7 · 42.1 · 42.5 · 42.2 |
+| web page | sun | cover | – | **42.2** | 69.4 · 42.6 · 42.6 · 42.2 |
+| og image | sun | cover | – | **41.1** | 69.0 · 41.6 · 42.1 · 41.1 |
+| Messages mock | sun | cover | – | **41.2** | 68.9 · 42.1 · 42.1 · 41.2 |
+| Home front card | sun | cover | – | **29.7** | 68.1* · 29.7 · 29.8 · 30.4 |
+| New Pool sheet | sun | cover | – | **39.4** | 69.3 · 40.0 · 40.5 · 39.4 |
+| DM card | sun | cover | – | **37.8** | 69.8 · 37.8 · 38.3 · 38.8 |
+| invite sheet | sun | none | – | **39.3** | 39.3 · 42.2 · 42.7 · 42.2 |
+| web page | sun | none | – | **38.7** | 38.7 · 42.7 · 42.7 · 42.2 |
+| og image | sun | none | – | **39.8** | 39.8 · 41.7 · 42.2 · 41.1 |
+| Messages mock | sun | none | – | **40.9** | 40.9 · 42.3 · 42.2 · 41.2 |
+| Home front card | sun | none | – | **29.7** | 4.1* · 29.7 · 29.8 · 30.4 |
+| New Pool sheet | sun | none | – | **39.2** | 39.2 · 40.2 · 40.6 · 39.4 |
+| DM card | sun | none | – | **32.5** | 32.5 · 37.9 · 38.4 · 38.8 |
+
+18f rows not in the table: invite sheet red no cover 2.4, web page red no cover 1.7, web page sky no cover 2.3, sky invite no cover 2.3 (all four now 46–47 or 13.4–46).
+
+**Checks: 745 of 745 pass** (`/home/claude/judge/r18/checks.json`; 18f: 572 of 572). New in 18g: the sun (look, badge, each mode's motion sampled per frame, press, the zoom open and close, Sunrise's replay, reduced motion still, no btn anywhere), Hangouts (heading, count, start, `&name=public`, the start screen, no "open Pool" on screen or in strings), Add my $50 / Deposit $50, the web page per colour (the water in the bottom fifth, the button 14–26pt under the surface, nothing crossing words, the tilt, reduced motion), the og images (composition, sizes, centre square, not edge to edge), j/j2/j3, the Messages mock per colour, the contrast matrix (56 rows + the pass line), DESIGN.md's 18g content.
+
+**Stills** (`/home/claude/judge/r18/`, 390 × 844 @2x; `s664-*` at 390 × 664): `after-web.png` (sky Pool, on sun), `after-web-red.png`, `after-web-ink.png`, `after-web-sun.png`, `before-web.png`, `before-web-red.png`; `r18/img/og-cabin.png`, `og-cabin-water.png`, `og-cabin-red.png` (+ `-ink`, `-sun`, each `-water`); `after-invite-red.png` (`before-invite-red.png`), `after-invite-ink.png`, `after-invite-sun.png`; `after-mom.png` (sun 1), `after-mom-sun2.png`, `after-mom-sun3.png`, and the title row at 3x `sun-1.png`, `sun-1-tilt.png`, `sun-1-press.png`, `sun-2.png`, `sun-3.png`; `after-discover.png`, `after-discover-public.png` (`before-discover.png`); `after-first-hi-end.png`, `after-first-hi-deposit-end.png` (`before-first-hi.png`); `after-imsg.png`, `after-imsg-red.png` (`before-imsg.png`). Clips: `ex-sun1.webp`, `ex-sun2.webp`, `ex-sun3.webp`, `ex-zoomopen.webp`, `ex-webwater.webp` (+ `-strip.png`).
+
+**Deep links**: `?s=moments&sun=1|2|3` (`&r18=sunrise`) · `?s=discover` (`&name=public`) · `?s=invite&col=red|sky|ink|sun` (`&cover=0`; `&app=0` the web page) · `?s=imsg&col=…` · `?s=og&col=…` · `?s=pool&p=cabin&first=1` (`&mine=deposit`) · `/r18/j/`, `/r18/j2/`, `/r18/j3/` · before `/r18f/`. The harness's `R18.demo('home'|'np'|'dm', col, cover)` makes a Pool of any colour for the matrix.
+
+**18g doubts and calls**
+- **Upside down** (his idea) is not built: a sun upside down reads as a bug or a sinking sun, and the glyph would have to flip back. Tell him; easy to try as a fourth mode if he wants it.
+- **The badge is 11** (the iOS badge), under the 13 minimum: digits only, `aria-hidden`, the label carries the count. In DESIGN.md as the one `badge` size.
+- **Two suns on Moments**: the tab bar's raised + and the Messages sun. DESIGN.md now says the Messages sun is an icon button in sun, not the action; the judges are asked whether it competes.
+- **Afloat bobs** at rest: the one idle motion besides the water's swell, if he picks it (DESIGN.md says so). My pick for calm: Sunlight (still unless you move the phone; the zoom open is the iOS way).
+- **Eye path on Moments**: the title still leads (34 Fraunces, top left), but the sun and its red badge are now the brightest thing on the screen, so the eye goes title → sun → friends → the first moment; acceptable for the inbox's entry, worth his look.
+- **Hangouts heading**: "Hangouts near you" with "5 this week" (the count dropped "open Pools"); my call.
+- **A sun Pool's web page**: the button on its sun water is the ink button (a sun button on sun water would vanish).
+- **Near the line**: the sky Pool's invite sheet with a cover is 12.9 (kept the lighter sky as asked), New Pool's sheet with a sky card 15.0 / 13.8 (no cover).
+- **Home's stack**: a sun front card under "Nia's birthday" (sun) is 4.1 at its top edge, card on card in the Wallet stack, as Apple Wallet stacks; not counted, flagged.
+- **The og image in the Messages bubble** (268 wide): the card's words are smaller than 18f's edge-to-edge card; the trade he asked for (unique, not just a card). The card's faces sit outside the centre square (its words inside).
+- **DESIGN-PLAN.md** is not touched (the coordinator's): its "No white backgrounds" line still says invite surfaces take the Pool's colour.
+- Not checked on a real iPhone this pass (the tilt permission on the web page, the haptics).
+
 ## 18f · fix pass
 `FIXES-18e.md` (the three blind judges on 18e: MSG 8/7.5/7.5 · MONEY 7.5/7.5/7 · INVITE 7.5/7/7.5 · JUMP 6.5 ×3; all four pieces kept; all three pick red), done in its order; it wins over 18e below. Everything is `?v=18f` (`index.html`, `/r18/j/`, `/r18/j2/`, the panel, the share link).
 1. **The splash is water** (`splash()`, rebuilt; fills only, no stroke anywhere, checked by counting stroke calls on its canvas): a Worthington crown as a filled translucent sheet of the Pool's water (its deepening, the far side in the deep colour through the opening, denser edges, a white 40% lit rim as a filled band), 1.3× the face's width, 60pt at its peak in 170ms, 10 uneven seeded tines with beads that pinch off at 150ms, then it collapses into the surface by 450ms (it narrows and fades as it sinks, so no saucer hangs); droplets as filled teardrops stretched along their flight (`teardrop()`, sizes 1.6–4.4), each landing with a flat filled ring and a ripple; the jet 160ms after the entry is one tapered filled column (about 90pt) with a lit stripe that pinches one drop off its tip and falls back. `R18.SPL` reports the crown, the drops and the jet per frame for the harness.

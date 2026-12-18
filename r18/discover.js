@@ -17,7 +17,7 @@
   /* ---------- Example content ---------- */
   D.dx = {
     note: 'Names, photos, places and plans are examples.',
-    line: 'Open Pools are for plans. Money stays in private Pools.',
+    line: PN.line, /* 18g: Hangouts, or Public Pools with &name=public (names.js, loaded first) */
     me: 'fd',
     photos: {
       court: IMG + 'r8/court.webp', trail: IMG + 'r8/trail.webp', openmic: IMG + 'r8/openmic.webp',
@@ -423,9 +423,9 @@
       '<span class="dx-s">' + esc(areas.slice(0, 2).join(', ') + ' and more') + '</span></span><span class="dx-ncard__go">' + ic('chev') + '</span></span></button>';
   }
   function openSecHTML(filtered) {
-    return '<div class="dx-sec"><h2 class="dx-sec__t">Open Pools</h2><span class="dx-sec__r"' + (filtered ? ' data-dx-count' : '') + '>' + visible().length + ' this week</span></div>' +
+    return '<div class="dx-sec"><h2 class="dx-sec__t">' + PN.head + '</h2><span class="dx-sec__r"' + (filtered ? ' data-dx-count' : '') + '>' + visible().length + ' this week</span></div>' +
       '<p class="dx-rule dx-rule--inline">' + K.icon('lock') + DX.line + '</p>' + openListHTML(filtered) +
-      '<button class="dx-btn dx-btn--ink dx-btn--block dx-startbtn" data-dx-start>' + K.icon('plus') + 'Start an open Pool</button>';
+      '<button class="dx-btn dx-btn--ink dx-btn--block dx-startbtn" data-dx-start>' + K.icon('plus') + PN.start + '</button>';
   }
   function viewHTML() {
     var ex = '<p class="dx-ex">' + DX.note + '</p>';
@@ -473,14 +473,14 @@
     }
     return '<div data-from="' + F.full + '">' + mapHTML('layer') + '</div>' + topbar(L.back, true) +
       '<div class="dx-mfloat">' + vibeBtn(true) + '</div>' +
-      '<div class="dx-act"><button class="dx-btn dx-btn--ink dx-btn--block" data-dx-start>' + K.icon('plus') + 'Start an open Pool</button></div>';
+      '<div class="dx-act"><button class="dx-btn dx-btn--ink dx-btn--block" data-dx-start>' + K.icon('plus') + PN.start + '</button></div>';
   }
   function push(type, arg, now) {
     var prev = top();
     var L = { type: type, arg: arg, el: document.createElement('section'), back: prev ? (prev.type === 'map' ? 'Map' : prev.type === 'ranks' ? 'Ranks' : 'Back') : NAMES[S.view] };
     L.el.className = 'dx-layer dx-layer--' + type + (S.still ? ' dx-still' : '');
     L.el.setAttribute('role', 'region');
-    L.el.setAttribute('aria-label', type === 'open' ? find(arg).title : type === 'start' ? 'Start an open Pool' : type === 'ranks' ? 'Ranks' : 'Map');
+    L.el.setAttribute('aria-label', type === 'open' ? find(arg).title : type === 'start' ? PN.start : type === 'ranks' ? 'Ranks' : 'Map');
     S.layers.push(L);
     L.el.innerHTML = layerHTML(L);
     S.app.appendChild(L.el);
@@ -523,8 +523,8 @@
   function actHTML(o) {
     if (o.mine) {
       if (o.invited) { return '<div class="dx-sent" role="status"><span class="dx-sent__ic">' + K.icon('check') + '</span><p>Invites sent. Each person chooses if they join.</p></div>'; }
-      if ((o.others || []).length) { return '<p class="dx-act__note">Clicked with the group? Keep it going.</p><button class="dx-btn dx-btn--sun dx-btn--block" data-dx-private>Start a private Pool with them</button>'; }
-      return '<p class="dx-act__note">Let people in, then you can start a private Pool with them.</p>';
+      if ((o.others || []).length) { return '<p class="dx-act__note">Clicked with the group? Keep it going.</p><button class="dx-btn dx-btn--sun dx-btn--block" data-dx-private>Start a ' + PN.pool + ' with them</button>'; }
+      return '<p class="dx-act__note">Let people in, then you can start a ' + PN.pool + ' with them.</p>';
     }
     if (S.asked[o.id]) {
       return '<div class="dx-sent" role="status"><span class="dx-sent__ic">' + K.icon('check') + '</span><p>Request sent. The host will let you know.</p>' +
@@ -573,7 +573,7 @@
     var f = S.form, id = 'dx-f' + S.n;
     return topbar(back, false) +
       '<div class="dx-lscroll dx-lscroll--top"><div class="dx-page" data-from="' + F.form + '">' +
-      '<h1 class="dx-otitle">Start an open Pool</h1><p class="dx-oplan">Post a plan. People nearby ask to join, and you choose who’s in.</p>' +
+      '<h1 class="dx-otitle">' + PN.start + '</h1><p class="dx-oplan">Post a plan. People nearby ask to join, and you choose who’s in.</p>' +
       '<p class="dx-rule dx-rule--title">' + K.icon('lock') + DX.line + '</p>' +
       '<div class="dx-field"><span class="dx-label">Vibe</span><span data-from="' + F.chips + '">' + fchips('vibe', DX.vibes, f.vibe, true) + '</span></div>' +
       '<div class="dx-field"><label class="dx-label" for="' + id + 'p">Plan</label><input class="dx-input" id="' + id + 'p" data-dx-plan maxlength="48" autocomplete="off" placeholder="Pickup run at the courts" value="' + esc(f.plan) + '"></div>' +
@@ -583,7 +583,7 @@
         '<div class="dx-selectw"><select class="dx-select" data-dx-time aria-label="Time">' + DX.times.map(function (t) { return '<option' + (t === f.time ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>' + K.icon('down') + '</div></div>' +
       '<div class="dx-field"><span class="dx-label">How many people</span><div class="dx-step"><button data-dx-size="-1" aria-label="Fewer people">' + ic('minus') + '</button><output data-dx-sizev>' + f.size + '</output>' +
         '<button data-dx-size="1" aria-label="More people">' + K.icon('plus') + '</button><span>including you</span></div></div>' +
-      '<p class="dx-fine dx-chatline">Open Pools are 18+. You approve everyone who asks.</p>' +
+      '<p class="dx-fine dx-chatline">' + PN.age + '</p>' +
       '<p class="dx-ex">' + DX.note + '</p></div></div>' +
       '<div class="dx-act"><button class="dx-btn dx-btn--sun dx-btn--block" data-dx-post>Post</button></div>';
   }
@@ -683,8 +683,8 @@
     else if (a('data-dx-decline') && L) { o = find(L.arg); o.requests = o.requests.filter(function (n) { return n !== a('data-dx-decline'); }); refreshLayer(L); }
     else if (t.hasAttribute('data-dx-private') && L) {
       o = find(L.arg);
-      sheet('<h2 class="dx-sheet__h">Start a private Pool with ' + esc(names(o.others)) + '?</h2>' + stack(o.others.map(function (n) { return { m: n }; }), 6, 'dx-av--m') +
-        '<p class="dx-sheet__p">Each person gets an invite and chooses if they join. Money only moves inside private Pools, never in open Pools.</p>' +
+      sheet('<h2 class="dx-sheet__h">Start a ' + PN.pool + ' with ' + esc(names(o.others)) + '?</h2>' + stack(o.others.map(function (n) { return { m: n }; }), 6, 'dx-av--m') +
+        '<p class="dx-sheet__p">Each person gets an invite and chooses if they join. ' + PN.moves + '</p>' +
         '<button class="dx-btn dx-btn--sun dx-btn--block" data-dx-invite>Send invites</button><button class="dx-btn dx-btn--soft dx-btn--block" data-dx-close-sheet>Not now</button>', L);
     }
     else if (t.hasAttribute('data-dx-invite') && L) { o = find(L.arg); o.invited = true; closeSheet(); later(function () { refreshLayer(L); }, S.still ? 0 : 300); toast('Invites sent'); }

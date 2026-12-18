@@ -21,19 +21,32 @@
   background: var(--color-bg); color: var(--color-ink); box-shadow: var(--shadow-hairline); transition: transform var(--duration-fast) var(--ease); }
 .r18-ib--soft { background: var(--color-soft); box-shadow: none; }
 .r18-ib:active { transform: scale(.92); }
-/* 18e · Moments' messages button (icon-button variant messages, locked): a 44 round button in the messages button's own colour, the website's
-   glossy red (#D93042 → #A3101F, the float shadow, a 1px white 16% top edge), the speech-bubble glyph white (22, 2pt line). &btn=sun: sun
-   with an ink glyph; &btn=ink: ink with a white glyph. The first red outside a Pool, and only here */
-.r18-msgbtn { position: relative; flex: none; display: grid; place-items: center; width: var(--spacing-touch); height: var(--spacing-touch); padding: 0; border: 0; border-radius: var(--rounded-full);
-  background: linear-gradient(180deg, var(--color-red) 0%, var(--color-red-2) 100%); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), var(--shadow-float); transition: transform var(--duration-fast) var(--ease); }
-.r18-msgbtn:active { transform: scale(.92); }
-.r18-msgbtn .r18-i { width: 22px; height: 22px; stroke-width: 2; }
-.r18-msgbtn--sun { background: linear-gradient(180deg, #FFE066 0%, var(--color-primary) 100%); color: var(--color-ink); }
-.r18-msgbtn--ink { background: linear-gradient(180deg, #23395A 0%, var(--color-ink) 100%); color: #fff; }
-/* the unread count: a 20-tall sun pill, the number in ink (13, 700), a 2pt white ring, at the button's top right (on the sun button: ink, white) */
-.r18-cnt { position: absolute; top: -6px; right: -8px; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: var(--rounded-full); background: var(--color-primary); color: var(--color-ink);
-  font: 700 var(--text-caption) / 20px var(--font-body); font-style: normal; text-align: center; box-shadow: 0 0 0 2px var(--color-bg); pointer-events: none; }
-.r18-msgbtn--sun .r18-cnt { background: var(--color-ink); color: #fff; }
+/* 18g · Moments' messages button is the sun (icon-button variant messages): a 44 target, the ball inside it a glossy sun (a top-left
+   highlight #FFE680 → #FFD83A → a #F2C80F lower edge, a 1px white 30% top edge, the float shadow), the ink speech bubble (22, 2pt), iOS's red
+   badge. No glow, no rays, no outline. The ball is what moves (&sun=1|2|3, in r18.js) */
+.r18-msgbtn { position: relative; flex: none; display: grid; place-items: center; width: var(--spacing-touch); height: var(--spacing-touch); padding: 0; border: 0; border-radius: var(--rounded-full); background: none; color: var(--color-ink); -webkit-tap-highlight-color: transparent; }
+.r18-msgbtn__b { --sunsx: 0px; --sunsy: 0px; position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--rounded-full); overflow: visible;
+  background: radial-gradient(120% 120% at 32% 26%, #FFE680 0%, #FFD83A 46%, #F2C80F 100%);
+  /* 18h: the hairline-soft shadow (the tab bar's + stays the one raised sun); Sunlight shifts it up to 2pt with the tilt (--sunsx, --sunsy) */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), var(--sunsx) calc(1px + var(--sunsy)) 1.5px color-mix(in srgb, var(--color-ink) 7%, transparent);
+  transition: transform 120ms cubic-bezier(.2, .9, .25, 1), box-shadow 80ms linear; }
+/* 18h: a crisper gloss highlight (14 × 9, white 70% → 0) that reads at arm's length; Sunlight moves it up to 10pt opposite the tilt */
+.r18-msgbtn__hi { position: absolute; left: 9px; top: 7px; width: 14px; height: 9px; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, .7) 30%, rgba(255, 255, 255, 0) 100%); pointer-events: none; }
+/* 18h: while Messages zooms out of the sun, the badge and the sun's shadow fade (80ms) and come back when it shrinks home */
+.r18-msgbtn .r18-cnt { transition: opacity 80ms linear; }
+.r18-msgbtn.is-zoomed .r18-cnt { opacity: 0; }
+.r18-msgbtn.is-zoomed .r18-msgbtn__b { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 0 0 transparent; }
+.r18-msgbtn .r18-i { position: relative; width: 22px; height: 22px; stroke-width: 2; color: var(--color-ink); }
+/* iOS's red badge: glossy red, white 13 bold (18h: 13 stays the floor), 22 tall and at least 22 wide, a 2pt ring in the page colour, top right */
+.r18-cnt { position: absolute; top: -7px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: var(--rounded-full); background: linear-gradient(180deg, var(--color-red) 0%, var(--color-red-2) 100%); color: #fff;
+  font: 700 13px / 22px var(--font-body); font-style: normal; text-align: center; box-shadow: 0 0 0 2px var(--color-sky-2); pointer-events: none; }
+.r18-cnt.is-drop { animation: r18-cntdrop 120ms cubic-bezier(.3, 0, .6, 1) both; }
+@keyframes r18-cntdrop { from { transform: translateY(-14px) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+/* one ring from the sun (R17's radar ring: 1pt white 50%, 360ms) */
+.r18-sunring { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: var(--rounded-full); box-shadow: 0 0 0 1px rgba(255, 255, 255, .5); pointer-events: none; animation: r18-sunring 360ms cubic-bezier(.2, .9, .25, 1) both; }
+.r18-sunring--cnt { left: auto; right: -8px; top: -7px; width: 22px; height: 22px; margin: 0; }
+@keyframes r18-sunring { from { transform: scale(.9); opacity: 1; } to { transform: scale(1.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .r18-msgbtn__b { transition: none; } .r18-cnt.is-drop, .r18-sunring { animation: none; display: none; } }
 
 /* ---------- Home: R18 changes Home (option 3's Chats, option 2's button), so its drifting sizes are conformed to DESIGN.md's (R11 Home kept
    R12 A's 17 / 16.5 / 14.5 / 13.5): card names 16, rows 16 / 14, the card's line 13 ---------- */
@@ -389,16 +402,24 @@ button.r18-set__r:active { opacity: .6; }
 .r18-im__plus .r18-i { width: 18px; height: 18px; }
 .r18-im__field { flex: 1; height: 36px; display: flex; align-items: center; padding: 0 var(--spacing-md); border-radius: 18px; box-shadow: inset 0 0 0 1px var(--color-line); color: var(--color-ink-3); font: var(--font-weight-body) var(--text-body) / 1 var(--font-body); }
 
-/* ---------- The og image's stage (rendered by the harness at 2x: 1200 × 630) ---------- */
+/* ---------- The og image's stage (rendered by the harness at 2x: 1200 × 630). 18h: the card centred and big, its words sized for the
+   picture (each at least 12pt at the 268 Messages bubble), Kayla's face on its top-left corner, the water along the bottom ---------- */
 .r18-og { position: fixed; inset: 0; z-index: 99; background: #FFFFFF; }
-/* 18b: the card edge to edge, 600 × 315 (1200 × 630 at 2x); the name 36 (72 in the frame) and the amount 60 (120), as an image, outside the UI's sizes */
-.r18-og__st { position: absolute; left: 0; top: 0; width: 600px; height: 315px; overflow: hidden; background: var(--c); }
-.r18-og__ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
-.r18-og__sea { position: absolute; inset: 0; }
+.r18-og__st { position: absolute; left: 0; top: 0; width: 600px; height: 315px; overflow: hidden; }
+.r18-og.is-onsky .r18-og__st { background: linear-gradient(180deg, var(--color-sky-2) 0%, var(--color-sky-3) 88%); }
+.r18-og.is-onsun .r18-og__st { background: linear-gradient(180deg, var(--color-primary) 0%, #FFE680 88%); }
+.r18-og__sea { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; }
 .r18-og__sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.r18-og__w { position: absolute; left: 32px; right: 32px; bottom: 22px; display: flex; flex-direction: column; gap: 6px; color: var(--color-ink); }
-.r18-og__n { font: 700 36px/1.1 var(--font-body); }
-.r18-og__a { font: 400 60px/1 var(--font-money); font-variant-numeric: tabular-nums; }
+.r18-og__cw { position: absolute; left: 120px; top: 38px; width: 360px; } /* 18h: its bottom 18pt clear of the water (a card never on its own colour) */
+.r18-og__face { position: absolute; left: 67px; top: 9px; width: 70px; height: 70px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2.5px #fff, var(--shadow-float); z-index: 3; }
+.r18-og__card { box-shadow: var(--shadow-float), 0 0 0 1px #fff; }
+.r18 .r18-og__card .k-card__in { padding: 22px 24px 20px; }
+.r18 .r18-og .r18-og__card .k-card__name { font-size: 30px; line-height: 1.15; }
+.r18 .r18-og .r18-og__card .k-card__amt { font-size: 60px; line-height: 1; }
+.r18 .r18-og .r18-og__card .k-card__meta { font-size: 27px; line-height: 1.15; margin-top: 4px; }
+.r18-og__card .r18-card__faces .k-av { width: 50px; height: 50px; }
+.r18-og__card .r18-card__faces .k-av + .k-av { margin-left: -14px; }
+.r18 .r18-og .r18-og__card.is-water .k-card__in { padding-top: 52px; }
 
 /* ---------- Start an open Pool: How often (an iOS segmented control: 36 tall in a 44 target, a soft track, a white thumb with the
    hairline-soft shadow, 14 body-strong) ---------- */
@@ -492,21 +513,22 @@ button.r18-set__r:active { opacity: .6; }
 .r18-stp:active { transform: scale(.92); }
 .r18-stpr__n, .r18-stp__n { min-width: 44px; text-align: center; font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); color: var(--color-ink); }
 
-/* ---------- 18e · the invite is colourful (his note: "colors that grab attention, pop ... not white and bland"): the sheet and the web page
-   take the Pool's own colour, bold. A sky Pool: sky at the top to sky 2 at the bottom, every word ink; a red Pool: the glossy red, every word
-   white (the sun Jump in keeps its ink). Kayla's face gets a 3pt white ring ---------- */
-.r15-sheet.r18-invsh.is-sky, .r18-web.is-sky { background: linear-gradient(180deg, var(--color-sky-2) 0%, var(--color-sky-3) 100%); } /* 18f: one step lighter than the card's sky band, so the card stands out */
-.r15-sheet.r18-invsh.is-red, .r18-web.is-red { background: linear-gradient(180deg, var(--color-red) 0%, var(--color-red-2) 100%); }
+/* ---------- 18e · the invite is colourful (his note: "colors that grab attention, pop ... not white and bland"); 18g: never on its own
+   colour (below). Kayla's face gets a 3pt white ring ---------- */
+/* 18g · a card never sits on its own colour (CIEDE2000 at every card edge ≥ 12, DESIGN.md "Colour roles"): every invite sheet in the app is
+   the app's sky (sky 2 to sky 3, ink words), whatever the Pool's colour; outside the app (the web page, the og image) a red, ink or sun Pool
+   sits on the same sky and a sky Pool on sun (#FFD83A easing to #FFF6CF). No red sheet, no white words on a sheet */
+.r15-sheet.r18-invsh { background: linear-gradient(180deg, var(--color-sky-2) 0%, var(--color-sky-3) 100%); }
+/* 18h: the web page's colour runs to the waterline; a sun page ends sun (#FFE680, the sun's gloss), never the sun tint */
+.r18-web.is-onsky { background: linear-gradient(180deg, var(--color-sky-2) 0, var(--color-sky-3) calc(100% - var(--sea)), var(--color-sky-3) 100%); }
+.r18-web.is-onsun { background: linear-gradient(180deg, var(--color-primary) 0, #FFE680 calc(100% - var(--sea)), #FFE680 100%); }
 .r18-invsh .r18-inv__who img, .r18-web .r18-inv__who img { box-shadow: 0 0 0 3px #fff; }
 .r18-invsh .r18-inv, .r18-web .r18-inv { color: var(--color-ink); }
 .r18-invsh :is(.r18-inv__who p, .r18-going__t, .r18-inv__trust), .r18-web :is(.r18-inv__who p, .r18-going__t, .r18-inv__trust, .r18-web__logo) { color: var(--color-ink); }
 .r18-invsh .r18-inv__plan, .r18-web .r18-inv__plan { color: var(--color-ink-2); } /* 18f: the plan line in ink 2 */
-.r18-invsh.is-red :is(.r18-inv__who p, .r18-going__t, .r18-inv__plan, .r18-inv__trust, .r18-textbtn), .r18-web.is-red :is(.r18-inv__who p, .r18-going__t, .r18-inv__plan, .r18-inv__trust, .r18-web__logo) { color: #fff; }
-.r18-invsh.is-red .r15-grab { background: rgba(255, 255, 255, .45); }
 .r18-inv__plan { margin: var(--spacing-sm) 0 var(--spacing-sm); font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); }
 .r18-inv .r18-inv__trust { margin-top: 0; }
 /* the no-cover card: the Pool's water edge to edge, "Cabin weekend" and "$340" on it, nothing else */
-.r18-og.is-water .r18-og__w { color: var(--cw, var(--color-ink)); }
 /* ---------- 18e · the cover prompt (a small sky sheet) ---------- */
 .r18-cp { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-sm); padding-top: var(--spacing-sm); text-align: center; }
 .r18-cp__s { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
@@ -539,21 +561,25 @@ button.r18-set__r:active { opacity: .6; }
    the water under it ---------- */
 .r18-card.is-water .r18-card__bg { background: linear-gradient(180deg, var(--ca) 0%, color-mix(in srgb, var(--c) 80%, #fff) 25%, var(--c) 60%); }
 .r18-card.is-water .k-card__in, .r18-card.is-water.is-tiny .k-card__in { padding-top: calc(var(--w, 350px) / 1.586 * 0.25 + 14px); } /* wholly on the water, clear of the swell and the tilt */
-.r18-inv .r18-card.is-water .r18-card__faces { display: flex; }
-.r18-og.is-water .r18-og__st { background: linear-gradient(180deg, var(--ca) 0%, var(--c) 30%); }
-.r18-og.is-water .r18-og__w { top: 98px; bottom: 26px; justify-content: flex-start; }
-.r18-og__m { font: 700 22px/1.1 var(--font-body); }
-.r18-og__f { position: absolute; right: 0; bottom: 0; display: flex; }
-.r18-og__f img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px var(--c); }
-.r18-og__f img + img { margin-left: -14px; }
+/* 18h: on the invite sheet and the web page the going row says who's in, so a no-cover card shows no faces stack either */
 
-/* ---------- 18f · the web page: the sun docked at the bottom safe area, the group above it centred in the space left (no empty field) ---------- */
+/* ---------- 18g · the web page: the page colour above, the Pool's own water at the bottom (the Pool page's engine: its colour, the swell, the
+   tilt once motion is allowed on the first tap). 18h: about the bottom 24%, with the Pool page's surface (the lighter line, the visible
+   swell); "Get Pool to jump in" sits in the water like the composer on a Pool's water (its top edge well under the surface, water around it),
+   level, bobbing at most 2pt with the swell. The group is centred in the space above the water; nothing crosses words ---------- */
 .r18-inv__body { display: flex; flex-direction: column; align-items: center; width: 100%; }
-.r18-web__sc { display: flex; flex-direction: column; min-height: 100%; }
-.r18-inv--web { flex: 1; min-height: 100%; box-sizing: border-box; padding-bottom: 0; }
+.r18-web { overflow: hidden; --sea: max(150px, 24dvh); }
+.r18-web__sc { position: absolute; inset: 0; z-index: 1; overflow-y: auto; display: flex; flex-direction: column; }
+.r18-inv--web { flex: 1 0 auto; box-sizing: border-box; padding-bottom: calc(var(--sea) + var(--spacing-lg)); }
 .r18-inv--web .r18-inv__body { flex: 1; justify-content: center; }
-.r18-inv--web .r18-inv__dock { position: sticky; bottom: 0; margin-top: 0; padding: var(--spacing-sm) 0 calc(var(--k-safe-b) + var(--spacing-lg)); }
 .r18-inv--web .r18-web__logo { margin-bottom: var(--spacing-xl); }
+.r18-web__sea { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--sea) + 40px); pointer-events: none; }
+.r18-web__sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.r18-web__float { position: absolute; z-index: 2; left: var(--spacing-page); right: var(--spacing-page); bottom: calc((var(--sea) + var(--k-safe-b)) / 2 - 26px); width: auto; margin: 0; padding: 0; will-change: transform; }
+.r18-web__float .r17-sun, .r18-web__float .r17-ink { box-shadow: var(--shadow-float); }
+.r17-ink { display: flex; align-items: center; justify-content: center; width: 100%; height: 52px; padding: 0 var(--spacing-xl); border: 0; border-radius: var(--rounded-full);
+  background: var(--color-ink); color: #fff; font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); transition: transform var(--duration-fast) var(--ease); }
+.r17-ink:active { transform: scale(.98); }
 /* ---------- 18f · on the sky, a sheet's X and back buttons are white with the hairline-soft shadow (as Change) ---------- */
 .r18-sheet .r15-circ { background: var(--color-bg); box-shadow: var(--shadow-hairline); }
 /* ---------- 18f · "Example" as the line under a sheet's title, never alone in the header ---------- */
@@ -581,3 +607,14 @@ button.r18-set__r:active { opacity: .6; }
   .r18-npsh.is-s4 .r18-step[data-step="4"] .r18-mset { margin-top: var(--spacing-xs); }
   .r18-npsh.is-s4 .r18-auto { margin-top: var(--spacing-xs); }
 }
+
+/* ---------- 18h · Start a hangout on the app's sky (as every R18 sheet): sky 2 at the top to sky 3 by 40%; fields, unselected chips and
+   the stepper's buttons white with the hairline-soft shadow; the segmented control's track ink 8% (as on New Pool's sky); nothing else ---------- */
+html.r17 .dx-layer--start.r18-startl { --t-surface: var(--color-sky-2); background-color: var(--color-sky-2); background-image: linear-gradient(180deg, var(--color-sky-2) 0, var(--color-sky-3) 40%, var(--color-sky-3) 100%); }
+html.r17 .r18-startl .dx-act { background: linear-gradient(180deg, color-mix(in srgb, var(--color-sky-3) 0%, transparent) 0, var(--color-sky-3) 8px); }
+.r18-startl .dx-input, .r18-startl .dx-select, .r18-startl .dx-chip:not([aria-pressed="true"]), .r18-startl .dx-step button { background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+.r18-startl .dx-input:focus, .r18-startl .dx-select:focus { box-shadow: inset 0 0 0 2px var(--color-ink); }
+.r18-startl .r18-seg::before { background: color-mix(in srgb, var(--color-ink) 8%, transparent); }
+.r18-startl .r18-wdc:not([aria-checked="true"]) { background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+/* on sky 2 (the top of the sky) ink 3 is 4.47:1, so the header's "Example" takes ink 2 (DESIGN.md: a line at the top of the sky uses ink 2) */
+html.r17 .r18-startl .dx-exchip { color: var(--color-ink-2); }
