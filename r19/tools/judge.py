@@ -1308,7 +1308,7 @@ def check(b):
     tapc(S, '.r18-web .r17-sun', ms=900)
     ok('…its button (R19): Pool opens on Kayla\'s invite, the welcome turned into it (a deferred deep link)', S.ev("!!document.querySelector('#s-r19ob:not([hidden]) .r19-pg--welcome.is-invite')"))
     S.close()
-    for f, img, fwd in (('j', 'og-cabin', 's=invite&amp;v=19b'), ('j2', 'og-cabin-water', 's=invite&amp;cover=0&amp;v=19b'), ('j3', 'og-cabin-red', 's=invite&amp;col=red&amp;v=19b')):
+    for f, img, fwd in (('j', 'og-cabin', 's=invite&amp;v=19c'), ('j2', 'og-cabin-water', 's=invite&amp;cover=0&amp;v=19c'), ('j3', 'og-cabin-red', 's=invite&amp;col=red&amp;v=19c')):
         jp = (ROOT / 'r19' / f / 'index.html').read_text() if (ROOT / 'r19' / f / 'index.html').exists() else ''
         ok('the link page /r18/%s/: og:title "Kayla invited you to Cabin weekend", og:description "Jump in on Pool · Example", og:image the absolute 1200 × 630 %s.png, forwarding to /r18/?%s' % (f, img, fwd.replace('&amp;', '&')),
            'content="Kayla invited you to Cabin weekend"' in jp and 'content="Jump in on Pool · Example"' in jp and ('https://pool-app-prototypes.vercel.app/r19/img/%s.png"' % img) in jp and fwd in jp and fwd.replace('&amp;', '&') in jp and not any(('v=18' + x) in jp for x in 'abcdefgh') and Image.open(ROOT / 'r19' / 'img' / (img + '.png')).size == (1200, 630))
@@ -1465,7 +1465,7 @@ def states19():
     out = [
         ('welcome', A + 's=welcome', [1200]), ('welcome-invite', A + 's=welcome&path=invited', [1200]),
         ('phone', A + 's=signup&at=phone', []), ('phone-typed', A + 's=signup&at=phone', [lambda S: tapc(S, '#r19phone'), lambda S: typ(S, '3145550142', per=40)]),
-        ('code', A + 's=signup&at=code', [lambda S: until19(S, 'code:autofill', 460)]), ('code-wrong', A + 's=signup&at=code&code=wrong', [lambda S: until19(S, 'code:wrong', 160)]),
+        ('code', A + 's=signup&at=code', [lambda S: until19(S, 'code:autofill', 380)]), ('code-wrong', A + 's=signup&at=code&code=wrong', [lambda S: until19(S, 'code:wrong', 160)]),
         ('name', A + 's=signup&at=name', [lambda S: tapc(S, '#r19first'), lambda S: typ(S, 'Jordan', per=40), lambda S: tapc(S, '#r19last'), lambda S: typ(S, 'Lee', per=40)]),
         ('face', A + 's=signup&at=face', []), ('face-set', A + 's=signup&at=face', [pick_face]),
         ('face-camera', A + 's=signup&at=face', [lambda S: tapc(S, '[data-r19="camera"]', ms=400)]), ('face-picker', A + 's=signup&at=face', [lambda S: tapc(S, '[data-r19="pickphoto"]', ms=700)]),
@@ -1487,7 +1487,7 @@ def states19():
     for ob in '123':
         base = A + ('ob=1&' if ob == '1' else 'ob=%s&%s&' % (ob, T))
         for at, steps in (('why', []), ('details', []), ('details-filled', [lambda S: S.ev("(function(){var e=R19.flow().cur().el,a=e.querySelector('#r19addr'),s=e.querySelector('#r19ssn');a.value='2414 Ex';a.dispatchEvent(new Event('input'))})()"), 300, lambda S: S.ev("document.querySelector('.r19-acr').click()"), 200, lambda S: tapc(S, '#r19ssn'), lambda S: typ(S, '4417', per=40)]),
-                          ('check', []), ('check-ok', [lambda S: until19(S, 'check:ok', 500)]), ('bank', []), ('handoff', []), ('banksheet', [lambda S: S.ev("R19.flow().cur().el.querySelector('#r19go').click()"), 900]),
+                          ('check', []), ('check-ok', [lambda S: until19(S, 'check:ok', 1300 if S.ev("document.querySelector('.r19-tsh--3')?1:0") else 500)]), ('bank', []), ('handoff', []), ('banksheet', [lambda S: S.ev("R19.flow().cur().el.querySelector('#r19go').click()"), 900]),
                           ('account', []), ('linked', [700]), ('scan', []), ('selfie', []), ('photos', []), ('review', []), ('person', [lambda S: S.ev("R19.flow().cur().el.querySelector('[data-r19=person]').click()"), 900])):
             if at == 'add' and ob == '1':
                 continue
@@ -1503,6 +1503,17 @@ def states19():
 ONCE19 = ('welcome', 'welcome-invite', 'question', 'softask', 'softask-made', 'you-new', 'you-new-invited') + tuple('t%s-%s' % (o, a) for o in '123' for a in ('why', 'details'))  # the bank screens name the banks "Example Bank" etc. themselves
 
 
+def lead19(name, ms=2200):
+    """how long a state's page runs before its steps: mid-capture, mid-check, or the code screen before its autofill moves on (19c)"""
+    if name.endswith('-scan'):
+        return 1600
+    if name.endswith(('-selfie', '-check')):
+        return 1000
+    if name.endswith('code'):
+        return 500
+    return ms
+
+
 def stills19(b):
     OUT.mkdir(parents=True, exist_ok=True)
     for f in OUT.glob('*.png'):
@@ -1512,8 +1523,7 @@ def stills19(b):
     def still(name, link, steps=(), ms=2200, h=844, scale=2):
         if not want(name):
             return
-        if name.endswith(('-scan', '-selfie', '-check')):  # mid-capture or mid-check: before it moves on by itself
-            ms = 1600 if name.endswith('-scan') else 1000
+        ms = lead19(name, ms)
         S = Session(b, link, h=h, scale=scale); S.run(ms); run_steps(S, steps); S.run(400)
         S.shot(OUT / (name + '.png')); errs, over = S.bad(); S.close()
         print(' ', name, '' if not errs else errs[:2])
@@ -1551,6 +1561,8 @@ def c19_add(S, rec):
     S.ev("document.querySelector('.r19-acr').click()"); S.run(300, True)
     tapc(S, '#r19ssn'); typ(S, '4417', True, 80); S.run(300, True)
     S.ev("R19.flow().cur().el.querySelector('#r19go').click()"); until19(S, 'check:ok', 1400, True)
+    if S.ev("R19.flow().cur().name") == 'check':  # option 3 (19c): You're verified waits for its Continue
+        tapc(S, '#r19go', True, 900)
     S.ev("R19.flow().cur().el.querySelector('[data-b=eb]').click()"); S.run(900, True)
     S.ev("R19.flow().cur().el.querySelector('#r19go').click()"); S.run(900, True)
     S.ev("document.querySelector('[data-r19=banksign]').click()"); S.run(1000, True)
@@ -1560,7 +1572,8 @@ def c19_add(S, rec):
 
 
 def c19_signup(S, rec):
-    rec(); S.run(400, True); S.ev("R19.play('signup')"); until19(S, 'dest:newpool:trip', 1200, True, cap=40000)
+    # 19c: it starts on the welcome, not on a full Home
+    S.ev("R19.play('signup')"); S.run(300); rec(); until19(S, 'dest:newpool:trip', 1200, True, cap=40000)
 
 
 def c19_invited(S, rec):
@@ -1621,86 +1634,117 @@ def check19(b):
     SRC19 = (ROOT / 'r19' / 'r19.js').read_text()
     # ---- every new screen, as rendered: sizes, targets, contrast, words, errors, one sun; "Example" once where examples show ----
     for n, link, steps in states19():
-        S = Session(b, link, scale=1); S.run(1000 if n.endswith('-check') else 2200); run_steps(S, steps); S.run(400)
+        S = Session(b, link, scale=1); S.run(lead19(n)); run_steps(S, steps); S.run(400)
         ex = screen(S, 'r19 · ' + n, extra={('Figtree', 26)} if n.startswith('code') else None)  # 19b: the code's digits at 26 (the code's own size)
         if n in ONCE19:
             ok('r19 · %s: "Example" said once' % n, ex == 1, ex)
         if n.startswith(('t1-', 't2-', 't3-')) and not n.endswith(('banksheet', 'person')):
             v = S.ev("(function(){var b=[].filter.call(document.querySelectorAll('[data-r19=person]'),function(x){var r=x.getBoundingClientRect();return r.width&&r.bottom<=innerHeight&&r.top>=0&&getComputedStyle(x).visibility!=='hidden'});return b.length})()")
             ok('r19 · %s: a quiet "Talk to a person" on the trust screen, in view' % n, v >= 1, v)
+        if n == 'code':
+            cv = S.ev("(function(){var c=R19.layer().cur();return [c.name,[].map.call(c.el.querySelectorAll('.r19-box'),function(b){return b.textContent}).join('')]})()")
+            ok('r19 · the code still (19c) is shot on the code screen as the autofill lands, before it moves on (%s, "%s")' % tuple(cv), cv[0] == 'code' and len(cv[1]) >= 4, cv)
         bn = S.ev("[].filter.call(document.querySelectorAll('.r18-card, .k-card, .r19-yc'),function(c){return c.getBoundingClientRect().width&&/Example Bank|Sample Credit Union|Demo Savings|Example Federal/.test(c.textContent)}).length")
         if bn:
             ONCARD.append(n)
         S.close()
     ok('r19 · no bank name sits on any card, on any of the %d screens (19b)' % len(states19()), not ONCARD, ONCARD)
     # ---- 390 × 664: every sun and every field in view; at 390 × 330 (the keyboard up) the field and the sun both show ----
-    SUNV = "(function(){var s=[].filter.call(document.querySelectorAll('#app .r17-sun'),function(b){var r=b.getBoundingClientRect();return r.width&&getComputedStyle(b).visibility!=='hidden'&&!b.hidden&&!b.closest('[inert]')&&!b.closest('.is-under')});if(!s.length)return 'none';var r=s[s.length-1].getBoundingClientRect();var f=[].filter.call(document.querySelectorAll('#s-r19ob input:not([type=hidden]), .r19-tsh input'),function(i){var q=i.getBoundingClientRect();return q.width&&!i.closest('[hidden]')&&!i.closest('.r19-ac')&&getComputedStyle(i).opacity!=='0'}).map(function(i){var q=i.getBoundingClientRect();return [q.top,q.bottom]});return [r.top,r.bottom,innerHeight,f]})()"
+    SUNV = "(function(){var s=[].filter.call(document.querySelectorAll('#app .r17-sun'),function(b){var r=b.getBoundingClientRect();return r.width&&getComputedStyle(b).visibility!=='hidden'&&!b.hidden&&!b.closest('[inert]')&&!b.closest('.is-under')});if(!s.length)return 'none';var r=s[s.length-1].getBoundingClientRect();var f=[].filter.call(document.querySelectorAll('#s-r19ob input:not([type=hidden]), .r19-tsh input'),function(i){var q=i.getBoundingClientRect();return q.width&&!i.closest('[hidden]')&&!i.closest('.r19-ac')&&getComputedStyle(i).opacity!=='0'}).map(function(i){var q=i.getBoundingClientRect();return [q.top,q.bottom]});[].forEach.call(document.querySelectorAll('#s-r19ob .r19-code'),function(c){var q=c.getBoundingClientRect();if(q.width&&!c.closest('[hidden]'))f.push([q.top,q.bottom])});return [r.top,r.bottom,innerHeight,f]})()"
     for n, link, steps in states19():
         if n.startswith(('t1-', 't2-', 't3-', 'np-', 'softask-system')) and n.split('-', 1)[1] not in ('why', 'details', 'bank', 'handoff', 'linked', 'add', 'review', 'photos') or n.startswith(('np-', 'dx-')):
             continue
-        S = Session(b, link, h=664, scale=1); S.run(2200); run_steps(S, steps); S.run(400)
+        S = Session(b, link, h=664, scale=1); S.run(lead19(n)); run_steps(S, steps); S.run(400)
         v = S.ev(SUNV)
         ok('r19 · 390 × 664 · %s: the sun button fully in view%s' % (n, ' (none on this screen)' if v == 'none' else ''), v == 'none' or (v[0] >= 0 and v[1] <= v[2] + 0.5), v)
         S.close()
     for n in ('phone', 'code', 'name', 'at'):
         st = [x for x in states19() if x[0] == n][0]
-        S = Session(b, st[1], h=330, scale=1); S.run(2200); run_steps(S, st[2]); S.run(400)
+        S = Session(b, st[1], h=330, scale=1); S.run(lead19(n)); run_steps(S, st[2]); S.run(400)
         v = S.ev(SUNV)
         ok('r19 · the keyboard up (390 × 330) · %s: the field%s and the sun all in view' % (n, 's' if n == 'name' else ''), v != 'none' and v[0] >= 0 and v[1] <= v[2] + 0.5 and v[3] and all(f[0] >= 0 and f[1] <= v[0] for f in v[3]), v)
+        if n == 'code':
+            ok('r19 · the keyboard up · code: still the code screen (19c)', S.ev("R19.layer().cur().name") == 'code', S.ev("R19.layer().cur().name"))
         S.close()
+    # ---- option 3 at 390 × 664 (19c): on the details and bank steps Continue shows without scrolling, the covered card still a card ----
+    for at in ('details', 'bank'):
+        S = Session(b, A + 'ob=3&new=1&path=invited&s=pool&p=cabin&first=1&trust=' + at, h=664, scale=1); S.run(2400)
+        # the bank step has no Continue (a bank row is the action): its four banks and Talk to a person in view
+        v = S.ev("(function(){var e=R19.flow().cur().el,g=e.querySelector('#r19go')||e.querySelector('.r19-dock [data-r19=person]'),rows=[].map.call(e.querySelectorAll('.r19-bank'),function(x){return x.getBoundingClientRect().bottom}),r=g.getBoundingClientRect();if(rows.length)r={top:r.top,bottom:Math.max(r.bottom,Math.max.apply(null,rows))};c=document.querySelector('.r19-cw .r18-card').getBoundingClientRect(),b=e.querySelector('.r19-body');return {top:Math.round(r.top),bot:Math.round(r.bottom),h:innerHeight,scroll:b.scrollTop,card:[Math.round(c.width),Math.round(c.height)]}})()")
+        ok('r19 · option 3 · 390 × 664 · %s: %s in view without scrolling (%d–%d of %d), the covered card still a card (%d × %d)' % (at, 'Continue' if at == 'details' else 'the four banks and Talk to a person', v['top'], v['bot'], v['h'], v['card'][0], v['card'][1]), v['bot'] <= v['h'] and v['top'] >= 0 and v['scroll'] == 0 and v['card'][1] >= 80 and abs(v['card'][0] / v['card'][1] - 1.586) < 0.05, v)
+        S.close()
+
     # ---- no white page or sheet on any new screen ----
     BG19 = """(function(){var sh=[].filter.call(document.querySelectorAll('.r15-sheet[open]'),function(e){return getComputedStyle(e).visibility!=='hidden'});var e=sh[sh.length-1];var pg=e?null:(document.querySelector('#s-r19ob:not([hidden]) .r19-pg:not([hidden])')||document.querySelector('#app .r19-you')||document.getElementById('s-'+P8.screen()));var t=e||pg;if(!t)return null;var r=t.getBoundingClientRect();return {k:e?'sheet':'page',top:[8,Math.max(r.top,0)+(e?30:12)],bot:[8,Math.min(r.bottom,innerHeight)-(e?3:96)]}})()"""
     for n, link, steps in states19():
         if n in ('softask-system',) or n.endswith('banksheet'):
             continue
-        S = Session(b, link, scale=1); S.run(2200); run_steps(S, steps); S.run(400)
+        S = Session(b, link, scale=1); S.run(lead19(n)); run_steps(S, steps); S.run(400)
         g = S.ev(BG19); im = Image.open(io.BytesIO(S.pg.screenshot())).convert('RGB') if g else None
         px = [im.getpixel((int(g['top'][0]), int(g['top'][1]))), im.getpixel((int(g['bot'][0]), int(g['bot'][1])))] if g else []
         ok('r19 · no white background · %s: its %s is alive at the top and the bottom (%s)' % (n, g['k'] if g else '?', ' '.join('#%02X%02X%02X' % c for c in px)), bool(px) and all(min(c) < 246 for c in px), px)
         S.close()
 
-    # ---- the welcome (19b): three example cards riding the water, their bottoms 8–10pt under, every word above the line; the stack close
-    #      under the words; Get started seated in the water ----
+    # ---- the welcome (19c): two cards, Friday dinners in front riding the water (bottom about 9pt under, every word above the line in every
+    #      frame), Cabin weekend behind it, up and to the right, its name and amount whole; the swell under the stack under 8pt; no empty band
+    #      over about 120pt; Get started low where it was ----
     RIDE = """(function(){var e=document.querySelector('.r19-pg--welcome'),h=e.querySelector('#r19sea'),F=h._F,fr=F.cv.getBoundingClientRect(),sub=e.querySelector('.r19-wel__t').getBoundingClientRect().bottom;
       var su=function(x){return fr.top+F.sy(Math.max(0,Math.min(F.W-1,x-fr.left)))};var out=[];
-      var fan=e.querySelector('#r19fan').getBoundingClientRect();
-      [].forEach.call(e.querySelectorAll('.r19-fc'),function(c){var card=c.querySelector('.r18-card'),r=card.getBoundingClientRect(),m=/rotate\\((-?[\\d.]+)deg/.exec(c.style.transform),t=/px\\), (-?[\\d.]+)px\\)/.exec(c.style.transform);
-        /* the card's bottom centre (the roll's pivot), not its rotated bounding box */
-        var cx=r.left+r.width/2,hw=card.offsetWidth/2,ms=0;for(var k=0;k<9;k++){ms+=su(cx-hw+2*hw*k/8)}ms/=9;
-        /* against the mean surface under it, as it floats (a rigid card can't follow a crest under its middle) */
-        var dip=fan.top+1+(t?+t[1]:0)-ms,words=[].filter.call(card.querySelectorAll('.r18-card__name, .k-card__amt, .k-card__meta, .k-av'),function(w){return w.getBoundingClientRect().width>0}).map(function(w){var q=w.getBoundingClientRect();return Math.round((su(q.left+q.width/2)-q.bottom)*10)/10});
-        out.push({n:card.querySelector('.r18-card__name').textContent,dip:Math.round(dip*10)/10,roll:m?+m[1]:0,clear:Math.min.apply(null,words),top:Math.round(r.top-sub)})});
-      return out})()"""
+      var fan=e.querySelector('#r19fan').getBoundingClientRect(),lo=1e9,hi=-1e9;
+      [].forEach.call(e.querySelectorAll('.r19-fc'),function(c){var card=c.querySelector('.r18-card'),r=card.getBoundingClientRect(),m=/rotate\\((-?[\\d.]+)deg/.exec(c.style.transform),t=/px\\), (-?[\\d.]+)px\\)/.exec(c.style.transform),back=c.classList.contains('r19-fc--back');
+        var cx=r.left+r.width/2,hw=card.offsetWidth/2,ms=0;for(var k=0;k<9;k++){var y=su(cx-hw+2*hw*k/8);ms+=y;if(!back){lo=Math.min(lo,y);hi=Math.max(hi,y)}}ms/=9;
+        var o={n:card.querySelector('.r18-card__name').textContent,back:back,roll:m?+m[1]:0,top:Math.round(r.top-sub)};
+        if(back){/* its name and amount: every corner of each reads on the back card itself (nothing in front of it) */
+          o.whole=[].every.call(card.querySelectorAll('.r18-card__name, .k-card__amt'),function(w){var q=w.getBoundingClientRect();return [[q.left+2,q.top+2],[q.right-2,q.top+2],[q.left+2,q.bottom-2],[q.right-2,q.bottom-2]].every(function(p){var hit=document.elementFromPoint(p[0],p[1]);return !!hit&&!!hit.closest&&hit.closest('.r19-fc')===c})});
+        } else {
+          /* the front card's bottom centre (the roll's pivot) against the mean surface under it, as it floats */
+          o.dip=Math.round((fan.top+1+(t?+t[1]:0)-ms)*10)/10;
+          o.clear=Math.min.apply(null,[].filter.call(card.querySelectorAll('.r18-card__name, .k-card__amt, .k-card__meta, .k-av'),function(w){return w.getBoundingClientRect().width>0}).map(function(w){var q=w.getBoundingClientRect();return Math.round((su(q.left+q.width/2)-q.bottom)*10)/10}));
+        }
+        out.push(o)});
+      out.swell=Math.round((hi-lo)*10)/10;return {cards:out,swell:out.swell}})()"""
+    BANDS = """(function(){var e=document.querySelector('.r19-pg--welcome'),h=e.querySelector('#r19sea'),F=h._F,fr=F.cv.getBoundingClientRect(),surf=fr.top+F.CH-F.lv,go=e.querySelector('[data-r19=start]').getBoundingClientRect(),lg=e.querySelector('.r19-logo').getBoundingClientRect(),hd=e.querySelector('.r19-wel__h').getBoundingClientRect(),t=e.querySelector('.r19-wel__t').getBoundingClientRect(),cs=[].map.call(e.querySelectorAll('.r19-fc .r18-card, .r19-fc__face'),function(c){return c.getBoundingClientRect().top});
+      return {above:Math.round(hd.top-lg.bottom),between:Math.round(Math.min.apply(null,cs)-t.bottom),water:Math.round(go.top-surf),go:Math.round(go.top)}})()"""
+    def ride_sample(S, frames=72, every=4):
+        worst = {'clear': 99, 'roll': 0, 'swell': 0, 'whole': True, 'dip': [99, -99]}
+        n = 0
+        for k in range(frames):
+            S.frame()
+            if k % every == 0:
+                rr = S.ev(RIDE); n += 1
+                worst['swell'] = max(worst['swell'], rr['swell'])
+                for c in rr['cards']:
+                    worst['roll'] = max(worst['roll'], abs(c['roll']))
+                    if c['back']:
+                        worst['whole'] = worst['whole'] and c['whole']
+                    else:
+                        worst['clear'] = min(worst['clear'], c['clear']); worst['dip'] = [min(worst['dip'][0], c['dip']), max(worst['dip'][1], c['dip'])]
+        worst['n'] = n
+        return worst
     S = Session(b, A + 's=welcome', scale=1); S.run(2400)
     v = S.ev("""(function(){var e=document.querySelector('.r19-pg--welcome'),h=e.querySelector('#r19sea'),F=h._F,fr=F.cv.getBoundingClientRect(),surf=fr.top+F.CH-F.lv,go=e.querySelector('[data-r19=start]').getBoundingClientRect(),cards=e.querySelectorAll('.r19-fc'),hh=e.querySelector('.r19-wel__h');
       return {third:+((innerHeight-surf)/innerHeight).toFixed(2),go:go.top-surf,n:cards.length,names:[].map.call(cards,function(c){return c.querySelector('.r18-card__name').textContent}),h:hh.textContent,hf:getComputedStyle(hh).fontFamily,hs:getComputedStyle(hh).fontSize,left:getComputedStyle(hh).textAlign,logo:getComputedStyle(e.querySelector('.r19-logo')).fontFamily,ex:e.textContent.split('Example').length-1,acct:!!e.querySelector('[data-r19=signin]'),line:e.querySelector('.r19-wel__l').textContent}})()""")
-    ok('r19 · the welcome: the app\'s sky with the Pool\'s water in the lower part (%s of the height), "Pool" in Titan One, "One Pool for every group you\'re in." in Fraunces 34 left-aligned, the line, three example Pools afloat (%s, Friday dinners in front) labelled Example, Get started seated in the water (%dpt under the surface), "I have an account"' % (v['third'], ', '.join(v['names']), v['go']),
-       0.24 <= v['third'] <= 0.44 and v['n'] == 3 and v['names'] == ['Apartment 4B', 'Cabin weekend', 'Friday dinners'] and v['h'] == 'One Pool for every group you’re in.' and 'Fraunces' in v['hf'] and v['hs'] == '34px' and v['left'] in ('left', 'start') and 'Titan One' in v['logo'] and v['ex'] == 1 and v['acct'] and v['go'] >= 8 and v['line'] == 'Plan together, add together, spend together. Your own card in every Pool.', v)
-    worst = None
+    ok('r19 · the welcome: the app\'s sky with the Pool\'s water in the lower part (%s of the height), "Pool" in Titan One, "One Pool for every group you\'re in." in Fraunces 34 left-aligned, the line, two example Pools afloat (%s; Friday dinners in front, Apartment 4B dropped), labelled Example, Get started seated in the water (%dpt under the surface), "I have an account"' % (v['third'], ', '.join(v['names']), v['go']),
+       0.18 <= v['third'] <= 0.36 and v['n'] == 2 and v['names'] == ['Cabin weekend', 'Friday dinners'] and v['h'] == 'One Pool for every group you’re in.' and 'Fraunces' in v['hf'] and v['hs'] == '34px' and v['left'] in ('left', 'start') and 'Titan One' in v['logo'] and v['ex'] == 1 and v['acct'] and v['go'] >= 8 and v['line'] == 'Plan together, add together, spend together. Your own card in every Pool.', v)
     ys = []
-    for k in range(int(2400 / STEP)):
+    for k in range(24):
         S.frame(); ys.append(S.ev("[].map.call(document.querySelectorAll('.r19-fc'),function(c){return c.style.transform})"))
-        if k % 6 == 0:
-            rr = S.ev(RIDE)
-            for c in rr:
-                worst = c if worst is None else worst
-                if abs(c['roll']) > abs(worst['roll']) or c['clear'] < worst['clear'] or abs(c['dip'] - 9) > abs(worst['dip'] - 9):
-                    worst = c
-            if k == 0:
-                first = rr
     ok('r19 · …the cards bob with the swell (their transform moves frame to frame)', len(set(json.dumps(y) for y in ys)) > 10, len(set(json.dumps(y) for y in ys)))
-    allr = [c for c in first]
-    ok('r19 · …each card rides the surface under it: its bottom 8–10pt under the water at rest (%s)' % ', '.join('%s %spt' % (c['n'], c['dip']) for c in allr), all(6 <= c['dip'] <= 12 for c in allr), allr)
-    ok('r19 · …it rolls with the water, never past 4°, and every word, face and "3 in" stays above the line all the while (2.4s sampled; the closest %spt, the most roll %s°)' % (worst['clear'], worst['roll']), worst['clear'] >= 0 and abs(worst['roll']) <= 4.01, worst)
-    ok('r19 · …the stack sits close under the words (the front card %dpt under the line, at most 64)' % max(c['top'] for c in allr if c['n'] == 'Friday dinners'), all(c['top'] <= 64 for c in allr if c['n'] == 'Friday dinners'), allr)
+    w = ride_sample(S)
+    ok('r19 · …through %d frames of the motion (3s): the front card rides the water (its bottom %s–%spt under the mean surface), every word, face and "3 in" stays above the line (the closest %spt), the roll never past 3° (%s°), the swell under the stack at most 8pt (%spt), and the back card\'s name and amount read whole in every frame' % (w['n'], w['dip'][0], w['dip'][1], w['clear'], w['roll'], w['swell']),
+       w['n'] >= 12 and 6 <= w['dip'][0] and w['dip'][1] <= 12 and w['clear'] >= 1 and w['roll'] <= 3.01 and w['swell'] <= 8 and w['whole'], w)
+    bd = S.ev(BANDS)
+    ok('r19 · …no empty band over about 120pt at 844 (logo to headline %d, the words to the stack %d, the water above Get started %d), Get started low where it was (top at %d)' % (bd['above'], bd['between'], bd['water'], bd['go']), max(bd['above'], bd['between'], bd['water']) <= 120 and bd['water'] >= 24 and abs(bd['go'] - 681) <= 6, bd)
     S.ev(TILT % ('true', 0.4, 0.1)); S.run(1200); a = S.ev("[].map.call(document.querySelectorAll('.r19-fc'),function(c){var m=/translate\\(calc\\(-50% ([+-]) (-?[\\d.]+)px/.exec(c.style.transform);return m?(m[1]==='-'?-1:1)*m[2]:0})"); S.ev(TILT % ('false', 0, 0))
-    ok('r19 · …and tilting parts them a little (the back cards move apart: %s)' % a, a[0] < -58 and a[1] > 58, a)
+    ok('r19 · …and tilting slides the back card out a little (%s)' % a, a[0] > 22 and abs(a[1]) < 0.5, a)
     S.close()
     for h in (664,):
-        S = Session(b, A + 's=welcome', h=h, scale=1); S.run(2400); rr = S.ev(RIDE)
-        ok('r19 · the welcome at 390 × %d: the cards ride the water with every word above it, the stack close under the words (%s)' % (h, ', '.join('%s %spt under, %spt clear' % (c['n'], c['dip'], c['clear']) for c in rr)), all(6 <= c['dip'] <= 12 and c['clear'] >= 0 for c in rr) and all(c['top'] <= 64 for c in rr if c['n'] == 'Friday dinners'), rr)
+        S = Session(b, A + 's=welcome', h=h, scale=1); S.run(2400); w = ride_sample(S); bd = S.ev(BANDS)
+        ok('r19 · the welcome at 390 × %d, %d frames: the front card rides the water (%s–%spt under), every word above the line (%spt), the back card\'s name and amount whole, the swell under 8pt (%s); bands %d / %d / %d, Get started at %d' % (h, w['n'], w['dip'][0], w['dip'][1], w['clear'], w['swell'], bd['above'], bd['between'], bd['water'], bd['go']),
+           w['n'] >= 12 and 6 <= w['dip'][0] and w['dip'][1] <= 12 and w['clear'] >= 1 and w['whole'] and w['swell'] <= 8 and max(bd['above'], bd['between'], bd['water']) <= 120 and bd['between'] >= 16 and abs(bd['go'] - 540) <= 6, (w, bd))
         S.close()
-    S = Session(b, A + 's=welcome&path=invited', scale=1); S.run(2400); rr = S.ev(RIDE)
+    S = Session(b, A + 's=welcome&path=invited', scale=1); S.run(2400); rr = S.ev(RIDE)['cards']; nf = S.ev("[].filter.call(document.querySelectorAll('.r19-pg--welcome .r18-card__faces'),function(f){return getComputedStyle(f).visibility!=='hidden'&&f.getBoundingClientRect().width>0}).length")
+    ok('r19 · the invite welcome (19c): the card\'s face stack is gone; faces show once in the going row, and Kayla\'s face says who invited you', nf == 0 and S.ev("!!document.querySelector('.r19-pg--welcome .r19-fc__face')"), nf)
     v = S.ev("(function(){var e=document.querySelector('.r19-pg--welcome');return [e.querySelector('.r19-wel__h').textContent,e.querySelectorAll('.r19-going__f img').length,(e.querySelector('.r19-going')||{}).textContent,(e.querySelector('.r19-wel__l--plan')||{}).textContent,(e.querySelector('.r19-wel__s')||{}).textContent,e.querySelector('[data-r19=start]').textContent]})()")
     ok('r19 · the invite welcome is the yes: "Kayla invited you to Cabin weekend", the going row (three faces, "Kayla, Tess and Jules are in"), the plan line, the trust line, Jump in; her Pool\'s card rides the water (%spt under, %spt clear)' % (rr[0]['dip'], rr[0]['clear']),
        v[0] == 'Kayla invited you to Cabin weekend' and v[1] == 3 and 'Kayla, Tess and Jules are in' in v[2] and v[3] == '$50 each to start · then $20 every week, if you opt in' and v[4] == 'Your own card. Money moves only when you add it.' and v[5] == 'Jump in' and 6 <= rr[0]['dip'] <= 12 and rr[0]['clear'] >= 0, (v, rr))
@@ -1763,13 +1807,15 @@ def check19(b):
     S = Session(b, A + 's=signup&at=question', scale=1); S.run(2200)
     v = S.ev("(function(){return [document.querySelector('.r19-h').textContent,[].map.call(document.querySelectorAll('.r19-q__t'),function(x){return x.textContent}),document.querySelectorAll('.r19-q__i svg').length,document.querySelector('.r19-fine').textContent,[].map.call(document.querySelectorAll('.r19-q'),function(x){return Math.round(x.getBoundingClientRect().height)})]})()")
     ok('r19 · the one question: "What\'s your first Pool for?" six large rows (a soft circle with a line glyph and one word), "Not sure? You can start any kind later."', v[0] == 'What’s your first Pool for?' and v[1] == ['A trip', 'Roommates', 'Nights out', 'A gift', 'An event', 'Just looking'] and v[2] == 6 and v[3] == 'Not sure? You can start any kind later.' and all(h >= 56 for h in v[4]), v)
+    q = S.ev("""(function(){var rows=[].slice.call(document.querySelectorAll('.r19-q'));return {bg:rows.map(function(r){return getComputedStyle(r).backgroundColor}),sh:rows.map(function(r){return getComputedStyle(r).boxShadow}),hl:[].slice.call(document.querySelectorAll('.r19-qs li')).slice(1).map(function(l){var c=getComputedStyle(l);return c.borderTopWidth+' '+c.borderTopColor}),h:rows.map(function(r){return Math.round(r.getBoundingClientRect().height)})}})()""")
+    ok('r19 · …the six are list rows on the sky (19c: no white boxes), line-tint hairlines between them (iOS\'s list), each 60pt to tap', all(x in ('rgba(0, 0, 0, 0)', 'transparent') for x in q['bg']) and all(x == 'none' for x in q['sh']) and len(q['hl']) == 5 and all(x.startswith('1px rgba(23, 43, 71, 0.12)') for x in q['hl']) and all(h >= 60 for h in q['h']), q)
     S.close()
     WANT = {'trip': ('Cabin weekend', None, 1200, None), 'home': ('Apartment 4B', None, None, 'monthly'), 'night': ('Friday dinners', 'red', None, None), 'gift': ('Mom’s birthday', None, 150, 'once'), 'event': ('Formal', None, 600, None)}
     for q, w in WANT.items():
         S = Session(b, A + 's=signup&at=question', scale=1); S.run(2200); tapc(S, '[data-q="%s"]' % q, ms=1200)
-        v = S.ev("(function(){var N=R18.npState();if(!N)return null;var i=document.getElementById('r18npname'),g=document.getElementById('r18npgo');return {ph:i.value,sel:i.selectionStart===0&&i.selectionEnd===i.value.length&&i.value.length>0,cardName:(N.sheet.el.querySelector('#r18npcard .r18-card__name')||{}).textContent,next:!!g&&!g.disabled,plh:i.placeholder,step:N.step,col:N.col,goal:N.pre&&N.pre.goal,auto:N.m.auto,freq:N.m.freq,home:P8.screen(),layer:!document.getElementById('s-r19ob')||document.getElementById('s-r19ob').hidden}})()")
-        ok('r19 · the one question · %s: sign-up ends on Home with New Pool open at step 1, "%s" in the field as real text, selected (typing replaces it), the card reading it and Next live%s%s%s' % (q, w[0], ', red' if w[1] else '', ', a goal suggested ($%s)' % w[2] if w[2] else '', ', Add automatically suggested monthly' if w[3] == 'monthly' else ', once (nothing automatic)' if w[3] == 'once' else ''),
-           bool(v) and v['ph'] == w[0] and v['sel'] and v['cardName'] == w[0] and v['next'] and v['plh'] == 'Pool name' and v['step'] == 1 and v['home'] == 'home' and v['layer'] and (not w[1] or v['col'] == w[1]) and (not w[2] or v['goal'] == w[2]) and (w[3] != 'monthly' or (v['auto'] and v['freq'] == 'monthly')) and (w[3] != 'once' or not v['auto']), v)
+        v = S.ev("(function(){var N=R18.npState();if(!N)return null;var i=document.getElementById('r18npname'),g=document.getElementById('r18npgo');return {ideas:[].map.call(N.sheet.el.querySelectorAll('.r18-idea'),function(x){return x.textContent}),ph:i.value,sel:i.selectionStart===0&&i.selectionEnd===i.value.length&&i.value.length>0,cardName:(N.sheet.el.querySelector('#r18npcard .r18-card__name')||{}).textContent,next:!!g&&!g.disabled,plh:i.placeholder,step:N.step,col:N.col,goal:N.pre&&N.pre.goal,auto:N.m.auto,freq:N.m.freq,home:P8.screen(),layer:!document.getElementById('s-r19ob')||document.getElementById('s-r19ob').hidden}})()")
+        ok('r19 · the one question · %s: sign-up ends on Home with New Pool open at step 1, "%s" in the field as real text, selected (typing replaces it), the card reading it and Next live; three other ideas under it (19c: %s)%s%s%s' % (q, w[0], v and ', '.join(v['ideas']), ', red' if w[1] else '', ', a goal suggested ($%s)' % w[2] if w[2] else '', ', Add automatically suggested monthly' if w[3] == 'monthly' else ', once (nothing automatic)' if w[3] == 'once' else ''),
+           bool(v) and len(v['ideas']) == 3 and w[0] not in v['ideas'] and v['ph'] == w[0] and v['sel'] and v['cardName'] == w[0] and v['next'] and v['plh'] == 'Pool name' and v['step'] == 1 and v['home'] == 'home' and v['layer'] and (not w[1] or v['col'] == w[1]) and (not w[2] or v['goal'] == w[2]) and (w[3] != 'monthly' or (v['auto'] and v['freq'] == 'monthly')) and (w[3] != 'once' or not v['auto']), v)
         if q == 'trip':
             tapc(S, '#r18npgo', ms=900)
             ok('r19 · …a trip\'s step 2 shows the goal suggested ("$1,200 suggested")', S.ev("document.getElementById('r18goalv').textContent") == '$1,200 suggested', S.ev("(document.getElementById('r18goalv')||{}).textContent"))
@@ -1783,12 +1829,13 @@ def check19(b):
         S = Session(b, A + 'ob=%s&r19=invited' % ob, scale=1); S.run(2000); until19(S, 'dest:jump', 0, cap=90000); L18a = len(S.ev(LOGJS) or [])
         L = S.ev(LOG19); pgs = [x[3:] for x in L if x.startswith('pg:') and not x.startswith('pg:back')]
         i0 = pgs.index('welcome') if 'welcome' in pgs else -1; seq = pgs[i0 + 1:]
-        S.run(3600); L18 = S.ev(LOGJS)
+        S.run(3600); L18 = S.ev(LOGJS); peak = S.ev("R18.SPL.peak")
         jumped = 'join:tap' in L18 and 'jump:entry' in L18 and 'jump:line' in L18 and not S.ev("!!document.querySelector('.r18-invsh')") and S.ev("P8.screen()") == 'pool'
         if ob == '1':
             ok('r19 · option 1 · the invited path reaches the cannonball only after the trust steps (%s → Jump in)' % ' → '.join(seq), 'dest:jump' in L and all(k in seq for k in ('why', 'details', 'check', 'bank', 'linked')) and jumped, (seq, L18[-6:]))
         else:
             ok('r19 · option %s · the invite welcome is the yes: %d screens (%s), then the last one\'s Continue plays the cannonball straight into her Pool (the splash, "You jumped in"); no second invite sheet, no question, no trust steps' % (ob, len(seq), ' → '.join(seq)), 'dest:jump' in L and len(seq) <= 6 and 'question' not in seq and 'why' not in seq and jumped, (seq, L18[-6:]))
+        ok('r19 · option %s · the cannonball after sign-up plays R18f\'s filled crown (R18\'s own splash: the crown\'s peak %spt, 50–70)' % (ob, peak and round(peak)), bool(peak) and 50 <= peak <= 70, peak)
         ok('r19 · option %s · no notification ask during sign-up' % ob, not [x for x in L if x.startswith('softask')], [x for x in L if x.startswith('softask')])
         S.close()
     S = Session(b, A + 'ob=2&r19=invited', scale=1); S.run(2000); until19(S, 'softask:joined', 600, cap=90000)
@@ -1832,9 +1879,13 @@ def check19(b):
         if ob == '3':
             until19(S, 'card3:off', 0); L = S.ev("R19.log.filter(function(l){return /^card3:(peel|off)$/.test(l[0])}).map(function(l){return l[1]})")
             ok('r19 · option 3 · the check passes: the cover peels off with the locked peel and its haptic crescendo, gone in under 1.2s (%dms)' % (L[-1] - L[0]), len(L) == 2 and L[-1] - L[0] < 1200 and 'hap:crescendo' in S.ev(LOG19) and S.ev("document.querySelector('.r19-tsh .r19-pw').classList.contains('is-peeled')"), L)
-            g = S.ev("(function(){var e=R19.flow().cur().el,c=e.querySelector('#r19chkc');return [e.querySelector('.r19-h').textContent,c.classList.contains('is-gone')&&c.getBoundingClientRect().height<1,e.querySelector('#r19chkst').textContent]})()")
-            ok('r19 · option 3 · "You\'re verified" has no circle check: the peel is the success, with "It\'s really you."', g[0] == 'You’re verified' and g[1] and g[2] == 'It’s really you.', g)
+            g = S.ev("(function(){var e=R19.flow().cur().el,c=e.querySelector('#r19chkc');return [e.querySelector('.r19-h').textContent,c.classList.contains('is-gone')&&c.getBoundingClientRect().height<1,e.querySelector('.r19-sub').textContent,e.querySelector('#r19chkst').hidden]})()")
+            ok('r19 · option 3 · "You\'re verified" has no circle check: the peel is the success; "It\'s really you." lives in the subline (19c)', g[0] == 'You’re verified' and g[1] and g[2] == 'It’s really you. Next, your bank.' and g[3], g)
         S.run(1600)
+        if ob == '3':
+            v = S.ev("(function(){var e=R19.flow().cur().el,g=e.querySelector('#r19go'),r=g&&g.getBoundingClientRect(),sb=e.querySelector('.r19-sub');return {n:R19.flow().cur().name,h:e.querySelector('.r19-h').textContent,sub:sb.textContent,al:getComputedStyle(sb).textAlign,st:e.querySelector('#r19chkst').hidden,go:g&&g.textContent,on:g&&!g.disabled,low:r&&r.bottom>innerHeight-140,person:!!e.querySelector('.r19-dock [data-r19=person]')}})()")
+            ok('r19 · option 3 · "You\'re verified" (19c): the subline left-aligned under the title, "It\'s really you. Next, your bank."; no lone centred line; the sun Continue low like every step, Talk to a person under it; it waits for the tap', v['n'] == 'check' and v['h'] == 'You’re verified' and v['sub'] == 'It’s really you. Next, your bank.' and v['al'] in ('left', 'start') and v['st'] and v['go'] == 'Continue' and v['on'] and v['low'] and v['person'], v)
+            tapc(S, '#r19go', ms=900)
         ok('r19 · option %s · then "Add money from your bank": a search, example banks as plain rows with initials circles, the manual route "Add by account number instead · Takes 1–2 business days"' % ob, S.ev("(function(){var e=R19.flow().cur().el;return e.getAttribute('data-pg')==='bank'&&[].map.call(e.querySelectorAll('.r19-bank__n'),function(x){return x.textContent}).join('|')==='Example Bank|Sample Credit Union|Demo Savings|Example Federal'&&e.querySelectorAll('.r19-bank__i').length===4&&/Add by account number instead/.test(e.textContent)&&/Takes 1–2 business days/.test(e.textContent)})()"))
         S.ev("(function(){var q=document.getElementById('r19bq');q.value='demo';q.dispatchEvent(new Event('input'))})()"); S.run(100)
         ok('r19 · option %s · …the search narrows the banks ("demo": Demo Savings)' % ob, S.ev("[].filter.call(document.querySelectorAll('#r19banks li'),function(l){return !l.hidden}).length") == 1)
@@ -1925,14 +1976,16 @@ def check19(b):
     S = Session(b, A + 'new=1&ob=3&path=invited', scale=1); S.run(2400); tapc(S, '[data-r19="getcard"]', ms=900)
     ok('r19 · option 3 · "Get your card" starts the same sheet', S.ev("!!document.querySelector('.r19-tsh--3')"))
     S.close()
-    # ---- the empty Home (19b): New Pool in a card-shaped sky-2 slot where the first card lands, under "Your first Pool goes here"; option 3 shows no card ----
-    for ob in '123':
-        S = Session(b, A + 'new=1&ob=%s' % ob, scale=1); S.run(2400)
-        v = S.ev("""(function(){var s=document.getElementById('s-home'),sl=s.querySelector('.r19-slot'),h=sl&&sl.querySelector('.r19-empty__h'),g=sl&&sl.querySelector('.r19-empty__go'),tb=document.querySelector('#tabbar .p8-fab')||document.getElementById('tabbar');if(!sl)return null;
-          var r=sl.getBoundingClientRect(),gr=g.getBoundingClientRect(),hr=h.getBoundingClientRect(),tr=tb.getBoundingClientRect();
-          return {ratio:+(r.width/r.height).toFixed(2),bg:getComputedStyle(sl).backgroundColor,h:h.textContent,inside:gr.top>=r.top&&gr.bottom<=r.bottom,under:gr.top>hr.bottom,gap:Math.round(tr.top-gr.bottom),go:g.textContent,cards:s.querySelectorAll('.r18-card, .r19-yc, .r16-pw').length}})()""")
-        ok('r19 · option %s · an empty Home: "Your first Pool goes here" and New Pool under it, inside a card-shaped sky-2 slot where the first card will land (%s:1), never down by the tab bar (%spt above the +); %s' % (ob, v and v['ratio'], v and v['gap'], 'no card without a Pool' if ob == '3' else 'no card'),
-           bool(v) and 1.45 <= v['ratio'] <= 1.65 and v['bg'] == 'rgb(169, 228, 255)' and v['h'] == 'Your first Pool goes here' and v['inside'] and v['under'] and v['gap'] >= 200 and v['go'] == 'New Pool' and v['cards'] == 0, v)
+    # ---- the empty Home (19c): New Pool in a card-shaped sky-2 slot where the first card lands, under "Your first Pool goes here", anchored low:
+    #      the sun's centre about 480–520 down at 844 (about 60% at 664), clear of the tab bar; option 3 shows no card ----
+    for ob, h in (('1', 844), ('2', 844), ('3', 844), ('2', 664)):
+        S = Session(b, A + 'new=1&ob=%s' % ob, h=h, scale=1); S.run(2400)
+        v = S.ev("""(function(){var s=document.getElementById('s-home'),sl=s.querySelector('.r19-slot'),hh=sl&&sl.querySelector('.r19-empty__h'),g=sl&&sl.querySelector('.r19-empty__go'),tb=document.getElementById('tabbar'),fab=document.querySelector('#tabbar .p8-fab')||tb;if(!sl)return null;
+          var r=sl.getBoundingClientRect(),gr=g.getBoundingClientRect(),hr=hh.getBoundingClientRect(),tr=tb.getBoundingClientRect(),fr=fab.getBoundingClientRect();
+          return {ratio:+(r.width/r.height).toFixed(2),bg:getComputedStyle(sl).backgroundColor,h:hh.textContent,inside:gr.top>=r.top&&gr.bottom<=r.bottom,under:gr.top>hr.bottom,cy:Math.round(gr.top+gr.height/2),clear:Math.round(Math.min(tr.top,fr.top)-r.bottom),go:g.textContent,cards:s.querySelectorAll('.r18-card, .r19-yc, .r16-pw').length}})()""")
+        lo, hi = (480, 520) if h == 844 else (round(h * 0.6) - 24, round(h * 0.6) + 12)
+        ok('r19 · option %s · 390 × %d · an empty Home: "Your first Pool goes here" and New Pool under it, inside a card-shaped sky-2 slot where the first card will land (%s:1), anchored low: the sun\'s centre %spt down (%d–%d), the slot %spt clear of the tab bar; %s' % (ob, h, v and v['ratio'], v and v['cy'], lo, hi, v and v['clear'], 'no card without a Pool' if ob == '3' else 'no card'),
+           bool(v) and 1.45 <= v['ratio'] <= 1.65 and v['bg'] == 'rgb(169, 228, 255)' and v['h'] == 'Your first Pool goes here' and v['inside'] and v['under'] and lo <= v['cy'] <= hi and v['clear'] >= 16 and v['go'] == 'New Pool' and v['cards'] == 0, v)
         S.close()
     # ---- You (19b): the locked path, step 1 at the bottom, the water filling it from the bottom; path-node circles ----
     for path, rows in (('solo', ['A week together', 'Your first moment', 'Start your first Pool', 'On Pool']), ('invited', ['A week together', 'Your first moment', 'Say hi', 'Jumped in', 'On Pool'])):
@@ -1987,9 +2040,10 @@ def matrix19(b):
     """the contrast rule on the new surfaces: the welcome's cards on the sky, the invite's card, option 3's card at the top of the sheet, Your card on Home"""
     import io
     rows = []
-    for name, link, sel, skip, h in (('welcome front card (Friday dinners)', A + 's=welcome&still=1', '.r19-fc:nth-child(3) .r18-card', ('bottom', 'left', 'right'), 844),
-                                     ('welcome back card left (Apartment 4B)', A + 's=welcome&still=1', '.r19-fc:nth-child(1) .r18-card', ('bottom', 'right', 'top'), 844),
-                                     ('welcome back card right (Cabin weekend)', A + 's=welcome&still=1', '.r19-fc:nth-child(2) .r18-card', ('bottom', 'left', 'top'), 844),
+    for name, link, sel, skip, h in (('welcome front card (Friday dinners)', A + 's=welcome&still=1', '.r19-fc:nth-child(2) .r18-card', ('bottom',), 844),
+                                     ('welcome back card (Cabin weekend; its part above the front card)', A + 's=welcome&still=1', '.r19-fc:nth-child(1) .r18-card', ('bottom',), 844),
+                                     ('welcome front card at 664', A + 's=welcome&still=1', '.r19-fc:nth-child(2) .r18-card', ('bottom',), 664),
+                                     ('welcome back card at 664', A + 's=welcome&still=1', '.r19-fc:nth-child(1) .r18-card', ('bottom',), 664),
                                      ('invite welcome card', A + 's=welcome&path=invited&still=1', '.r19-fc .r18-card', ('bottom', 'left', 'right'), 844),
                                      ('option 3 card (sheet)', A + 'ob=3&new=1&path=invited&s=pool&p=cabin&first=1&trust=why', '.r19-cw .r18-card', (), 844), ('option 3 card, peeled (sheet)', A + 'ob=3&new=1&path=invited&s=pool&p=cabin&first=1&trust=bank', '.r19-cw .r18-card', (), 844),
                                      ('Your card strip on Home (option 3, in a Pool)', A + 'ob=3&new=1&path=invited', '#s-home .r19-yc', ('bottom',), 844)):
@@ -1997,12 +2051,14 @@ def matrix19(b):
         r = S.ev("(function(){var c=document.querySelector(%s);if(!c)return null;var q=c.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom]})()" % json.dumps(sel))
         if r and name.startswith('Your card strip'):
             r[3] = r[1] + 58  # only its top strip shows above the Pool's card
+        if r and name.startswith('welcome back card'):
+            r[3] = S.ev("document.querySelector('.r19-fc:nth-child(2) .r18-card').getBoundingClientRect().top") - 1  # only its part above the front card shows
         im = Image.open(io.BytesIO(S.pg.screenshot())).convert('RGB')
         e = card_edges(im, r) if r else {}
         use = {k: v for k, v in e.items() if k not in skip}
         w = min(v[0] for v in use.values()) if use else None
         rows.append({'surface': name, 'worst': w, 'edges': e, 'skip': list(skip)})
-        ok('r19 · contrast · %s: worst edge ΔE00 %s ≥ %d (%s)%s' % (name, w, PASS_DE, ', '.join('%s %s' % (k, v[0]) for k, v in e.items()), (' · its bottom is behind the Pool\'s card, not counted' if name.startswith('Your card strip') else ' · the edges in the water or behind the front card are not counted') if skip else ''), w is not None and w >= PASS_DE, e)
+        ok('r19 · contrast · %s: worst edge ΔE00 %s ≥ %d (%s)%s' % (name, w, PASS_DE, ', '.join('%s %s' % (k, v[0]) for k, v in e.items()), (' · its bottom is behind the Pool\'s card, not counted' if name.startswith(('Your card strip', 'welcome back')) else ' · its bottom edge is in the water, not counted') if skip else ''), w is not None and w >= PASS_DE, e)
         S.close()
     (OUT / 'contrast19.json').write_text(json.dumps(rows, indent=1))
 

@@ -12,28 +12,28 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=19b';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
-  var KEY = 'r19b-ratings';                           /* where the ratings live in localStorage (this round's own) */
+  var V = '?v=19c';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var KEY = 'r19c-ratings';                           /* where the ratings live in localStorage (this round's own) */
   var APP = function () { return window.R19; };       /* the round's API: .play(kind) */
   var OBQ = function () { var v = qs.get('ob'); return /^[123]$/.test(v || '') ? v : '2'; };
-  var LINK = function (opt, extra) { return location.pathname + '?s=welcome&ob=' + opt + (extra || '') + '&v=19b&review=1'; };
+  var LINK = function (opt, extra) { return location.pathname + '?s=welcome&ob=' + opt + (extra || '') + '&v=19c&review=1'; };
   var CUR1 = OBQ;
   var LINK2 = LINK, CUR2 = CUR1;
   var NEEDS = {};
   /* plays that need a reload (a different start, or &idv=): the panel opens them as links, keeping the current option */
   var URLS = {
-    signup: function () { return location.pathname + '?ob=' + OBQ() + '&r19=signup&v=19b'; },
-    invited: function () { return location.pathname + '?ob=' + OBQ() + '&r19=invited&v=19b'; },
-    firstadd: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19b'; },
-    scan: function () { return location.pathname + '?ob=' + OBQ() + '&idv=scan&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19b'; },
-    review: function () { return location.pathname + '?ob=' + OBQ() + '&idv=review&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19b'; },
-    returning: function () { return location.pathname + '?ob=' + OBQ() + '&r19=returning&v=19b'; },
-    question: function () { return location.pathname + '?ob=' + OBQ() + '&s=signup&at=question&v=19b'; },
-    you: function () { return location.pathname + '?ob=' + OBQ() + '&s=you&new=1&path=invited&v=19b'; },
-    softask: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&first=1&r19=softask&v=19b'; }
+    signup: function () { return location.pathname + '?ob=' + OBQ() + '&r19=signup&v=19c'; },
+    invited: function () { return location.pathname + '?ob=' + OBQ() + '&r19=invited&v=19c'; },
+    firstadd: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19c'; },
+    scan: function () { return location.pathname + '?ob=' + OBQ() + '&idv=scan&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19c'; },
+    review: function () { return location.pathname + '?ob=' + OBQ() + '&idv=review&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19c'; },
+    returning: function () { return location.pathname + '?ob=' + OBQ() + '&r19=returning&v=19c'; },
+    question: function () { return location.pathname + '?ob=' + OBQ() + '&s=signup&at=question&v=19c'; },
+    you: function () { return location.pathname + '?ob=' + OBQ() + '&s=you&new=1&path=invited&v=19c'; },
+    softask: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&first=1&r19=softask&v=19c'; }
   };
   /* Round 19 · onboarding and sign-up (r19/BRIEF.md, 20 Dec): one choice (when the trust moment happens), then everything new */
-  var ROUND = { title: 'Round 19 · Onboarding and sign-up', handle: '19b', status: 'Two first impressions (on your own, and from Kayla’s invite) and one trust moment (the check and your bank). Three options for when the trust moment happens; everything else is shared. Every screen is new.',
+  var ROUND = { title: 'Round 19 · Onboarding and sign-up', handle: '19c', status: 'Two first impressions (on your own, and from Kayla’s invite) and one trust moment (the check and your bank). Three options for when the trust moment happens; everything else is shared. Every screen is new.',
                 optsTitle: 'When the trust moment happens', optsSub: 'Tap one to start sign-up with it, on your phone. Each one’s whole trust moment, moving, is under New.',
                 topTitle: '', topSub: '',
                 changesTitle: 'New', changesSub: 'No before: every screen is new. Each with its clip or its steps.' };
@@ -45,14 +45,14 @@
   /* new (no before) */
   var CHANGES = [
     { title: 'The trust moment in each option, moving', fresh: true, clipsOnly: true, clips: ['k-ob1', 'k-ob2', 'k-ob3'], caps: ['1 · At the door', '2 · At the first add', '3 · With your card'], play: 'firstadd' },
-    { title: 'Signing up on your own', fresh: true, steps: [['s-welcome', 'The welcome: three example Pools riding the water, every word above the line'], ['s-phone', 'Your number'], ['s-code', 'The code, filled in from Messages'], ['s-face', 'Your face drops into the water'], ['s-at', 'Your @, checked as you type'], ['s-bday', 'Your birthday on the wheel']],
+    { title: 'Signing up on your own', fresh: true, steps: [['s-welcome', 'The welcome: two example Pools riding the water, every word above the line'], ['s-phone', 'Your number'], ['s-code', 'The code, filled in from Messages'], ['s-face', 'Your face drops into the water'], ['s-at', 'Your @, checked as you type'], ['s-bday', 'Your birthday on the wheel']],
       clips: ['k-signup'], caps: ['Sign up on your own (option 2)'], play: 'signup' },
     { title: 'The one question and the New Pool it opens', fresh: true, steps: [['s-question', 'What’s your first Pool for?'], ['s-np-trip', 'A trip: “Cabin weekend” filled in and selected, Next ready'], ['s-np-home', 'Roommates: “Apartment 4B”, monthly'], ['s-dx-look', 'Just looking: Discover’s Hangouts']], play: 'question' },
     { title: 'From Kayla’s invite', fresh: true, steps: [['s-invite-welcome', 'Her invite is the welcome: who’s in, the plan, Jump in'], ['s-jump', 'After your birthday, the cannonball into her Pool'], ['s-softask', 'After the first minute: notifications, a soft ask'], ['s-you', 'You: your path, two steps done, filling from the bottom']],
       clips: ['k-invited'], caps: ['From her invite to the cannonball (option 2)'], play: 'invited' },
     { title: 'The check and your bank', fresh: true, steps: [['s-why', 'Why, in one screen'], ['s-details', 'Your details, the SSN hidden'], ['s-check', 'The check: the water rises'], ['s-bank', 'Example banks, and the manual route'], ['s-handoff', 'You sign in at your bank, not here'], ['s-add', 'Back to the add: only Today while Add automatically is off'], ['s-add-on', 'Turn it on: the schedule slides in']], play: 'firstadd' },
     { title: 'When the check needs more', fresh: true, steps: [['s-scan', 'A photo of your ID, auto-captured'], ['s-selfie', 'A selfie in a circle'], ['s-photos', 'Checking your photos: you can leave'], ['s-review', 'A closer look: never a dead end']], play: 'scan' },
-    { title: 'Someone new, and someone coming back', fresh: true, steps: [['s-home', 'An empty Home: the slot where your first card lands'], ['s-home3', 'Option 3, in a Pool: “Your card” behind the Pool’s card'], ['s-faceid', 'Face ID, after the first add'], ['s-person', 'Talk to a person, from every trust screen'], ['s-return', 'I have an account: phone, code, Face ID']], play: 'returning' }];
+    { title: 'Someone new, and someone coming back', fresh: true, steps: [['s-home', 'An empty Home: the slot where your first card lands, New Pool in thumb reach'], ['s-home3', 'Option 3, in a Pool: “Your card” behind the Pool’s card'], ['s-faceid', 'Face ID, after the first add'], ['s-person', 'Talk to a person, from every trust screen'], ['s-return', 'I have an account: phone, code, Face ID']], play: 'returning' }];
   var SEE = [['signup', 'Sign up on your own'], ['invited', 'Come from Kayla’s invite'], ['firstadd', 'Your first add'], ['scan', 'When the ID needs a photo'], ['review', 'A closer look'], ['returning', 'Come back to your account']];
   var RATE = [['OPT-1', 'Option 1 · At the door'], ['OPT-2', 'Option 2 · At the first add'], ['OPT-3', 'Option 3 · With your card'], ['WELCOME', 'The first impression (the welcome)'], ['QUESTION', 'The one question and its New Pool'], ['INVITED', 'The invited path'], ['TRUST', 'The check and the bank screens']];
   var KEEPS = [['facedrop', 'Your face drops into the water', 'k-facedrop'], ['codefill', 'The code fills in from Messages', 'k-codefill'], ['softask', 'Notifications: a soft ask after the first minute', 's-softask'],

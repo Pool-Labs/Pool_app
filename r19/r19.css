@@ -49,8 +49,11 @@
 .r19-fan { position: absolute; z-index: 1; left: 0; right: 0; bottom: calc(var(--sea) - 9px); height: 1px; } /* each card's bottom 9pt under the surface */
 .r19-fc { position: absolute; left: 50%; bottom: 0; width: var(--w); transform: translateX(-50%); transform-origin: 50% 100%; will-change: transform; }
 .r19-fc .r18-card { box-shadow: var(--shadow-float); }
+/* 19c: the back card shows its name and amount whole; what the front card hides of it (the faces, "3 in") is hidden, so nothing reads cut.
+   The invite welcome drops its card's face stack: the going row says who's in, Kayla's face who invited you */
+.r19-fc--back .r18-card__faces, .r19-fc--back .r18-card__meta, .r19-pg--welcome.is-invite .r18-card__faces { visibility: hidden; }
 .r19-fc__face { position: absolute; z-index: 9; right: -10px; top: -22px; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #fff, var(--shadow-float); }
-.r19-wel__dock { position: absolute; z-index: 3; left: var(--spacing-page); right: var(--spacing-page); bottom: calc(var(--k-safe-b) + clamp(16px, (var(--sea) - 260px) / 2 + 16px, 72px)); display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-xs); will-change: transform; }
+.r19-wel__dock { position: absolute; z-index: 3; left: var(--spacing-page); right: var(--spacing-page); bottom: calc(var(--k-safe-b) + clamp(24px, (100dvh - 664px) * 0.22 + 24px, 64px)); /* 19c: fixed low in the thumb zone; the water follows it */ display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-xs); will-change: transform; }
 .r19-wel__dock .r17-sun { box-shadow: var(--shadow-float); }
 .r19-tb--sea { color: var(--color-ink); }
 
@@ -114,10 +117,12 @@
 .r19-young[hidden] { display: none; }
 
 /* ---------- the one question: six large rows ---------- */
-.r19-qs { list-style: none; margin: var(--spacing-lg) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-sm); }
-.r19-q { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 60px; padding: var(--spacing-sm) var(--spacing-lg) var(--spacing-sm) var(--spacing-md); border: 0; border-radius: var(--rounded-sm); background: var(--color-bg); box-shadow: var(--shadow-hairline); text-align: left; color: var(--color-ink); transition: transform var(--duration-fast) var(--ease); }
-.r19-q:active { transform: scale(.98); }
-.r19-q__i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-sky-3); }
+.r19-qs { list-style: none; margin: var(--spacing-lg) 0 0; padding: 0; display: flex; flex-direction: column; }
+/* 19c: the familiar iOS list on the sky: rows with line-tint hairlines between them (no white boxes), the same 60pt target */
+.r19-qs li + li { border-top: 1px solid var(--color-line-tint); }
+.r19-q { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 60px; padding: var(--spacing-sm) 0; border: 0; border-radius: 0; background: none; text-align: left; color: var(--color-ink); -webkit-tap-highlight-color: transparent; }
+.r19-q:active { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.r19-q__i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-bg); box-shadow: var(--shadow-hairline); }
 .r19-q__i .r18-i { width: 22px; height: 22px; }
 .r19-q__t { flex: 1; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
 .r19-chev { width: 18px; height: 18px; color: var(--color-ink-3); }

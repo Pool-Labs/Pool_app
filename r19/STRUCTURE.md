@@ -1,6 +1,26 @@
-# Round 19 · Onboarding and sign-up (19b)
+# Round 19 · Onboarding and sign-up (19c)
 
-Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r19.css` load after `r18.*`; everything is `?v=19b` (`index.html`, `j/`, `j2/`, `j3/`, the panel, the share link). R18's switches stay at their defaults (Messages sun 1, Hangouts, Add my $50; the params still work, the panel never shows them). Not committed.
+Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r19.css` load after `r18.*`; everything is `?v=19c` (`index.html`, `j/`, `j2/`, `j3/`, the panel, the share link). R18's switches stay at their defaults (Messages sun 1, Hangouts, Add my $50; the params still work, the panel never shows them). Not committed.
+
+## 19c · fix pass 2 (`FIXES-2.md`, judge pass 2 and the iPhone 15); everything not named stays as 19b
+1. **Welcome cards**: two, not three. Friday dinners (red) in front rides the water (its bottom about 9pt under the mean surface). Cabin weekend sits behind it, 86% of its width, its right edge on the front card's (so it reads further back, up and to the right). It sits up by its amount's foot plus 12pt, so its name and "$340" read whole; its faces and "3 in" (behind the front card) are hidden so nothing reads cut. Apartment 4B is gone. The swell is lower (2.6, from 3.6) and the roll is capped at 3°. The check samples 18 frames of the motion: water never reaches a word, a face or "3 in", the swell under the stack stays under 8pt, and the back card's words stay whole (by hit-testing every corner).
+2. **Welcome water**: Get started is fixed low in the thumb zone, where it was: its top at 681 at 844, 540 at 664. The waterline sits 96pt above it (64 on a short screen, less if the words need room). The stack rides that line and the words come down to meet the stack, never leaving more than about 116pt under the logo. At 844 the bands are about 90 (logo to headline), 46 (the words to the stack) and 96 (the water above Get started).
+3. **Option 3, "You're verified"**: the subline, left-aligned under the title, is "It's really you. Next, your bank." The lone centred line is gone. The sun Continue sits low like every step (off while checking, on once verified) and goes to the bank; Talk to a person stays under it. Option 3 no longer moves on by itself; options 1 and 2 still do, with the circle check.
+4. **Empty Home**: the slot is anchored low, so the New Pool sun's centre is about 60% down (about 500 at 844, about 390 at 664), at least 24pt clear of the tab bar. The invited variant sits in the same place.
+5. **Invite welcome**: the card's face stack is hidden on this screen only. The going row says who's in; Kayla's face says who invited you.
+6. **Faces**: the selfie, the camera and the picker's first photo use `img/you-face.webp`, re-cut tight from the repo's `peace.webp`: one front-facing face, eyes to camera, nobody else. It is the same person as `you.webp`, at 280px. Mia is `img/mia.webp`, a front-facing crop of `img/r8/trail.webp` (168px).
+7. **The question**: the six answers are list rows on the sky with line-tint hairlines between them (iOS's list). The icon circles are white; there are no white boxes. The same 60pt target and the same tap haptic.
+8. **New Pool ideas**: three other ideas for each kind, never the pre-filled name:
+   - a trip: Beach house, Spring trip, Lake days
+   - roommates: Our place, House stuff, Move-in day
+   - nights out: Karaoke night, Game nights, Taco Tuesdays
+   - a gift: Coach's gift, Graduation gift, Wedding gift
+   - an event: Birthday party, Tailgate, Spring formal
+9. **Option 3 at 390 × 664**: Continue already shows without scrolling on the details and bank steps (dock top 540 of 664), so the card keeps its size (200 × 126). A check now asserts this. The SSN field and the bank list's manual route scroll under the dock (see doubts).
+10. **Harness**:
+    - The code stills (`r19-code`, `kb-r19-code`, `s664-code`) are now shot as the autofill lands (`lead19()`), and a check asserts they show the code screen.
+    - The sign-up clip starts on the welcome.
+    - `r19-jump` is R18f's filled crown. The splash code is identical to `r18/r18.js`, and the frame matches R18's own `after-jump-3`. A check reads the crown's peak (50–70pt) on the cannonball after sign-up.
 
 ## 19b · fix pass 1 (`FIXES-1.md`, from the three judges); everything not named stays as 19a
 1. **New Pool after the question**: the pre-filled name is real text in the field, selected (typing replaces it), so the card reads "Cabin weekend" and Next is live; the placeholder is "Pool name" again. Step 2 shows the suggested goal (trip $1,200, gift $150, event $600).
@@ -89,7 +109,7 @@ The signature action is an add or a spend the group sees (cue → action → out
 - **The sign-up pages keep a stepped-back page for Back but park its ids** (`data-pid`), so only the page in view has `#r19go`, `#r19ssn`…
 - **Example labels**: "Example" once in each screen's top row (the sheet's top row in options 2 and 3). The bank names label themselves (Example Bank, Sample Credit Union, Demo Savings, Example Federal), so the bank list carries no second label; the address list ends with "Example addresses", the photo picker says "Example photos", the camera "Example camera" and the bank's own grey screen "Example bank screen", because each sits over its page's top row.
 - **The ID frame, the selfie and the camera** (19b) sit on a light sky-2 viewfinder (never a dark screen); the face is a 2× crop of the repo's own `peace.webp`.
-- **Talk to a person** is Mia (an existing example face, `img/go-ama.webp`), a quiet text button on every trust screen, the sun on the closer-look screen.
+- **Talk to a person** is Mia (19c: a front-facing crop of the repo's `trail.webp`, `img/mia.webp`), a quiet text button on every trust screen, the sun on the closer-look screen.
 - **The bank's own sign-in** is a neutral grey sheet (#E9EBEE) with the bank's dark grey button: the one sheet that isn't Pool's sky, on purpose (it is the bank's screen, labelled).
 - **The +**: the trust sheet opens at Review with the amount kept; it ends with Continue back to the Review (the add lands the usual way).
 
@@ -101,7 +121,10 @@ The signature action is an add or a spend the group sees (cue → action → out
 - Haptics are faked through R12's tick (the switch trick, up to iOS 26.4); the build uses Core Haptics (BUILD-NOTES.md).
 - The ID and selfie capture and the code autofill are timed mocks; nothing reads a camera.
 - Not checked on a real iPhone.
-- The 2× face comes from a film-look photo (`peace.webp`, 480px): sharp enough at 120–140pt, grainy by nature; a real selfie would be the camera's own.
+- The 2× face comes from a film-look photo (`peace.webp`, 480px): the tight 19c crop is a 126px source upscaled to 280, so it is soft and grainy at 140pt. The repo has no larger front-facing face.
+- Mia is the same young woman as R18's "Dani" (Requests; `go-dani.webp`), re-cut from `trail.webp`. She is the only other front-facing, eyes-forward face in the repo that isn't the flash photo's open-mouthed party shot. R19's screens never show Dani, but the prototype as a whole does.
+- 19c's empty Home: anchoring the slot low leaves about 285pt of empty sky between "Pools" and the slot at 844. That is the trade for the thumb.
+- 19c, option 3 at 664: Continue is in view, but the SSN field scrolls under the dock. Fitting it would need the card at about 120 wide, where its cover's words drop below 13pt.
 - The "You" path's water and the Home slot use sky 2 on sky 3 (ΔE00 about 7): a soft difference by design (a slot, not a card), with a 1px line inset.
 - The empty Home's New Pool now sits high, in the slot (19b, the judges' call), out of the thumb's easiest reach; the + in the tab bar is still there low.
 - A new person's Home and Discover are sky to the bottom while the same screens elsewhere in the prototype still fade to white (R21's pass).
@@ -110,4 +133,4 @@ The signature action is an add or a spend the group sees (cue → action → out
 ## The harness (`tools/judge.py`, from r18's)
 `stills` (r19-*, s664-*, kb-r19-* at 390 × 330, plus R18's og images), `clips` (ex-r19-ob1|ob2|ob3|signup|invited|facedrop|codefill|fancards), `review` (the panel's assets), `checks` (R19's, the new surfaces' contrast, then all of R18's as regression). Stills and clips in `/home/claude/judge/r19/`.
 
-**Checks (19b): 1610 of 1610 pass** (`/home/claude/judge/r19/checks.json`): 827 of R19's own (19a's 775, reworked where 19b changed a screen, plus the 19b checks listed above) and all 783 of R18's as regression. Clips are encoded with Pillow's animated WebP, a keyframe every 6 frames (ffmpeg's encoder let a faded screen ghost on).
+**Checks (19c): 1621 of 1621 pass** (`/home/claude/judge/r19/checks.json`): 838 of R19's own (19b's, reworked where 19c changed a screen, plus the 19c checks: the welcome's motion over 18 frames, its empty bands, the invite's single face stack, You're verified's subline and Continue, the empty Home's anchor at 844 and 664, the question's list rows, the ideas, option 3 at 664, the code stills, the cannonball's crown) and all 783 of R18's as regression. Clips are encoded with Pillow's animated WebP, a keyframe every 6 frames.

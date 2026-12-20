@@ -28,6 +28,16 @@ Read this with `DESIGN.md` (the system) and `DESIGN-PLAN.md` (the rounds and the
 - Streaks and rewards never touch money; celebrate the group, never a dollar amount (Robinhood's Massachusetts settlement is the warning case).
 - A card shown in a chat, an invite or a link preview never carries a holder name or card number.
 
+## Onboarding and the trust moment (R19, 20 Dec; the design is in `r19/`)
+- **Talk to a person must be real.** Every trust screen promises a named person who replies in minutes (the biggest complaint in `r19/COMPLAINTS.md`: no human). Staff it before launch (founders at first), with an honest reply time shown from live data; never a bot dressed as a person.
+- **The code fills itself:** SMS one-time codes with `textContentType = .oneTimeCode` and the domain-bound SMS format, so iOS offers the code above the keyboard. Phone sign-in through the identity partner, with a fallback for a wrong number.
+- **The check:** an identity-verification vendor through the card partner (name, birthday, address, SSN last 4 first; a photo of the ID and a selfie only when the data doesn't match; a manual review with a stated time, never a dead end). Pick the vendor for pass rate on young people with thin files. Every state in `r19/` (`idv=scan`, `idv=review`) maps to a real vendor state.
+- **Linking a bank:** a bank-linking partner (Plaid-like) in its own handoff, plus the manual route (routing and account number, with small test deposits). The design shows only example banks; the build shows the partner's real list.
+- **Timing is always honest:** bank adds say "on its way, usually 1–3 business days" from the partner's real estimate; no "instant" anywhere. Add automatically is off by default, shows its whole schedule, reminds the day before, and stops any time.
+- **Invites reach the Pool first:** the invite link is a deferred deep link (and later an App Clip), so a friend who installs from Kayla's link lands on her invite, signs up with only the basics, and is in her Pool before any money step. The trust sheet comes at the first add.
+- **Face ID** is asked right after the first add, to open Pool; notifications are asked after the first useful moment with a soft ask first.
+- **Under 18:** the birthday step stops sign-up kindly; check what the card partner allows before deciding on teen accounts.
+
 ## Testing before anyone touches it
 - One Maestro flow per promise (and per competitor complaint we answer), run on the smallest and largest iPhone; count taps against Venmo and Splitwise for "start a group and add money".
 - Sentry (crashes) and TelemetryDeck or PostHog (screens reached, where people stop) in place before the first tester.
@@ -47,5 +57,6 @@ Read this with `DESIGN.md` (the system) and `DESIGN-PLAN.md` (the rounds and the
 
 ## Still open in design (the build waits on these)
 - From the 18g board: which way the Messages sun comes alive (Sunlight, Sunrise or Afloat), Hangouts or Public Pools, Add my $50 or Deposit $50.
+- From the R19 board: when the trust moment happens (at the door, at the first add, or with your card); the judges pick "with your card".
 - R20: You and settings (account deletion lives here), notifications, leaving a Pool, moving money out, empty, loading and error states, Moments' "You're all caught up", and a Pool's ending with its recap.
 - R21: the whole-app pass (the older white screens listed in `r18/STRUCTURE.md`; the rewards shown as one chain: streak → Droplets → looks).

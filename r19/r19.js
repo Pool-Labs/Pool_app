@@ -108,11 +108,11 @@
   /* the one question's answers and what each fills in on New Pool (BRIEF) */
   var QS = [['trip', 'A trip', 'trip'], ['home', 'Roommates', 'home'], ['night', 'Nights out', 'night'], ['gift', 'A gift', 'gift'], ['event', 'An event', 'event'], ['look', 'Just looking', 'look']];
   var PRE = {
-    trip: { ph: 'Cabin weekend', ideas: ['Cabin weekend', 'Beach house', 'Spring trip'], goal: 1200, covers: ['trail', 'laugh', 'peace'], col: 'sky' },
-    home: { ph: 'Apartment 4B', ideas: ['Apartment 4B', 'House stuff', 'Our place'], col: 'ink', m: { spend: 'all', spenders: [], start: 0, auto: true, freq: 'monthly', cn: 3, cu: 'weeks', each: 20 } },
-    night: { ph: 'Friday dinners', ideas: ['Friday dinners', 'Karaoke night', 'Game nights'], col: 'red' },
-    gift: { ph: 'Mom’s birthday', ideas: ['Mom’s birthday', 'Coach’s gift', 'Graduation gift'], goal: 150, col: 'sun', m: { spend: 'all', spenders: [], start: 0, auto: false, freq: 'weekly', cn: 3, cu: 'weeks', each: 20 } },
-    event: { ph: 'Formal', ideas: ['Formal', 'Birthday party', 'Tailgate'], goal: 600, col: 'red' }
+    trip: { ph: 'Cabin weekend', ideas: ['Beach house', 'Spring trip', 'Lake days'], goal: 1200, covers: ['trail', 'laugh', 'peace'], col: 'sky' },
+    home: { ph: 'Apartment 4B', ideas: ['Our place', 'House stuff', 'Move-in day'], col: 'ink', m: { spend: 'all', spenders: [], start: 0, auto: true, freq: 'monthly', cn: 3, cu: 'weeks', each: 20 } },
+    night: { ph: 'Friday dinners', ideas: ['Karaoke night', 'Game nights', 'Taco Tuesdays'], col: 'red' },
+    gift: { ph: 'Mom’s birthday', ideas: ['Coach’s gift', 'Graduation gift', 'Wedding gift'], goal: 150, col: 'sun', m: { spend: 'all', spenders: [], start: 0, auto: false, freq: 'weekly', cn: 3, cu: 'weeks', each: 20 } },
+    event: { ph: 'Formal', ideas: ['Birthday party', 'Tailgate', 'Spring formal'], goal: 600, col: 'red' }
   };
   var CTX = null;    /* the add the trust moment interrupted: { kind: mine | plus | start | card | signup, pid, amt, name } */
   var TS = null;     /* the trust sheet (options 2 and 3) */
@@ -231,47 +231,55 @@
       enter: function (el) { wait(0, function () { buildWelcome(el, inv); }); }
     };
   };
-  /* the welcome's cards float: each rides the surface under it (its bottom 9pt under, every word, face and "3 in" above the line), bobbing
-     and rolling with the water up to 4°; the stack sits 40pt under the words (the water's height follows), and tilting parts them a little */
+  /* the welcome's cards float (19c): two cards, Friday dinners (red) in front, riding the water (its bottom 9pt under the surface, every word,
+     face and "3 in" above the line in every frame), Cabin weekend behind it, a little smaller, up and to the right so its name and amount
+     read whole (what the front card hides of it, its faces and "3 in", is hidden, so nothing reads cut). Each rises with the mean surface
+     under it and rolls with its slope, at most 3°; the swell is low (under 8pt across the stack). Get started stays low in the thumb zone,
+     on the water; the waterline sits at most about 96pt above it (64 on a short screen), the stack rides it and the words come down to meet
+     the stack, never leaving more than about 116pt above the headline */
   var DIP = 9;
   function buildWelcome(el, inv) {
     var host = $('#r19sea', el), fan = $('#r19fan', el), dock = $('#r19weld', el), tx = $('.r19-wel__t', el); if (!host) { return; }
-    var Hp = el.offsetHeight || innerHeight, short = innerHeight < 700, tall = innerHeight >= 800;
-    var wF = inv ? (short ? 250 : 300) : (short ? 236 : tall ? 276 : 266), wB = short ? 212 : tall ? 236 : 228, hF = wF * 221 / 350;
-    var tb = tx.getBoundingClientRect().bottom - el.getBoundingClientRect().top, want = short ? 28 : 40;
-    var surface = tb + want + (inv ? 24 : 0) + hF - DIP, sea = cl(Hp - surface, Hp * 0.28, Hp * 0.42);
-    /* past the water's limit (a tall screen), the words come down to meet the stack instead (they never leave more than about 56pt) */
-    var gap = (Hp - sea) + DIP - hF - (inv ? 24 : 0) - tb;
-    if (gap > want + 16) { tx.style.top = (tx.offsetTop + Math.min(96, gap - want - 16)) + 'px'; }
-    el.style.setProperty('--sea', Math.round(sea) + 'px');
-    var H = host.offsetHeight || 260;
-    var F = KT.Fluid(host, { cls: 'r19-fl', color: '#86CBEB', deep: '#5FAFD7', deeper: '#4C98BE', line: 'rgba(255,255,255,.66)', lineW: 2, head: 0, c: 440, damp: 0.45, tiltK: 0.3, depth: H - 40, swell: 3.6, swellS: 0.5 });
-    host._F = F;
-    /* Friday dinners (red) in front, so no card sits on its own colour: the sky card is behind, its edges on the ink and the red */
-    var Wp = el.offsetWidth || 390, off = Math.min(short ? 66 : 82, Wp / 2 - 10 - wB / 2); /* the back cards stay inside the screen */
-    var specs = inv ? [{ name: 'Cabin weekend', col: 'sky', cover: D.photos.r18trail, members: ['maya', 'leo', 'jo'], amt: 340, x: 0, w: wF }]
-      : [{ name: 'Apartment 4B', col: 'ink', cover: null, members: ['kai', 'sam'], amt: 145, x: -off, w: wB },
-         { name: 'Cabin weekend', col: 'sky', cover: D.photos.r18trail, members: ['maya', 'leo', 'jo'], amt: 340, x: off, w: wB },
-         { name: 'Friday dinners', col: 'red', cover: '../img/hotpot.webp', members: ['ana', 'leo', 'maya'], amt: 95, x: 0, w: wF }];
+    var pr = el.getBoundingClientRect(), Hp = el.offsetHeight || innerHeight, Wp = el.offsetWidth || 390, short = innerHeight < 700;
+    var wF = inv ? (short ? 250 : 300) : (short ? 236 : 280), hF = wF * 221 / 350, wB = Math.round(wF * 0.86), hB = wB * 221 / 350;
+    var goTop = $('[data-r19="start"]', dock).getBoundingClientRect().top - pr.top;
+    var logoB = $('.r19-logo', el).getBoundingClientRect().bottom - pr.top;
+    /* the back card is narrower and its right edge sits on the front card's, so it reads further back (up and to the right) */
+    var specs = inv ? [{ name: 'Cabin weekend', col: 'sky', cover: D.photos.r18trail, members: ['maya', 'leo', 'jo'], amt: 340, x: 0, y: 0, w: wF }]
+      : [{ name: 'Cabin weekend', col: 'sky', cover: D.photos.r18trail, members: ['maya', 'leo', 'jo'], amt: 340, x: (wF - wB) / 2, y: 0, w: wB, back: true },
+         { name: 'Friday dinners', col: 'red', cover: '../img/hotpot.webp', members: ['ana', 'leo', 'maya'], amt: 95, x: 0, y: 0, w: wF }];
     var cards = specs.map(function (c, i) {
-      var box = document.createElement('div'); box.className = 'r19-fc'; box.style.setProperty('--w', c.w + 'px'); box.style.zIndex = String(i + 1); fan.appendChild(box);
+      var box = document.createElement('div'); box.className = 'r19-fc' + (c.back ? ' r19-fc--back' : ''); box.style.setProperty('--w', c.w + 'px'); box.style.zIndex = String(i + 1); fan.appendChild(box);
       var C = R18.Card(box, { name: c.name, col: c.col, cover: c.cover, members: c.members, amt: c.amt, w: c.w, pool: true }); C.el.classList.add('r19-fc__card');
       if (inv) { box.insertAdjacentHTML('beforeend', '<img class="r19-fc__face" src="' + D.people.maya.face + '" alt="">'); }
       return { box: box, s: c, C: C, y: 0, v: 0, r: 0, rv: 0 };
     });
+    /* the back card's top sits K above the front card's: its amount's foot plus 12 (the invite: Kayla's face over the card's corner) */
+    var K = 24;
+    if (!inv) { var bc = cards[0].C.el, ar = $('.r18-card__amt', bc).getBoundingClientRect(); K = Math.round(ar.bottom - bc.getBoundingClientRect().top + 12); cards[0].s.y = -(hF + K - hB); }
+    var E = short ? 64 : 96, tb = tx.getBoundingClientRect().bottom - pr.top, gapMin = short ? 24 : 32, want = short ? 32 : 40;
+    var stackTop = function () { return goTop - E + DIP - hF - K; };
+    while (stackTop() - tb < gapMin && E > 40) { E -= 4; }
+    var surface = goTop - E, gap = stackTop() - tb;
+    /* the words come down to meet the stack, but never leave more than about 116pt between the logo and the headline */
+    if (gap > want) { var mv = Math.min(gap - want, Math.max(0, logoB + 116 - tx.offsetTop)); if (mv > 0) { tx.style.top = (tx.offsetTop + mv) + 'px'; } }
+    el.style.setProperty('--sea', Math.round(Hp - surface) + 'px');
+    var H = host.offsetHeight || 260;
+    var F = KT.Fluid(host, { cls: 'r19-fl', color: '#86CBEB', deep: '#5FAFD7', deeper: '#4C98BE', line: 'rgba(255,255,255,.66)', lineW: 2, head: 0, c: 440, damp: 0.45, tiltK: 0.24, depth: H - 40, swell: 2.6, swellS: 0.5 });
+    host._F = F;
     var bob = 0, bv = 0;
     KT.anim(function (dt) {
       if (!el.isConnected) { return false; }
       if (el.hidden || !F.W || F.lv < 0) { return true; }
       var fr = host.getBoundingClientRect(), fw = fan.getBoundingClientRect(), T = KT.T, tg = T && T.on && !calm ? cl(T.g / 0.45, -1, 1) : 0;
       cards.forEach(function (c) {
-        var part = c.s.x ? (c.s.x > 0 ? 1 : -1) * tg * 8 : 0;
+        var part = c.s.back ? tg * 8 : 0;
         var cx = fw.left + fw.width / 2 + c.s.x + part - fr.left, half = c.s.w / 2, n = 9, sum = 0;
         for (var i = 0; i < n; i++) { var xx = cl(cx - half + (2 * half) * i / (n - 1), 0, F.W); sum += (F.CH - F.lv) - F.sy(xx); }
         var tY = cl(sum / n, -6, 6);
-        var sl = (F.sy(cl(cx + half * 0.8, 0, F.W)) - F.sy(cl(cx - half * 0.8, 0, F.W))) / (half * 1.6), tR = cl(Math.atan(sl) * 180 / Math.PI, -4, 4);
-        if (calm) { c.y = 0; c.r = 0; } else if (dt) { c.v += (120 * (tY - c.y) - 18 * c.v) * dt; c.y += c.v * dt; c.rv += (90 * (tR - c.r) - 16 * c.rv) * dt; c.r = cl(c.r + c.rv * dt, -4, 4); }
-        c.box.style.transform = 'translate(calc(-50% + ' + (c.s.x + part).toFixed(1) + 'px), ' + (-c.y).toFixed(2) + 'px) rotate(' + c.r.toFixed(2) + 'deg)';
+        var sl = (F.sy(cl(cx + half * 0.8, 0, F.W)) - F.sy(cl(cx - half * 0.8, 0, F.W))) / (half * 1.6), tR = cl(Math.atan(sl) * 180 / Math.PI, -3, 3);
+        if (calm) { c.y = 0; c.r = 0; } else if (dt) { c.v += (120 * (tY - c.y) - 18 * c.v) * dt; c.y += c.v * dt; c.rv += (90 * (tR - c.r) - 16 * c.rv) * dt; c.r = cl(c.r + c.rv * dt, -3, 3); }
+        c.box.style.transform = 'translate(calc(-50% + ' + (c.s.x + part).toFixed(1) + 'px), ' + (c.s.y - c.y).toFixed(2) + 'px) rotate(' + c.r.toFixed(2) + 'deg)';
       });
       var sum2 = 0, rest = F.CH - F.lv; for (var j = 0; j < 9; j++) { sum2 += rest - F.sy(30 + (F.W - 60) * j / 8); }
       var tY2 = cl(0.5 * sum2 / 9, -2, 2); if (calm) { bob = 0; } else if (dt) { bv += (110 * (tY2 - bob) - 21 * bv) * dt; bob += bv * dt; bob = cl(bob, -2, 2); }
@@ -503,7 +511,8 @@
     return { noBack: true,
       title: 'Checking…', sub: 'Usually under a minute. You can stay here.',
       body: '<div class="r19-chk"><span class="r19-chk__c" id="r19chkc"><span class="r19-chk__sea" id="r19chks"></span><span class="r19-chk__ok" id="r19chkok" aria-hidden="true">' + gl('check') + '</span></span><p class="r19-chk__s" id="r19chkst" role="status">Checking your details</p></div>',
-      dock: PERSON,
+      /* option 3 (19c): the peel is the success, so the page keeps the sun Continue low like every other step (on once verified) */
+      dock: (OB === '3' && TS ? sun('Continue', 'tnext', true, 'r19go') : '') + PERSON,
       enter: function (el) { wait(0, function () { runCheck(el); }); }
     };
   };
@@ -515,10 +524,13 @@
     var steps = [[0.0, 'Checking your details'], [0.45, 'Matching your address'], [0.8, 'Almost done']], t = 0, dur = calm ? 0 : 2.6, k = 0;
     var finish = function () {
       if (IDV) { log('check:more'); if (TFLOW()) { TFLOW().push(IDV === 'scan' ? 'scan' : 'review', null, 'replace'); } return; }
-      F.depth(Hh * 0.92); if (OB === '3' && TS) { $('#r19chkc', el).classList.add('is-gone'); } else { $('#r19chkc', el).classList.add('is-ok'); } $('.r19-h', el).textContent = 'You’re verified'; $('#r19chkst', el).textContent = 'It’s really you.'; var sb = $('.r19-sub', el); if (sb) { sb.textContent = 'Next, your bank.'; }
+      F.depth(Hh * 0.92); var three = OB === '3' && !!TS;
+      if (three) { $('#r19chkc', el).classList.add('is-gone'); $('#r19chkst', el).hidden = true; } else { $('#r19chkc', el).classList.add('is-ok'); $('#r19chkst', el).textContent = 'It’s really you.'; }
+      $('.r19-h', el).textContent = 'You’re verified'; var sb = $('.r19-sub', el); if (sb) { sb.textContent = three ? 'It’s really you. Next, your bank.' : 'Next, your bank.'; }
+      if (three) { var cg = $('#r19go', el); if (cg) { cg.disabled = false; } }
       hap('success'); log('check:ok');
       if (OB === '3') { peelCard(); }
-      wait(OB === '3' ? 1300 : 900, function () { if (el.isConnected && !el.hidden) { tnext('check'); } });
+      if (!three) { wait(900, function () { if (el.isConnected && !el.hidden) { tnext('check'); } }); }
     };
     if (calm) { F.depth(Hh * 0.6); finish(); return; }
     KT.anim(function (dt) {
@@ -683,7 +695,7 @@
   function openPerson() {
     var K15 = R15K();
     var SH = K15.openSheet({ cls: 'r18-sheet r19-person', page: under(), labelledby: 'r19pt', tall: true, html: '<div class="r15-top r16-top r19-ptop"><button type="button" class="r15-circ" data-r19="personx" aria-label="Close">' + gl('close') + '</button><span class="r19-ex">Example</span></div>' +
-      '<div class="r19-pp"><img src="img/go-ama.webp" alt=""><b id="r19pt" tabindex="-1">Mia from Pool</b><span>Usually replies in a few minutes</span></div>' +
+      '<div class="r19-pp"><img src="img/mia.webp" alt=""><b id="r19pt" tabindex="-1">Mia from Pool</b><span>Usually replies in a few minutes</span></div>' +
       '<div class="r18-sbody r19-pchat"><p class="r19-pchat__d">Today</p><p class="r19-bub">Hi ' + esc(U.first || 'Jordan') + ', I’m Mia, a real person on the Pool team. Ask me anything about the check or your bank, and I’ll stay with you until it’s sorted.</p></div>' +
       '<div class="r19-pcomp"><label class="r18-field r19-field"><input type="text" placeholder="Message Mia" aria-label="Message Mia"></label><button type="button" class="r19-psend" aria-label="Send">' + gl('send') + '</button></div>' });
     K15.riseSheet(SH); var pt = $('#r19pt', SH.el); if (pt) { pt.focus({ preventScroll: true }); } log('person');
@@ -900,6 +912,7 @@
       pg.innerHTML = '<div class="p8-head"><h1 class="k-title">Pools</h1><button class="k-ibtn p8-ibtn" data-t="newPool" aria-label="New Pool">' + K.icon('newpool') + '</button></div>' +
         '<div class="r19-empty"><div class="r19-slot">' + (inv ? '<h2 class="r19-empty__h">Kayla’s Pool shows up here</h2><p class="r19-sub">Once you jump in, Cabin weekend lives here.</p>' :
         '<h2 class="r19-empty__h">Your first Pool goes here</h2><p class="r19-sub">Start one for a trip, your place, nights out or a gift.</p><button type="button" class="r17-sun r19-sun r19-empty__go" data-t="newPool">New Pool</button>') + '</div></div>';
+      placeSlot(s);
       return;
     }
     /* a new person has no "Just now" yet: the section waits for their first friends' moments */
@@ -913,6 +926,15 @@
   }
   /* option 3, once you're in a Pool: "Your card" is a back card in the Wallet, its top strip (58pt) showing in the Pool's colour, with a
      quiet "Get your card" on it (no white slab, no pill) */
+  /* 19c: the slot sits low, so the New Pool sun's centre is about 60% down the screen (about 506 at 844, 398 at 664), in the thumb's reach and
+     clear of the tab bar (at least 24pt above it); invited, the slot (no sun) sits at the same place */
+  function placeSlot(s) {
+    var sl = $('.r19-slot', s); if (!sl) { return; }
+    var go = $('.r19-empty__go', sl), tb = document.getElementById('tabbar'), sr = sl.getBoundingClientRect();
+    var ref = go ? go.getBoundingClientRect() : sr, cy = go ? ref.top + ref.height / 2 : sr.top + sr.height * 0.66;
+    var want = Math.round(innerHeight * 0.6) - cy, room = (tb ? tb.getBoundingClientRect().top : innerHeight) - 24 - sr.bottom;
+    var mt = Math.max(0, Math.min(want, room)); if (mt > 0) { sl.style.marginTop = Math.round(mt) + 'px'; }
+  }
   function yourCardHTML() {
     return '<div class="p10-wcard r19-yc" style="--i:0;z-index:1"><span class="r19-yc__t"><b>Your card</b><span>Ready after the check</span></span>' +
       '<button type="button" class="r18-textbtn r19-yc__go" data-r19="getcard">Get your card</button></div>';
@@ -1074,6 +1096,7 @@
       function (n) { var a = $('#r19addr', tcur()); typeInto(a, '2414 Ex', 60, function () { wait(300, function () { tapEl('.r19-acr', tcur()); wait(300, n); }); }); },
       function (n) { typeInto($('#r19ssn', tcur()), DEMO.ssn, 90, function () { wait(300, n); }); },
       function (n) { tapEl('#r19go', tcur()); wait(4200, n); },
+      function (n) { if (!IDV && OB === '3' && TS) { tapEl('#r19go', tcur()); wait(800, n); } else { n(); } },
       function (n) { if (IDV) { if (done) { done(); } return; } tapEl('[data-b="eb"]', tcur()); wait(800, n); },
       function (n) { tapEl('#r19go', tcur()); wait(900, n); },
       function (n) { tapEl('[data-r19="banksign"]', BSH && BSH.el); wait(900, n); },
