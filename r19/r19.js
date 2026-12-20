@@ -1,0 +1,1145 @@
+/* Pool · Round 19 · Onboarding and sign-up (20 Dec 2026; r19/BRIEF.md). Built on the R18 final (18i): r18.js and everything under it.
+   Two first impressions and one trust moment:
+     · someone who found Pool on their own: the welcome (the water, three example cards afloat), phone, the code, name, your face (it drops
+       into the water), your @, your birthday, the one question ("What's your first Pool for?"), then Home with New Pool open and filled in;
+     · a friend from Kayla's invite: the welcome turns into the invite, the minimum (phone, code, name, face, @ in one tap, birthday), then
+       the invite sheet and Jump in (R18), then a soft ask for notifications once the first minute settles;
+     · the trust moment (why · your details · the check · your bank · back to the add · Face ID), with "Talk to a person" on every screen.
+   The one choice (?ob=1|2|3): when the trust moment happens. 1 At the door (Cash App, Chime): straight after sign-up. 2 At the first add
+   (Partiful's light sign-up): one sheet over whatever you were doing, "Before your first add" with a thin three-step bar. 3 With your card
+   (Pool's own): the same trigger, and your Pool card, covered, is the progress: your name writes onto it, the check peels it, the bank's
+   drop lands in its water.
+   &idv=scan: the details don't match (an ID photo, then a selfie, both auto-captured); &idv=review: a closer look, never a dead end.
+   Deep links: ?s=welcome (&path=invited) · ?s=signup&at=phone|code|name|face|at|bday|question (&path=invited) · &trust=why|details|check|
+   scan|selfie|photos|review|bank|handoff|account|linked|add (ob=1 in the sign-up, ob=2|3 as the sheet over what's under it) · &new=1 (a new
+   person's Home; &path=invited: with Cabin weekend) · ?s=you&new=1 · &r19=signup|invited|firstadd|returning|softask|faceid|question.
+   Familiar patterns come from shipped apps (r19/REFS.md, Mobbin), named where they're used. Names, faces, numbers and banks are examples. */
+(function () {
+  'use strict';
+  var qs = new URLSearchParams(location.search), html = document.documentElement;
+  var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var cl = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function sec(n) { return document.getElementById('s-' + n); }
+
+  /* ---------- the one choice and the states ---------- */
+  var OB = /^[123]$/.test(qs.get('ob') || '') ? qs.get('ob') : '2';
+  html.classList.add('r19-ob' + OB);
+  var IDV = /^(scan|review)$/.test(qs.get('idv') || '') ? qs.get('idv') : '';
+  var BOOT = { s: qs.get('s') || '', at: qs.get('at') || '', path: qs.get('path') === 'invited' ? 'invited' : 'solo', r: qs.get('r19') || '', trust: qs.get('trust') || '',
+               q: qs.get('q') || '', young: qs.get('age') === '16', wrong: qs.get('code') === 'wrong', fresh: qs.get('new') === '1', taken: qs.get('handle') === 'taken' };
+  html.setAttribute('data-ob', OB);
+  /* the app rewrites the address on every screen (app.js at()), dropping what it doesn't know: keep this round's switches */
+  (function () {
+    var RS0 = history.replaceState.bind(history);
+    history.replaceState = function (st, t, url) {
+      try { if (url != null) { var u = new URL(url, location.href); ['ob', 'idv', 'path', 'new'].forEach(function (k) { if (qs.get(k) && !u.searchParams.has(k)) { u.searchParams.set(k, qs.get(k)); } }); url = u.pathname + u.search + u.hash; } } catch (e) {}
+      return RS0(st, t, url);
+    };
+  })();
+  /* our own deep links sit over Home: rewrite them before the app boots, play them after */
+  (function () {
+    if (!/^(welcome|signup)$/.test(BOOT.s) && !(BOOT.trust && OB === '1' && BOOT.s !== 'pool')) { return; }
+    try { var u = new URL(location.href); u.searchParams.set('s', 'home'); history.replaceState(null, '', u.pathname + u.search); } catch (e) {}
+  })();
+
+  var X, S, D, K, KT, R18, ready = false, calm = false, still = false;
+  function R15K() { return window.R15 && window.R15.kit; }
+  function init() {
+    if (ready) { return true; }
+    if (!window.P8 || !window.P8.x || !window.R12 || !window.R18 || !window.R15 || !window.R16) { return false; }
+    X = window.P8.x(); S = X.S; D = X.D; K = X.K; KT = window.R12.kit; R18 = window.R18;
+    calm = X.calm; still = !!K.still; ready = true;
+    html.classList.add('r19');
+    return true;
+  }
+  var LOG = [];
+  function log(k) { LOG.push([k, Math.round(performance.now())]); if (LOG.length > 600) { LOG.shift(); } }
+  function typingNow() { var a = document.activeElement; return !!a && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox')); }
+  /* the haptic map (BRIEF: a tick on every digit, a light tap on each Continue, the splash when your face drops, success on the check, the
+     crescendo on the peel); the web fakes them through R12's tick, the app uses Core Haptics */
+  function hap(kind) {
+    if (!still && KT && !typingNow()) { if (kind === 'success') { KT.tick(true); setTimeout(function () { KT.tick(true); }, 110); } else if (kind === 'splash') { KT.thump(); } else { KT.tick(kind === 'tap'); } }
+    log('hap:' + kind);
+  }
+  function wait(ms, fn) { if (still || ms <= 0) { fn(); return; } var t = 0; KT.anim(function (dt) { t += dt * 1000; if (t >= ms) { fn(); return false; } return true; }); }
+  function tween(dur, set, done, ease) {
+    if (calm || dur <= 0) { set(1); if (done) { done(); } return; }
+    var t = 0; ease = ease || function (u) { return 1 - Math.pow(1 - u, 3); };
+    KT.anim(function (dt) { t += dt; var u = cl(t / dur, 0, 1); set(ease(u)); if (u >= 1) { if (done) { done(); } return false; } return true; });
+  }
+  function gl(n, cls) { return '<svg class="r18-i' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (GL[n] || '') + '</svg>'; }
+  /* line glyphs (24, 2pt, round), R18's family */
+  var GL = {
+    back: '<path d="M14.5 5.5L8 12l6.5 6.5"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M6 12.5l4 4 8-8.5"/>', chev: '<path d="M9.5 5.5L16 12l-6.5 6.5"/>',
+    trip: '<rect x="4" y="7.5" width="16" height="12" rx="2.5"/><path d="M9 7.5V5.6A1.1 1.1 0 0 1 10.1 4.5h3.8A1.1 1.1 0 0 1 15 5.6v1.9M8.5 7.5v12M15.5 7.5v12"/>',
+    home: '<path d="M4.5 10.6L12 4.5l7.5 6.1"/><path d="M6.5 9.2v10.3h11V9.2"/><path d="M10.2 19.5v-5h3.6v5"/>',
+    night: '<path d="M19.2 14.6A7.6 7.6 0 0 1 9.4 4.8a7.6 7.6 0 1 0 9.8 9.8z"/><path d="M16.5 4v3M15 5.5h3"/>',
+    gift: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11"/><path d="M12 9c-1.6-3.4-5.2-3.6-5.2-1.4 0 1.3 1.8 1.4 5.2 1.4zM12 9c1.6-3.4 5.2-3.6 5.2-1.4 0 1.3-1.8 1.4-5.2 1.4z"/>',
+    event: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M12 12.4l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/>',
+    look: '<circle cx="12" cy="12" r="8.5"/><path d="M15.4 8.6l-2 4.8-4.8 2 2-4.8z"/>',
+    camera: '<path d="M4.5 8.5h3l1.6-2.4h5.8l1.6 2.4h3a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V10a1.5 1.5 0 0 1 1.5-1.5z"/><circle cx="12" cy="13.5" r="3.6"/>',
+    photo: '<rect x="3.5" y="4.5" width="17" height="15" rx="3.2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l4.8-4.3 3.9 3.3 2.9-2.4 4.4 3.4"/>',
+    person: '<circle cx="12" cy="8.6" r="3.7"/><path d="M5 19.8c.9-3.5 3.7-5.4 7-5.4s6.1 1.9 7 5.4"/>',
+    check2: '<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.3"/>',
+    bank: '<path d="M3.5 9.5L12 4.5l8.5 5"/><path d="M5.5 10v7.5M9.8 10v7.5M14.2 10v7.5M18.5 10v7.5M3.5 19.5h17"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>',
+    eye: '<path d="M2.8 12s3.4-6 9.2-6 9.2 6 9.2 6-3.4 6-9.2 6-9.2-6-9.2-6z"/><circle cx="12" cy="12" r="2.8"/>',
+    eyeoff: '<path d="M2.8 12s3.4-6 9.2-6 9.2 6 9.2 6-3.4 6-9.2 6-9.2-6-9.2-6z"/><circle cx="12" cy="12" r="2.8"/><path d="M4.5 4.5l15 15"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>', spot: '<path d="M12 20.8s6.3-5.5 6.3-10.6a6.3 6.3 0 0 0-12.6 0c0 5.1 6.3 10.6 6.3 10.6z"/><circle cx="12" cy="10.2" r="2.3"/>',
+    id: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><circle cx="8.6" cy="11" r="2"/><path d="M5.8 15.6c.5-1.4 1.6-2.1 2.8-2.1s2.3.7 2.8 2.1M14 10h4M14 13.5h3"/>',
+    chat: '<path d="M4.5 11.6c0-3.9 3.4-6.9 7.5-6.9s7.5 3 7.5 6.9-3.4 6.9-7.5 6.9c-1.1 0-2.1-.2-3-.6L5 19.4l1.1-3.6c-1-1.2-1.6-2.6-1.6-4.2z"/>',
+    bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
+    faceid: '<path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.6h-1"/><path d="M9.3 15.6c1.6 1.3 3.8 1.3 5.4 0"/>',
+    drop: '<path d="M12 3.4c3.4 4 5.8 7.3 5.8 10.3a5.8 5.8 0 0 1-11.6 0c0-3 2.4-6.3 5.8-10.3z"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>'
+  };
+  function money(n) { return '$' + Number(n).toLocaleString('en-US'); }
+
+  /* ---------- the person signing up (examples) ---------- */
+  var U = { path: BOOT.path, phone: '', code: '', first: '', last: '', face: null, handle: '', bday: { m: 6, d: 14, y: 2003 }, q: null, trusted: OB === '1' && BOOT.fresh && !BOOT.s.match(/^(welcome|signup)$/),
+            bank: null, acct: null, faceId: false, asked: '', addr: '', ssn: '', returning: false, screens: [] };
+  /* the example face at 2× (240px for the 120–140pt circles; a crop of the repo's peace.webp, the same person as you.webp) */
+  var FACE2X = 'img/you-face.webp';
+  var DEMO = { phone: '3145550142', code: '482913', first: 'Jordan', last: 'Lee', addr: '2414 Example Ave, St. Louis, MO 63104', ssn: '4417' };
+  var TAKEN = ['@jordan', '@jordanlee', '@jlee', '@jordan.l'];
+  var BANKS = [['eb', 'Example Bank', 'EB'], ['sc', 'Sample Credit Union', 'SC'], ['ds', 'Demo Savings', 'DS'], ['ef', 'Example Federal', 'EF']];
+  var ADDRS = ['2414 Example Ave, St. Louis, MO 63104', '2414 Example Blvd, St. Louis, MO 63110', '2414 Sample St, Clayton, MO 63105'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  /* the one question's answers and what each fills in on New Pool (BRIEF) */
+  var QS = [['trip', 'A trip', 'trip'], ['home', 'Roommates', 'home'], ['night', 'Nights out', 'night'], ['gift', 'A gift', 'gift'], ['event', 'An event', 'event'], ['look', 'Just looking', 'look']];
+  var PRE = {
+    trip: { ph: 'Cabin weekend', ideas: ['Cabin weekend', 'Beach house', 'Spring trip'], goal: 1200, covers: ['trail', 'laugh', 'peace'], col: 'sky' },
+    home: { ph: 'Apartment 4B', ideas: ['Apartment 4B', 'House stuff', 'Our place'], col: 'ink', m: { spend: 'all', spenders: [], start: 0, auto: true, freq: 'monthly', cn: 3, cu: 'weeks', each: 20 } },
+    night: { ph: 'Friday dinners', ideas: ['Friday dinners', 'Karaoke night', 'Game nights'], col: 'red' },
+    gift: { ph: 'Mom’s birthday', ideas: ['Mom’s birthday', 'Coach’s gift', 'Graduation gift'], goal: 150, col: 'sun', m: { spend: 'all', spenders: [], start: 0, auto: false, freq: 'weekly', cn: 3, cu: 'weeks', each: 20 } },
+    event: { ph: 'Formal', ideas: ['Formal', 'Birthday party', 'Tailgate'], goal: 600, col: 'red' }
+  };
+  var CTX = null;    /* the add the trust moment interrupted: { kind: mine | plus | start | card | signup, pid, amt, name } */
+  var TS = null;     /* the trust sheet (options 2 and 3) */
+  var OBL = null;    /* the sign-up layer */
+  var FRESH = BOOT.fresh, NOTIF = { asked: false, day: '' }, FID = { asked: false };
+  var CARD3 = null;  /* option 3: the covered card at the top of the trust steps */
+
+  function fullName() { return (U.first + ' ' + U.last).trim() || 'Jordan Lee'; }
+  function handleFrom() { var f = (U.first || 'jordan').toLowerCase().replace(/[^a-z]/g, ''), l = (U.last || '').toLowerCase().replace(/[^a-z]/g, ''); return '@' + f + (l ? '.' + l : ''); }
+  function fmtPhone(d) { d = d.slice(0, 10); if (d.length < 4) { return d; } if (d.length < 7) { return '(' + d.slice(0, 3) + ') ' + d.slice(3); } return '(' + d.slice(0, 3) + ') ' + d.slice(3, 6) + '-' + d.slice(6); }
+  function age() { var b = U.bday, t = new Date(2026, 11, 20), a = t.getFullYear() - b.y; if (t.getMonth() + 1 < b.m || (t.getMonth() + 1 === b.m && t.getDate() < b.d)) { a--; } return a; }
+  function ctxPool() { return CTX && CTX.pid ? D.pool(CTX.pid) : D.pool('cabin'); }
+  function ctxName() { var p = ctxPool(); return p ? p.name : 'Cabin weekend'; }
+
+  /* =====================================================================================================================================
+     A pager: pages slide like iOS pushes (240ms, the page under shifts a third and fades); used by the sign-up layer and the trust sheet
+     ===================================================================================================================================== */
+  /* a page stepped back keeps its DOM for Back, but parks its ids, so the page in view is the only one with #r19go, #r19ssn… */
+  function park(el) { [].forEach.call(el.querySelectorAll('[id]'), function (x) { x.setAttribute('data-pid', x.id); x.removeAttribute('id'); }); }
+  function unpark(el) { [].forEach.call(el.querySelectorAll('[data-pid]'), function (x) { x.id = x.getAttribute('data-pid'); x.removeAttribute('data-pid'); }); }
+  function Pager(host, o) {
+    var P = { host: host, stack: [], o: o };
+    P.cur = function () { return P.stack[P.stack.length - 1] || null; };
+    P.push = function (name, arg, dir) {
+      var B = PAGES[name]; if (!B) { return; }
+      var spec = B(P, arg), el = document.createElement('div');
+      el.className = 'r19-pg r19-pg--' + name + (spec.cls ? ' ' + spec.cls : ''); el.setAttribute('data-pg', name);
+      el.innerHTML = o.frame(spec, name, P);
+      var old = P.cur(); P.stack.push({ name: name, el: el, spec: spec, arg: arg });
+      host.appendChild(el); U.screens.push(name); log('pg:' + name);
+      if (old && dir !== 'replace') { park(old.el); }
+      var done = function () { if (old && old.el.isConnected && dir !== 'replace') { old.el.hidden = true; } if (old && dir === 'replace') { old.el.remove(); P.stack.splice(P.stack.indexOf(old), 1); } el.style.transform = ''; };
+      if (o.onPage) { o.onPage(name, el, spec); }
+      if (spec.enter) { spec.enter(el); }
+      if (!old || calm || dir === 'none') { done(); if (old && dir !== 'replace') { old.el.hidden = true; } return el; }
+      var W = host.offsetWidth || 390; el.style.transform = 'translateX(' + W + 'px)';
+      tween(0.24, function (v) { el.style.transform = 'translateX(' + (W * (1 - v)).toFixed(1) + 'px)'; old.el.style.transform = 'translateX(' + (-W * 0.3 * v).toFixed(1) + 'px)'; old.el.style.opacity = String(1 - v * 0.6); },
+        function () { old.el.style.transform = ''; old.el.style.opacity = ''; done(); });
+      return el;
+    };
+    P.back = function () {
+      if (P.stack.length < 2) { if (o.onEmpty) { o.onEmpty(); } return; }
+      var cur = P.stack.pop(), prev = P.cur(); park(cur.el); prev.el.hidden = false; unpark(prev.el); log('pg:back:' + prev.name);
+      if (o.onPage) { o.onPage(prev.name, prev.el, prev.spec); }
+      if (prev.spec.back) { prev.spec.back(prev.el); }
+      if (calm) { cur.el.remove(); return; }
+      var W = host.offsetWidth || 390;
+      tween(0.24, function (v) { cur.el.style.transform = 'translateX(' + (W * v).toFixed(1) + 'px)'; prev.el.style.transform = 'translateX(' + (-W * 0.3 * (1 - v)).toFixed(1) + 'px)'; prev.el.style.opacity = String(0.4 + 0.6 * v); },
+        function () { cur.el.remove(); prev.el.style.transform = ''; prev.el.style.opacity = ''; });
+    };
+    P.clear = function () { P.stack.forEach(function (p) { p.el.remove(); }); P.stack = []; };
+    return P;
+  }
+  /* a page's frame in the sign-up layer: the back button and "Example" in a top row, the body, the dock (the sun low, above the keyboard) */
+  function layerFrame(spec, name, P) {
+    var back = spec.noBack ? '<span class="r19-top__sp"></span>' : '<button type="button" class="r15-circ r19-back" data-r19="back" aria-label="Back">' + gl('back') + '</button>';
+    return (spec.raw ? spec.body : '<div class="r19-top">' + back + (spec.ex === false ? '' : '<span class="r19-ex">Example</span>') + '</div>' +
+      '<div class="r19-body">' + (spec.title ? '<h1 class="r19-h" tabindex="-1">' + spec.title + '</h1>' : '') + (spec.sub ? '<p class="r19-sub">' + spec.sub + '</p>' : '') + spec.body + '</div>' +
+      '<div class="r19-dock">' + (spec.dock || '') + '</div>');
+  }
+  /* a page's frame in the trust sheet: the header (title, bar or card) stays; each page is a body and a dock */
+  function sheetFrame(spec) {
+    return '<div class="r19-body">' + (spec.title ? '<h2 class="r19-h r19-h--s" tabindex="-1">' + spec.title + '</h2>' : '') + (spec.sub ? '<p class="r19-sub">' + spec.sub + '</p>' : '') + spec.body + '</div>' +
+      '<div class="r19-dock">' + (spec.dock || '') + '</div>';
+  }
+  function sun(label, act, off, id) { return '<button type="button" class="r17-sun r19-sun" data-r19="' + act + '"' + (id ? ' id="' + id + '"' : '') + (off ? ' disabled' : '') + '>' + label + '</button>'; }
+  function quiet(label, act, cls) { return '<button type="button" class="r18-textbtn r19-tb' + (cls ? ' ' + cls : '') + '" data-r19="' + act + '">' + label + '</button>'; }
+  var PERSON = quiet('Talk to a person', 'person', 'r19-tb--person');
+
+  /* =====================================================================================================================================
+     The sign-up layer: a full-screen stack over the app (the tab bar hidden), on the app's sky
+     ===================================================================================================================================== */
+  function openLayer(first, arg) {
+    if (!init()) { return; }
+    var app = $('#app'), s = sec('r19ob');
+    if (!s) { s = document.createElement('section'); s.id = 's-r19ob'; s.className = 'k-screen r19-ob'; s.setAttribute('aria-label', 'Sign up'); app.appendChild(s); }
+    s.hidden = false; s.innerHTML = ''; tabs(false);
+    OBL = Pager(s, { frame: layerFrame, onPage: function (n, el) { s.setAttribute('data-at', n); kb(); }, onEmpty: function () {} });
+    s.addEventListener('pointerdown', function () { if (KT.askTilt) { KT.askTilt(); } }, { once: true });
+    OBL.push(first, arg, 'none');
+    return OBL;
+  }
+  function closeLayer(then) {
+    var s = sec('r19ob'); if (!s) { if (then) { then(); } return; }
+    /* the tab bar comes back only on a tab's root screen (a Pool page keeps its composer) */
+    var fin = function () { s.hidden = true; s.innerHTML = ''; s.style.opacity = ''; OBL = null; tabs(/^(home|moments|discover|you)$/.test(S.screen || 'home')); log('layer:closed'); if (then) { then(); } };
+    if (calm) { fin(); return; }
+    tween(0.2, function (v) { s.style.opacity = String(1 - v); }, fin);
+  }
+  function tabs(on) { var tb = $('#tabbar'); if (!tb) { return; } tb.classList.toggle('is-hidden', !on); tb.setAttribute('aria-hidden', String(!on)); if ('inert' in tb) { tb.inert = !on; } }
+  /* the keyboard (visualViewport): the dock sits above it */
+  function kb() {
+    var vv = window.visualViewport; if (!vv) { return; }
+    if (!kb.on) { kb.on = 1; var f = function () { var v = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); html.style.setProperty('--r19-kb', v + 'px'); }; vv.addEventListener('resize', f); vv.addEventListener('scroll', f); f(); }
+  }
+
+  /* =====================================================================================================================================
+     The pages
+     ===================================================================================================================================== */
+  var PAGES = {};
+  /* ---------- the welcome: the app's sky, the water in the lower third, three example cards afloat, Get started seated in the water ---------- */
+  PAGES.welcome = function () {
+    var inv = U.path === 'invited';
+    return {
+      raw: true, noBack: true, cls: inv ? 'is-invite' : '',
+      body: '<div class="r19-wel">' +
+        '<p class="r19-logo">Pool</p>' +
+        /* the invite welcome is the yes: who's in, the plan and the trust line, then Jump in (R18's invite, before the sign-up) */
+        (inv ? '<div class="r19-wel__t"><h1 class="r19-wel__h" tabindex="-1">Kayla invited you to Cabin weekend</h1>' +
+                 '<p class="r19-going"><span class="r19-going__f">' + ['maya', 'leo', 'jo'].map(function (id) { return '<img src="' + D.people[id].face + '" alt="">'; }).join('') + '</span><span>Kayla, Tess and Jules are in · Example</span></p>' +
+                 '<p class="r19-wel__l r19-wel__l--plan">$50 each to start · then $20 every week, if you opt in</p><p class="r19-wel__s">Your own card. Money moves only when you add it.</p></div>'
+             : '<div class="r19-wel__t"><h1 class="r19-wel__h" tabindex="-1">One Pool for every group you’re in.</h1><p class="r19-wel__l">Plan together, add together, spend together. Your own card in every Pool.</p></div>') +
+        '<div class="r19-fan" id="r19fan" aria-hidden="true"></div>' + (inv ? '' : '<p class="r19-fan__ex">Example</p>') +
+        '<div class="r19-sea" id="r19sea" aria-hidden="true"></div>' +
+        '<div class="r19-wel__dock" id="r19weld">' + sun(inv ? 'Jump in' : 'Get started', 'start') + quiet('I have an account', 'signin', 'r19-tb--sea') + '</div></div>',
+      enter: function (el) { wait(0, function () { buildWelcome(el, inv); }); }
+    };
+  };
+  /* the welcome's cards float: each rides the surface under it (its bottom 9pt under, every word, face and "3 in" above the line), bobbing
+     and rolling with the water up to 4°; the stack sits 40pt under the words (the water's height follows), and tilting parts them a little */
+  var DIP = 9;
+  function buildWelcome(el, inv) {
+    var host = $('#r19sea', el), fan = $('#r19fan', el), dock = $('#r19weld', el), tx = $('.r19-wel__t', el); if (!host) { return; }
+    var Hp = el.offsetHeight || innerHeight, short = innerHeight < 700, tall = innerHeight >= 800;
+    var wF = inv ? (short ? 250 : 300) : (short ? 236 : tall ? 276 : 266), wB = short ? 212 : tall ? 236 : 228, hF = wF * 221 / 350;
+    var tb = tx.getBoundingClientRect().bottom - el.getBoundingClientRect().top, want = short ? 28 : 40;
+    var surface = tb + want + (inv ? 24 : 0) + hF - DIP, sea = cl(Hp - surface, Hp * 0.28, Hp * 0.42);
+    /* past the water's limit (a tall screen), the words come down to meet the stack instead (they never leave more than about 56pt) */
+    var gap = (Hp - sea) + DIP - hF - (inv ? 24 : 0) - tb;
+    if (gap > want + 16) { tx.style.top = (tx.offsetTop + Math.min(96, gap - want - 16)) + 'px'; }
+    el.style.setProperty('--sea', Math.round(sea) + 'px');
+    var H = host.offsetHeight || 260;
+    var F = KT.Fluid(host, { cls: 'r19-fl', color: '#86CBEB', deep: '#5FAFD7', deeper: '#4C98BE', line: 'rgba(255,255,255,.66)', lineW: 2, head: 0, c: 440, damp: 0.45, tiltK: 0.3, depth: H - 40, swell: 3.6, swellS: 0.5 });
+    host._F = F;
+    /* Friday dinners (red) in front, so no card sits on its own colour: the sky card is behind, its edges on the ink and the red */
+    var Wp = el.offsetWidth || 390, off = Math.min(short ? 66 : 82, Wp / 2 - 10 - wB / 2); /* the back cards stay inside the screen */
+    var specs = inv ? [{ name: 'Cabin weekend', col: 'sky', cover: D.photos.r18trail, members: ['maya', 'leo', 'jo'], amt: 340, x: 0, w: wF }]
+      : [{ name: 'Apartment 4B', col: 'ink', cover: null, members: ['kai', 'sam'], amt: 145, x: -off, w: wB },
+         { name: 'Cabin weekend', col: 'sky', cover: D.photos.r18trail, members: ['maya', 'leo', 'jo'], amt: 340, x: off, w: wB },
+         { name: 'Friday dinners', col: 'red', cover: '../img/hotpot.webp', members: ['ana', 'leo', 'maya'], amt: 95, x: 0, w: wF }];
+    var cards = specs.map(function (c, i) {
+      var box = document.createElement('div'); box.className = 'r19-fc'; box.style.setProperty('--w', c.w + 'px'); box.style.zIndex = String(i + 1); fan.appendChild(box);
+      var C = R18.Card(box, { name: c.name, col: c.col, cover: c.cover, members: c.members, amt: c.amt, w: c.w, pool: true }); C.el.classList.add('r19-fc__card');
+      if (inv) { box.insertAdjacentHTML('beforeend', '<img class="r19-fc__face" src="' + D.people.maya.face + '" alt="">'); }
+      return { box: box, s: c, C: C, y: 0, v: 0, r: 0, rv: 0 };
+    });
+    var bob = 0, bv = 0;
+    KT.anim(function (dt) {
+      if (!el.isConnected) { return false; }
+      if (el.hidden || !F.W || F.lv < 0) { return true; }
+      var fr = host.getBoundingClientRect(), fw = fan.getBoundingClientRect(), T = KT.T, tg = T && T.on && !calm ? cl(T.g / 0.45, -1, 1) : 0;
+      cards.forEach(function (c) {
+        var part = c.s.x ? (c.s.x > 0 ? 1 : -1) * tg * 8 : 0;
+        var cx = fw.left + fw.width / 2 + c.s.x + part - fr.left, half = c.s.w / 2, n = 9, sum = 0;
+        for (var i = 0; i < n; i++) { var xx = cl(cx - half + (2 * half) * i / (n - 1), 0, F.W); sum += (F.CH - F.lv) - F.sy(xx); }
+        var tY = cl(sum / n, -6, 6);
+        var sl = (F.sy(cl(cx + half * 0.8, 0, F.W)) - F.sy(cl(cx - half * 0.8, 0, F.W))) / (half * 1.6), tR = cl(Math.atan(sl) * 180 / Math.PI, -4, 4);
+        if (calm) { c.y = 0; c.r = 0; } else if (dt) { c.v += (120 * (tY - c.y) - 18 * c.v) * dt; c.y += c.v * dt; c.rv += (90 * (tR - c.r) - 16 * c.rv) * dt; c.r = cl(c.r + c.rv * dt, -4, 4); }
+        c.box.style.transform = 'translate(calc(-50% + ' + (c.s.x + part).toFixed(1) + 'px), ' + (-c.y).toFixed(2) + 'px) rotate(' + c.r.toFixed(2) + 'deg)';
+      });
+      var sum2 = 0, rest = F.CH - F.lv; for (var j = 0; j < 9; j++) { sum2 += rest - F.sy(30 + (F.W - 60) * j / 8); }
+      var tY2 = cl(0.5 * sum2 / 9, -2, 2); if (calm) { bob = 0; } else if (dt) { bv += (110 * (tY2 - bob) - 21 * bv) * dt; bob += bv * dt; bob = cl(bob, -2, 2); }
+      dock.style.transform = Math.abs(bob) < 0.05 ? '' : 'translateY(' + (-bob).toFixed(2) + 'px)';
+      return true;
+    });
+    log('welcome:' + (inv ? 'invite' : 'solo'));
+  }
+
+  /* ---------- What's your number? (Cash App, Partiful): +1 and the number, focused, the numeric keypad; Send code docked above it ---------- */
+  PAGES.phone = function () {
+    return {
+      title: U.returning ? 'Welcome back' : 'What’s your number?', sub: U.returning ? 'Enter your number and we’ll text you a code.' : null,
+      body: '<div class="r19-phone"><button type="button" class="r19-cc" data-r19="cc" aria-label="Country code, United States, plus 1">+1</button>' +
+        '<label class="r18-field r19-field"><input id="r19phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="(314) 555-0142" aria-label="Phone number" value="' + esc(fmtPhone(U.phone)) + '"></label></div>' +
+        '<p class="r19-fine">We’ll text a code. Message and data rates may apply.</p>',
+      dock: sun('Send code', 'sendcode', U.phone.length < 10, 'r19go'),
+      enter: function (el) {
+        var i = $('#r19phone', el);
+        i.addEventListener('input', function () { var d = i.value.replace(/\D/g, ''); if (d.length === 11 && d[0] === '1') { d = d.slice(1); } d = d.slice(0, 10); if (d.length > U.phone.length) { hap('tick'); } U.phone = d; i.value = fmtPhone(d); $('#r19go', el).disabled = d.length < 10; });
+        i.addEventListener('keydown', function (e) { if (e.key === 'Enter' && U.phone.length === 10) { e.preventDefault(); act('sendcode'); } });
+        if (!still) { wait(260, function () { i.focus({ preventScroll: true }); }); }
+      }
+    };
+  };
+  /* ---------- Enter the code: six boxes; iOS fills the code from Messages after 1.2s (a tick per digit); Resend in 0:30 ---------- */
+  PAGES.code = function () {
+    U.code = '';
+    return {
+      title: 'Enter the code', sub: 'Sent to +1 ' + esc(fmtPhone(U.phone || DEMO.phone)) + '. ' + quiet('Wrong number?', 'back', 'r19-tb--in'),
+      body: '<label class="r19-code" id="r19code"><input id="r19codein" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="The 6-digit code">' +
+        [0, 1, 2, 3, 4, 5].map(function (i) { return '<span class="r19-box" data-i="' + i + '"></span>'; }).join('') + '</label>' +
+        '<p class="r19-err" id="r19err" role="alert" hidden>That code didn’t work. Try again or resend.</p>' +
+        '<p class="r19-fine" id="r19resend">Resend in 0:30</p>',
+      dock: sun('Continue', 'checkcode', true, 'r19go'),
+      enter: function (el) {
+        var i = $('#r19codein', el);
+        i.addEventListener('input', function () { var d = i.value.replace(/\D/g, '').slice(0, 6); if (d.length > U.code.length) { hap('tick'); } U.code = d; i.value = d; paintCode(el); if (d.length === 6) { wait(520, function () { checkCode(el); }); } });
+        paintCode(el); countdown(el, 30);
+        if (!still) { wait(200, function () { i.focus({ preventScroll: true }); }); }
+        /* iOS one-time-code autofill: the code from Messages arrives above the keyboard; the demo types it 1.2s in */
+        var code = BOOT.wrong ? '482931' : DEMO.code;
+        wait(calm ? 300 : 1200, function () { if (!el.isConnected || el.hidden || U.code.length) { return; } log('code:autofill'); typeInto(i, code, 70, function () {}); });
+      }
+    };
+  };
+  function paintCode(el) { $$('.r19-box', el).forEach(function (b, k) { b.textContent = U.code[k] || ''; b.classList.toggle('is-on', k === U.code.length); }); var g = $('#r19go', el); if (g) { g.disabled = U.code.length < 6; } }
+  function countdown(el, n) {
+    var p = $('#r19resend', el), t = n;
+    var draw = function () { if (t > 0) { p.textContent = 'Resend in 0:' + (t < 10 ? '0' : '') + t; } else { p.innerHTML = quiet('Resend code', 'resend', 'r19-tb--in'); } };
+    draw(); if (still) { return; }
+    var acc = 0; KT.anim(function (dt) { if (!el.isConnected) { return false; } acc += dt; if (acc >= 1) { acc -= 1; t--; draw(); } return t > 0; });
+  }
+  function checkCode(el) {
+    if (U.code.length < 6 || el.hidden || !el.isConnected) { return; }
+    if (U.code !== DEMO.code) {
+      log('code:wrong'); hap('tap'); var c = $('#r19code', el), e = $('#r19err', el); e.hidden = false;
+      if (!calm) { var t = 0; KT.anim(function (dt) { t += dt; var x = t < 0.36 ? Math.sin(t / 0.36 * Math.PI * 4) * 8 * (1 - t / 0.36) : 0; c.style.transform = x ? 'translateX(' + x.toFixed(1) + 'px)' : ''; return t < 0.36; }); }
+      wait(700, function () { U.code = ''; var i = $('#r19codein', el); i.value = ''; paintCode(el); });
+      return;
+    }
+    log('code:ok'); next('code');
+  }
+  /* ---------- What's your name? (Partiful: "So your friends know it's you") ---------- */
+  PAGES.name = function () {
+    return {
+      title: 'What’s your name?', sub: 'So your friends know it’s you',
+      body: '<label class="r18-field r19-field"><input id="r19first" type="text" autocomplete="given-name" autocapitalize="words" placeholder="First name" aria-label="First name" value="' + esc(U.first) + '" enterkeyhint="next"></label>' +
+        '<label class="r18-field r19-field"><input id="r19last" type="text" autocomplete="family-name" autocapitalize="words" placeholder="Last name" aria-label="Last name" value="' + esc(U.last) + '" enterkeyhint="done"></label>',
+      dock: sun('Continue', 'cont', !U.first, 'r19go'),
+      enter: function (el) {
+        var f = $('#r19first', el), l = $('#r19last', el);
+        var up = function () { U.first = f.value.trim(); U.last = l.value.trim(); $('#r19go', el).disabled = !U.first; };
+        f.addEventListener('input', up); l.addEventListener('input', up);
+        f.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); l.focus(); } });
+        l.addEventListener('keydown', function (e) { if (e.key === 'Enter' && U.first) { e.preventDefault(); act('cont'); } });
+        if (!still) { wait(260, function () { f.focus({ preventScroll: true }); }); }
+      }
+    };
+  };
+  /* ---------- Add your face: a 120 circle; Take a photo (the camera) or Choose from photos (the picker); it drops into the water ---------- */
+  PAGES.face = function () {
+    var has = !!U.face;
+    return {
+      title: 'Add your face', sub: 'Friends see it on your moments and your card.',
+      body: '<div class="r19-face"><span class="r19-face__c" id="r19facec">' + (has ? '<img src="' + U.face + '" alt="Your face">' : '<b aria-label="' + esc(fullName()) + '">' + esc(initials()) + '</b>') + '</span></div>' +
+        '<div class="r19-sea r19-sea--face" id="r19fsea" aria-hidden="true"></div>',
+      dock: faceDock(has), cls: 'has-sea',
+      enter: function (el) {
+        var host = $('#r19fsea', el); wait(0, function () { if (!host.isConnected) { return; } host._F = KT.Fluid(host, { cls: 'r19-fl', color: '#86CBEB', deep: '#5FAFD7', deeper: '#4C98BE', line: 'rgba(255,255,255,.66)', lineW: 2, head: 0, c: 400, damp: 0.5, tiltK: 0.25, depth: (host.offsetHeight || 120) - 30, swell: 2.4, swellS: 0.5 }); });
+      }
+    };
+  };
+  function initials() { return ((U.first || 'J').charAt(0) + (U.last || '').charAt(0)).toUpperCase(); }
+  function faceDock(has) { return has ? sun('Continue', 'cont', false, 'r19go') + quiet('Change photo', 'pickphoto') : sun('Take a photo', 'camera', false, 'r19go') + '<div class="r19-row2">' + quiet('Choose from photos', 'pickphoto') + quiet('Later', 'later') + '</div>'; }
+  function setFace(src) {
+    var el = OBL && OBL.cur() && OBL.cur().el; if (!el) { return; }
+    U.face = src; D.people.you.face = src; log('face:set');
+    var c = $('#r19facec', el); c.innerHTML = '<img src="' + src + '" alt="Your face">';
+    $('.r19-dock', el).innerHTML = faceDock(true);
+    dropFace(el, c);
+  }
+  /* the locked drop from a friend's face (R13): a drop leaves the circle's foot, falls under gravity into the water at the bottom, a splash
+     (the splash haptic), rings; the face rests on the circle */
+  function dropFace(el, c) {
+    var host = $('#r19fsea', el), F = host && host._F; if (!F) { return; }
+    log('face:drop');
+    if (calm) { hap('splash'); log('face:splash'); return; }
+    var cr = c.getBoundingClientRect(), pr = el.getBoundingClientRect();
+    drip(el, cr.left + cr.width / 2 - pr.left, cr.bottom - pr.top - 3, function (x) { var hr = host.getBoundingClientRect(), lx = x - (hr.left - pr.left); return { y: hr.top - pr.top + F.sy(lx), lx: lx }; }, 10, '#6DBDE4',
+      function (lx) { F.hit(lx, 1.3, 10); hap('splash'); log('face:splash'); });
+  }
+  /* the camera (mocked as a viewfinder with a capture button) and the iPhone photo picker (mocked with example photos) */
+  function openCamera() {
+    var el = OBL.cur().el, v = document.createElement('div'); v.className = 'r19-cam'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', 'Camera');
+    v.innerHTML = '<div class="r19-top"><button type="button" class="r15-circ r19-back" data-r19="camx" aria-label="Close the camera">' + gl('close') + '</button><span class="r19-ex">Example camera</span></div>' +
+      '<div class="r19-cam__b"><div class="r19-cap__v r19-cap__v--self"><span class="r19-cap__o"><img src="' + FACE2X + '" alt=""></span></div><p class="r19-cap__tip">Your face in the circle</p></div>' +
+      '<div class="r19-dock"><button type="button" class="r19-cam__s" data-r19="shoot" aria-label="Take the photo"><i></i></button></div>';
+    el.appendChild(v); hap('tap'); log('camera');
+  }
+  function openPicker() {
+    var K15 = R15K(), photos = [FACE2X, '../img/peace.webp', '../img/laugh.webp', '../img/r8/study.webp', '../img/r8/trail.webp', '../img/r8/jam.webp'];
+    var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r19-pick', page: under(), labelledby: 'r19pkt', html: '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r19="pkx" aria-label="Close">' + gl('close') + '</button><h1 class="r15-title" id="r19pkt" tabindex="-1">Recents</h1><span class="r16-top__sp" aria-hidden="true"></span></div>' +
+      '<div class="r18-sbody"><p class="r18-ex2 r19-pick__ex">Example photos</p><div class="r19-grid">' + photos.map(function (p, i) { return '<button type="button" class="r19-tile" data-r19="pickone" data-src="' + p + '" aria-label="Photo ' + (i + 1) + '"><img src="' + p + '" alt=""></button>'; }).join('') + '</div></div>' });
+    SH.el.querySelector('.r15-grab').hidden = true; K15.riseSheet(SH); PICK = SH; log('picker');
+  }
+  var PICK = null;
+  /* ---------- Pick your @ (Cash App's $Cashtag, Venmo's @): filled in from your name, checked live ---------- */
+  PAGES.at = function () {
+    if (!U.handle) { U.handle = BOOT.taken ? '@jordan' : handleFrom(); }
+    var inv = U.path === 'invited';
+    return {
+      title: 'Pick your @', sub: 'So friends can find you and message you. You can change it later.',
+      body: '<label class="r18-field r19-field r19-at"><input id="r19at" type="text" autocapitalize="none" autocomplete="username" spellcheck="false" aria-label="Your @" value="' + esc(U.handle) + '"><span class="r19-at__ok" id="r19atok" aria-hidden="true">' + gl('check') + '</span></label>' +
+        '<p class="r19-avail" id="r19avail" role="status"></p>',
+      dock: sun(inv ? 'Use ' + esc(U.handle) : 'Continue', 'cont', false, 'r19go'),
+      enter: function (el) {
+        var i = $('#r19at', el);
+        var chk = function () { var v = i.value.trim().toLowerCase(); if (v && v[0] !== '@') { v = '@' + v; } v = v.replace(/[^@a-z0-9._]/g, ''); if (i.value !== v) { i.value = v; } U.handle = v; paintAt(el, inv); };
+        i.addEventListener('input', chk); chk();
+      }
+    };
+  };
+  function paintAt(el, inv) {
+    var v = U.handle, ok = v.length > 2 && TAKEN.indexOf(v) < 0, a = $('#r19avail', el), g = $('#r19go', el);
+    $('#r19atok', el).classList.toggle('is-on', ok);
+    a.className = 'r19-avail' + (ok ? ' is-ok' : ' is-no');
+    a.innerHTML = ok ? 'Available' : v.length <= 2 ? 'At least 3 letters' : 'Taken. Try ' + quiet(sug(v)[0], 'usehandle', 'r19-tb--in') + ' or ' + quiet(sug(v)[1], 'usehandle', 'r19-tb--in');
+    g.disabled = !ok; if (inv) { g.textContent = ok ? 'Use ' + v : 'Continue'; }
+  }
+  function sug(v) { var b = v.replace(/\d+$/, ''); return [b === '@jordan' ? '@jordanlee2' : b.replace('.', '') + '2', b + '2'].map(function (x) { return TAKEN.indexOf(x) >= 0 ? x + '7' : x; }); }
+  /* ---------- When's your birthday? The iOS wheel; Pool is 18+ ---------- */
+  PAGES.bday = function () {
+    if (BOOT.young) { U.bday = { m: 3, d: 2, y: 2010 }; }
+    return {
+      title: 'When’s your birthday?', sub: 'Pool is 18+. Your birth year stays private.',
+      body: '<div class="r19-wheel" id="r19wheel" role="group" aria-label="Birthday">' + col('m', MONTHS.map(function (m, i) { return [i + 1, m]; }), 'Month') + col('d', range(1, 31), 'Day') + col('y', range(1950, 2026).reverse(), 'Year') + '<span class="r19-wheel__band" aria-hidden="true"></span></div>' +
+        '<p class="r19-young" id="r19young" role="status" hidden>Pool is for 18 and over for now.</p>',
+      dock: sun('Continue', 'cont', false, 'r19go'),
+      enter: function (el) { wait(0, function () { setWheel(el); }); }
+    };
+  };
+  function range(a, b) { var o = []; for (var i = a; i <= b; i++) { o.push([i, String(i)]); } return o; }
+  function col(k, items, label) { return '<div class="r19-wcol" data-k="' + k + '" tabindex="0" role="listbox" aria-label="' + label + '"><span class="r19-wpad"></span>' + items.map(function (it) { return '<span class="r19-wi" role="option" data-v="' + it[0] + '">' + esc(it[1]) + '</span>'; }).join('') + '<span class="r19-wpad"></span></div>'; }
+  var ROWH = 36;
+  function setWheel(el) {
+    $$('.r19-wcol', el).forEach(function (c) {
+      var k = c.getAttribute('data-k'), items = $$('.r19-wi', c), at = items.findIndex(function (it) { return +it.getAttribute('data-v') === U.bday[k]; });
+      c.scrollTop = Math.max(0, at) * ROWH; paintWheel(c);
+      var last = at, t0 = null;
+      c.addEventListener('scroll', function () { var i = Math.round(c.scrollTop / ROWH); if (i !== last) { last = i; hap('tick'); paintWheel(c); } clearTimeout(t0); t0 = setTimeout(function () { var it = items[cl(i, 0, items.length - 1)]; U.bday[k] = +it.getAttribute('data-v'); paintAge(el); }, 90); }, { passive: true });
+    });
+    paintAge(el);
+  }
+  function paintWheel(c) { var i = Math.round(c.scrollTop / ROWH); $$('.r19-wi', c).forEach(function (it, j) { it.classList.toggle('is-on', j === i); it.setAttribute('aria-selected', String(j === i)); }); }
+  function paintAge(el) { var young = age() < 18, y = $('#r19young', el), g = $('#r19go', el); y.hidden = !young; g.hidden = young; g.disabled = young; log('bday:' + (young ? 'young' : 'ok')); }
+  /* ---------- the one question: What's your first Pool for? Six rows, one tap; the answer changes the next screen ---------- */
+  PAGES.question = function () {
+    return {
+      title: 'What’s your first Pool for?', sub: null,
+      body: '<ul class="r19-qs">' + QS.map(function (q) { return '<li><button type="button" class="r19-q" data-r19="answer" data-q="' + q[0] + '"><span class="r19-q__i">' + gl(q[2]) + '</span><span class="r19-q__t">' + q[1] + '</span>' + gl('chev', 'r19-chev') + '</button></li>'; }).join('') + '</ul>' +
+        '<p class="r19-fine r19-fine--c">Not sure? You can start any kind later.</p>',
+      dock: ''
+    };
+  };
+
+  /* =====================================================================================================================================
+     The trust moment (the same steps in every option); "Talk to a person" on every screen
+     ===================================================================================================================================== */
+  var STEP = { why: 0, details: 1, check: 2, scan: 2, selfie: 2, photos: 2, review: 2, bank: 3, handoff: 3, account: 3, linked: 3, add: 4 };
+  PAGES.why = function () {
+    return {
+      title: 'Let’s make sure it’s you', sub: null,
+      body: '<p class="r19-why">Before money moves, we check it’s really you. The law asks this of every app that holds money. It takes about 2 minutes, and nothing here is ever shown to your friends.</p>' +
+        '<ul class="r19-wrows"><li><b>Your details</b><span>Your legal name, birthday, address and the last 4 of your SSN</span></li>' +
+        '<li><b>The check</b><span>We match your details, usually in under a minute</span></li>' +
+        '<li><b>Your bank</b><span>You sign in at your bank; Pool never sees your password</span></li></ul>',
+      dock: sun('Start', 'tnext', false, 'r19go') + PERSON
+    };
+  };
+  PAGES.details = function () {
+    var b = U.bday, dob = (b.m < 10 ? '0' : '') + b.m + '/' + (b.d < 10 ? '0' : '') + b.d + '/' + b.y;
+    return {
+      title: 'Your details', sub: 'As they are on your ID.',
+      body: '<div class="r19-form">' +
+        '<label class="r19-lab" for="r19legal">Legal name</label><label class="r18-field r19-field"><input id="r19legal" type="text" autocomplete="name" value="' + esc(fullName()) + '"></label>' +
+        '<label class="r19-lab" for="r19dob">Date of birth</label><label class="r18-field r19-field"><input id="r19dob" type="text" inputmode="numeric" autocomplete="bday" value="' + dob + '"></label>' +
+        '<label class="r19-lab" for="r19addr">Home address</label><label class="r18-field r19-field"><input id="r19addr" type="text" autocomplete="street-address" placeholder="Start typing your address" value="' + esc(U.addr) + '"></label>' +
+        '<ul class="r19-ac" id="r19ac" hidden></ul>' +
+        '<label class="r19-lab" for="r19ssn">Last 4 of your SSN</label><label class="r18-field r19-field r19-ssn"><input id="r19ssn" type="password" inputmode="numeric" maxlength="4" autocomplete="off" value="' + esc(U.ssn) + '"><button type="button" class="r19-eye" data-r19="eye" aria-label="Show the numbers" aria-pressed="false">' + gl('eye') + '</button></label>' +
+        '<p class="r19-fine r19-fine--lock">' + gl('lock', 'r19-fine__i') + '<span>Required by law for anyone who holds money. Encrypted, never shown to friends.</span></p></div>',
+      dock: sun('Continue', 'tnext', !(U.addr && U.ssn.length === 4), 'r19go') + PERSON,
+      enter: function (el) {
+        var ln = $('#r19legal', el), a = $('#r19addr', el), s = $('#r19ssn', el), ac = $('#r19ac', el), g = $('#r19go', el);
+        var ok = function () { g.disabled = !(U.addr && U.ssn.length === 4 && ln.value.trim()); };
+        ln.addEventListener('input', function () { cardName(ln.value.trim()); ok(); });
+        a.addEventListener('input', function () {
+          U.addr = ''; var v = a.value.trim().toLowerCase();
+          ac.innerHTML = v.length < 2 ? '' : ADDRS.map(function (x) { return '<li><button type="button" class="r19-acr" data-r19="addr" data-a="' + esc(x) + '">' + gl('spot', 'r19-acr__i') + '<span>' + esc(x) + '</span></button></li>'; }).join('') + '<li class="r19-ac__ex">Example addresses</li>';
+          ac.hidden = v.length < 2; ok();
+        });
+        s.addEventListener('input', function () { var d = s.value.replace(/\D/g, '').slice(0, 4); if (d.length > U.ssn.length) { hap('tick'); } s.value = d; U.ssn = d; ok(); });
+        cardName(ln.value.trim());
+      }
+    };
+  };
+  /* the check: "Checking…", the water rising in a small circle, usually under a minute; then a success tick and haptic */
+  PAGES.check = function () {
+    return { noBack: true,
+      title: 'Checking…', sub: 'Usually under a minute. You can stay here.',
+      body: '<div class="r19-chk"><span class="r19-chk__c" id="r19chkc"><span class="r19-chk__sea" id="r19chks"></span><span class="r19-chk__ok" id="r19chkok" aria-hidden="true">' + gl('check') + '</span></span><p class="r19-chk__s" id="r19chkst" role="status">Checking your details</p></div>',
+      dock: PERSON,
+      enter: function (el) { wait(0, function () { runCheck(el); }); }
+    };
+  };
+  function runCheck(el) {
+    var host = $('#r19chks', el); if (!host || !host.isConnected) { return; }
+    var Hh = host.offsetHeight || 96;
+    var F = KT.Fluid(host, { cls: 'r19-fl', color: '#86CBEB', deep: '#5FAFD7', line: 'rgba(255,255,255,.7)', lineW: 1.4, c: 260, damp: 0.8, tiltK: 0.2, depth: 8, swell: 1.6, swellS: 0.6, rate: 1.2 });
+    host._F = F; log('check:wait');
+    var steps = [[0.0, 'Checking your details'], [0.45, 'Matching your address'], [0.8, 'Almost done']], t = 0, dur = calm ? 0 : 2.6, k = 0;
+    var finish = function () {
+      if (IDV) { log('check:more'); if (TFLOW()) { TFLOW().push(IDV === 'scan' ? 'scan' : 'review', null, 'replace'); } return; }
+      F.depth(Hh * 0.92); if (OB === '3' && TS) { $('#r19chkc', el).classList.add('is-gone'); } else { $('#r19chkc', el).classList.add('is-ok'); } $('.r19-h', el).textContent = 'You’re verified'; $('#r19chkst', el).textContent = 'It’s really you.'; var sb = $('.r19-sub', el); if (sb) { sb.textContent = 'Next, your bank.'; }
+      hap('success'); log('check:ok');
+      if (OB === '3') { peelCard(); }
+      wait(OB === '3' ? 1300 : 900, function () { if (el.isConnected && !el.hidden) { tnext('check'); } });
+    };
+    if (calm) { F.depth(Hh * 0.6); finish(); return; }
+    KT.anim(function (dt) {
+      if (!el.isConnected) { return false; }
+      t += dt; var u = cl(t / dur, 0, 1); F.depth(8 + (Hh * 0.82 - 8) * u);
+      while (k < steps.length && u >= steps[k][0]) { $('#r19chkst', el).textContent = steps[k][1]; k++; }
+      if (u >= 1) { finish(); return false; }
+      return true;
+    });
+  }
+  /* &idv=scan: one more step, a photo of your ID: a frame, live tips, auto-capture when it's sharp; then a selfie in a circle */
+  PAGES.scan = function () {
+    return {
+      title: 'One more step: a photo of your ID', sub: 'Your details didn’t match on their own. A driver’s license, state ID or passport works.',
+      body: '<div class="r19-cap"><div class="r19-cap__v r19-cap__v--id"><span class="r19-cap__f" id="r19capf"><span class="r19-cap__card">' + gl('id', 'r19-cap__ci') + '<b>Example ID</b></span></span></div><p class="r19-cap__tip" id="r19tip" role="status">Fit your ID in the frame</p></div>',
+      dock: PERSON,
+      enter: function (el) { capture(el, ['Move closer', 'Hold still', 'Too much glare', 'Hold still'], function () { TFLOW().push('selfie'); }); }
+    };
+  };
+  PAGES.selfie = function () {
+    return {
+      title: 'Now a selfie', sub: 'So we can match you to your ID.',
+      body: '<div class="r19-cap"><div class="r19-cap__v r19-cap__v--self"><span class="r19-cap__o" id="r19capf"><img src="' + (U.face || FACE2X) + '" alt=""></span></div><p class="r19-cap__tip" id="r19tip" role="status">Look straight ahead</p></div>',
+      dock: PERSON,
+      enter: function (el) { capture(el, ['Look straight ahead', 'Hold still'], function () { TFLOW().push('photos'); }); }
+    };
+  };
+  function capture(el, tips, then) {
+    var tip = $('#r19tip', el), f = $('#r19capf', el), i = 0;
+    var step = function () {
+      if (!el.isConnected || el.hidden) { return; }
+      if (i < tips.length) { tip.textContent = tips[i++]; log('cap:tip'); wait(calm ? 0 : 700, step); return; }
+      f.classList.add('is-sharp'); tip.textContent = 'Got it'; hap('tap'); log('cap:auto');
+      wait(calm ? 0 : 600, then);
+    };
+    wait(calm ? 0 : 500, step);
+  }
+  PAGES.photos = function () {
+    return { noBack: true,
+      title: 'Checking your photos', sub: 'Usually a few minutes. You can leave this screen.',
+      body: '<div class="r19-chk"><span class="r19-chk__c is-half"><span class="r19-chk__sea" id="r19chks"></span></span><p class="r19-wait">We’ll message you here. You can still chat and plan while you wait.</p></div>',
+      dock: sun('Got it', 'leave', false, 'r19go') + PERSON,
+      enter: function (el) { stillWater(el, 0.45); log('idv:waiting'); }
+    };
+  };
+  /* &idv=review: never a dead end */
+  PAGES.review = function () {
+    return { noBack: true,
+      title: 'We’re taking a closer look', sub: 'Usually within a day.',
+      body: '<div class="r19-chk"><span class="r19-chk__c is-half"><span class="r19-chk__sea" id="r19chks"></span></span><p class="r19-wait">A person on our team is looking at your details. We’ll message you here, and you can still chat and plan while you wait.</p></div>',
+      dock: sun('Talk to a person', 'person', false, 'r19go') + quiet('Got it', 'leave'),
+      enter: function (el) { stillWater(el, 0.4); log('idv:review'); }
+    };
+  };
+  function stillWater(el, k) { var host = $('#r19chks', el); wait(0, function () { if (!host || !host.isConnected) { return; } KT.Fluid(host, { cls: 'r19-fl', color: '#86CBEB', deep: '#5FAFD7', line: 'rgba(255,255,255,.7)', lineW: 1.4, c: 260, damp: 0.8, tiltK: 0.2, depth: (host.offsetHeight || 96) * k, swell: 1.6, swellS: 0.4 }); }); }
+  /* ---------- Your bank (Copilot's institution picker, Public, Lightyear; REFS.md): search, example banks as rows, the manual route ---------- */
+  PAGES.bank = function () {
+    return {
+      title: 'Add money from your bank', sub: 'Pick your bank. You’ll sign in there, not here.',
+      body: '<label class="r18-field r19-field r19-srch">' + gl('search', 'r19-srch__i') + '<input id="r19bq" type="search" placeholder="Search banks" aria-label="Search banks" autocomplete="off"></label>' +
+        '<ul class="r19-banks" id="r19banks">' + BANKS.map(function (b) { return '<li><button type="button" class="r19-bank" data-r19="bankpick" data-b="' + b[0] + '"><span class="r19-bank__i">' + b[2] + '</span><span class="r19-bank__n">' + b[1] + '</span>' + gl('chev', 'r19-chev') + '</button></li>'; }).join('') + '</ul>' +
+        '' +
+        '<button type="button" class="r19-manual" data-r19="manual">Add by account number instead<span>Takes 1–2 business days</span></button>',
+      dock: PERSON,
+      enter: function (el) { var q = $('#r19bq', el); q.addEventListener('input', function () { var v = q.value.trim().toLowerCase(); $$('#r19banks li', el).forEach(function (li) { li.hidden = !!v && li.textContent.toLowerCase().indexOf(v) < 0; }); }); }
+    };
+  };
+  function bankOf(id) { return BANKS.filter(function (b) { return b[0] === id; })[0] || BANKS[0]; }
+  /* the sign-in-at-your-bank handoff */
+  PAGES.handoff = function () {
+    var b = bankOf(U.bank);
+    return {
+      title: 'Sign in at ' + esc(b[1]), sub: null,
+      body: '<div class="r19-hand"><span class="r19-hand__l"><span class="r19-bank__i">' + b[2] + '</span><i aria-hidden="true"></i><span class="r19-hand__p">Pool</span></span>' +
+        '<p class="r19-hand__t">You’ll sign in at your bank. Pool never sees your password.</p>' +
+        '<ul class="r19-hand__l2"><li>' + gl('check', 'r19-hand__i') + 'Pool only sees the account you choose</li><li>' + gl('check', 'r19-hand__i') + 'Money moves only when you add it</li></ul></div>',
+      dock: sun('Continue', 'bankin', false, 'r19go') + PERSON
+    };
+  };
+  /* the bank's own sign-in (a neutral grey sheet in the bank's look, labelled) */
+  function openBankSheet() {
+    var b = bankOf(U.bank), K15 = R15K();
+    var SH = K15.openSheet({ cls: 'r15-sheet--fit r19-banksh', page: under(), labelledby: 'r19bkt', html:
+      '<div class="r19-bk"><p class="r19-bk__ex">Example bank screen</p><span class="r19-bk__logo">' + b[2] + '</span><h1 class="r19-bk__h" id="r19bkt" tabindex="-1">' + esc(b[1]) + '</h1>' +
+      '<label class="r19-bk__f"><span>Username</span><input type="text" value="jordan.lee" aria-label="Username" readonly></label><label class="r19-bk__f"><span>Password</span><input type="password" value="example1" aria-label="Password" readonly></label>' +
+      '<button type="button" class="r19-bk__go" data-r19="banksign">Sign in</button><button type="button" class="r19-bk__x" data-r19="bankx">Cancel</button></div>' });
+    K15.riseSheet(SH); BSH = SH; log('bank:signin');
+  }
+  var BSH = null;
+  PAGES.account = function () {
+    var b = bankOf(U.bank);
+    return {
+      title: 'Choose the account', sub: 'Money you add to Pools comes from here.',
+      body: '<ul class="r19-accts" role="radiogroup" aria-label="Accounts">' + [['4321', 'Checking'], ['8877', 'Savings']].map(function (a, i) { return '<li><button type="button" class="r19-acct" role="radio" aria-checked="' + (i === 0) + '" data-r19="acct" data-a="' + a[0] + '"><span class="r19-bank__i">' + b[2] + '</span><span class="r19-acct__t"><b>' + a[1] + ' •• ' + a[0] + '</b><span>' + esc(b[1]) + '</span></span><span class="r19-radio" aria-hidden="true"></span></button></li>'; }).join('') + '</ul>' +
+        '',
+      dock: sun('Continue', 'tnext', false, 'r19go') + PERSON,
+      enter: function () { U.acct = '4321'; }
+    };
+  };
+  PAGES.linked = function () {
+    var b = bankOf(U.bank), three = OB === '3' && !!TS;
+    return {
+      title: esc(b[1]) + ' •• ' + (U.acct || '4321') + ' is linked', sub: 'Money you add comes from here and arrives on its way, usually in 1–3 business days.',
+      body: three ? '<button type="button" class="r19-wallet" data-r19="wallet" aria-label="Add to Apple Wallet (example)"><span class="r19-wallet__i" aria-hidden="true"></span><span>Add to Apple Wallet</span></button>'
+        : '<div class="r19-linked"><span class="r19-linked__c">' + gl('check') + '</span></div>',
+      dock: sun('Continue', 'tnext', false, 'r19go') + PERSON,
+      enter: function (el) { hap('success'); log('bank:linked'); if (three) { bankDrop(); } }
+    };
+  };
+  /* ---------- back to the add, with exact timing (the amount kept; Add automatically shows its timeline, off until you turn it on) ---------- */
+  PAGES.add = function () {
+    var p = ctxPool(), amt = CTX && CTX.amt || 50, b = bankOf(U.bank);
+    return {
+      title: 'Add to ' + esc(p ? p.name : 'Cabin weekend'), sub: null,
+      body: '<p class="k-money r19-amt">' + money(amt) + '</p>' + bankLine() + (CTX && CTX.kind === 'mine' ? autoHTML() : ''),
+      dock: sun(CTX && CTX.kind === 'plus' ? 'Continue' : 'Add ' + money(amt), 'doadd', false, 'r19go') + PERSON
+    };
+  };
+  function bankLine() { var b = bankOf(U.bank || 'eb'); return '<p class="r19-from"><span class="r19-bank__i r19-bank__i--s">' + b[2] + '</span><span>From ' + esc(b[1]) + ' •• ' + (U.acct || '4321') + ' · on its way, usually 1–3 business days</span></p>'; }
+  /* Add automatically, opt-in, with its timeline (Splitwise's and Venmo's complaints: charged without saying so) */
+  function autoHTML() {
+    var M = R18.MP, pl = R18.CABIN.plan;
+    return '<ul class="r18-set r18-mset r19-auto"><li><button type="button" class="r18-set__r r18-swrow" role="switch" data-r18="mineauto" aria-checked="' + M.auto + '"><span class="r18-set__t"><span>Add automatically</span><span>Kayla set ' + money(pl.each) + ' every week</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li></ul>' +
+      /* off, only Today shows (an off switch above a schedule reads as booked); turning it on slides the schedule in */
+      '<ol class="r19-tl" aria-label="When money moves"><li class="is-now"><b>Today</b><span>' + money(M.amt) + ' from your bank, on its way</span></li><li class="r19-tl__x"><b>Every Friday, ' + money(pl.each) + '</b><span>From your bank, while this is on</span></li><li class="r19-tl__x"><b>The day before</b><span>We’ll remind you</span></li><li class="r19-tl__x"><b>Stop any time</b><span>In Cabin weekend’s settings</span></li></ol>';
+  }
+  /* ---------- Face ID, asked after the first add, never before ---------- */
+  function askFaceId() {
+    if (FID.asked || !init()) { return; } FID.asked = true;
+    var K15 = R15K(); if (K15.top()) { wait(600, function () { FID.asked = false; askFaceId(); }); return; }
+    var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r19-fid', page: under(), labelledby: 'r19fidt', html: '<div class="r15-top r16-top"><span class="r16-top__sp"></span><span class="r16-top__sp" aria-hidden="true"></span></div>' +
+      '<div class="r18-sbody r19-fidb"><span class="r19-fid__g" id="r19fidg">' + gl('faceid') + '</span><h1 class="r18-np__h" id="r19fidt" tabindex="-1">Use Face ID to open Pool</h1><p class="r19-sub">So only you can open it, and nobody has to type a code.</p>' +
+      sun('Use Face ID', 'fidon', false, 'r19fidgo') + quiet('Not now', 'fidno') + '</div>' });
+    K15.riseSheet(SH); FIDSH = SH; log('faceid:ask');
+  }
+  var FIDSH = null;
+  /* ---------- Notifications, after the first useful moment (never during sign-up), a soft ask first; never twice a day ---------- */
+  function softAsk(kind) {
+    if (!init()) { return; }
+    var today = '2026-12-20'; if (NOTIF.day === today) { log('softask:skip'); return; }
+    /* they started their first add before the ask arrived: never on top of the check or the add; it waits for a later moment (and Face ID
+       comes after the add), so it isn't asked again here */
+    if (NOTIF.held) { log('softask:held'); return; }
+    var K15 = R15K(); if (K15.top()) { wait(800, function () { softAsk(kind); }); return; }
+    NOTIF.day = today; NOTIF.asked = true;
+    var made = kind === 'made', pn = made ? (S.pool && D.pool(S.pool) ? D.pool(S.pool).name : 'your Pool') : 'Cabin weekend';
+    var notes = made ? [['ana', pn, 'Nia jumped in'], ['leo', pn, 'Tess added $20']] : [['maya', 'Cabin weekend', 'Kayla added $40'], ['leo', 'Cabin weekend', 'Tess changed the plan: leaving Friday at 5 pm']];
+    var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r19-ask', page: under(), labelledby: 'r19askt', html: '<div class="r15-top r16-top"><span class="r16-top__sp"></span><span class="r16-top__sp" aria-hidden="true"></span></div>' +
+      '<div class="r18-sbody r19-askb"><h1 class="r18-np__h" id="r19askt" tabindex="-1">' + (made ? 'Know when friends jump in' : 'Know when Kayla adds or the plan changes') + '</h1><p class="r18-ex2">Example</p>' +
+      '<ul class="r19-notes">' + notes.map(function (n, i) { return '<li class="r19-note"><img class="r19-note__app" src="img/app-icon.png" alt=""><span class="r19-note__t"><b>' + esc(n[1]) + '</b><span>' + esc(n[2]) + '</span></span><span class="r19-note__w">' + (i ? '2m ago' : 'now') + '</span><img class="r19-note__f" src="' + (D.people[n[0]] ? D.people[n[0]].face : '') + '" alt=""></li>'; }).join('') + '</ul>' +
+      '<p class="r19-sub r19-ask__s">Only your Pools and your friends. Turn any of it off in You.</p>' +
+      sun('Turn on', 'notifon', false, 'r19askgo') + quiet('Not now', 'notifno') + '</div>' });
+    K15.riseSheet(SH); ASK = SH; log('softask:' + (made ? 'made' : 'joined'));
+  }
+  var ASK = null;
+  function systemAlert() {
+    var a = document.createElement('div'); a.className = 'r19-sys'; a.setAttribute('role', 'alertdialog'); a.setAttribute('aria-label', 'Pool would like to send you notifications');
+    a.innerHTML = '<div class="r19-sys__b"><p class="r19-sys__t">“Pool” Would Like to Send You Notifications</p><p class="r19-sys__s">Notifications may include alerts, sounds and icon badges. Example of the iOS prompt.</p><div class="r19-sys__r"><button type="button" data-r19="sysno">Don’t Allow</button><button type="button" data-r19="sysyes">Allow</button></div></div>';
+    $('#app').appendChild(a); log('softask:system');
+  }
+  /* ---------- Talk to a person (a person's face and name, how soon they reply) ---------- */
+  function openPerson() {
+    var K15 = R15K();
+    var SH = K15.openSheet({ cls: 'r18-sheet r19-person', page: under(), labelledby: 'r19pt', tall: true, html: '<div class="r15-top r16-top r19-ptop"><button type="button" class="r15-circ" data-r19="personx" aria-label="Close">' + gl('close') + '</button><span class="r19-ex">Example</span></div>' +
+      '<div class="r19-pp"><img src="img/go-ama.webp" alt=""><b id="r19pt" tabindex="-1">Mia from Pool</b><span>Usually replies in a few minutes</span></div>' +
+      '<div class="r18-sbody r19-pchat"><p class="r19-pchat__d">Today</p><p class="r19-bub">Hi ' + esc(U.first || 'Jordan') + ', I’m Mia, a real person on the Pool team. Ask me anything about the check or your bank, and I’ll stay with you until it’s sorted.</p></div>' +
+      '<div class="r19-pcomp"><label class="r18-field r19-field"><input type="text" placeholder="Message Mia" aria-label="Message Mia"></label><button type="button" class="r19-psend" aria-label="Send">' + gl('send') + '</button></div>' });
+    K15.riseSheet(SH); var pt = $('#r19pt', SH.el); if (pt) { pt.focus({ preventScroll: true }); } log('person');
+  }
+  /* a sheet over the sign-up layer steps back the screen under the layer (hidden by it), so the layer itself stays put under the dim */
+  function under() { var t = R15K() && R15K().top(); if (t) { return t.page; } return sec(S.screen === 'social' ? 'moments' : S.screen) || sec('home'); }
+
+  /* =====================================================================================================================================
+     The trust sheet (options 2 and 3): one sheet over whatever you were doing. Option 2: "Before your first add" and a thin three-step bar;
+     option 3: your Pool card, covered, is the progress
+     ===================================================================================================================================== */
+  function TFLOW() { return TS ? TS.pager : (OB === '1' && OBL ? OBL : null); }
+  function openTrust(ctx, at) {
+    if (!init()) { return; }
+    CTX = ctx || { kind: 'mine', pid: 'cabin', amt: 50 };
+    if (OB === '1') { if (!OBL) { openLayer(at || 'why'); } else { OBL.push(at || 'why'); } return; }
+    NOTIF.held = true;
+    var K15 = R15K(); if (K15.top()) { K15.closeSheet(K15.top(), null, true); }
+    /* the header: one line, the sheet's close (or back, once you've moved on) at the left, the title centred, "Example" at the right; option 2
+       adds the thin three-step bar under it (no labels), option 3 your card */
+    var title = OB === '2' ? 'Before your first add' : 'Your card for ' + esc(ctxName());
+    var head = OB === '2' ? '<div class="r19-th"><ol class="r19-bar" aria-label="Three steps: your details, the check, your bank">' + ['Your details', 'The check', 'Your bank'].map(function (s, i) { return '<li data-i="' + (i + 1) + '" aria-label="' + s + '"><i></i></li>'; }).join('') + '</ol></div>'
+      : '<div class="r19-th r19-th--card"><div class="r19-cw" id="r19cw"></div></div>';
+    var SH = K15.openSheet({ cls: 'r18-sheet r19-tsh r19-tsh--' + OB, page: under(), labelledby: 'r19tst', tall: true,
+      html: '<div class="r15-top r16-top r19-tsh__top"><button type="button" class="r15-circ" data-r19="tlead" aria-label="Close">' + gl('close') + '</button><p class="r19-th__t" id="r19tst">' + title + '</p><span class="r19-ex">Example</span></div>' + head + '<div class="r19-tp" id="r19tp"></div>',
+      onClose: function () { if (TS && TS.sh === SH) { TS = null; CARD3 = null; } } });
+    TS = { sh: SH, pager: null, at: at || 'why' };
+    TS.pager = Pager($('#r19tp', SH.el), { frame: sheetFrame, onPage: function (n, el) { paintBar(n); SH.el.setAttribute('data-at', n); }, onEmpty: function () { closeTrust(); } });
+    if (OB === '3') { buildCard3(SH.el); }
+    TS.pager.push(at || 'why', null, 'none');
+    K15.riseSheet(SH); hap('tap'); log('trust:open:' + CTX.kind);
+    /* the sheet's sky runs to sky 3 by the top of the pages, so a page sliding in has no seam */
+    var seam = function () { var tp = $('#r19tp', SH.el); if (tp) { SH.el.style.setProperty('--r19-th', Math.round(tp.offsetTop) + 'px'); } }; seam(); wait(0, seam);
+  }
+  function closeTrust(after) { if (!TS) { if (after) { after(); } return; } var SH = TS.sh; TS = null; R15K().closeSheet(SH, after); log('trust:close'); }
+  function paintBar(n) {
+    if (!TS) { return; } var s = STEP[n] == null ? 0 : STEP[n];
+    $$('.r19-bar li', TS.sh.el).forEach(function (li) { var i = +li.getAttribute('data-i'); li.classList.toggle('is-done', i < s || s === 4); li.classList.toggle('is-on', i === s); });
+    var lead = $('.r19-tsh__top [data-r19="tlead"]', TS.sh.el); if (lead) { var bk = TS.pager.stack.length > 1 && !/^(check|photos|review|linked|add)$/.test(n); if (lead._bk !== bk) { lead._bk = bk; lead.innerHTML = gl(bk ? 'back' : 'close'); lead.setAttribute('aria-label', bk ? 'Back' : 'Close'); } }
+  }
+  /* option 3: your card for the Pool you're adding to, under the locked peel cover; your name writes onto the cover as you type */
+  function buildCard3(root) {
+    var host = $('#r19cw', root), p = ctxPool(), short = innerHeight < 700, w = short ? 200 : 240;
+    var C = R18.Card(host, { name: p ? p.name : 'Cabin weekend', col: p && R18.MADE[p.id] ? R18.MADE[p.id].col : 'sky', cover: p && p.cover ? D.photos[p.cover] : null, members: ['you'], amt: 0, w: w, l4: '4417' });
+    /* under the cover it is your own card for that Pool: the Pool's name, your name and its last four (not the Pool's balance) */
+    C.el.classList.add('r19-mycard'); var hd = $('.r18-card__cb [data-w="holder"]', C.el); if (hd) { hd.textContent = fullName(); } $$('.r18-card__cb .r18-w', C.el).forEach(function (w) { w.classList.add('is-on'); });
+    var wrap = document.createElement('span'); wrap.className = 'r16-pw r19-pw'; wrap.innerHTML = window.R16.coverHTML('<b class="r19-cov__n" id="r19covn">' + esc(fullName()) + '</b><small>Your card · after the check</small>');
+    C.el.appendChild(wrap);
+    CARD3 = { C: C, wrap: wrap, peel: null };
+    if (TS && TS.at && STEP[TS.at] >= 3 && !/^(scan|selfie|photos|review)$/.test(TS.at)) { wrap.classList.add('is-peeled'); CARD3.done = true; root.classList.add('is-uncovered'); } /* a deep link past the check: the cover is already off */
+    wait(0, function () { if (wrap.isConnected) { CARD3.peel = window.R16.Peel(wrap, { armed: function () { return false; }, rest: Math.round(w * 0.12), onDone: function () { log('card3:off'); } }); } });
+    log('card3:covered');
+  }
+  function cardName(v) { var n = CARD3 && $('#r19covn', CARD3.wrap); if (n) { n.textContent = v || ' '; log('card3:name'); } }
+  /* the check passes: the cover peels off (the locked peel, its haptic crescendo), under 1.2s */
+  function peelCard() {
+    if (!CARD3 || !CARD3.peel) { return; }
+    log('card3:peel'); log('hap:crescendo');
+    if (TS && TS.sh) { TS.sh.el.classList.add('is-uncovered'); } /* the sky behind the card eases back to sky 3 as the cover comes off */
+    CARD3.peel.auto(0.62, function () { log('card3:peeled'); });
+  }
+  /* the bank is linked: its row drops in at the card's corner and a drop falls from it into the card's water, which rises a little */
+  function bankDrop() {
+    if (!CARD3 || !TS) { return; }
+    var b = bankOf(U.bank), root = TS.sh.el, top = $('.r19-tsh__top', root), tt = $('#r19tst', root), card = CARD3.C.el, F = CARD3.C.F;
+    var row = document.createElement('span'); row.className = 'r19-brow'; row.setAttribute('aria-hidden', 'true');
+    row.innerHTML = '<span class="r19-bank__i r19-bank__i--s">' + b[2] + '</span><span>' + esc(b[1]) + ' •• ' + (U.acct || '4321') + '</span>';
+    top.appendChild(row); log('card3:bankrow');
+    var back = function () { if (calm) { row.remove(); tt.style.opacity = ''; return; } tween(0.22, function (u) { row.style.opacity = String(1 - u); tt.style.opacity = String(u); }, function () { row.remove(); tt.style.opacity = ''; }); };
+    var go = function () {
+      /* from the row's right end, so it falls through the photo clear of the card's name */
+      var rr = row.getBoundingClientRect(), pr = root.getBoundingClientRect();
+      drip(root, rr.right - 14 - pr.left, rr.bottom - pr.top - 1, function (x) { var r = F.cv.getBoundingClientRect(); return { y: r.top - pr.top + F.sy(x + pr.left - r.left), lx: x + pr.left - r.left }; }, 8, '#5FAFD7',
+        function (lx) { F.hit(lx, 0.7, 6); F.depth(F.tg + 6, 0.8); hap('splash'); log('card3:drop'); wait(calm ? 0 : 900, back); });
+    };
+    if (calm) { tt.style.opacity = '0'; go(); return; }
+    row.style.opacity = '0';
+    tween(0.22, function (u) { row.style.opacity = String(u); tt.style.opacity = String(1 - u); }, function () { wait(200, go); });
+  }
+  /* R13's teardrop (a bead swells under where it starts, necks, lets go as a tear with a small satellite, falls under gravity), drawn on a
+     canvas over root; surfAt(x) gives the water's surface under x in root's points ({ y, lx }), land(lx) runs when it meets it */
+  function drip(root, x, top, surfAt, R, col, land) {
+    if (calm) { land(surfAt(x).lx); return; }
+    var cv = document.createElement('canvas'), pr = root.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.className = 'r19-fx'; cv.setAttribute('aria-hidden', 'true'); cv.width = Math.round(pr.width * dpr); cv.height = Math.round(pr.height * dpr); root.appendChild(cv);
+    var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var t = 0, tf = 0, phase = 0, y = 0, vy = 0, sat = null, G = 1900;
+    KT.anim(function (dt) {
+      if (!cv.isConnected) { return false; }
+      t += dt; g.clearRect(0, 0, pr.width, pr.height); g.fillStyle = col;
+      var su = surfAt(x);
+      if (phase === 0) {
+        var k = Math.min(1, t / 0.55), r = R * (0.3 + 0.7 * (1 - Math.pow(1 - k, 2))), sag = t > 0.5 ? (t - 0.5) * 70 : 0, neck = Math.max(0, 4.4 * (1 - Math.max(0, t - 0.5) / 0.18));
+        var cy = top + r * 0.95 + sag + 1;
+        g.beginPath(); g.moveTo(x - neck - (neck > 0 ? r * 0.22 : 0), top);
+        g.bezierCurveTo(x - neck, cy - r * 0.8, x - r, cy - r * 0.7, x - r, cy);
+        g.arc(x, cy, r, Math.PI, 0, true);
+        g.bezierCurveTo(x + r, cy - r * 0.7, x + neck, cy - r * 0.8, x + neck + (neck > 0 ? r * 0.22 : 0), top);
+        g.closePath(); g.fill();
+        if (t >= 0.68) { phase = 1; y = cy; vy = 60; KT.tick(); sat = { y: top + 2, vy: 0, r: Math.max(1.4, R * 0.17) }; }
+        return true;
+      }
+      tf += dt; vy += G * dt; y += vy * dt;
+      var L = R * (1.25 * Math.exp(-tf * 7) + 0.18 + Math.min(0.35, vy / 2400)), tip = y - R - L;
+      g.beginPath(); g.moveTo(x, tip);
+      g.bezierCurveTo(x + R * 0.16, tip + L * 0.6, x + R, y - R * 0.95, x + R, y);
+      g.arc(x, y, R, 0, Math.PI);
+      g.bezierCurveTo(x - R, y - R * 0.95, x - R * 0.16, tip + L * 0.6, x, tip);
+      g.closePath(); g.fill();
+      if (sat) { sat.vy += G * dt * 0.93; sat.y += sat.vy * dt; if (sat.y < y - R * 2.2) { g.beginPath(); g.arc(x, sat.y, sat.r, 0, 2 * Math.PI); g.fill(); } else { sat = null; } }
+      if (y + R * 0.4 >= su.y) { cv.remove(); land(su.lx); return false; }
+      return true;
+    });
+  }
+
+  /* =====================================================================================================================================
+     The flow: what comes next
+     ===================================================================================================================================== */
+  function next(from) {
+    var P = OBL; if (!P) { return; }
+    hap('tap');
+    if (from === 'welcome') { P.push('phone'); return; }
+    if (from === 'phone') { P.push('code'); return; }
+    if (from === 'code') { if (U.returning) { faceIdIn(); return; } P.push('name'); return; }
+    if (from === 'name') { P.push('face'); return; }
+    if (from === 'face') { if (!U.handle) { U.handle = handleFrom(); } P.push('at'); return; }
+    if (from === 'at') { P.push('bday'); return; }
+    if (from === 'bday') { if (U.path === 'invited') { if (OB === '1') { CTX = { kind: 'signup' }; P.push('why'); } else { finishInvited(); } } else { P.push('question'); } return; }
+  }
+  function tnext(from) {
+    var P = TFLOW(); if (!P) { return; }
+    if (from === 'why') { P.push('details'); return; }
+    if (from === 'details') { P.push('check'); return; }
+    if (from === 'check') { P.push('bank', null, 'replace'); return; }
+    if (from === 'handoff') { openBankSheet(); return; }
+    if (from === 'account') { P.push('linked'); return; }
+    if (from === 'linked') {
+      U.trusted = true; log('trust:done');
+      if (!CTX || CTX.kind === 'signup') { if (U.path === 'invited') { finishInvited(); } else { finishSolo(U.q); } return; }
+      if (CTX.kind === 'card') { closeTrust(); return; }
+      if (CTX.kind === 'start') { closeTrust(function () { R18.startPool(); }); return; }
+      P.push('add'); return;
+    }
+  }
+  /* the end of sign-up */
+  function finishSolo(q) {
+    log('signup:done:' + (q || '-'));
+    goFresh([]);
+    closeLayer(function () {
+      /* Just looking: Discover at its top (the radar of hangouts; Hangouts near you in view under it), never scrolled for you */
+      if (q === 'look') { window.P8.go('discover'); var dsc = document.querySelector('#s-discover [data-scroller]'); if (dsc) { dsc.scrollTop = 0; } log('dest:discover'); return; }
+      var pr = PRE[q] || PRE.trip;
+      wait(calm ? 0 : 260, function () { R18.newpool({ from: 'home', name: pr.ph, col: pr.col, pre: pr, m: pr.m ? JSON.parse(JSON.stringify(pr.m)) : undefined }); log('dest:newpool:' + (q || 'trip')); });
+    });
+  }
+  /* the invite welcome was the yes, so the last sign-up screen's Continue is the cannonball: your face leaves the button, the sign-up fades
+     and Kayla's Pool rises behind it, the face arcs into the water (R18e's Jump in, its splash, crown, jet and sound) */
+  function finishInvited(btn) {
+    log('signup:done:invited');
+    goFresh([]);
+    var P = TFLOW() || OBL, b = btn || (P && P.cur() && $('#r19go', P.cur().el));
+    if (TS) { var T0 = TS.sh; TS = null; R15K().closeSheet(T0, null, true); }
+    if (b && R18.jumpIn) { R18.jumpIn(b, { close: function () { closeLayer(); } }); log('dest:jump'); return; }
+    closeLayer(function () { wait(calm ? 0 : 200, function () { R18.invite(); log('dest:invite'); }); });
+  }
+  function faceIdIn() {
+    var el = OBL.cur().el, o = document.createElement('div'); o.className = 'r19-fidhud'; o.innerHTML = '<span class="r19-fid__g">' + gl('faceid') + '</span><p>Face ID</p>'; el.appendChild(o); log('return:faceid');
+    wait(calm ? 0 : 900, function () { o.classList.add('is-ok'); $('.r19-fid__g', o).innerHTML = gl('check'); hap('success'); wait(calm ? 0 : 500, function () { closeLayer(function () { window.P8.go('home'); log('return:home'); }); }); });
+  }
+  /* a new person's Wallet: only the Pools they're in (the joined one, or the one they start); option 3 adds "Your card", covered */
+  var KEEP = null;
+  function goFresh(ids) {
+    if (!init() || FRESH === 'on') { return; }
+    FRESH = 'on'; KEEP = D.pools.slice();
+    D.pools.splice(0, D.pools.length); ids.forEach(function (id) { var p = KEEP.filter(function (x) { return x.id === id; })[0]; if (p) { D.pools.push(p); } });
+    S.front = D.pools.length ? D.pools[0].id : null;
+    D.moments.splice(0, D.moments.length);
+    html.classList.add('r19-fresh'); renderHomeNow(); log('fresh');
+  }
+  function renderHomeNow() { if (S.screen === 'home' || !S.screen) { X.renderHome(); } decorateHome(); }
+
+  /* =====================================================================================================================================
+     The first add's gate (options 2 and 3): Add my $50, the +, New Pool's own start amount
+     ===================================================================================================================================== */
+  function gate(kind) {
+    if (!init() || U.trusted || OB === '1' || FRESH !== 'on') { return false; } /* only a new person's first add; people with Pools already are set up */
+    if (kind === 'mine') { openTrust({ kind: 'mine', pid: 'cabin', amt: R18.MP.amt }); return true; }
+    if (kind === 'start') { var NP = R18.npState(); openTrust({ kind: 'start', pid: null, amt: NP && NP.m ? NP.m.start : 50, name: NP ? NP.name : '' }); return true; }
+    return false;
+  }
+  /* the add sheet (R18's "Add to Cabin weekend") once the bank is in: the bank line and the timeline */
+  function mineBank() { return U.trusted ? bankLine() : ''; }
+  function mineAuto() { return U.trusted ? autoHTML() : null; }
+  function doAdd() {
+    if (!CTX) { return; }
+    if (CTX.kind === 'mine' && TS) { var M = R18.MP; M.sheet = TS.sh; TS = null; CARD3 = null; R18.addMine(); afterFirstAdd(); return; }
+    if (CTX.kind === 'plus') { closeTrust(function () { var g = $('#amtgo'); if (g) { PLUSOK = true; g.click(); } }); return; }
+  }
+  var PLUSOK = false;
+  function afterFirstAdd() { if (FID.after) { return; } FID.after = true; log('add:first'); wait(calm ? 300 : 2600, askFaceId); }
+
+  /* =====================================================================================================================================
+     Home for a new person, You's path from step 1
+     ===================================================================================================================================== */
+  function decorateHome() {
+    var s = sec('home'); if (!s || s.hidden || FRESH !== 'on') { return; }
+    var st = $('#stack', s);
+    if (!D.pools.length) {
+      if ($('.r19-empty', s)) { return; }
+      var pg = $('.k-page', s); if (!pg) { return; }
+      var inv = U.path === 'invited';
+      /* a card-shaped slot in sky 2 where the first card will land; the words and the one sun inside it (a card belongs to a Pool, so
+         option 3 shows no card here) */
+      pg.innerHTML = '<div class="p8-head"><h1 class="k-title">Pools</h1><button class="k-ibtn p8-ibtn" data-t="newPool" aria-label="New Pool">' + K.icon('newpool') + '</button></div>' +
+        '<div class="r19-empty"><div class="r19-slot">' + (inv ? '<h2 class="r19-empty__h">Kayla’s Pool shows up here</h2><p class="r19-sub">Once you jump in, Cabin weekend lives here.</p>' :
+        '<h2 class="r19-empty__h">Your first Pool goes here</h2><p class="r19-sub">Start one for a trip, your place, nights out or a gift.</p><button type="button" class="r17-sun r19-sun r19-empty__go" data-t="newPool">New Pool</button>') + '</div></div>';
+      return;
+    }
+    /* a new person has no "Just now" yet: the section waits for their first friends' moments */
+    var jn = $('#p11jn', s); if (jn && !jn.children.length) { jn.hidden = true; jn.style.display = 'none'; var sh = jn.previousElementSibling; if (sh && sh.classList.contains('k-sec')) { sh.hidden = true; sh.style.display = 'none'; } } /* .k-sec is display:flex, which beats [hidden] */
+    if (OB === '3' && st && !$('.r19-yc', st) && !U.trusted) {
+      var w = $('.p10-wallet', st); if (!w) { return; }
+      var n = +getComputedStyle(w).getPropertyValue('--n') || 0;
+      w.style.setProperty('--n', String(n + 1)); $$('.p10-wcard:not(.p10-wfront)', w).forEach(function (c) { c.style.setProperty('--i', String(+c.style.getPropertyValue('--i') + 1)); });
+      w.insertAdjacentHTML('afterbegin', yourCardHTML());
+    }
+  }
+  /* option 3, once you're in a Pool: "Your card" is a back card in the Wallet, its top strip (58pt) showing in the Pool's colour, with a
+     quiet "Get your card" on it (no white slab, no pill) */
+  function yourCardHTML() {
+    return '<div class="p10-wcard r19-yc" style="--i:0;z-index:1"><span class="r19-yc__t"><b>Your card</b><span>Ready after the check</span></span>' +
+      '<button type="button" class="r18-textbtn r19-yc__go" data-r19="getcard">Get your card</button></div>';
+  }
+  /* You: the locked R16 path (DESIGN.md's path-node): plain circles on one thin line, step 1 at the bottom, the water filling it from the
+     bottom up to the gutter under the next step. Reached: 28 ink with a white check; next: a 44 ring; ahead: a 28 outline. No icons; the drop
+     is motion only (it falls from the next ring into the water when You opens) */
+  var PATHS = { solo: [['On Pool', 'Done'], ['Start your first Pool', 'Next'], ['Your first moment', ''], ['A week together', 'A new look for your card']],
+                invited: [['On Pool', 'Done'], ['Jumped in', 'Done'], ['Say hi', 'Next'], ['Your first moment', ''], ['A week together', 'A new look for your card']] };
+  var PROW = 64;
+  function decorateYou() {
+    var s = sec('you'); if (!s || s.hidden || FRESH !== 'on' || $('.r19-you', s)) { return; }
+    var list = U.path === 'invited' ? PATHS.invited : PATHS.solo, n = list.length, done = U.path === 'invited' ? 2 : 1;
+    var face = U.face || D.people.you.face;
+    /* rows top to bottom: the last step first, step 1 at the bottom */
+    var rows = list.map(function (p, i) { return { t: p[0], l: p[1], st: i < done ? 'done' : i === done ? 'next' : 'ahead' }; }).reverse();
+    var surf = (n - done) * PROW + PROW / 2 - 26, H = n * PROW;
+    s.innerHTML = '<div class="r19-you"><div class="r19-you__in"><h1 class="k-title">You</h1>' +
+      '<div class="r19-me"><img src="' + face + '" alt=""><span><b>' + esc(fullName()) + '</b><span>' + esc(U.handle || '@jordan.lee') + ' · Example</span></span></div>' +
+      '<div class="r19-ph"><h2 class="r19-ph__h">Your path</h2><span class="r19-ph__n">' + done + ' of ' + n + '</span></div><p class="r19-sub">Moments with your Pools fill it. Droplets have no cash value.</p>' +
+      '<div class="r19-path" id="r19path" style="--rows:' + n + ';--surf:' + surf + 'px"><div class="r19-psea" id="r19psea" aria-hidden="true"></div>' +
+      '<span class="r19-pline" aria-hidden="true"></span><span class="r19-pline r19-pline--in" aria-hidden="true" style="top:' + ((n - done) * PROW + PROW / 2) + 'px;height:' + ((done - 1) * PROW) + 'px"></span>' +
+      '<ol class="r19-prows">' + rows.map(function (r) { return '<li class="is-' + r.st + '"><span class="r19-pn" aria-hidden="true">' + (r.st === 'done' ? gl('check') : '') + '</span><span class="r19-path__t"><b>' + r.t + '</b>' + (r.l ? '<span>' + r.l + '</span>' : '') + '</span></li>'; }).join('') + '</ol></div>' +
+      '</div></div>';
+    log('you:path:' + done);
+    var sea = $('#r19psea', s), ring = $('.r19-prows li.is-next .r19-pn', s);
+    wait(0, function () {
+      if (!sea.isConnected) { return; }
+      var F = KT.Fluid(sea, { cls: 'r19-fl', color: '#A9E4FF', deep: '#94D6F4', line: 'rgba(255,255,255,.75)', lineW: 1.4, c: 300, damp: 0.6, tiltK: 0.35, depth: (sea.offsetHeight || 200) - 12, swell: 2.6, swellS: 0.4 });
+      sea._F = F;
+      if (calm || !ring) { return; }
+      wait(500, function () {
+        var root = $('.r19-path', s), pr = root.getBoundingClientRect(), rr = ring.getBoundingClientRect();
+        drip(root, rr.left + rr.width / 2 - pr.left, rr.bottom - pr.top - 2, function (x) { var r = F.cv.getBoundingClientRect(); return { y: r.top - pr.top + F.sy(x + pr.left - r.left), lx: x + pr.left - r.left }; }, 7, '#86CBEB',
+          function (lx) { F.hit(lx, 1, 7); hap('splash'); log('you:drop'); });
+      });
+    });
+  }
+
+  /* =====================================================================================================================================
+     Taps
+     ===================================================================================================================================== */
+  window.addEventListener('click', function (e) {
+    if (!e.target.closest || !init()) { return; }
+    if (e.target.closest('#r9p, #r9h')) { return; }
+    /* the first add from the +: the trust moment before the review, the amount kept (options 2 and 3) */
+    var rv = e.target.closest('#s-amount [data-review]');
+    if (rv && !U.trusted && OB !== '1' && !PLUSOK && FRESH === 'on') { e.preventDefault(); e.stopImmediatePropagation(); openTrust({ kind: 'plus', pid: S.add && S.add.pid, amt: S.add ? Number(S.add.amt) : 0 }); return; }
+    if (rv && PLUSOK) { PLUSOK = false; wait(1800, function () {}); }
+    var t = e.target.closest('[data-r19]'); if (!t) { return; }
+    if (t.tagName === 'INPUT') { return; }
+    e.preventDefault(); e.stopImmediatePropagation();
+    act(t.getAttribute('data-r19'), t);
+  }, true);
+  function act(k, t) {
+    log('tap:' + k);
+    var P = OBL, cur = P && P.cur(), el = cur && cur.el;
+    if (k === 'back') { hap('tap'); if (P) { P.back(); } return; }
+    if (k === 'start') { hap('tap'); next('welcome'); return; }
+    if (k === 'signin') { hap('tap'); U.returning = true; P.push('phone'); return; }
+    if (k === 'sendcode') { if (U.phone.length === 10) { next('phone'); } return; }
+    if (k === 'checkcode') { checkCode(el); return; }
+    if (k === 'resend') { hap('tap'); log('code:resend'); countdown(el, 30); return; }
+    if (k === 'cont') { if (t.disabled) { return; } var n = cur.name; next(n); return; }
+    if (k === 'camera') { openCamera(); return; }
+    if (k === 'camx') { var cm = $('.r19-cam'); if (cm) { cm.remove(); } return; }
+    if (k === 'shoot') { var cm2 = $('.r19-cam'); hap('tap'); if (cm2) { cm2.classList.add('is-shot'); wait(calm ? 0 : 160, function () { cm2.remove(); setFace(FACE2X); }); } return; }
+    if (k === 'pickphoto') { hap('tap'); openPicker(); return; }
+    if (k === 'pkx') { if (PICK) { R15K().closeSheet(PICK); PICK = null; } return; }
+    if (k === 'pickone') { var src = t.getAttribute('data-src'); hap('tap'); if (PICK) { R15K().closeSheet(PICK, function () { setFace(src); }); PICK = null; } else { setFace(src); } return; }
+    if (k === 'later') { hap('tap'); log('face:later'); next('face'); return; }
+    if (k === 'usehandle') { var i = $('#r19at', el); i.value = t.textContent; i.dispatchEvent(new Event('input')); hap('tick'); return; }
+    if (k === 'answer') { U.q = t.getAttribute('data-q'); hap('tap'); log('q:' + U.q); if (OB === '1') { CTX = { kind: 'signup' }; P.push('why'); } else { finishSolo(U.q); } return; }
+    /* the trust steps */
+    var TP = TFLOW(), tc = TP && TP.cur();
+    if (k === 'tnext') { if (t.disabled) { return; } hap('tap'); tnext(tc.name); return; }
+    if (k === 'tlead') { hap('tap'); if (t._bk && TP) { TP.back(); } else { closeTrust(); } return; }
+    if (k === 'addr') { var a = $('#r19addr', tc.el); a.value = t.getAttribute('data-a'); U.addr = a.value; $('#r19ac', tc.el).hidden = true; hap('tick'); var g = $('#r19go', tc.el); g.disabled = !(U.ssn.length === 4); return; }
+    if (k === 'eye') { var s2 = $('#r19ssn', tc.el), on = s2.type === 'password'; s2.type = on ? 'text' : 'password'; t.setAttribute('aria-pressed', String(on)); t.setAttribute('aria-label', on ? 'Hide the numbers' : 'Show the numbers'); t.innerHTML = gl(on ? 'eyeoff' : 'eye'); return; }
+    if (k === 'bankpick') { U.bank = t.getAttribute('data-b'); hap('tap'); TP.push('handoff'); return; }
+    if (k === 'manual') { hap('tap'); toast('Example · by account number takes 1–2 business days'); return; }
+    if (k === 'bankin') { hap('tap'); openBankSheet(); return; }
+    if (k === 'banksign') { hap('tap'); log('bank:signed'); if (BSH) { R15K().closeSheet(BSH, function () { TFLOW().push('account'); }); BSH = null; } return; }
+    if (k === 'bankx') { if (BSH) { R15K().closeSheet(BSH); BSH = null; } return; }
+    if (k === 'acct') { $$('.r19-acct', tc.el).forEach(function (b) { b.setAttribute('aria-checked', String(b === t)); }); U.acct = t.getAttribute('data-a'); hap('tick'); return; }
+    if (k === 'wallet') { hap('tap'); toast('Example · Add to Apple Wallet opens nothing here'); return; }
+    if (k === 'doadd') { hap('tap'); doAdd(); return; }
+    if (k === 'leave') { hap('tap'); if (TS) { closeTrust(); } else if (OBL) { if (U.path === 'invited') { finishInvited(); } else { finishSolo(U.q); } } return; }
+    if (k === 'person') { hap('tap'); openPerson(); return; }
+    if (k === 'personx') { var t2 = R15K().top(); if (t2) { R15K().closeSheet(t2); } return; }
+    if (k === 'getcard') { hap('tap'); openTrust({ kind: 'card', pid: S.front || 'cabin' }); return; }
+    /* the soft ask and Face ID */
+    if (k === 'notifon') { hap('tap'); log('softask:on'); var A = ASK; ASK = null; R15K().closeSheet(A, function () { systemAlert(); }); return; }
+    if (k === 'notifno') { hap('tap'); log('softask:no'); var A2 = ASK; ASK = null; R15K().closeSheet(A2); return; }
+    if (k === 'sysyes' || k === 'sysno') { var sy = $('.r19-sys'); if (sy) { sy.remove(); } log('softask:' + k); return; }
+    if (k === 'fidon') { var g2 = $('#r19fidg'); hap('success'); log('faceid:on'); if (g2) { g2.classList.add('is-ok'); g2.innerHTML = gl('check'); } wait(calm ? 0 : 700, function () { if (FIDSH) { R15K().closeSheet(FIDSH); FIDSH = null; } }); return; }
+    if (k === 'fidno') { hap('tap'); log('faceid:no'); if (FIDSH) { R15K().closeSheet(FIDSH); FIDSH = null; } return; }
+    if (k === 'cc') { hap('tap'); return; }
+  }
+  function toast(m) { if (R18.toast) { R18.toast(m); } }
+  function typeInto(i, text, per, done) {
+    var k = 0, step = function () { if (k >= text.length || !i.isConnected) { if (done) { done(); } return; } i.value = (i.value || '') + text[k++]; i.dispatchEvent(new Event('input', { bubbles: true })); wait(per, step); };
+    if (calm) { i.value = ''; for (var j = 0; j < text.length; j++) { i.value += text[j]; i.dispatchEvent(new Event('input', { bubbles: true })); } if (done) { done(); } return; }
+    step();
+  }
+
+  /* =====================================================================================================================================
+     The app's hooks: watch R18's log for the first useful moments (the soft ask) and the first add (Face ID); decorate screens
+     ===================================================================================================================================== */
+  var seen = 0;
+  function watch() {
+    KT.anim(function () {
+      var L = R18.log || []; if (!L.length) { return true; }
+      for (var i = Math.max(0, L.length - 40); i < L.length; i++) {
+        var e = L[i]; if (!e || e._r19) { continue; } e._r19 = 1; var k = e[0];
+        if (k === 'mine:offer' && FRESH === 'on') { wait(calm ? 200 : 1600, function () { softAsk('joined'); }); }
+        if (k === 'wallet:flip' && FRESH === 'on') { wait(calm ? 300 : 2600, function () { softAsk('made'); }); }
+        if (k === 'mine:landed' && !FID.asked && U.trusted) { afterFirstAdd(); }
+        if (k === 'jump:line' && FRESH === 'on') { enterCabin(); }
+        /* Add automatically on the trust sheet's add: R18 flips MP.auto (its own sheet isn't open), the switch here follows and the schedule slides in */
+        if (/^mine:auto:/.test(k)) { var sw = document.querySelector('.r19-tsh [data-r18="mineauto"]'); if (sw) { sw.setAttribute('aria-checked', String(R18.MP.auto)); log('auto:' + R18.MP.auto); } }
+      }
+      return true;
+    });
+  }
+  /* jumping in puts Cabin weekend in a new person's Wallet */
+  function enterCabin() { if (!D.pools.filter(function (p) { return p.id === 'cabin'; }).length) { var p = D.pool && KEEP && KEEP.filter(function (x) { return x.id === 'cabin'; })[0]; if (p) { D.pools.unshift(p); } } S.front = 'cabin'; }
+  function decorate() { if (!init()) { return; } decorateHome(); decorateYou(); }
+
+  /* =====================================================================================================================================
+     Plays (the panel's Play it and the harness): each runs the real flow, typing and tapping as a person would
+     ===================================================================================================================================== */
+  function tapEl(sel, root) { var b = typeof sel === 'string' ? $(sel, root) : sel; if (b && !b.disabled) { b.click(); return true; } return false; }
+  function curEl() { return OBL && OBL.cur() ? OBL.cur().el : null; }
+  function tcur() { var P = TFLOW(); return P && P.cur() ? P.cur().el : null; }
+  function runSignup(invited, upto, done) {
+    U.path = invited ? 'invited' : 'solo';
+    var steps = [
+      function (n) { openLayer('welcome'); wait(1400, n); },
+      function (n) { tapEl('[data-r19="start"]', curEl()); wait(700, n); },
+      function (n) { typeInto($('#r19phone', curEl()), DEMO.phone, 55, function () { wait(300, n); }); },
+      function (n) { tapEl('#r19go', curEl()); wait(2900, n); },
+      function (n) { if (upto === 'name') { return; } typeInto($('#r19first', curEl()), DEMO.first, 60, function () { var l = $('#r19last', curEl()); typeInto(l, DEMO.last, 60, function () { wait(300, n); }); }); },
+      function (n) { tapEl('#r19go', curEl()); wait(900, n); },
+      function (n) { if (upto === 'face') { return; } openPicker(); wait(700, function () { tapEl('.r19-tile', PICK && PICK.el); wait(1400, n); }); },
+      function (n) { tapEl('#r19go', curEl()); wait(900, n); },
+      function (n) { tapEl('#r19go', curEl()); wait(900, n); },
+      function (n) { if (upto === 'bday') { return; } tapEl('#r19go', curEl()); wait(900, n); },
+      function (n) { if (invited) { if (done) { done(); } return; } if (upto === 'question') { return; } tapEl('[data-q="' + (BOOT.q || 'trip') + '"]', curEl()); wait(900, n); },
+      function () { if (done) { done(); } }
+    ];
+    chain(steps);
+  }
+  function chain(steps) { var i = 0; var n = function () { var f = steps[i++]; if (f) { f(n); } }; n(); }
+  function runTrust(done) {
+    var steps = [
+      function (n) { wait(500, n); },
+      function (n) { tapEl('#r19go', tcur()); wait(800, n); },
+      function (n) { var a = $('#r19addr', tcur()); typeInto(a, '2414 Ex', 60, function () { wait(300, function () { tapEl('.r19-acr', tcur()); wait(300, n); }); }); },
+      function (n) { typeInto($('#r19ssn', tcur()), DEMO.ssn, 90, function () { wait(300, n); }); },
+      function (n) { tapEl('#r19go', tcur()); wait(4200, n); },
+      function (n) { if (IDV) { if (done) { done(); } return; } tapEl('[data-b="eb"]', tcur()); wait(800, n); },
+      function (n) { tapEl('#r19go', tcur()); wait(900, n); },
+      function (n) { tapEl('[data-r19="banksign"]', BSH && BSH.el); wait(900, n); },
+      function (n) { tapEl('#r19go', tcur()); wait(OB === '3' ? 1600 : 1000, n); },
+      function (n) { tapEl('#r19go', tcur()); wait(900, n); },
+      function () { if (done) { done(); } }
+    ];
+    chain(steps);
+  }
+  function play(kind) {
+    if (!init()) { return; }
+    log('play:' + kind);
+    if (kind === 'signup') { R18.popAll && R18.popAll(true); runSignup(false, null, function () { if (OB === '1') { runTrust(); } }); }
+    else if (kind === 'invited') {
+      runSignup(true, null, function () {
+        var go = function () {};
+        if (OB === '1') { runTrust(go); } else { go(); }
+        wait(OB === '1' ? 12500 : 0, function () {
+          /* say hi with a sticker in the first minute, so it settles */
+          var w = function () { var b = $('#r18hi .r18-pill__s'); if (b) { wait(900, function () { b.click(); }); } else { wait(300, w); } }; wait(3200, w);
+        });
+      });
+    }
+    else if (kind === 'firstadd') {
+      var go2 = function () { var b = $('[data-r18="mine"]'); if (b) { b.click(); if (OB === '1') { wait(900, function () { tapEl('#r18mpgo', R18.MP.sheet && R18.MP.sheet.el); }); } else { wait(900, function () { runTrust(function () { tapEl('#r19go', tcur()); }); }); } } else { wait(300, go2); } };
+      var hi = function () { var h = $('#r18hi .r18-pill__s'); if (h) { h.click(); } wait(2600, go2); };
+      if (S.pool !== 'cabin') { R18.home(function () { R18.joinCabin(); R18.openFirst('cabin'); wait(900, hi); }); } else if (!$('[data-r18="mine"]')) { wait(600, hi); } else { go2(); }
+    }
+    else if (kind === 'returning') { openLayer('welcome'); wait(1200, function () { tapEl('[data-r19="signin"]', curEl()); wait(700, function () { typeInto($('#r19phone', curEl()), DEMO.phone, 55, function () { tapEl('#r19go', curEl()); }); }); }); }
+    else if (kind === 'softask') { softAsk(qs.get('kind') === 'made' ? 'made' : 'joined'); }
+    else if (kind === 'faceid') { askFaceId(); }
+    else if (kind === 'question') { U.first = DEMO.first; U.last = DEMO.last; openLayer('question'); }
+    else if (kind === 'person') { openPerson(); }
+  }
+
+  window.R19 = {
+    ob: OB, idv: IDV, U: U, log: LOG, play: play, gate: gate, mineBank: mineBank, mineAuto: mineAuto, getpool: function () { U.path = 'invited'; var w = sec('r18web'); if (w) { w.hidden = true; } openLayer('welcome'); log('getpool:app'); return true; },
+    layer: function () { return OBL; }, trust: function () { return TS; }, flow: TFLOW, open: openLayer, openTrust: openTrust, softAsk: softAsk, faceId: askFaceId, fresh: goFresh, PRE: PRE, card3: function () { return CARD3; },
+    next: next, tnext: tnext, setFace: setFace, BANKS: BANKS,
+    feel: function () { var i = 0; var go = function () { hap(i < 3 ? 'tick' : 'success'); if (++i < 4) { setTimeout(go, 380); } }; go(); }
+  };
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!init()) { return; }
+    var mo = new MutationObserver(function () { decorate(); });
+    mo.observe($('#app'), { childList: true, subtree: true });
+    watch();
+    var go = function () {
+      /* fill in what a deep link into the middle of sign-up would have collected */
+      var fill = function (upto) {
+        var order = ['welcome', 'phone', 'code', 'name', 'face', 'at', 'bday', 'question'], i = order.indexOf(upto);
+        if (i > 1) { U.phone = DEMO.phone; } if (i > 3) { U.first = DEMO.first; U.last = DEMO.last; } if (i > 4) { U.face = D.people.you.face = FACE2X; } if (i > 5) { U.handle = handleFrom(); }
+      };
+      if (BOOT.fresh) { goFresh(BOOT.path === 'invited' ? ['cabin'] : []); if (BOOT.path === 'invited') { R18.joinCabin && R18.joinCabin(true); enterCabin(); X.renderHome(); } U.path = BOOT.path; decorate(); wait(300, decorate); }
+      if (BOOT.s === 'welcome') { openLayer('welcome'); }
+      else if (BOOT.s === 'signup') { var at = PAGES[BOOT.at] ? BOOT.at : 'phone'; fill(at); openLayer(at); }
+      if (BOOT.trust) {
+        U.first = U.first || DEMO.first; U.last = U.last || DEMO.last; U.face = U.face || FACE2X; D.people.you.face = U.face; U.handle = U.handle || handleFrom();
+        var tat = PAGES[BOOT.trust] ? BOOT.trust : 'why';
+        if (/^(handoff|account|linked|add)$/.test(tat)) { U.bank = 'eb'; U.acct = '4321'; }
+        if (tat === 'details') { U.addr = ''; U.ssn = ''; }
+        if (OB === '1') { CTX = { kind: 'signup' }; if (!OBL) { openLayer(tat); } }
+        else { wait(BOOT.s === 'pool' ? 300 : 0, function () { openTrust({ kind: 'mine', pid: 'cabin', amt: 50 }, tat); }); }
+      }
+      if (BOOT.r) { wait(still ? 0 : 600, function () { play(BOOT.r); }); }
+    };
+    if (document.fonts && document.fonts.status !== 'loaded') { document.fonts.ready.then(go); } else { go(); }
+  });
+})();
