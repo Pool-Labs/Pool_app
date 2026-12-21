@@ -1308,7 +1308,7 @@ def check(b):
     tapc(S, '.r18-web .r17-sun', ms=900)
     ok('…its button (R19): Pool opens on Kayla\'s invite, the welcome turned into it (a deferred deep link)', S.ev("!!document.querySelector('#s-r19ob:not([hidden]) .r19-pg--welcome.is-invite')"))
     S.close()
-    for f, img, fwd in (('j', 'og-cabin', 's=invite&amp;v=19c'), ('j2', 'og-cabin-water', 's=invite&amp;cover=0&amp;v=19c'), ('j3', 'og-cabin-red', 's=invite&amp;col=red&amp;v=19c')):
+    for f, img, fwd in (('j', 'og-cabin', 's=invite&amp;v=19d'), ('j2', 'og-cabin-water', 's=invite&amp;cover=0&amp;v=19d'), ('j3', 'og-cabin-red', 's=invite&amp;col=red&amp;v=19d')):
         jp = (ROOT / 'r19' / f / 'index.html').read_text() if (ROOT / 'r19' / f / 'index.html').exists() else ''
         ok('the link page /r18/%s/: og:title "Kayla invited you to Cabin weekend", og:description "Jump in on Pool · Example", og:image the absolute 1200 × 630 %s.png, forwarding to /r18/?%s' % (f, img, fwd.replace('&amp;', '&')),
            'content="Kayla invited you to Cabin weekend"' in jp and 'content="Jump in on Pool · Example"' in jp and ('https://pool-app-prototypes.vercel.app/r19/img/%s.png"' % img) in jp and fwd in jp and fwd.replace('&amp;', '&') in jp and not any(('v=18' + x) in jp for x in 'abcdefgh') and Image.open(ROOT / 'r19' / 'img' / (img + '.png')).size == (1200, 630))
@@ -1666,6 +1666,25 @@ def check19(b):
         if n == 'code':
             ok('r19 · the keyboard up · code: still the code screen (19c)', S.ev("R19.layer().cur().name") == 'code', S.ev("R19.layer().cur().name"))
         S.close()
+    # ---- option 3's card on every step (19d, the iPhone 15 ghost): the cover is an overlay beside the card, not inside it; the card clips at its
+    #      root and every painted layer clips to the rounded edge; no blend layer, no transform on any layer; while covered its words, faces and
+    #      fx are hidden ----
+    CARDL = """(function(){var c=document.querySelector('.r19-cw .r18-card');if(!c)return null;var cs=getComputedStyle(c),bad=[],tr=[],bl=[];
+      [].forEach.call(c.querySelectorAll('.r18-card__bg, .r18-card__ph, .r18-card__sea, .r18-card__fx, .r18-card__cov, .r18-card__edge, .k-card__in'),function(l){if(getComputedStyle(l).display==='none')return;if(!/inset\\(0px round/.test(getComputedStyle(l).clipPath))bad.push(l.className.baseVal!==undefined?'svg':l.className.split(' ')[0])});
+      [].forEach.call(c.querySelectorAll('*'),function(l){var g=getComputedStyle(l);if(g.display==='none')return;if(g.transform!=='none'&&!l.closest('.r19-pw'))tr.push(String(l.className).split(' ')[0]+':'+g.transform);if(g.mixBlendMode!=='normal')bl.push(String(l.className).split(' ')[0])});
+      var cov=c.classList.contains('is-cov'),hid=['.r18-card__cov','.k-card__in','.r18-card__fx'].every(function(q){var e=c.querySelector(q);return !e||getComputedStyle(e).visibility==='hidden'});
+      return {inCard:!!c.querySelector('.r16-pw'),overlay:!!document.querySelector('.r19-cw > .r19-pw'),root:[cs.clipPath,cs.contain,cs.overflow,cs.isolation].join(' | '),bad:bad,tr:tr,bl:bl,cov:cov,hid:hid,peeled:document.querySelector('.r19-cw > .r19-pw').classList.contains('is-peeled')}})()"""
+    for h in (844, 664):
+        for at in ('why', 'details', 'check', 'check-ok', 'bank', 'linked'):
+            S = Session(b, A + 'ob=3&new=1&path=invited&s=pool&p=cabin&first=1&trust=' + ('check' if at == 'check-ok' else at), h=h, scale=1); S.run(1000 if at.startswith('check') else 2400)
+            if at == 'check-ok':
+                until19(S, 'card3:off', 200)
+            v = S.ev(CARDL)
+            covered = at in ('why', 'details', 'check')
+            ok('r19 · option 3 · 390 × %d · %s: the cover is an overlay beside the card (never inside it); the card clips at its root (clip-path round, contain paint, overflow hidden, isolate) and on every painted layer; no blend layer, no transform on any layer%s' % (h, at, '; covered, its words, faces and fx are hidden' if covered else '; uncovered, its words show'),
+               bool(v) and not v['inCard'] and v['overlay'] and v['root'].startswith('inset(0px round') and 'paint' in v['root'] and 'hidden' in v['root'] and 'isolate' in v['root'] and not v['bad'] and not v['tr'] and not v['bl'] and (v['cov'] and v['hid'] if covered else (not v['cov'] and v['peeled'])), v)
+            S.close()
+
     # ---- option 3 at 390 × 664 (19c): on the details and bank steps Continue shows without scrolling, the covered card still a card ----
     for at in ('details', 'bank'):
         S = Session(b, A + 'ob=3&new=1&path=invited&s=pool&p=cabin&first=1&trust=' + at, h=664, scale=1); S.run(2400)

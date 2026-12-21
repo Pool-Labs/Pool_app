@@ -1,6 +1,15 @@
-# Round 19 · Onboarding and sign-up (19c)
+# Round 19 · Onboarding and sign-up (19d)
 
-Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r19.css` load after `r18.*`; everything is `?v=19c` (`index.html`, `j/`, `j2/`, `j3/`, the panel, the share link). R18's switches stay at their defaults (Messages sun 1, Hangouts, Add my $50; the params still work, the panel never shows them). Not committed.
+Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r19.css` load after `r18.*`; everything is `?v=19d` (`index.html`, `j/`, `j2/`, `j3/`, the panel, the share link). R18's switches stay at their defaults (Messages sun 1, Hangouts, Add my $50; the params still work, the panel never shows them). Not committed.
+
+## 19d · the iPhone 15 ghost (iOS 17 Safari only; Chromium was clean)
+On option 3's covered card, Safari painted a piece of the card's under-layer (its water and "Jo…") about 45pt to the left of the card, outside its rounded edge, and a faint ring above it. The pieces Safari misplaced were exactly the card's clipped layers (the water canvas and the holder's write-on words). This is the R15 lesson: Safari stops honouring a card's radius clip once filtered or transformed layers share its stacking context. Here the R16 cover (two `drop-shadow` filters and the flap's matrix transform) was a child of the R18 card.
+- **The cover is now an overlay beside the card**, in the host `#r19cw`, not inside `.r18-card`. The float shadow moves to the host, and the peel and the bank's drop play the same.
+- **The card clips at its root**: `clip-path: inset(0 round 22px)`, `contain: paint`, `overflow: hidden` and `isolation: isolate`. Every painted layer (bg, photo, water, fx, the words layer, the edge, the inner row) has its own `inset(0 round …)` clip.
+- The multiply blend layer (at opacity 0 here anyway) is removed, and no layer carries a transform.
+- **While covered**, the card's words, faces and fx canvas are hidden. Only the rim and the turned-up corner show, which is all that showed before. They come back as the peel starts.
+- The same card is used on every option-3 step (why, details, check, verified, bank, handoff, account, linked, add). A new check runs on six of them at 844 and 664. Home's "Your card" strip (19b) is a plain block with no card layers, so nothing needed changing there.
+- Not reproducible here: no WebKit engine is reachable from this sandbox, so the fix is checked in Chromium (unchanged look, the new structural checks) and needs the real iPhone to confirm.
 
 ## 19c · fix pass 2 (`FIXES-2.md`, judge pass 2 and the iPhone 15); everything not named stays as 19b
 1. **Welcome cards**: two, not three. Friday dinners (red) in front rides the water (its bottom about 9pt under the mean surface). Cabin weekend sits behind it, 86% of its width, its right edge on the front card's (so it reads further back, up and to the right). It sits up by its amount's foot plus 12pt, so its name and "$340" read whole; its faces and "3 in" (behind the front card) are hidden so nothing reads cut. Apartment 4B is gone. The swell is lower (2.6, from 3.6) and the roll is capped at 3°. The check samples 18 frames of the motion: water never reaches a word, a face or "3 in", the swell under the stack stays under 8pt, and the back card's words stay whole (by hit-testing every corner).

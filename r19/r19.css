@@ -247,8 +247,15 @@
 .r19-bar li.is-on i { background: color-mix(in srgb, var(--color-ink) 45%, transparent); }
 .r19-bar li.is-done i { background: var(--color-ink); }
 .r19-th--card { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-sm); }
-.r19-cw { position: relative; }
-.r19-cw .r18-card { box-shadow: var(--shadow-float); }
+/* option 3's card (19d, the iPhone 15 ghost): iOS 17 Safari painted a piece of the card's under-layer (its water and "Jo…") about 45pt to the
+   left of the covered card, and a faint ring above it, while Chromium was clean. The cover now sits beside the card as an overlay (r19.js),
+   the float shadow moves to the host, and the card clips every one of its layers to its rounded edge, at the root and on each painted layer;
+   the blend layer (multiply, at 0 here anyway) is gone; nothing in it carries a transform. While covered, the words, faces and fx are hidden */
+.r19-cw { position: relative; width: fit-content; margin: 0 auto; border-radius: var(--rounded-card); box-shadow: var(--shadow-float); }
+.r19-cw .r18-card { box-shadow: none; overflow: hidden; contain: paint; isolation: isolate; clip-path: inset(0 round var(--rounded-card)); }
+.r19-cw .r18-card__mul { display: none; }
+.r19-cw .r18-card__cov, .r19-cw .r18-card__edge, .r19-cw .k-card__in, .r19-cw .r18-card::before { clip-path: inset(0 round var(--rounded-card)); }
+.r19-cw .r18-card.is-cov .r18-card__cov, .r19-cw .r18-card.is-cov .k-card__in, .r19-cw .r18-card.is-cov .r18-card__fx { visibility: hidden; }
 .r19-pw { position: absolute; inset: 0; z-index: 8; border-radius: var(--rounded-card); }
 .r19-pw .r16-cov { gap: 2px; padding: 0 var(--spacing-lg); text-align: center; }
 .r19-cov__n { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); min-height: 22px; }

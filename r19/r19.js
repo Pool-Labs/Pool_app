@@ -743,10 +743,14 @@
     /* under the cover it is your own card for that Pool: the Pool's name, your name and its last four (not the Pool's balance) */
     C.el.classList.add('r19-mycard'); var hd = $('.r18-card__cb [data-w="holder"]', C.el); if (hd) { hd.textContent = fullName(); } $$('.r18-card__cb .r18-w', C.el).forEach(function (w) { w.classList.add('is-on'); });
     var wrap = document.createElement('span'); wrap.className = 'r16-pw r19-pw'; wrap.innerHTML = window.R16.coverHTML('<b class="r19-cov__n" id="r19covn">' + esc(fullName()) + '</b><small>Your card · after the check</small>');
-    C.el.appendChild(wrap);
+    /* 19d (iPhone 15, iOS 17 Safari): the cover is no longer a child of the card but an overlay beside it in the host, so its filtered
+       layers (the drop shadows) and the flap's transform never share the card's stacking context with the card's clipped layers; the card
+       itself clips everything to its rounded edge (contain: paint, overflow, clip-path, isolation; r19.css). While covered, the card's
+       words, faces and fx canvas are hidden (only its rim and the turned-up corner show); they come back as the peel starts */
+    host.appendChild(wrap); C.el.classList.add('is-cov');
     CARD3 = { C: C, wrap: wrap, peel: null };
-    if (TS && TS.at && STEP[TS.at] >= 3 && !/^(scan|selfie|photos|review)$/.test(TS.at)) { wrap.classList.add('is-peeled'); CARD3.done = true; root.classList.add('is-uncovered'); } /* a deep link past the check: the cover is already off */
-    wait(0, function () { if (wrap.isConnected) { CARD3.peel = window.R16.Peel(wrap, { armed: function () { return false; }, rest: Math.round(w * 0.12), onDone: function () { log('card3:off'); } }); } });
+    if (TS && TS.at && STEP[TS.at] >= 3 && !/^(scan|selfie|photos|review)$/.test(TS.at)) { wrap.classList.add('is-peeled'); C.el.classList.remove('is-cov'); CARD3.done = true; root.classList.add('is-uncovered'); } /* a deep link past the check: the cover is already off */
+    wait(0, function () { if (wrap.isConnected) { CARD3.peel = window.R16.Peel(wrap, { armed: function () { return false; }, rest: Math.round(w * 0.12), onStart: function () { C.el.classList.remove('is-cov'); }, onDone: function () { C.el.classList.remove('is-cov'); log('card3:off'); } }); } });
     log('card3:covered');
   }
   function cardName(v) { var n = CARD3 && $('#r19covn', CARD3.wrap); if (n) { n.textContent = v || ' '; log('card3:name'); } }

@@ -12,28 +12,28 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=19c';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
-  var KEY = 'r19c-ratings';                           /* where the ratings live in localStorage (this round's own) */
+  var V = '?v=19d';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var KEY = 'r19d-ratings';                           /* where the ratings live in localStorage (this round's own) */
   var APP = function () { return window.R19; };       /* the round's API: .play(kind) */
   var OBQ = function () { var v = qs.get('ob'); return /^[123]$/.test(v || '') ? v : '2'; };
-  var LINK = function (opt, extra) { return location.pathname + '?s=welcome&ob=' + opt + (extra || '') + '&v=19c&review=1'; };
+  var LINK = function (opt, extra) { return location.pathname + '?s=welcome&ob=' + opt + (extra || '') + '&v=19d&review=1'; };
   var CUR1 = OBQ;
   var LINK2 = LINK, CUR2 = CUR1;
   var NEEDS = {};
   /* plays that need a reload (a different start, or &idv=): the panel opens them as links, keeping the current option */
   var URLS = {
-    signup: function () { return location.pathname + '?ob=' + OBQ() + '&r19=signup&v=19c'; },
-    invited: function () { return location.pathname + '?ob=' + OBQ() + '&r19=invited&v=19c'; },
-    firstadd: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19c'; },
-    scan: function () { return location.pathname + '?ob=' + OBQ() + '&idv=scan&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19c'; },
-    review: function () { return location.pathname + '?ob=' + OBQ() + '&idv=review&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19c'; },
-    returning: function () { return location.pathname + '?ob=' + OBQ() + '&r19=returning&v=19c'; },
-    question: function () { return location.pathname + '?ob=' + OBQ() + '&s=signup&at=question&v=19c'; },
-    you: function () { return location.pathname + '?ob=' + OBQ() + '&s=you&new=1&path=invited&v=19c'; },
-    softask: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&first=1&r19=softask&v=19c'; }
+    signup: function () { return location.pathname + '?ob=' + OBQ() + '&r19=signup&v=19d'; },
+    invited: function () { return location.pathname + '?ob=' + OBQ() + '&r19=invited&v=19d'; },
+    firstadd: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19d'; },
+    scan: function () { return location.pathname + '?ob=' + OBQ() + '&idv=scan&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19d'; },
+    review: function () { return location.pathname + '?ob=' + OBQ() + '&idv=review&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19d'; },
+    returning: function () { return location.pathname + '?ob=' + OBQ() + '&r19=returning&v=19d'; },
+    question: function () { return location.pathname + '?ob=' + OBQ() + '&s=signup&at=question&v=19d'; },
+    you: function () { return location.pathname + '?ob=' + OBQ() + '&s=you&new=1&path=invited&v=19d'; },
+    softask: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&first=1&r19=softask&v=19d'; }
   };
   /* Round 19 · onboarding and sign-up (r19/BRIEF.md, 20 Dec): one choice (when the trust moment happens), then everything new */
-  var ROUND = { title: 'Round 19 · Onboarding and sign-up', handle: '19c', status: 'Two first impressions (on your own, and from Kayla’s invite) and one trust moment (the check and your bank). Three options for when the trust moment happens; everything else is shared. Every screen is new.',
+  var ROUND = { title: 'Round 19 · Onboarding and sign-up', handle: '19d', status: 'Two first impressions (on your own, and from Kayla’s invite) and one trust moment (the check and your bank). Three options for when the trust moment happens; everything else is shared. Every screen is new.',
                 optsTitle: 'When the trust moment happens', optsSub: 'Tap one to start sign-up with it, on your phone. Each one’s whole trust moment, moving, is under New.',
                 topTitle: '', topSub: '',
                 changesTitle: 'New', changesSub: 'No before: every screen is new. Each with its clip or its steps.' };
