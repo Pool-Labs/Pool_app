@@ -18,7 +18,7 @@ Read this with `DESIGN.md` (the system) and `DESIGN-PLAN.md` (the rounds and the
 - Haptics map (every money moment, the tick of a keypad, ice cracks, the splash); tilt (the water, Sunlight on the Messages sun, the web page's water). Web prototypes fake these; the app uses the real APIs.
 - Apple Wallet: add each person's Pool card (push provisioning through the card partner).
 - App Intents: "Add $20 to Cabin weekend", "What's in Friday dinners?", "Start a Pool". Add intents for the three things people do most.
-- Live Activities and a widget (Round 1b research): a Pool filling toward its goal, a plan today.
+- Live Activities and a widget (Round 1b research): a Pool filling toward its goal, a plan today. A widget (not a Live Activity, which can't last 5 days) can also show money on its way and the day it's ready to spend.
 - **An App Clip for invites**: today the invite web page says "Get Pool to jump in"; an App Clip could let a friend jump in from the link without installing the full app first. Check what an App Clip may do for identity and money.
 - Apple's on-device model for Drippy's small jobs (summarize the chat, tag a spend, pull the details out of a receipt or a typed plan), with a fallback for phones without Apple Intelligence. Bigger jobs on a server model.
 - Notifications: ask only after the first useful moment (after Jump in, after starting a Pool), with a soft ask first; every notification deep-links to the exact moment or Pool, never Home.
@@ -31,12 +31,54 @@ Read this with `DESIGN.md` (the system) and `DESIGN-PLAN.md` (the rounds and the
 ## Onboarding and the trust moment (R19, 20 Dec; the design is in `r19/`)
 - **Talk to a person must be real.** Every trust screen promises a named person who replies in minutes (the biggest complaint in `r19/COMPLAINTS.md`: no human). Staff it before launch (founders at first), with an honest reply time shown from live data; never a bot dressed as a person.
 - **The code fills itself:** SMS one-time codes with `textContentType = .oneTimeCode` and the domain-bound SMS format, so iOS offers the code above the keyboard. Phone sign-in through the identity partner, with a fallback for a wrong number.
-- **The check:** an identity-verification vendor through the card partner (name, birthday, address, SSN last 4 first; a photo of the ID and a selfie only when the data doesn't match; a manual review with a stated time, never a dead end). Pick the vendor for pass rate on young people with thin files. Every state in `r19/` (`idv=scan`, `idv=review`) maps to a real vendor state.
-- **Linking a bank:** a bank-linking partner (Plaid-like) in its own handoff, plus the manual route (routing and account number, with small test deposits). The design shows only example banks; the build shows the partner's real list.
-- **Timing is always honest:** bank adds say "on its way, usually 1–3 business days" from the partner's real estimate; no "instant" anywhere. Add automatically is off by default, shows its whole schedule, reminds the day before, and stops any time.
+- **The check:** Fluz runs it (see the Fluz section below): Pool sends what sign-up collected, the member confirms, the result comes back right away; the fallbacks are the SSN, an ID document, then Fluz's own widget. Every state in `r19/` (`idv=mismatch`, `idv=ssn`, `idv=scan`, `idv=widget`, `idv=review`) maps to a real Fluz state.
+- **Linking a bank:** ACH only, from a bank account in the member's own name (no debit, no instant deposits), through the bank-linking flow Fluz supports, plus the manual route if Fluz allows it. The design shows only example banks; the build shows the real list.
+- **Timing is always honest:** every deposit is held 5 days before it can be spent, so the app says "ready to spend <date>" from the real settle date; no "instant" and no "1–3 business days" anywhere. Add automatically is off by default, shows its whole schedule (each add ready 5 days after it leaves the bank), reminds the day before, and stops any time.
 - **Invites reach the Pool first:** the invite link is a deferred deep link (and later an App Clip), so a friend who installs from Kayla's link lands on her invite, signs up with only the basics, and is in her Pool before any money step. The trust sheet comes at the first add.
 - **Face ID** is asked right after the first add, to open Pool; notifications are asked after the first useful moment with a soft ask first.
 - **Under 18:** the birthday step stops sign-up kindly; check what the card partner allows before deciding on teen accounts.
+
+## The card partner: Fluz (from Fluz's "Solution Plan for Pool" draft of 28 Oct, the #fluz-pool flow-of-funds chart and Vince's emails of 28 Oct to 4 Nov; added 22 Dec)
+The design side of this is in `r19/FLUZ.md` (19e). The build side:
+- **One sign-up.** When Pool's sign-up finishes, the server creates the member's Fluz wallet. There's no separate Fluz account step, and the KYC fee is waived for the MVP. Store the wallet id on the member, and record which terms and consents were accepted and when.
+- **KYC through Fluz's autofill path.**
+  - Send the fields Pool already holds (likely name, address, date of birth, phone, email). The member confirms; nothing is re-typed. The result comes back right away.
+  - On a mismatch, offer the fallbacks in order: SSN, ID document, then Fluz's verification widget (hosted or embedded).
+  - Listen for status webhooks for anything that doesn't resolve right away. Nobody adds money or gets a card before KYC passes.
+- **Cards.**
+  - One virtual card per member per Pool, all drawing on the Pool's one shared balance.
+  - Issue it when KYC has passed and the member has joined that Pool.
+  - No ATM or cash.
+  - Launch cards use Fluz's standard design; Pool's own card art is a later addition (the R16 card looks wait for it).
+- **The card component (PCI).**
+  - The number reveal and Apple Pay / Google Pay provisioning go only through Fluz's embedded component, or its hosted page.
+  - Pool's server needs an endpoint that mints the short-lived session or token the component asks for.
+  - Pool never receives, stores, logs or draws the card number, which keeps Pool out of PCI scope.
+  - The iOS app wraps the component, as a web view or Fluz's SDK, and Pool's own UI may frame it (the peel) but never replace it.
+- **Deposits and the 5-day hold.**
+  - A per-member ledger per Pool, with pending and available amounts.
+  - Each ACH deposit is pending for 5 days, then settles on Fluz's webhook. The app shows the settle date it's given, never a guess.
+  - The group's moment posts at once and the money becomes spendable when it settles.
+  - Handle ACH returns, which come after the add has been shown: the moment, the ledger and a kind message to the member.
+- **Organizer controls.**
+  - Per-member spend limits and merchant-category limits are set as per-card controls through Fluz's API.
+  - Every decline comes back with a reason code. Map each code to a short message the member sees, and the organizer where it helps.
+- **Withdrawals.**
+  - Only to the member's own bank, $3.00 each (Fluz keeps the fee), shown with the amount they'll receive before they confirm.
+  - Closing a Pool runs one withdrawal per member, and each member confirms their own.
+  - Offer "keep it for the group's next Pool" (where that money sits is open with Fluz).
+- **Still open with Fluz:**
+  - Which account holds the shared balance: the organizer's or a Pool-level one.
+  - The limits: per transaction, daily and per deposit.
+  - The exact KYC fields, and whether the SSN is all 9 digits or the last 4.
+  - Whether the wallet needs email at sign-up.
+  - Which consents and terms are needed at wallet creation.
+  - Whether the hold is 5 calendar or 5 business days.
+  - Whether linking by account number (test deposits) is allowed.
+  - Whether a new member's card is really $0 until their own first deposit clears, even when the Pool's shared balance has money.
+  - Whether the component can render inside Pool's own view, with Pool's UI around and over it (the option 3 peel needs this).
+  - Whether Pool may show the last 4 and the holder's name in its own UI.
+  - When custom card art can ship.
 
 ## Testing before anyone touches it
 - One Maestro flow per promise (and per competitor complaint we answer), run on the smallest and largest iPhone; count taps against Venmo and Splitwise for "start a group and add money".
