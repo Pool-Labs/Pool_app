@@ -187,6 +187,22 @@
       for (i = 0; i <= N; i++) { x = i * dx; var a = F.h[Math.max(0, i - 1)], b = F.h[Math.min(N - 1, i)]; ds[i] = (a + b) / 2 + swell(x); ys[i] = base - ds[i]; }
       var body = function () { c.beginPath(); c.moveTo(0, CH + 2); for (var k = 0; k <= N; k++) { c.lineTo(k * dx, ys[k]); } c.lineTo(W, CH + 2); c.closePath(); };
       var L = o.layer ? o.layer() : null, k2 = L ? cl(L.k, 0, 1) : 0, top = base - (o.swell || 0) - 4;
+      /* R19f: with o.band, the settled water keeps its own colour in both states and only the incoming band is lighter; as it clears the
+         band fades into that same water (no darkening, no colour jump) */
+      if (o.band) {
+        var grb = c.createLinearGradient(0, top, 0, Math.max(top + 1, CH)); grb.addColorStop(0, o.color); grb.addColorStop(1, o.deep || o.color);
+        body(); c.fillStyle = grb; c.fill();
+        if (k2 > 0) {
+          c.save(); body(); c.clip();
+          var lbb = Math.max(0, L.b), frb = F.lv > 0 ? Math.min(1, lbb / F.lv) : 0, ybb = CH - lbb;
+          /* the band: only above the settled water's own surface (which follows the top one in proportion to its depth) */
+          c.beginPath(); c.moveTo(0, -2); c.lineTo(W, -2);
+          for (var kb = N; kb >= 0; kb--) { c.lineTo(kb * dx, ybb - ds[kb] * frb); }
+          c.closePath(); c.clip();
+          c.globalAlpha = k2; c.fillStyle = o.band; c.fillRect(0, 0, W, CH);
+          c.restore(); c.globalAlpha = 1;
+        }
+      } else {
       if (k2 < 1) {
         var gr = c.createLinearGradient(0, top, 0, Math.max(top + 1, CH)); gr.addColorStop(0, o.color); gr.addColorStop(1, o.deep || o.color);
         body(); c.fillStyle = gr; c.fill();
@@ -204,6 +220,7 @@
           c.lineTo(W, CH + 2); c.closePath(); c.fill();
         });
         c.restore(); c.globalAlpha = 1;
+      }
       }
       if (o.line) { c.beginPath(); for (i = 0; i <= N; i++) { c[i ? 'lineTo' : 'moveTo'](i * dx, ys[i] + (o.lineW || 1.8) / 2); } c.lineWidth = o.lineW || 1.8; c.strokeStyle = o.line; c.stroke(); }
       c.fillStyle = o.drop || o.color;
