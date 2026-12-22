@@ -104,10 +104,12 @@
     var who = '<b>' + esc(nm(m.who)) + '</b>';
     return m.kind === 'add' ? who + ' added' : who + ' spent on ' + esc(m.what || 'the Pool');
   }
+  /* R19e: your add still clearing says when it's ready to spend, in place of "Just now" */
+  function pendW(m) { return m.pend && m.who === 'you' && window.R19 && window.R19.pendWord ? window.R19.pendWord() : ''; }
   function headInner(m) {
     var me = m.who === 'you', p = P(m.pool);
     return '<span class="r17-avw">' + (me ? '<img class="r17-av" src="' + faceSrc('you') + '" alt="">' : '<img class="r17-av" src="' + faceSrc(m.who) + '" alt="">') + tbHTML(m.id) + '</span>' +
-      '<span class="r17-t"><span class="r17-l1">' + says(m) + '</span><span class="r17-l2">' + mini(m.pool, lvOf(m.pool)) + '<span>' + esc(p ? p.name : '') + ' · ' + esc(m.ago || 'Just now') + '</span></span></span>' +
+      '<span class="r17-t"><span class="r17-l1">' + says(m) + '</span><span class="r17-l2">' + mini(m.pool, lvOf(m.pool)) + '<span>' + esc(p ? p.name : '') + ' · ' + esc(pendW(m) || m.ago || 'Just now') + '</span></span></span>' +
       '<span class="k-money r17-amt">' + money(m.amount, m.kind === 'add' ? 1 : -1) + '</span>';
   }
   function label(m) { var p = P(m.pool); return nm(m.who) + (m.kind === 'add' ? ' added ' : ' spent ') + '$' + m.amount + (m.what && m.kind !== 'add' ? ' on ' + m.what : '') + ' in ' + (p ? p.name : '') + ', ' + (m.ago || 'just now') + '. Open ' + nm(m.who) + '’s page'; }

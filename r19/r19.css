@@ -247,20 +247,33 @@
 .r19-bar li.is-on i { background: color-mix(in srgb, var(--color-ink) 45%, transparent); }
 .r19-bar li.is-done i { background: var(--color-ink); }
 .r19-th--card { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-sm); }
-/* option 3's card (19d, the iPhone 15 ghost): iOS 17 Safari painted a piece of the card's under-layer (its water and "Jo…") about 45pt to the
-   left of the covered card, and a faint ring above it, while Chromium was clean. The cover now sits beside the card as an overlay (r19.js),
-   the float shadow moves to the host, and the card clips every one of its layers to its rounded edge, at the root and on each painted layer;
-   the blend layer (multiply, at 0 here anyway) is gone; nothing in it carries a transform. While covered, the words, faces and fx are hidden */
-.r19-cw { position: relative; width: fit-content; margin: 0 auto; border-radius: var(--rounded-card); box-shadow: var(--shadow-float); }
-.r19-cw .r18-card { box-shadow: none; overflow: hidden; contain: paint; isolation: isolate; clip-path: inset(0 round var(--rounded-card)); }
-.r19-cw .r18-card__mul { display: none; }
-.r19-cw .r18-card__cov, .r19-cw .r18-card__edge, .r19-cw .k-card__in, .r19-cw .r18-card::before { clip-path: inset(0 round var(--rounded-card)); }
-.r19-cw .r18-card.is-cov .r18-card__cov, .r19-cw .r18-card.is-cov .k-card__in, .r19-cw .r18-card.is-cov .r18-card__fx { visibility: hidden; }
+/* option 3 (19e): the partner's secure component as a framed area in Pool's view: a warm neutral surface (the partner's, never Pool's sky;
+   #ECE7E0 meets the contrast line on sky 2 and sky 3), its standard card, under the card "Secured by our card partner" and, once the bank
+   is linked, the partner's own Show card details and Add to Apple Wallet. Pool's cover (the Pool's photo, your card's line and your name)
+   is an overlay beside the card (19d, iOS Safari); the card holds no blend or transformed layer and Pool never draws its number */
+.r19-pf { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 8px 4px; border-radius: calc(var(--rounded-card) + 8px); background: #ECE7E0; box-shadow: inset 0 0 0 1px rgba(58, 63, 71, .14); }
+.r19-pf__cap { display: flex; align-items: center; gap: 5px; margin: 0; min-height: 22px; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: #4A4F57; }
+.r19-pf__i { width: 14px; height: 14px; }
+.r19-pf.is-loading .r19-pf__cap { animation: r19-pulse 900ms ease-in-out infinite alternate; }
+@keyframes r19-pulse { from { opacity: 1; } to { opacity: .45; } }
+.r19-pf__acts { display: none; width: 100%; gap: 6px; }
+.r19-tsh.is-acts .r19-pf__acts { display: flex; }
+.r19-pf__b, .r19-pf__acts .r19-wallet { flex: 1; min-width: 0; height: 44px; margin: 0; padding: 0 var(--spacing-sm); border: 0; border-radius: 10px; font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); white-space: nowrap; }
+.r19-pf__b { background: #3A3F47; color: #fff; }
+.r19-pf__acts .r19-wallet { gap: 6px; }
+.r19-pf__acts .r19-wallet__i { width: 20px; height: 15px; }
+.r19-cw { position: relative; width: var(--w, 240px); aspect-ratio: 350 / 221; margin: 0 auto; border-radius: var(--rounded-card); box-shadow: var(--shadow-float); }
+.r19-pc { position: absolute; inset: 0; overflow: hidden; contain: paint; isolation: isolate; clip-path: inset(0 round var(--rounded-card)); border-radius: var(--rounded-card);
+  background: linear-gradient(160deg, #24395A 0%, #172B47 55%, #0F1F35 100%); color: #fff; }
+.r19-pc__mark { position: absolute; left: 16px; top: 16px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, .18); }
+.r19-pc__mark i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, .78); }
+.r19-pc__ex { position: absolute; left: 16px; right: 16px; bottom: 14px; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: rgba(255, 255, 255, .86); }
 .r19-pw { position: absolute; inset: 0; z-index: 8; border-radius: var(--rounded-card); }
-.r19-pw .r16-cov { gap: 2px; padding: 0 var(--spacing-lg); text-align: center; }
-.r19-cov__n { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); min-height: 22px; }
-.r19-mycard .p8-cbot { opacity: 0; }
-.r19-mycard .r18-card__cb { font: var(--font-weight-body-strong) var(--text-caption) / 1 var(--font-body); }
+/* Pool's cover: the Pool's photo darkened for its words, "Your card for Cabin weekend" at the top and your name at the foot, writing on */
+.r19-pw .r16-cov.r19-cov { justify-content: space-between; align-items: flex-start; padding: 14px 16px 13px; text-align: left; color: #fff;
+  background: linear-gradient(180deg, rgba(15, 31, 53, .34) 0%, rgba(15, 31, 53, .16) 40%, rgba(15, 31, 53, .62) 100%), var(--ph, none) center / cover, #2E5C7E; }
+.r19-cov__t { font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+.r19-cov__n { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); min-height: 22px; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
 .r19-brow { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; white-space: nowrap; font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink); pointer-events: none; }
 .r19-chk__c { transition: opacity 240ms var(--ease), transform 240ms var(--ease); }
 .r19-chk__c.is-gone { width: 0; height: 0; opacity: 0; transform: scale(.9); transition: opacity 200ms var(--ease), transform 200ms var(--ease), width 0s 200ms, height 0s 200ms; } /* option 3: the peel is the success; the line moves up under the words */
@@ -330,12 +343,16 @@
 .r19-slot .r19-sub { margin-top: var(--spacing-xs); }
 .r19-slot .r19-empty__go { margin-top: var(--spacing-lg); }
 #app.r14-behind #s-home .r19-empty__go, #app.r16-behind #s-home .r19-empty__go { visibility: hidden; } /* one sun: the sheet's own, never Home's behind it */
-.r19-yc { display: flex; align-items: flex-start; justify-content: space-between; height: 221px; padding: 8px 8px 0 20px; border-radius: var(--rounded-card);
-  background: linear-gradient(180deg, #5FAFD7 0, #6DB9DE 58px, #86CBEB 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); color: var(--color-ink); }
+.r19-yc { display: flex; align-items: flex-start; justify-content: space-between; height: 221px; padding: 8px 8px 0 20px; border-radius: var(--rounded-card); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); color: #fff; }
+/* 19e: before the check (option 3) the strip is Pool's cover of your card, the Pool's photo darkened; after the check (every option) it is the
+   partner's standard card, ink, with your card's row */
+.r19-yc--cov { background: linear-gradient(180deg, rgba(15, 31, 53, .62) 0, rgba(15, 31, 53, .5) 58px, rgba(15, 31, 53, .3) 100%), var(--ph, none) center 30% / cover, #2E5C7E; }
+.r19-yc--pc { background: linear-gradient(160deg, #24395A 0%, #172B47 55%, #0F1F35 100%); padding-right: 16px; }
+.r19-yc--pc .r19-pc__mark { position: static; margin-top: 8px; }
 .r19-yc__t { display: flex; flex-direction: column; gap: 0; padding-top: 7px; }
 .r19-yc__t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
 .r19-yc__t span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); }
-.r19-yc__go { height: 44px; padding: 0 var(--spacing-md); color: var(--color-ink); }
+.r19-yc__go { height: 44px; padding: 0 var(--spacing-md); color: #fff; }
 
 /* ---------- You: the path from step 1 ---------- */
 .r19-you { position: absolute; inset: 0; overflow-y: auto; background: linear-gradient(180deg, var(--color-sky-2) 0, var(--color-sky-3) 40%, var(--color-sky-3) 100%); }
@@ -372,3 +389,50 @@ html.r19-fresh #s-home { --t-bg: radial-gradient(90% 46% at 100% 0%, rgba(255, 2
 /* option 3: "Your card" shows a 58pt strip behind the Pool's card (the Wallet's back cards show 78) */
 .p11-wallet:has(> .r19-yc) { padding-top: calc((var(--n) - 1) * 78px + 58px); }
 .p11-wallet:has(> .r19-yc) .p10-wcard:not(.r19-yc):not(.p10-wfront) { top: calc(58px + (var(--i) - 1) * 78px); }
+
+/* ---------- 19e · the card partner's rules (r19/FLUZ.md) ---------- */
+/* the birthday's consent line under Continue (one sign-up makes the Pool account and the wallet) */
+.r19-consent { margin: 2px 0 0; text-align: center; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-consent[hidden] { display: none; }
+.r19-consent .r19-tb--in { min-width: 44px; justify-content: center; font-size: var(--text-caption); color: var(--color-ink); }
+/* Confirm your details: the confirmed rows from sign-up (a label over the value, Edit at the right), line-tint hairlines between them */
+.r19-conf { list-style: none; margin: var(--spacing-lg) 0 0; padding: 0; }
+.r19-conf li { display: flex; align-items: center; gap: var(--spacing-sm); min-height: 56px; border-top: 1px solid var(--color-line-tint); }
+.r19-conf li:last-child { border-bottom: 1px solid var(--color-line-tint); }
+.r19-conf--one { margin-top: 6px; }
+.r19-conf__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 6px 0; }
+.r19-conf__l { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-conf__v { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r19-conf__e { flex: none; min-width: 44px; height: 44px; padding: 0 var(--spacing-sm); font-size: var(--text-secondary); }
+.r19-conf__in { flex: none; align-self: stretch; min-width: 0; margin: 6px 0; height: 44px; }
+/* the mismatch page: Other ways to check */
+.r19-sh { margin: var(--spacing-xl) 0 0; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r19-alts { list-style: none; margin: 4px 0 0; padding: 0; }
+.r19-alts li + li { border-top: 1px solid var(--color-line-tint); }
+.r19-alt { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 60px; padding: var(--spacing-xs) 0; border: 0; background: none; text-align: left; color: var(--color-ink); }
+.r19-alt__i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+.r19-alt__i .r18-i { width: 22px; height: 22px; }
+.r19-alt__t { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.r19-alt__t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r19-alt__t span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+/* the partner's own check, framed by Pool: its warm neutral area (their standard look), a placeholder of their widget */
+.r19-pz { margin-top: var(--spacing-lg); padding: 10px; border-radius: 22px; background: #ECE7E0; box-shadow: inset 0 0 0 1px rgba(58, 63, 71, .14); }
+.r19-pz__cap { display: flex; align-items: center; gap: 5px; margin: 0 0 8px 4px; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: #4A4F57; }
+.r19-pz__i { width: 14px; height: 14px; }
+.r19-pz__in { display: flex; flex-direction: column; gap: 6px; min-height: 220px; padding: 16px; border-radius: 14px; background: #F7F5F2; box-shadow: inset 0 0 0 1px rgba(58, 63, 71, .12); color: #3A3F47; }
+.r19-pz__in.is-busy { align-items: center; justify-content: center; }
+.r19-pz__h { margin: 0 0 6px; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: #2C3036; }
+.r19-pz__l { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: #4A4F57; }
+.r19-pz__f { display: flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px rgba(58, 63, 71, .2); font: var(--font-weight-body) var(--text-secondary) / 1 var(--font-body); color: #2C3036; }
+.r19-pz__go { height: 44px; margin-top: 8px; border: 0; border-radius: 8px; background: #3A3F47; color: #fff; font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); }
+/* the linked page in option 3: the Pool's water at the foot of the sheet, under the dock, where the bank's drop lands */
+.r19-pg.has-lsea .r19-dock { z-index: 3; }
+.r19-lsea { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: calc(var(--k-safe-b) + 64px); pointer-events: none; }
+.r19-lsea canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the add: the ready day on the timeline */
+.r19-tl li.is-ready::before { background: var(--color-sky); box-shadow: inset 0 0 0 2px var(--color-ink); }
+.r19-clear { margin-top: var(--spacing-md); }
+/* the Pool page: "+$50 on its way · ready Sun" under the big number (what's ready to spend) */
+.r19-pend { font-weight: var(--font-weight-body-strong); color: var(--color-ink); }
+/* while Pool's cover is on (not peeling), the partner card's words under it are hidden, so only the cover reads */
+.r19-cw:has(.r19-pw:not(.is-peeled):not(.is-peeling)) .r19-pc__ex { visibility: hidden; }

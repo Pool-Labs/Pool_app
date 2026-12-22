@@ -1,6 +1,21 @@
-# Round 19 · Onboarding and sign-up (19d)
+# Round 19 · Onboarding and sign-up (19e)
 
-Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r19.css` load after `r18.*`; everything is `?v=19d` (`index.html`, `j/`, `j2/`, `j3/`, the panel, the share link). R18's switches stay at their defaults (Messages sun 1, Hangouts, Add my $50; the params still work, the panel never shows them). Not committed.
+Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r19.css` load after `r18.*`; everything is `?v=19e` (`index.html`, `j/`, `j2/`, `j3/`, the panel, the share link). R18's switches stay at their defaults (Messages sun 1, Hangouts, Add my $50; the params still work, the panel never shows them). Not committed.
+
+## 19e · fitted to our card partner's rules (`FLUZ.md` sections 1–6; 7–8 are build work); everything not named stays as 19d
+All three options and every 19d lock stay. The partner is never named on a screen ("our card partner").
+1. **One sign-up.** The name screen says "First and last, as on your ID. It goes on your card." A new screen after the name, **What's your email?** ("Receipts and card updates go here.", `type=email` with iOS AutoFill), so the invited path is now the invite plus seven screens (phone, code, name, email, face, @, birthday). Under the birthday's Continue, one line: "Continuing creates your Pool account and your wallet with our card partner. Terms · Privacy" (hidden under 18). No fee anywhere.
+2. **The ID check.** The why rows: "Confirm your details · We fill them in from sign-up", "The check · Usually right away", "Link a bank account in your name · You sign in at your bank". **Confirm your details**: the home address is the only thing typed (first, with the autocomplete); name, birthday, phone and email come filled in, each with Edit; no SSN; the sun is Confirm. The check takes about a second ("Usually takes a second."). New pages:
+   - `&idv=mismatch` (`&miss=name` for the name): "We couldn't match your address", what was sent with Edit, "Check it matches your bank statement, or try another way", then **Other ways to check**: Add your Social Security number, Scan your ID, Check with our card partner. "Check again" turns on after an edit; Talk to a person stays.
+   - `&idv=ssn`: all 9 digits, masked as 9 dots, the eye shows 123-45-6789; "Used once for this check. Never shown in Pool."
+   - `&idv=scan` (ID photo, selfie, Checking your photos) is now reached from the mismatch page; `&idv=review` stays.
+   - `&idv=widget`: Pool's sheet around a bordered partner area ("Secured by our card partner · Example"), a neutral placeholder of their check in their own warm neutral look (#ECE7E0, no sky, no sun).
+3. **Cards.** A card exists only once you're checked and in a Pool. Home's "Your card •• 4417" strip appears then (option 1 after the check at the door, option 2 after the first add's check); option 3 shows the cover strip ("Ready after the check") before that. The card face is the partner's standard design: ink, a generic mark, "Example · partner's standard design". No Pool card art, and nothing says ATM or cash.
+4. **Option 3's card lives in the partner's secure frame** ("Secured by our card partner", the warm neutral). Show card details and Add to Apple Wallet are only inside it; Pool's own black Wallet button is gone. Pool never draws a card number (only "•• 4417" in Pool's own rows). The cover is the Pool's photo with "Your card for Cabin weekend" and your name writing on as you confirm it. After the check: "Getting your card · From our card partner", a short loading state on the frame ("Loading your card…", 0.7s), then the peel. On the linked page the bank's drop falls into the Pool's water at the foot of the sheet.
+5. **Adding money.** The bank step is "Link a bank account in your name" ("Bank accounts only. You'll sign in at your bank, not here."); the manual route "Takes 1–2 business days to confirm". "1–3 business days" is gone everywhere. The add: "From Example Bank •• 4321 · ready to spend Sun, Dec 27" (the device's date + 5 days); the timeline "Today · $50 leaves your bank", "Sun, Dec 27 · Ready to spend"; with Add automatically on, "Every Friday · $20 leaves your bank, ready 5 days later" (then the day before, stop any time); once, under it: "Money from your bank takes 5 days to clear. Everyone in the Pool sees your add right away."
+   **Money on its way** (`&pend=1`; `&settle=1` settled; `&r19=settle` plays it): the Pool page's big number is what's ready ($340) with "+$50 on its way · ready Sun" under it, and R14's lighter layer on top of the water. When it clears, the layer merges into the water with a soft drop sound and a light tick, and the number becomes $390. Home's tile says "+$50 on its way" and your card's row "$0 to spend now · $50 ready Sun, Dec 27"; the moment on the Pool page says "You added $50 · ready to spend Sun"; in Moments your row reads "Cabin weekend · ready to spend Sun" in place of "Just now".
+6. **Option 3 after the peel**: "Your card is ready." / "Add money to start spending." Nothing says "ready to spend" before the money clears.
+7. **Panel and harness**: `?v=19e`; new panel steps (email; the mismatch page, SSN, the partner's check; money on its way on the Pool page, Home and settled) and two new "See it" plays ("When the details don't match", "Money on its way, then settled"). The harness clock is now pinned to Tue 22 Dec 2026, 10:00 Central, so the dates read true (Playwright's Python clock takes seconds; before, the pages ran in the year 58943).
 
 ## 19d · the iPhone 15 ghost (iOS 17 Safari only; Chromium was clean)
 On option 3's covered card, Safari painted a piece of the card's under-layer (its water and "Jo…") about 45pt to the left of the card, outside its rounded edge, and a faint ring above it. The pieces Safari misplaced were exactly the card's clipped layers (the water canvas and the holder's write-on words). This is the R15 lesson: Safari stops honouring a card's radius clip once filtered or transformed layers share its stacking context. Here the R16 cover (two `drop-shadow` filters and the flap's matrix transform) was a child of the R18 card.
@@ -61,27 +76,32 @@ The signature action is an add or a spend the group sees (cue → action → out
 | Welcome as Kayla's invite (`&path=invited`) | The yes: who invited you to what, who's in, the plan | Cue (a friend's Pool) | "Kayla invited you to Cabin weekend" · the going row and the plan · Jump in |
 | What's your number? | Get a number to text | Before the loop | Title · +1 and the field · Send code |
 | Enter the code | Prove the number (iOS fills it in) | Before the loop | Title · six boxes filling · (moves on) |
-| What's your name? | So friends know it's you | Before the loop | Title · First · Last |
+| What's your name? | So friends know it's you; as on your ID (it goes on your card) | Before the loop | Title · First · Last |
+| What's your email? (19e) | Receipts and card updates | Before the loop | Title · the field (AutoFill) · Continue |
 | Add your face | Put your face on your moments and card | Before the loop (the drop is the first taste of the outcome) | The 120 circle · Take a photo · Choose from photos |
 | Pick your @ | Be findable | Before the loop | Title · the @ and its tick · Continue |
-| When's your birthday? | 18+ | Before the loop | Title · the wheel · Continue |
+| When's your birthday? | 18+; the line that this creates your account and your wallet | Before the loop | Title · the wheel · Continue (the consent line under it) |
 | What's your first Pool for? | Choose the next screen | Cue (it opens New Pool already filled in) | Title · the six rows |
 | Home + New Pool, filled in | Start the first Pool | Action (start), the group joins next | The card with the name · the name, selected · Next |
 | Discover (Just looking) | Look around | Cue | The radar of hangouts around your face · "Hangouts near you" in view under it · the list |
 | The cannonball (after the birthday) | Join | Action (join) → outcome (you're in her Pool) | Your face leaving the button · the splash · "You jumped in" |
 | The soft ask (after the first minute; after starting a Pool) | Ask for notifications once there's something to know | Cue (future adds and plan changes) | Title · two example notifications · Turn on |
 | Why, in one screen | Say why before asking | Gate before the action | Title · the three plain rows · Start |
-| Your details | The legal minimum | Gate | Title · the four fields · Continue |
-| The check | Wait honestly | Gate | The water rising · "usually under a minute" · the tick |
+| Confirm your details (19e) | Confirm, not re-type: only the address is typed | Gate | Title · the address · the four filled rows with Edit · Confirm |
+| The check | Wait honestly (about a second) | Gate | The water rising · "Usually takes a second" · the tick (option 3: the card loads, then peels) |
+| We couldn't match your address (`&idv=mismatch`, 19e) | Fix it or try another way | Gate (never a dead end) | Title · what we sent, Edit · the three other ways |
+| Your Social Security number (`&idv=ssn`, 19e) | One more fact, once | Gate | Title · 9 masked digits · Continue |
+| Check with our card partner (`&idv=widget`, 19e) | Their own check, framed by Pool | Gate | Title · the partner's area · their Continue |
 | A photo of your ID · the selfie (`&idv=scan`) | Only when details don't match; auto-capture | Gate | The frame · the live tip · (auto-captured) |
 | Checking your photos | Let you leave | Gate (never a dead end) | Title · "We'll message you here" · Got it |
 | A closer look (`&idv=review`) | Never "failed": a time and a person | Gate | Title · "Usually within a day" · Talk to a person |
-| Add money from your bank | Pick your bank | Gate | The search · the example banks · the manual route |
+| Link a bank account in your name | Pick your bank (bank accounts only) | Gate | The search · the example banks · the manual route |
 | Sign in at Example Bank | Hand off (Pool never sees the password) | Gate | The two logos · the line · Continue |
 | The bank's own sign-in (grey sheet) | The bank's own look | Gate | Example bank screen · the fields · Sign in |
 | Choose the account | Which money | Gate | Checking •• 4321 · Continue |
-| Example Bank •• 4321 is linked | Done | Gate (option 3: the drop from the bank's row is the first water in your card) | The tick (option 3: the drop) · Continue |
-| Back to the add | The add, with exact timing | Action → outcome ("On its way", the drop into the Pool's water) | The amount · From Example Bank, on its way, 1–3 business days (Today only, until Add automatically is on) · Add $50 |
+| Example Bank •• 4321 is linked | Done | Gate (option 3: the drop from the bank's row falls into the Pool's water) | The tick (option 3: the frame with Show card details and Add to Apple Wallet, the drop) · Continue |
+| Back to the add | The add, with honest timing | Action → outcome ("On its way", the drop into the Pool's water) | The amount · From Example Bank, ready to spend Sun, Dec 27 · Today / Sun, Dec 27 (the schedule when Add automatically is on) · Add $50 |
+| Money on its way (`&pend=1`, 19e) | Show what's ready and what's coming | Outcome (the group sees your add at once) | $340 · "+$50 on its way · ready Sun" · the lighter layer, merging when it clears |
 | Use Face ID to open Pool | Ask after the first add, never before | After the action | The glyph · the title · Use Face ID |
 | Talk to a person (every trust screen) | A real person, a real time | — | Mia's face and name · the bubble · the field |
 | A new person's Home | Show only your Pools (option 3, in a Pool: Your card behind it) | Outcome (the joined Pool) or cue (empty: the slot) | The card(s) · Get your card / the slot's New Pool |
@@ -90,10 +110,10 @@ The signature action is an add or a spend the group sees (cue → action → out
 
 ## Deep links (each takes `&ob=1|2|3`, `&still=1`, `&review=1`)
 - `?s=welcome` · `?s=welcome&path=invited` · the web page's "Get Pool to jump in" (`?s=invite&app=0`) now opens the invite welcome (a deferred deep link; R18's toast is gone).
-- `?s=signup&at=phone|code|name|face|at|bday|question` (`&path=invited`; `&code=wrong` the shake; `&handle=taken`; `&age=16` under 18).
-- Trust steps: option 1 `?ob=1&trust=why|details|check|bank|handoff|account|linked|scan|selfie|photos|review`; options 2 and 3 over the first minute `?ob=2&new=1&path=invited&s=pool&p=cabin&first=1&trust=…` (`&trust=add` the end). `&idv=scan` (the details don't match), `&idv=review` (a closer look).
-- `&new=1` a new person's Home (`&path=invited`: with Cabin weekend); `?s=you&new=1` (`&path=invited`) the path.
-- Plays: `&r19=signup` (on your own; `&q=trip|home|night|gift|event|look`), `&r19=invited`, `&r19=firstadd` (from the first minute), `&r19=returning`, `&r19=softask` (`&kind=made`), `&r19=faceid`, `&r19=question`.
+- `?s=signup&at=phone|code|name|email|face|at|bday|question` (`&path=invited`; `&code=wrong` the shake; `&handle=taken`; `&age=16` under 18).
+- Trust steps: option 1 `?ob=1&trust=why|details|check|bank|handoff|account|linked|scan|selfie|photos|review`; options 2 and 3 over the first minute `?ob=2&new=1&path=invited&s=pool&p=cabin&first=1&trust=…` (`&trust=add` the end). `&idv=mismatch` (the details don't match; `&miss=name` for the name), `&idv=ssn`, `&idv=scan` (both from the mismatch page), `&idv=widget` (the partner's own check), `&idv=review` (a closer look).
+- `&new=1` a new person's Home (`&path=invited`: with Cabin weekend; `&pend=1` your $50 on its way, `&settle=1` cleared; with `&s=pool&p=cabin` on the Pool page); `?s=you&new=1` (`&path=invited`) the path.
+- Plays: `&r19=signup` (on your own; `&q=trip|home|night|gift|event|look`), `&r19=invited`, `&r19=firstadd` (from the first minute), `&r19=returning`, `&r19=softask` (`&kind=made`), `&r19=faceid`, `&r19=question`, `&r19=settle` (with `&pend=1`: it clears after 2.6s).
 
 ## Hooks into older files (all in `r19/`)
 - `r18.js`: `H19()` hooks: the first add's gate (`act('mine')`, `startPool()` with a start amount), the add sheet's bank line and timeline (`mineHTML`), New Pool's pre-fill (`NP.pre`: the placeholder, the ideas, a suggested goal, the cover examples' order), the web page's Get Pool; more on `window.R18` (addMine, Card, startPool, npState…).
@@ -116,6 +136,11 @@ The signature action is an add or a spend the group sees (cue → action → out
 - **An empty Home** (no Pool yet, on your own; 19b): a card-shaped sky-2 slot where the first card will land, with "Your first Pool goes here", one line and the New Pool sun inside it; invited (a deep link before jumping in): "Kayla's Pool shows up here", no sun. "Just now" is hidden until there are friends' moments. A new person's Home and Discover stay sky to the bottom (sky 2 → sky 3, `html.r19-fresh`); the rest of the app's white pages are R21's pass (r18/STRUCTURE.md's audit), so the same Home with Pools in the R18 states still fades to white.
 - **Just looking** opens Discover at its top, never scrolled for you: the radar is already the hangouts around your face, and "Hangouts near you" sits in view under it at 390 × 844.
 - **The sign-up pages keep a stepped-back page for Back but park its ids** (`data-pid`), so only the page in view has `#r19go`, `#r19ssn`…
+- **19e: "The check" stays** as the why row's title (the 19b lock), with the brief's "Usually right away" under it, rather than "A quick check".
+- **19e: the date.** 27 Dec 2026 is a Sunday, so the copy reads "Sun, Dec 27" (the brief's "Sat" was an example); it's the device's date + 5 calendar days.
+- **19e: the partner's look** is one warm neutral (#ECE7E0, ΔE00 12.5 on sky 3 and 20.2 on sky 2; every grey or white fails on sky 3) with dark grey buttons (#3A3F47), so their frame and their check never wear Pool's sky or sun.
+- **19e: the pending line** takes the place of the Pool page's plan line while money is on its way (the header's height is fixed by R13's metrics), rather than adding a line.
+- **19e: option 3's sheet** keeps "Before your first add" as its title; the cover carries "Your card for Cabin weekend".
 - **Example labels**: "Example" once in each screen's top row (the sheet's top row in options 2 and 3). The bank names label themselves (Example Bank, Sample Credit Union, Demo Savings, Example Federal), so the bank list carries no second label; the address list ends with "Example addresses", the photo picker says "Example photos", the camera "Example camera" and the bank's own grey screen "Example bank screen", because each sits over its page's top row.
 - **The ID frame, the selfie and the camera** (19b) sit on a light sky-2 viewfinder (never a dark screen); the face is a 2× crop of the repo's own `peace.webp`.
 - **Talk to a person** is Mia (19c: a front-facing crop of the repo's `trail.webp`, `img/mia.webp`), a quiet text button on every trust screen, the sun on the closer-look screen.
@@ -138,6 +163,12 @@ The signature action is an add or a spend the group sees (cue → action → out
 - The empty Home's New Pool now sits high, in the slot (19b, the judges' call), out of the thumb's easiest reach; the + in the tab bar is still there low.
 - A new person's Home and Discover are sky to the bottom while the same screens elsewhere in the prototype still fade to white (R21's pass).
 - If someone taps Add my $50 within 1.6s of Kayla's reply, the notification ask is held for a later moment that this prototype doesn't show.
+- 19e, open with the partner (BUILD-NOTES): whether the 5 days are calendar or business days; 9 SSN digits or the last 4; the exact KYC fields (email at sign-up is assumed); the consent wording and the Terms and Privacy pages; whether Pool may show the last 4 and the holder's name on its own rows.
+- 19e: on R14's water, money on its way shows as the lighter layer over the settled water, which deepens one step under it; once it clears there is one gradient, so the settled water reads lighter overall than the pending one. The brief says "settle deepens": here the new layer deepens into the water.
+- 19e: "Droplets have no cash value" (the rewards line) is kept; it's not cash as money.
+- 19e: the partner's check page shows "Example" twice (the sheet's top row and the partner area's caption), on purpose: the area is theirs.
+- 19e: Show card details only shows a toast, and the card component's load is a 0.7s mock. The welcome's floating cards and R15's card screen still use Pool's art (they're Pool tiles, outside this pass).
+- 19e: Home's "Your card" strip now shows in option 1 too, as soon as the check at the door passes and you're in a Pool; option 2 has none until the first add's check.
 
 ## The harness (`tools/judge.py`, from r18's)
 `stills` (r19-*, s664-*, kb-r19-* at 390 × 330, plus R18's og images), `clips` (ex-r19-ob1|ob2|ob3|signup|invited|facedrop|codefill|fancards), `review` (the panel's assets), `checks` (R19's, the new surfaces' contrast, then all of R18's as regression). Stills and clips in `/home/claude/judge/r19/`.

@@ -179,7 +179,7 @@
   var LABEL = { home: 'Pools', moments: 'Moments', social: 'Social', discover: 'Discover', you: 'You', drippy: 'Drippy' };
 
   /* ---------- Moments ---------- */
-  function says(m) { var b = '<b>' + esc(D.people[m.who].name) + '</b> '; return m.kind === 'add' ? b + 'added ' + fmt(m.amount) + (m.pend ? ' · on its way' : '') : b + 'spent ' + fmt(m.amount) + ' on ' + esc(m.what); }
+  function says(m) { var b = '<b>' + esc(D.people[m.who].name) + '</b> '; return m.kind === 'add' ? b + 'added ' + fmt(m.amount) + (m.pend ? ' · ' + (m.who === 'you' && window.R19 && window.R19.pendWord && window.R19.pendWord() || 'on its way') : '') : b + 'spent ' + fmt(m.amount) + ' on ' + esc(m.what); }
   function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
   function tag(id) {
     var c = col(id), bg = O.look === '3' ? rgba(c.c, 0.28) : c.tint, fg = O.look === '3' ? '#F4F7FB' : '#172B47';
