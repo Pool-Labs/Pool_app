@@ -50,11 +50,24 @@ The design side of this is in `r19/FLUZ.md` (19e). The build side:
   - Issue it when KYC has passed and the member has joined that Pool.
   - No ATM or cash.
   - Launch cards use Fluz's standard design; Pool's own card art is a later addition (the R16 card looks wait for it).
-- **The card component (PCI).**
-  - The number reveal and Apple Pay / Google Pay provisioning go only through Fluz's embedded component, or its hosted page.
-  - Pool's server needs an endpoint that mints the short-lived session or token the component asks for.
-  - Pool never receives, stores, logs or draws the card number, which keeps Pool out of PCI scope.
-  - The iOS app wraps the component, as a web view or Fluz's SDK, and Pool's own UI may frame it (the peel) but never replace it.
+- **The card component (PCI), from Fluz's docs (docs.fluz.app, read 22 Dec).**
+  - **The server-side reveal** (`revealVirtualCardByVirtualCardId`, scope `REVEAL_VIRTUALCARD`) returns the number, CVV and expiry to our server, and needs PCI DSS certification. Never use it.
+  - **Use Secure Elements Card Reveal**, the `@fluz/secure-elements` JS SDK. It loads from Fluz's CDN `<script>` (not npm) and exposes `FluzSecureElements`.
+    - Our server mints a short-lived token with `POST /v1/client-token` (`purpose: "reveal"`, `virtualCardId`).
+    - The client calls `createCardViewer({ clientToken, loadToken, frameHostOrigin, fields: ["pan","expiry","cvv"], style })`, then `mount()` into our own container, then `reveal()` / `reveal("cvv")`, and `setMask(field, true)` to hide again.
+    - Each field is its own sandboxed iframe, placed wherever our layout puts it.
+    - `style` takes `color`, `fontSize`, `fontWeight`, `fontFamily` (allowlisted system or Google fonts; check Figtree with `isAllowedFontFamily`), `textAlign`, `letterSpacing`, `wordSpacing`, `width`, `height`, `border` and `backgroundColor`. A transparent background isn't documented.
+    - Our origins must be allow-listed by Fluz, and the CSP needs `frame-src` and `script-src` entries.
+  - **The iPhone app.** No native SDK is documented, so the SwiftUI app hosts the reveal in a WKWebView: a small Pool page with the three fields, laid over or inside Pool's own card view. Ask Fluz which origin a WKWebView should allow-list, or whether a native SDK is coming.
+  - **Pool draws the whole card around the digits** (the face, the peel, the water). Only the three fields are Fluz's. Whether Pool may show its own card face in the app before Fluz's custom card art review is open; the prototype has both looks behind `&art=partner`.
+  - **Custom card art** (`docs.fluz.app/custom-card-art.md`) is reviewed by Fluz's processor, then the sponsor bank, then the network: 6–8 weeks, plus 1–2 for Visa. Files:
+    - virtual: one 1536×969 PNG;
+    - Wallet: two 1536×969 PNGs and a 100×100 icon;
+    - sample PANs end x3456 (Mastercard).
+
+    Any later change restarts the review. Apple Wallet always shows the approved art, so it's Fluz's standard design until ours is approved.
+  - **Push provisioning** to Apple Pay and Google Pay is "Digital Wallet Push Provisioning" (`docs.fluz.app/digital-wallet-push-provisioning.md`). Use Apple's standard Add to Apple Wallet button.
+  - **Secure Identity Input**, also Secure Elements, can take the SSN in the KYC fallback, so the SSN never touches Pool either.
 - **Deposits and the 5-day hold.**
   - A per-member ledger per Pool, with pending and available amounts.
   - Each ACH deposit is pending for 5 days, then settles on Fluz's webhook. The app shows the settle date it's given, never a guess.
@@ -63,6 +76,7 @@ The design side of this is in `r19/FLUZ.md` (19e). The build side:
 - **Organizer controls.**
   - Per-member spend limits and merchant-category limits are set as per-card controls through Fluz's API.
   - Every decline comes back with a reason code. Map each code to a short message the member sees, and the organizer where it helps.
+- **Returned ACH deposits** (from Fluz's solution plan). A deposit can bounce days after it's credited, after friends may have spent from the Pool. Decide before launch: freeze that member's card, reduce their share, and recover the amount from them. Design the member-facing message (R20).
 - **Withdrawals.**
   - Only to the member's own bank, $3.00 each (Fluz keeps the fee), shown with the amount they'll receive before they confirm.
   - Closing a Pool runs one withdrawal per member, and each member confirms their own.
@@ -78,7 +92,16 @@ The design side of this is in `r19/FLUZ.md` (19e). The build side:
   - Whether a new member's card is really $0 until their own first deposit clears, even when the Pool's shared balance has money.
   - Whether the component can render inside Pool's own view, with Pool's UI around and over it (the option 3 peel needs this).
   - Whether Pool may show the last 4 and the holder's name in its own UI.
-  - When custom card art can ship.
+  - When custom card art can ship, and whether Pool may draw its own card face in the app before that review.
+  - Whether Secure Elements fields can have a transparent background, which origin a WKWebView should use, and whether the card number can be copied.
+- **Order of work (Fluz's plan):**
+  1. Pool Labs Inc's KYB opens the sandbox. Start it early.
+  2. Fluz sets up the Slack channel and docs.
+  3. The OAuth app, with scopes for register user, complete KYC, spend accounts, deposit, funding sources, balance, create, view and update virtual card, withdraw, transactions and declines.
+  4. Webhooks for transaction created, updated and declined, KYC status, deposit status and withdrawal status.
+  5. Then onboarding, pool funding and the ledger; cards, controls and the reveal; withdrawals and close; sandbox testing and go-live.
+
+  The full plan is in the Project (`claude/fluz-solution-plan-2026-10-28.md`).
 
 ## Testing before anyone touches it
 - One Maestro flow per promise (and per competitor complaint we answer), run on the smallest and largest iPhone; count taps against Venmo and Splitwise for "start a group and add money".
