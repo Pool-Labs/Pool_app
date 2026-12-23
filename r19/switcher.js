@@ -12,31 +12,31 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=19g';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
-  var KEY = 'r19g-ratings';                           /* where the ratings live in localStorage (this round's own) */
+  var V = '?v=19h';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var KEY = 'r19h-ratings';                           /* where the ratings live in localStorage (this round's own) */
   var APP = function () { return window.R19; };       /* the round's API: .play(kind) */
   var OBQ = function () { var v = qs.get('ob'); return /^[123]$/.test(v || '') ? v : '2'; };
-  var LINK = function (opt, extra) { return location.pathname + '?s=welcome&ob=' + opt + (extra || '') + '&v=19g&review=1'; };
+  var LINK = function (opt, extra) { return location.pathname + '?s=welcome&ob=' + opt + (extra || '') + '&v=19h&review=1'; };
   var CUR1 = OBQ;
   var LINK2 = LINK, CUR2 = CUR1;
   var NEEDS = {};
   /* plays that need a reload (a different start, or &idv=): the panel opens them as links, keeping the current option */
   var URLS = {
-    signup: function () { return location.pathname + '?ob=' + OBQ() + '&r19=signup&v=19g'; },
-    invited: function () { return location.pathname + '?ob=' + OBQ() + '&r19=invited&v=19g'; },
-    firstadd: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19g'; },
-    scan: function () { return location.pathname + '?ob=' + OBQ() + '&idv=scan&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19g'; },
-    review: function () { return location.pathname + '?ob=' + OBQ() + '&idv=review&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19g'; },
-    returning: function () { return location.pathname + '?ob=' + OBQ() + '&r19=returning&v=19g'; },
-    question: function () { return location.pathname + '?ob=' + OBQ() + '&s=signup&at=question&v=19g'; },
-    you: function () { return location.pathname + '?ob=' + OBQ() + '&s=you&new=1&path=invited&v=19g'; },
-    softask: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&first=1&r19=softask&v=19g'; },
-    mismatch: function () { return location.pathname + '?ob=' + OBQ() + '&idv=mismatch&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19g'; },
-    cardsheet: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&pend=1&r19=cardsheet&v=19g'; },
-    onitsway: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&pend=1&r19=settle&v=19g'; }
+    signup: function () { return location.pathname + '?ob=' + OBQ() + '&r19=signup&v=19h'; },
+    invited: function () { return location.pathname + '?ob=' + OBQ() + '&r19=invited&v=19h'; },
+    firstadd: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19h'; },
+    scan: function () { return location.pathname + '?ob=' + OBQ() + '&idv=scan&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19h'; },
+    review: function () { return location.pathname + '?ob=' + OBQ() + '&idv=review&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19h'; },
+    returning: function () { return location.pathname + '?ob=' + OBQ() + '&r19=returning&v=19h'; },
+    question: function () { return location.pathname + '?ob=' + OBQ() + '&s=signup&at=question&v=19h'; },
+    you: function () { return location.pathname + '?ob=' + OBQ() + '&s=you&new=1&path=invited&v=19h'; },
+    softask: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&first=1&r19=softask&v=19h'; },
+    mismatch: function () { return location.pathname + '?ob=' + OBQ() + '&idv=mismatch&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19h'; },
+    cardsheet: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&pend=1&r19=cardsheet&v=19h'; },
+    onitsway: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&pend=1&r19=settle&v=19h'; }
   };
   /* Round 19 · onboarding and sign-up (r19/BRIEF.md, 20 Dec): one choice (when the trust moment happens), then everything new */
-  var ROUND = { title: 'Round 19 · Onboarding and sign-up', handle: '19g', status: 'Two first impressions (on your own, and from Kayla’s invite) and one trust moment (the check and your bank). Three options for when the trust moment happens; everything else is shared. Every screen is new.',
+  var ROUND = { title: 'Round 19 · Onboarding and sign-up', handle: '19h', status: 'Two first impressions (on your own, and from Kayla’s invite) and one trust moment (the check and your bank). Three options for when the trust moment happens; everything else is shared. Every screen is new.',
                 optsTitle: 'When the trust moment happens', optsSub: 'Tap one to start sign-up with it, on your phone. Each one’s whole trust moment, moving, is under New.',
                 topTitle: '', topSub: '',
                 changesTitle: 'New', changesSub: 'No before: every screen is new. Each with its clip or its steps.' };
@@ -55,7 +55,7 @@
       clips: ['k-invited'], caps: ['From her invite to the cannonball (option 2)'], play: 'invited' },
     { title: 'The check and your bank', fresh: true, steps: [['s-why', 'Why, in one screen: three plain rows'], ['s-details', 'Confirm your details: filled in from sign-up, only the address to type'], ['s-check', 'The check: usually right away'], ['s-bank', 'Link a bank account in your name (bank accounts only)'], ['s-handoff', 'You sign in at your bank, not here'], ['s-add', 'Back to the add: ready to spend Wed, Dec 30 (5 business days), and why, right under it'], ['s-add-on', 'Add automatically on: the schedule slides in']], play: 'firstadd' },
     { title: 'Money on its way', fresh: true, steps: [['s-onitsway', 'The Pool page: $340 ready, “+$50 on its way”, a lighter band on the same water'], ['s-home-pend', 'Home: the tile, and your card “works Wed, Dec 30”'], ['s-settled', 'Settled: the band merges into the water, $390']], play: 'onitsway' },
-    { title: 'Your card (19g)', fresh: true, steps: [['s-cardsheet', 'Tap your card on Home: Pool’s own card, Show card details, Apple’s Add to Apple Wallet'], ['s-carddetails', 'Show card details: the partner’s three secure fields, in place on Pool’s card'], ['s-artpartner', 'If Pool may not draw its own face yet (&art=partner): the partner’s standard card']], play: 'cardsheet' },
+    { title: 'Your card', fresh: true, steps: [['s-cardsheet', 'Tap your card on Home: R15’s card layout (Details and Freeze at the top, Tap to pay), Pool’s own card, Add to Apple Wallet'], ['s-carddetails', 'Details: Face ID, then the number, expiry and CVV wipe in on Pool’s card. Note: these three fields are the card partner’s secure frames (Secure Elements)'], ['s-artpartner', 'If Pool may not draw its own face yet (&art=partner): the partner’s standard card']], play: 'cardsheet' },
     { title: 'When the check needs more', fresh: true, steps: [['s-mismatch', 'We couldn’t match your address: “Fix my address”, and three other ways'], ['s-ssn', 'Your Social Security number: 9 digits, masked'], ['s-scan', 'A photo of your ID, auto-captured'], ['s-selfie', 'A selfie in a circle'], ['s-widget', 'Our card partner’s own check, framed by Pool'], ['s-review', 'A closer look: never a dead end']], play: 'mismatch' },
     { title: 'Someone new, and someone coming back', fresh: true, steps: [['s-home', 'An empty Home: the slot where your first card lands, New Pool in thumb reach'], ['s-home3', 'Option 3, in a Pool: “Your card” behind the Pool’s card'], ['s-faceid', 'Face ID, after the first add'], ['s-person', 'Talk to a person, from every trust screen'], ['s-return', 'I have an account: phone, code, Face ID']], play: 'returning' }];
   var SEE = [['signup', 'Sign up on your own'], ['invited', 'Come from Kayla’s invite'], ['firstadd', 'Your first add'], ['mismatch', 'When the details don’t match'], ['scan', 'When the ID needs a photo'], ['review', 'A closer look'], ['onitsway', 'Money on its way, then settled'], ['cardsheet', 'Your card and its details'], ['returning', 'Come back to your account']];

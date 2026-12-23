@@ -97,6 +97,7 @@
     bank: '<path d="M3.5 9.5L12 4.5l8.5 5"/><path d="M5.5 10v7.5M9.8 10v7.5M14.2 10v7.5M18.5 10v7.5M3.5 19.5h17"/>',
     lock: '<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/>',
     eye: '<path d="M2.8 12s3.4-6 9.2-6 9.2 6 9.2 6-3.4 6-9.2 6-9.2-6-9.2-6z"/><circle cx="12" cy="12" r="2.8"/>',
+    snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="M9.7 4.6L12 6.4l2.3-1.8M9.7 19.4L12 17.6l2.3 1.8M4.6 10.4l2.8-.3-1-2.6M19.4 13.6l-2.8.3 1 2.6M4.6 13.6l2.8.3-1 2.6M19.4 10.4l-2.8-.3 1-2.6"/>',
     eyeoff: '<path d="M2.8 12s3.4-6 9.2-6 9.2 6 9.2 6-3.4 6-9.2 6-9.2-6-9.2-6z"/><circle cx="12" cy="12" r="2.8"/><path d="M4.5 4.5l15 15"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>', spot: '<path d="M12 20.8s6.3-5.5 6.3-10.6a6.3 6.3 0 0 0-12.6 0c0 5.1 6.3 10.6 6.3 10.6z"/><circle cx="12" cy="10.2" r="2.3"/>',
     id: '<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><circle cx="8.6" cy="11" r="2"/><path d="M5.8 15.6c.5-1.4 1.6-2.1 2.8-2.1s2.3.7 2.8 2.1M14 10h4M14 13.5h3"/>',
@@ -582,7 +583,7 @@
           peelCard(function () {
             if (!el.isConnected) { return; }
             $('.r19-h', el).textContent = 'Your card is ready'; var s1 = $('.r19-sub', el); if (s1) { s1.textContent = 'Add money to start spending.'; }
-            var cg = $('#r19go', el); if (cg) { cg.disabled = false; } log('card3:ready');
+            var cg = $('#r19go', el); if (cg) { cg.disabled = false; } if (CARD3) { CARD3.ready = true; } paintCard3('check'); log('card3:ready');
           });
         });
         return;
@@ -746,7 +747,7 @@
       enter: function (el) {
         hap('success'); log('bank:linked');
         if (!three) { return; }
-        paintCard3('linked'); log('card3:acts');
+        paintCard3('linked');
         wait(calm ? 0 : 320, function () { if (!el.isConnected || !TS) { return; } if (ART === 'partner') { var sea = $('#r19pfsea', TS.sh.el); if (sea && sea._F) { bankDrop(sea._F); } } else if (CARD3 && CARD3.F) { bankDrop(CARD3.F, true); } });
       }
     };
@@ -858,9 +859,13 @@
      to Apple Wallet button (inside no partner frame) and its line */
   function actsHTML() {
     return '<div class="r19-pf__acts"><button type="button" class="r18-textbtn r19-dtl" data-r19="details" aria-expanded="false">Show card details</button>' +
-      '<p class="r19-sec" hidden>' + gl('lock', 'r19-pf__i') + '<span>Secured by our card partner</span></p><p class="r19-dfx" hidden>Example · these three fields are the card partner’s secure frames</p>' +
+      '<p class="r19-sec" hidden>' + gl('lock', 'r19-pf__i') + '<span>Secured by our card partner</span></p><p class="r19-dfx" hidden>Example · these three fields are the card partner’s secure frames</p>' + walletHTML() + '</div>';
+  }
+  /* Apple's black button while the card isn't in Wallet; once added, one plain line */
+  function walletHTML() {
+    return U.inWallet ? '<p class="r19-wline r19-inw">' + gl('check', 'r19-pf__i') + '<span>In Apple Wallet</span></p>' :
       '<button type="button" class="r19-wallet" data-r19="wallet" aria-label="Add to Apple Wallet (example)"><span class="r19-wallet__i" aria-hidden="true"></span><span>Add to Apple Wallet</span></button>' +
-      '<p class="r19-wline">In Wallet, your card shows our card partner’s design for now.</p></div>';
+      '<p class="r19-wline">In Wallet, your card shows our card partner’s design for now.</p>';
   }
   /* 19g: the 56pt row in Pool's card style: a tiny card, "Your card •• 4417", and when it works */
   function crowHTML() { return '<div class="r19-crow" id="r19crow" role="group" aria-label="Your card ending 4417">' + thumbHTML() + '<span class="r19-crow__t"><b>Your card •• 4417</b><span id="r19crows">Add money to start spending</span></span></div>'; }
@@ -869,9 +874,9 @@
   function paintCard3(n) {
     if (!TS || OB !== '3') { return; } var el = TS.sh.el, row = !!(CARD3 && CARD3.done) && /^(bank|handoff|account|add)$/.test(n);
     if (el.classList.contains('is-row') !== row) { el.classList.toggle('is-row', row); log('card3:' + (row ? 'row' : 'frame')); if (TS.seam) { TS.seam(); } }
-    el.classList.toggle('is-acts', n === 'linked');
+    el.classList.toggle('is-acts', n === 'check' && !!(CARD3 && CARD3.ready));
     var rl = $('#r19crows', el); if (rl) { var t = U.bank && /^(add)$/.test(n) ? 'works ' + READY() : 'Add money to start spending'; if (rl.textContent !== t) { rl.textContent = t; } }
-    if (n !== 'linked') { var db = $('.r19-pf [data-r19="details"]', el); if (db && db.getAttribute('aria-expanded') === 'true') { showDetails(db, false); } }
+    if (n !== 'check') { var db = $('.r19-pf [data-r19="details"]', el); if (db && db._on) { showDetails(db, false); } }
   }
   function closeTrust(after) { if (!TS) { if (after) { after(); } return; } var SH = TS.sh; TS = null; R15K().closeSheet(SH, after); log('trust:close'); }
   function paintBar(n) {
@@ -891,25 +896,45 @@
     var C = R18.Card(host, { name: p ? p.name : 'Cabin weekend', col: 'sky', cover: p && p.cover ? D.photos[p.cover] : null, members: ['you'], amt: 0, w: w, l4: '4417' });
     C.el.classList.add('r19-mycard'); C.el.setAttribute('role', 'img'); C.el.setAttribute('aria-label', 'Your card for ' + (p ? p.name : 'Cabin weekend') + ', ending 4417 (example)');
     var hd = $('.r18-card__cb [data-w="holder"]', C.el); if (hd) { hd.textContent = fullName(); }
-    $$('.r18-card__cb .r18-w', C.el).forEach(function (x) { x.classList.add('is-on'); });
+    $$('.r18-card__cb .r18-w, .r18-card__ct [data-w="pool"]', C.el).forEach(function (x) { x.classList.add('is-on'); }); /* 19h: R15's "Pool" wordmark, top right */
     return { el: C.el, F: C.F, C: C };
   }
   /* a tiny thumbnail of the face (the 56pt row, Home's strip) */
-  function thumbHTML() { var p = D.pool('cabin'), ph = p && p.cover && D.photos[p.cover] ? D.photos[p.cover] : ''; return '<span class="r19-thumb' + (ART === 'partner' ? ' r19-thumb--p' : '') + '" aria-hidden="true"' + (ph && ART !== 'partner' ? ' style="--ph:url(&quot;' + ph + '&quot;)"' : '') + '></span>'; }
+  function thumbHTML() { var p = D.pool('cabin'), ph = p && p.cover && D.photos[p.cover] ? D.photos[p.cover] : ''; return '<span class="r19-thumb' + (ART === 'partner' ? ' r19-thumb--p' : '') + '" aria-hidden="true"' + (ph && ART !== 'partner' ? ' style="--ph:url(&quot;' + ph + '&quot;)"' : '') + '>' + (ART !== 'partner' ? '<span class="r19-thumb__wm"></span>' : '') + '</span>'; }
   /* Show card details: the partner's three secure fields (Secure Elements frames: number, expiry, CVV), drawn here as plain boxes on the card
      face where their frames go, each on a flat band of the card's water colour. Pool never draws the number anywhere else */
-  function fieldsHTML() { return '<span class="r19-df" role="group" aria-label="Card details (example): the card partner’s secure fields"><span class="r19-df__f r19-df__n" aria-label="Card number">4000 1234 5678 4417</span><span class="r19-df__f r19-df__e" aria-label="Expires">08/29</span><span class="r19-df__f r19-df__c" aria-label="Security code">713</span></span>'; }
+  function fieldsHTML() {
+    return '<span class="r19-df" role="group" aria-label="Card details (example): the card partner’s secure fields"><span class="r19-df__nm">' + esc(fullName()) + '</span><span class="r19-df__f r19-df__n" aria-label="Card number">4000 1234 5678 4417</span>' +
+      '<span class="r19-df__g r19-df__ge"><span class="r19-df__l">Expires</span><span class="r19-df__f r19-df__e">08/29</span></span><span class="r19-df__g r19-df__gc"><span class="r19-df__l">CVV</span><span class="r19-df__f r19-df__c">713</span></span></span>';
+  }
+  var REVIEW = qs.get('review') === '1';
+  function detLabel(btn, on) {
+    if (btn.classList.contains('r15-ctl')) { btn.setAttribute('aria-pressed', String(on)); btn.setAttribute('aria-label', on ? 'Hide card details' : 'Show card details'); var l = $('.r15-ctl__l', btn); if (l) { l.textContent = on ? 'Hide' : 'Details'; } }
+    else { btn.textContent = on ? 'Hide details' : 'Show card details'; btn.setAttribute('aria-expanded', String(on)); }
+  }
   function showDetails(btn, on) {
-    var root = btn.closest('.r19-pf, .r19-cshb'), face = root && $('.r19-cw .r18-card, .r19-cw .r19-pc', root); if (!face) { return; }
-    var df = $('.r19-df', face), sec = $('.r19-sec', root), dfx = $('.r19-dfx', root);
-    btn._tk = (btn._tk || 0) + 1;
+    var root = btn.closest('.r19-pf, .r19-csh'), host = root && $('.r19-cw', root), face = host && $('.r18-card, .r19-pc', host); if (!face) { return; }
+    var df = $('.r19-df', face), sec = $('.r19-sec', root), dfx = $('.r19-dfx', root), cst = $('.r19-cst', root), C = face._r18C;
+    btn._tk = (btn._tk || 0) + 1; var tk = btn._tk;
     if (on) {
-      if (!df) { face.insertAdjacentHTML('beforeend', fieldsHTML()); }
-      face.classList.add('is-details'); btn.textContent = 'Hide details'; btn.setAttribute('aria-expanded', 'true'); if (sec) { sec.hidden = false; } if (dfx) { dfx.hidden = false; }
-      var tk = btn._tk; wait(60000, function () { if (btn._tk === tk && btn.isConnected) { showDetails(btn, false); log('details:auto'); } });
-      hap('tap'); log('details:show');
+      btn._on = true; detLabel(btn, true); hap('tap'); log('details:faceid');
+      /* in the prototype, Face ID is a 0.6s scrim with its glyph over the card */
+      var fid = document.createElement('span'); fid.className = 'r19-fid2'; fid.setAttribute('aria-hidden', 'true'); fid.innerHTML = gl('faceid'); host.appendChild(fid);
+      wait(calm ? 0 : 600, function () {
+        fid.remove(); if (btn._tk !== tk || !face.isConnected) { return; }
+        if (!$('.r19-df', face)) { face.insertAdjacentHTML('beforeend', fieldsHTML()); }
+        /* Pool's water rises to just above your name, so all four lines sit in it (the Pool's name and wordmark stay on the photo) */
+        var nmEl = $('.r19-df__nm', face);
+        if (C && C.F && nmEl) { if (face._d0 == null) { face._d0 = C.F.tg; } var up = Math.round(face.offsetHeight - nmEl.offsetTop + 5), dd = up - C.F.tg; if (C.F._b0 != null) { C.F._b0 += dd; } C.F.depth(up, 3); }
+        face.classList.add('is-details'); var nd = $('.r19-df', face); if (calm) { nd.classList.add('is-in'); } else { requestAnimationFrame(function () { requestAnimationFrame(function () { nd.classList.add('is-in'); }); }); }
+        if (sec) { sec.hidden = false; } if (dfx) { dfx.hidden = !REVIEW; } if (cst) { cst.hidden = true; }
+        hap('success'); log('details:show');
+        wait(60000, function () { if (btn._tk === tk && btn.isConnected && btn._on) { showDetails(btn, false); log('details:auto'); } });
+      });
     } else {
-      if (df) { df.remove(); } face.classList.remove('is-details'); btn.textContent = 'Show card details'; btn.setAttribute('aria-expanded', 'false'); if (sec) { sec.hidden = true; } if (dfx) { dfx.hidden = true; }
+      btn._on = false; detLabel(btn, false);
+      if (df) { df.remove(); } face.classList.remove('is-details'); if (sec) { sec.hidden = true; } if (dfx) { dfx.hidden = true; } if (cst) { cst.hidden = false; }
+      if (C && C.F && face._d0 != null) { var back = face._d0 - C.F.tg; if (C.F._b0 != null) { C.F._b0 += back; } C.F.depth(face._d0, 3); face._d0 = null; }
       log('details:hide');
     }
   }
@@ -974,7 +999,7 @@
         function (lx) {
           F.hit(lx, 0.8, 7); hap('splash'); log('card3:drop'); wait(calm ? 0 : 900, back);
           /* 19g: on Pool's card the drop arrives as the lighter on-its-way band, the Pool page's own (sky 2 over the settled water) */
-          if (card) { var b0 = F.lv, k = 0; F.o.band = '#A9E4FF'; F.o.layer = function () { return { b: b0, k: k }; }; F.depth(F.tg + 12, 2.4); tween(calm ? 0 : 0.4, function (u) { k = u; }, function () { k = 1; log('card3:band'); }); }
+          if (card) { var k = 0; F._b0 = F.lv; F.o.band = '#A9E4FF'; F.o.layer = function () { return { b: F._b0, k: k }; }; F.depth(F.tg + 12, 2.4); tween(calm ? 0 : 0.4, function (u) { k = u; }, function () { k = 1; log('card3:band'); }); }
           else { F.depth(F.tg + 3, 0.8); }
         });
     };
@@ -1171,10 +1196,16 @@
   function openCardSheet() {
     var K15 = R15K(); if (!K15) { return; } if (K15.top()) { K15.closeSheet(K15.top(), null, true); }
     var p = D.pool('cabin');
-    var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r19-csh', page: under(), labelledby: 'r19csht', html: '<div class="r15-top r16-top r19-ptop"><button type="button" class="r15-circ" data-r19="cshx" aria-label="Close">' + gl('close') + '</button><span class="r19-ex">Example</span></div>' +
-      '<div class="r18-sbody r19-cshb"><h1 class="r18-np__h" id="r19csht" tabindex="-1">Your card for ' + esc(p ? p.name : 'Cabin weekend') + '</h1><p class="r19-sub" id="r19cshs">' + esc(cardRow()) + '</p>' +
-      '<div class="r19-cw r19-cw--sh" id="r19csw"></div>' + actsHTML() + '</div>' });
-    cardFace($('#r19csw', SH.el), 260);
+    /* 19h: R15's locked card layout (its own screen is built for Friday dinners: its photo, balance, six cardholders and spends): the top
+       row with Details and Freeze at the right, one card, its line, Wallet while it isn't added, the sun "Tap to pay" */
+    var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r19-csh', page: under(), labelledby: 'r19csht', html:
+      '<div class="r15-top r15-top--o2 r19-ctop"><button type="button" class="r15-circ" data-r19="cshx" aria-label="Close">' + gl('close') + '</button><h1 class="r15-title" id="r19csht" tabindex="-1">Card</h1>' +
+      '<div class="r15-ctls"><button type="button" class="r15-ctl" data-r19="details" aria-pressed="false" aria-label="Show card details"><span class="r15-circ">' + gl('eye') + '</span><span class="r15-ctl__l">Details</span></button>' +
+      '<button type="button" class="r15-ctl" data-r19="freeze" aria-pressed="false" aria-label="Freeze card"><span class="r15-circ">' + gl('snow') + '</span><span class="r15-ctl__l">Freeze</span></button></div></div>' +
+      '<div class="r18-sbody r19-cshb"><div class="r19-cw r19-cw--sh" id="r19csw"></div><p class="r19-cst" id="r19cshs">' + esc(cardRow()) + '</p><p class="r19-cex">Your card for ' + esc(p ? p.name : 'Cabin weekend') + ' · Example</p>' +
+      '<div class="r19-pf__acts"><p class="r19-sec" hidden>' + gl('lock', 'r19-pf__i') + '<span>Secured by our card partner</span></p><p class="r19-dfx" hidden>Example · these three fields are the card partner’s secure frames</p>' + walletHTML() + '</div></div>' +
+      '<div class="r15-dock r19-cdock"><button type="button" class="r15-sun" data-r19="pay">Tap to pay</button></div>' });
+    cardFace($('#r19csw', SH.el), 350);
     K15.riseSheet(SH); CSH = SH; hap('tap'); log('cardsheet:open');
   }
 
@@ -1263,7 +1294,7 @@
     if (k === 'alt') { hap('tap'); var ak = t.getAttribute('data-k'); log('idv:alt:' + ak); TP.push(ak); return; }
     if (k === 'ssngo') { if (t.disabled) { return; } hap('tap'); U.idvDone = true; log('idv:ssn'); TP.push('check', null, 'replace'); return; }
     if (k === 'pzgo') { hap('tap'); log('idv:widget:go'); var zin = $('#r19pzin', tc.el); if (zin) { zin.classList.add('is-busy'); zin.innerHTML = '<p class="r19-pz__h">Checking…</p>'; } wait(calm ? 0 : 900, function () { U.idvDone = true; log('idv:widget:done'); var P2 = TFLOW(); if (P2) { P2.push('check', null, 'replace'); } }); return; }
-    if (k === 'details') { showDetails(t, t.getAttribute('aria-expanded') !== 'true'); return; }
+    if (k === 'details') { showDetails(t, !t._on); return; }
     if (k === 'eye') { var s2 = $('#r19ssn', tc.el), on = s2.type === 'password'; s2.type = on ? 'text' : 'password'; if (s2._fmt) { s2._fmt(); } t.setAttribute('aria-pressed', String(on)); t.setAttribute('aria-label', on ? 'Hide the numbers' : 'Show the numbers'); t.innerHTML = gl(on ? 'eyeoff' : 'eye'); return; }
     if (k === 'bankpick') { U.bank = t.getAttribute('data-b'); hap('tap'); TP.push('handoff'); return; }
     if (k === 'manual') { hap('tap'); toast('Example · confirming an account number takes 1–2 business days'); return; }
@@ -1271,7 +1302,11 @@
     if (k === 'banksign') { hap('tap'); log('bank:signed'); if (BSH) { R15K().closeSheet(BSH, function () { TFLOW().push('account'); }); BSH = null; } return; }
     if (k === 'bankx') { if (BSH) { R15K().closeSheet(BSH); BSH = null; } return; }
     if (k === 'acct') { $$('.r19-acct', tc.el).forEach(function (b) { b.setAttribute('aria-checked', String(b === t)); }); U.acct = t.getAttribute('data-a'); hap('tick'); return; }
-    if (k === 'wallet') { hap('tap'); toast('Example · Apple Wallet adds your card (with the partner’s design for now)'); return; }
+    if (k === 'wallet') { hap('tap'); toast('Example · Apple Wallet adds your card (with the partner’s design for now)'); U.inWallet = true; log('wallet:added');
+      $$('.r19-pf__acts').forEach(function (a) { var w = $('.r19-wallet', a), l = $('.r19-wline', a); if (w) { w.insertAdjacentHTML('beforebegin', walletHTML()); w.remove(); } if (l && !l.classList.contains('r19-inw')) { l.remove(); } }); return; }
+    if (k === 'freeze') { var fz = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', String(fz)); t.setAttribute('aria-label', fz ? 'Unfreeze card' : 'Freeze card'); var fl = $('.r15-ctl__l', t); if (fl) { fl.textContent = fz ? 'Frozen' : 'Freeze'; }
+      var cw = CSH && $('.r19-cw', CSH.el); if (cw) { cw.classList.toggle('is-frozen', fz); } var pb = CSH && $('[data-r19="pay"]', CSH.el); if (pb) { pb.textContent = fz ? 'Unfreeze to pay' : 'Tap to pay'; } hap(fz ? 'success' : 'tap'); log('freeze:' + fz); return; }
+    if (k === 'pay') { hap('tap'); if (t.textContent === 'Unfreeze to pay') { var fb = CSH && $('[data-r19="freeze"]', CSH.el); if (fb) { act('freeze', fb); } return; } toast('Example · hold your phone near the reader'); log('pay'); return; }
     if (k === 'doadd') { hap('tap'); doAdd(); return; }
     if (k === 'leave') { hap('tap'); if (TS) { closeTrust(); } else if (OBL) { if (U.path === 'invited') { finishInvited(); } else { finishSolo(U.q); } } return; }
     if (k === 'person') { hap('tap'); openPerson(); return; }

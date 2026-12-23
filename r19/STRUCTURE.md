@@ -1,6 +1,20 @@
-# Round 19 · Onboarding and sign-up (19g)
+# Round 19 · Onboarding and sign-up (19h)
 
-Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r19.css` load after `r18.*`; everything is `?v=19g` (`index.html`, `j/`, `j2/`, `j3/`, the panel, the share link). R18's switches stay at their defaults (Messages sun 1, Hangouts, Add my $50; the params still work, the panel never shows them). Not committed.
+Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r19.css` load after `r18.*`; everything is `?v=19h` (`index.html`, `j/`, `j2/`, `j3/`, the panel, the share link). R18's switches stay at their defaults (Messages sun 1, Hangouts, Add my $50; the params still work, the panel never shows them). Not committed.
+
+## 19h · fix pass 4 (`FIXES-4.md`, judge pass 4 on 19g); everything not named stays as 19g. Both looks (`&art=partner`) and all three options stay
+1. **The digit fields** are flat bands of the card's water colour (a lighter tint of it, so they read without a ring), radius 8, no ring. "Expires" and "CVV" (13) sit above those two values, and the number has no label. The board's label shows only with `&review=1`; the panel carries the same note.
+2. **Your name** moves to its own line above the number while the details show, so the bottom row is only the expiry and CVV. Pool's water rises to just above the name so all four lines sit in it, and the Pool's name and wordmark stay on the photo. It's whole at 844 and 664 (no "Jor…").
+3. **R15's "Pool" wordmark** (Titan One 20, white, top right) is on every Pool face: the card sheet, option 3, and small on the tiny cards (the 56pt row, Home's strip).
+4. **Option 3**: Show card details and Add to Apple Wallet moved to "Your card is ready", under the card, with Continue as the one sun. The linked step does one job: the card, the bank's drop into its water, the title and Continue.
+5. **The card screen: the fallback.** R15's own screen is built for Friday dinners (its photo, balance, six cardholders, spends and its frozen-water engine), so routing a new person's Cabin weekend card there would show another Pool's data or mean reworking `r15.js`, which the R18 regression covers. Instead the card sheet takes R15's locked layout:
+   - the top row: close, "Card", and Details and Freeze at the right (R15's labelled round controls);
+   - one card (350, Pool's face), its line ("Works once your $50 clears · Wed, Dec 30") and "Your card for Cabin weekend · Example";
+   - Add to Apple Wallet while the card isn't in Wallet ("In Apple Wallet" once added);
+   - the sun "Tap to pay".
+   Details asks Face ID first (in the prototype a 0.6s scrim with the glyph over the card), then the three fields wipe in (0.28s). Freeze frosts the card and the sun reads "Unfreeze to pay". Home's strip and the Pool page's card button open it.
+6. **Small print**: while details show, only "Secured by our card partner" and the Wallet line sit under the card (the card's line and the example line step aside).
+7. **The partner fallback's "Card partner" mark** is plain 13 text in white at 60%, with no pill and no ring.
 
 ## 19g · Pool draws its own card; the card partner fills in only the digits (`CARD.md` and its addendum); everything not named stays as 19f
 The partner's Secure Elements put each card field (number, expiry, CVV) in its own small sandboxed frame inside Pool's layout, with no PCI scope for Pool. So Pool draws the card and only the digits are the partner's.
@@ -11,7 +25,7 @@ The partner's Secure Elements put each card field (number, expiry, CVV) in its o
 5. **Options 1 and 2**: Home's "Your card" strip is the Pool's sky with a tiny Pool card ("Your card •• 4417 · works Wed, Dec 30"). Tapping it, or the Pool page's card button, opens the card sheet: "Your card for Cabin weekend", the works line, Pool's card, Show card details, Add to Apple Wallet. `&r19=cardsheet` opens it.
 6. **The check's fallback widget** (`&idv=widget`) keeps its white partner frame: it's their check, not the card.
 7. **`&art=partner`** (the addendum: the partner's plan says launch cards use its standard design, and a face showing Pool's brand goes through bank and network review): the 19f face everywhere, the partner's standard ink card (its "Card partner" mark) in Pool's sky frame with the frame's water on option 3. The digit fields, Show card details, Wallet and option 3's flow are the same; only the face changes.
-8. **Harness**: new checks for both modes: the card's structure on six steps at 844 and 664, option 3's frame/row states on eight steps at both heights, the drop and the band, Show/Hide/60s, the fields' contrast and font, the number only inside its box, the Wallet button under the card, and every card surface in both modes with at most one sun. New stills: `r19-home-card-details`, `r19-t3-linked-details`, `r19-art-t3-why`, `r19-art-t3-check-ok`, `r19-art-t3-linked-details`, `r19-art-home-card-details` (and 664s of the first two).
+8. **Harness**: new checks for both modes: the card's structure on six steps at 844 and 664, option 3's frame/row states on eight steps at both heights, the drop and the band, Show/Hide/60s, the fields' contrast and font, the number only inside its box, the Wallet button under the card, and every card surface in both modes with at most one sun. New stills: `r19-home-card-details`, `r19-t3-ready-details` (19h; was `-linked-details`), `r19-art-t3-why`, `r19-art-t3-check-ok`, `r19-art-t3-ready-details`, `r19-art-home-card-details` (and 664s of the first two).
 
 ## 19f · fix pass 3 (`FIXES-3.md`, judge pass 3 on 19e); everything not named stays as 19e
 All three options stay. Option 3 gets its best version so it can be compared fairly.
@@ -210,4 +224,4 @@ The signature action is an add or a spend the group sees (cue → action → out
 ## The harness (`tools/judge.py`, from r18's)
 `stills` (r19-*, s664-*, kb-r19-* at 390 × 330, plus R18's og images), `clips` (ex-r19-ob1|ob2|ob3|signup|invited|facedrop|codefill|fancards), `review` (the panel's assets), `checks` (R19's, the new surfaces' contrast, then all of R18's as regression). Stills and clips in `/home/claude/judge/r19/`.
 
-**Checks (19g): 2021 of 2021 pass** (`/home/claude/judge/r19/checks.json`), at 390 × 844 and 664: 1238 of R19's own (19f's plus 19g's: both card faces on option 3's six and eight steps at both heights, the drop and band, the card sheet, Show/Hide/60s, the fields' contrast and font, the number only in its box, Wallet under the card, every card surface in both modes with one sun) and all 783 of R18's as regression. Clips are encoded with Pillow's animated WebP, a keyframe every 6 frames.
+**Checks (19h): 2034 of 2034 pass** (`/home/claude/judge/r19/checks.json`), at 390 × 844 and 664: 1251 of R19's own (19g's, reworked for the ready step and the R15 layout, plus 19h's: the fields' bands, radius and labels, the name whole above the number at both heights in both looks, Face ID before the wipe, Freeze, Wallet once added, the wordmark, the board's label only with `&review=1`, the partner's plain mark) and all 783 of R18's as regression. Clips are encoded with Pillow's animated WebP, a keyframe every 6 frames.

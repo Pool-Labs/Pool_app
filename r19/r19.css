@@ -539,3 +539,50 @@ html:not(.r19-artp) .r19-yc--pc .r19-yc__s { color: var(--color-ink); }
 .r19-yc__b .r19-thumb { width: 34px; height: 21px; margin-right: 8px; }
 html:not(.r19-artp) .r19-yc--pc .r19-yc__b, .r19-yc--pc .r19-yc__b { padding: 0 14px; }
 .r19-wline, .r19-dfx { text-wrap: balance; }
+
+/* ---------- 19h · fix pass 4 (r19/FIXES-4.md) ---------- */
+/* 1, 2 · the secure fields: flat bands of the card's water colour, radius 8, no ring; "Expires" and "CVV" (13) above their values; your name on
+   its own line above the number (never cut); Pool's water rises to hold them; they wipe in after Face ID's 0.6s scrim */
+.r19-df { clip-path: inset(0 100% 0 0); transition: clip-path 280ms var(--ease); }
+.r19-df.is-in { clip-path: inset(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) { .r19-df { transition: none; } }
+.r19-df__f { position: absolute; height: 24px; padding: 0 8px; border-radius: 8px; box-shadow: none; background: var(--c, #86CBEB); }
+.r19-mycard .r19-df__f { background: color-mix(in srgb, var(--c, #86CBEB) 70%, #fff); }
+.r19-df__nm { position: absolute; left: 16px; right: 16px; bottom: 84px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--font-weight-body-strong) var(--text-secondary) / 18px var(--font-body); color: var(--cw, #172B47); }
+.r19-df__n { left: 16px; right: auto; bottom: 56px; }
+.r19-df__g { position: absolute; bottom: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.r19-df__ge { left: 16px; }
+.r19-df__gc { left: 92px; }
+.r19-df__g .r19-df__f { position: static; }
+.r19-df__l { font: var(--font-weight-caption) var(--text-caption) / 16px var(--font-body); color: var(--cw, #172B47); }
+.r19-cw[style*="--w: 200px"] .r19-df__f { height: 20px; }
+.r19-cw[style*="--w: 200px"] .r19-df__nm { bottom: 72px; line-height: 15px; }
+.r19-cw[style*="--w: 200px"] .r19-df__n { bottom: 48px; }
+.r19-cw[style*="--w: 200px"] .r19-df__g { bottom: 8px; }
+.r19-cw[style*="--w: 200px"] .r19-df__l { line-height: 14px; }
+.r18-card.is-details .r18-card__cb { visibility: hidden; }
+.r19-pc .r19-df__f { background: #2A4064; box-shadow: none; }
+.r19-pc .r19-df__nm, .r19-pc .r19-df__l { color: #fff; }
+.r19-fid2 { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; border-radius: var(--rounded-card); background: rgba(23, 43, 71, .55); color: #fff; }
+.r19-fid2 .r18-i, .r19-fid2 svg { width: 44px; height: 44px; stroke: #fff; }
+/* 3 · R15's "Pool" wordmark (Titan One 20), top right, white over the photo; small on the thumbnails */
+.r19-mycard .r18-card__wm { color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+.r19-thumb { position: relative; overflow: hidden; }
+.r19-thumb__wm::after { content: "Pool"; } /* drawn, not read: the row and the strip read "Your card •• 4417" */
+.r19-thumb__wm { position: absolute; top: 1px; right: 2px; font: var(--font-weight-money) var(--text-caption) / 1 var(--font-money); color: #fff; transform: scale(.5); transform-origin: top right; text-shadow: 0 0 3px rgba(0, 0, 0, .4); }
+/* 5 · the card sheet in R15's layout: the top row (Details and Freeze at the right), one card, its line, Wallet, the sun "Tap to pay" */
+.r19-csh { display: flex; flex-direction: column; }
+.r19-ctop { margin-top: var(--spacing-md); }
+.r19-cshb { padding-bottom: var(--spacing-md); }
+.r19-cw--sh { margin-top: var(--spacing-lg); }
+.r19-cst { margin: var(--spacing-md) 0 0; text-align: center; font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink); }
+.r19-cst[hidden] { display: none; }
+.r19-cex { margin: 2px 0 0; text-align: center; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r18-card.is-details ~ * {}
+.r19-csh .r19-cshb:has(.is-details) .r19-cex { display: none; }
+.r19-cdock { background: transparent; padding-bottom: calc(var(--k-safe-b) + var(--spacing-lg)); }
+.r19-cdock::before { display: none; }
+.r19-cw.is-frozen::after { content: ""; position: absolute; inset: 0; z-index: 7; border-radius: var(--rounded-card); background: rgba(255, 255, 255, .42); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7); pointer-events: none; }
+.r19-inw { color: var(--color-ink); }
+/* 7 · the partner's mark: plain 13 text, white at 60%, no pill, no ring */
+.r19-pc__mark { padding: 0; border-radius: 0; box-shadow: none; color: rgba(255, 255, 255, .6); }
