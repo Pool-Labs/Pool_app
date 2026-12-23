@@ -32,6 +32,10 @@
   /* ---------- the one choice and the states ---------- */
   var OB = /^[123]$/.test(qs.get('ob') || '') ? qs.get('ob') : '2';
   html.classList.add('r19-ob' + OB);
+  /* 19g: whose card face the app draws. Default: Pool's own (the locked R15 look); &art=partner: the partner's standard card (19f), until the
+     partner says Pool may draw its own face before its card art is approved. The digits, Show card details, Wallet and option 3's flow are
+     the same in both; only the face changes */
+  var ART = qs.get('art') === 'partner' ? 'partner' : 'pool'; if (ART === 'partner') { html.classList.add('r19-artp'); }
   var IDV = /^(scan|review|mismatch|ssn|widget)$/.test(qs.get('idv') || '') ? qs.get('idv') : '';
   var BOOT = { s: qs.get('s') || '', at: qs.get('at') || '', path: qs.get('path') === 'invited' ? 'invited' : 'solo', r: qs.get('r19') || '', trust: qs.get('trust') || '',
                q: qs.get('q') || '', young: qs.get('age') === '16', wrong: qs.get('code') === 'wrong', fresh: qs.get('new') === '1', taken: qs.get('handle') === 'taken',
@@ -743,7 +747,7 @@
         hap('success'); log('bank:linked');
         if (!three) { return; }
         paintCard3('linked'); log('card3:acts');
-        wait(calm ? 0 : 320, function () { var sea = TS && $('#r19pfsea', TS.sh.el); if (sea && sea._F && el.isConnected) { bankDrop(sea); } });
+        wait(calm ? 0 : 320, function () { if (!el.isConnected || !TS) { return; } if (ART === 'partner') { var sea = $('#r19pfsea', TS.sh.el); if (sea && sea._F) { bankDrop(sea._F); } } else if (CARD3 && CARD3.F) { bankDrop(CARD3.F, true); } });
       }
     };
   };
@@ -837,7 +841,7 @@
        it shrinks to a 56pt row */
     var head = OB === '2' ? '<div class="r19-th"><ol class="r19-bar" aria-label="Three steps: your details, the check, your bank">' + ['Your details', 'The check', 'Your bank'].map(function (s, i) { return '<li data-i="' + (i + 1) + '" aria-label="' + s + '"><i></i></li>'; }).join('') + '</ol></div>'
       : '<div class="r19-th r19-th--card"><div class="r19-pf r19-pf--pool" id="r19pf" role="group" aria-label="Your card (example)"><div class="r19-pf__sky" id="r19pfs"><div class="r19-pf__sea" id="r19pfsea" aria-hidden="true"></div><div class="r19-cw" id="r19cw"></div></div>' +
-        actsHTML() + '<p class="r19-pf__cap" id="r19pfcap" hidden>' + gl('lock', 'r19-pf__i') + '<span id="r19pfc">Secured by our card partner</span></p></div>' + crowHTML() + '</div>';
+        '<p class="r19-pf__cap" id="r19pfcap" hidden><span id="r19pfc">Getting your card…</span></p>' + actsHTML() + '</div>' + crowHTML() + '</div>';
     var SH = K15.openSheet({ cls: 'r18-sheet r19-tsh r19-tsh--' + OB, page: under(), labelledby: 'r19tst', tall: true,
       html: '<div class="r15-top r16-top r19-tsh__top"><button type="button" class="r15-circ" data-r19="tlead" aria-label="Close">' + gl('close') + '</button><p class="r19-th__t" id="r19tst">' + title + '</p><span class="r19-ex">Example</span></div>' + head + '<div class="r19-tp" id="r19tp"></div>',
       onClose: function () { if (TS && TS.sh === SH) { TS = null; CARD3 = null; } } });
@@ -850,14 +854,24 @@
     var seam = function () { var tp = $('#r19tp', SH.el); if (tp) { SH.el.style.setProperty('--r19-th', Math.round(tp.offsetTop) + 'px'); } }; TS.seam = seam; seam(); wait(0, seam);
   }
   /* the partner's component: their own buttons (Pool never draws the card's number) */
-  function actsHTML() { return '<div class="r19-pf__acts"><button type="button" class="r19-pf__b" data-r19="pzshow">Show card details</button><button type="button" class="r19-wallet" data-r19="wallet" aria-label="Add to Apple Wallet (example)"><span class="r19-wallet__i" aria-hidden="true"></span><span>Add to Apple Wallet</span></button></div>'; }
-  function crowHTML() { return '<div class="r19-crow" id="r19crow" role="group" aria-label="Your card ending 4417, secured by our card partner"><span class="r19-crow__c" aria-hidden="true"></span><span class="r19-crow__t"><b>Your card •• 4417</b><span>' + gl('lock', 'r19-pf__i') + 'Secured by our card partner</span></span></div>'; }
+  /* 19g: under the card: a quiet Show card details; while shown, "Secured by our card partner" and the board's label; Apple's standard black Add
+     to Apple Wallet button (inside no partner frame) and its line */
+  function actsHTML() {
+    return '<div class="r19-pf__acts"><button type="button" class="r18-textbtn r19-dtl" data-r19="details" aria-expanded="false">Show card details</button>' +
+      '<p class="r19-sec" hidden>' + gl('lock', 'r19-pf__i') + '<span>Secured by our card partner</span></p><p class="r19-dfx" hidden>Example · these three fields are the card partner’s secure frames</p>' +
+      '<button type="button" class="r19-wallet" data-r19="wallet" aria-label="Add to Apple Wallet (example)"><span class="r19-wallet__i" aria-hidden="true"></span><span>Add to Apple Wallet</span></button>' +
+      '<p class="r19-wline">In Wallet, your card shows our card partner’s design for now.</p></div>';
+  }
+  /* 19g: the 56pt row in Pool's card style: a tiny card, "Your card •• 4417", and when it works */
+  function crowHTML() { return '<div class="r19-crow" id="r19crow" role="group" aria-label="Your card ending 4417">' + thumbHTML() + '<span class="r19-crow__t"><b>Your card •• 4417</b><span id="r19crows">Add money to start spending</span></span></div>'; }
   /* option 3 (19f): the full frame on the confirm steps (covered), "Your card is ready" and linked; the 56pt row on the bank, account and add
      steps; the partner's buttons only on linked */
   function paintCard3(n) {
     if (!TS || OB !== '3') { return; } var el = TS.sh.el, row = !!(CARD3 && CARD3.done) && /^(bank|handoff|account|add)$/.test(n);
     if (el.classList.contains('is-row') !== row) { el.classList.toggle('is-row', row); log('card3:' + (row ? 'row' : 'frame')); if (TS.seam) { TS.seam(); } }
     el.classList.toggle('is-acts', n === 'linked');
+    var rl = $('#r19crows', el); if (rl) { var t = U.bank && /^(add)$/.test(n) ? 'works ' + READY() : 'Add money to start spending'; if (rl.textContent !== t) { rl.textContent = t; } }
+    if (n !== 'linked') { var db = $('.r19-pf [data-r19="details"]', el); if (db && db.getAttribute('aria-expanded') === 'true') { showDetails(db, false); } }
   }
   function closeTrust(after) { if (!TS) { if (after) { after(); } return; } var SH = TS.sh; TS = null; R15K().closeSheet(SH, after); log('trust:close'); }
   function paintBar(n) {
@@ -868,27 +882,58 @@
   /* option 3 (19e): the card is the partner's standard design (their component; Pool's own card art is "Coming"), under Pool's cover: the
      Pool's photo, "Your card for Cabin weekend" and your name writing onto it as you confirm. The cover is an overlay beside the card (19d,
      iOS Safari), and the card holds no blend or transformed layer; Pool never draws its number */
+  /* 19g: a card face in a host: Pool's own (R15's look: the Pool's photo above, its water below, the Pool's name, your name and "•• 4417"), or
+     under &art=partner the partner's standard card. Returns { el, F (the card's water, Pool's face only) } */
+  function cardFace(host, w) {
+    host.style.setProperty('--w', w + 'px');
+    if (ART === 'partner') { host.innerHTML = pcardHTML(); return { el: $('.r19-pc', host), F: null }; }
+    var p = D.pool('cabin') || ctxPool();
+    var C = R18.Card(host, { name: p ? p.name : 'Cabin weekend', col: 'sky', cover: p && p.cover ? D.photos[p.cover] : null, members: ['you'], amt: 0, w: w, l4: '4417' });
+    C.el.classList.add('r19-mycard'); C.el.setAttribute('role', 'img'); C.el.setAttribute('aria-label', 'Your card for ' + (p ? p.name : 'Cabin weekend') + ', ending 4417 (example)');
+    var hd = $('.r18-card__cb [data-w="holder"]', C.el); if (hd) { hd.textContent = fullName(); }
+    $$('.r18-card__cb .r18-w', C.el).forEach(function (x) { x.classList.add('is-on'); });
+    return { el: C.el, F: C.F, C: C };
+  }
+  /* a tiny thumbnail of the face (the 56pt row, Home's strip) */
+  function thumbHTML() { var p = D.pool('cabin'), ph = p && p.cover && D.photos[p.cover] ? D.photos[p.cover] : ''; return '<span class="r19-thumb' + (ART === 'partner' ? ' r19-thumb--p' : '') + '" aria-hidden="true"' + (ph && ART !== 'partner' ? ' style="--ph:url(&quot;' + ph + '&quot;)"' : '') + '></span>'; }
+  /* Show card details: the partner's three secure fields (Secure Elements frames: number, expiry, CVV), drawn here as plain boxes on the card
+     face where their frames go, each on a flat band of the card's water colour. Pool never draws the number anywhere else */
+  function fieldsHTML() { return '<span class="r19-df" role="group" aria-label="Card details (example): the card partner’s secure fields"><span class="r19-df__f r19-df__n" aria-label="Card number">4000 1234 5678 4417</span><span class="r19-df__f r19-df__e" aria-label="Expires">08/29</span><span class="r19-df__f r19-df__c" aria-label="Security code">713</span></span>'; }
+  function showDetails(btn, on) {
+    var root = btn.closest('.r19-pf, .r19-cshb'), face = root && $('.r19-cw .r18-card, .r19-cw .r19-pc', root); if (!face) { return; }
+    var df = $('.r19-df', face), sec = $('.r19-sec', root), dfx = $('.r19-dfx', root);
+    btn._tk = (btn._tk || 0) + 1;
+    if (on) {
+      if (!df) { face.insertAdjacentHTML('beforeend', fieldsHTML()); }
+      face.classList.add('is-details'); btn.textContent = 'Hide details'; btn.setAttribute('aria-expanded', 'true'); if (sec) { sec.hidden = false; } if (dfx) { dfx.hidden = false; }
+      var tk = btn._tk; wait(60000, function () { if (btn._tk === tk && btn.isConnected) { showDetails(btn, false); log('details:auto'); } });
+      hap('tap'); log('details:show');
+    } else {
+      if (df) { df.remove(); } face.classList.remove('is-details'); btn.textContent = 'Show card details'; btn.setAttribute('aria-expanded', 'false'); if (sec) { sec.hidden = true; } if (dfx) { dfx.hidden = true; }
+      log('details:hide');
+    }
+  }
   /* the partner's standard card: ink, a small labelled wordmark placeholder ("Card partner"; 19f, no dot), "Example · partner's standard design" */
   function pcardHTML() { return '<div class="r19-pc" role="img" aria-label="The card partner’s standard card (example)"><span class="r19-pc__mark" aria-hidden="true">Card partner</span><span class="r19-pc__ex">Example · partner’s standard design</span></div>'; }
   function buildCard3(root) {
     var host = $('#r19cw', root), p = ctxPool(), short = innerHeight < 700, w = short ? 200 : 240;
-    host.style.setProperty('--w', w + 'px'); host.innerHTML = pcardHTML();
+    var face = cardFace(host, w);
     /* 19f: R16's locked white cover, your name writing onto it as you confirm, "Your card for Cabin weekend" under it. While it's on, the
        partner's card under it is hidden (the cover sits on the Pool's sky, no dark rim), and the frame says nothing about the partner */
     var wrap = document.createElement('span'); wrap.className = 'r16-pw r19-pw';
     wrap.innerHTML = window.R16.coverHTML('<b class="r19-cov__n" id="r19covn"></b><small>Your card for ' + esc(ctxName()) + '</small>');
     host.appendChild(wrap); host.classList.add('is-cov');
-    CARD3 = { el: $('.r19-pc', host), wrap: wrap, peel: null, name: '' };
+    CARD3 = { el: face.el, F: face.F, C: face.C || null, wrap: wrap, peel: null, name: '' };
     var uncover = function () { host.classList.remove('is-cov'); };
-    if (TS && TS.at && STEP[TS.at] >= 3 && !/^(mismatch|ssn|widget|scan|selfie|photos|review)$/.test(TS.at)) { wrap.classList.add('is-peeled'); uncover(); CARD3.done = true; root.classList.add('is-uncovered'); partnerCap(true); } /* a deep link past the check: the cover is already off */
+    if (TS && TS.at && STEP[TS.at] >= 3 && !/^(mismatch|ssn|widget|scan|selfie|photos|review)$/.test(TS.at)) { wrap.classList.add('is-peeled'); uncover(); CARD3.done = true; root.classList.add('is-uncovered'); } /* a deep link past the check: the cover is already off */
     else if (TS && TS.at && STEP[TS.at] >= 1) { cardName(fullName()); } /* past the confirm step, your name is on the cover */
     wait(0, function () { if (wrap.isConnected) { CARD3.peel = window.R16.Peel(wrap, { armed: function () { return false; }, rest: Math.round(w * 0.12), onStart: uncover, onDone: function () { uncover(); CARD3.done = true; log('card3:off'); var f = CARD3.after; CARD3.after = null; if (f) { f(); } } }); } });
     /* the frame's water: a thin band of the Pool's water at its foot (behind the card; Pool never draws over the partner's card) */
-    var sea = $('#r19pfsea', root);
+    var sea = ART === 'partner' ? $('#r19pfsea', root) : null;
     wait(0, function () { if (!sea || !sea.isConnected) { return; } sea._F = KT.Fluid(sea, { cls: 'r19-fl', color: '#5FAFD7', deep: '#4C98BE', line: 'rgba(255,255,255,.7)', lineW: 1.4, head: 0, c: 300, damp: 0.6, tiltK: 0.3, depth: (sea.offsetHeight || 34) - 12, swell: 1.6, swellS: 0.5 }); });
     log('card3:covered');
   }
-  function cardName(v) { var n = CARD3 && $('#r19covn', CARD3.wrap); if (n) { n.textContent = v || ' '; CARD3.name = v; log('card3:name'); } }
+  function cardName(v) { var n = CARD3 && $('#r19covn', CARD3.wrap); if (n) { n.textContent = v || ' '; CARD3.name = v; log('card3:name'); } var hd = CARD3 && CARD3.el && $('[data-w="holder"]', CARD3.el); if (hd && v) { hd.textContent = v; } }
   /* your name writes onto the cover letter by letter as the confirm step opens (reduced motion: at once) */
   function writeName(v) {
     if (!CARD3 || CARD3.name === v) { return; }
@@ -898,8 +943,8 @@
   /* the partner's card loads into its frame before the cover comes away (in the prototype, a short loading state) */
   function loadCard(then) {
     var f = TS && $('#r19pf', TS.sh.el), c = f && $('#r19pfc', f); if (!f) { then(); return; }
-    f.classList.add('is-loading'); partnerCap(true); c.textContent = 'Loading your card…'; log('card3:loading');
-    wait(calm ? 0 : 700, function () { f.classList.remove('is-loading'); c.textContent = 'Secured by our card partner'; log('card3:loaded'); then(); });
+    f.classList.add('is-loading'); partnerCap(true); c.textContent = 'Getting your card…'; log('card3:loading');
+    wait(calm ? 0 : 700, function () { f.classList.remove('is-loading'); partnerCap(false); log('card3:loaded'); then(); });
   }
   /* "Secured by our card partner" shows only once the frame holds their card */
   function partnerCap(on) { var c = TS && $('#r19pfcap', TS.sh.el); if (c) { c.hidden = !on; } }
@@ -913,9 +958,9 @@
   }
   /* the bank is linked: its row takes the header line, and a drop falls from under its initials into the frame's water, which rises a little */
   var DROP3 = null;
-  function bankDrop(host) {
-    if (!CARD3 || !TS || !host || !host._F) { return; }
-    var b = bankOf(U.bank), root = TS.sh.el, top = $('.r19-tsh__top', root), tt = $('#r19tst', root), F = host._F;
+  function bankDrop(F, card) {
+    if (!CARD3 || !TS || !F) { return; }
+    var b = bankOf(U.bank), root = TS.sh.el, top = $('.r19-tsh__top', root), tt = $('#r19tst', root);
     var row = document.createElement('span'); row.className = 'r19-brow'; row.setAttribute('aria-hidden', 'true');
     row.innerHTML = '<span class="r19-bank__i r19-bank__i--s">' + b[2] + '</span><span>' + esc(b[1]) + ' •• ' + (U.acct || '4321') + '</span>';
     top.appendChild(row); log('card3:bankrow');
@@ -926,7 +971,12 @@
       var x = ini.left + ini.width / 2 - pr.left, fc = F.cv.getBoundingClientRect();
       DROP3 = { x: Math.round(x + pr.left), ix: Math.round(ini.left + ini.width / 2), from: Math.round(ini.bottom), to: Math.round(fc.top + F.sy(x + pr.left - fc.left)) };
       drip(root, x, ini.bottom - pr.top + 1, function (xx) { var r = F.cv.getBoundingClientRect(); return { y: r.top - pr.top + F.sy(xx + pr.left - r.left), lx: xx + pr.left - r.left }; }, 8, '#5FAFD7',
-        function (lx) { F.hit(lx, 0.8, 7); F.depth(F.tg + 3, 0.8); hap('splash'); log('card3:drop'); wait(calm ? 0 : 900, back); });
+        function (lx) {
+          F.hit(lx, 0.8, 7); hap('splash'); log('card3:drop'); wait(calm ? 0 : 900, back);
+          /* 19g: on Pool's card the drop arrives as the lighter on-its-way band, the Pool page's own (sky 2 over the settled water) */
+          if (card) { var b0 = F.lv, k = 0; F.o.band = '#A9E4FF'; F.o.layer = function () { return { b: b0, k: k }; }; F.depth(F.tg + 12, 2.4); tween(calm ? 0 : 0.4, function (u) { k = u; }, function () { k = 1; log('card3:band'); }); }
+          else { F.depth(F.tg + 3, 0.8); }
+        });
     };
     if (calm) { tt.style.opacity = '0'; go(); return; }
     row.style.opacity = '0';
@@ -1109,7 +1159,7 @@
   function yourCardHTML(kind) {
     if (kind === 'pc') {
       /* one line, no mark (19f): "Your card •• 4417 · works Wed, Dec 30"; the strip opens your card in the partner's frame */
-      return '<div class="p10-wcard r19-yc r19-yc--pc" data-k="pc" style="--i:0;z-index:1"><button type="button" class="r19-yc__b" data-r19="cardsheet"><b>Your card •• 4417</b><span class="r19-yc__s">' + esc(stripLine()) + '</span></button></div>';
+      return '<div class="p10-wcard r19-yc r19-yc--pc" data-k="pc" style="--i:0;z-index:1"><button type="button" class="r19-yc__b" data-r19="cardsheet">' + thumbHTML() + '<b>Your card •• 4417</b><span class="r19-yc__s">' + esc(stripLine()) + '</span></button></div>';
     }
     /* 19f: in the Pool's sky, the colour of its frame on the trust sheet (no photo) */
     return '<div class="p10-wcard r19-yc r19-yc--cov" data-k="cov" style="--i:0;z-index:1"><span class="r19-yc__t"><b>Your card</b><span>Ready after the check</span></span>' +
@@ -1123,8 +1173,8 @@
     var p = D.pool('cabin');
     var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r19-csh', page: under(), labelledby: 'r19csht', html: '<div class="r15-top r16-top r19-ptop"><button type="button" class="r15-circ" data-r19="cshx" aria-label="Close">' + gl('close') + '</button><span class="r19-ex">Example</span></div>' +
       '<div class="r18-sbody r19-cshb"><h1 class="r18-np__h" id="r19csht" tabindex="-1">Your card for ' + esc(p ? p.name : 'Cabin weekend') + '</h1><p class="r19-sub" id="r19cshs">' + esc(cardRow()) + '</p>' +
-      '<div class="r19-pf r19-pf--w" id="r19pfw" role="group" aria-label="Your card, in our card partner’s secure frame (example)"><div class="r19-cw" style="--w:260px">' + pcardHTML() + '</div>' + actsHTML() +
-      '<p class="r19-pf__cap">' + gl('lock', 'r19-pf__i') + '<span>Secured by our card partner</span></p></div></div>' });
+      '<div class="r19-cw r19-cw--sh" id="r19csw"></div>' + actsHTML() + '</div>' });
+    cardFace($('#r19csw', SH.el), 260);
     K15.riseSheet(SH); CSH = SH; hap('tap'); log('cardsheet:open');
   }
 
@@ -1213,7 +1263,7 @@
     if (k === 'alt') { hap('tap'); var ak = t.getAttribute('data-k'); log('idv:alt:' + ak); TP.push(ak); return; }
     if (k === 'ssngo') { if (t.disabled) { return; } hap('tap'); U.idvDone = true; log('idv:ssn'); TP.push('check', null, 'replace'); return; }
     if (k === 'pzgo') { hap('tap'); log('idv:widget:go'); var zin = $('#r19pzin', tc.el); if (zin) { zin.classList.add('is-busy'); zin.innerHTML = '<p class="r19-pz__h">Checking…</p>'; } wait(calm ? 0 : 900, function () { U.idvDone = true; log('idv:widget:done'); var P2 = TFLOW(); if (P2) { P2.push('check', null, 'replace'); } }); return; }
-    if (k === 'pzshow') { hap('tap'); toast('Example · our card partner shows your card details here'); return; }
+    if (k === 'details') { showDetails(t, t.getAttribute('aria-expanded') !== 'true'); return; }
     if (k === 'eye') { var s2 = $('#r19ssn', tc.el), on = s2.type === 'password'; s2.type = on ? 'text' : 'password'; if (s2._fmt) { s2._fmt(); } t.setAttribute('aria-pressed', String(on)); t.setAttribute('aria-label', on ? 'Hide the numbers' : 'Show the numbers'); t.innerHTML = gl(on ? 'eyeoff' : 'eye'); return; }
     if (k === 'bankpick') { U.bank = t.getAttribute('data-b'); hap('tap'); TP.push('handoff'); return; }
     if (k === 'manual') { hap('tap'); toast('Example · confirming an account number takes 1–2 business days'); return; }
@@ -1221,7 +1271,7 @@
     if (k === 'banksign') { hap('tap'); log('bank:signed'); if (BSH) { R15K().closeSheet(BSH, function () { TFLOW().push('account'); }); BSH = null; } return; }
     if (k === 'bankx') { if (BSH) { R15K().closeSheet(BSH); BSH = null; } return; }
     if (k === 'acct') { $$('.r19-acct', tc.el).forEach(function (b) { b.setAttribute('aria-checked', String(b === t)); }); U.acct = t.getAttribute('data-a'); hap('tick'); return; }
-    if (k === 'wallet') { hap('tap'); toast('Example · our card partner adds your card to Apple Wallet'); return; }
+    if (k === 'wallet') { hap('tap'); toast('Example · Apple Wallet adds your card (with the partner’s design for now)'); return; }
     if (k === 'doadd') { hap('tap'); doAdd(); return; }
     if (k === 'leave') { hap('tap'); if (TS) { closeTrust(); } else if (OBL) { if (U.path === 'invited') { finishInvited(); } else { finishSolo(U.q); } } return; }
     if (k === 'person') { hap('tap'); openPerson(); return; }
@@ -1420,6 +1470,7 @@
     else if (kind === 'faceid') { askFaceId(); }
     else if (kind === 'question') { U.first = DEMO.first; U.last = DEMO.last; openLayer('question'); }
     else if (kind === 'person') { openPerson(); }
+    else if (kind === 'cardsheet') { wait(calm ? 0 : 600, openCardSheet); }
     else if (kind === 'settle') { if (BOOT.r === 'settle' && !PSET.played) { PSET.played = true; wait(2600, function () { settle(false); }); } else { settle(false); } }
   }
 
@@ -1427,7 +1478,7 @@
     ob: OB, idv: IDV, U: U, log: LOG, play: play, gate: gate, mineBank: mineBank, mineAuto: mineAuto, getpool: function () { U.path = 'invited'; var w = sec('r18web'); if (w) { w.hidden = true; } openLayer('welcome'); log('getpool:app'); return true; },
     layer: function () { return OBL; }, trust: function () { return TS; }, flow: TFLOW, open: openLayer, openTrust: openTrust, softAsk: softAsk, faceId: askFaceId, fresh: goFresh, PRE: PRE, card3: function () { return CARD3; },
     inPool: function () { return D.pools.length > 0 || !!(CTX && CTX.pid && TS); },
-    next: next, tnext: tnext, setFace: setFace, BANKS: BANKS, pendWord: pendWord, settle: settle, ready: READY, readyDay: READYD, cardRow: cardRow, stripLine: stripLine, cardSheet: openCardSheet, holdDays: DAYS, drop3: function () { return DROP3; },
+    next: next, tnext: tnext, setFace: setFace, BANKS: BANKS, pendWord: pendWord, settle: settle, ready: READY, readyDay: READYD, cardRow: cardRow, stripLine: stripLine, cardSheet: openCardSheet, holdDays: DAYS, art: ART, drop3: function () { return DROP3; },
     feel: function () { var i = 0; var go = function () { hap(i < 3 ? 'tick' : 'success'); if (++i < 4) { setTimeout(go, 380); } }; go(); }
   };
 

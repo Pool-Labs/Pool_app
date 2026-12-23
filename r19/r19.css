@@ -485,3 +485,57 @@ html.r19-fresh #s-home { --t-bg: radial-gradient(90% 46% at 100% 0%, rgba(255, 2
 .r19-yc--cov { background: var(--color-sky); color: var(--color-ink); box-shadow: none; }
 .r19-yc--cov .r19-yc__t span { color: var(--color-ink); }
 .r19-yc--cov .r19-yc__go { color: var(--color-ink); }
+
+/* ---------- 19g · Pool draws its own card; the card partner fills in only the digits (r19/CARD.md). &art=partner (html.r19-artp) keeps 19f's
+   face (the partner's standard card in Pool's sky frame) ---------- */
+/* option 3 under Pool's face: no frame (the card carries its own photo and water); while covered the sheet holds sky 2 behind it (19b/19d:
+   white on sky 3 is ΔE00 9.4, on sky 2 18.2) and eases to sky 3 as the cover peels */
+html:not(.r19-artp) .r15-sheet.r19-tsh--3 { --r19-hd: var(--color-sky-2); background: linear-gradient(180deg, var(--color-sky-2) 0, var(--r19-hd) var(--r19-th, 160px), var(--color-sky-3) calc(var(--r19-th, 160px) + 64px), var(--color-sky-3) 100%); }
+html:not(.r19-artp) .r15-sheet.r19-tsh--3.is-uncovered { --r19-hd: var(--color-sky-3); }
+html:not(.r19-artp) .r19-pf__sky { padding: 2px 0 4px; border-radius: 0; background: none; }
+html:not(.r19-artp) .r19-pf__sky::after, html:not(.r19-artp) .r19-pf__sea { display: none; }
+/* Pool's card in its host (19d, the iPhone 15 ghost): the card clips every layer at its root and on each painted layer; no blend layer, nothing
+   transformed; while covered its words, faces and fx are hidden and only its rim shows round R16's white cover */
+.r19-cw .r18-card { box-shadow: none; overflow: hidden; contain: paint; isolation: isolate; clip-path: inset(0 round var(--rounded-card)); }
+.r19-cw .r18-card__mul { display: none; }
+.r19-cw .r18-card__cov, .r19-cw .r18-card__edge, .r19-cw .k-card__in, .r19-cw .r18-card::before { clip-path: inset(0 round var(--rounded-card)); }
+.r19-cw.is-cov .r18-card__cov, .r19-cw.is-cov .k-card__in, .r19-cw.is-cov .r18-card__fx { visibility: hidden; }
+html:not(.r19-artp) .r19-cw.is-cov { box-shadow: var(--shadow-float); }
+.r19-mycard .p8-cbot { opacity: 0; }
+.r19-mycard .r18-card__cb { font: var(--font-weight-body-strong) var(--text-caption) / 1 var(--font-body); }
+.r19-mycard .r18-card__cb [data-w="holder"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the three secure fields (the partner's frames), each a plain box on a flat band of the card's water colour, Figtree, the card's word colour */
+.r19-df { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.r19-df__f { position: absolute; display: flex; align-items: center; height: 24px; padding: 0 7px; border-radius: 6px; background: var(--c, #86CBEB); color: var(--cw, #172B47);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cw, #172B47) 45%, transparent); font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.r19-df__n { left: 16px; bottom: 46px; }
+.r19-df__c { right: 16px; bottom: 12px; }
+.r19-df__e { right: 62px; bottom: 12px; }
+.r18-card.is-details .r18-card__cb [data-w="l4"] { visibility: hidden; }
+.r18-card.is-details .r18-card__cb [data-w="holder"] { max-width: calc(100% - 132px); }
+.r19-pc .r19-df__f { background: #24395A; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+.r19-pc.is-details .r19-pc__ex { visibility: hidden; }
+/* under the card: Show card details (quiet), the secured line and the board's label while shown, Apple's black button and its line */
+.r19-pf__acts { flex-direction: column; align-items: stretch; gap: 2px; width: 100%; }
+.r19-cshb .r19-pf__acts { display: flex; margin-top: var(--spacing-sm); }
+.r19-dtl { align-self: center; height: 44px; padding: 0 var(--spacing-md); font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink); }
+.r19-sec, .r19-dfx, .r19-wline { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0; text-align: center; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-sec[hidden], .r19-dfx[hidden] { display: none; }
+.r19-sec { color: var(--color-ink); }
+.r19-pf__acts .r19-wallet { flex: none; height: 48px; margin: 6px 0 0; font-size: var(--text-body); }
+.r19-pf__acts .r19-wallet__i { width: 24px; height: 18px; }
+.r19-wline { margin-top: 4px; }
+.r19-pf__cap { justify-content: center; }
+/* the card sheet: Pool's card on the sheet, no frame */
+.r19-cw--sh { margin-top: var(--spacing-lg); }
+/* a tiny card: Pool's photo above, its sky water below (the partner's ink under &art=partner) */
+.r19-thumb { flex: none; width: 40px; height: 25px; border-radius: 5px; background: linear-gradient(180deg, transparent 0 50%, var(--color-sky) 50% 100%), var(--ph, none) center 30% / cover, var(--color-sky); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent); }
+.r19-thumb--p { background: linear-gradient(160deg, #24395A 0%, #172B47 55%, #0F1F35 100%); }
+.r19-crow__c { display: none; }
+/* Home's strip: the Pool's sky with a tiny card (the partner's ink under &art=partner) */
+html:not(.r19-artp) .r19-yc--pc { background: var(--color-sky); color: var(--color-ink); box-shadow: none; }
+html:not(.r19-artp) .r19-yc--pc .r19-yc__b { color: var(--color-ink); }
+html:not(.r19-artp) .r19-yc--pc .r19-yc__s { color: var(--color-ink); }
+.r19-yc__b .r19-thumb { width: 34px; height: 21px; margin-right: 8px; }
+html:not(.r19-artp) .r19-yc--pc .r19-yc__b, .r19-yc--pc .r19-yc__b { padding: 0 14px; }
+.r19-wline, .r19-dfx { text-wrap: balance; }
