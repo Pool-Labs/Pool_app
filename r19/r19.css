@@ -679,3 +679,4 @@ html:not(.r19-artp) .r19-yc--pc .r19-yc__b, .r19-yc--pc .r19-yc__b { padding: 0 
   .r19-as__spin { animation: none; }
 }
 html.r6-still .r19-ac, html.r6-still .r19-as, html.r6-still .r19-ap, html.r6-still .r19-ios__dim { transition: none !important; }
+.r19-as[tabindex="-1"]:focus { outline: none; } /* 19i: Apple's sheet holds focus while it adds the card; the sheet itself shows no ring */

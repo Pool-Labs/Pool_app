@@ -941,7 +941,10 @@
     log('wallet:' + step);
     if (step === 'adding') { wait(still ? 0 : 1300, function () { var h = $('#r19wadd'); if (h && WAT === 'adding') { h.textContent = 'Activating…'; log('wallet:activating'); } wait(still ? 0 : 900, function () { if (WAT === 'adding' && !still) { hap('success'); wGo('done'); } }); }); }
     if (step === 'pay') { wait(still ? 0 : 1200, function () { var h = $('#r19aph'); if (h) { h.classList.add('is-on'); } }); }
-    var f = $('[data-r19w="open"], [data-r19w="next"], [data-r19w="agree"], [data-r19w="done"], [data-r19w="back"]', WEL); if (f && !still) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+    /* focus the top sheet's own action (Open, Next, Agree, Done), never the App Clip's "‹ Pool" crumb underneath it */
+    var top = $('.r19-as, .r19-ac', WEL) || WEL, f = $('[data-r19w="open"], [data-r19w="next"], [data-r19w="agree"], [data-r19w="done"]', top) || $('.r19-acp__go', WEL) || (top !== WEL ? top : $('[data-r19w="back"]', WEL));
+    if (f === top && !top.hasAttribute('tabindex')) { top.setAttribute('tabindex', '-1'); }
+    if (f && !still) { try { f.focus({ preventScroll: true }); } catch (e) {} }
   }
   function wClose() { if (!WEL) { return; } var el = WEL; WEL = null; WAT = null; el.classList.remove('is-in'); wait(calm ? 0 : 240, function () { el.remove(); }); log('wallet:close'); }
   function wAdded() {

@@ -24,7 +24,8 @@
     var now = Date.now(); if (!force && now - lastTick < 34) { return; } lastTick = now;
     try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) { navigator.vibrate(force ? 16 : 7); } } catch (e) {} /* Chrome refuses (and logs) vibrate before the first tap */
     if (!hz) { hz = document.createElement('label'); hz.className = 'r12-hz'; hz.setAttribute('aria-hidden', 'true'); hz.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(hz); }
-    hz.click();
+    var fa = document.activeElement; hz.click(); /* 19i: the switch trick must not take focus (VoiceOver and the step's own action keep it) */
+    if (fa && fa !== document.activeElement && fa !== document.body && fa.focus) { try { fa.focus({ preventScroll: true }); } catch (e) {} }
   }
   function thump() { tick(true); setTimeout(function () { tick(true); }, 90); }
 

@@ -16,9 +16,9 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ARGS = sys.argv[1:]
-KINDS = ('stills', 'clips', 'review', 'checks', 'og')
+KINDS = ('stills', 'clips', 'review', 'checks', 'og', 'wallet')  # wallet: only the 19i checks
 OUT = pathlib.Path(ARGS[0]) if ARGS and ARGS[0] not in KINDS and not ARGS[0].startswith('only=') else pathlib.Path('/home/claude/judge/r19')
-DO = set(a for a in ARGS if a in KINDS) or set(KINDS)
+DO = set(a for a in ARGS if a in KINDS) or set(KINDS) - {'wallet'}
 ONLY = set(sum([a[5:].split(',') for a in ARGS if a.startswith('only=')], []))
 REV = ROOT / 'r19' / 'review'
 FR = pathlib.Path('/tmp/r19-frames')
@@ -1554,6 +1554,8 @@ def stills19(b):
             return
         ms = lead19(name, ms)
         S = Session(b, link, h=h, scale=scale); S.run(ms); run_steps(S, steps); S.run(400)
+        if name.startswith('r19-w-'):  # 19i: no keyboard focus ring in the Wallet stills (a finger never shows one on the phone)
+            S.ev("document.activeElement && document.activeElement.blur && document.activeElement.blur()"); S.run(100)
         S.shot(OUT / (name + '.png')); errs, over = S.bad(); S.close()
         print(' ', name, '' if not errs else errs[:2])
     for n, link, steps in states19():
@@ -1622,7 +1624,8 @@ def c19_fan(S, rec):
 
 def c19_wallet(S, rec):
     # 19i: from your card, Apple's button, the partner's App Clip, Apple's sheet, back to Pool, Tap to pay
-    S.run(900); rec(); S.run(500, True)
+    S.run(900); S.ev("document.activeElement && document.activeElement.blur && document.activeElement.blur()")  # a finger shows no focus ring
+    rec(); S.run(500, True)
     tapc(S, '.r19-csh [data-r19="wallet"]', True, 1100); tapc(S, '[data-r19w="open"]', True, 1500)
     tapc(S, '[data-r19w="next"]', True, 900); tapc(S, '[data-r19w="agree"]', True, 900); until19(S, 'wallet:done', 900, True)
     tapc(S, '[data-r19w="done"]', True, 1000); tapc(S, '.r19-acp__go', True, 1200); tapc(S, '.r19-csh [data-r19="pay"]', True, 2200)
@@ -2338,6 +2341,15 @@ def check19i(b):
     tapc(S, '.r19-csh [data-r19="wallet"]', ms=400); tapc(S, '[data-r19w="next"]', ms=400); tapc(S, '[data-r19w="agree"]', ms=300); S.run(2600); tapc(S, '[data-r19w="done"]', ms=600)
     ok('r19 · 19i · &wallet=native: Done lands back on the card, added, with Tap to pay', S.ev("R19.wallet.at()") is None and S.ev("!document.querySelector('.r19-csh .r19-apb')&&!!document.querySelector('.r19-csh .r19-inw')&&document.querySelector('.r19-csh .r19-cdock .r15-sun').textContent==='Tap to pay'"))
     S.close()
+    # 19i fix: focus goes to the top sheet's own action, never the App Clip's "‹ Pool" crumb under it (VoiceOver starts there)
+    S = Session(b, A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet', scale=1); S.run(2200)
+    tapc(S, '.r19-csh [data-r19="wallet"]', ms=400); fc = [S.ev("document.activeElement.getAttribute('data-r19w')")]
+    tapc(S, '[data-r19w="open"]', ms=1400); fc.append(S.ev("document.activeElement.getAttribute('data-r19w')"))
+    tapc(S, '[data-r19w="next"]', ms=500); fc.append(S.ev("document.activeElement.getAttribute('data-r19w')"))
+    tapc(S, '[data-r19w="agree"]', ms=300); S.run(2600); fc.append(S.ev("document.activeElement.getAttribute('data-r19w')"))
+    tapc(S, '[data-r19w="done"]', ms=600); fc.append(S.ev("document.activeElement.className"))
+    ok('r19 · 19i · focus lands on each step\'s own action (Open, Next, Agree, Done, Back to Pool), never the crumb', fc[:4] == ['open', 'next', 'agree', 'done'] and 'r19-acp__go' in (fc[4] or ''), fc)
+    S.close()
     seen = []
     for st in ('clip', 'app', 'intro', 'terms', 'done', 'back', 'pay'):
         S = Session(b, A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet' + ('&wallet=added' if st == 'pay' else '') + '&wstep=' + st, scale=1); S.run(2000)
@@ -2403,6 +2415,8 @@ if __name__ == '__main__':
             clips19(b)
         if 'review' in DO:
             review19(b)
+        if 'wallet' in DO and 'checks' not in DO:
+            check19i(b)
         if 'checks' in DO:
             check19(b)
             check19i(b)
