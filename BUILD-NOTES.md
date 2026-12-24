@@ -66,7 +66,13 @@ The design side of this is in `r19/FLUZ.md` (19e). The build side:
     - sample PANs end x3456 (Mastercard).
 
     Any later change restarts the review. Apple Wallet always shows the approved art, so it's Fluz's standard design until ours is approved.
-  - **Push provisioning** to Apple Pay and Google Pay is "Digital Wallet Push Provisioning" (`docs.fluz.app/digital-wallet-push-provisioning.md`). Use Apple's standard Add to Apple Wallet button.
+  - **Push provisioning** to Apple Pay and Google Pay (`docs.fluz.app/digital-wallet-push-provisioning.md`, read 24 Dec; design in `r19/` as 19i, the plan in `FLUZ-SANDBOX.md`):
+    - The only call is `getCardProvisioningUrl` (`virtualCardId`, optional `platform`; scope `CREATE_VIRTUALCARD`, the member's user token). It returns a short link that lives about 5 minutes: fetch it on tap, never log or store it.
+    - Opened on the phone, it routes itself: an App Clip on iPhone, the Fluz app on Android. Fluz's own plan says the member "never leaves the app", so which one launch uses is open with Vince.
+    - The card must be ACTIVE and the program tokenization-eligible (`OFFER_NOT_TOKENIZATION_ELIGIBLE` otherwise).
+    - The button is Apple's own `PKAddPassButton` (Apple: never a homemade button, nothing between it and the first provisioning screen). Once the card is in Wallet, hide it for "Added to Apple Wallet".
+    - Knowing the card is in Wallet, and Tap to pay opening it (`PKPassLibrary.present`), need Fluz to list Pool's app IDs on the card's Wallet details (`associatedApplicationIdentifiers`). Until the card is in Wallet, the card screen's main action is Apple's button (an iPhone app taps to pay only through Apple Pay).
+    - Native in-app provisioning later (`PKAddPaymentPassViewController`, no App Clip) needs Apple's In-App Provisioning entitlement and allow list. Apple grants it to the card issuer's side, for a production app (Team ID, Adam ID, bundle ID), with TestFlight testing and an App Review video. Create the App Store Connect record early for the Adam ID.
   - **Secure Identity Input**, also Secure Elements, can take the SSN in the KYC fallback, so the SSN never touches Pool either.
 - **Deposits and the 5-day hold.**
   - A per-member ledger per Pool, with pending and available amounts.

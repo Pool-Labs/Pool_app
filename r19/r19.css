@@ -211,8 +211,6 @@
 .r19-linked { display: grid; place-items: center; margin-top: var(--spacing-xxl); }
 .r19-linked__c { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; background: var(--color-bg); box-shadow: var(--shadow-float); color: var(--color-ok); }
 .r19-linked__c .r18-i { width: 40px; height: 40px; stroke-width: 2.6; }
-.r19-wallet { display: flex; align-items: center; justify-content: center; gap: var(--spacing-sm); width: 100%; height: 48px; margin-top: var(--spacing-xl); border: 0; border-radius: 10px; background: #000; color: #fff; font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
-.r19-wallet__i { width: 24px; height: 18px; border-radius: 4px; background: linear-gradient(180deg, #fff 0 22%, var(--color-sky) 22% 44%, var(--color-primary) 44% 66%, var(--color-red) 66% 100%); }
 /* back to the add */
 .r19-amt { margin: var(--spacing-md) 0 0; font: var(--font-weight-money) var(--text-money-hero) / var(--leading-money) var(--font-money); color: var(--color-ink); }
 .r19-from { display: flex; align-items: center; gap: var(--spacing-sm); margin: var(--spacing-md) 0 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
@@ -258,10 +256,8 @@
 @keyframes r19-pulse { from { opacity: 1; } to { opacity: .45; } }
 .r19-pf__acts { display: none; width: 100%; gap: 6px; }
 .r19-tsh.is-acts .r19-pf__acts { display: flex; }
-.r19-pf__b, .r19-pf__acts .r19-wallet { flex: 1; min-width: 0; height: 44px; margin: 0; padding: 0 var(--spacing-sm); border: 0; border-radius: 10px; font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); white-space: nowrap; }
+.r19-pf__b { flex: 1; min-width: 0; height: 44px; margin: 0; padding: 0 var(--spacing-sm); border: 0; border-radius: 10px; font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); white-space: nowrap; }
 .r19-pf__b { background: #3A3F47; color: #fff; }
-.r19-pf__acts .r19-wallet { gap: 6px; }
-.r19-pf__acts .r19-wallet__i { width: 20px; height: 15px; }
 .r19-cw { position: relative; width: var(--w, 240px); aspect-ratio: 350 / 221; margin: 0 auto; border-radius: var(--rounded-card); box-shadow: var(--shadow-float); }
 .r19-pc { position: absolute; inset: 0; overflow: hidden; contain: paint; isolation: isolate; clip-path: inset(0 round var(--rounded-card)); border-radius: var(--rounded-card);
   background: linear-gradient(160deg, #24395A 0%, #172B47 55%, #0F1F35 100%); color: #fff; }
@@ -522,8 +518,7 @@ html:not(.r19-artp) .r19-cw.is-cov { box-shadow: var(--shadow-float); }
 .r19-sec, .r19-dfx, .r19-wline { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0; text-align: center; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
 .r19-sec[hidden], .r19-dfx[hidden] { display: none; }
 .r19-sec { color: var(--color-ink); }
-.r19-pf__acts .r19-wallet { flex: none; height: 48px; margin: 6px 0 0; font-size: var(--text-body); }
-.r19-pf__acts .r19-wallet__i { width: 24px; height: 18px; }
+.r19-pf__acts .r19-apb { margin: 6px 0 0; }
 .r19-wline { margin-top: 4px; }
 .r19-pf__cap { justify-content: center; }
 /* the card sheet: Pool's card on the sheet, no frame */
@@ -586,3 +581,101 @@ html:not(.r19-artp) .r19-yc--pc .r19-yc__b, .r19-yc--pc .r19-yc__b { padding: 0 
 .r19-inw { color: var(--color-ink); }
 /* 7 · the partner's mark: plain 13 text, white at 60%, no pill, no ring */
 .r19-pc__mark { padding: 0; border-radius: 0; box-shadow: none; color: rgba(255, 255, 255, .6); }
+
+/* ===================================================================================================================================
+   19i · Add to Apple Wallet. Pool's part is the button's place, the line under it and the card screen after; every screen in between is
+   Apple's (or the card partner's App Clip), drawn as labelled stand-ins in the system font, white as iOS draws them
+   =================================================================================================================================== */
+/* Apple's PKAddPassButton (black), a stand-in: the Wallet icon, "Add to" over "Apple Wallet" */
+.r19-apb { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px; margin: var(--spacing-xl) 0 0; padding: 0 var(--spacing-lg); border: 0; border-radius: 10px;
+  background: #000; color: #fff; font-family: var(--sysf, -apple-system, system-ui, sans-serif); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.r19-apb:active { opacity: .78; }
+.r19-apb:focus-visible { outline: 3px solid var(--color-sky-link); outline-offset: 2px; }
+.r19-apb__i { position: relative; flex: none; width: 30px; height: 23px; border-radius: 5px; background: #3A3A3C; overflow: hidden; }
+.r19-apb__i i { position: absolute; left: 3px; right: 3px; height: 7px; border-radius: 2px; }
+.r19-apb__i i:nth-child(1) { top: 2px; background: #2E9BE6; } .r19-apb__i i:nth-child(2) { top: 5px; background: #F5B82E; }
+.r19-apb__i i:nth-child(3) { top: 8px; background: #3CB863; } .r19-apb__i i:nth-child(4) { top: 11px; background: #E9493F; }
+.r19-apb__i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; background: #8E8E93; border-radius: 0 0 5px 5px; }
+.r19-apb__t { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1.05; text-align: left; }
+.r19-apb__t small { font-size: 11px; font-weight: 500; }
+.r19-apb__t b { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.r19-cdock .r19-apb--dock { flex: 1; margin: 0; height: 52px; }
+/* the overlay that holds Apple's and the partner's screens */
+.r19-ios { position: absolute; inset: 0; z-index: 400; font-family: var(--sysf, -apple-system, system-ui, sans-serif); color: #000; -webkit-font-smoothing: antialiased; }
+.r19-ios__dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .32); opacity: 0; transition: opacity 240ms cubic-bezier(.2, .9, .25, 1); }
+.r19-ios.is-in .r19-ios__dim { opacity: 1; }
+.r19-ios button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+/* the partner's App Clip card (iOS draws the card; the image, title and subtitle are the partner's) */
+.r19-ac { position: absolute; left: 8px; right: 8px; bottom: calc(var(--k-safe-b) + 8px); border-radius: 30px; overflow: hidden; background: #fff; transform: translateY(calc(100% + 24px));
+  transition: transform 320ms cubic-bezier(.2, .9, .25, 1); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .4); }
+.r19-ios.is-in .r19-ac { transform: none; }
+.r19-ac__img { position: relative; height: 216px; display: grid; place-items: center; background: linear-gradient(160deg, #56657A, #2B3644); }
+.r19-ac__ex { position: absolute; left: 16px; bottom: 10px; margin: 0; font-size: 13px; line-height: 1.25; color: #fff; }
+.r19-ac__x { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; color: #fff; }
+.r19-ac__x::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: rgba(0, 0, 0, .38); }
+.r19-ac__x .r18-i { position: relative; width: 16px; height: 16px; stroke: #fff; }
+.r19-ac__row { display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 20px; }
+.r19-ac__tt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.r19-ac__tt b { font-size: 17px; font-weight: 600; line-height: 1.25; }
+.r19-ac__tt span { font-size: 15px; line-height: 1.25; color: #5C5C61; }
+.r19-ac__open { flex: none; min-width: 84px; height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: #0060CC; color: #fff; font-size: 17px; font-weight: 600; }
+.r19-ac__f { margin: 0; padding: 10px 20px calc(16px); border-top: 1px solid #E5E5EA; font-size: 13px; line-height: 1.25; color: #5C5C61; }
+/* the App Clip itself: the partner's screen, with iOS's "Pool" back link at the top left */
+.r19-acp { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: calc(var(--k-safe-t) + 8px) 24px 24px; background: #F2F2F7; text-align: center; }
+.r19-crumb { align-self: flex-start; display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -10px; padding: 0 8px; border: 0; background: none; color: #0060CC; font-size: 15px; }
+.r19-crumb .r18-i { width: 18px; height: 18px; stroke: currentColor; }
+.r19-acp__ex { margin: 10px 0 18px; font-size: 13px; line-height: 1.25; color: #5C5C61; }
+.r19-acp__h { margin: 22px 0 0; font-size: 22px; font-weight: 700; line-height: 1.2; }
+.r19-acp__s { margin: 8px 0 0; font-size: 15px; line-height: 1.35; color: #3C3C43; }
+.r19-acp__go { margin-top: 22px; min-height: 50px; padding: 0 28px; border: 0; border-radius: 14px; background: #0060CC; color: #fff; font-size: 17px; font-weight: 600; }
+/* Apple's add-card sheet (a page sheet) */
+.r19-ios__dim--as { z-index: 1; }
+.r19-as { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; top: calc(var(--k-safe-t) + 40px); display: flex; flex-direction: column; border-radius: 12px 12px 0 0; background: #fff;
+  transform: translateY(100%); transition: transform 320ms cubic-bezier(.2, .9, .25, 1); }
+.r19-ios.is-in .r19-as { transform: none; }
+.r19-as__grab { position: absolute; left: 50%; top: 6px; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: #C7C7CC; }
+.r19-as__nav { flex: none; display: flex; align-items: center; height: 52px; padding: 4px 8px 0; }
+.r19-as__lnk { min-height: 44px; padding: 0 12px; border: 0; background: none; color: #0060CC; font-size: 17px; }
+.r19-as__lnk--b { font-weight: 600; }
+.r19-as__body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; padding: 4px 24px 12px; text-align: center; }
+.r19-as__ex { margin: 0 0 14px; font-size: 13px; line-height: 1.25; color: #5C5C61; }
+.r19-as__h { margin: 18px 0 0; font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+.r19-as__h--t { align-self: stretch; margin-top: 0; text-align: left; }
+.r19-as__p { margin: 10px 0 0; max-width: 300px; font-size: 17px; line-height: 1.35; color: #3C3C43; }
+.r19-as__list { align-self: stretch; margin-top: 24px; border-radius: 12px; background: #F2F2F7; overflow: hidden; text-align: left; }
+.r19-as__row { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 50px; padding: 0 16px; border: 0; background: none; color: #000; font-size: 17px; }
+.r19-as__row + .r19-as__row { box-shadow: inset 0 1px 0 #D9D9DE; }
+.r19-as__ck { width: 20px; height: 20px; stroke: #0060CC; stroke-width: 2.4; opacity: 0; }
+.r19-as__row[aria-checked="true"] .r19-as__ck { opacity: 1; }
+.r19-as__terms { align-self: stretch; margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: #F2F2F7; text-align: left; font-size: 15px; line-height: 1.4; color: #3C3C43; }
+.r19-as__terms p { margin: 0 0 10px; } .r19-as__terms p:last-child { margin: 0; }
+.r19-as__foot { flex: none; padding: 10px 24px calc(var(--k-safe-b) + 18px); }
+.r19-as__foot:empty { display: none; }
+.r19-as__btn { width: 100%; height: 50px; border: 0; border-radius: 14px; background: #0060CC; color: #fff; font-size: 17px; font-weight: 600; }
+.r19-as__two { display: flex; justify-content: space-between; border-top: 1px solid #E5E5EA; padding-top: 6px; margin: 0 -12px; }
+.r19-as__spin { width: 30px; height: 30px; margin-top: 22px; border-radius: 50%; border: 3px solid #D1D1D6; border-top-color: #5C5C61; animation: r19-spin 900ms linear infinite; }
+@keyframes r19-spin { to { transform: rotate(360deg); } }
+.r19-as__ok { display: grid; place-items: center; width: 56px; height: 56px; margin-top: 18px; border-radius: 50%; background: #1F7A35; }
+.r19-as__ok .r18-i { width: 28px; height: 28px; stroke: #fff; stroke-width: 2.6; }
+/* the card in Wallet: the partner's standard design until Pool's own art is approved */
+.r19-wc { position: relative; display: block; flex: none; width: 220px; aspect-ratio: 1.586; border-radius: 12px; background: linear-gradient(160deg, #24395A 0%, #172B47 55%, #0F1F35 100%);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .45); color: #fff; text-align: left; }
+.r19-wc__m { position: absolute; left: 14px; top: 12px; font-size: 13px; font-weight: 600; }
+.r19-wc__n { position: absolute; right: 14px; bottom: 12px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.r19-wc--ac { width: 190px; }
+.r19-wc--app { width: 240px; margin-top: 8px; }
+.r19-wc--ap { width: 300px; margin-top: 18px; }
+/* Apple Pay, presented from Tap to pay (Apple's screen) */
+.r19-ap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: calc(var(--k-safe-t) + 40px) 24px 24px; background: rgba(0, 0, 0, .9);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: #fff; text-align: center; opacity: 0; transition: opacity 240ms cubic-bezier(.2, .9, .25, 1); }
+.r19-ios.is-in .r19-ap { opacity: 1; }
+.r19-ap__ex { margin: 0; font-size: 13px; line-height: 1.25; color: rgba(255, 255, 255, .82); }
+.r19-ap__fid { display: grid; place-items: center; margin-top: 48px; }
+.r19-ap__fid .r18-i { width: 64px; height: 64px; stroke: #fff; stroke-width: 1.6; }
+.r19-ap__h { margin: 22px 0 0; font-size: 22px; font-weight: 600; line-height: 1.2; }
+.r19-ap__s { margin: 6px 0 0; font-size: 15px; line-height: 1.3; color: rgba(255, 255, 255, .82); }
+@media (prefers-reduced-motion: reduce) {
+  .r19-ac, .r19-as, .r19-ap, .r19-ios__dim { transition: opacity 200ms linear; transform: none !important; }
+  .r19-as__spin { animation: none; }
+}
+html.r6-still .r19-ac, html.r6-still .r19-as, html.r6-still .r19-ap, html.r6-still .r19-ios__dim { transition: none !important; }

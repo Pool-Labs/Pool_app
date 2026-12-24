@@ -225,3 +225,9 @@ The signature action is an add or a spend the group sees (cue → action → out
 `stills` (r19-*, s664-*, kb-r19-* at 390 × 330, plus R18's og images), `clips` (ex-r19-ob1|ob2|ob3|signup|invited|facedrop|codefill|fancards), `review` (the panel's assets), `checks` (R19's, the new surfaces' contrast, then all of R18's as regression). Stills and clips in `/home/claude/judge/r19/`.
 
 **Checks (19h): 2034 of 2034 pass** (`/home/claude/judge/r19/checks.json`), at 390 × 844 and 664: 1251 of R19's own (19g's, reworked for the ready step and the R15 layout, plus 19h's: the fields' bands, radius and labels, the name whole above the number at both heights in both looks, Face ID before the wipe, Freeze, Wallet once added, the wordmark, the board's label only with `&review=1`, the partner's plain mark) and all 783 of R18's as regression. Clips are encoded with Pillow's animated WebP, a keyframe every 6 frames.
+
+## 19i · Add to Apple Wallet (24 Dec)
+- From your card (`&r19=cardsheet`): until the card is in Wallet the dock holds Apple's own button (a PKAddPassButton stand-in, `walletBtn()`), then Tap to pay.
+- `&wallet=clip` (default): the partner's App Clip card → its App Clip → Apple's sheet (iPhone or Apple Watch, terms, adding, Card Ready) → "Pool" back. `&wallet=native`: Apple's sheet straight from the button.
+- `&wallet=added`: already in Wallet ("Added to Apple Wallet", Tap to pay). `&wstep=clip|app|intro|terms|adding|done|back|pay` opens on that step. `R19.wallet.go(step)`, `.at()`, `.close()`.
+- Apple's and the partner's screens are white and in the system font, as iOS draws them, each labelled as an example; the harness skips them in the no-white check and allows the system font at 13/15/17/22/28.

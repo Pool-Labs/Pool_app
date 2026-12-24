@@ -861,12 +861,109 @@
     return '<div class="r19-pf__acts"><button type="button" class="r18-textbtn r19-dtl" data-r19="details" aria-expanded="false">Show card details</button>' +
       '<p class="r19-sec" hidden>' + gl('lock', 'r19-pf__i') + '<span>Secured by our card partner</span></p><p class="r19-dfx" hidden>Example · these three fields are the card partner’s secure frames</p>' + walletHTML() + '</div>';
   }
-  /* Apple's black button while the card isn't in Wallet; once added, one plain line */
+  /* Apple's own Add to Apple Wallet button while the card isn't in Wallet; once added, Apple's suggested line in its place (19i) */
   function walletHTML() {
-    return U.inWallet ? '<p class="r19-wline r19-inw">' + gl('check', 'r19-pf__i') + '<span>In Apple Wallet</span></p>' :
-      '<button type="button" class="r19-wallet" data-r19="wallet" aria-label="Add to Apple Wallet (example)"><span class="r19-wallet__i" aria-hidden="true"></span><span>Add to Apple Wallet</span></button>' +
-      '<p class="r19-wline">In Wallet, your card shows our card partner’s design for now.</p>';
+    return U.inWallet ? addedHTML() : walletBtn() + '<p class="r19-wline">In Wallet, your card shows our card partner’s design for now.</p>';
   }
+  function addedHTML() { return '<p class="r19-wline r19-inw">' + gl('check', 'r19-pf__i') + '<span>Added to Apple Wallet</span></p>'; }
+  /* 19i: Apple's PKAddPassButton (black), drawn here as a stand-in: the Wallet icon, "Add to" over "Apple Wallet". In the app it is Apple's own
+     control, never a button of Pool's (Apple's rule for issuers); its words are hidden from the size check, the button keeps its name */
+  function walletBtn(cls) {
+    return '<button type="button" class="r19-apb' + (cls ? ' ' + cls : '') + '" data-r19="wallet" aria-label="Add to Apple Wallet"><span class="r19-apb__i" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+      '<span class="r19-apb__t" aria-hidden="true"><small>Add to</small><b>Apple Wallet</b></span></button>';
+  }
+
+  /* =====================================================================================================================================
+     19i · Add to Apple Wallet (24 Dec). Pool owns only where the button sits, the line under it and what Pool shows after; every screen in
+     between is Apple's or the card partner's, drawn here as labelled stand-ins.
+       &wallet=clip (default): what the partner's docs describe today (getCardProvisioningUrl, a link that lives about 5 minutes): Pool's server
+         asks for the link, the app opens it, iOS shows the partner's App Clip card, the App Clip opens and hands over to Apple's add-card sheet
+         (pick the device, the terms, adding, ready), then "Pool" at the top left brings you back
+       &wallet=native: Apple's sheet straight from Pool (PKAddPaymentPassViewController): no App Clip, and no screen between Apple's button and
+         Apple's first sheet (Apple's rule). Needs Apple's In-App Provisioning entitlement for Pool and a provisioning call from the partner
+     After: the button hides for "Added to Apple Wallet". Until the card is in Wallet the card screen's main action is Apple's button (an iPhone
+     app can only tap to pay through Apple Pay); once it's in, Tap to pay presents it (PKPassLibrary.present). Both need the partner to list
+     Pool's app on the card's Wallet details (an open question).
+     &wallet=added: already in Wallet · &wstep=clip|app|intro|terms|adding|done|back|pay: open on that step (stills)
+     ===================================================================================================================================== */
+  if (qs.get('wallet') === 'added') { U.inWallet = true; }
+  var WMODE = qs.get('wallet') === 'native' ? 'native' : 'clip', WSTEP = qs.get('wstep') || '', WAT = null, WEL = null;
+  var SYSF = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif';
+  function wCard(cls) { return '<span class="r19-wc' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><span class="r19-wc__m">Card partner</span><span class="r19-wc__n">•• 4417</span></span>'; }
+  var WPAGES = {
+    clip: function () {
+      return '<div class="r19-ios__dim" data-r19w="x"></div><section class="r19-ac" role="dialog" aria-label="App Clip, example"><div class="r19-ac__img">' + wCard('r19-wc--ac') +
+        '<p class="r19-ac__ex">Example · the card partner’s App Clip, their design</p><button type="button" class="r19-ac__x" data-r19w="x" aria-label="Close">' + gl('close') + '</button></div>' +
+        '<div class="r19-ac__row"><span class="r19-ac__tt"><b>Add your card to Apple Pay</b><span>Example card partner</span></span><button type="button" class="r19-ac__open" data-r19w="open">Open</button></div>' +
+        '<p class="r19-ac__f">App Clip · Example card partner</p></section>';
+    },
+    app: function (back) {
+      return '<section class="r19-acp" role="dialog" aria-label="The card partner’s App Clip, example"><button type="button" class="r19-crumb" data-r19w="back" aria-label="Back to Pool">' + gl('back') + '<span>Pool</span></button>' +
+        '<p class="r19-acp__ex">Example · the card partner’s App Clip, their design</p>' + wCard('r19-wc--app') +
+        (back ? '<p class="r19-acp__h">Added to Apple Wallet</p><p class="r19-acp__s">You can close this and go back to Pool.</p><button type="button" class="r19-acp__go" data-r19w="back">Back to Pool</button>'
+              : '<p class="r19-acp__h">Adding your Pool card</p>') + '</section>';
+    },
+    intro: function () {
+      return apple('<p class="r19-as__ex">Apple’s screen · the words are an example</p>' + wCard('r19-wc--as') + '<h2 class="r19-as__h">Add to Apple Wallet</h2>' +
+        '<p class="r19-as__p">Use your Pool card for Cabin weekend with Apple Pay in stores, in apps and online.</p>' +
+        '<div class="r19-as__list" role="radiogroup" aria-label="Add the card to"><button type="button" class="r19-as__row" role="radio" aria-checked="true" data-r19w="dev"><span>iPhone</span>' + gl('check', 'r19-as__ck') + '</button>' +
+        '<button type="button" class="r19-as__row" role="radio" aria-checked="false" data-r19w="dev"><span>Apple Watch</span>' + gl('check', 'r19-as__ck') + '</button></div>',
+        '<button type="button" class="r19-as__btn" data-r19w="next">Next</button>');
+    },
+    terms: function () {
+      return apple('<h2 class="r19-as__h r19-as__h--t">Terms and Conditions</h2><div class="r19-as__terms" tabindex="0" aria-label="Terms, example"><p>Example terms from the bank that issues the card. They say how Apple Pay works with this card, what the bank shares with Apple, and how to remove the card from Wallet.</p><p>Example: you can remove the card at any time in Wallet or in Pool.</p></div>',
+        '<div class="r19-as__two"><button type="button" class="r19-as__lnk" data-r19w="x">Disagree</button><button type="button" class="r19-as__lnk r19-as__lnk--b" data-r19w="agree">Agree</button></div>');
+    },
+    adding: function () {
+      return apple(wCard('r19-wc--as') + '<span class="r19-as__spin" aria-hidden="true"></span><h2 class="r19-as__h" id="r19wadd">Adding Card…</h2><p class="r19-as__p">This takes a moment.</p>', '');
+    },
+    done: function () {
+      return apple(wCard('r19-wc--as r19-wc--ok') + '<span class="r19-as__ok" aria-hidden="true">' + gl('check') + '</span><h2 class="r19-as__h">Card Ready</h2>' +
+        '<p class="r19-as__p">Your Pool card is ready for Apple Pay. To pay in a store, double-click the side button.</p>', '<button type="button" class="r19-as__btn" data-r19w="done">Done</button>');
+    },
+    pay: function () {
+      return '<section class="r19-ap" role="dialog" aria-label="Apple Pay, example" data-r19w="x"><p class="r19-ap__ex">Apple Pay’s screen · example</p>' + wCard('r19-wc--ap') +
+        '<span class="r19-ap__fid" aria-hidden="true">' + gl('faceid') + '</span><p class="r19-ap__h" id="r19aph">Hold Near Reader</p><p class="r19-ap__s">Your Pool card for Cabin weekend</p></section>';
+    }
+  };
+  WPAGES.back = function () { return WPAGES.app(true); };
+  /* Apple's page sheet: Cancel at the top left, the content, the bottom action */
+  function apple(body, foot) {
+    return (WMODE === 'clip' ? WPAGES.app(false) : '') + '<div class="r19-ios__dim r19-ios__dim--as"></div><section class="r19-as" role="dialog" aria-label="Apple Wallet, example"><span class="r19-as__grab" aria-hidden="true"></span>' +
+      '<div class="r19-as__nav"><button type="button" class="r19-as__lnk" data-r19w="x">Cancel</button></div><div class="r19-as__body">' + body + '</div><div class="r19-as__foot">' + foot + '</div></section>';
+  }
+  function wGo(step) {
+    if (!WPAGES[step]) { return; }
+    var app = document.getElementById('app'); if (!app) { return; }
+    if (!WEL) { WEL = document.createElement('div'); WEL.className = 'r19-ios'; WEL.id = 'r19ios'; WEL.style.setProperty('--sysf', SYSF); app.appendChild(WEL); WEL.addEventListener('click', wTap); }
+    var first = !WAT; WAT = step; WEL.setAttribute('data-st', step); WEL.classList.toggle('is-native', WMODE === 'native'); WEL.innerHTML = WPAGES[step]();
+    WEL.classList.toggle('is-in', !first || calm); if (first && !calm) { requestAnimationFrame(function () { requestAnimationFrame(function () { if (WEL) { WEL.classList.add('is-in'); } }); }); }
+    log('wallet:' + step);
+    if (step === 'adding') { wait(still ? 0 : 1300, function () { var h = $('#r19wadd'); if (h && WAT === 'adding') { h.textContent = 'Activating…'; log('wallet:activating'); } wait(still ? 0 : 900, function () { if (WAT === 'adding' && !still) { hap('success'); wGo('done'); } }); }); }
+    if (step === 'pay') { wait(still ? 0 : 1200, function () { var h = $('#r19aph'); if (h) { h.classList.add('is-on'); } }); }
+    var f = $('[data-r19w="open"], [data-r19w="next"], [data-r19w="agree"], [data-r19w="done"], [data-r19w="back"]', WEL); if (f && !still) { try { f.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function wClose() { if (!WEL) { return; } var el = WEL; WEL = null; WAT = null; el.classList.remove('is-in'); wait(calm ? 0 : 240, function () { el.remove(); }); log('wallet:close'); }
+  function wAdded() {
+    U.inWallet = true; log('wallet:added');
+    $$('.r19-pf__acts').forEach(function (a) { var w = $('.r19-apb', a), l = $('.r19-wline:not(.r19-inw)', a);
+      if (w) { w.insertAdjacentHTML('beforebegin', addedHTML()); w.remove(); if (l) { l.remove(); } } else if (l) { l.insertAdjacentHTML('beforebegin', addedHTML()); l.remove(); } });
+    var dk = CSH && $('.r19-cdock', CSH.el); if (dk) { dk.innerHTML = '<button type="button" class="r15-sun" data-r19="pay">Tap to pay</button>'; }
+  }
+  function wTap(e) {
+    var t = e.target.closest('[data-r19w]'); if (!t) { return; } var k = t.getAttribute('data-r19w');
+    if (k === 'x') { if (WAT === 'pay') { wClose(); return; } hap('tap'); wClose(); return; }
+    if (k === 'open') { hap('tap'); wGo('app'); wait(calm ? 0 : 700, function () { if (WAT === 'app') { wGo('intro'); } }); return; }
+    if (k === 'dev') { $$('[data-r19w="dev"]', WEL).forEach(function (b) { b.setAttribute('aria-checked', String(b === t)); }); hap('tick'); return; }
+    if (k === 'next') { hap('tap'); wGo('terms'); return; }
+    if (k === 'agree') { hap('tap'); wGo('adding'); return; }
+    if (k === 'done') { hap('tap'); if (WMODE === 'clip') { wGo('back'); } else { wClose(); wAdded(); } return; }
+    if (k === 'back') { hap('tap'); wClose(); wAdded(); return; }
+  }
+  /* the button: no screen of Pool's between it and the first screen that isn't Pool's */
+  function startWallet() { hap('tap'); log('wallet:start:' + WMODE); wGo(WMODE === 'clip' ? 'clip' : 'intro'); }
+  function payNow() { hap('tap'); log('pay'); wGo('pay'); }
+
   /* 19g: the 56pt row in Pool's card style: a tiny card, "Your card •• 4417", and when it works */
   function crowHTML() { return '<div class="r19-crow" id="r19crow" role="group" aria-label="Your card ending 4417">' + thumbHTML() + '<span class="r19-crow__t"><b>Your card •• 4417</b><span id="r19crows">Add money to start spending</span></span></div>'; }
   /* option 3 (19f): the full frame on the confirm steps (covered), "Your card is ready" and linked; the 56pt row on the bank, account and add
@@ -1203,10 +1300,13 @@
       '<div class="r15-ctls"><button type="button" class="r15-ctl" data-r19="details" aria-pressed="false" aria-label="Show card details"><span class="r15-circ">' + gl('eye') + '</span><span class="r15-ctl__l">Details</span></button>' +
       '<button type="button" class="r15-ctl" data-r19="freeze" aria-pressed="false" aria-label="Freeze card"><span class="r15-circ">' + gl('snow') + '</span><span class="r15-ctl__l">Freeze</span></button></div></div>' +
       '<div class="r18-sbody r19-cshb"><div class="r19-cw r19-cw--sh" id="r19csw"></div><p class="r19-cst" id="r19cshs">' + esc(cardRow()) + '</p><p class="r19-cex">Your card for ' + esc(p ? p.name : 'Cabin weekend') + ' · Example</p>' +
-      '<div class="r19-pf__acts"><p class="r19-sec" hidden>' + gl('lock', 'r19-pf__i') + '<span>Secured by our card partner</span></p><p class="r19-dfx" hidden>Example · these three fields are the card partner’s secure frames</p>' + walletHTML() + '</div></div>' +
-      '<div class="r15-dock r19-cdock"><button type="button" class="r15-sun" data-r19="pay">Tap to pay</button></div>' });
+      '<div class="r19-pf__acts"><p class="r19-sec" hidden>' + gl('lock', 'r19-pf__i') + '<span>Secured by our card partner</span></p><p class="r19-dfx" hidden>Example · these three fields are the card partner’s secure frames</p>' +
+      (U.inWallet ? addedHTML() : '<p class="r19-wline">To tap to pay in stores, add it to Apple Wallet. There it shows our card partner’s design for now.</p>') + '</div></div>' +
+      /* 19i: until it's in Wallet, Apple's button is the main action (an iPhone app taps to pay only through Apple Pay); then Tap to pay */
+      '<div class="r15-dock r19-cdock">' + (U.inWallet ? '<button type="button" class="r15-sun" data-r19="pay">Tap to pay</button>' : walletBtn('r19-apb--dock')) + '</div>' });
     cardFace($('#r19csw', SH.el), 350);
     K15.riseSheet(SH); CSH = SH; hap('tap'); log('cardsheet:open');
+    if (WSTEP && WPAGES[WSTEP]) { var ws = WSTEP; WSTEP = ''; wait(calm ? 0 : 500, function () { wGo(ws); }); }
   }
 
   /* You: the locked R16 path (DESIGN.md's path-node): plain circles on one thin line, step 1 at the bottom, the water filling it from the
@@ -1302,11 +1402,10 @@
     if (k === 'banksign') { hap('tap'); log('bank:signed'); if (BSH) { R15K().closeSheet(BSH, function () { TFLOW().push('account'); }); BSH = null; } return; }
     if (k === 'bankx') { if (BSH) { R15K().closeSheet(BSH); BSH = null; } return; }
     if (k === 'acct') { $$('.r19-acct', tc.el).forEach(function (b) { b.setAttribute('aria-checked', String(b === t)); }); U.acct = t.getAttribute('data-a'); hap('tick'); return; }
-    if (k === 'wallet') { hap('tap'); toast('Example · Apple Wallet adds your card (with the partner’s design for now)'); U.inWallet = true; log('wallet:added');
-      $$('.r19-pf__acts').forEach(function (a) { var w = $('.r19-wallet', a), l = $('.r19-wline', a); if (w) { w.insertAdjacentHTML('beforebegin', walletHTML()); w.remove(); } if (l && !l.classList.contains('r19-inw')) { l.remove(); } }); return; }
+    if (k === 'wallet') { startWallet(); return; }
     if (k === 'freeze') { var fz = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', String(fz)); t.setAttribute('aria-label', fz ? 'Unfreeze card' : 'Freeze card'); var fl = $('.r15-ctl__l', t); if (fl) { fl.textContent = fz ? 'Frozen' : 'Freeze'; }
       var cw = CSH && $('.r19-cw', CSH.el); if (cw) { cw.classList.toggle('is-frozen', fz); } var pb = CSH && $('[data-r19="pay"]', CSH.el); if (pb) { pb.textContent = fz ? 'Unfreeze to pay' : 'Tap to pay'; } hap(fz ? 'success' : 'tap'); log('freeze:' + fz); return; }
-    if (k === 'pay') { hap('tap'); if (t.textContent === 'Unfreeze to pay') { var fb = CSH && $('[data-r19="freeze"]', CSH.el); if (fb) { act('freeze', fb); } return; } toast('Example · hold your phone near the reader'); log('pay'); return; }
+    if (k === 'pay') { if (t.textContent === 'Unfreeze to pay') { hap('tap'); var fb = CSH && $('[data-r19="freeze"]', CSH.el); if (fb) { act('freeze', fb); } return; } payNow(); return; }
     if (k === 'doadd') { hap('tap'); doAdd(); return; }
     if (k === 'leave') { hap('tap'); if (TS) { closeTrust(); } else if (OBL) { if (U.path === 'invited') { finishInvited(); } else { finishSolo(U.q); } } return; }
     if (k === 'person') { hap('tap'); openPerson(); return; }
@@ -1514,6 +1613,7 @@
     layer: function () { return OBL; }, trust: function () { return TS; }, flow: TFLOW, open: openLayer, openTrust: openTrust, softAsk: softAsk, faceId: askFaceId, fresh: goFresh, PRE: PRE, card3: function () { return CARD3; },
     inPool: function () { return D.pools.length > 0 || !!(CTX && CTX.pid && TS); },
     next: next, tnext: tnext, setFace: setFace, BANKS: BANKS, pendWord: pendWord, settle: settle, ready: READY, readyDay: READYD, cardRow: cardRow, stripLine: stripLine, cardSheet: openCardSheet, holdDays: DAYS, art: ART, drop3: function () { return DROP3; },
+    wallet: { go: wGo, at: function () { return WAT; }, mode: WMODE, close: wClose, start: startWallet },
     feel: function () { var i = 0; var go = function () { hap(i < 3 ? 'tick' : 'success'); if (++i < 4) { setTimeout(go, 380); } }; go(); }
   };
 

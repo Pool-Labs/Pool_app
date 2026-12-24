@@ -1502,6 +1502,14 @@ def states19():
         ('art-t3-check-ok', A + 'art=partner&ob=3&' + T + '&trust=check', [lambda S: until19(S, 'card3:off', 300)]),
         ('art-t3-ready-details', A + 'art=partner&ob=3&' + T + '&trust=check', [lambda S: until19(S, 'card3:ready', 300), lambda S: tapc(S, '.r19-tsh [data-r19="details"]', ms=1200)]),
         ('art-home-card-details', A + 'art=partner&ob=2&new=1&path=invited&pend=1', [600, lambda S: tapc(S, '#s-home [data-r19="cardsheet"]', ms=900), lambda S: tapc(S, '.r19-csh [data-r19="details"]', ms=1200)]),
+        # 19i: Add to Apple Wallet, from your card (the partner's App Clip by default; &wallet=native straight from Pool) and Tap to pay once it's in
+        ('w-card', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet', [900]),
+        ('w-clip', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet&wstep=clip', [1200]), ('w-app', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet&wstep=app', [1200]),
+        ('w-intro', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet&wstep=intro', [1200]), ('w-terms', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet&wstep=terms', [1200]),
+        ('w-done', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet&wstep=done', [1200]), ('w-back', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet&wstep=back', [1200]),
+        ('w-added', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet&wallet=added', [900]), ('w-pay', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet&wallet=added&wstep=pay', [1600]),
+        ('w-native', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet&wallet=native&wstep=intro', [1200]),
+        ('w-art', A + 'art=partner&ob=2&new=1&path=invited&pend=1&r19=cardsheet', [900]),
     ]
     for ob in '123':
         base = A + ('ob=1&' if ob == '1' else 'ob=%s&%s&' % (ob, T))
@@ -1612,6 +1620,14 @@ def c19_fan(S, rec):
     rec(); S.run(900, True); tilt_sweep(S, 3.0, 0.45); S.run(900, True)
 
 
+def c19_wallet(S, rec):
+    # 19i: from your card, Apple's button, the partner's App Clip, Apple's sheet, back to Pool, Tap to pay
+    S.run(900); rec(); S.run(500, True)
+    tapc(S, '.r19-csh [data-r19="wallet"]', True, 1100); tapc(S, '[data-r19w="open"]', True, 1500)
+    tapc(S, '[data-r19w="next"]', True, 900); tapc(S, '[data-r19w="agree"]', True, 900); until19(S, 'wallet:done', 900, True)
+    tapc(S, '[data-r19w="done"]', True, 1000); tapc(S, '.r19-acp__go', True, 1200); tapc(S, '.r19-csh [data-r19="pay"]', True, 2200)
+
+
 def clips19(b):
     OUT.mkdir(parents=True, exist_ok=True)
     T = 'new=1&path=invited&s=pool&p=cabin&first=1'
@@ -1623,6 +1639,7 @@ def clips19(b):
     clip(b, 'r19-facedrop', A + 's=signup&at=face', c19_face, None)
     clip(b, 'r19-codefill', A + 's=signup&at=code', c19_code, (40, 260), lead=200)
     clip(b, 'r19-fancards', A + 's=welcome', c19_fan, None)
+    clip(b, 'r19-wallet', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet', c19_wallet, None)
 
 
 def review19(b):
@@ -1637,7 +1654,10 @@ def review19(b):
                  ('handoff', 't2-handoff'), ('add', 't2-add'), ('add-on', 't2-add-on'), ('home', 'home-new'), ('you-solo', 'you-new'), ('email', 'email'), ('mismatch', 't2-mismatch'), ('ssn', 't2-ssn-typed'), ('widget', 't2-widget'), ('onitsway', 'pool-pend'), ('home-pend', 'home-pend'), ('settled', 'pool-settled'), ('cardsheet', 'home-card'), ('carddetails', 'home-card-details'), ('artpartner', 'art-t3-check-ok'), ('scan', 't2-scan'), ('selfie', 't2-selfie'), ('photos', 't2-photos'), ('review', 't2-review'), ('home3', 'home-new3-invited'), ('faceid', 'faceid'), ('person', 't2-person'), ('return', 'return')):
         if S_(f).exists():
             webp(S_(f), 's-' + n, w=300)
-    for c in ('ob1', 'ob2', 'ob3', 'signup', 'invited', 'facedrop', 'codefill', 'fancards'):
+    for n in ('w-card', 'w-clip', 'w-intro', 'w-terms', 'w-done', 'w-back', 'w-added', 'w-pay', 'w-native'):  # 19i
+        if S_(n).exists():
+            webp(S_(n), 's-' + n, w=300)
+    for c in ('ob1', 'ob2', 'ob3', 'signup', 'invited', 'facedrop', 'codefill', 'fancards', 'wallet'):
         if (OUT / ('ex-r19-%s.webp' % c)).exists():
             shutil.copy(OUT / ('ex-r19-%s.webp' % c), REV / ('k-%s.webp' % c))
     print('  review assets:', len(list(REV.glob('*.webp'))))
@@ -1654,7 +1674,7 @@ def check19(b):
     # ---- every new screen, as rendered: sizes, targets, contrast, words, errors, one sun; "Example" once where examples show ----
     for n, link, steps in states19():
         S = Session(b, link, scale=1); S.run(lead19(n)); run_steps(S, steps); S.run(400)
-        ex = screen(S, 'r19 · ' + n, extra={('Figtree', 26)} if n.startswith('code') else None)  # 19b: the code's digits at 26 (the code's own size)
+        ex = screen(S, 'r19 · ' + n, extra={('Figtree', 26)} if n.startswith('code') else ({('-apple-system', z) for z in (13, 15, 17, 22, 28)} if n.startswith('w-') else None))  # 19b: the code's digits at 26 (the code's own size)
         if n in ONCE19:
             ok('r19 · %s: "Example" said once' % n, ex == 1, ex)
         if n.startswith(('t1-', 't2-', 't3-')) and not n.endswith(('banksheet', 'person')):
@@ -1664,7 +1684,7 @@ def check19(b):
             cv = S.ev("(function(){var c=R19.layer().cur();return [c.name,[].map.call(c.el.querySelectorAll('.r19-box'),function(b){return b.textContent}).join('')]})()")
             ok('r19 · the code still (19c) is shot on the code screen as the autofill lands, before it moves on (%s, "%s")' % tuple(cv), cv[0] == 'code' and len(cv[1]) >= 4, cv)
         # 19e: the Wallet button only inside the partner's frame; a card face shows only after the check passed and you're in a Pool
-        wf = S.ev("[].filter.call(document.querySelectorAll('.r19-wallet'),function(x){return x.getBoundingClientRect().width>0}).map(function(x){return !!x.closest('.r19-pf__acts')&&!x.closest('.r19-pz')})")
+        wf = S.ev("[].filter.call(document.querySelectorAll('.r19-apb'),function(x){return x.getBoundingClientRect().width>0}).map(function(x){return (!!x.closest('.r19-pf__acts')||!!x.closest('.r19-csh .r19-cdock'))&&!x.closest('.r19-pz')})")
         if not all(wf):
             WOUT.append(n)
         cs = S.ev("(function(){var n=[].filter.call(document.querySelectorAll('.r19-cw .r19-pc, .r19-cw .r18-card'),function(c){if(!c.getBoundingClientRect().width)return false;var w=c.closest('.r19-cw').querySelector('.r19-pw');return !w||w.classList.contains('is-peeled')}).length+[].filter.call(document.querySelectorAll('.r19-yc--pc'),function(c){return c.getBoundingClientRect().width>0}).length;return [n,!!(R19.U.checked||R19.U.trusted),R19.inPool()]})()")
@@ -1675,7 +1695,7 @@ def check19(b):
             ONCARD.append(n)
         S.close()
     ok('r19 · no bank name sits on any card, on any of the %d screens (19b)' % len(states19()), not ONCARD, ONCARD)
-    ok('r19 · 19g · Add to Apple Wallet is Apple\'s black button under your card (with Show card details), never on its own and never inside a partner frame, on every screen', not WOUT, WOUT)
+    ok('r19 · 19g · Add to Apple Wallet is Apple\'s black button under your card (with Show card details), or (19i) the card screen\'s main action until the card is in Wallet; never inside a partner frame, on every screen', not WOUT, WOUT)
     ok('r19 · 19e · a card face shows only once the check has passed and you\'re in a Pool, on every screen (covered by Pool\'s cover before that)', not CEARLY, CEARLY)
     # ---- 390 × 664: every sun and every field in view; at 390 × 330 (the keyboard up) the field and the sun both show ----
     SUNV = "(function(){var s=[].filter.call(document.querySelectorAll('#app .r17-sun'),function(b){var r=b.getBoundingClientRect();return r.width&&getComputedStyle(b).visibility!=='hidden'&&!b.hidden&&!b.closest('[inert]')&&!b.closest('.is-under')});if(!s.length)return 'none';var r=s[s.length-1].getBoundingClientRect();var f=[].filter.call(document.querySelectorAll('#s-r19ob input:not([type=hidden]), .r19-tsh input'),function(i){var q=i.getBoundingClientRect();return q.width&&!i.closest('[hidden]')&&!i.closest('.r19-ac')&&getComputedStyle(i).opacity!=='0'}).map(function(i){var q=i.getBoundingClientRect();return [q.top,q.bottom]});[].forEach.call(document.querySelectorAll('#s-r19ob .r19-code'),function(c){var q=c.getBoundingClientRect();if(q.width&&!c.closest('[hidden]'))f.push([q.top,q.bottom])});return [r.top,r.bottom,innerHeight,f]})()"
@@ -1725,7 +1745,7 @@ def check19(b):
     # ---- no white page or sheet on any new screen ----
     BG19 = """(function(){var sh=[].filter.call(document.querySelectorAll('.r15-sheet[open]'),function(e){return getComputedStyle(e).visibility!=='hidden'});var e=sh[sh.length-1];var pg=e?null:(document.querySelector('#s-r19ob:not([hidden]) .r19-pg:not([hidden])')||document.querySelector('#app .r19-you')||document.getElementById('s-'+P8.screen()));var t=e||pg;if(!t)return null;var r=t.getBoundingClientRect();return {k:e?'sheet':'page',top:[8,Math.max(r.top,0)+(e?30:12)],bot:[8,Math.min(r.bottom,innerHeight)-(e?3:96)]}})()"""
     for n, link, steps in states19():
-        if n in ('softask-system',) or n.endswith('banksheet'):
+        if n in ('softask-system',) or n.endswith('banksheet') or n in ('w-intro', 'w-terms', 'w-done', 'w-native', 'w-app', 'w-back', 'w-pay', 'w-clip'):  # 19i: Apple's and the partner's own screens
             continue
         S = Session(b, link, scale=1); S.run(lead19(n)); run_steps(S, steps); S.run(400)
         g = S.ev(BG19); im = Image.open(io.BytesIO(S.pg.screenshot())).convert('RGB') if g else None
@@ -1951,7 +1971,7 @@ def check19(b):
             S.run(300)
             g = S.ev("(function(){var e=R19.flow().cur().el,c=e.querySelector('#r19chkc'),g=e.querySelector('#r19go'),r=g.getBoundingClientRect(),sb=e.querySelector('.r19-sub'),pc=document.querySelector('.r19-tsh .r19-cw .r18-card');return {h:e.querySelector('.r19-h').textContent,gone:c.classList.contains('is-gone')&&c.getBoundingClientRect().height<1,sub:sb.textContent,al:getComputedStyle(sb).textAlign,go:g.textContent,on:!g.disabled,low:r.bottom>innerHeight-140,face:pc&&pc.textContent,words:pc&&getComputedStyle(pc.querySelector('.r18-card__cov')).visibility,mark:!!document.querySelector('.r19-tsh .r19-pc__mark'),hd:getComputedStyle(document.querySelector('.r19-tsh')).getPropertyValue('--r19-hd').trim()}})()")
             ok('r19 · option 3 · 19g · after the peel: "Your card is ready", "Add money to start spending." (never "ready to spend" before the money clears); no circle; Pool\'s own card for Cabin weekend shows (its photo and water, your name, •• 4417; no "Card partner" mark); the sky eases to sky 3; the sun Continue low, waiting for the tap', g['h'] == 'Your card is ready' and g['sub'] == 'Add money to start spending.' and g['al'] in ('left', 'start') and g['gone'] and g['go'] == 'Continue' and g['on'] and g['low'] and g['face'] and 'Jordan Lee' in g['face'] and '•• 4417' in g['face'] and g['words'] == 'visible' and not g['mark'] and 'card3:ready' in S.ev(LOG19) and idx(S.ev(LOG19), 'card3:off') < idx(S.ev(LOG19), 'card3:ready'), g)
-            rd = S.ev("(function(){var s=document.querySelector('.r19-tsh'),a=s.querySelector('.r19-pf__acts'),cw=s.querySelector('.r19-cw').getBoundingClientRect(),ar=a.getBoundingClientRect();return {acts:getComputedStyle(a).display,btns:[].filter.call(a.querySelectorAll('button'),function(b){return b.getBoundingClientRect().width>0}).map(function(b){return b.textContent}),under:ar.top>=cw.bottom-1,suns:[].filter.call(document.querySelectorAll('#app .r17-sun'),function(b){var r=b.getBoundingClientRect();return r.width&&getComputedStyle(b).visibility!=='hidden'&&!b.closest('[inert]')}).map(function(b){return b.textContent})}})()")
+            rd = S.ev("(function(){var s=document.querySelector('.r19-tsh'),a=s.querySelector('.r19-pf__acts'),cw=s.querySelector('.r19-cw').getBoundingClientRect(),ar=a.getBoundingClientRect();return {acts:getComputedStyle(a).display,btns:[].filter.call(a.querySelectorAll('button'),function(b){return b.getBoundingClientRect().width>0}).map(function(b){return b.getAttribute('aria-label')&&b.classList.contains('r19-apb')?b.getAttribute('aria-label'):b.textContent}),under:ar.top>=cw.bottom-1,suns:[].filter.call(document.querySelectorAll('#app .r17-sun'),function(b){var r=b.getBoundingClientRect();return r.width&&getComputedStyle(b).visibility!=='hidden'&&!b.closest('[inert]')}).map(function(b){return b.textContent})}})()")
             ok('r19 · option 3 · 19h · "Your card is ready" carries Show card details and Apple\'s Add to Apple Wallet under the card, Continue the one sun', rd['acts'] == 'flex' and rd['btns'] == ['Show card details', 'Add to Apple Wallet'] and rd['under'] and rd['suns'] == ['Continue'], rd)
             tapc(S, '#r19go', ms=900)
         else:
@@ -1974,7 +1994,7 @@ def check19(b):
             until19(S, 'card3:drop', 300)
         else:
             S.run(1000)
-        v = S.ev("(function(){var e=R19.flow().cur().el,s=document.querySelector('.r19-tsh'),pf=s&&s.querySelector('.r19-pf'),w=[].filter.call(document.querySelectorAll('.r19-wallet'),function(x){return x.getBoundingClientRect().width>0});return {h:e.querySelector('.r19-h').textContent,sub:e.querySelector('.r19-sub').textContent,acts:pf?getComputedStyle(pf.querySelector('.r19-pf__acts')).display:'',btns:pf?[].map.call(pf.querySelectorAll('.r19-pf__acts button'),function(b){return b.textContent}):[],wall:w.length,winframe:w.every(function(x){return !!x.closest('.r19-pf')}),sea:!!(s&&s.querySelector('#r19pfsea canvas')),foot:!!e.querySelector('#r19lsea'),row:s?getComputedStyle(s.querySelector('.r19-crow')||document.body).display:''}})()"); L = S.ev(LOG19)
+        v = S.ev("(function(){var e=R19.flow().cur().el,s=document.querySelector('.r19-tsh'),pf=s&&s.querySelector('.r19-pf'),w=[].filter.call(document.querySelectorAll('.r19-apb'),function(x){return x.getBoundingClientRect().width>0});return {h:e.querySelector('.r19-h').textContent,sub:e.querySelector('.r19-sub').textContent,acts:pf?getComputedStyle(pf.querySelector('.r19-pf__acts')).display:'',btns:pf?[].map.call(pf.querySelectorAll('.r19-pf__acts button'),function(b){return b.textContent}):[],wall:w.length,winframe:w.every(function(x){return !!x.closest('.r19-pf')}),sea:!!(s&&s.querySelector('#r19pfsea canvas')),foot:!!e.querySelector('#r19lsea'),row:s?getComputedStyle(s.querySelector('.r19-crow')||document.body).display:''}})()"); L = S.ev(LOG19)
         ok('r19 · option %s · done: "Example Bank •• 4321 is linked", "Money you add comes from this account."%s' % (ob, '; 19h: one job: your card, the bank\'s row in the header line and a drop from under its initials into the card\'s own water, the title and Continue (Show card details and Wallet live on "Your card is ready"); no water at the sheet\'s foot' if ob == '3' else ''),
            v['h'] == 'Example Bank •• 4321 is linked' and v['sub'] == 'Money you add comes from this account.' and (ob != '3' or (v['acts'] == 'none' and v['wall'] == 0 and not v['sea'] and not v['foot'] and v['row'] == 'none' and 'card3:bankrow' in L and 'card3:drop' in L)) and (ob == '3' or v['wall'] == 0), (v, L))
         if ob == '3':
@@ -2125,12 +2145,12 @@ def check19(b):
     hx = S.ev("[].filter.call(document.querySelectorAll('#s-home *'),function(e){return e.children.length===0&&/^Example$/.test(e.textContent.trim())&&e.getClientRects().length}).length")
     ok('r19 · 19f · the new Home says "Example" once, in its top row', hx == 1 and S.ev("!!document.querySelector('#s-home .p8-head .r19-hex')"), hx)
     tapc(S, '#s-home [data-r19="cardsheet"]', ms=900)
-    CSH = """(function(){var s=document.querySelector('.r19-csh');if(!s)return null;var c=s.querySelector('.r19-cw .r18-card, .r19-cw .r19-pc'),a=s.querySelector('.r19-pf__acts'),w=[].filter.call(document.querySelectorAll('.r19-wallet'),function(x){return x.getBoundingClientRect().width>0}),d=s.querySelector('[data-r19=details]'),sec=s.querySelector('.r19-sec'),dfx=s.querySelector('.r19-dfx'),f=[].map.call(s.querySelectorAll('.r19-df__f'),function(x){var g=getComputedStyle(x);return [x.className.split(' ')[1],x.textContent,g.backgroundColor,g.color,g.fontFamily.split(',')[0].replace(/["']/g,''),!!x.closest('.r19-cw')]}),
+    CSH = """(function(){var s=document.querySelector('.r19-csh');if(!s)return null;var c=s.querySelector('.r19-cw .r18-card, .r19-cw .r19-pc'),a=s.querySelector('.r19-pf__acts'),w=[].filter.call(document.querySelectorAll('.r19-apb'),function(x){return x.getBoundingClientRect().width>0}),d=s.querySelector('[data-r19=details]'),sec=s.querySelector('.r19-sec'),dfx=s.querySelector('.r19-dfx'),f=[].map.call(s.querySelectorAll('.r19-df__f'),function(x){var g=getComputedStyle(x);return [x.className.split(' ')[1],x.textContent,g.backgroundColor,g.color,g.fontFamily.split(',')[0].replace(/["']/g,''),!!x.closest('.r19-cw')]}),
       nums=[].filter.call(document.querySelectorAll('body *'),function(e){return e.children.length===0&&/\\d{4}\\s?\\d{4}\\s?\\d{4}/.test(e.textContent)}).map(function(e){return e.className});
       return {h:s.querySelector('#r19csht').textContent,sub:s.querySelector('#r19cshs').textContent,pool:!!(c&&c.classList.contains('r18-card')),frame:!!s.querySelector('.r19-pf--w, .r19-pf'),d:d&&d.textContent.trim(),de:d&&d.getAttribute('aria-pressed'),ctls:[].map.call(s.querySelectorAll('.r19-ctop .r15-ctl .r15-ctl__l'),function(x){return x.textContent}),pay:[].map.call(s.querySelectorAll('.r15-sun'),function(x){return x.textContent}),cards:s.querySelectorAll('.r19-cw').length,nm:(function(){var e=s.querySelector('.r19-df__nm');return e?[e.textContent,e.scrollWidth<=e.clientWidth+1]:null})(),labs:[].map.call(s.querySelectorAll('.r19-df__l'),function(x){var g=getComputedStyle(x);return [x.textContent,g.fontSize]}),ring:[].map.call(s.querySelectorAll('.r19-df__f'),function(x){var g=getComputedStyle(x);return [g.boxShadow,g.borderRadius,g.borderStyle]}),wall:w.length,under:w.every(function(x){return !!x.closest('.r19-cshb')&&!x.closest('.r19-pz')}),wline:(s.querySelector('.r19-wline')||{}).textContent,sec:sec&&!sec.hidden&&sec.textContent,dfx:dfx&&!dfx.hidden&&dfx.textContent,f:f,nums:nums,copy:/copy/i.test(s.textContent)}})()"""
     cs = S.ev(CSH)
-    ok('r19 · 19h · options 1 and 2 reach the card: Home\'s "Your card" strip opens it in R15\'s locked layout (R15\'s own screen is Friday dinners\'): "Card" with Details and Freeze at the top right, one card (Pool\'s own face, no partner frame), its line ("Works once your $50 clears · %s"), Apple\'s black Add to Apple Wallet and its line, the sun "Tap to pay"; no number drawn, no copy button' % RD,
-       bool(cs) and cs['h'] == 'Card' and cs['ctls'] == ['Details', 'Freeze'] and cs['pay'] == ['Tap to pay'] and cs['cards'] == 1 and cs['sub'] == 'Works once your $50 clears · ' + RD and cs['pool'] and not cs['frame'] and cs['d'] == 'Details' and cs['de'] == 'false' and cs['wall'] == 1 and cs['under'] and cs['wline'] == 'In Wallet, your card shows our card partner’s design for now.' and not cs['sec'] and not cs['f'] and not cs['nums'] and not cs['copy'], cs)
+    ok('r19 · 19h · options 1 and 2 reach the card: Home\'s "Your card" strip opens it in R15\'s locked layout (R15\'s own screen is Friday dinners\'): "Card" with Details and Freeze at the top right, one card (Pool\'s own face, no partner frame), its line ("Works once your $50 clears · %s"), Apple\'s black Add to Apple Wallet as the main action until it\'s in Wallet (19i) with its line; no number drawn, no copy button' % RD,
+       bool(cs) and cs['h'] == 'Card' and cs['ctls'] == ['Details', 'Freeze'] and cs['pay'] == [] and S.ev("!!document.querySelector('.r19-csh .r19-cdock .r19-apb')") and cs['cards'] == 1 and cs['sub'] == 'Works once your $50 clears · ' + RD and cs['pool'] and not cs['frame'] and cs['d'] == 'Details' and cs['de'] == 'false' and cs['wall'] == 1 and cs['wline'] == 'To tap to pay in stores, add it to Apple Wallet. There it shows our card partner’s design for now.' and not cs['sec'] and not cs['f'] and not cs['nums'] and not cs['copy'], cs)
     tapc(S, '.r19-csh [data-r19="details"]', ms=300); fid = S.ev("!!document.querySelector('.r19-csh .r19-fid2')&&!document.querySelector('.r19-csh .r19-df')"); S.run(800); cs = S.ev(CSH)
     ok('r19 · 19h · Details asks Face ID first (in the prototype a 0.6s scrim with the Face ID glyph over the card), then the fields wipe in', fid and 'details:faceid' in S.ev(LOG19) and S.ev("!document.querySelector('.r19-csh .r19-fid2')&&document.querySelector('.r19-csh .r19-df').classList.contains('is-in')"), fid)
     lum3 = lambda c: lum(tuple(int(x) for x in re.findall(r'\d+', c)[:3]))
@@ -2142,10 +2162,18 @@ def check19(b):
     ok('r19 · 19g · …Hide masks them again (the fields gone, "•• 4417" back)', bool(cs) and not cs['f'] and cs['d'] == 'Details' and not cs['sec'] and not cs['nums'], cs)
     tapc(S, '.r19-csh [data-r19="details"]', ms=1000); S.pg.clock.run_for(60500); S.run(200); cs = S.ev(CSH)
     ok('r19 · 19g · …and shown details hide by themselves after 60s', bool(cs) and not cs['f'] and cs['d'] == 'Details' and 'details:auto' in S.ev(LOG19), cs)
+    # 19i: Apple's button runs the flow (the partner's App Clip by default), then the card is in Wallet and Tap to pay is the main action
+    tapc(S, '.r19-csh [data-r19="wallet"]', ms=600); w1 = S.ev("R19.wallet.at()")
+    tapc(S, '[data-r19w="open"]', ms=1500); w2 = S.ev("R19.wallet.at()"); tapc(S, '[data-r19w="next"]', ms=600); w3 = S.ev("R19.wallet.at()")
+    tapc(S, '[data-r19w="agree"]', ms=400); S.run(2600); w4 = S.ev("R19.wallet.at()"); tapc(S, '[data-r19w="done"]', ms=500); w5 = S.ev("R19.wallet.at()")
+    tapc(S, '.r19-acp__go', ms=700); w6 = S.ev("R19.wallet.at()")
+    ok('r19 · 19i · Add to Apple Wallet: the partner\'s App Clip card, its App Clip, Apple\'s sheet (device, terms, adding, Card Ready), back to Pool from the App Clip', [w1, w2, w3, w4, w5, w6] == ['clip', 'intro', 'terms', 'done', 'back', None], [w1, w2, w3, w4, w5, w6])
+    ok('r19 · 19h · Add to Apple Wallet shows while the card isn\'t in Wallet; once added, one line "Added to Apple Wallet" (19i) and Tap to pay is the main action', S.ev("!document.querySelector('.r19-csh .r19-apb')&&/Added to Apple Wallet/.test(document.querySelector('.r19-csh .r19-inw').textContent)&&document.querySelector('.r19-csh .r19-cdock .r15-sun').textContent==='Tap to pay'"))
     tapc(S, '.r19-csh [data-r19="freeze"]', ms=300)
     ok('r19 · 19h · Freeze at the top right frosts the card and the sun reads "Unfreeze to pay"', S.ev("document.querySelector('.r19-csh [data-r19=freeze]').getAttribute('aria-pressed')==='true'&&document.querySelector('.r19-csh .r19-cw').classList.contains('is-frozen')&&document.querySelector('.r19-csh .r15-sun').textContent==='Unfreeze to pay'"))
-    tapc(S, '.r19-csh [data-r19="freeze"]', ms=200); tapc(S, '.r19-csh [data-r19="wallet"]', ms=300)
-    ok('r19 · 19h · Add to Apple Wallet shows while the card isn\'t in Wallet; once added, one line "In Apple Wallet"', S.ev("!document.querySelector('.r19-csh .r19-wallet')&&/In Apple Wallet/.test(document.querySelector('.r19-csh .r19-inw').textContent)"))
+    tapc(S, '.r19-csh [data-r19="freeze"]', ms=200); tapc(S, '.r19-csh [data-r19="pay"]', ms=900)
+    ok('r19 · 19i · Tap to pay presents the card through Apple Pay (Apple\'s screen, the card in its Wallet design)', S.ev("R19.wallet.at()") == 'pay' and S.ev("!!document.querySelector('.r19-ap .r19-wc')"))
+    S.ev("R19.wallet.close()"); S.run(400)
     tapc(S, '.r19-csh [data-r19="cshx"]', ms=700)
     S.ev("P8.go('moments')"); S.run(900)
     mo = S.ev("(function(){var r=document.querySelector('#s-moments .r17-row[data-who=you]');return r?[r.querySelector('.r17-l1').textContent,r.querySelector('.r17-l2').textContent,r.querySelector('.r17-amt').textContent]:null})()")
@@ -2299,6 +2327,26 @@ def check19(b):
 WHITE_DE = 9.0
 
 
+def check19i(b):
+    """19i: Add to Apple Wallet. Native: Apple's first sheet straight from the button (no screen of Pool's between them, Apple's rule); the
+    partner is never named on Pool's screens or the stand-ins; Cancel and Disagree leave the card as it was"""
+    S = Session(b, A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet&wallet=native', scale=1); S.run(2200)
+    tapc(S, '.r19-csh [data-r19="wallet"]', ms=500)
+    ok('r19 · 19i · &wallet=native: Apple\'s sheet comes straight from the button (no App Clip, nothing in between)', S.ev("R19.wallet.at()") == 'intro' and 'wallet:clip' not in S.ev(LOG19), S.ev("R19.wallet.at()"))
+    tapc(S, '[data-r19w="next"]', ms=500); tapc(S, '[data-r19w="x"]', ms=600)
+    ok('r19 · 19i · Disagree or Cancel closes Apple\'s sheet and leaves the card as it was (Apple\'s button still there)', S.ev("R19.wallet.at()") is None and S.ev("!!document.querySelector('.r19-csh .r19-cdock .r19-apb')"))
+    tapc(S, '.r19-csh [data-r19="wallet"]', ms=400); tapc(S, '[data-r19w="next"]', ms=400); tapc(S, '[data-r19w="agree"]', ms=300); S.run(2600); tapc(S, '[data-r19w="done"]', ms=600)
+    ok('r19 · 19i · &wallet=native: Done lands back on the card, added, with Tap to pay', S.ev("R19.wallet.at()") is None and S.ev("!document.querySelector('.r19-csh .r19-apb')&&!!document.querySelector('.r19-csh .r19-inw')&&document.querySelector('.r19-csh .r19-cdock .r15-sun').textContent==='Tap to pay'"))
+    S.close()
+    seen = []
+    for st in ('clip', 'app', 'intro', 'terms', 'done', 'back', 'pay'):
+        S = Session(b, A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet' + ('&wallet=added' if st == 'pay' else '') + '&wstep=' + st, scale=1); S.run(2000)
+        seen.append(S.ev("document.getElementById('app').innerText")); S.close()
+    txt = ' '.join(seen)
+    ok('r19 · 19i · the partner is never named (Pool\'s words and the stand-ins say "our card partner" / "Example card partner")', 'fluz' not in txt.lower() and 'Example card partner' in txt)
+    ok('r19 · 19i · Apple\'s and the partner\'s stand-ins are labelled as examples on every step', all(re.search(r'[Ee]xample', t) for t in seen))
+
+
 def matrix19(b):
     """the contrast rule on the new surfaces: the welcome's cards on the sky, the invite's card, option 3's card at the top of the sheet, Your card on Home"""
     import io
@@ -2357,6 +2405,7 @@ if __name__ == '__main__':
             review19(b)
         if 'checks' in DO:
             check19(b)
+            check19i(b)
             matrix19(b)
             check(b)
         b.close()
