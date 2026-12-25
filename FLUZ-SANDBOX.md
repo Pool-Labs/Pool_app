@@ -23,6 +23,7 @@ The ones that change what we build come first.
 2. If it's the App Clip: whose name and image does it show (Fluz's, or Pool's)? Can it say Pool?
 3. On Android, does the member need the Fluz app installed to add the card to Google Pay?
 4. Is there a path for Pool to add the card from inside its own app? On iPhone that's Apple's In-App Provisioning: your side returns the encrypted card data for Apple's add-card sheet. Who would hold Apple's entitlement, and would you ask Apple to allow-list Pool's app (Team ID, Adam ID, bundle ID)?
+   - Later, could Pool tap to pay from its own app without Apple Wallet? In the US, Apple's NFC & SE Platform (iOS 18.1+) lets an approved app pay at terminals itself. It needs Apple's entitlement, an agreement with Apple, and the issuer's support (Mastercard's Wallet Services, July 2026, is built for this). Would you support it, and on which card network are Pool's cards?
 5. Can you list Pool's app on each card's Wallet details (Apple's `associatedApplicationIdentifiers`)? That lets Pool show "Added to Apple Wallet" and open the card for Tap to pay from inside Pool.
 6. Is there a webhook or a field that tells us when a card has been added to Apple Pay or Google Pay?
 7. Is Pool's card program enabled for wallet tokenization? Your docs return `OFFER_NOT_TOKENIZATION_ELIGIBLE` when it isn't.
@@ -118,6 +119,8 @@ The design is in the prototype (19i): `/r19/?ob=2&new=1&path=invited&pend=1&r19=
 - Fluz's side returns the encrypted card data for Apple's sheet (question 4).
 - Testing happens in production through TestFlight. App Review needs a demo account and a video of the flow.
 - Android: Google's push provisioning, or Fluz's app link (question 3).
+
+**Tap to pay without Apple Wallet (his question, 25 Dec):** not at launch. On iPhone, tapping to pay from Pool's own app goes through Apple's NFC & SE Platform (US, iOS 18.1+). It needs Apple's entitlement, a commercial agreement and fees, PCI and security standards, and the issuer's support (question 4). Until then, Apple Wallet is the way, and the app makes adding the card the main step (19j).
 
 ## Results
 

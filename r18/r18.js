@@ -1930,7 +1930,10 @@
     var fx = Math.min(457.5 - 40, Math.max(142.5 + 40, nr.right - st.left + 48)), f = $('#r18ogface', s);
     f.style.left = (fx - 35).toFixed(1) + 'px'; f.style.top = (cr.top - st.top - 35).toFixed(1) + 'px';
     var sea = $('#r18ogsea', s);
-    KT.Fluid(sea, { cls: 'r18-card__fl', color: c.c, deep: c.band, deeper: c.dark, line: 'rgba(255,255,255,.66)', lineW: 1.4, c: 430, damp: 2.4, tiltK: 0, depth: 32, swell: 1.8, swellS: 0.55, amb: 0, still: true });
+    /* 25 Dec (his OUTSIDE note, "I like having the water moving, so if we can do that with the red"): &ogmove=1 lets the water move, for the
+       og:video loop Messages plays inline (r18/img/og-cabin*.mp4); the png stays the still */
+    var mv = qs.get('ogmove') === '1';
+    KT.Fluid(sea, { cls: 'r18-card__fl', color: c.c, deep: c.band, deeper: c.dark, line: 'rgba(255,255,255,.66)', lineW: 1.4, c: 430, damp: mv ? 0.5 : 2.4, tiltK: 0, depth: 32, swell: mv ? 4.6 : 1.8, swellS: 0.55, amb: mv ? 1 : 0, still: !mv });
   }
 
 

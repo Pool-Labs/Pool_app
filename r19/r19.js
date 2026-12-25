@@ -4,7 +4,7 @@
        into the water), your @, your birthday, the one question ("What's your first Pool for?"), then Home with New Pool open and filled in;
      · a friend from Kayla's invite: the welcome turns into the invite, the minimum (phone, code, name, face, @ in one tap, birthday), then
        the invite sheet and Jump in (R18), then a soft ask for notifications once the first minute settles;
-     · the trust moment (why · your details · the check · your bank · back to the add · Face ID), with "Talk to a person" on every screen.
+     · the trust moment (why · your details · the check · your bank · back to the add · Face ID), with "Message the founder" (19j; was "Talk to a person") on every screen.
    The one choice (?ob=1|2|3): when the trust moment happens. 1 At the door (Cash App, Chime): straight after sign-up. 2 At the first add
    (Partiful's light sign-up): one sheet over whatever you were doing, "Before your first add" with a thin three-step bar. 3 With your card
    (Pool's own): the same trigger, and your Pool card, covered, is the progress: your name writes onto it, the check peels it, the bank's
@@ -20,6 +20,12 @@
    Deep links: ?s=welcome (&path=invited) · ?s=signup&at=phone|code|name|face|at|bday|question (&path=invited) · &trust=why|details|check|
    scan|selfie|photos|review|bank|handoff|account|linked|add (ob=1 in the sign-up, ob=2|3 as the sheet over what's under it) · &new=1 (a new
    person's Home; &path=invited: with Cabin weekend) · ?s=you&new=1 · &r19=signup|invited|firstadd|returning|softask|faceid|question.
+   19j (his ratings of 18g and R19, 25 Dec; r19/BRIEF-19j.md, FIXES-19j.md): the first-Pool question is gone; &ask=1 (default) asks "What do
+   you share money for?" (pick any, or skip), &ask=0 goes from the birthday straight to Home; Home's slot says "Start a Pool" and opens New
+   Pool blank. Kayla's invite is a loose pile on the water (&inv=2, default; &inv=1 the 19i card): her card, two prints, her face as a sticker
+   and her own words. Notifications arrive quietly from the moment you join (iOS provisional); the soft ask upgrades them. "Message the
+   founder" on every trust screen opens the Pool team chat (also from You and pinned in Messages). Option 3's "Your card is ready" makes Add
+   to Apple Wallet the main step. The first-minute offer says "Deposit $50" (&mine=add: "Add my $50").
    Familiar patterns come from shipped apps (r19/REFS.md, Mobbin), named where they're used. Names, faces, numbers and banks are examples. */
 (function () {
   'use strict';
@@ -39,13 +45,15 @@
   var IDV = /^(scan|review|mismatch|ssn|widget)$/.test(qs.get('idv') || '') ? qs.get('idv') : '';
   var BOOT = { s: qs.get('s') || '', at: qs.get('at') || '', path: qs.get('path') === 'invited' ? 'invited' : 'solo', r: qs.get('r19') || '', trust: qs.get('trust') || '',
                q: qs.get('q') || '', young: qs.get('age') === '16', wrong: qs.get('code') === 'wrong', fresh: qs.get('new') === '1', taken: qs.get('handle') === 'taken',
-               pend: qs.get('pend') === '1' || qs.get('settle') === '1', settle: qs.get('settle') === '1', miss: qs.get('miss') === 'name' ? 'name' : 'address' };
+               pend: qs.get('pend') === '1' || qs.get('settle') === '1', settle: qs.get('settle') === '1', miss: qs.get('miss') === 'name' ? 'name' : 'address',
+               /* 19j: &ask=0 skips "What do you share money for?"; &inv=1 is the 19i invite (one neat card), &inv=2 (default) the pile */
+               ask: qs.get('ask') !== '0', inv: qs.get('inv') === '1' ? 1 : 2 };
   html.setAttribute('data-ob', OB);
   /* the app rewrites the address on every screen (app.js at()), dropping what it doesn't know: keep this round's switches */
   (function () {
     var RS0 = history.replaceState.bind(history);
     history.replaceState = function (st, t, url) {
-      try { if (url != null) { var u = new URL(url, location.href); ['ob', 'idv', 'path', 'new', 'miss'].forEach(function (k) { if (qs.get(k) && !u.searchParams.has(k)) { u.searchParams.set(k, qs.get(k)); } }); url = u.pathname + u.search + u.hash; } } catch (e) {}
+      try { if (url != null) { var u = new URL(url, location.href); ['ob', 'idv', 'path', 'new', 'miss', 'ask', 'inv', 'art', 'wallet', 'hold', 'picks'].forEach(function (k) { if (qs.get(k) && !u.searchParams.has(k)) { u.searchParams.set(k, qs.get(k)); } }); url = u.pathname + u.search + u.hash; } } catch (e) {}
       return RS0(st, t, url);
     };
   })();
@@ -87,9 +95,8 @@
     trip: '<rect x="4" y="7.5" width="16" height="12" rx="2.5"/><path d="M9 7.5V5.6A1.1 1.1 0 0 1 10.1 4.5h3.8A1.1 1.1 0 0 1 15 5.6v1.9M8.5 7.5v12M15.5 7.5v12"/>',
     home: '<path d="M4.5 10.6L12 4.5l7.5 6.1"/><path d="M6.5 9.2v10.3h11V9.2"/><path d="M10.2 19.5v-5h3.6v5"/>',
     night: '<path d="M19.2 14.6A7.6 7.6 0 0 1 9.4 4.8a7.6 7.6 0 1 0 9.8 9.8z"/><path d="M16.5 4v3M15 5.5h3"/>',
-    gift: '<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M3.5 9h17M12 9v11"/><path d="M12 9c-1.6-3.4-5.2-3.6-5.2-1.4 0 1.3 1.8 1.4 5.2 1.4zM12 9c1.6-3.4 5.2-3.6 5.2-1.4 0 1.3-1.8 1.4-5.2 1.4z"/>',
-    event: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M12 12.4l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/>',
-    look: '<circle cx="12" cy="12" r="8.5"/><path d="M15.4 8.6l-2 4.8-4.8 2 2-4.8z"/>',
+    team: '<circle cx="8.6" cy="8.8" r="2.9"/><circle cx="15.8" cy="9.6" r="2.4"/><path d="M3.6 18.8c.6-3 2.6-4.7 5-4.7s4.4 1.7 5 4.7M14.2 14.4c.5-.2 1-.3 1.6-.3 2 0 3.6 1.4 4.1 3.9"/>',
+    family: '<path d="M12 19.6s-7.2-4.4-7.2-9.4a3.9 3.9 0 0 1 7.2-2.1 3.9 3.9 0 0 1 7.2 2.1c0 5-7.2 9.4-7.2 9.4z"/>',
     camera: '<path d="M4.5 8.5h3l1.6-2.4h5.8l1.6 2.4h3a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V10a1.5 1.5 0 0 1 1.5-1.5z"/><circle cx="12" cy="13.5" r="3.6"/>',
     photo: '<rect x="3.5" y="4.5" width="17" height="15" rx="3.2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17l4.8-4.3 3.9 3.3 2.9-2.4 4.4 3.4"/>',
     person: '<circle cx="12" cy="8.6" r="3.7"/><path d="M5 19.8c.9-3.5 3.7-5.4 7-5.4s6.1 1.9 7 5.4"/>',
@@ -104,12 +111,13 @@
     chat: '<path d="M4.5 11.6c0-3.9 3.4-6.9 7.5-6.9s7.5 3 7.5 6.9-3.4 6.9-7.5 6.9c-1.1 0-2.1-.2-3-.6L5 19.4l1.1-3.6c-1-1.2-1.6-2.6-1.6-4.2z"/>',
     bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
     faceid: '<path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.6h-1"/><path d="M9.3 15.6c1.6 1.3 3.8 1.3 5.4 0"/>',
-    drop: '<path d="M12 3.4c3.4 4 5.8 7.3 5.8 10.3a5.8 5.8 0 0 1-11.6 0c0-3 2.4-6.3 5.8-10.3z"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>'
+    drop: '<path d="M12 3.4c3.4 4 5.8 7.3 5.8 10.3a5.8 5.8 0 0 1-11.6 0c0-3 2.4-6.3 5.8-10.3z"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    pin: '<path d="M9 4.5h6l-1 5 3 3.2H7l3-3.2z"/><path d="M12 12.7V19.5"/>'
   };
   function money(n) { return '$' + Number(n).toLocaleString('en-US'); }
 
   /* ---------- the person signing up (examples) ---------- */
-  var U = { path: BOOT.path, phone: '', code: '', first: '', last: '', face: null, handle: '', bday: { m: 6, d: 14, y: 2003 }, q: null, trusted: OB === '1' && BOOT.fresh && !BOOT.s.match(/^(welcome|signup)$/),
+  var U = { path: BOOT.path, phone: '', code: '', first: '', last: '', face: null, handle: '', bday: { m: 6, d: 14, y: 2003 }, share: [], trusted: OB === '1' && BOOT.fresh && !BOOT.s.match(/^(welcome|signup)$/),
             bank: null, acct: null, faceId: false, asked: '', addr: '', ssn: '', email: '', idvDone: false, returning: false, screens: [] };
   /* the example face at 2× (240px for the 120–140pt circles; a crop of the repo's peace.webp, the same person as you.webp) */
   var FACE2X = 'img/you-face.webp';
@@ -118,15 +126,15 @@
   var BANKS = [['eb', 'Example Bank', 'EB'], ['sc', 'Sample Credit Union', 'SC'], ['ds', 'Demo Savings', 'DS'], ['ef', 'Example Federal', 'EF']];
   var ADDRS = ['2414 Example Ave, St. Louis, MO 63104', '2414 Example Blvd, St. Louis, MO 63110', '2414 Sample St, Clayton, MO 63105'];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  /* the one question's answers and what each fills in on New Pool (BRIEF) */
-  var QS = [['trip', 'A trip', 'trip'], ['home', 'Roommates', 'home'], ['night', 'Nights out', 'night'], ['gift', 'A gift', 'gift'], ['event', 'An event', 'event'], ['look', 'Just looking', 'look']];
-  var PRE = {
-    trip: { ph: 'Cabin weekend', ideas: ['Beach house', 'Spring trip', 'Lake days'], goal: 1200, covers: ['trail', 'laugh', 'peace'], col: 'sky' },
-    home: { ph: 'Apartment 4B', ideas: ['Our place', 'House stuff', 'Move-in day'], col: 'ink', m: { spend: 'all', spenders: [], start: 0, auto: true, freq: 'monthly', cn: 3, cu: 'weeks', each: 20 } },
-    night: { ph: 'Friday dinners', ideas: ['Karaoke night', 'Game nights', 'Taco Tuesdays'], col: 'red' },
-    gift: { ph: 'Mom’s birthday', ideas: ['Coach’s gift', 'Graduation gift', 'Wedding gift'], goal: 150, col: 'sun', m: { spend: 'all', spenders: [], start: 0, auto: false, freq: 'weekly', cn: 3, cu: 'weeks', each: 20 } },
-    event: { ph: 'Formal', ideas: ['Birthday party', 'Tailgate', 'Spring formal'], goal: 600, col: 'red' }
-  };
+  /* 19j: "What do you share money for?" (pick any; recurring groups only). The picks only reorder suggestions; the one visible use is
+     Home's slot line ("Start one for your trips, your place or nights out") */
+  var SHARE = [['trips', 'Trips', 'trip', 'your trips'], ['home', 'Roommates and home', 'home', 'your place'], ['nights', 'Dinners and nights out', 'night', 'nights out'],
+               ['clubs', 'Clubs and teams', 'team', 'your club or team'], ['family', 'Family', 'family', 'family']];
+  function shareLine() {
+    var l = SHARE.filter(function (x) { return U.share.indexOf(x[0]) >= 0; }).map(function (x) { return x[3]; });
+    if (!l.length) { return 'Start one for any group you share money with.'; }
+    return 'Start one for ' + (l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' or ' + l[l.length - 1]) + '.';
+  }
   var CTX = null;    /* the add the trust moment interrupted: { kind: mine | plus | start | card | signup, pid, amt, name } */
   var TS = null;     /* the trust sheet (options 2 and 3) */
   var OBL = null;    /* the sign-up layer */
@@ -206,7 +214,8 @@
   }
   function sun(label, act, off, id) { return '<button type="button" class="r17-sun r19-sun" data-r19="' + act + '"' + (id ? ' id="' + id + '"' : '') + (off ? ' disabled' : '') + '>' + label + '</button>'; }
   function quiet(label, act, cls) { return '<button type="button" class="r18-textbtn r19-tb' + (cls ? ' ' + cls : '') + '" data-r19="' + act + '">' + label + '</button>'; }
-  var PERSON = quiet('Talk to a person', 'person', 'r19-tb--person');
+  /* 19j: the real person is the founder: "Message the founder" (quiet, never popping up) opens the Pool team chat */
+  var PERSON = quiet('Message the founder', 'team', 'r19-tb--person');
 
   /* =====================================================================================================================================
      The sign-up layer: a full-screen stack over the app (the tab bar hidden), on the app's sky
@@ -264,7 +273,109 @@
      on the water; the waterline sits at most about 96pt above it (64 on a short screen), the stack rides it and the words come down to meet
      the stack, never leaving more than about 116pt above the headline */
   var DIP = 9;
+  /* ---------- 19j · Kayla's invite as a loose pile riding the water (&inv=2, the default; his note: "too polished ... a tiny bit messier and
+     just more fun"). The mess is only angles and overlap (Locket's and BeReal's photo stacks, Partiful's photo stickers; REFS.md): her
+     card a little smaller at −4°; two prints from the Pool with crisp 3pt white borders (+7° over the card's top-left corner, −9° tucked under
+     its bottom-right); her face as a die-cut sticker (R17's look) at +10° on its top-right corner, in place of the neat circle; her own words
+     in a small bubble at −2°. Each rides the water on its own (its own bob, rolls of at most 4°); the tilt spreads the pile a few points.
+     Arrival: the card lands, the prints flick on 80ms apart, the sticker slaps on last (a light tap, a tiny squash). Reduced motion: still.
+     No paper, tape or drawn marks; nothing crosses the headline or the plan lines; one "Example" (the going row's) for the whole screen ---------- */
+  var PILE = null;
+  function buildPile(el) {
+    /* 19k (FIXES-19k 2): three pieces and her note. Her card (readable: its name and most of its photo show), one candid print tucked behind it
+       at the left (Jules and a friend, the flash photo: never the photo her sticker was cut from, so Kayla shows once), her face as a round
+       die-cut sticker on the card's top-right corner, and her note above-left of the sticker, off the card's photo. The water never reaches a
+       word: the card sits so "$340" and "3 in" clear the surface by 10pt at any roll, and the water under the pile swells less (at most 4pt) */
+    var host = $('#r19sea', el), fan = $('#r19fan', el), dock = $('#r19weld', el), tx = $('.r19-wel__t', el); if (!host) { return; }
+    var pr = el.getBoundingClientRect(), Hp = el.offsetHeight || innerHeight, Wp = el.offsetWidth || 390, short = innerHeight < 700;
+    var wF = short ? 230 : 250, hF = Math.round(wF * 221 / 350), wA = short ? 124 : 134, hA = Math.round(wA * 0.72), hS = short ? 60 : 64, wS = Math.round(hS * 208 / 256);
+    var goTop = $('[data-r19="start"]', dock).getBoundingClientRect().top - pr.top, logoB = $('.r19-logo', el).getBoundingClientRect().bottom - pr.top;
+    fan.classList.add('r19-pile');
+    var mk = function (cls, w, h, inner) { var d = document.createElement('div'); d.className = 'r19-pile__it ' + cls; d.style.width = w + 'px'; if (h) { d.style.height = h + 'px'; } d.innerHTML = inner || ''; fan.appendChild(d); return d; };
+    /* z: the print under the card, the card, her note, her sticker */
+    var pA = mk('r19-print r19-print--a', wA, hA, '<img src="' + D.photos.flash + '" alt="" draggable="false">');
+    var cBox = mk('r19-pile__card', wF, hF);
+    var C = R18.Card(cBox, { name: 'Cabin weekend', col: 'sky', cover: D.photos.r18trail, members: ['maya', 'leo', 'jo'], amt: 340, w: wF, pool: true }); C.el.classList.add('r19-fc__card');
+    var bu = mk('r19-kbub', 0, 0, '<p>get in, the cabin’s booked</p>'); bu.style.width = '';
+    var sk = mk('r19-kstk', wS, hS, '<img src="img/stk-kayla.png" alt="" draggable="false">');
+    var wBu = bu.offsetWidth || 150, hBu = bu.offsetHeight || 52;
+    /* LIFT: how far the card sits above 19j's waterline (its foot 9pt under the surface), so its lowest word clears the surface by 10pt at any
+       angle it can take (−4° and its roll of up to 3° either way) */
+    var cr0 = cBox.getBoundingClientRect(), wb = 1e9, ROT = -4;
+    [].forEach.call(cBox.querySelectorAll('.r18-card__amt, .k-card__amt, .r18-card__meta, .k-card__meta'), function (w) {
+      var q = w.getBoundingClientRect(); if (!q.width) { return; }
+      [[q.left, q.bottom], [q.right, q.bottom]].forEach(function (p) {
+        var x = p[0] - (cr0.left + cr0.width / 2), y = p[1] - (cr0.top + cr0.height / 2);
+        [-7, -4, -1].forEach(function (a) { var r = a * Math.PI / 180, yy = x * Math.sin(r) + y * Math.cos(r); wb = Math.min(wb, hF / 2 - yy); });
+      });
+    });
+    var LIFT = wb < 1e8 ? Math.max(0, Math.ceil(DIP + 10 - wb)) : 12;
+    /* where each sits: its centre from the card's foot at 19j's waterline (y up is negative), its angle, its own bob and its tilt spread */
+    var cy0 = -hF / 2 - LIFT;
+    var it = [
+      { el: pA, kind: 'print', x: -wF / 2 + wA * 0.2 - 4, y: cy0 - hF / 2 - hA * 0.05, r: 7, w: wA, h: hA, ph: 0.6, amp: 1.1, per: 3.8, sp: -4 },
+      { el: cBox, kind: 'card', x: 0, y: cy0, r: ROT, w: wF, h: hF, ph: 0, amp: 0, per: 4, sp: 0, card: true },
+      { el: bu, kind: 'note', x: wF / 2 - wS * 0.55 - wBu / 2, y: cy0 - hF / 2 - hS * 0.5 - hBu / 2 - 4, r: -2, w: wBu, h: hBu, ph: 3.3, amp: 1.2, per: 4.4, sp: -3 },
+      { el: sk, kind: 'sticker', x: wF / 2 - wS * 0.3, y: cy0 - hF / 2 + hS * 0.08, r: 10, w: wS, h: hS, ph: 2.4, amp: 0.9, per: 3.1, sp: 3 }
+    ];
+    /* keep the pile on screen (16pt in from each side, rotated corners included) */
+    var ext = function (o) { var a = Math.abs(o.r) * Math.PI / 180; return { hw: (o.w * Math.cos(a) + o.h * Math.sin(a)) / 2, hh: (o.w * Math.sin(a) + o.h * Math.cos(a)) / 2 }; };
+    var minX = 0, maxX = 0, top = 0; it.forEach(function (o) { var e = ext(o); minX = Math.min(minX, o.x - e.hw); maxX = Math.max(maxX, o.x + e.hw); top = Math.min(top, o.y - e.hh); });
+    var shift = 0, half = Wp / 2 - 16; if (maxX - minX > 2 * half) { shift = -(minX + maxX) / 2; } else if (minX < -half) { shift = -half - minX; } else if (maxX > half) { shift = half - maxX; }
+    it.forEach(function (o) { o.x += shift; });
+    var K = Math.round(-top - hF);
+    /* the water and the words, as the welcome's (19c): the stack rides the waterline, the words come down to meet it, never crossing */
+    var E = short ? 64 : 96, tb = tx.getBoundingClientRect().bottom - pr.top, gapMin = short ? 16 : 28, want = short ? 28 : 40;
+    var stackTop = function () { return goTop - E + DIP - hF - K; };
+    while (stackTop() - tb < gapMin && E > 36) { E -= 4; }
+    var surface = goTop - E, gap = stackTop() - tb;
+    if (gap > want) { var mv = Math.min(gap - want, Math.max(0, logoB + 116 - tx.offsetTop)); if (mv > 0) { tx.style.top = (tx.offsetTop + mv) + 'px'; } }
+    el.style.setProperty('--sea', Math.round(Hp - surface) + 'px');
+    var H = host.offsetHeight || 260;
+    /* a calmer sea under the pile than the welcome's (swell 1.2, more damping, and it stays level when the phone tilts: the tilt spreads the
+       pile instead), so the swell under the card stays within 4pt and never reaches a word */
+    var F = KT.Fluid(host, { cls: 'r19-fl', color: '#86CBEB', deep: '#5FAFD7', deeper: '#4C98BE', line: 'rgba(255,255,255,.66)', lineW: 2, head: 0, c: 440, damp: 1.1, tilt: false, depth: H - 40, swell: 1.2, swellS: 0.5 });
+    host._F = F;
+    var cy = 0, cv = 0, crr = 0, crv = 0, t = 0, bob = 0, bv = 0, arrive = !(calm || still), slapped = false;
+    PILE = { it: it, K: K, wF: wF, hF: hF, lift: LIFT };
+    var place = function (o, x, y, r, sc, op) { o.el.style.transform = 'translate(calc(-50% + ' + x.toFixed(2) + 'px), calc(50% + ' + y.toFixed(2) + 'px)) rotate(' + r.toFixed(2) + 'deg)' + (sc !== 1 ? ' scale(' + sc.toFixed(3) + ')' : ''); o.el.style.opacity = op >= 1 ? '' : op.toFixed(3); };
+    var ease = function (u) { return 1 - Math.pow(1 - u, 3); };
+    /* the arrival (seconds from the start): the card 0–0.32, the print flicked on at 0.36, her note at 0.5, her sticker slaps last at 0.66 */
+    var ARR = { card: 0, print: 0.36, note: 0.5, sticker: 0.66 }, DUR = { card: 0.32, print: 0.24, note: 0.18, sticker: 0.2 };
+    KT.anim(function (dt) {
+      if (!el.isConnected) { return false; }
+      if (el.hidden || !F.W || F.lv < 0) { return true; }
+      t += dt || 0;
+      var fr = host.getBoundingClientRect(), fw = fan.getBoundingClientRect(), T = KT.T, tg = T && T.on && !calm ? cl(T.g / 0.45, -1, 1) : 0;
+      /* the card follows the water under it (the welcome's physics), the rest ride with it on their own bob */
+      var cx = fw.left + fw.width / 2 + it[1].x - fr.left, hw = wF / 2, nS = 9, sum = 0;
+      for (var i = 0; i < nS; i++) { var xx = cl(cx - hw + (2 * hw) * i / (nS - 1), 0, F.W); sum += (F.CH - F.lv) - F.sy(xx); }
+      var tY = cl(sum / nS, -4, 4), sl = (F.sy(cl(cx + hw * 0.8, 0, F.W)) - F.sy(cl(cx - hw * 0.8, 0, F.W))) / (hw * 1.6), tR = cl(Math.atan(sl) * 180 / Math.PI, -3, 3);
+      if (calm || still) { cy = 0; crr = 0; } else if (dt) { cv += (120 * (tY - cy) - 18 * cv) * dt; cy += cv * dt; crv += (90 * (tR - crr) - 16 * crv) * dt; crr = cl(crr + crv * dt, -3, 3); }
+      it.forEach(function (o) {
+        var own = (calm || still || o.card) ? 0 : o.amp * Math.sin(2 * Math.PI * t / o.per + o.ph), roll = (calm || still) ? 0 : cl(crr * (o.card ? 1 : 0.8) + (o.card ? 0 : 1.2 * Math.sin(2 * Math.PI * t / (o.per * 1.3) + o.ph)), -4, 4);
+        var x = o.x + tg * o.sp, y = o.y - cy - own, r = o.r + roll, sc = 1, op = 1;
+        if (arrive) {
+          var u = cl((t - ARR[o.kind]) / DUR[o.kind], 0, 1);
+          if (u <= 0) { op = 0; }
+          else if (o.kind === 'card') { y -= 26 * (1 - ease(u)); op = cl(u * 3, 0, 1); }
+          else if (o.kind === 'print') { var e = ease(u); x += -34 * (1 - e); y += -24 * (1 - e); r += -12 * (1 - e); sc = 1 + 0.08 * (1 - e); op = cl(u * 2.5, 0, 1); }
+          else if (o.kind === 'sticker') { sc = u < 0.6 ? 1.45 - 0.55 * ease(u / 0.6) : 0.9 + 0.1 * ease((u - 0.6) / 0.4); op = cl(u * 4, 0, 1); if (u >= 0.6 && !slapped) { slapped = true; hap('tap'); log('pile:slap'); } }
+          else { sc = 0.86 + 0.14 * ease(u); op = cl(u * 2, 0, 1); }
+        }
+        place(o, x, y, r, sc, op);
+      });
+      if (arrive && t > 1.2) { arrive = false; log('pile:landed'); }
+      var sum2 = 0, rest = F.CH - F.lv; for (var j = 0; j < 9; j++) { sum2 += rest - F.sy(30 + (F.W - 60) * j / 8); }
+      var tY2 = cl(0.5 * sum2 / 9, -2, 2); if (calm) { bob = 0; } else if (dt) { bv += (110 * (tY2 - bob) - 21 * bv) * dt; bob += bv * dt; bob = cl(bob, -2, 2); }
+      dock.style.transform = Math.abs(bob) < 0.05 ? '' : 'translateY(' + (-bob).toFixed(2) + 'px)';
+      return true;
+    });
+    if (still || calm) { log('pile:landed'); }
+    log('welcome:invite:pile');
+  }
   function buildWelcome(el, inv) {
+    if (inv && BOOT.inv === 2) { buildPile(el); return; }
     var host = $('#r19sea', el), fan = $('#r19fan', el), dock = $('#r19weld', el), tx = $('.r19-wel__t', el); if (!host) { return; }
     var pr = el.getBoundingClientRect(), Hp = el.offsetHeight || innerHeight, Wp = el.offsetWidth || 390, short = innerHeight < 700;
     var wF = inv ? (short ? 250 : 300) : (short ? 236 : 280), hF = wF * 221 / 350, wB = Math.round(wF * 0.86), hB = wB * 221 / 350;
@@ -498,18 +609,26 @@
   }
   function paintWheel(c) { var i = Math.round(c.scrollTop / ROWH); $$('.r19-wi', c).forEach(function (it, j) { it.classList.toggle('is-on', j === i); it.setAttribute('aria-selected', String(j === i)); }); }
   function paintAge(el) { var young = age() < 18, y = $('#r19young', el), g = $('#r19go', el), c = $('#r19consent', el); y.hidden = !young; g.hidden = young; g.disabled = young; if (c) { c.hidden = young; } log('bday:' + (young ? 'young' : 'ok')); }
-  /* ---------- the one question: What's your first Pool for? Six rows, one tap; the answer changes the next screen ---------- */
-  PAGES.question = function () {
+  /* ---------- 19j · What do you share money for? (his rating: no one-time uses; ask to understand them). A multi-select list in iOS Settings'
+     selection style (Settings › General › Language & Region's lists; Reminders' list picker): an icon, the label, a check on the right when
+     picked; no chevrons, no chips; a light tick on each pick. Continue once one is picked; Skip goes on with none ---------- */
+  PAGES.ask = function () {
     return {
-      title: 'What’s your first Pool for?', sub: null,
-      body: '<ul class="r19-qs">' + QS.map(function (q) { return '<li><button type="button" class="r19-q" data-r19="answer" data-q="' + q[0] + '"><span class="r19-q__i">' + gl(q[2]) + '</span><span class="r19-q__t">' + q[1] + '</span>' + gl('chev', 'r19-chev') + '</button></li>'; }).join('') + '</ul>' +
-        '<p class="r19-fine r19-fine--c">Not sure? You can start any kind later.</p>',
-      dock: ''
+      title: 'What do you share money for?', sub: 'Pick any. It helps us suggest Pools and Hangouts. Change it any time in You.', ex: false, /* 19k: nothing here is an example */
+      body: '<ul class="r19-share" role="group" aria-label="What you share money for">' + SHARE.map(function (q) { var on = U.share.indexOf(q[0]) >= 0;
+        return '<li><button type="button" class="r19-sh2" role="checkbox" aria-checked="' + on + '" data-r19="share" data-k="' + q[0] + '"><span class="r19-sh2__i">' + gl(q[2]) + '</span><span class="r19-sh2__t">' + q[1] + '</span><span class="r19-sh2__c" aria-hidden="true">' + gl('check') + '</span></button></li>'; }).join('') + '</ul>',
+      dock: sun('Continue', 'askgo', !U.share.length, 'r19go') + quiet('Skip', 'askskip')
     };
   };
+  PAGES.question = PAGES.ask; /* the 19i deep link (&at=question) lands on its replacement */
+  /* after the birthday (on your own) or the ask: option 1 goes to the check at the door; the others to Home */
+  function afterAsk() {
+    var P = OBL; if (U.fromYou) { U.fromYou = false; closeLayer(function () { var y = sec('you'); if (y) { y.innerHTML = ''; } decorateYou(); }); return; }
+    if (OB === '1') { CTX = { kind: 'signup' }; P.push('why'); } else { finishSolo(); }
+  }
 
   /* =====================================================================================================================================
-     The trust moment (the same steps in every option); "Talk to a person" on every screen
+     The trust moment (the same steps in every option); "Message the founder" (19j) on every screen
      ===================================================================================================================================== */
   var STEP = { why: 0, details: 1, check: 2, mismatch: 2, ssn: 2, widget: 2, scan: 2, selfie: 2, photos: 2, review: 2, bank: 3, handoff: 3, account: 3, linked: 3, add: 4 };
   PAGES.why = function () {
@@ -583,7 +702,7 @@
           peelCard(function () {
             if (!el.isConnected) { return; }
             $('.r19-h', el).textContent = 'Your card is ready'; var s1 = $('.r19-sub', el); if (s1) { s1.textContent = 'Add money to start spending.'; }
-            var cg = $('#r19go', el); if (cg) { cg.disabled = false; } if (CARD3) { CARD3.ready = true; } paintCard3('check'); log('card3:ready');
+            var cg = $('#r19go', el); if (cg) { cg.disabled = false; } if (CARD3) { CARD3.ready = true; } paintCard3('check'); readyDock(el); log('card3:ready');
           });
         });
         return;
@@ -600,7 +719,7 @@
     });
   }
   /* ---------- &idv=mismatch (19e): it names the detail that didn't match and shows what was sent, with Edit; then three other ways. Never a
-     dead end: Talk to a person stays ---------- */
+     dead end: Message the founder stays (19j) ---------- */
   PAGES.mismatch = function () {
     var nm = BOOT.miss === 'name', what = nm ? 'name' : 'address', val = nm ? fullName() : (U.addr || DEMO.addr);
     return {
@@ -685,7 +804,7 @@
     return { noBack: true,
       title: 'We’re taking a closer look', sub: 'Usually within a day.',
       body: '<div class="r19-chk"><span class="r19-chk__c is-half"><span class="r19-chk__sea" id="r19chks"></span></span><p class="r19-wait">A person on our team is looking at your details. We’ll message you here, and you can still chat and plan while you wait.</p></div>',
-      dock: sun('Talk to a person', 'person', false, 'r19go') + quiet('Got it', 'leave'),
+      dock: sun('Got it', 'leave', false, 'r19go') + PERSON, /* 19j: one sun; the founder stays quiet */
       enter: function (el) { stillWater(el, 0.4); log('idv:review'); }
     };
   };
@@ -741,7 +860,7 @@
       title: esc(b[1]) + ' •• ' + (U.acct || '4321') + ' is linked', sub: 'Money you add comes from this account.',
       /* option 3 (19f): the full frame at the top with the partner's Show card details and Add to Apple Wallet under it; the bank's drop
          falls from under its initials in the header, a short way into the frame's own water (no water at the sheet's foot, so nothing
-         crosses Talk to a person) */
+         crosses Message the founder) */
       body: three ? '' : '<div class="r19-linked"><span class="r19-linked__c">' + gl('check') + '</span></div>',
       dock: sun('Continue', 'tnext', false, 'r19go') + PERSON,
       enter: function (el) {
@@ -758,7 +877,8 @@
     return {
       title: 'Add to ' + esc(p ? p.name : 'Cabin weekend'), sub: null,
       body: '<p class="k-money r19-amt">' + money(amt) + '</p>' + bankLine() + explain() + (CTX && CTX.kind === 'mine' ? autoHTML() : timeline(amt, false)),
-      dock: sun(CTX && CTX.kind === 'plus' ? 'Continue' : 'Add ' + money(amt), 'doadd', false, 'r19go') + PERSON
+      /* 19j: reached from "Deposit $50", it confirms with "Deposit $50" (&mine=add: "Add $50"); the + keeps its own words */
+      dock: sun(CTX && CTX.kind === 'plus' ? 'Continue' : (CTX && CTX.kind === 'mine' && R18.minew === 'deposit' ? 'Deposit ' : 'Add ') + money(amt), 'doadd', false, 'r19go') + PERSON
     };
   };
   function bankLine() { var b = bankOf(U.bank || 'eb'); return '<p class="r19-from"><span class="r19-bank__i r19-bank__i--s">' + b[2] + '</span><span>From ' + esc(b[1]) + ' •• ' + (U.acct || '4321') + ' · ready to spend ' + READY() + '</span></p>'; }
@@ -798,10 +918,12 @@
     var made = kind === 'made', pn = made ? (S.pool && D.pool(S.pool) ? D.pool(S.pool).name : 'your Pool') : 'Cabin weekend';
     var notes = made ? [['ana', pn, 'Nia jumped in'], ['leo', pn, 'Tess added $20']] : [['maya', 'Cabin weekend', 'Kayla added $40'], ['leo', 'Cabin weekend', 'Tess changed the plan: leaving Friday at 5 pm']];
     var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r19-ask', page: under(), labelledby: 'r19askt', html: '<div class="r15-top r16-top"><span class="r16-top__sp"></span><span class="r16-top__sp" aria-hidden="true"></span></div>' +
-      '<div class="r18-sbody r19-askb"><h1 class="r18-np__h" id="r19askt" tabindex="-1">' + (made ? 'Know when friends jump in' : 'Know when Kayla adds or the plan changes') + '</h1><p class="r18-ex2">Example</p>' +
-      '<ul class="r19-notes">' + notes.map(function (n, i) { return '<li class="r19-note"><img class="r19-note__app" src="img/app-icon.png" alt=""><span class="r19-note__t"><b>' + esc(n[1]) + '</b><span>' + esc(n[2]) + '</span></span><span class="r19-note__w">' + (i ? '2m ago' : 'now') + '</span><img class="r19-note__f" src="' + (D.people[n[0]] ? D.people[n[0]].face : '') + '" alt=""></li>'; }).join('') + '</ul>' +
-      '<p class="r19-sub r19-ask__s">Only your Pools and your friends. Turn any of it off in You.</p>' +
-      sun('Turn on', 'notifon', false, 'r19askgo') + quiet('Not now', 'notifno') + '</div>' });
+      '<div class="r18-sbody r19-askb"><h1 class="r18-np__h" id="r19askt" tabindex="-1">' + (made ? 'Know when friends jump in' : 'Know when Kayla adds or the plan changes') + '</h1>' +
+      /* 19j: iOS provisional authorization already delivers them quietly to Notification Center from the moment you join (no prompt); this
+         upgrades them to the Lock Screen and sound (Android 13+ asks its permission here instead). 19k: the line sits under the title */
+      '<p class="r19-sub r19-ask__s">These already arrive quietly in Notification Center. Turn on to see them on your Lock Screen.</p><p class="r18-ex2">Example</p>' +
+      '<ul class="r19-notes">' + notes.map(function (n, i) { return '<li class="r19-note"><img class="r19-note__app" src="img/app-icon-180.png" alt=""><span class="r19-note__t"><b>' + esc(n[1]) + '</b><span>' + esc(n[2]) + '</span></span><span class="r19-note__w">' + (i ? '2m ago' : 'now') + '</span><img class="r19-note__f" src="' + (D.people[n[0]] ? D.people[n[0]].face : '') + '" alt=""></li>'; }).join('') + '</ul>' +
+      sun('Turn on', 'notifon', false, 'r19askgo') + quiet('Keep them quiet', 'notifno') + '</div>' });
     K15.riseSheet(SH); ASK = SH; log('softask:' + (made ? 'made' : 'joined'));
   }
   var ASK = null;
@@ -810,14 +932,68 @@
     a.innerHTML = '<div class="r19-sys__b"><p class="r19-sys__t">“Pool” Would Like to Send You Notifications</p><p class="r19-sys__s">Notifications may include alerts, sounds and icon badges. Example of the iOS prompt.</p><div class="r19-sys__r"><button type="button" data-r19="sysno">Don’t Allow</button><button type="button" data-r19="sysyes">Allow</button></div></div>';
     $('#app').appendChild(a); log('softask:system');
   }
-  /* ---------- Talk to a person (a person's face and name, how soon they reply) ---------- */
-  function openPerson() {
-    var K15 = R15K();
-    var SH = K15.openSheet({ cls: 'r18-sheet r19-person', page: under(), labelledby: 'r19pt', tall: true, html: '<div class="r15-top r16-top r19-ptop"><button type="button" class="r15-circ" data-r19="personx" aria-label="Close">' + gl('close') + '</button><span class="r19-ex">Example</span></div>' +
-      '<div class="r19-pp"><img src="img/mia.webp" alt=""><b id="r19pt" tabindex="-1">Mia from Pool</b><span>Usually replies in a few minutes</span></div>' +
-      '<div class="r18-sbody r19-pchat"><p class="r19-pchat__d">Today</p><p class="r19-bub">Hi ' + esc(U.first || 'Jordan') + ', I’m Mia, a real person on the Pool team. Ask me anything about the check or your bank, and I’ll stay with you until it’s sorted.</p></div>' +
-      '<div class="r19-pcomp"><label class="r18-field r19-field"><input type="text" placeholder="Message Mia" aria-label="Message Mia"></label><button type="button" class="r19-psend" aria-label="Send">' + gl('send') + '</button></div>' });
-    K15.riseSheet(SH); var pt = $('#r19pt', SH.el); if (pt) { pt.focus({ preventScroll: true }); } log('person');
+  /* ---------- 19j · the Pool team chat (replaces Mia): one thread for everyone, the same sheet shape. Hussam (the founder) says hello first;
+     anyone on the team answers and the whole team sees it. Reached only by a tap: "Message the founder" on every trust screen, You's "Chat
+     with the Pool team" and the pinned "Pool team" thread in Messages. No reply-time promise ---------- */
+  var TEAM = { msgs: null, sh: null, busy: false };
+  /* 19k: the team's face is never Drippy: Pool's wordmark tile (sky 2, "Pool" in Titan One, as on the card) until img/team.webp (Hussam's and a
+     teammate's photos, overlapping like a Messages group) exists; Hussam's "H" is ink on white with a hairline until img/hussam.webp exists.
+     The teammate is Sam (a face no one else in the app has: the guitarist from the repo's Jam night photo), and every team member's name carries
+     a small verified tick, so nobody else can pass as Pool */
+  var SWP = {};
+  function swapIn(name) {
+    var i = new Image(); i.onload = function () { SWP[name] = 'img/' + name + '.webp'; log('swap:' + name); if (TEAM.sh) { teamHead(); teamPaint(); } paintPin(); };
+    i.src = 'img/' + name + '.webp';
+  }
+  function teamTile(cls) { return SWP.team ? '<img class="' + cls + ' r19-tile2--ph" src="' + SWP.team + '" alt="" draggable="false">' : '<span class="' + cls + ' r19-tile2" aria-hidden="true">Pool</span>'; }
+  var VTICK = '<svg class="r19-vt" viewBox="0 0 16 16" aria-label="Pool team" role="img"><circle cx="8" cy="8" r="8"/><path d="M4.6 8.2l2.2 2.2 4.6-4.8"/></svg>';
+  var TEAMP = { hussam: { n: 'Hussam · Founder', av: function () { return SWP.hussam ? '<img class="b-av" src="' + SWP.hussam + '" alt="" draggable="false">' : '<span class="b-av r19-mono" aria-hidden="true">H</span>'; } },
+                sam: { n: 'Sam · Pool team', av: function () { return '<img class="b-av" src="img/team-sam.webp" alt="" draggable="false">'; } } };
+  function teamMsgs() {
+    if (!TEAM.msgs) { TEAM.msgs = [['hussam', 'Hey ' + (U.first || 'Jordan') + ', I’m Hussam. I started Pool. If anything about the check or your bank feels off, message here. The whole team sees it, and whoever’s free answers.']]; }
+    return TEAM.msgs;
+  }
+  function teamRow(m, i, all) {
+    var me = m[0] === 'you', prev = all[i - 1], nx = all[i + 1], first = !prev || prev[0] !== m[0], last = !nx || nx[0] !== m[0];
+    if (m[0] === 'typing') { return '<div class="b-row is-first is-last r19-trow" data-who="sam">' + TEAMP.sam.av() + '<div class="b-col"><div class="b-bub b-typing" aria-label="Sam is typing"><i></i><i></i><i></i></div></div></div>'; }
+    return '<div class="b-row r19-trow' + (me ? ' is-me' : '') + (first ? ' is-first' : '') + (last ? ' is-last' : '') + '" data-who="' + m[0] + '">' + (me ? '' : TEAMP[m[0]].av()) +
+      '<div class="b-col">' + (me ? '' : '<span class="b-nm">' + TEAMP[m[0]].n + VTICK + '</span>') + '<div class="b-bub">' + esc(m[1]) + '</div></div></div>';
+  }
+  function teamPaint() {
+    var st = TEAM.sh && $('#r19tst2', TEAM.sh.el); if (!st) { return; }
+    var all = teamMsgs().concat(TEAM.busy === 'typing' ? [['typing']] : []);
+    st.innerHTML = '<p class="r19-pchat__d">Today</p>' + all.map(function (m, i) { return teamRow(m, i, all); }).join('');
+    var sc = $('.r19-tsc', TEAM.sh.el); if (sc) { sc.scrollTop = sc.scrollHeight; }
+  }
+  function openTeam() {
+    var K15 = R15K(); if (!K15) { return; }
+    var SH = K15.openSheet({ cls: 'r18-sheet r19-person r19-team', page: under(), labelledby: 'r19pt', tall: true, html: '<div class="r15-top r16-top r19-ptop"><button type="button" class="r15-circ" data-r19="teamx" aria-label="Close">' + gl('close') + '</button><span class="r19-ex">Example</span></div>' +
+      '<div class="r19-pp" id="r19pph">' + teamHeadHTML() + '</div>' +
+      '<div class="r18-sbody r19-pchat r19-tsc"><div class="b-stream r19-tst" id="r19tst2" aria-live="polite"></div></div>' +
+      '<form class="r19-pcomp" data-r19team autocomplete="off"><label class="r18-field r19-field"><input type="text" id="r19tin" placeholder="Message the Pool team" aria-label="Message the Pool team" enterkeyhint="send"></label><button type="submit" class="r19-psend" data-r19="teamsend" aria-label="Send">' + gl('send') + '</button></form>' });
+    TEAM.sh = SH; teamPaint();
+    $('[data-r19team]', SH.el).addEventListener('submit', function (e) { e.preventDefault(); teamSend(); });
+    K15.riseSheet(SH); var pt = $('#r19pt', SH.el); if (pt) { pt.focus({ preventScroll: true }); } log('team:open');
+  }
+  function teamHeadHTML() { return teamTile('r19-pp__app') + '<b id="r19pt" tabindex="-1">Pool team</b><span>Hussam and the team see every message</span>'; }
+  function teamHead() { var h = TEAM.sh && $('#r19pph', TEAM.sh.el); if (h) { var f = document.activeElement && document.activeElement.id === 'r19pt'; h.innerHTML = teamHeadHTML(); if (f) { $('#r19pt', h).focus({ preventScroll: true }); } } }
+  /* send: your bubble, then the typing dots, then a teammate's reply (an example) */
+  function teamSend(text) {
+    var i = TEAM.sh && $('#r19tin', TEAM.sh.el), v = (text != null ? text : i && i.value || '').trim(); if (!v || TEAM.busy) { return; }
+    teamMsgs().push(['you', v]); if (i) { i.value = ''; } hap('tap'); log('team:send'); teamPaint(); TEAM.busy = true;
+    wait(calm ? 0 : 700, function () {
+      TEAM.busy = 'typing'; teamPaint(); log('team:typing');
+      wait(calm ? 0 : 1400, function () { TEAM.busy = false; teamMsgs().push(['sam', 'Yes. You sign in at your bank, so we never see your password. Anything look off?']); teamPaint(); hap('tick'); log('team:reply'); paintPin(); });
+    });
+  }
+  /* the pinned "Pool team" thread at the top of Messages (behind the Moments sun): the app icon, its last line */
+  function paintPin() {
+    var ib = sec('inbox'); if (!ib || ib.hidden) { return; }
+    var l = teamMsgs()[teamMsgs().length - 1], who = l[0] === 'you' ? 'You' : l[0] === 'sam' ? 'Sam' : 'Hussam', line = who + ': ' + l[1];
+    var pin = $('.r19-pin', ib), html2 = '<li><button type="button" class="r18-row r19-pin__r" data-r19="team" aria-label="Pool team, pinned. ' + esc(line) + '">' + teamTile('r18-row__f r19-pin__f') +
+      '<span class="r18-row__t"><span class="r18-row__n">Pool team</span><span class="r18-row__l">' + esc(line) + '</span></span><span class="r18-row__e"><span class="r18-row__at r19-pin__at">' + gl('pin', 'r19-pin__i') + 'Pinned</span></span></button></li>';
+    if (!pin) { var anchor = $('#r18ibreq', ib) || $('#r18ibl', ib); if (!anchor) { return; } anchor.insertAdjacentHTML('beforebegin', '<ul class="r18-rows r19-pin" aria-label="Pinned" data-sw="' + (SWP.team || '') + '">' + html2 + '</ul>'); log('pin:team'); }
+    else if (pin.textContent.indexOf(l[1].slice(0, 20)) < 0 || pin.getAttribute('data-sw') !== (SWP.team || '')) { pin.innerHTML = html2; pin.setAttribute('data-sw', SWP.team || ''); }
   }
   /* a sheet over the sign-up layer steps back the screen under the layer (hidden by it), so the layer itself stays put under the dim */
   function under() { var t = R15K() && R15K().top(); if (t) { return t.page; } return sec(S.screen === 'social' ? 'moments' : S.screen) || sec('home'); }
@@ -857,9 +1033,21 @@
   /* the partner's component: their own buttons (Pool never draws the card's number) */
   /* 19g: under the card: a quiet Show card details; while shown, "Secured by our card partner" and the board's label; Apple's standard black Add
      to Apple Wallet button (inside no partner frame) and its line */
+  /* 19j: on option 3's "Your card is ready" the Wallet button moves to the dock (the main step); under the card only Show card details, and
+     "Added to Apple Wallet" once it's in */
   function actsHTML() {
     return '<div class="r19-pf__acts"><button type="button" class="r18-textbtn r19-dtl" data-r19="details" aria-expanded="false">Show card details</button>' +
-      '<p class="r19-sec" hidden>' + gl('lock', 'r19-pf__i') + '<span>Secured by our card partner</span></p><p class="r19-dfx" hidden>Example · these three fields are the card partner’s secure frames</p>' + walletHTML() + '</div>';
+      '<p class="r19-sec" hidden>' + gl('lock', 'r19-pf__i') + '<span>Secured by our card partner</span></p><p class="r19-dfx" hidden>Example · these three fields are the card partner’s secure frames</p>' + (U.inWallet ? addedHTML() : '') + '</div>';
+  }
+  /* the ready step's dock: until the card is in Wallet, Apple's button (full width, black) and a quiet "Not now" (on to the bank); once it's
+     in, the sun Continue. The founder stays quiet beside them */
+  function readyDock(el) {
+    var d = el && $('.r19-dock', el), sb = el && $('.r19-sub', el); if (!d) { return; }
+    /* 19k (FIXES-19k 6): "Your card is ready" sits right under the card; Show card details (and, once added, "Added to Apple Wallet") move into
+       the page under its line */
+    var ac = $('.r19-tsh .r19-pf__acts'); if (ac && sb && sb.nextElementSibling !== ac) { sb.insertAdjacentElement('afterend', ac); ac.classList.add('r19-acts--pg'); }
+    if (U.inWallet) { d.innerHTML = sun('Continue', 'tnext', false, 'r19go') + PERSON; if (sb) { sb.textContent = 'Add money to start spending.'; } log('ready:continue'); }
+    else { d.innerHTML = walletBtn('r19-apb--dock r19-apb--ready') + '<p class="r19-wline r19-wline--dock">In Wallet, your card shows our card partner’s design for now.</p><div class="r19-row2">' + quiet('Not now', 'tnext', 'r19-notnow r19-tb--person') + PERSON + '</div>'; if (sb) { sb.textContent = 'Add it to Apple Wallet to tap to pay in stores.'; } log('ready:wallet'); }
   }
   /* Apple's own Add to Apple Wallet button while the card isn't in Wallet; once added, Apple's suggested line in its place (19i) */
   function walletHTML() {
@@ -952,6 +1140,12 @@
     $$('.r19-pf__acts').forEach(function (a) { var w = $('.r19-apb', a), l = $('.r19-wline:not(.r19-inw)', a);
       if (w) { w.insertAdjacentHTML('beforebegin', addedHTML()); w.remove(); if (l) { l.remove(); } } else if (l) { l.insertAdjacentHTML('beforebegin', addedHTML()); l.remove(); } });
     var dk = CSH && $('.r19-cdock', CSH.el); if (dk) { dk.innerHTML = '<button type="button" class="r15-sun" data-r19="pay">Tap to pay</button>'; }
+    /* 19j: back on option 3's ready step (the App Clip's "Back to Pool" lands here, never on the card screen): "Added to Apple Wallet" under the
+       card and the sun Continue */
+    var rp = TS && TFLOW() && TFLOW().cur(); if (rp && rp.name === 'check' && CARD3 && CARD3.ready) {
+      var ac = $('.r19-tsh .r19-pf__acts'); if (ac && !$('.r19-inw', ac)) { ac.insertAdjacentHTML('beforeend', addedHTML()); }
+      readyDock(rp.el); var g = $('#r19go', rp.el); if (g && !still) { try { g.focus({ preventScroll: true }); } catch (e) {} } log('ready:added');
+    }
   }
   function wTap(e) {
     var t = e.target.closest('[data-r19w]'); if (!t) { return; } var k = t.getAttribute('data-r19w');
@@ -997,7 +1191,14 @@
     C.el.classList.add('r19-mycard'); C.el.setAttribute('role', 'img'); C.el.setAttribute('aria-label', 'Your card for ' + (p ? p.name : 'Cabin weekend') + ', ending 4417 (example)');
     var hd = $('.r18-card__cb [data-w="holder"]', C.el); if (hd) { hd.textContent = fullName(); }
     $$('.r18-card__cb .r18-w, .r18-card__ct [data-w="pool"]', C.el).forEach(function (x) { x.classList.add('is-on'); }); /* 19h: R15's "Pool" wordmark, top right */
+    fitWm(C.el); requestAnimationFrame(function () { fitWm(C.el); });
     return { el: C.el, F: C.F, C: C };
+  }
+  /* 19k (FIXES-19k 9): on a narrow card (option 3's at 664) "Pool" never sits closer than 16pt to the Pool's name: it steps down to 16 */
+  function fitWm(card) {
+    var n = $('.r18-card__ct [data-w="name"], .r18-card__name', card), w = $('.r18-card__ct [data-w="pool"]', card); if (!n || !w || !card.offsetWidth) { return; }
+    w.classList.remove('r19-wm16'); var rg = document.createRange(); rg.selectNodeContents(n);
+    var gap = w.getBoundingClientRect().left - rg.getBoundingClientRect().right; if (gap < 16) { w.classList.add('r19-wm16'); }
   }
   /* a tiny thumbnail of the face (the 56pt row, Home's strip) */
   function thumbHTML() { var p = D.pool('cabin'), ph = p && p.cover && D.photos[p.cover] ? D.photos[p.cover] : ''; return '<span class="r19-thumb' + (ART === 'partner' ? ' r19-thumb--p' : '') + '" aria-hidden="true"' + (ph && ART !== 'partner' ? ' style="--ph:url(&quot;' + ph + '&quot;)"' : '') + '>' + (ART !== 'partner' ? '<span class="r19-thumb__wm"></span>' : '') + '</span>'; }
@@ -1013,8 +1214,9 @@
     else { btn.textContent = on ? 'Hide details' : 'Show card details'; btn.setAttribute('aria-expanded', String(on)); }
   }
   function showDetails(btn, on) {
-    var root = btn.closest('.r19-pf, .r19-csh'), host = root && $('.r19-cw', root), face = host && $('.r18-card, .r19-pc', host); if (!face) { return; }
-    var df = $('.r19-df', face), sec = $('.r19-sec', root), dfx = $('.r19-dfx', root), cst = $('.r19-cst', root), C = face._r18C;
+    /* 19k: on "Your card is ready" the actions sit in the page under the title (FIXES-19k 6), so the card is found from the sheet */
+    var acts = btn.closest('.r19-pf__acts'), sh = btn.closest('.r19-tsh'), root = btn.closest('.r19-pf, .r19-csh') || (sh && $('#r19pf', sh)), host = root && $('.r19-cw', root), face = host && $('.r18-card, .r19-pc', host); if (!face) { return; }
+    var df = $('.r19-df', face), sec = $('.r19-sec', acts || root), dfx = $('.r19-dfx', acts || root), cst = $('.r19-cst', root), C = face._r18C;
     btn._tk = (btn._tk || 0) + 1; var tk = btn._tk;
     if (on) {
       btn._on = true; detLabel(btn, true); hap('tap'); log('details:faceid');
@@ -1156,7 +1358,7 @@
     if (from === 'email') { P.push('face'); return; }
     if (from === 'face') { if (!U.handle) { U.handle = handleFrom(); } P.push('at'); return; }
     if (from === 'at') { P.push('bday'); return; }
-    if (from === 'bday') { if (U.path === 'invited') { if (OB === '1') { CTX = { kind: 'signup' }; P.push('why'); } else { finishInvited(); } } else { P.push('question'); } return; }
+    if (from === 'bday') { if (U.path === 'invited') { if (OB === '1') { CTX = { kind: 'signup' }; P.push('why'); } else { finishInvited(); } } else if (BOOT.ask) { P.push('ask'); } else { afterAsk(); } return; }
   }
   function tnext(from) {
     var P = TFLOW(); if (!P) { return; }
@@ -1168,27 +1370,24 @@
     if (from === 'linked') {
       U.trusted = true; log('trust:done');
       U.checked = true;
-      if (!CTX || CTX.kind === 'signup') { if (U.path === 'invited') { finishInvited(); } else { finishSolo(U.q); } return; }
+      if (!CTX || CTX.kind === 'signup') { if (U.path === 'invited') { finishInvited(); } else { finishSolo(); } return; }
       if (CTX.kind === 'card') { closeTrust(); return; }
       if (CTX.kind === 'start') { closeTrust(function () { R18.startPool(); }); return; }
       P.push('add'); return;
     }
   }
   /* the end of sign-up */
-  function finishSolo(q) {
-    log('signup:done:' + (q || '-'));
+  /* 19j: sign-up on your own ends on Home: its slot, "Start a Pool" (New Pool opens blank from it); no pre-filled New Pool, no Discover detour */
+  function finishSolo() {
+    log('signup:done:' + (U.share.join('+') || '-'));
     goFresh([]);
-    closeLayer(function () {
-      /* Just looking: Discover at its top (the radar of hangouts; Hangouts near you in view under it), never scrolled for you */
-      if (q === 'look') { window.P8.go('discover'); var dsc = document.querySelector('#s-discover [data-scroller]'); if (dsc) { dsc.scrollTop = 0; } log('dest:discover'); return; }
-      var pr = PRE[q] || PRE.trip;
-      wait(calm ? 0 : 260, function () { R18.newpool({ from: 'home', name: pr.ph, col: pr.col, pre: pr, m: pr.m ? JSON.parse(JSON.stringify(pr.m)) : undefined }); log('dest:newpool:' + (q || 'trip')); });
-    });
+    closeLayer(function () { log('dest:home'); });
   }
   /* the invite welcome was the yes, so the last sign-up screen's Continue is the cannonball: your face leaves the button, the sign-up fades
      and Kayla's Pool rises behind it, the face arcs into the water (R18e's Jump in, its splash, crown, jet and sound) */
   function finishInvited(btn) {
     log('signup:done:invited');
+    NOTIF.prov = true; log('notif:provisional'); /* 19j: from the moment you join, Pool's notifications arrive quietly (iOS provisional) */
     goFresh([]);
     var P = TFLOW() || OBL, b = btn || (P && P.cur() && $('#r19go', P.cur().el));
     if (TS) { var T0 = TS.sh; TS = null; R15K().closeSheet(T0, null, true); }
@@ -1245,7 +1444,7 @@
          option 3 shows no card here) */
       pg.innerHTML = '<div class="p8-head"><h1 class="k-title">Pools</h1><button class="k-ibtn p8-ibtn" data-t="newPool" aria-label="New Pool">' + K.icon('newpool') + '</button></div>' +
         '<div class="r19-empty"><div class="r19-slot">' + (inv ? '<h2 class="r19-empty__h">Kayla’s Pool shows up here</h2><p class="r19-sub">Once you jump in, Cabin weekend lives here.</p>' :
-        '<h2 class="r19-empty__h">Your first Pool goes here</h2><p class="r19-sub">Start one for a trip, your place, nights out or a gift.</p><button type="button" class="r17-sun r19-sun r19-empty__go" data-t="newPool">New Pool</button>') + '</div></div>';
+        '<h2 class="r19-empty__h">Your first Pool goes here</h2><p class="r19-sub">' + esc(shareLine()) + '</p><button type="button" class="r17-sun r19-sun r19-empty__go" data-t="newPool">Start a Pool</button>') + '</div></div>';
       placeSlot(s);
       return;
     }
@@ -1272,15 +1471,9 @@
   function stripLine() { var pd = S.pend.cabin || 0; return pd > 0 ? ' · works ' + READY() : PSET.done ? ' · ' + money(PSET.amt || 50) + ' to spend' : ' · add money to start'; }
   /* option 3, once you're in a Pool: "Your card" is a back card in the Wallet, its top strip (58pt) showing in the Pool's colour, with a
      quiet "Get your card" on it (no white slab, no pill) */
-  /* 19c: the slot sits low, so the New Pool sun's centre is about 60% down the screen (about 506 at 844, 398 at 664), in the thumb's reach and
-     clear of the tab bar (at least 24pt above it); invited, the slot (no sun) sits at the same place */
-  function placeSlot(s) {
-    var sl = $('.r19-slot', s); if (!sl) { return; }
-    var go = $('.r19-empty__go', sl), tb = document.getElementById('tabbar'), sr = sl.getBoundingClientRect();
-    var ref = go ? go.getBoundingClientRect() : sr, cy = go ? ref.top + ref.height / 2 : sr.top + sr.height * 0.66;
-    var want = Math.round(innerHeight * 0.6) - cy, room = (tb ? tb.getBoundingClientRect().top : innerHeight) - 24 - sr.bottom;
-    var mt = Math.max(0, Math.min(want, room)); if (mt > 0) { sl.style.marginTop = Math.round(mt) + 'px'; }
-  }
+  /* 19c anchored the slot low (the sun's centre about 60% down). 19k (FIXES-19k 7): it sits right under "Pools", where the first card lands,
+     not under about 300pt of empty sky; the tab bar's + stays the low way to start one */
+  function placeSlot(s) { var sl = $('.r19-slot', s); if (sl) { sl.style.marginTop = ''; } }
   function yourCardHTML(kind) {
     if (kind === 'pc') {
       /* one line, no mark (19f): "Your card •• 4417 · works Wed, Dec 30"; the strip opens your card in the partner's frame */
@@ -1327,6 +1520,8 @@
     var surf = (n - done) * PROW + PROW / 2 - 26, H = n * PROW;
     s.innerHTML = '<div class="r19-you"><div class="r19-you__in"><h1 class="k-title">You</h1>' +
       '<div class="r19-me"><img src="' + face + '" alt=""><span><b>' + esc(fullName()) + '</b><span>' + esc(U.handle || '@jordan.lee') + ' · Example</span></span></div>' +
+      '<ul class="r19-yrows">' + '<li><button type="button" class="r19-yrow" data-r19="team">' + teamTile('r19-yrow__i') + '<span class="r19-yrow__t"><b>Chat with the Pool team</b><span>Hussam and the team see every message</span></span>' + gl('chev', 'r19-chev') + '</button></li>' +
+        (U.path === 'invited' ? '' : '<li><button type="button" class="r19-yrow" data-r19="shareedit"><span class="r19-yrow__g">' + gl('team') + '</span><span class="r19-yrow__t"><b>What you share money for</b><span>' + esc(U.share.length ? SHARE.filter(function (x) { return U.share.indexOf(x[0]) >= 0; }).map(function (x) { return x[1]; }).join(', ') : 'Nothing picked yet') + '</span></span>' + gl('chev', 'r19-chev') + '</button></li>') + '</ul>' +
       '<div class="r19-ph"><h2 class="r19-ph__h">Your path</h2><span class="r19-ph__n">' + done + ' of ' + n + '</span></div><p class="r19-sub">Moments with your Pools fill it. Droplets have no cash value.</p>' +
       '<div class="r19-path" id="r19path" style="--rows:' + n + ';--surf:' + surf + 'px"><div class="r19-psea" id="r19psea" aria-hidden="true"></div>' +
       '<span class="r19-pline" aria-hidden="true"></span><span class="r19-pline r19-pline--in" aria-hidden="true" style="top:' + ((n - done) * PROW + PROW / 2) + 'px;height:' + ((done - 1) * PROW) + 'px"></span>' +
@@ -1383,7 +1578,10 @@
     if (k === 'later') { hap('tap'); log('face:later'); next('face'); return; }
     if (k === 'terms' || k === 'privacy') { hap('tap'); toast('Example · ' + (k === 'terms' ? 'Terms' : 'Privacy') + ' open here'); return; }
     if (k === 'usehandle') { var i = $('#r19at', el); i.value = t.textContent; i.dispatchEvent(new Event('input')); hap('tick'); return; }
-    if (k === 'answer') { U.q = t.getAttribute('data-q'); hap('tap'); log('q:' + U.q); if (OB === '1') { CTX = { kind: 'signup' }; P.push('why'); } else { finishSolo(U.q); } return; }
+    if (k === 'share') { var sk = t.getAttribute('data-k'), on = U.share.indexOf(sk) < 0; if (on) { U.share.push(sk); } else { U.share.splice(U.share.indexOf(sk), 1); } t.setAttribute('aria-checked', String(on)); hap('tick'); log('share:' + sk + ':' + on);
+      var ag = $('#r19go', el); if (ag) { ag.disabled = !U.share.length; } return; }
+    if (k === 'askgo') { if (t.disabled) { return; } hap('tap'); log('ask:' + U.share.join('+')); afterAsk(); return; }
+    if (k === 'askskip') { hap('tap'); log('ask:skip'); afterAsk(); return; }
     /* the trust steps */
     var TP = TFLOW(), tc = TP && TP.cur();
     if (k === 'tnext') { if (t.disabled) { return; } hap('tap'); tnext(tc.name); return; }
@@ -1410,9 +1608,11 @@
       var cw = CSH && $('.r19-cw', CSH.el); if (cw) { cw.classList.toggle('is-frozen', fz); } var pb = CSH && $('[data-r19="pay"]', CSH.el); if (pb) { pb.textContent = fz ? 'Unfreeze to pay' : 'Tap to pay'; } hap(fz ? 'success' : 'tap'); log('freeze:' + fz); return; }
     if (k === 'pay') { if (t.textContent === 'Unfreeze to pay') { hap('tap'); var fb = CSH && $('[data-r19="freeze"]', CSH.el); if (fb) { act('freeze', fb); } return; } payNow(); return; }
     if (k === 'doadd') { hap('tap'); doAdd(); return; }
-    if (k === 'leave') { hap('tap'); if (TS) { closeTrust(); } else if (OBL) { if (U.path === 'invited') { finishInvited(); } else { finishSolo(U.q); } } return; }
-    if (k === 'person') { hap('tap'); openPerson(); return; }
-    if (k === 'personx') { var t2 = R15K().top(); if (t2) { R15K().closeSheet(t2); } return; }
+    if (k === 'leave') { hap('tap'); if (TS) { closeTrust(); } else if (OBL) { if (U.path === 'invited') { finishInvited(); } else { finishSolo(); } } return; }
+    if (k === 'team' || k === 'person') { hap('tap'); openTeam(); return; }
+    if (k === 'personx' || k === 'teamx') { var t2 = R15K().top(); if (t2) { R15K().closeSheet(t2); } TEAM.sh = null; return; }
+    if (k === 'teamsend') { teamSend(); return; }
+    if (k === 'shareedit') { hap('tap'); U.fromYou = true; openLayer('ask'); return; }
     if (k === 'getcard') { hap('tap'); openTrust({ kind: 'card', pid: S.front || 'cabin' }); return; }
     if (k === 'cardsheet') { openCardSheet(); return; }
     if (k === 'cshx') { if (CSH) { R15K().closeSheet(CSH); CSH = null; } return; }
@@ -1479,7 +1679,7 @@
   }
   /* jumping in puts Cabin weekend in a new person's Wallet */
   function enterCabin() { if (!D.pools.filter(function (p) { return p.id === 'cabin'; }).length) { var p = D.pool && KEEP && KEEP.filter(function (x) { return x.id === 'cabin'; })[0]; if (p) { D.pools.unshift(p); } } S.front = 'cabin'; }
-  function decorate() { if (!init()) { return; } decorateHome(); decorateYou(); }
+  function decorate() { if (!init()) { return; } decorateHome(); decorateYou(); paintPin(); }
 
   /* =====================================================================================================================================
      19e · money on its way: ACH from your bank is held 5 days before it's spendable. The Pool page's big number is what's ready to spend, the
@@ -1551,7 +1751,8 @@
       function (n) { tapEl('#r19go', curEl()); wait(900, n); },
       function (n) { tapEl('#r19go', curEl()); wait(900, n); },
       function (n) { if (upto === 'bday') { return; } tapEl('#r19go', curEl()); wait(900, n); },
-      function (n) { if (invited) { if (done) { done(); } return; } if (upto === 'question') { return; } tapEl('[data-q="' + (BOOT.q || 'trip') + '"]', curEl()); wait(900, n); },
+      /* 19j: What do you share money for? Trips and nights out, then Continue (&ask=0: straight to Home) */
+      function (n) { if (invited || !BOOT.ask) { if (done) { done(); } return; } if (upto === 'question' || upto === 'ask') { return; } tapEl('[data-k="trips"]', curEl()); wait(450, function () { tapEl('[data-k="nights"]', curEl()); wait(600, function () { tapEl('#r19go', curEl()); wait(900, n); }); }); },
       function () { if (done) { done(); } }
     ];
     chain(steps);
@@ -1573,7 +1774,13 @@
           tapEl('[data-r19="pzgo"]', tcur()); wait(OB === '3' && TS ? 3800 : 3300, n);
         });
       },
-      function (n) { if (OB === '3' && TS && tcur() && TFLOW().cur().name === 'check') { tapEl('#r19go', tcur()); wait(800, n); } else { n(); } },
+      /* 19j: option 3's ready step: Apple's button and the Wallet flow back to it, then Continue (the firstadd play takes "Not now") */
+      function (n) {
+        if (!(OB === '3' && TS && tcur() && TFLOW().cur().name === 'check')) { n(); return; }
+        if (U.inWallet) { tapEl('#r19go', tcur()); wait(800, n); return; }
+        if (!PLAYW) { tapEl('.r19-notnow', tcur()); wait(800, n); return; }
+        walletRun(function () { wait(900, function () { tapEl('#r19go', tcur()); wait(800, n); }); });
+      },
       function (n) { tapEl('[data-b="eb"]', tcur()); wait(800, n); },
       function (n) { tapEl('#r19go', tcur()); wait(900, n); },
       function (n) { tapEl('[data-r19="banksign"]', BSH && BSH.el); wait(900, n); },
@@ -1582,6 +1789,14 @@
       function () { if (done) { done(); } }
     ];
     chain(steps);
+  }
+  var PLAYW = false;
+  /* Apple's button, the partner's App Clip (or Apple's sheet straight away with &wallet=native), the terms, adding, Card Ready, back to Pool */
+  function walletRun(done) {
+    var tw = function (k, ms, nx) { wait(ms, function () { var b = WEL && $('[data-r19w="' + k + '"]', WEL); if (b) { b.click(); } nx(); }); };
+    tapEl('.r19-apb--ready', tcur());
+    var after = function () { tw('next', 900, function () { tw('agree', 1000, function () { wait(2600, function () { tw('done', 700, function () { if (WMODE === 'clip') { tw('back', 1100, function () { if (done) { done(); } }); } else if (done) { done(); } }); }); }); }); };
+    if (WMODE === 'clip') { tw('open', 1100, function () { wait(800, after); }); } else { after(); }
   }
   function play(kind) {
     if (!init()) { return; }
@@ -1606,14 +1821,18 @@
     else if (kind === 'softask') { softAsk(qs.get('kind') === 'made' ? 'made' : 'joined'); }
     else if (kind === 'faceid') { askFaceId(); }
     else if (kind === 'question') { U.first = DEMO.first; U.last = DEMO.last; openLayer('question'); }
-    else if (kind === 'person') { openPerson(); }
+    else if (kind === 'person' || kind === 'team') { openTeam(); if (kind === 'team') { wait(900, function () { var ti = TEAM.sh && $('#r19tin', TEAM.sh.el); if (ti) { typeInto(ti, 'Is my bank info safe here?', 45, function () { wait(300, function () { teamSend(); }); }); } }); } }
+    else if (kind === 'ready') { /* option 3 (the clip k-ready): from the ready step, Apple's button, the Wallet flow, back to "Added", Continue */
+      PLAYW = true; var tr = function () { var c = TFLOW() && TFLOW().cur(); if (c && c.name === 'check' && CARD3 && CARD3.ready) { wait(900, function () { walletRun(function () { wait(1000, function () { tapEl('#r19go', tcur()); }); }); }); } else { wait(300, tr); } }; tr(); }
     else if (kind === 'cardsheet') { wait(calm ? 0 : 600, openCardSheet); }
     else if (kind === 'settle') { if (BOOT.r === 'settle' && !PSET.played) { PSET.played = true; wait(2600, function () { settle(false); }); } else { settle(false); } }
   }
 
   window.R19 = {
     ob: OB, idv: IDV, U: U, log: LOG, play: play, gate: gate, mineBank: mineBank, mineAuto: mineAuto, getpool: function () { U.path = 'invited'; var w = sec('r18web'); if (w) { w.hidden = true; } openLayer('welcome'); log('getpool:app'); return true; },
-    layer: function () { return OBL; }, trust: function () { return TS; }, flow: TFLOW, open: openLayer, openTrust: openTrust, softAsk: softAsk, faceId: askFaceId, fresh: goFresh, PRE: PRE, card3: function () { return CARD3; },
+    layer: function () { return OBL; }, trust: function () { return TS; }, flow: TFLOW, open: openLayer, openTrust: openTrust, softAsk: softAsk, faceId: askFaceId, fresh: goFresh, card3: function () { return CARD3; },
+    pile: function () { return PILE; },
+    team: { open: openTeam, send: teamSend, msgs: teamMsgs, sh: function () { return TEAM.sh; } }, share: SHARE, shareLine: shareLine, notif: NOTIF, inv: BOOT.inv, ask: BOOT.ask,
     inPool: function () { return D.pools.length > 0 || !!(CTX && CTX.pid && TS); },
     next: next, tnext: tnext, setFace: setFace, BANKS: BANKS, pendWord: pendWord, settle: settle, ready: READY, readyDay: READYD, cardRow: cardRow, stripLine: stripLine, cardSheet: openCardSheet, holdDays: DAYS, art: ART, drop3: function () { return DROP3; },
     wallet: { go: wGo, at: function () { return WAT; }, mode: WMODE, close: wClose, start: startWallet },
@@ -1622,18 +1841,22 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     if (!init()) { return; }
+    swapIn('team'); swapIn('hussam'); /* 19k: the team's photos, used once they're in r19/img */
     var mo = new MutationObserver(function () { decorate(); });
     mo.observe($('#app'), { childList: true, subtree: true });
     watch();
     var go = function () {
       /* fill in what a deep link into the middle of sign-up would have collected */
       var fill = function (upto) {
-        var order = ['welcome', 'phone', 'code', 'name', 'email', 'face', 'at', 'bday', 'question'], i = order.indexOf(upto);
+        var order = ['welcome', 'phone', 'code', 'name', 'email', 'face', 'at', 'bday', 'ask'], i = order.indexOf(upto === 'question' ? 'ask' : upto);
         if (i > 1) { U.phone = DEMO.phone; } if (i > 3) { U.first = DEMO.first; U.last = DEMO.last; } if (i > 4) { U.email = DEMO.email; } if (i > 5) { U.face = D.people.you.face = FACE2X; } if (i > 6) { U.handle = handleFrom(); }
       };
+      /* 19j: &picks=trips,nights: what you picked on the ask (the ask's state, or Home's slot line after it) */
+      if (qs.get('picks')) { U.share = qs.get('picks').split(',').filter(function (k) { return SHARE.some(function (x) { return x[0] === k; }); }); }
       if (BOOT.fresh) { goFresh(BOOT.path === 'invited' ? ['cabin'] : []); if (BOOT.path === 'invited') { R18.joinCabin && R18.joinCabin(true); enterCabin(); X.renderHome(); } U.path = BOOT.path; decorate(); wait(300, decorate); }
       if (BOOT.s === 'welcome') { openLayer('welcome'); }
-      else if (BOOT.s === 'signup') { var at = PAGES[BOOT.at] ? BOOT.at : 'phone'; fill(at); openLayer(at); }
+      else if (BOOT.s === 'signup') { var at = PAGES[BOOT.at] ? (BOOT.at === 'question' ? 'ask' : BOOT.at) : 'phone'; fill(at); openLayer(at); }
+
       if (BOOT.trust) {
         U.first = U.first || DEMO.first; U.last = U.last || DEMO.last; U.email = U.email || DEMO.email; U.phone = U.phone || DEMO.phone; U.face = U.face || FACE2X; D.people.you.face = U.face; U.handle = U.handle || handleFrom();
         var tat = PAGES[BOOT.trust] ? BOOT.trust : 'why';

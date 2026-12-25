@@ -318,7 +318,7 @@
 .r19-fidhud .r19-fid__g { margin: 0; }
 .r19-fidhud.is-ok .r19-fid__g { color: var(--color-ok); }
 .r19-ptop { justify-content: space-between; }
-/* Mia, centred under the grabber and the header line (the X at the left is the sheet's close; 12pt+ clear of it) */
+/* the Pool team (19j; was Mia), centred under the grabber and the header line (the X at the left is the sheet's close; 12pt+ clear of it) */
 .r19-pp { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: var(--spacing-md) var(--spacing-page) 0; text-align: center; }
 .r19-pp img { width: 56px; height: 56px; margin-bottom: var(--spacing-xs); border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--color-bg); }
 .r19-pp b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
@@ -680,3 +680,97 @@ html:not(.r19-artp) .r19-yc--pc .r19-yc__b, .r19-yc--pc .r19-yc__b { padding: 0 
 }
 html.r6-still .r19-ac, html.r6-still .r19-as, html.r6-still .r19-ap, html.r6-still .r19-ios__dim { transition: none !important; }
 .r19-as[tabindex="-1"]:focus { outline: none; } /* 19i: Apple's sheet holds focus while it adds the card; the sheet itself shows no ring */
+
+/* ---------- 19j · his ratings of 18g and R19 (r19/BRIEF-19j.md; FIXES-19j.md) ---------- */
+/* What do you share money for? iOS Settings' selection list: white rows on the sky, an icon, the label, an ink check on the right when picked */
+.r19-share { list-style: none; margin: var(--spacing-lg) 0 0; padding: 0; border-radius: var(--rounded-card); background: var(--color-bg); box-shadow: var(--shadow-hairline); overflow: hidden; }
+.r19-share li { position: relative; }
+.r19-share li + li::before { content: ""; position: absolute; left: 64px; right: 0; top: 0; height: 1px; background: var(--color-line-tint); pointer-events: none; } /* iOS's inset separator, from the label */
+.r19-sh2 { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 56px; padding: 0 var(--spacing-lg) 0 var(--spacing-md); border: 0; background: none; text-align: left; color: var(--color-ink); -webkit-tap-highlight-color: transparent; }
+.r19-sh2:active { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.r19-sh2__i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--color-sky-3); }
+.r19-sh2__i .r18-i { width: 20px; height: 20px; }
+.r19-sh2__t { flex: 1; font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); }
+.r19-sh2__c { flex: none; width: 22px; height: 22px; color: var(--color-ink); opacity: 0; transform: scale(.6); transition: opacity 140ms var(--ease), transform 180ms cubic-bezier(.2, .9, .25, 1.4); }
+.r19-sh2__c .r18-i { width: 22px; height: 22px; stroke-width: 2.4; }
+.r19-sh2[aria-checked="true"] .r19-sh2__c { opacity: 1; transform: none; }
+.r19-sh2[aria-checked="true"] .r19-sh2__t { font-weight: var(--font-weight-body-strong); }
+@media (prefers-reduced-motion: reduce) { .r19-sh2__c { transition: none; } }
+
+/* Kayla's invite as a loose pile (&inv=2): her card, two prints (crisp 3pt white borders, a soft shadow, R17's photo moments), her face as a
+   die-cut sticker, her words in a small bubble. The mess is angles and overlap only */
+.r19-fan.r19-pile { z-index: 1; }
+.r19-pile__it { position: absolute; left: 50%; bottom: 0; transform-origin: 50% 50%; will-change: transform; }
+.r19-pile__card .r18-card { box-shadow: var(--shadow-float); }
+.r19-print { box-sizing: border-box; padding: 3px; border-radius: 7px; background: #fff; box-shadow: 0 1px 2px rgba(23, 43, 71, .14), 0 10px 22px -12px rgba(23, 43, 71, .5); }
+.r19-print img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; user-select: none; -webkit-user-select: none; }
+.r19-print--a img { object-position: 60% 40%; }
+.r19-kstk img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1px 1.5px var(--shadow-ink-float)) drop-shadow(0 6px 10px color-mix(in srgb, var(--color-ink) 18%, transparent)); user-select: none; -webkit-user-select: none; }
+.r19-kbub { width: auto; }
+/* 19k: the card shows its name ("Cabin weekend") again; nothing sits over it */
+.r19-kbub p { box-sizing: border-box; max-width: 128px; margin: 0; padding: 7px 12px; border-radius: 18px 18px 18px 6px; background: var(--color-bg); box-shadow: var(--shadow-hairline), 0 6px 14px -10px rgba(23, 43, 71, .45); text-wrap: balance;
+  font: var(--font-weight-body) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink); }
+
+/* the Pool team chat (the person sheet's shape): Pool's app icon as the group's face, names above each first bubble, Hussam's monogram */
+.r19-pp__app { border-radius: 13px !important; box-shadow: var(--shadow-hairline) !important; }
+.r19-mono { display: grid; place-items: center; background: var(--color-primary, #FFD83A); color: var(--color-ink); font: 700 13px / 1 var(--font-body); }
+.r19-tsc { overflow-y: auto; }
+.r19-tst { padding: 0 0 var(--spacing-md); }
+.r19-team .b-row.is-first:not(.is-me) .b-nm { display: block; }
+.r19-team .b-bub { max-width: 100%; }
+
+/* You: two settings rows above the path (the team chat; on your own, what you share money for) */
+.r19-yrows { list-style: none; margin: var(--spacing-lg) 0 0; padding: 0; border-radius: var(--rounded-card); background: var(--color-bg); box-shadow: var(--shadow-hairline); overflow: hidden; }
+.r19-yrows li + li .r19-yrow { box-shadow: inset 0 1px 0 var(--color-line-tint); }
+.r19-yrow { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 60px; padding: var(--spacing-sm) var(--spacing-md); border: 0; background: none; text-align: left; color: var(--color-ink); }
+.r19-yrow:active { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.r19-yrow__i { flex: none; width: 32px; height: 32px; border-radius: 9px; box-shadow: var(--shadow-hairline); }
+.r19-yrow__g { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--color-sky-3); }
+.r19-yrow__g .r18-i { width: 20px; height: 20px; }
+.r19-yrow__t { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.r19-yrow__t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r19-yrow__t span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Messages: the pinned "Pool team" thread at the top */
+.r19-pin { margin-bottom: 0; }
+.r19-pin__f { border-radius: 12px !important; object-fit: cover; box-shadow: var(--shadow-hairline); }
+.r19-pin__at { display: inline-flex; align-items: center; gap: 3px; }
+.r19-pin__i { width: 13px; height: 13px; stroke-width: 2; }
+
+/* option 3's ready step: Apple's button is the dock's main action, "Not now" and the founder quiet under it */
+.r19-dock .r19-apb--ready { margin: 0; }
+.r19-dock .r19-row2 .r19-tb { flex: 1; }
+
+/* ---------- 19k (FIXES-19k.md) ---------- */
+/* 1 · the team's face is never Drippy: Pool's wordmark tile (sky 2, "Pool" in Titan One, ink, as on the card); a photo when img/team.webp exists */
+.r19-tile2 { display: grid; place-items: center; box-sizing: border-box; background: var(--color-sky-2); color: var(--color-ink); font-family: "Titan One", var(--font-display, sans-serif); font-weight: 400; letter-spacing: 0; line-height: 1; box-shadow: var(--shadow-hairline); }
+.r19-pp .r19-pp__app { width: 56px; height: 56px; margin-bottom: var(--spacing-xs); border-radius: 14px !important; font-size: 20px; }
+.r19-pp img.r19-pp__app { object-fit: cover; }
+.r18-row__f.r19-pin__f.r19-tile2 { width: 44px; height: 44px; border-radius: 12px !important; font-size: 13px; }
+.r19-yrow__i.r19-tile2 { font-size: 13px; }
+/* Hussam's "H": ink on white with a hairline (his photo when img/hussam.webp exists) */
+.r19-mono { background: var(--color-bg, #fff) !important; color: var(--color-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent); }
+/* the verified tick after a team member's name: ink on sky */
+.b-nm .r19-vt { display: inline-block; width: 13px; height: 13px; margin-left: 4px; vertical-align: -2px; }
+.r19-vt circle { fill: var(--color-sky-2); }
+.r19-vt path { fill: none; stroke: var(--color-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* 2 · the pile's one print (the flash photo): its faces sit in the part that shows above and left of the card */
+.r19-print--a img { object-position: 50% 28%; }
+/* 5 · the ask's rows on the sky with line-tint hairlines (19c's list), not in a white box */
+.r19-share { margin-top: var(--spacing-md); border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.r19-share li + li::before { left: 48px; }
+.r19-sh2 { min-height: 56px; padding: 0; }
+.r19-sh2__i { background: var(--color-sky-2); }
+/* 6 · the Wallet step: Apple's button, the honest line under it (13, ink 2), then Not now and the founder; the actions under the title */
+.r19-dock .r19-wline--dock { margin: 6px 0 0; }
+.r19-acts--pg { margin-top: var(--spacing-sm); align-items: flex-start !important; }
+.r19-acts--pg .r19-dtl { align-self: flex-start; padding-left: 0; padding-right: 0; }
+.r19-acts--pg .r19-sec, .r19-acts--pg .r19-dfx, .r19-acts--pg .r19-wline { justify-content: flex-start; text-align: left; }
+/* 8 · the soft ask: its line right under the title, "Example" above the notifications */
+.r19-askb .r19-ask__s { margin-top: var(--spacing-xs); }
+.r19-askb .r18-ex2 { margin-top: var(--spacing-md); }
+.r19-pp .r19-tile2 { font: 400 20px / 1 "Titan One", var(--font-display, sans-serif); color: var(--color-ink); }
+.r19-yrows .r19-tile2 { font: 400 13px / 1 "Titan One", var(--font-display, sans-serif); color: var(--color-ink); }
+.r19-pin .r19-tile2 { font: 400 13px / 1 "Titan One", var(--font-display, sans-serif); color: var(--color-ink); }
+/* 9 · "Pool" at 16 on a card too narrow for 16pt between it and the Pool's name */
+.r18-card__wm.r19-wm16 { font-size: 16px; }

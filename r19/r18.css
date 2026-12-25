@@ -26,14 +26,24 @@
    badge. No glow, no rays, no outline. The ball is what moves (&sun=1|2|3, in r18.js) */
 .r18-msgbtn { position: relative; flex: none; display: grid; place-items: center; width: var(--spacing-touch); height: var(--spacing-touch); padding: 0; border: 0; border-radius: var(--rounded-full); background: none; color: var(--color-ink); -webkit-tap-highlight-color: transparent; }
 .r18-msgbtn__b { --sunsx: 0px; --sunsy: 0px; position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--rounded-full); overflow: visible;
-  background: radial-gradient(120% 120% at 32% 26%, #FFE680 0%, #FFD83A 46%, #F2C80F 100%);
+  /* R19j (crispness): a shipped control's flat gloss, not a rendered sphere: top to bottom inside sun tones only (#FFE680, DESIGN.md's sun
+     #FFD83A, #F2C80F at the lower edge); never muddy, never orange */
+  background: linear-gradient(180deg, #FFE680 0%, #FFD83A 46%, #FFD83A 72%, #F2C80F 100%);
   /* 18h: the hairline-soft shadow (the tab bar's + stays the one raised sun); Sunlight shifts it up to 2pt with the tilt (--sunsx, --sunsy) */
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), var(--sunsx) calc(1px + var(--sunsy)) 1.5px color-mix(in srgb, var(--color-ink) 7%, transparent);
   transition: transform 120ms cubic-bezier(.2, .9, .25, 1), box-shadow 80ms linear; }
 /* 18h: a crisper gloss highlight (14 × 9, white 70% → 0) that reads at arm's length; Sunlight moves it up to 10pt opposite the tilt */
-.r18-msgbtn__hi { position: absolute; left: 9px; top: 7px; width: 14px; height: 9px; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, .7) 30%, rgba(255, 255, 255, 0) 100%); pointer-events: none; }
+/* R19j (crispness): one clean reflection, hard-edged (no blur, no blob, nothing outside the button): a 16 × 7 ellipse in the top band, clear of the glyph, white 90% at its top
+   to 45% at its foot, inside a clip the ball's own shape, so it can never show past the rim */
+.r18-msgbtn__gl { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; }
+.r18-msgbtn__hi { position: absolute; left: 9.5px; top: 5.25px; width: 14px; height: 6.5px; border-radius: 50%; background: linear-gradient(180deg, rgba(255, 255, 255, .9) 0%, rgba(255, 255, 255, .45) 100%); pointer-events: none; will-change: transform; }
 /* 18h: while Messages zooms out of the sun, the badge and the sun's shadow fade (80ms) and come back when it shrinks home */
 .r18-msgbtn .r18-cnt { transition: opacity 80ms linear; }
+/* 19k: iOS's badge exactly: flat iOS red (#FF3B30), its centre on the ball's rim at 45° (it covers about 15% of the ball), and a 2pt ring in the
+   page's own colour under the button (Moments' top: the sky with the sun's light, sampled #B8E3E5), so it reads as a cut-out, never a halo */
+#s-moments { --r18-cut: #B8E3E5; }
+.r18-msgbtn .r18-cnt { top: -4.56px; right: -4.56px; background: #FF3B30; box-shadow: 0 0 0 2px var(--r18-cut, var(--color-sky-2)); }
+.r18-msgbtn .r18-sunring--cnt { top: -4.56px; right: -4.56px; }
 .r18-msgbtn.is-zoomed .r18-cnt { opacity: 0; }
 .r18-msgbtn.is-zoomed .r18-msgbtn__b { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 0 0 transparent; }
 .r18-msgbtn .r18-i { position: relative; width: 22px; height: 22px; stroke-width: 2; color: var(--color-ink); }
@@ -393,6 +403,7 @@ button.r18-set__r:active { opacity: .6; }
 .r18-im__time { align-self: stretch; margin: var(--spacing-xl) 0 var(--spacing-sm); text-align: center; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
 .r18-im__link { display: block; width: 268px; padding: 0; border: 0; border-radius: 18px; overflow: hidden; background: #E9E9EB; text-align: left; color: var(--color-ink); }
 .r18-im__link img { display: block; width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; background: #fff; }
+.r18-im__vid { display: block; width: 100%; aspect-ratio: 1200 / 630; object-fit: cover; background: #fff; } /* R19j: the moving preview */
 .r18-im__lt { display: flex; flex-direction: column; gap: 2px; padding: var(--spacing-sm) var(--spacing-md) var(--spacing-md); }
 .r18-im__lt b { font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); }
 .r18-im__lt span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }

@@ -1,6 +1,44 @@
-# Round 19 · Onboarding and sign-up (19h)
+# Round 19 · Onboarding and sign-up (19k)
 
-Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r19.css` load after `r18.*`; everything is `?v=19h` (`index.html`, `j/`, `j2/`, `j3/`, the panel, the share link). R18's switches stay at their defaults (Messages sun 1, Hangouts, Add my $50; the params still work, the panel never shows them). Not committed.
+Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r19.css` load after `r18.*`; everything is `?v=19k` (`index.html`, `j/`, `j2/`, `j3/`, the panel, the share link). R18's switches stay at their defaults (Messages sun 1 Sunlight, Hangouts, and since 19j Deposit $50; the params still work, the panel never shows them). Not committed.
+
+## 19k · fix pass 5 (`FIXES-19k.md`, judge pass 5 on 19j: INVITE 7/6.5/7, ASK 8/7.5/7, TEAM 7.5/7.5/8, WALLET 8/8/8; not judged again); everything not named stays as 19j
+1. **The Pool team's face** is Pool's wordmark tile (sky 2, "Pool" in Titan One), never Drippy: the chat's header, the pinned Messages row, You's row. `r19/img/team.webp` and `r19/img/hussam.webp` are swap-in points, used once they exist. Hussam's "H" is ink on white with a hairline.
+2. **The invite pile:** three pieces and her note: the card (its name and most of its photo showing), one print (the flash photo, behind the card at its top left), Kayla's re-cut round sticker, and her note above-left of it. The card sits so "$340" and "3 in" clear the water by 10pt or more; the pile's water is calmer and stays level on tilt (swell under the card ≤ 4pt).
+3. **The Messages sun's badge:** flat #FF3B30, its centre on the rim at 45°, a 2pt ring in Moments' own colour there (a cut-out); the highlight (14 × 6.5) stops at the badge's edge.
+4. **The team reply:** Sam ("Sam · Pool team", her own face from the Jam night photo), a verified tick after each team name, the reply answers the question.
+5. **The ask:** rows on the sky with line-tint hairlines, no "Example".
+6. **The Wallet step:** "In Wallet, your card shows our card partner's design for now." under Apple's button; "Your card is ready" right under the card, Show card details under its line.
+7. **The empty Home:** the slot right under "Pools".
+8. **The soft ask:** its line under the title, before the notifications.
+9. **The card face:** "Pool" steps down to 16 when it would sit closer than 16pt to the Pool's name (option 3's card at 664).
+
+**Checks (19k): 2199 of 2199 pass** (`/home/claude/judge/r19/checks.json`), R19's own plus all of R18's as regression, at 390 × 844 and 664.
+
+**The harness (19k):** probe 404s (`r18/img/og-cabin*.mp4`, `r19/img/team.webp`, `hussam.webp`) aren't console errors; the pile's checks (three pieces, the name and half the photo showing, the 18 frames with the words ≥ 6pt above the water and the swell ≤ 4pt, the arrival, the sticker's round edge), the badge (flat red, on the rim at 45°, ≤ a quarter of the ball, the ring within ΔE00 3 of the page), the highlight never under the badge, the team's tile, monogram, tick and reply, the ask on the sky, the Wallet line and the title under the card, the slot under "Pools", the soft ask's order, "Pool" ≥ 16pt from the name.
+
+## 19j · his 18g and R19 ratings (`BRIEF-19j.md`, 25 Dec; every change in `FIXES-19j.md`); everything not named stays as 19i
+1. **The Messages sun, crisp:** a flat top-to-bottom gloss in sun tones, one hard-edged 16 × 7 reflection inside a clip the ball's shape, its tilt clamped exactly inside the rim (r19's `r18.css`, `r18.js`).
+2. **Deposit:** `MINEW` defaults to `deposit` ("Deposit $50" on the offer, its sheet and the trust flow's add); `&mine=add` gives back "Add my $50". **Open for R20:** the app's + ("Add") and the moments ("Kayla added $40", "You added $50") still say add; whether they follow Deposit is his call.
+3. **The ask:** "What do you share money for?" (`&ask=1`; `&ask=0` skips it) replaces the first-Pool question, `PRE`, the pre-filled New Pool and Just looking. Home's slot line comes from the picks (`U.share`), its sun "Start a Pool" opens New Pool blank. You (on your own) has "What you share money for".
+4. **The invite:** `&inv=2` (default) is the pile (her card −4°, two prints, her face as a die-cut sticker, her words), riding the water with its own bobs; `&inv=1` is 19i's single card. Notifications are provisional (quiet in Notification Center) from the join; the soft ask upgrades them ("Keep them quiet").
+5. **Message the founder:** on every trust screen (quiet; the closer look's sun is "Got it"). It opens the Pool team chat (`openTeam()`): Hussam's hello, your message, typing, Dani's example reply. Also from You ("Chat with the Pool team") and pinned at the top of Messages. Mia is gone.
+6. **Option 3's "Your card is ready":** Apple's Add to Apple Wallet is the dock's main action (no Continue until added), "Not now" goes to the bank; back from the Wallet flow lands on this step with "Added to Apple Wallet" and Continue.
+7. **The link preview** in the in-app Messages mock plays `r18/img/og-cabin*.mp4` when it exists (the png when `&still=1` or reduced motion); `j/`, `j2/`, `j3/` carry `og:video`.
+
+**Build note (not written to BUILD-NOTES.md: this pass works only in `r19/`):** Android 13+ needs the `POST_NOTIFICATIONS` runtime permission and has no quiet (provisional) tier, so on Android the system prompt is asked at the soft ask's moment (after the first minute in a Pool, Turn on), never at the join; iOS registers `.provisional` at the join and asks for the full authorization from Turn on.
+
+**New deep links (19j):** `&ask=0` (no ask), `&picks=trips,home,nights,clubs,family` (the picks), `&inv=1` (19i's invite card), `&mine=add` (18g's words), `?s=signup&at=ask`, `&r19=team` (the team chat, typed and sent; `&r19=person` opens it), `&r19=ready` (option 3's ready step through the Wallet flow and Continue), `?s=inbox` (Messages, with the pinned Pool team).
+
+**Calls I made (19j):**
+- The pile's card hides its name (the headline says it; a print crosses its name line), so the card shows its photo, $340 and "3 in".
+- The prints are Golden hour (`r18laugh`) and Couch day (`r18peace`) from the Cabin weekend set; the cover (`r18trail`) is never used.
+- Kayla's sticker (`img/stk-kayla.png`) is cut from `laugh.webp`, where her face meets the frame's edge, so the die-cut follows an oval on that side.
+- The order on arrival: card, prints, her words, then the sticker slaps last (the brief's order puts the sticker last; her words come before it).
+- Dani's face is 19i's Mia photo (`img/mia.webp`), not `go-dani.webp`, which is R18's "Dani from Pickup basketball" in Messages' requests. The name Dani still matches that requester (the brief's name); a different name would avoid it.
+- "Chat with the Pool team" and "What you share money for" are rows on a new person's You (the 19b path page); R16's full You is unchanged (the R18 regression covers it).
+- On the ready step, "Not now" and "Message the founder" share one row under Apple's button, both quiet at 14.
+- Option 1's trust screens sit in the sign-up layer, so the founder sheet opens over it the same way.
 
 ## 19h · fix pass 4 (`FIXES-4.md`, judge pass 4 on 19g); everything not named stays as 19g. Both looks (`&art=partner`) and all three options stay
 1. **The digit fields** are flat bands of the card's water colour (a lighter tint of it, so they read without a ring), radius 8, no ring. "Expires" and "CVV" (13) sit above those two values, and the number has no label. The board's label shows only with `&review=1`; the panel carries the same note.
@@ -151,11 +189,11 @@ The signature action is an add or a spend the group sees (cue → action → out
 
 ## Deep links (each takes `&ob=1|2|3`, `&still=1`, `&review=1`)
 - `?s=welcome` · `?s=welcome&path=invited` · the web page's "Get Pool to jump in" (`?s=invite&app=0`) now opens the invite welcome (a deferred deep link; R18's toast is gone).
-- `?s=signup&at=phone|code|name|email|face|at|bday|question` (`&path=invited`; `&code=wrong` the shake; `&handle=taken`; `&age=16` under 18).
+- `?s=signup&at=phone|code|name|email|face|at|bday|ask` (`question` lands on `ask` since 19j; `&path=invited`; `&code=wrong` the shake; `&handle=taken`; `&age=16` under 18).
 - Trust steps: option 1 `?ob=1&trust=why|details|check|bank|handoff|account|linked|scan|selfie|photos|review`; options 2 and 3 over the first minute `?ob=2&new=1&path=invited&s=pool&p=cabin&first=1&trust=…` (`&trust=add` the end). `&idv=mismatch` (the details don't match; `&miss=name` for the name), `&idv=ssn`, `&idv=scan` (both from the mismatch page), `&idv=widget` (the partner's own check), `&idv=review` (a closer look).
 - `&art=partner` (19g): the partner's standard card face instead of Pool's own. `&r19=cardsheet` (19g): open your card's sheet.
 - `&new=1` a new person's Home (`&path=invited`: with Cabin weekend; `&pend=1` your $50 on its way, `&settle=1` cleared; with `&s=pool&p=cabin` on the Pool page). `&hold=cal` (19f): the hold in calendar days, not business days; `?s=you&new=1` (`&path=invited`) the path.
-- Plays: `&r19=signup` (on your own; `&q=trip|home|night|gift|event|look`), `&r19=invited`, `&r19=firstadd` (from the first minute), `&r19=returning`, `&r19=softask` (`&kind=made`), `&r19=faceid`, `&r19=question`, `&r19=settle` (with `&pend=1`: it clears after 2.6s).
+- Plays: `&r19=signup` (on your own; 19j: it picks Trips and Dinners and nights out), `&r19=invited`, `&r19=firstadd` (from the first minute), `&r19=returning`, `&r19=softask` (`&kind=made`), `&r19=faceid`, `&r19=question` (the ask), `&r19=team`, `&r19=ready`, `&r19=settle` (with `&pend=1`: it clears after 2.6s).
 
 ## Hooks into older files (all in `r19/`)
 - `r18.js`: `H19()` hooks: the first add's gate (`act('mine')`, `startPool()` with a start amount), the add sheet's bank line and timeline (`mineHTML`), New Pool's pre-fill (`NP.pre`: the placeholder, the ideas, a suggested goal, the cover examples' order), the web page's Get Pool; more on `window.R18` (addMine, Card, startPool, npState…).
@@ -186,7 +224,7 @@ The signature action is an add or a spend the group sees (cue → action → out
 - **19e: option 3's sheet** keeps "Before your first add" as its title; the cover carries "Your card for Cabin weekend".
 - **Example labels**: "Example" once in each screen's top row (the sheet's top row in options 2 and 3). The bank names label themselves (Example Bank, Sample Credit Union, Demo Savings, Example Federal), so the bank list carries no second label; the address list ends with "Example addresses", the photo picker says "Example photos", the camera "Example camera" and the bank's own grey screen "Example bank screen", because each sits over its page's top row.
 - **The ID frame, the selfie and the camera** (19b) sit on a light sky-2 viewfinder (never a dark screen); the face is a 2× crop of the repo's own `peace.webp`.
-- **Talk to a person** is Mia (19c: a front-facing crop of the repo's `trail.webp`, `img/mia.webp`), a quiet text button on every trust screen, the sun on the closer-look screen.
+- **Talk to a person** was Mia (19c: a front-facing crop of the repo's `trail.webp`, `img/mia.webp`), a quiet text button on every trust screen, the sun on the closer-look screen. 19j: "Message the founder" and the Pool team chat replace her; her photo is now Dani's, the teammate's example reply.
 - **The bank's own sign-in** is a neutral grey sheet (#E9EBEE) with the bank's dark grey button: the one sheet that isn't Pool's sky, on purpose (it is the bank's screen, labelled).
 - **The +**: the trust sheet opens at Review with the amount kept; it ends with Continue back to the Review (the add lands the usual way).
 

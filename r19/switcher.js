@@ -12,60 +12,61 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=19i';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
-  var KEY = 'r19i-ratings';                           /* where the ratings live in localStorage (this round's own) */
+  var V = '?v=19k';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var KEY = 'r19k-ratings';                           /* where the ratings live in localStorage (this round's own) */
   var APP = function () { return window.R19; };       /* the round's API: .play(kind) */
   var OBQ = function () { var v = qs.get('ob'); return /^[123]$/.test(v || '') ? v : '2'; };
-  var LINK = function (opt, extra) { return location.pathname + '?s=welcome&ob=' + opt + (extra || '') + '&v=19i&review=1'; };
+  var LINK = function (opt, extra) { return location.pathname + '?s=welcome&ob=' + opt + (extra || '') + '&v=19k&review=1'; };
   var CUR1 = OBQ;
   var LINK2 = LINK, CUR2 = CUR1;
   var NEEDS = {};
   /* plays that need a reload (a different start, or &idv=): the panel opens them as links, keeping the current option */
+  var TRUSTQ = '&new=1&path=invited&s=pool&p=cabin&first=1';
   var URLS = {
-    signup: function () { return location.pathname + '?ob=' + OBQ() + '&r19=signup&v=19i'; },
-    invited: function () { return location.pathname + '?ob=' + OBQ() + '&r19=invited&v=19i'; },
-    firstadd: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19i'; },
-    scan: function () { return location.pathname + '?ob=' + OBQ() + '&idv=scan&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19i'; },
-    review: function () { return location.pathname + '?ob=' + OBQ() + '&idv=review&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19i'; },
-    returning: function () { return location.pathname + '?ob=' + OBQ() + '&r19=returning&v=19i'; },
-    question: function () { return location.pathname + '?ob=' + OBQ() + '&s=signup&at=question&v=19i'; },
-    you: function () { return location.pathname + '?ob=' + OBQ() + '&s=you&new=1&path=invited&v=19i'; },
-    softask: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&first=1&r19=softask&v=19i'; },
-    mismatch: function () { return location.pathname + '?ob=' + OBQ() + '&idv=mismatch&new=1&path=invited&s=pool&p=cabin&first=1&r19=firstadd&v=19i'; },
-    cardsheet: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&pend=1&r19=cardsheet&v=19i'; },
-    onitsway: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&s=pool&p=cabin&pend=1&r19=settle&v=19i'; },
-    wallet: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&pend=1&r19=cardsheet&v=19i'; },
-    walletnative: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&path=invited&pend=1&r19=cardsheet&wallet=native&v=19i'; }
+    signup: function () { return location.pathname + '?ob=' + OBQ() + '&r19=signup&v=19k'; },
+    invited: function () { return location.pathname + '?ob=' + OBQ() + '&r19=invited&v=19k'; },
+    firstadd: function () { return location.pathname + '?ob=' + OBQ() + TRUSTQ + '&r19=firstadd&v=19k'; },
+    returning: function () { return location.pathname + '?ob=' + OBQ() + '&r19=returning&v=19k'; },
+    softask: function () { return location.pathname + '?ob=' + OBQ() + TRUSTQ + '&r19=softask&v=19k'; },
+    /* 19j */
+    invite2: function () { return location.pathname + '?ob=' + OBQ() + '&s=welcome&path=invited&v=19k'; },
+    ask: function () { return location.pathname + '?ob=' + OBQ() + '&s=signup&at=ask&v=19k'; },
+    team: function () { return location.pathname + '?ob=' + OBQ() + TRUSTQ + '&trust=why&r19=team&v=19k'; },
+    inbox: function () { return location.pathname + '?ob=' + OBQ() + '&s=inbox&v=19k'; },
+    ready: function () { return location.pathname + '?ob=3' + TRUSTQ + '&trust=check&v=19k'; }
   };
-  /* Round 19 · onboarding and sign-up (r19/BRIEF.md, 20 Dec): one choice (when the trust moment happens), then everything new */
-  var ROUND = { title: 'Round 19 · Onboarding and sign-up', handle: '19i', status: 'Two first impressions (on your own, and from Kayla’s invite) and one trust moment (the check and your bank). Three options for when the trust moment happens; everything else is shared. Every screen is new.',
-                optsTitle: 'When the trust moment happens', optsSub: 'Tap one to start sign-up with it, on your phone. Each one’s whole trust moment, moving, is under New.',
-                topTitle: '', topSub: '',
-                changesTitle: 'New', changesSub: 'No before: every screen is new. Each with its clip or its steps.' };
+  /* Round 19 · onboarding and sign-up (r19/BRIEF.md, 20 Dec); 19j (BRIEF-19j.md, 25 Dec): his 18g and R19 ratings in. Only what's new and unrated */
+  var ROUND = { title: 'Round 19 · Onboarding and sign-up', handle: '19k', status: '19k, from your ratings and the judges’ pass: Kayla’s invite is messier but readable, the first-Pool question is gone (“What do you share money for?” instead), you and the Pool team are one tap away on every trust screen, and Add to Apple Wallet is the main step once the card is ready. Still to pick: when the trust moment happens.',
+                optsTitle: 'When the trust moment happens', optsSub: 'Tap one to start sign-up with it, on your phone. My pick is 3.',
+                topTitle: 'Each option’s trust moment, moving', topSub: 'The same steps; only when they happen changes.',
+                changesTitle: 'What changed since 19i', changesSub: 'Drag across each picture: 19i on the left, now (19k) on the right. The numbers mark exactly what changed.' };
   var OPTS = [{ id: '1', name: 'At the door', state: 'Right after sign-up, before Home (Cash App, Chime)', img: 'o-ob1' },
               { id: '2', name: 'At the first add', state: 'One sheet the first time you add money (Partiful)', img: 'o-ob2' },
-              { id: '3', name: 'With your card', state: 'Your card, under R16’s white cover, is the progress; it peels to Pool’s own card for this Pool', img: 'o-ob3' }];
+              { id: '3', name: 'With your card', state: 'Your card, covered, is the progress; it peels to Pool’s own card, then Add to Apple Wallet', img: 'o-ob3' }];
   var OPTS2 = null, FMARKS = {};
-  var TOP = [];
-  /* new (no before) */
+  var TOP = [{ title: 'The trust moment in each option', clipsOnly: true, clips: ['k-ob1', 'k-ob2', 'k-ob3'], caps: ['1 · At the door', '2 · At the first add', '3 · With your card'], play: 'firstadd' }];
+  /* before | after (19i | 19k), the same state; marks on the After at 300 × 649 */
   var CHANGES = [
-    { title: 'The trust moment in each option, moving', fresh: true, clipsOnly: true, clips: ['k-ob1', 'k-ob2', 'k-ob3'], caps: ['1 · At the door', '2 · At the first add', '3 · With your card'], play: 'firstadd' },
-    { title: 'Signing up on your own', fresh: true, steps: [['s-welcome', 'The welcome: two example Pools riding the water, every word above the line'], ['s-phone', 'Your number'], ['s-code', 'The code, filled in from Messages'], ['s-email', 'Your email: receipts and card updates (19e)'], ['s-face', 'Your face drops into the water'], ['s-at', 'Your @, checked as you type'], ['s-bday', 'Your birthday; one line: your Pool account and your wallet with our card partner']],
-      clips: ['k-signup'], caps: ['Sign up on your own (option 2)'], play: 'signup' },
-    { title: 'The one question and the New Pool it opens', fresh: true, steps: [['s-question', 'What’s your first Pool for?'], ['s-np-trip', 'A trip: “Cabin weekend” filled in and selected, Next ready'], ['s-np-home', 'Roommates: “Apartment 4B”, monthly'], ['s-dx-look', 'Just looking: Discover’s Hangouts']], play: 'question' },
-    { title: 'From Kayla’s invite', fresh: true, steps: [['s-invite-welcome', 'Her invite is the welcome: who’s in, the plan, Jump in'], ['s-jump', 'After your birthday, the cannonball into her Pool'], ['s-softask', 'After the first minute: notifications, a soft ask'], ['s-you', 'You: your path, two steps done, filling from the bottom']],
-      clips: ['k-invited'], caps: ['From her invite to the cannonball (option 2)'], play: 'invited' },
-    { title: 'The check and your bank', fresh: true, steps: [['s-why', 'Why, in one screen: three plain rows'], ['s-details', 'Confirm your details: filled in from sign-up, only the address to type'], ['s-check', 'The check: usually right away'], ['s-bank', 'Link a bank account in your name (bank accounts only)'], ['s-handoff', 'You sign in at your bank, not here'], ['s-add', 'Back to the add: ready to spend Wed, Dec 30 (5 business days), and why, right under it'], ['s-add-on', 'Add automatically on: the schedule slides in']], play: 'firstadd' },
-    { title: 'Money on its way', fresh: true, steps: [['s-onitsway', 'The Pool page: $340 ready, “+$50 on its way”, a lighter band on the same water'], ['s-home-pend', 'Home: the tile, and your card “works Wed, Dec 30”'], ['s-settled', 'Settled: the band merges into the water, $390']], play: 'onitsway' },
-    { title: 'Your card', fresh: true, steps: [['s-cardsheet', 'Tap your card on Home: R15’s card layout (Details and Freeze at the top, Tap to pay), Pool’s own card, Add to Apple Wallet'], ['s-carddetails', 'Details: Face ID, then the number, expiry and CVV wipe in on Pool’s card. Note: these three fields are the card partner’s secure frames (Secure Elements)'], ['s-artpartner', 'If Pool may not draw its own face yet (&art=partner): the partner’s standard card']], play: 'cardsheet' },
-    { title: 'Add to Apple Wallet (19i, 24 Dec)', fresh: true, steps: [['s-w-card', 'Your card: until it’s in Apple Wallet, Apple’s own button is the main action (an iPhone app can only tap to pay through Apple Pay)'], ['s-w-clip', 'Today, with our card partner: their App Clip card (their design)'], ['s-w-intro', 'Apple’s sheet: iPhone or Apple Watch'], ['s-w-terms', 'The bank’s terms'], ['s-w-done', 'Card Ready'], ['s-w-back', 'Back to Pool from the App Clip'], ['s-w-added', 'Added to Apple Wallet, and now Tap to pay'], ['s-w-pay', 'Tap to pay opens Apple Pay with the card']], clips: ['k-wallet'], caps: ['From your card to Apple Wallet and back'], play: 'wallet' },
-    { title: 'When the check needs more', fresh: true, steps: [['s-mismatch', 'We couldn’t match your address: “Fix my address”, and three other ways'], ['s-ssn', 'Your Social Security number: 9 digits, masked'], ['s-scan', 'A photo of your ID, auto-captured'], ['s-selfie', 'A selfie in a circle'], ['s-widget', 'Our card partner’s own check, framed by Pool'], ['s-review', 'A closer look: never a dead end']], play: 'mismatch' },
-    { title: 'Someone new, and someone coming back', fresh: true, steps: [['s-home', 'An empty Home: the slot where your first card lands, New Pool in thumb reach'], ['s-home3', 'Option 3, in a Pool: “Your card” behind the Pool’s card'], ['s-faceid', 'Face ID, after the first add'], ['s-person', 'Talk to a person, from every trust screen'], ['s-return', 'I have an account: phone, code, Face ID']], play: 'returning' }];
-  var SEE = [['signup', 'Sign up on your own'], ['invited', 'Come from Kayla’s invite'], ['firstadd', 'Your first add'], ['mismatch', 'When the details don’t match'], ['scan', 'When the ID needs a photo'], ['review', 'A closer look'], ['onitsway', 'Money on its way, then settled'], ['cardsheet', 'Your card and its details'], ['wallet', 'Add to Apple Wallet (today, through the App Clip)'], ['walletnative', 'Add to Apple Wallet, straight from Pool (later)'], ['returning', 'Come back to your account']];
-  var RATE = [['OPT-1', 'Option 1 · At the door'], ['OPT-2', 'Option 2 · At the first add'], ['OPT-3', 'Option 3 · With your card'], ['WELCOME', 'The first impression (the welcome)'], ['QUESTION', 'The one question and its New Pool'], ['INVITED', 'The invited path'], ['TRUST', 'The check and the bank screens'], ['WALLET', 'Add to Apple Wallet']];
-  var KEEPS = [['facedrop', 'Your face drops into the water', 'k-facedrop'], ['codefill', 'The code fills in from Messages', 'k-codefill'], ['softask', 'Notifications: a soft ask after the first minute', 's-softask'],
-               ['autotimeline', 'Add automatically’s timeline', 's-add'], ['talkperson', 'Talk to a person on every trust screen', 's-person'], ['pathstart', 'Your path starts with “On Pool” done', 's-you'], ['fancards', 'The welcome’s floating cards', 'k-fancards']];
-  var PLAY = { facedrop: 'signup', codefill: 'signup', softask: 'softask', autotimeline: 'firstadd', talkperson: 'firstadd', pathstart: 'you', fancards: 'signup' };
+    { title: 'Kayla’s invite, messier and more fun', before: 'b-invite', after: 'a-invite', w: 300, h: 649,
+      marks: [[26, 283, 'One candid print (Jules and a friend), crisp white borders, tucked behind the card'], [244, 318, 'Kayla’s face as a round die-cut sticker on the card’s corner (was a neat circle)'], [114, 258, 'Her own words, above her sticker and off the card: “get in, the cabin’s booked”'], [196, 440, 'Her card, turned −4°, its name and photo readable; it sits clear of the water, so the water never reaches a word. Each piece bobs on its own; a tilt spreads them']],
+      clips: ['k-invite2'], caps: ['It lands: the card, the prints flicked on, the sticker slaps last (a tap), then it bobs and a tilt spreads it'], play: 'invite2' },
+    { title: 'The first-Pool question is gone: “What do you share money for?”', before: 'b-question', after: 'a-question', w: 300, h: 649,
+      marks: [[284, 62, 'Pick any (every row recurring, no gift or event); it only reorders suggestions'], [236, 139, 'Rows on the sky with hairlines: an icon, the label, a check when picked (a tick on each)'], [118, 619, 'Continue once one is picked, or Skip (&ask=0: no question)']],
+      beside: [['s-home-solo', 'Then Home: the slot’s line from your picks, “Start a Pool” opens New Pool blank'], ['s-home-ask0', 'Skip or &ask=0: “Start one for any group you share money with.”']], play: 'ask' },
+    { title: 'Message the founder: one Pool team chat', before: 'b-team', after: 'a-team', w: 300, h: 649,
+      marks: [[196, 96, 'Pool team: Pool’s wordmark tile (never Drippy), “Hussam and the team see every message” (no reply-time promise)'], [24, 262, 'You say hello first, as the founder (“H” until your photo), a verified tick by your name'], [176, 622, '“Message the Pool team”: anyone on the team answers, the whole team sees it']],
+      beside: [['s-team-reply', 'Send: your bubble, typing dots, then Sam from the team answers it'], ['s-inbox-pin', 'Pinned at the top of Messages; also “Chat with the Pool team” in You']],
+      clips: ['k-team'], caps: ['Send, typing dots, then a reply from the team'], play: 'team' },
+    { title: 'Add to Apple Wallet is the main step on “Your card is ready” (option 3)', before: 'b-ready', after: 'a-ready', w: 300, h: 649,
+      marks: [[36, 548, 'Apple’s Add to Apple Wallet, full width in the dock: the one main action (no Continue until it’s in)'], [40, 584, 'Under it the honest line (your card shows our card partner’s design in Wallet), then “Not now” (on to the bank) and “Message the founder”'], [262, 222, '“Your card is ready” right under the card: “Add it to Apple Wallet to tap to pay in stores.”'], [124, 264, 'Show card details under the line; Apple’s button left the frame']],
+      beside: [['s-ready-added', 'Back from Wallet (never the card screen): “Added to Apple Wallet”, then Continue']],
+      clips: ['k-ready'], caps: ['Apple’s button, the Wallet flow, back to “Added”, Continue'], play: 'ready' },
+    { title: 'Notifications arrive quietly from the moment you join', before: 'b-softask', after: 'a-softask', w: 300, h: 649,
+      marks: [[214, 377, '“These already arrive quietly in Notification Center. Turn on to see them on your Lock Screen.”, right under the title'], [224, 611, '“Keep them quiet” (was Not now); Turn on still opens the iOS prompt']], play: 'softask' }];
+  var SEE = [['invite2', 'Kayla’s invite, the pile'], ['invited', 'From her invite to the cannonball'], ['signup', 'Sign up on your own (the new ask)'], ['firstadd', 'Your first add'], ['ready', 'Add to Apple Wallet on “Your card is ready” (option 3)'], ['team', 'Message the founder'], ['inbox', 'The Pool team, pinned in Messages'], ['returning', 'Come back to your account']];
+  var RATE = [['INVITE', 'The invite, messier and fun'], ['ASK', 'What do you share money for (or none: say ask=0)'], ['TEAM', 'Message the founder and the Pool team chat'], ['WALLET', 'Add to Apple Wallet as the main step'], ['OPT', 'When the trust moment happens: 1, 2 or 3 (my pick 3)']];
+  var KEEPS = [['quiet', 'Notifications arrive quietly from the start', 'kc-quiet'], ['kaylanote', 'Kayla’s note on the pile', 'kc-kaylanote'], ['sticker', 'Her face as a sticker', 'kc-sticker'], ['teamreply', 'The example teammate reply', 'kc-teamreply']];
+  var PLAY = { quiet: 'softask', kaylanote: 'invite2', sticker: 'invite2', teamreply: 'team' };
   var PICKS = null;
   var FEEL = { title: 'Feel it', rows: [['feel', 'Feel the ticks and the check’s success']], sw: 'Tap this switch: you should feel a tick',
                note: 'Feel the switch but not the ticks? Your iPhone is on iOS 26.5 or later, where Apple stopped haptics from a page. The app will use real haptics. The water tilts once you allow motion on your first tap.' };

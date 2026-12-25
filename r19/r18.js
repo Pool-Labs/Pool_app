@@ -21,8 +21,9 @@
      gyroscope's light, Messages grows out of it), 2 Sunrise (it rises when a message arrives), 3 Afloat (it floats on water) ---------- */
   var SUN = /^[123]$/.test(qs.get('sun') || '') ? +qs.get('sun') : 1;
   html.setAttribute('data-sun', String(SUN));
-  /* 18g: his first add reads "Add my $50"; &mine=deposit shows "Deposit $50" for his comparison */
-  var MINEW = qs.get('mine') === 'deposit' ? 'deposit' : 'add';
+  /* 18g: his first add reads "Add my $50"; &mine=deposit shows "Deposit $50" for his comparison. R19j: his pick, Deposit, is the default
+     ("Deposit $50"); &mine=add keeps "Add my $50" for comparison */
+  var MINEW = qs.get('mine') === 'add' ? 'add' : 'deposit';
   var VQ = qs.get('v') || '';
   var BOOT = { s: qs.get('s') || '', who: qs.get('who') || 'nia', step: +(qs.get('step') || 1), r: qs.get('r18') || '', p: qs.get('p') || '', first: qs.get('first') === '1',
                app: qs.get('app') !== '0', often: qs.get('often') || '', cover: qs.get('cover') !== '0', col: /^(red|sky|ink|sun)$/.test(qs.get('col') || '') ? qs.get('col') : 'sky' };
@@ -238,7 +239,7 @@
   function msgLabel() { var n = unreadN(); return 'Messages' + (n ? ', ' + n + ' unread' : ''); }
   /* the sun: a 44 target; the ball inside it (the gloss, the light, the ink glyph, the badge) is what moves */
   function msgBtnHTML() {
-    return '<button type="button" class="r18-msgbtn r18-sun--' + SUN + '" data-r18="inbox" aria-label="' + msgLabel() + '"><span class="r18-msgbtn__b"><span class="r18-msgbtn__hi" aria-hidden="true"></span>' + gl('chat') + cntHTML() + '</span></button>';
+    return '<button type="button" class="r18-msgbtn r18-sun--' + SUN + '" data-r18="inbox" aria-label="' + msgLabel() + '"><span class="r18-msgbtn__b"><span class="r18-msgbtn__gl" aria-hidden="true"><span class="r18-msgbtn__hi"></span></span>' + gl('chat') + cntHTML() + '</span></button>';
   }
   function refreshDots() {
     $$('.r18-msgbtn').forEach(function (b) { var d = $('.r18-cnt', b); if (d) { d.remove(); } $('.r18-msgbtn__b', b).insertAdjacentHTML('beforeend', cntHTML()); b.setAttribute('aria-label', msgLabel()); });
@@ -277,15 +278,19 @@
     var lastB = '', lastH = '', lastS = '';
     KT.anim(function (dt) {
       if (!b.isConnected) { return false; }
-      t += dt; var T = KT.T, on = T.on && !calm, k = 1 - Math.exp(-10 * dt);
+      t += dt; var T = KT.T, on = T.on && !calm, k = 1 - Math.exp(-(SUN === 1 ? 7 : 10) * dt); /* 19k: Sunlight eases a touch softer (a 140ms time constant) */
       var tb = 0, th = '';
       if (SUN === 1) {
-        /* 18h: the highlight travels up to 10pt opposite the tilt; the shadow shifts up to 2pt the other way */
+        /* 18h: the highlight travels up to 10pt opposite the tilt; the shadow shifts up to 2pt the other way. R19j (crispness): it is clamped
+           along its own path so the whole reflection stays inside the rim (its centre inside an ellipse 1.5pt in from the ball's edge), it
+           eases at 60fps and snaps the last hundredth of a point, so it settles without jitter */
         var tx = on ? Math.max(-1, Math.min(1, T.g / 0.45)) : 0, ty = on ? Math.max(-1, Math.min(1, T.b / 0.5)) : 0;
-        hx += (-tx * 10 - hx) * k; hy += (-ty * 10 - hy) * k;
-        th = Math.abs(hx) + Math.abs(hy) < 0.05 ? '' : 'translate(' + hx.toFixed(2) + 'px,' + hy.toFixed(2) + 'px)';
-        var sh = (Math.abs(hx) < 0.05 && Math.abs(hy) < 0.05) ? '' : (-hx / 5).toFixed(2) + 'px|' + (-hy / 5).toFixed(2) + 'px';
-        if (sh !== lastS) { lastS = sh; var pr2 = sh.split('|'); ball.style.setProperty('--sunsx', sh ? pr2[0] : '0px'); ball.style.setProperty('--sunsy', sh ? pr2[1] : '0px'); }
+        var gx = -tx * 10, gy = Math.max(-2, Math.min(1.5, -ty * 10)), cs = sunClamp(gx, gy); gx *= cs; gy *= cs; /* a reflection slides along the top band, clear of the glyph */
+        hx += (gx - hx) * k; hy += (gy - hy) * k;
+        if (Math.abs(gx - hx) < 0.01) { hx = gx; } if (Math.abs(gy - hy) < 0.01) { hy = gy; }
+        th = Math.abs(hx) + Math.abs(hy) < 0.05 ? '' : 'translate3d(' + hx.toFixed(2) + 'px,' + hy.toFixed(2) + 'px,0)';
+        var still2 = Math.abs(hx) < 0.05 && Math.abs(hy) < 0.05, ssx = still2 ? 0 : -hx / 5, ssy = still2 ? 0 : -hy / 5, sk = ssx.toFixed(2) + ',' + ssy.toFixed(2);
+        if (sk !== lastS) { lastS = sk; ball.style.setProperty('--sunsx', ssx.toFixed(2) + 'px'); ball.style.setProperty('--sunsy', ssy.toFixed(2) + 'px'); }
       } else if (SUN === 3 && !calm) {
         dx += ((on ? T.g / 0.45 * 3 : 0) - dx) * k;
         tb = 1.5 * Math.sin(2 * Math.PI * t / 4);
@@ -297,6 +302,24 @@
       if (th !== lastH) { lastH = th; hi.style.transform = th; }
       return true;
     });
+  }
+  /* R19j: how far along (gx, gy) the highlight may travel before its edge meets the rim. Exact, not an estimate: every point of its outline
+     must stay 1pt inside the ball's 22 radius (24 points round it, a 14-step bisection). 19k: the highlight is a 14 × 6.5 ellipse resting with
+     its centre at (-5.5, -13.5) from the ball's centre, and it also stops at the badge's edge (the badge sits on the rim at 45°, centre (15.56,
+     -15.56), 11 plus its 2pt cut-out ring), so it never slides under the badge */
+  var HIR = { rx: -5.5, ry: -13.5, a: 7, b: 3.25, R: 22 - 1, bx: 15.56, by: -15.56, br: 13.5 };
+  function hiFits(cx, cy) {
+    for (var i = 0; i < 24; i++) {
+      var p = i * Math.PI / 12, x = cx + HIR.a * Math.cos(p), y = cy + HIR.b * Math.sin(p), qx = x - HIR.bx, qy = y - HIR.by;
+      if (x * x + y * y > HIR.R * HIR.R || qx * qx + qy * qy < HIR.br * HIR.br) { return false; }
+    }
+    return true;
+  }
+  function sunClamp(gx, gy) {
+    if (hiFits(HIR.rx + gx, HIR.ry + gy)) { return 1; }
+    var lo = 0, hi = 1;
+    for (var i = 0; i < 14; i++) { var m = (lo + hi) / 2; if (hiFits(HIR.rx + gx * m, HIR.ry + gy * m)) { lo = m; } else { hi = m; } }
+    return lo;
   }
   /* one ring from the sun (R17's radar ring: 1pt white 50%, 360ms) */
   function sunRing(b, cls) {
@@ -1313,7 +1336,7 @@
   function bump(el, s) { if (!el || calm) { return; } KT.spring({ x0: s, x1: 1, k: 420, c: 2 * 0.6 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { el.style.transform = 'scale(' + v.toFixed(4) + ')'; }, done: function () { el.style.transform = ''; } }); }
   /* ---------- Invite with a link: the share sheet (navigator.share), or the link copied ---------- */
   function shareLink(name, from) {
-    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=19h', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
+    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=19k', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
     tick(); log('share');
     if (navigator.share && !still) { navigator.share(data).catch(function () {}); return; }
     try { if (navigator.clipboard) { navigator.clipboard.writeText(url).catch(function () {}); } } catch (e) {}
@@ -1822,14 +1845,14 @@
       '<div class="r18-mp__v"><p class="k-money r18-mp__a" id="r18mpa">' + money(MP.amt) + '</p><button type="button" class="r17-quiet r18-mp__c" data-r18="minechange">Change</button></div>' + (H19('mineBank') || '') +
       (H19('mineAuto') || ('<ul class="r18-set r18-mset"><li><button type="button" class="r18-set__r r18-swrow" role="switch" data-r18="mineauto" aria-checked="' + MP.auto + '"><span class="r18-set__t"><span>Add ' + esc(money(CABIN.plan.each) + ' ' + every(CABIN.plan)) + '</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li></ul>' +
       '<p class="r18-note">You can stop any time.</p>')) +
-      '<button type="button" class="r17-sun r18-mp__go" data-r18="mineadd" id="r18mpgo">Add ' + money(MP.amt) + '</button></div>';
+      '<button type="button" class="r17-sun r18-mp__go" data-r18="mineadd" id="r18mpgo">' + (MINEW === 'deposit' ? 'Deposit ' : 'Add ') + money(MP.amt) + '</button></div>'; /* R19j: it confirms in the same word */
   }
   function openMine() {
     var K15 = R15K(); if (!K15 || MP.done) { return; }
     var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r18-mpsh', page: sec('pool'), labelledby: 'r18mpt', html: mineHTML(), onClose: function () { MP.sheet = null; } });
     MP.sheet = SH; K15.riseSheet(SH); focusTitle(SH, 'r18mpt'); tick(); log('mine:open');
   }
-  function paintMine() { var el = MP.sheet && MP.sheet.el; if (!el) { return; } $('#r18mpa', el).textContent = money(MP.amt); $('#r18mpgo', el).textContent = 'Add ' + money(MP.amt); $('[data-r18="mineauto"]', el).setAttribute('aria-checked', String(MP.auto)); }
+  function paintMine() { var el = MP.sheet && MP.sheet.el; if (!el) { return; } $('#r18mpa', el).textContent = money(MP.amt); $('#r18mpgo', el).textContent = (MINEW === 'deposit' ? 'Deposit ' : 'Add ') + money(MP.amt); $('[data-r18="mineauto"]', el).setAttribute('aria-checked', String(MP.auto)); }
   /* 18f: Add lands like every add (the locked landing, R14 option 2): "+$50" rises from the composer as your money bubble with "On its way ·
      lands when your bank sends it" (and "· then $20 every week" when the switch is on), your face drops the locked teardrop into the water,
      and the on-its-way layer shows the new money on top. The balance stays $340 until it lands */
@@ -1872,6 +1895,19 @@
     var app = $('#app'), s = sec('r18im');
     if (!s) { s = document.createElement('section'); s.id = 's-r18im'; s.className = 'k-screen r18-im'; s.setAttribute('aria-label', 'Messages'); app.appendChild(s); }
     s.innerHTML = imsgHTML(); s.hidden = false; s.style.opacity = ''; tabs(false); log('imsg');
+    ogVideo(s);
+  }
+  /* R19j: the moving link preview (og:video): when this Pool's mp4 exists (r18/img/og-cabin.mp4, -red.mp4: the water moving), the link plays
+     it muted, looping and inline, its poster the png; still with &still=1 or reduced motion, and the png alone when there is no file */
+  function ogVideo(s) {
+    if (still || calm || !window.fetch) { return; }
+    var img = $('.r18-im__link img', s), src = '../r18/img/' + ogName() + '.mp4'; if (!img) { return; }
+    fetch(src, { method: 'HEAD' }).then(function (r) {
+      if (!r.ok || !img.isConnected || !/video|octet/.test(r.headers.get('content-type') || 'video/mp4')) { log('imsg:png'); return; }
+      var v = document.createElement('video'); v.className = 'r18-im__vid'; v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.poster = img.getAttribute('src'); v.src = src;
+      img.replaceWith(v); var pl = v.play && v.play(); if (pl && pl.catch) { pl.catch(function () {}); } log('imsg:video');
+    }).catch(function () { log('imsg:png'); });
   }
   function imsgTap() {
     var s = sec('r18im'); tick(); log('imsg:tap');
@@ -2239,7 +2275,7 @@
     }
   }
   window.R18 = {
-    sun: SUN, SB: SB, sunrise: sunrise, MP: MP, CABIN: CABIN, addMine: addMine, openMine: openMine, paintMine: paintMine, Card: Card, gl: gl, money: money, every: every, focusTitle: focusTitle, openFirst: openFirst, joinCabin: joinCabin, home: home, makePool: makePool, ME: ME, toast: toast, startPool: function () { startPool(); }, npState: function () { return NP; }, SPL: SPL, play: play, log: LOG, NP: function () { return NP; }, JN: JN, DM: DM, TH: TH, OF: OF, STACK: STACK, MADE: MADE, COLS: COLS,
+    sun: SUN, SB: SB, sunrise: sunrise, minew: MINEW, mineWord: mineWord, MP: MP, CABIN: CABIN, addMine: addMine, openMine: openMine, paintMine: paintMine, Card: Card, gl: gl, money: money, every: every, focusTitle: focusTitle, openFirst: openFirst, joinCabin: joinCabin, home: home, makePool: makePool, ME: ME, toast: toast, startPool: function () { startPool(); }, npState: function () { return NP; }, SPL: SPL, play: play, log: LOG, NP: function () { return NP; }, JN: JN, DM: DM, TH: TH, OF: OF, STACK: STACK, MADE: MADE, COLS: COLS,
     inbox: pushInbox, dm: pushDM, newmsg: openNewMsg, newpool: openNewPool, invite: openInvite, jumpIn: jumpIn, imsg: showImsg, web: showWeb, jump: function () { var b = JN.sheet && $('#r18jump', JN.sheet.el); if (b) { jumpIn(b); } },
     start: startPool, next: npNext, colour: function (k) { var b = NP && $('.r18-sw[data-c="' + k + '"]', NP.sheet.el); if (b) { pickColour(b); } }, cover: setCover, pop: popPage, popAll: popAll,
     feel: function () { var i = 0; var go = function () { tick(true); if (++i < 4) { setTimeout(go, 400); } }; go(); },

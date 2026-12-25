@@ -10,13 +10,13 @@ contrast (18g): CIEDE2000 at every card edge on every surface a card sits on (ch
 clips (ex-NAME.webp, looping, 390 wide) and ex-NAME-strip.png (six frames), each cropped to the part that moves
 review: the panel's webp assets in r18/review/
 checks: listed in check(); prints each and the count. Names, photos, places and amounts are examples."""
-import sys, json, shutil, subprocess, mimetypes, pathlib, re
+import sys, json, shutil, subprocess, mimetypes, pathlib, re, math
 from playwright.sync_api import sync_playwright
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 ARGS = sys.argv[1:]
-KINDS = ('stills', 'clips', 'review', 'checks', 'og', 'wallet')  # wallet: only the 19i checks
+KINDS = ('stills', 'clips', 'review', 'checks', 'og', 'wallet', 'before')  # wallet: only the 19i checks; before: 19j's Before stills (19i, from BEFORE)
 OUT = pathlib.Path(ARGS[0]) if ARGS and ARGS[0] not in KINDS and not ARGS[0].startswith('only=') else pathlib.Path('/home/claude/judge/r19')
 DO = set(a for a in ARGS if a in KINDS) or set(KINDS) - {'wallet'}
 ONLY = set(sum([a[5:].split(',') for a in ARGS if a.startswith('only=')], []))
@@ -32,15 +32,21 @@ RES = []
 SRC = (ROOT / 'r19' / 'r18.js').read_text()
 
 
+BEFORE = pathlib.Path('/tmp/r19i-wt')  # 19j's Before: 19i (8d2b213) as it was, from `git archive 8d2b213 | tar -x -C /tmp/r19i-wt`; served under _before/
+
+
 def handle(route):
     u = route.request.url.split('://', 1)[1].split('/', 1)[1].split('?')[0].split('#')[0]
-    f = ROOT / u
+    f = (BEFORE / u[8:]) if u.startswith('_before/') else ROOT / u
     if f.is_dir():
         f = f / 'index.html'
     route.fulfill(status=200 if f.exists() else 404, body=f.read_bytes() if f.exists() else b'',
                   content_type=mimetypes.guess_type(str(f))[0] or 'application/octet-stream')
 
 
+# 19k: files the prototype probes for and uses only when they exist (a 404 for these is the expected answer, not an error): the Pool's moving
+# og preview (r18/img/og-cabin*.mp4, made by hand), the team's group photo and Hussam's photo (r19/img/team.webp, hussam.webp, swap-in points)
+PROBE = re.compile(r'/r18/img/og-cabin[a-z-]*\.mp4$|/r19/img/(team|hussam)\.webp$')
 CLOCK0 = 1797955200  # 2026-12-22 16:00 UTC, in seconds (Playwright's Python clock takes numbers as seconds)
 
 
@@ -50,7 +56,7 @@ class Session:
                                reduced_motion='reduce' if reduced else 'no-preference')
         pg = self.pg = self.c.new_page(); self.errs = []
         pg.on('pageerror', lambda e: self.errs.append(str(e)))
-        pg.on('console', lambda m: self.errs.append(m.text) if m.type == 'error' else None)
+        pg.on('console', lambda m: self.errs.append(m.text) if m.type == 'error' and not PROBE.search((m.location or {}).get('url') or '') else None)
         pg.route('http://pool.local/**', handle)
         pg.route('https://**', lambda r: r.abort())
         pg.clock.install(time=CLOCK0)  # 19e: a real date (22 Dec 2026, 10:00 in St. Louis), so "ready to spend Sun, Dec 27" reads true
@@ -579,7 +585,7 @@ TARGETS = r"""(function(){var bad=[];[].forEach.call(document.querySelectorAll('
   for(var n=b;n&&n.nodeType===1;n=n.parentElement){var s=getComputedStyle(n);if(s.visibility==='hidden'||s.display==='none'||+s.opacity<0.05||n.inert)return;}
   if(b.closest('#r9p,#r9h,.r12-hz,[aria-hidden=true]'))return;
   if(r.width<43.5||r.height<43.5)bad.push((b.getAttribute('aria-label')||b.textContent.trim()||b.className).slice(0,30)+' '+Math.round(r.width)+'x'+Math.round(r.height));});return bad;})()"""
-SIZES = {('Figtree', 13), ('Figtree', 14), ('Figtree', 16), ('Fraunces', 26), ('Fraunces', 34), ('Titan One', 13), ('Titan One', 20), ('Titan One', 34)}  # Titan One 13: the streak mark's number on a meta line (DESIGN.md)
+SIZES = {('Titan One', 16), ('Figtree', 13), ('Figtree', 14), ('Figtree', 16), ('Fraunces', 26), ('Fraunces', 34), ('Titan One', 13), ('Titan One', 20), ('Titan One', 34)}  # Titan One 13: the streak mark's number on a meta line (DESIGN.md)
 BANNED = ('crew', 'split', 'owes', 'instant', 'fronting', 'chasing', 'interest', 'earn', 'yield')
 EMOJI = re.compile('[\U0001F300-\U0001FAFF☀-➿\U0001F000-\U0001F2FF]')
 
@@ -749,8 +755,8 @@ def matrix(b):
             ogn = 'og-cabin' + ('' if col == 'sky' else '-' + col) + ('' if cov else '-water')
             im = Image.open(ROOT / 'r19' / 'img' / (ogn + '.png')).convert('RGB')
             add('og image', col, cov, card_edges(im, [v * 2 for v in ogr], 2))
-            S = Session(b, A + 's=imsg' + cq, scale=2); S.run(2400)
-            ir = S.ev("(function(){var r=document.querySelector('.r18-im__link img').getBoundingClientRect();return [r.left,r.top,r.width]})()")
+            S = Session(b, A + 's=imsg&still=1' + cq, scale=2); S.run(2400)  # 19j: still, so the link shows the og png (where the mp4 exists it plays in its place)
+            ir = S.ev("(function(){var r=document.querySelector('.r18-im__link img, .r18-im__link video').getBoundingClientRect();return [r.left,r.top,r.width]})()")
             kk = ir[2] / 600
             im = Image.open(io.BytesIO(S.pg.screenshot())).convert('RGB')
             add('Messages mock', col, cov, card_edges(im, [(ir[0] + ogr[0] * kk) * 2, (ir[1] + ogr[1] * kk) * 2, (ir[0] + ogr[2] * kk) * 2, (ir[1] + ogr[3] * kk) * 2], 2 * kk * 2))
@@ -768,6 +774,27 @@ def matrix(b):
     MATRIX[:] = rows
     (OUT / 'contrast.json').write_text(json.dumps(rows, indent=1))
     return rows
+
+
+OGM = "(function(){var v=document.querySelector('.r18-im__link video'),i=document.querySelector('.r18-im__link img');return v?{k:'video',poster:v.getAttribute('poster'),src:v.currentSrc||v.getAttribute('src'),muted:v.muted,loop:v.loop,auto:v.autoplay,pi:v.playsInline}:i?{k:'img',src:i.src,w:i.naturalWidth}:null})()"
+
+
+def og_ok(o, name):
+    """19j: the link shows the Pool's og image: the png, or where its mp4 exists the mp4 playing (muted, looping, inline) with the png as its poster"""
+    if not o:
+        return False
+    if o['k'] == 'img':
+        return o['src'].endswith('/' + name + '.png') and o['w'] == 1200
+    return o['poster'].endswith(name + '.png') and o['src'].endswith('/r18/img/' + name + '.mp4') and o['muted'] and o['loop'] and o['auto'] and o['pi']
+
+
+def CUTPX(S):
+    """19k: the page's colour just outside the badge's ring, with the button hidden for the shot"""
+    import io
+    r = S.ev("(function(){var c=document.querySelector('#s-moments .r18-cnt').getBoundingClientRect();document.querySelector('#s-moments .r18-msgbtn').style.visibility='hidden';return [c.right+3,(c.top+c.bottom)/2]})()")
+    im = Image.open(io.BytesIO(S.pg.screenshot())).convert('RGB'); k = im.width / 390
+    S.ev("document.querySelector('#s-moments .r18-msgbtn').style.visibility=''")
+    return im.getpixel((int(min(389, r[0]) * k), int(max(1, r[1]) * k)))
 
 
 def check(b):
@@ -913,14 +940,25 @@ def check(b):
 
     # ---- where messages live (18e, locked) · 18g: Moments' messages button is a glossy sun with the iOS red count; Home keeps "Just now" ----
     S = Session(b, A + 's=moments', scale=1); S.run(2200)
-    ok('18h · Moments has one messages button at the right of its title row: a glossy sun 44 (the highlight #FFE680 at the top left, #FFD83A, #F2C80F at the lower edge), a 1px white 30% top edge, the hairline-soft shadow (not the float: the tab bar\'s + stays the one raised sun); a crisper gloss 14 × 9, white 70%; the speech-bubble glyph ink (22, a 2pt line); no glow, no rays, no outline',
+    ok('19j · Moments has one messages button at the right of its title row: a glossy sun 44, now a flat top-to-bottom gloss in sun tones only (#FFE680 at the top, #FFD83A, #F2C80F at the lower edge; no radial blob), a 1px white 30% top edge, the hairline-soft shadow (not the float: the tab bar\'s + stays the one raised sun); one hard-edged reflection (19k: 14 × 6.5) in the top band (white 90% to 45%, no blur, no filter), inside a clip the ball\'s own shape and clear of the glyph\'s drawn line; the speech-bubble glyph ink (22, a 2pt line); no glow, no rays, no outline',
        S.ev("""(function(){var h=document.querySelector('#s-moments .p8-head'),b=h&&h.querySelector('.r18-msgbtn');if(!b||h.querySelectorAll('.r18-msgbtn').length!==1)return false;var ball=b.querySelector('.r18-msgbtn__b'),r=ball.getBoundingClientRect(),br=b.getBoundingClientRect(),t=h.querySelector('.k-title').getBoundingClientRect(),cs=getComputedStyle(ball),g=b.querySelector('svg'),gs=getComputedStyle(g),bs=getComputedStyle(b),sh=cs.boxShadow;
-         return Math.round(r.width)===44&&Math.round(r.height)===44&&br.width>=44&&br.height>=44&&r.left>t.right&&/radial-gradient/.test(cs.backgroundImage)&&/rgb\\(255, 230, 128\\)/.test(cs.backgroundImage)&&/rgb\\(255, 216, 58\\)/.test(cs.backgroundImage)&&/rgb\\(242, 200, 15\\)/.test(cs.backgroundImage)&&
-           /rgba\\(255, 255, 255, 0\\.3\\) 0px 1px 0px 0px inset/.test(sh)&&!/-12px|30px/.test(sh)&&/1\\.5px/.test(sh)&&(function(){var hi=b.querySelector('.r18-msgbtn__hi'),hr=hi.getBoundingClientRect(),hs=getComputedStyle(hi);return Math.round(hr.width)===14&&Math.round(hr.height)===9&&/rgba\\(255, 255, 255, 0\\.7\\)/.test(hs.backgroundImage)})()&&!/rgba?\\(255, 2[0-9][0-9], [0-9]+[^)]*\\) 0px 0px [1-9]/.test(sh)&&gs.color==='rgb(23, 43, 71)'&&Math.round(g.getBoundingClientRect().width)===22&&gs.strokeWidth==='2px'&&bs.outlineStyle==='none'&&bs.backgroundImage==='none'&&!b.querySelector('.r18-rays')})()"""),
-       S.ev("(function(){var b=document.querySelector('#s-moments .r18-msgbtn .r18-msgbtn__b'),cs=getComputedStyle(b);return [cs.backgroundImage,cs.boxShadow]})()"))
-    ok('18h · …the unread count is the iOS badge: glossy red, "2" in white Figtree 13 bold (13 stays the floor), 22 tall and at least 22 wide, a 2pt ring in the page\'s colour (sky 2), at the sun\'s top right; the button\'s label carries the count ("Messages, 2 unread")', S.ev("""(function(){var b=document.querySelector('#s-moments .r18-msgbtn'),c=b.querySelector('.r18-cnt');if(!c||b.querySelector('.r18-dot'))return false;var r=c.getBoundingClientRect(),br=b.querySelector('.r18-msgbtn__b').getBoundingClientRect(),cs=getComputedStyle(c);
-      return c.textContent==='2'&&Math.round(r.height)===22&&Math.round(r.width)>=22&&/gradient/.test(cs.backgroundImage)&&/rgb\\(2[0-9][0-9], [0-9]{1,2}, [0-9]{1,2}\\)/.test(cs.backgroundImage)&&cs.color==='rgb(255, 255, 255)'&&cs.fontSize==='13px'&&cs.fontWeight==='700'&&cs.fontFamily.indexOf('Figtree')>=0&&/rgb\\(169, 228, 255\\) 0px 0px 0px 2px/.test(cs.boxShadow)&&r.right>br.right-4&&r.top<br.top+4&&c.getAttribute('aria-hidden')==='true'&&b.getAttribute('aria-label')==='Messages, 2 unread'})()"""),
-       S.ev("(function(){var c=document.querySelector('#s-moments .r18-cnt'),cs=getComputedStyle(c);return [cs.backgroundImage,cs.boxShadow,cs.fontSize]})()"))
+         var hi=b.querySelector('.r18-msgbtn__hi'),gl=hi.parentElement,hr=hi.getBoundingClientRect(),hs=getComputedStyle(hi),gls=getComputedStyle(gl),gr=g.getBoundingClientRect(),gp=(g.querySelector('path')||g).getBoundingClientRect();
+         return Math.round(r.width)===44&&Math.round(r.height)===44&&br.width>=44&&br.height>=44&&r.left>t.right&&/^linear-gradient/.test(cs.backgroundImage)&&!/radial/.test(cs.backgroundImage)&&/rgb\\(255, 230, 128\\)/.test(cs.backgroundImage)&&/rgb\\(255, 216, 58\\)/.test(cs.backgroundImage)&&/rgb\\(242, 200, 15\\)/.test(cs.backgroundImage)&&
+           /rgba\\(255, 255, 255, 0\\.3\\) 0px 1px 0px 0px inset/.test(sh)&&!/-12px|30px/.test(sh)&&/1\\.5px/.test(sh)&&
+           Math.round(hr.width)===14&&Math.abs(hr.height-6.5)<0.3&&/^linear-gradient/.test(hs.backgroundImage)&&/rgba\\(255, 255, 255, 0\\.9\\)/.test(hs.backgroundImage)&&/rgba\\(255, 255, 255, 0\\.45\\)/.test(hs.backgroundImage)&&hs.filter==='none'&&hs.boxShadow==='none'&&
+           gl.classList.contains('r18-msgbtn__gl')&&gls.overflow==='hidden'&&gls.borderRadius==='50%'&&hr.bottom<gp.top-1&&
+           !/rgba?\\(255, 2[0-9][0-9], [0-9]+[^)]*\\) 0px 0px [1-9]/.test(sh)&&gs.color==='rgb(23, 43, 71)'&&Math.round(gr.width)===22&&gs.strokeWidth==='2px'&&bs.outlineStyle==='none'&&bs.backgroundImage==='none'&&!b.querySelector('.r18-rays')})()"""),
+       S.ev("(function(){var b=document.querySelector('#s-moments .r18-msgbtn .r18-msgbtn__b'),cs=getComputedStyle(b),hi=document.querySelector('#s-moments .r18-msgbtn__hi'),hr=hi.getBoundingClientRect();return [cs.backgroundImage,cs.boxShadow,getComputedStyle(hi).backgroundImage,hr.width,hr.height]})()"))
+    BADGE = """(function(){var b=document.querySelector('#s-moments .r18-msgbtn'),c=b.querySelector('.r18-cnt');if(!c||b.querySelector('.r18-dot'))return null;var r=c.getBoundingClientRect(),br=b.querySelector('.r18-msgbtn__b').getBoundingClientRect(),cs=getComputedStyle(c);
+      var cx=(r.left+r.right)/2-(br.left+br.right)/2,cy=(r.top+r.bottom)/2-(br.top+br.bottom)/2,R=br.width/2,d=Math.sqrt(cx*cx+cy*cy),ang=Math.atan2(-cy,cx)*180/Math.PI,rr=r.height/2+2,
+        a1=rr*rr*Math.acos(Math.min(1,(d*d+rr*rr-R*R)/(2*d*rr))),a2=R*R*Math.acos(Math.min(1,(d*d+R*R-rr*rr)/(2*d*R))),a3=0.5*Math.sqrt(Math.max(0,(-d+rr+R)*(d+rr-R)*(d-rr+R)*(d+rr+R)));
+      return {t:c.textContent,h:Math.round(r.height),w:Math.round(r.width),img:cs.backgroundImage,bg:cs.backgroundColor,col:cs.color,fs:cs.fontSize,fw:cs.fontWeight,ff:cs.fontFamily.indexOf('Figtree')>=0,sh:cs.boxShadow,d:+(d-R).toFixed(2),ang:+ang.toFixed(1),share:+((a1+a2-a3)/(Math.PI*R*R)).toFixed(3),hid:c.getAttribute('aria-hidden'),lab:b.getAttribute('aria-label')}})()"""
+    bg_ = S.ev(BADGE)
+    ring = tuple(int(x) for x in re.findall(r'\d+', bg_['sh'])[:3]) if bg_ else (0, 0, 0)
+    page = CUTPX(S)
+    ok('19k · …the unread count is the iOS badge: flat iOS red #FF3B30, "2" in white Figtree 13 bold (13 stays the floor), 22 tall and at least 22 wide, its centre on the ball\'s rim at 45° (%s°, covering %s of the ball, at most a quarter), a 2pt ring in the colour of the page under it, so it reads as a cut-out (ring %s, page %s, ΔE00 %.1f ≤ 3); the button\'s label carries the count ("Messages, 2 unread")' % (bg_ and bg_['ang'], bg_ and bg_['share'], ring, page, de00(ring, page)),
+       bool(bg_) and bg_['t'] == '2' and bg_['h'] == 22 and bg_['w'] >= 22 and bg_['img'] == 'none' and bg_['bg'] == 'rgb(255, 59, 48)' and bg_['col'] == 'rgb(255, 255, 255)' and bg_['fs'] == '13px' and bg_['fw'] == '700' and bg_['ff'] and '0px 0px 0px 2px' in bg_['sh']
+       and abs(bg_['d']) <= 1 and abs(bg_['ang'] - 45) <= 3 and bg_['share'] <= 0.25 and de00(ring, page) <= 3 and bg_['hid'] == 'true' and bg_['lab'] == 'Messages, 2 unread', bg_)
     tapc(S, '.r18-msgbtn', ms=800)
     ok('it pushes Messages (‹ Moments, no tab bar): the title, New message, Search, Requests, then people only', S.ev("""(function(){var s=document.getElementById('s-inbox');if(!s||s.hidden)return false;
       return s.querySelector('.k-title').textContent==='Messages'&&/Moments/.test(s.querySelector('.r17-back').textContent)&&document.getElementById('tabbar').classList.contains('is-hidden')&&!!s.querySelector('[data-r18=newmsg]')&&s.querySelector('#r18ibq').placeholder==='Search'&&!!s.querySelector('.r18-row--req')&&s.querySelectorAll('#r18ibl [data-k=pool]').length===0&&s.querySelectorAll('#r18ibl [data-k=dm]').length===4})()"""))
@@ -946,8 +984,20 @@ def check(b):
     S = Session(b, A + 's=moments&sun=1', scale=1); S.run(2200)
     rest = samp(S, HI, 800) + samp(S, BALL, 400)
     SHX = "(function(){var b=document.querySelector('#s-moments .r18-msgbtn__b');return [parseFloat(b.style.getPropertyValue('--sunsx'))||0,parseFloat(b.style.getPropertyValue('--sunsy'))||0]})()"
-    S.ev(TILT % ('true', 0.45, 0.25)); a = samp(S, HI, 700)[-1]; sa = S.ev(SHX); S.ev(TILT % ('true', -0.45, -0.25)); c = samp(S, HI, 700)[-1]; sc_ = S.ev(SHX); S.ev(TILT % ('false', 0, 0)); S.run(700)
-    ok('18h · sun 1, Sunlight: still at rest without motion; tilted, the crisper highlight travels opposite the tilt up to 10pt (tilt right: %s; tilt left: %s) and the shadow shifts up to 2pt the other way (%s; %s)' % (a, c, sa, sc_), all(r in ([0, 0], [1, 0, 0]) for r in rest) and a[0] < -8 and c[0] > 8 and max(abs(v) for v in a + c) <= 10.01 and sa[0] > 1.5 and sc_[0] < -1.5 and max(abs(v) for v in sa + sc_) <= 2.01, (rest[:2], a, c, sa, sc_))
+    # 19j: every frame of a tilt one way, back, and the other way: the reflection's whole outline stays inside the rim (1pt in), it moves in small
+    # steps (60fps easing), and once the phone holds still it holds still (the last 12 frames the same, no jitter)
+    HIF = "(function(){var b=document.querySelector('#s-moments .r18-msgbtn__b'),h=document.querySelector('#s-moments .r18-msgbtn__hi'),br=b.getBoundingClientRect(),hr=h.getBoundingClientRect(),cx=hr.left+hr.width/2-(br.left+br.width/2),cy=hr.top+hr.height/2-(br.top+br.height/2),a=hr.width/2,e=hr.height/2,m=0,cr=document.querySelector('#s-moments .r18-cnt').getBoundingClientRect(),bx=(cr.left+cr.right)/2-(br.left+br.width/2),by=(cr.top+cr.bottom)/2-(br.top+br.height/2),bc=99;for(var i=0;i<48;i++){var p=i*Math.PI/24,x=cx+a*Math.cos(p),y=cy+e*Math.sin(p);m=Math.max(m,Math.sqrt(x*x+y*y));bc=Math.min(bc,Math.sqrt((x-bx)*(x-bx)+(y-by)*(y-by))-cr.height/2-2)}var t=getComputedStyle(h).transform,v=t==='none'?[0,0,0,0,0,0]:t.replace(/^matrix\\(|\\)$/g,'').split(',').map(Number);return [+v[4].toFixed(2),+v[5].toFixed(2),+m.toFixed(2),t.indexOf('matrix3d')<0,+bc.toFixed(2)]})()"
+    S.ev(TILT % ('true', 0.45, 0.25)); fa = samp(S, HIF, 1500); a = fa[-1][:2]; sa = S.ev(SHX)
+    S.ev(TILT % ('true', 0, 0)); fb = samp(S, HIF, 1500)
+    S.ev(TILT % ('true', -0.45, -0.25)); fc = samp(S, HIF, 1500); c = fc[-1][:2]; sc_ = S.ev(SHX)
+    S.ev(TILT % ('true', 0.45, -0.25)); fd = samp(S, HIF, 1500); d4 = fd[-1][:2]
+    S.ev(TILT % ('true', -0.45, 0.25)); fe = samp(S, HIF, 1500); e4 = fe[-1][:2]
+    S.ev(TILT % ('false', 0, 0)); ff = samp(S, HIF, 1500)
+    allf = fa + fb + fc + fd + fe + ff
+    rim = max(x[2] for x in allf); bclear = min(x[4] for x in allf); step = max(math.hypot(allf[i][0] - allf[i - 1][0], allf[i][1] - allf[i - 1][1]) for i in range(1, len(allf)))
+    calm = all(len(set((x[0], x[1]) for x in seg[-12:])) == 1 for seg in (fa, fb, fc, fd, fe, ff))
+    ok('19k · sun 1, Sunlight: still at rest without motion; tilted, the reflection slides opposite the tilt (tilt right: %s; tilt left: %s; right and back: %s; left and forward: %s), at most 10pt, its whole outline never past the rim on any of %d frames (furthest point %.2f of the 22 radius; the clamp keeps 1pt in) and never under the badge (closest %.2fpt outside its ring), in eased steps (largest %.2fpt a 24fps frame), settling without jitter; the shadow shifts the other way, at most 2pt (%s; %s)' % (a, c, d4, e4, len(allf), rim, bclear, step, sa, sc_),
+       all(r in ([0, 0], [1, 0, 0]) for r in rest) and a[0] < -1.5 and c[0] > 0.3 and d4[0] < -1.5 and e4[0] > 0.3 and max(abs(v) for v in a[:1] + c[:1] + d4[:1] + e4[:1]) <= 10.01 and rim <= 21.05 and bclear >= -0.05 and step <= 3.6 and calm and ff[-1][:2] == [0, 0] and all(x[3] for x in allf) and sa[0] > 0 and sc_[0] < 0 and max(abs(v) for v in sa + sc_) <= 2.01, (rest[:2], a, c, d4, e4, rim, step, calm, ff[-1], sa, sc_))
     S.ev("R18.log.length=0"); S.ev(PDOWN); pr = samp(S, BALL, 250)[-1]; L = S.ev(LOGJS)
     ok('18g · …press: it squishes to 0.9 with a light haptic (a tick)', abs(pr[0] - 0.9) < 0.02 and 'sun:press:1' in L and 'tick' in L, (pr, L))
     S.close()
@@ -1168,8 +1218,8 @@ def check(b):
 
     # ---- the invite ----
     S = Session(b, A + 's=imsg', scale=1); S.run(2200)
-    ok('the link in Messages: Kayla\'s grey bubbles (#E9E9EB), the rich link (the og image, "Kayla invited you to Cabin weekend" 14 bold, "poolapp.co" 13 ink 3), "made us a Pool for the cabin, get in", one caption "Example · how the invite arrives"', S.ev("""(function(){var s=document.getElementById('s-r18im'),l=s.querySelector('.r18-im__link'),b=s.querySelector('.r18-im__lt b'),d=s.querySelector('.r18-im__lt span'),i=l.querySelector('img');
-      return getComputedStyle(l).backgroundColor==='rgb(233, 233, 235)'&&b.textContent==='Kayla invited you to Cabin weekend'&&getComputedStyle(b).fontSize==='14px'&&getComputedStyle(b).fontWeight==='700'&&d.textContent==='poolapp.co'&&getComputedStyle(d).fontSize==='13px'&&i.naturalWidth===1200&&s.querySelector('.r18-im__bub').textContent==='made us a Pool for the cabin, get\\u00a0in'&&s.querySelector('.r18-im__cap').textContent==='Example · how the invite arrives'})()"""))
+    ok('the link in Messages: Kayla\'s grey bubbles (#E9E9EB), the rich link (the og image, "Kayla invited you to Cabin weekend" 14 bold, "poolapp.co" 13 ink 3), "made us a Pool for the cabin, get in", one caption "Example · how the invite arrives"', S.ev("""(function(){var s=document.getElementById('s-r18im'),l=s.querySelector('.r18-im__link'),b=s.querySelector('.r18-im__lt b'),d=s.querySelector('.r18-im__lt span'),i=l.querySelector('img'),v=l.querySelector('video');
+      return getComputedStyle(l).backgroundColor==='rgb(233, 233, 235)'&&b.textContent==='Kayla invited you to Cabin weekend'&&getComputedStyle(b).fontSize==='14px'&&getComputedStyle(b).fontWeight==='700'&&d.textContent==='poolapp.co'&&getComputedStyle(d).fontSize==='13px'&&(i?i.naturalWidth===1200:(!!v&&/og-cabin\\.png$/.test(v.getAttribute('poster'))))&&s.querySelector('.r18-im__bub').textContent==='made us a Pool for the cabin, get\\u00a0in'&&s.querySelector('.r18-im__cap').textContent==='Example · how the invite arrives'})()"""))
     tapc(S, '[data-r18="imlink"]', ms=1000)
     ok('tap the link: with Pool, the app opens to the invite sheet over Home (stepped back, dimmed), never over the Pool\'s chat', S.ev("!!document.querySelector('.r18-invsh')&&document.getElementById('s-home').classList.contains('is-back')&&P8.screen()==='home'"))
     ok('the invite sheet: Kayla\'s face 40 and "Kayla invited you", the card (the trail cover, the sky band, "Cabin weekend", $340, "3 in"), the going row (faces 28), the one 13 line "Your own card. Money moves only when you add it.", sun Jump in, quiet "Not now"', S.ev("""(function(){var s=document.querySelector('.r18-invsh'),f=s.querySelector('.r18-inv__who img').getBoundingClientRect(),c=s.querySelector('.r18-card');var t=s.querySelector('.r18-inv__trust');
@@ -1228,19 +1278,19 @@ def check(b):
     one = S.ev("!!document.querySelector('#cstream .r18-stkrow .r18-stkm')&&!document.getElementById('r18hi')"); S.run(1600); L = S.ev(LOGJS)
     ok('the first minute\'s sticker: it slaps into the chat as your first message (96, right-aligned), a thump; the pill and its line go; 1.4s later Kayla\'s "JORDAN", a tick', one and 0 <= idx(L, 'hi:pool:landed') < idx(L, 'hi:reply') and S.ev("(function(){var l=[].filter.call(document.querySelectorAll('#cstream > *'),function(e){return e.getAttribute('data-who')==='maya'});return l.length&&/JORDAN/.test(l[l.length-1].textContent)})()"), L)
     S.run(900)
-    ok('18g · under Kayla\'s reply, one centred quiet line (14 ink 2) "Kayla set $50 each to start, then $20 every week" and a quiet "Add my $50" (44; never "Set up mine"); nothing sun', S.ev("""(function(){var m=document.getElementById('r18mine');if(!m)return false;var p=m.querySelector('p'),b=m.querySelector('[data-r18=mine]'),cs=getComputedStyle(p);
-      return p.textContent==='Kayla set $50 each to start, then $20 every week'&&cs.fontSize==='14px'&&cs.color==='rgb(78, 91, 110)'&&cs.textAlign==='center'&&b.textContent==='Add my $50'&&!/Set up mine/.test(document.getElementById('s-pool').textContent)&&b.classList.contains('r17-quiet')&&Math.round(b.getBoundingClientRect().height)===44&&!document.querySelector('#s-pool .r17-sun')})()"""))
+    ok('19j · under Kayla\'s reply, one centred quiet line (14 ink 2) "Kayla set $50 each to start, then $20 every week" and a quiet "Deposit $50" (44; his WORDS pick; never "Set up mine"); nothing sun', S.ev("""(function(){var m=document.getElementById('r18mine');if(!m)return false;var p=m.querySelector('p'),b=m.querySelector('[data-r18=mine]'),cs=getComputedStyle(p);
+      return p.textContent==='Kayla set $50 each to start, then $20 every week'&&cs.fontSize==='14px'&&cs.color==='rgb(78, 91, 110)'&&cs.textAlign==='center'&&b.textContent==='Deposit $50'&&!/Set up mine/.test(document.getElementById('s-pool').textContent)&&b.classList.contains('r17-quiet')&&Math.round(b.getBoundingClientRect().height)===44&&!document.querySelector('#s-pool .r17-sun')})()"""))
     S.ev("(function(){var sc=document.getElementById('bscroll');sc.scrollTop=sc.scrollHeight})()"); S.run(200); tapc(S, '[data-r18="mine"]', ms=900)
-    ok('18h · Add my $50 opens "Add to Cabin weekend" on the sky (26; never "Your part"): $50 in Titan One 34 with a quiet Change; a standard switch, off, "Add $20 every week"; "You can stop any time." (13 ink 3); sun Add $50', S.ev("""(function(){var s=document.querySelector('.r18-mpsh');if(!s)return false;var a=s.querySelector('#r18mpa'),sw=s.querySelector('[data-r18=mineauto]'),n=s.querySelector('.r18-note');
-      return s.querySelector('#r18mpt').textContent==='Add to Cabin weekend'&&!/Your part/.test(s.textContent)&&a.textContent==='$50'&&getComputedStyle(a).fontFamily.indexOf('Titan One')>=0&&getComputedStyle(a).fontSize==='34px'&&s.querySelector('[data-r18=minechange]').textContent==='Change'&&sw.getAttribute('aria-checked')==='false'&&/Add \\$20 every week/.test(sw.textContent)&&n.textContent==='You can stop any time.'&&getComputedStyle(n).fontSize==='13px'&&document.getElementById('r18mpgo').textContent==='Add $50'&&/rgb\\(169, 228, 255\\)/.test(getComputedStyle(s).backgroundImage)})()"""))
+    ok('19j · Deposit $50 opens "Add to Cabin weekend" on the sky (26; never "Your part"): $50 in Titan One 34 with a quiet Change; a standard switch, off, "Add $20 every week"; "You can stop any time." (13 ink 3); sun Deposit $50', S.ev("""(function(){var s=document.querySelector('.r18-mpsh');if(!s)return false;var a=s.querySelector('#r18mpa'),sw=s.querySelector('[data-r18=mineauto]'),n=s.querySelector('.r18-note');
+      return s.querySelector('#r18mpt').textContent==='Add to Cabin weekend'&&!/Your part/.test(s.textContent)&&a.textContent==='$50'&&getComputedStyle(a).fontFamily.indexOf('Titan One')>=0&&getComputedStyle(a).fontSize==='34px'&&s.querySelector('[data-r18=minechange]').textContent==='Change'&&sw.getAttribute('aria-checked')==='false'&&/Add \\$20 every week/.test(sw.textContent)&&n.textContent==='You can stop any time.'&&getComputedStyle(n).fontSize==='13px'&&document.getElementById('r18mpgo').textContent==='Deposit $50'&&/rgb\\(169, 228, 255\\)/.test(getComputedStyle(s).backgroundImage)})()"""))
     tapc(S, '[data-r18="mineauto"]', ms=300)
     S.ev("R18.log.length=0"); tapc(S, '#r18mpgo'); S.run(3400); L = S.ev(LOGJS)
-    ok('18f · Add $50 lands like every add (the locked landing): the sheet drops, "+$50" rises as your money bubble with "On its way · lands when your bank sends it · then $20 every week", your face drops the locked teardrop, the on-its-way layer shows it, and the balance stays $340 (no receipt row)', 0 <= idx(L, 'mine:add') < idx(L, 'mine:bubble') < idx(L, 'mine:drop') < idx(L, 'mine:landed') and S.ev("""(function(){var st=document.getElementById('cstream'),b=st.querySelector('.b-mb[data-m=cmine] .r14-mb'),cap=st.querySelector('.b-mb[data-m=cmine] .r14-mb__c');return !!b&&/\\+\\$50/.test(b.textContent)&&cap.textContent==='On its way · lands when your bank sends it · then $20 every week'&&document.querySelector('#s-pool #pbal').textContent==='$340'&&!st.querySelector('.b-rc[data-m=cmine]')&&!document.getElementById('r18mine')&&!document.querySelector('.r18-mpsh')&&S.pend.cabin===50&&Math.abs(document.getElementById('bsea')._F.tg-R13B.level('cabin'))<0.5})()""".replace('S.pend', 'P8.x().S.pend')), L)
+    ok('18f · Deposit $50 lands like every add (the locked landing): the sheet drops, "+$50" rises as your money bubble with "On its way · lands when your bank sends it · then $20 every week", your face drops the locked teardrop, the on-its-way layer shows it, and the balance stays $340 (no receipt row)', 0 <= idx(L, 'mine:add') < idx(L, 'mine:bubble') < idx(L, 'mine:drop') < idx(L, 'mine:landed') and S.ev("""(function(){var st=document.getElementById('cstream'),b=st.querySelector('.b-mb[data-m=cmine] .r14-mb'),cap=st.querySelector('.b-mb[data-m=cmine] .r14-mb__c');return !!b&&/\\+\\$50/.test(b.textContent)&&cap.textContent==='On its way · lands when your bank sends it · then $20 every week'&&document.querySelector('#s-pool #pbal').textContent==='$340'&&!st.querySelector('.b-rc[data-m=cmine]')&&!document.getElementById('r18mine')&&!document.querySelector('.r18-mpsh')&&S.pend.cabin===50&&Math.abs(document.getElementById('bsea')._F.tg-R13B.level('cabin'))<0.5})()""".replace('S.pend', 'P8.x().S.pend')), L)
     S.close()
-    S = Session(b, A + 's=pool&p=cabin&first=1&mine=deposit', scale=1); S.run(2200); hi_reply(S); S.run(900)
-    ok('18g · &mine=deposit: the same quiet button reads "Deposit $50" (never "pay my portion" or "put in"); the line above and "Your part" stay', S.ev("""(function(){var m=document.getElementById('r18mine');if(!m)return false;return m.querySelector('[data-r18=mine]').textContent==='Deposit $50'&&m.querySelector('p').textContent==='Kayla set $50 each to start, then $20 every week'})()""") and not re.search(r'pay my portion|put in\b', re.sub(r'/\*.*?\*/', '', SRC, flags=re.S), re.I))
+    S = Session(b, A + 's=pool&p=cabin&first=1&mine=add', scale=1); S.run(2200); hi_reply(S); S.run(900)
+    ok('19j · &mine=add keeps 18g\'s words: the same quiet button reads "Add my $50" (never "pay my portion" or "put in"); the line above stays', S.ev("""(function(){var m=document.getElementById('r18mine');if(!m)return false;return m.querySelector('[data-r18=mine]').textContent==='Add my $50'&&m.querySelector('p').textContent==='Kayla set $50 each to start, then $20 every week'})()""") and not re.search(r'pay my portion|put in\b', re.sub(r'/\*.*?\*/', '', SRC, flags=re.S), re.I))
     mine_scroll(S); tapc(S, '[data-r18="mine"]', ms=900)
-    ok('18g · …and it opens "Add to Cabin weekend"', S.ev("!!document.querySelector('.r18-mpsh')&&document.getElementById('r18mpt').textContent==='Add to Cabin weekend'"))
+    ok('19j · …and it opens "Add to Cabin weekend", its sun "Add $50"', S.ev("!!document.querySelector('.r18-mpsh')&&document.getElementById('r18mpt').textContent==='Add to Cabin weekend'&&document.getElementById('r18mpgo').textContent==='Add $50'"))
     S.close()
 
     # ---- 18g · public plans are Hangouts (&name=public: Public Pools); a Pool always holds money; nothing visible says "open Pool" ----
@@ -1271,11 +1321,13 @@ def check(b):
       return c.classList.contains('is-water')&&ph.hidden&&k>=0.2&&k<=0.3&&!!F.o.line&&F.o.deep!==F.o.color&&n.top-cr.top>=mx+4&&c.querySelector('.r18-card__name').textContent==='Cabin weekend'&&c.querySelector('.r18-card__amt').textContent==='$340'&&c.querySelector('.r18-card__meta').textContent==='3 in'&&getComputedStyle(c.querySelector('.r18-card__faces')).display==='none'&&!!document.querySelector('.r18-invsh .r18-going__f')})()"""), S.ev("(function(){var c=document.querySelector('.r18-invsh .r18-card'),F=c._r18C.F;return [(c.offsetHeight-F.lv)/c.offsetHeight]})()"))
     S.close()
     S = Session(b, A + 's=imsg&cover=0', scale=1); S.run(2200)
-    ok('…and in Messages its bubble carries the water og image (img/og-cabin-water.png)', S.ev("/og-cabin-water\\.png/.test(document.querySelector('.r18-im__link img').src)&&document.querySelector('.r18-im__link img').naturalWidth===1200"))
+    o = S.ev(OGM)
+    ok('…and in Messages its bubble carries the water og image (img/og-cabin-water.png; 19j: its mp4 playing, the png as poster, when the mp4 exists: %s)' % (o and o['k']), og_ok(o, 'og-cabin-water'), o)
     S.close()
     for q, f in (('&col=red', 'og-cabin-red'), ('&col=ink&cover=0', 'og-cabin-ink-water'), ('&col=sun', 'og-cabin-sun')):
         S = Session(b, A + 's=imsg' + q, scale=1); S.run(2200)
-        ok('18g · the Messages mock shows the og image of the Pool it invites to (%s: %s.png)' % (q[1:], f), S.ev("(function(){var i=document.querySelector('.r18-im__link img');return new RegExp('/%s\\\\.png').test(i.src)&&i.naturalWidth===1200})()" % f))
+        o = S.ev(OGM)
+        ok('18g · the Messages mock shows the og image of the Pool it invites to (%s: %s.png; 19j: %s)' % (q[1:], f, o and o['k']), og_ok(o, f), o)
         S.close()
     # 18i · the no-cover fill rule: the air only where a sky card sits on the app's sky; everywhere else the water fills to the card's top edge
     FILL = """(function(sel){var c=document.querySelector(sel);if(!c)return null;var C=c._r18C,F=C.F,H=c.offsetHeight,bg=getComputedStyle(c.querySelector('.r18-card__bg')).backgroundImage;return {full:c.classList.contains('is-full'),k:+((H-F.lv)/H).toFixed(3),bg:bg.slice(0,30),col:C.col}})"""
@@ -1311,7 +1363,7 @@ def check(b):
     tapc(S, '.r18-web .r17-sun', ms=900)
     ok('…its button (R19): Pool opens on Kayla\'s invite, the welcome turned into it (a deferred deep link)', S.ev("!!document.querySelector('#s-r19ob:not([hidden]) .r19-pg--welcome.is-invite')"))
     S.close()
-    for f, img, fwd in (('j', 'og-cabin', 's=invite&amp;v=19h'), ('j2', 'og-cabin-water', 's=invite&amp;cover=0&amp;v=19h'), ('j3', 'og-cabin-red', 's=invite&amp;col=red&amp;v=19h')):
+    for f, img, fwd in (('j', 'og-cabin', 's=invite&amp;v=19k'), ('j2', 'og-cabin-water', 's=invite&amp;cover=0&amp;v=19k'), ('j3', 'og-cabin-red', 's=invite&amp;col=red&amp;v=19k')):
         jp = (ROOT / 'r19' / f / 'index.html').read_text() if (ROOT / 'r19' / f / 'index.html').exists() else ''
         ok('the link page /r18/%s/: og:title "Kayla invited you to Cabin weekend", og:description "Jump in on Pool · Example", og:image the absolute 1200 × 630 %s.png, forwarding to /r18/?%s' % (f, img, fwd.replace('&amp;', '&')),
            'content="Kayla invited you to Cabin weekend"' in jp and 'content="Jump in on Pool · Example"' in jp and ('https://pool-app-prototypes.vercel.app/r19/img/%s.png"' % img) in jp and fwd in jp and fwd.replace('&amp;', '&') in jp and not any(('v=18' + x) in jp for x in 'abcdefgh') and Image.open(ROOT / 'r19' / 'img' / (img + '.png')).size == (1200, 630))
@@ -1415,8 +1467,8 @@ def check(b):
     ok('Pool always has a capital P in r18.js\'s words', not [w for w in lowp if w], lowp[:5])
     sw = (ROOT / 'r19' / 'switcher.js').read_text()
     ok('18e · no msg param anywhere in r18/ (the code, the panel, the deep links, the harness\'s links); no older file reads msg; no ?opt=', "get('msg')" not in SRC and 'msg=' not in SRC and 'msg=' not in sw and "R18.msg" not in sw and not [x for x in re.findall(r"A \+ '[^']*'", (ROOT / 'r19' / 'tools' / 'judge.py').read_text()) if 'msg=' in x] and "qs.get('opt')" not in SRC and not any("get('msg')" in (ROOT / 'r19' / f).read_text() for f in ('app.js', 'r12.js', 'r13c.js', 'r14.js', 'r15.js', 'r16.js', 'r17.js', 'discover.js', 'kit.js')))
-    ok('18e · the card fill on joining is cut (no fill on Jump in); the cannonball and the first minute\'s offer (Add my $50) are in', 'C.fill(' not in SRC.split('function jumpIn')[1].split('function splash')[0] and 'function splash(' in SRC and 'function addMine(' in SRC)
-    ok('18g · no "Set up mine" a screen can show in r18.js (it reads "Add my $50"; "Deposit $50" with &mine=deposit)', not [w for w in re.findall(r"'((?:[^'\\\n]|\\.)*)'", re.sub(r'/\*.*?\*/', '', SRC, flags=re.S)) if re.search(r'set up mine', w, re.I)] and "'Add my '" in SRC and "'Deposit '" in SRC)
+    ok('18e · the card fill on joining is cut (no fill on Jump in); the cannonball and the first minute\'s offer (Deposit $50) are in', 'C.fill(' not in SRC.split('function jumpIn')[1].split('function splash')[0] and 'function splash(' in SRC and 'function addMine(' in SRC)
+    ok('19j · no "Set up mine" a screen can show in r18.js (it reads "Deposit $50"; "Add my $50" with &mine=add)', not [w for w in re.findall(r"'((?:[^'\\\n]|\\.)*)'", re.sub(r'/\*.*?\*/', '', SRC, flags=re.S)) if re.search(r'set up mine', w, re.I)] and "'Add my '" in SRC and "'Deposit '" in SRC)
     # DESIGN.md: R18 through the gate
     dm = (ROOT / 'DESIGN.md').read_text()
     ok('DESIGN.md has R18 (18g) through the gate: the Messages sun (icon-button-messages in sun, the iOS badge count-pill in red, its three motions pending his pick), the contrast rule (CIEDE2000, ΔE00 ≥ 12, the pairing), the invite outside the app (the web page\'s water and floating sun, the og image), Hangouts (Public Pools pending), "Add my $[amount]"; no invite-sheet-red, no "Set up mine" as the button, no "open Pool"', all(k.lower() in dm.lower() for k in ('card-builder', 'icon-button-messages', 'How money works', 'cannonball', 'Add my $[amount]', 'Add a cover first?', 'no white page', 'CIEDE2000', 'ΔE00 ≥ 12', 'invite-page-sun', 'og-image', 'Hangouts', 'Public Pools', 'Sunlight', 'Sunrise', 'Afloat', 'iOS badge', 'Add to [Pool]')) and 'badge:' not in dm.split('rounded:')[0] and 'search-field-sheet' not in dm and 'invite-sheet-red' not in dm and 'quiet button **Set up mine' not in dm and 'open Pool' not in dm and 'colors.red}' in dm.split('count-pill:')[1][:80] and 'colors.primary}' in dm.split('icon-button-messages:')[1][:80])
@@ -1466,7 +1518,7 @@ def states19():
     """(name, link, steps): every new screen, for all three options where the option changes it"""
     T = 'new=1&path=invited&s=pool&p=cabin&first=1'
     out = [
-        ('welcome', A + 's=welcome', [1200]), ('welcome-invite', A + 's=welcome&path=invited', [1200]),
+        ('welcome', A + 's=welcome', [1200]), ('welcome-invite', A + 's=welcome&path=invited', [1200]), ('welcome-invite-1', A + 's=welcome&path=invited&inv=1', [1200]),
         ('phone', A + 's=signup&at=phone', []), ('phone-typed', A + 's=signup&at=phone', [lambda S: tapc(S, '#r19phone'), lambda S: typ(S, '3145550142', per=40)]),
         ('code', A + 's=signup&at=code', [lambda S: until19(S, 'code:autofill', 380)]), ('code-wrong', A + 's=signup&at=code&code=wrong', [lambda S: until19(S, 'code:wrong', 160)]),
         ('name', A + 's=signup&at=name', [lambda S: tapc(S, '#r19first'), lambda S: typ(S, 'Jordan', per=40), lambda S: tapc(S, '#r19last'), lambda S: typ(S, 'Lee', per=40)]),
@@ -1475,10 +1527,10 @@ def states19():
         ('face-camera', A + 's=signup&at=face', [lambda S: tapc(S, '[data-r19="camera"]', ms=400)]), ('face-picker', A + 's=signup&at=face', [lambda S: tapc(S, '[data-r19="pickphoto"]', ms=700)]),
         ('at', A + 's=signup&at=at', []), ('at-taken', A + 's=signup&at=at&handle=taken', []), ('at-invite', A + 's=signup&at=at&path=invited', []),
         ('bday', A + 's=signup&at=bday', []), ('bday-young', A + 's=signup&at=bday&age=16', [400]),
-        ('question', A + 's=signup&at=question', []),
-        ('np-trip', A + 's=signup&at=question', [tap19('[data-q="trip"]'), 900]), ('np-home', A + 's=signup&at=question', [tap19('[data-q="home"]'), 900]),
-        ('np-night', A + 's=signup&at=question', [tap19('[data-q="night"]'), 900]), ('np-gift', A + 's=signup&at=question', [tap19('[data-q="gift"]'), 900]),
-        ('np-event', A + 's=signup&at=question', [tap19('[data-q="event"]'), 900]), ('dx-look', A + 's=signup&at=question', [tap19('[data-q="look"]'), 1400]),
+        # 19j: "What do you share money for?" (pick any; Continue on once one is picked), and Home after it (the slot's line from your picks; &ask=0 skips it)
+        ('ask', A + 's=signup&at=ask', []), ('ask-picked', A + 's=signup&at=ask', [tap19('.r19-sh2[data-k="trips"]'), tap19('.r19-sh2[data-k="nights"]')]),
+        ('home-new-solo', A + 's=signup&at=ask', [tap19('.r19-sh2[data-k="trips"]'), tap19('.r19-sh2[data-k="nights"]'), lambda S: tapc(S, '#r19go', ms=1600)]),
+        ('home-new-ask0', A + 's=signup&at=bday&ask=0', [lambda S: tapc(S, '#r19go', ms=1600)]),
         ('jump', A + 's=signup&at=bday&path=invited', [lambda S: tapc(S, '#r19go'), 330]), ('jumped', A + 's=signup&at=bday&path=invited', [lambda S: tapc(S, '#r19go'), 3200]),
         ('softask', A + T + '&r19=softask', [1200]), ('softask-made', A + T + '&r19=softask&kind=made', [1200]),
         ('softask-system', A + T + '&r19=softask', [1200, tap19('[data-r19="notifon"]'), 400]),
@@ -1510,6 +1562,15 @@ def states19():
         ('w-added', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet&wallet=added', [900]), ('w-pay', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet&wallet=added&wstep=pay', [1600]),
         ('w-native', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet&wallet=native&wstep=intro', [1200]),
         ('w-art', A + 'art=partner&ob=2&new=1&path=invited&pend=1&r19=cardsheet', [900]),
+        # 19j: Message the founder (the Pool team chat: from a trust screen, from You, pinned in Messages), and option 3's ready step with
+        # Add to Apple Wallet as its main action, then back from the Wallet flow
+        ('team', A + 'ob=3&' + T + '&trust=why', [600, tap19('.r19-tsh [data-r19="team"]'), 500]),
+        ('team-reply', A + 'ob=3&' + T + '&trust=why', [600, tap19('.r19-tsh [data-r19="team"]'), lambda S: tapc(S, '#r19tin'), lambda S: typ(S, 'Is my bank info safe here?', per=30), lambda S: tapc(S, '.r19-team [data-r19="teamsend"]'), lambda S: until19(S, 'team:reply', 500)]),
+        ('team-you', A + 's=you&new=1', [900, tap19('.r19-yrows [data-r19="team"]'), 500]),
+        ('inbox-pin', A + 's=inbox', [900]),
+        ('ready-wallet', A + 'ob=3&' + T + '&trust=check', [lambda S: until19(S, 'card3:ready', 300)]),
+        ('ready-added', A + 'ob=3&' + T + '&trust=check', [lambda S: until19(S, 'card3:ready', 300), tap19('.r19-tsh .r19-apb--ready'), lambda S: tapc(S, '[data-r19w="open"]', ms=1400), lambda S: tapc(S, '[data-r19w="next"]', ms=600),
+                                                          lambda S: tapc(S, '[data-r19w="agree"]', ms=2800), lambda S: tapc(S, '[data-r19w="done"]', ms=1100), lambda S: tapc(S, '.r19-acp__go', ms=900)]),
     ]
     for ob in '123':
         base = A + ('ob=1&' if ob == '1' else 'ob=%s&%s&' % (ob, T))
@@ -1517,10 +1578,10 @@ def states19():
                           ('check', [lambda S: S.ev("(function(){var e=R19.flow().cur().el,a=e.querySelector('#r19addr');a.value='2414 Ex';a.dispatchEvent(new Event('input'))})()"), 300, lambda S: S.ev("document.querySelector('.r19-acr').click()"), 300, lambda S: S.ev("R19.flow().cur().el.querySelector('#r19go').click()")]),
                           ('check-ok', [lambda S: until19(S, 'card3:off', 300) if S.ev("document.querySelector('.r19-tsh--3')?1:0") else until19(S, 'check:ok', 500)]), ('bank', []), ('handoff', []), ('banksheet', [lambda S: S.ev("R19.flow().cur().el.querySelector('#r19go').click()"), 900]),
                           ('account', []), ('linked', [700]), ('mismatch', []), ('mismatch-edit', [lambda S: tapc(S, '#r19go', ms=300)]), ('mismatch-fixed', [lambda S: tapc(S, '#r19go', ms=300), lambda S: S.ev("(function(){var i=document.getElementById('r19e-addr');i.value='2416 Example Ave, St. Louis, MO 63104';i.dispatchEvent(new Event('input'))})()"), 200]), ('ssn', []), ('ssn-typed', [lambda S: tapc(S, '#r19ssn'), lambda S: typ(S, '123454417', per=30)]), ('widget', []),
-                          ('scan', []), ('selfie', []), ('photos', []), ('review', []), ('person', [lambda S: S.ev("R19.flow().cur().el.querySelector('[data-r19=person]').click()"), 900])):
+                          ('scan', []), ('selfie', []), ('photos', []), ('review', []), ('team', [lambda S: S.ev("R19.flow().cur().el.querySelector('[data-r19=team]').click()"), 900])):
             if at == 'add' and ob == '1':
                 continue
-            tat = {'details-filled': 'details', 'check': 'details', 'check-ok': 'check', 'banksheet': 'handoff', 'person': 'why', 'mismatch-edit': 'mismatch', 'mismatch-fixed': 'mismatch', 'ssn-typed': 'ssn'}.get(at, at)
+            tat = {'details-filled': 'details', 'check': 'details', 'check-ok': 'check', 'banksheet': 'handoff', 'team': 'why', 'mismatch-edit': 'mismatch', 'mismatch-fixed': 'mismatch', 'ssn-typed': 'ssn'}.get(at, at)
             idv = '&idv=scan' if at in ('scan', 'selfie', 'photos') else '&idv=review' if at == 'review' else '&idv=' + tat if tat in ('mismatch', 'ssn', 'widget') else ''
             out.append(('t%s-%s' % (ob, at), base + 'trust=' + tat + idv, [600] + list(steps)))
         if ob != '1':
@@ -1529,7 +1590,7 @@ def states19():
     return out
 
 
-ONCE19 = ('welcome', 'welcome-invite', 'question', 'softask', 'softask-made', 'you-new', 'you-new-invited', 'email') + tuple('t%s-%s' % (o, a) for o in '123' for a in ('why', 'details', 'ssn'))  # the bank screens name the banks "Example Bank" etc. themselves
+ONCE19 = ('welcome', 'welcome-invite', 'welcome-invite-1', 'softask', 'softask-made', 'you-new', 'you-new-invited', 'email') + tuple('t%s-%s' % (o, a) for o in '123' for a in ('why', 'details', 'ssn'))  # the bank screens name the banks "Example Bank" etc. themselves
 
 
 def lead19(name, ms=2200):
@@ -1556,12 +1617,14 @@ def stills19(b):
         S = Session(b, link, h=h, scale=scale); S.run(ms); run_steps(S, steps); S.run(400)
         if name.startswith('r19-w-'):  # 19i: no keyboard focus ring in the Wallet stills (a finger never shows one on the phone)
             S.ev("document.activeElement && document.activeElement.blur && document.activeElement.blur()"); S.run(100)
+        else:  # 19j: nor on a button anywhere (a sheet's close, the ready step's action); a focused field keeps its caret
+            S.ev("(function(){var a=document.activeElement;if(a&&a.tagName==='BUTTON')a.blur()})()"); S.run(100)
         S.shot(OUT / (name + '.png')); errs, over = S.bad(); S.close()
         print(' ', name, '' if not errs else errs[:2])
     for n, link, steps in states19():
         still('r19-' + n, link, steps)
     for n, link, steps in states19():
-        if n.startswith(('t1-', 't2-', 't3-')) and n.split('-', 1)[1] in ('why', 'details', 'check', 'check-ok', 'bank', 'handoff', 'account', 'linked', 'add', 'add-on', 'scan', 'review', 'mismatch', 'mismatch-edit', 'ssn', 'widget') or n in ('email', 'pool-pend', 'home-pend', 'home-pend3', 'pool-settled', 'home-card', 'home-card-details', 't3-ready-details', 'welcome', 'welcome-invite', 'phone', 'code', 'name', 'face-set', 'at', 'bday', 'question', 'np-trip', 'jumped', 'softask', 'faceid', 'home-new3', 'you-new-invited', 'mine-ob1'):
+        if n.startswith(('t1-', 't2-', 't3-')) and n.split('-', 1)[1] in ('why', 'details', 'check', 'check-ok', 'bank', 'handoff', 'account', 'linked', 'add', 'add-on', 'scan', 'review', 'mismatch', 'mismatch-edit', 'ssn', 'widget') or n in ('email', 'pool-pend', 'home-pend', 'home-pend3', 'pool-settled', 'home-card', 'home-card-details', 't3-ready-details', 'welcome', 'welcome-invite', 'welcome-invite-1', 'phone', 'code', 'name', 'face-set', 'at', 'bday', 'ask', 'ask-picked', 'home-new-solo', 'home-new-ask0', 'jumped', 'softask', 'faceid', 'home-new3', 'you-new-invited', 'mine-ob1', 'team', 'team-reply', 'team-you', 'inbox-pin', 'ready-wallet', 'ready-added'):
             still('s664-' + n, link, steps, h=664)
     # the keyboard up in Safari's 664 view (about 330 left to see): the field and the sun stay in view
     for n in ('phone', 'code', 'name', 'email', 'at'):
@@ -1570,7 +1633,8 @@ def stills19(b):
 
 
 def c19_ob1(S, rec):
-    rec(); S.run(400, True); tapc(S, '[data-q="trip"]', True, 1200)
+    # 19j: the ask (two picks, Continue), then option 1's trust steps at the door
+    rec(); S.run(400, True); tapc(S, '.r19-sh2[data-k="trips"]', True, 500); tapc(S, '.r19-sh2[data-k="nights"]', True, 500); tapc(S, '#r19go', True, 1200)
     S.ev("(function(){var f=function(){}})()")
     S.ev("R19.flow().cur().el.querySelector('#r19go').click()"); S.run(900, True)
     S.ev("(function(){var e=R19.flow().cur().el,a=e.querySelector('#r19addr');a.value='2414 Ex';a.dispatchEvent(new Event('input'))})()"); S.run(300, True)
@@ -1590,8 +1654,8 @@ def c19_add(S, rec):
     S.ev("(function(){var e=R19.flow().cur().el,a=e.querySelector('#r19addr');a.value='2414 Ex';a.dispatchEvent(new Event('input'))})()"); S.run(300, True)
     S.ev("document.querySelector('.r19-acr').click()"); S.run(300, True)
     S.ev("R19.flow().cur().el.querySelector('#r19go').click()"); until19(S, 'check:ok', 1400, True)
-    if S.ev("R19.flow().cur().name") == 'check':  # option 3: the partner's card loads, the cover peels, then "Your card is ready" waits for its Continue
-        until19(S, 'card3:off', 900, True); tapc(S, '#r19go', True, 900)
+    if S.ev("R19.flow().cur().name") == 'check':  # option 3: the card loads, the cover peels, then "Your card is ready" (19j: Add to Apple Wallet, or Not now)
+        until19(S, 'card3:off', 900, True); tapc(S, '.r19-tsh .r19-notnow', True, 900)
     S.ev("R19.flow().cur().el.querySelector('[data-b=eb]').click()"); S.run(900, True)
     S.ev("R19.flow().cur().el.querySelector('#r19go').click()"); S.run(900, True)
     S.ev("document.querySelector('[data-r19=banksign]').click()"); S.run(1000, True)
@@ -1602,7 +1666,7 @@ def c19_add(S, rec):
 
 def c19_signup(S, rec):
     # 19c: it starts on the welcome, not on a full Home
-    S.ev("R19.play('signup')"); S.run(300); rec(); until19(S, 'dest:newpool:trip', 1200, True, cap=40000)
+    S.ev("R19.play('signup')"); S.run(300); rec(); until19(S, 'dest:home', 1600, True, cap=40000)
 
 
 def c19_invited(S, rec):
@@ -1631,10 +1695,34 @@ def c19_wallet(S, rec):
     tapc(S, '[data-r19w="done"]', True, 1000); tapc(S, '.r19-acp__go', True, 1200); tapc(S, '.r19-csh [data-r19="pay"]', True, 2200)
 
 
+def c19_invite2(S, rec):
+    # 19j: the messier invite: the card lands, the prints flick in 80ms apart, Kayla's sticker slaps last; it all bobs on the water; a tilt spreads it
+    rec(); until19(S, 'pile:landed', 1400, True); tilt_sweep(S, 2.4, 0.45); S.run(900, True)
+
+
+BLURB = "(function(){var a=document.activeElement;if(a&&a.tagName==='BUTTON')a.blur()})()"  # a finger shows no focus ring
+
+
+def c19_team(S, rec):
+    # 19j: Message the founder from a trust screen: the Pool team chat, Hussam's hello; you send, typing dots, a reply from the team
+    S.ev(BLURB); rec(); S.run(500, True); tapc(S, '.r19-tsh [data-r19="team"]', True, 1100); tapc(S, '#r19tin', True, 200); typ(S, 'Is my bank info safe here?', True, 45)
+    tapc(S, '.r19-team [data-r19="teamsend"]', True, 0); until19(S, 'team:reply', 1400, True)
+
+
+def c19_ready(S, rec):
+    # 19j: option 3's "Your card is ready": Apple's button as the main action, the Wallet flow, back on this step with "Added to Apple Wallet", Continue
+    S.ev(BLURB); rec(); until19(S, 'card3:ready', 0, True); S.ev(BLURB); S.run(1000, True); tapc(S, '.r19-tsh .r19-apb--ready', True, 1100); tapc(S, '[data-r19w="open"]', True, 1500)
+    tapc(S, '[data-r19w="next"]', True, 900); tapc(S, '[data-r19w="agree"]', True, 900); until19(S, 'wallet:done', 900, True)
+    tapc(S, '[data-r19w="done"]', True, 1000); tapc(S, '.r19-acp__go', True, 1400); tapc(S, '.r19-tsh #r19go', True, 1400)
+
+
 def clips19(b):
     OUT.mkdir(parents=True, exist_ok=True)
     T = 'new=1&path=invited&s=pool&p=cabin&first=1'
-    clip(b, 'r19-ob1', A + 'ob=1&s=signup&at=question', c19_ob1, None)
+    clip(b, 'r19-invite2', A + 'ob=3&s=welcome&path=invited', c19_invite2, None, lead=120)
+    clip(b, 'r19-team', A + 'ob=3&' + T + '&trust=why', c19_team, None, lead=2200)
+    clip(b, 'r19-ready', A + 'ob=3&' + T + '&trust=check', c19_ready, None, lead=600)
+    clip(b, 'r19-ob1', A + 'ob=1&s=signup&at=ask', c19_ob1, None)
     clip(b, 'r19-ob2', A + 'ob=2&' + T, c19_add, None)
     clip(b, 'r19-ob3', A + 'ob=3&' + T, c19_add, None)
     clip(b, 'r19-signup', A + 'ob=2', c19_signup, None)
@@ -1645,6 +1733,26 @@ def clips19(b):
     clip(b, 'r19-wallet', A + 'ob=2&new=1&path=invited&pend=1&r19=cardsheet', c19_wallet, None)
 
 
+BEF19 = [  # 19j's Before | After, the same state in 19i and in 19j (name, 19i link, 19j still)
+    ('invite', 'r19/?ob=3&s=welcome&path=invited', [1200], 'welcome-invite'),
+    ('question', 'r19/?s=signup&at=question', [], 'ask-picked'),
+    ('team', 'r19/?ob=3&new=1&path=invited&s=pool&p=cabin&first=1&trust=why', [600, lambda S: tapc(S, '.r19-tsh [data-r19="person"]', ms=900)], 'team'),
+    ('ready', 'r19/?ob=3&new=1&path=invited&s=pool&p=cabin&first=1&trust=check', [lambda S: until19(S, 'card3:ready', 300)], 'ready-wallet'),
+    ('softask', 'r19/?new=1&path=invited&s=pool&p=cabin&first=1&r19=softask', [1200], 'softask'),
+]
+
+
+def before19(b):
+    """19j's Before stills: 19i as it was (BEFORE, served under _before/), the same states as the After"""
+    if not BEFORE.exists():
+        print('  no', BEFORE, '(git archive 8d2b213 | tar -x -C', BEFORE, ')'); return
+    for n, link, steps, _ in BEF19:
+        S = Session(b, '_before/' + link + '&v=19i', scale=2); S.run(lead19(n)); run_steps(S, steps); S.run(400)
+        S.ev("document.activeElement && document.activeElement.blur && document.activeElement.blur()"); S.run(100)
+        S.shot(OUT / ('b19-' + n + '.png')); errs, over = S.bad(); S.close()
+        print('  before', n, '' if not errs else errs[:2])
+
+
 def review19(b):
     REV.mkdir(parents=True, exist_ok=True)
     for f in REV.glob('*.webp'):
@@ -1652,22 +1760,42 @@ def review19(b):
     S_ = lambda n: OUT / ('r19-' + n + '.png')
     for k, n in (('1', 't1-why'), ('2', 't2-details'), ('3', 't3-details')):
         webp(S_(n), 'o-ob' + k, w=300)
-    for n, f in (('welcome', 'welcome'), ('phone', 'phone-typed'), ('code', 'code'), ('face', 'face-set'), ('at', 'at'), ('bday', 'bday'), ('question', 'question'), ('np-trip', 'np-trip'), ('np-home', 'np-home'), ('dx-look', 'dx-look'),
+    for n, f in (('welcome', 'welcome'), ('phone', 'phone-typed'), ('code', 'code'), ('face', 'face-set'), ('at', 'at'), ('bday', 'bday'),
                  ('invite-welcome', 'welcome-invite'), ('jump', 'jump'), ('jumped', 'jumped'), ('softask', 'softask'), ('you', 'you-new-invited'), ('why', 't2-why'), ('details', 't2-details-filled'), ('check', 't2-check'), ('bank', 't2-bank'),
-                 ('handoff', 't2-handoff'), ('add', 't2-add'), ('add-on', 't2-add-on'), ('home', 'home-new'), ('you-solo', 'you-new'), ('email', 'email'), ('mismatch', 't2-mismatch'), ('ssn', 't2-ssn-typed'), ('widget', 't2-widget'), ('onitsway', 'pool-pend'), ('home-pend', 'home-pend'), ('settled', 'pool-settled'), ('cardsheet', 'home-card'), ('carddetails', 'home-card-details'), ('artpartner', 'art-t3-check-ok'), ('scan', 't2-scan'), ('selfie', 't2-selfie'), ('photos', 't2-photos'), ('review', 't2-review'), ('home3', 'home-new3-invited'), ('faceid', 'faceid'), ('person', 't2-person'), ('return', 'return')):
+                 ('handoff', 't2-handoff'), ('add', 't2-add'), ('add-on', 't2-add-on'), ('home', 'home-new'), ('you-solo', 'you-new'), ('email', 'email'), ('mismatch', 't2-mismatch'), ('ssn', 't2-ssn-typed'), ('widget', 't2-widget'), ('onitsway', 'pool-pend'), ('home-pend', 'home-pend'), ('settled', 'pool-settled'), ('cardsheet', 'home-card'), ('carddetails', 'home-card-details'), ('artpartner', 'art-t3-check-ok'), ('scan', 't2-scan'), ('selfie', 't2-selfie'), ('photos', 't2-photos'), ('review', 't2-review'), ('home3', 'home-new3-invited'), ('faceid', 'faceid'), ('return', 'return'),
+                 # 19j
+                 ('invite2', 'welcome-invite'), ('invite1', 'welcome-invite-1'), ('ask', 'ask'), ('ask-picked', 'ask-picked'), ('home-solo', 'home-new-solo'), ('home-ask0', 'home-new-ask0'), ('team', 'team'), ('team-reply', 'team-reply'),
+                 ('team-you', 'team-you'), ('inbox-pin', 'inbox-pin'), ('ready-wallet', 'ready-wallet'), ('ready-added', 'ready-added'), ('review-t3', 't3-review')):
         if S_(f).exists():
             webp(S_(f), 's-' + n, w=300)
     for n in ('w-card', 'w-clip', 'w-intro', 'w-terms', 'w-done', 'w-back', 'w-added', 'w-pay', 'w-native'):  # 19i
         if S_(n).exists():
             webp(S_(n), 's-' + n, w=300)
-    for c in ('ob1', 'ob2', 'ob3', 'signup', 'invited', 'facedrop', 'codefill', 'fancards', 'wallet'):
+    for c in ('ob1', 'ob2', 'ob3', 'signup', 'invited', 'facedrop', 'codefill', 'fancards', 'wallet', 'invite2', 'team', 'ready'):
         if (OUT / ('ex-r19-%s.webp' % c)).exists():
             shutil.copy(OUT / ('ex-r19-%s.webp' % c), REV / ('k-%s.webp' % c))
+    # 19j: Before | After, the same state (b-* from 19i, a-* from 19j), and the keep-or-cut pieces cropped to the piece alone
+    for n, _, __, af in BEF19:
+        if (OUT / ('b19-%s.png' % n)).exists() and S_(af).exists():
+            webp(OUT / ('b19-%s.png' % n), 'b-' + n, w=300); webp(S_(af), 'a-' + n, w=300)
+    for n, f, crop in (('kc-kaylanote', 'welcome-invite', (158, 287, 298, 427)), ('kc-sticker', 'welcome-invite', (254, 373, 354, 473)), ('kc-teamreply', 'team-reply', (10, 450, 330, 570)), ('kc-quiet', 'softask', (20, 400, 370, 530))):
+        if S_(f).exists():
+            webp(S_(f), n, crop=crop, w=300)
     print('  review assets:', len(list(REV.glob('*.webp'))))
 
 
 TOPBANKS = ['JPMorgan', 'Chase', 'Bank of America', 'Citibank', 'Citi', 'Wells Fargo', 'Goldman Sachs', 'Morgan Stanley', 'U.S. Bank', 'US Bank', 'PNC', 'Truist', 'Capital One', 'TD Bank', 'Charles Schwab', 'Schwab', 'BNY', 'State Street',
             'American Express', 'Amex', 'Citizens', 'First Citizens', 'Fifth Third', 'M&T', 'Huntington', 'Ally', 'KeyBank', 'Ameriprise', 'HSBC', 'Santander', 'Northern Trust', 'Regions', 'Discover Bank', 'Synchrony', 'BMO', 'Navy Federal', 'USAA', 'Mizuho', 'Barclays', 'MUFG', 'Raymond James']
+
+
+READY19 = """(function(){var s=document.querySelector('.r19-tsh');if(!s)return null;var a=s.querySelector('.r19-pf__acts'),cw=s.querySelector('.r19-cw').getBoundingClientRect(),ar=a.getBoundingClientRect(),d=R19.flow().cur().el.querySelector('.r19-dock'),ap=d&&d.querySelector('.r19-apb'),apr=ap&&ap.getBoundingClientRect(),dr=d&&d.getBoundingClientRect();
+  return {name:R19.flow().cur().name,acts:getComputedStyle(a).display,btns:[].filter.call(a.querySelectorAll('button'),function(b){return b.getBoundingClientRect().width>0}).map(function(b){return b.getAttribute('aria-label')&&b.classList.contains('r19-apb')?b.getAttribute('aria-label'):b.textContent}),under:ar.top>=cw.bottom-1,
+    added:[].filter.call(a.querySelectorAll('.r19-inw'),function(x){return x.getBoundingClientRect().width>0}).map(function(x){return x.textContent}),sub:R19.flow().cur().el.querySelector('.r19-sub').textContent,
+    suns:[].filter.call(document.querySelectorAll('#app .r17-sun'),function(b){var r=b.getBoundingClientRect();return r.width&&getComputedStyle(b).visibility!=='hidden'&&!b.closest('[inert]')&&!b.closest('.is-under')}).map(function(b){return b.textContent}),
+    dock:d?[].filter.call(d.querySelectorAll('button'),function(b){return b.getBoundingClientRect().width>0}).map(function(b){return b.classList.contains('r19-apb')?b.getAttribute('aria-label'):b.textContent}):[],
+    full:!!ap&&Math.abs(apr.width-(dr.width-parseFloat(getComputedStyle(d).paddingLeft)-parseFloat(getComputedStyle(d).paddingRight)))<=2&&apr.height>=44,black:!!ap&&getComputedStyle(ap).backgroundColor==='rgb(0, 0, 0)',low:!!ap&&apr.bottom>innerHeight-200,
+    wl:(function(){var l=d&&d.querySelector('.r19-wline--dock');if(!l)return null;var q=l.getBoundingClientRect(),g=getComputedStyle(l);return [l.textContent,g.fontSize,g.color,!!ap&&q.top>=apr.bottom-1]})(),
+    tgap:Math.round(R19.flow().cur().el.querySelector('.r19-h').getBoundingClientRect().top-cw.bottom),inPage:!!a.closest('.r19-pg, .r19-tp')}})()"""
 
 
 def check19(b):
@@ -1680,14 +1808,19 @@ def check19(b):
         ex = screen(S, 'r19 · ' + n, extra={('Figtree', 26)} if n.startswith('code') else ({('-apple-system', z) for z in (13, 15, 17, 22, 28)} if n.startswith('w-') else None))  # 19b: the code's digits at 26 (the code's own size)
         if n in ONCE19:
             ok('r19 · %s: "Example" said once' % n, ex == 1, ex)
-        if n.startswith(('t1-', 't2-', 't3-')) and not n.endswith(('banksheet', 'person')):
-            v = S.ev("(function(){var b=[].filter.call(document.querySelectorAll('[data-r19=person]'),function(x){var r=x.getBoundingClientRect();return r.width&&r.bottom<=innerHeight&&r.top>=0&&getComputedStyle(x).visibility!=='hidden'});return b.length})()")
-            ok('r19 · %s: a quiet "Talk to a person" on the trust screen, in view' % n, v >= 1, v)
+        if n.startswith(('t1-', 't2-', 't3-')) and not n.endswith(('banksheet', '-team')) or n in ('ready-wallet', 'ready-added', 't3-ready-details'):
+            # 19j: "Message the founder" (a quiet button; never a pop-up) on every trust screen, in view; "Talk to a person" is gone
+            v = S.ev("(function(){var b=[].filter.call(document.querySelectorAll('.r19-tsh [data-r19=team], #s-r19ob [data-r19=team]'),function(x){var r=x.getBoundingClientRect();return r.width&&r.bottom<=innerHeight&&r.top>=0&&getComputedStyle(x).visibility!=='hidden'&&!x.closest('[hidden]')&&!x.closest('.is-under')});return [b.length,b.map(function(x){return x.textContent}),b.every(function(x){return x.classList.contains('r17-quiet')||x.classList.contains('r19-tb')}),/Talk to a person/.test(document.getElementById('app').innerText)]})()")
+            ok('r19 · %s: a quiet "Message the founder" on the trust screen, in view (19j; never "Talk to a person")' % n, v[0] >= 1 and all(x == 'Message the founder' for x in v[1]) and v[2] and not v[3], v)
+        if n in ('team', 'team-reply', 'team-you', 't1-team', 't2-team', 't3-team'):
+            pass
+        elif S.ev("!!document.querySelector('.r19-team')"):
+            ok('r19 · %s: the Pool team sheet is not open (it opens only from a tap)' % n, False)
         if n == 'code':
             cv = S.ev("(function(){var c=R19.layer().cur();return [c.name,[].map.call(c.el.querySelectorAll('.r19-box'),function(b){return b.textContent}).join('')]})()")
             ok('r19 · the code still (19c) is shot on the code screen as the autofill lands, before it moves on (%s, "%s")' % tuple(cv), cv[0] == 'code' and len(cv[1]) >= 4, cv)
         # 19e: the Wallet button only inside the partner's frame; a card face shows only after the check passed and you're in a Pool
-        wf = S.ev("[].filter.call(document.querySelectorAll('.r19-apb'),function(x){return x.getBoundingClientRect().width>0}).map(function(x){return (!!x.closest('.r19-pf__acts')||!!x.closest('.r19-csh .r19-cdock'))&&!x.closest('.r19-pz')})")
+        wf = S.ev("[].filter.call(document.querySelectorAll('.r19-apb'),function(x){return x.getBoundingClientRect().width>0}).map(function(x){return (!!x.closest('.r19-pf__acts')||!!x.closest('.r19-csh .r19-cdock')||(!!x.closest('.r19-tsh .r19-dock')&&x.classList.contains('r19-apb--ready')))&&!x.closest('.r19-pz')})")
         if not all(wf):
             WOUT.append(n)
         cs = S.ev("(function(){var n=[].filter.call(document.querySelectorAll('.r19-cw .r19-pc, .r19-cw .r18-card'),function(c){if(!c.getBoundingClientRect().width)return false;var w=c.closest('.r19-cw').querySelector('.r19-pw');return !w||w.classList.contains('is-peeled')}).length+[].filter.call(document.querySelectorAll('.r19-yc--pc'),function(c){return c.getBoundingClientRect().width>0}).length;return [n,!!(R19.U.checked||R19.U.trusted),R19.inPool()]})()")
@@ -1698,7 +1831,7 @@ def check19(b):
             ONCARD.append(n)
         S.close()
     ok('r19 · no bank name sits on any card, on any of the %d screens (19b)' % len(states19()), not ONCARD, ONCARD)
-    ok('r19 · 19g · Add to Apple Wallet is Apple\'s black button under your card (with Show card details), or (19i) the card screen\'s main action until the card is in Wallet; never inside a partner frame, on every screen', not WOUT, WOUT)
+    ok('r19 · 19g · Add to Apple Wallet is Apple\'s black button: (19i) the card screen\'s main action until the card is in Wallet, or (19j) the main action in the dock of option 3\'s "Your card is ready"; never inside a partner frame, on every screen', not WOUT, WOUT)
     ok('r19 · 19e · a card face shows only once the check has passed and you\'re in a Pool, on every screen (covered by Pool\'s cover before that)', not CEARLY, CEARLY)
     # ---- 390 × 664: every sun and every field in view; at 390 × 330 (the keyboard up) the field and the sun both show ----
     SUNV = "(function(){var s=[].filter.call(document.querySelectorAll('#app .r17-sun'),function(b){var r=b.getBoundingClientRect();return r.width&&getComputedStyle(b).visibility!=='hidden'&&!b.hidden&&!b.closest('[inert]')&&!b.closest('.is-under')});if(!s.length)return 'none';var r=s[s.length-1].getBoundingClientRect();var f=[].filter.call(document.querySelectorAll('#s-r19ob input:not([type=hidden]), .r19-tsh input'),function(i){var q=i.getBoundingClientRect();return q.width&&!i.closest('[hidden]')&&!i.closest('.r19-ac')&&getComputedStyle(i).opacity!=='0'}).map(function(i){var q=i.getBoundingClientRect();return [q.top,q.bottom]});[].forEach.call(document.querySelectorAll('#s-r19ob .r19-code'),function(c){var q=c.getBoundingClientRect();if(q.width&&!c.closest('[hidden]'))f.push([q.top,q.bottom])});return [r.top,r.bottom,innerHeight,f]})()"
@@ -1740,9 +1873,9 @@ def check19(b):
     # ---- option 3 at 390 × 664 (19c): on the details and bank steps Continue shows without scrolling, the covered card still a card ----
     for at in ('details', 'bank'):
         S = Session(b, A + 'ob=3&new=1&path=invited&s=pool&p=cabin&first=1&trust=' + at, h=664, scale=1); S.run(2400)
-        # the bank step has no Continue (a bank row is the action): its four banks and Talk to a person in view
-        v = S.ev("(function(){var e=R19.flow().cur().el,g=e.querySelector('#r19go')||e.querySelector('.r19-dock [data-r19=person]'),rows=[].map.call(e.querySelectorAll('.r19-bank'),function(x){return x.getBoundingClientRect().bottom}),r=g.getBoundingClientRect();if(rows.length)r={top:r.top,bottom:Math.max(r.bottom,Math.max.apply(null,rows))};c=document.querySelector('.r19-cw .r18-card, .r19-cw .r19-pc').getBoundingClientRect(),b=e.querySelector('.r19-body');return {top:Math.round(r.top),bot:Math.round(r.bottom),h:innerHeight,scroll:b.scrollTop,card:[Math.round(c.width),Math.round(c.height)]}})()")
-        ok('r19 · option 3 · 390 × 664 · %s: %s in view without scrolling (%d–%d of %d), the covered card still a card (%d × %d)' % (at, 'Continue' if at == 'details' else 'the four banks and Talk to a person', v['top'], v['bot'], v['h'], v['card'][0], v['card'][1]), v['bot'] <= v['h'] and v['top'] >= 0 and v['scroll'] == 0 and v['card'][1] >= 80 and abs(v['card'][0] / v['card'][1] - 1.586) < 0.05, v)
+        # the bank step has no Continue (a bank row is the action): its four banks and Message the founder in view
+        v = S.ev("(function(){var e=R19.flow().cur().el,g=e.querySelector('#r19go')||e.querySelector('.r19-dock [data-r19=team]'),rows=[].map.call(e.querySelectorAll('.r19-bank'),function(x){return x.getBoundingClientRect().bottom}),r=g.getBoundingClientRect();if(rows.length)r={top:r.top,bottom:Math.max(r.bottom,Math.max.apply(null,rows))};c=document.querySelector('.r19-cw .r18-card, .r19-cw .r19-pc').getBoundingClientRect(),b=e.querySelector('.r19-body');return {top:Math.round(r.top),bot:Math.round(r.bottom),h:innerHeight,scroll:b.scrollTop,card:[Math.round(c.width),Math.round(c.height)]}})()")
+        ok('r19 · option 3 · 390 × 664 · %s: %s in view without scrolling (%d–%d of %d), the covered card still a card (%d × %d)' % (at, 'Continue' if at == 'details' else 'the four banks and Message the founder', v['top'], v['bot'], v['h'], v['card'][0], v['card'][1]), v['bot'] <= v['h'] and v['top'] >= 0 and v['scroll'] == 0 and v['card'][1] >= 80 and abs(v['card'][0] / v['card'][1] - 1.586) < 0.05, v)
         S.close()
 
     # ---- no white page or sheet on any new screen ----
@@ -1816,12 +1949,100 @@ def check19(b):
         ok('r19 · the welcome at 390 × %d, %d frames: the front card rides the water (%s–%spt under), every word above the line (%spt), the back card\'s name and amount whole, the swell under 8pt (%s); bands %d / %d / %d, Get started at %d' % (h, w['n'], w['dip'][0], w['dip'][1], w['clear'], w['swell'], bd['above'], bd['between'], bd['water'], bd['go']),
            w['n'] >= 12 and 6 <= w['dip'][0] and w['dip'][1] <= 12 and w['clear'] >= 1 and w['whole'] and w['swell'] <= 8 and max(bd['above'], bd['between'], bd['water']) <= 120 and bd['between'] >= 16 and abs(bd['go'] - 540) <= 6, (w, bd))
         S.close()
-    S = Session(b, A + 's=welcome&path=invited', scale=1); S.run(2400); rr = S.ev(RIDE)['cards']; nf = S.ev("[].filter.call(document.querySelectorAll('.r19-pg--welcome .r18-card__faces'),function(f){return getComputedStyle(f).visibility!=='hidden'&&f.getBoundingClientRect().width>0}).length")
-    ok('r19 · the invite welcome (19c): the card\'s face stack is gone; faces show once in the going row, and Kayla\'s face says who invited you', nf == 0 and S.ev("!!document.querySelector('.r19-pg--welcome .r19-fc__face')"), nf)
+    S = Session(b, A + 's=welcome&path=invited&inv=1', scale=1); S.run(2400); rr = S.ev(RIDE)['cards']; nf = S.ev("[].filter.call(document.querySelectorAll('.r19-pg--welcome .r18-card__faces'),function(f){return getComputedStyle(f).visibility!=='hidden'&&f.getBoundingClientRect().width>0}).length")
+    ok('r19 · &inv=1 (19i\'s invite welcome, 19c): the card\'s face stack is gone; faces show once in the going row, and Kayla\'s face says who invited you', nf == 0 and S.ev("!!document.querySelector('.r19-pg--welcome .r19-fc__face')"), nf)
     v = S.ev("(function(){var e=document.querySelector('.r19-pg--welcome');return [e.querySelector('.r19-wel__h').textContent,e.querySelectorAll('.r19-going__f img').length,(e.querySelector('.r19-going')||{}).textContent,(e.querySelector('.r19-wel__l--plan')||{}).textContent,(e.querySelector('.r19-wel__s')||{}).textContent,e.querySelector('[data-r19=start]').textContent]})()")
-    ok('r19 · the invite welcome is the yes: "Kayla invited you to Cabin weekend", the going row (three faces, "Kayla, Tess and Jules are in"), the plan line, the trust line, Jump in; her Pool\'s card rides the water (%spt under, %spt clear)' % (rr[0]['dip'], rr[0]['clear']),
+    ok('r19 · &inv=1 · the invite welcome is the yes: "Kayla invited you to Cabin weekend", the going row (three faces, "Kayla, Tess and Jules are in"), the plan line, the trust line, Jump in; her Pool\'s card rides the water (%spt under, %spt clear)' % (rr[0]['dip'], rr[0]['clear']),
        v[0] == 'Kayla invited you to Cabin weekend' and v[1] == 3 and 'Kayla, Tess and Jules are in' in v[2] and v[3] == '$50 each to start · then $20 every week, if you opt in' and v[4] == 'Your own card. Money moves only when you add it.' and v[5] == 'Jump in' and 6 <= rr[0]['dip'] <= 12 and rr[0]['clear'] >= 0, (v, rr))
     S.close()
+    # ---- 19k · the invite (&inv=2, the default): three pieces and her note. Her card (its name and most of its photo showing), one candid
+    #      print (never the photo her sticker was cut from, never the card's cover), her face as a round die-cut sticker, her note above-left of
+    #      it and off the card's photo; the water never reaches a word ----
+    PILEG = """(function(){var e=document.querySelector('.r19-pg--welcome'),R=function(x){var q=x.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom]};
+      var it=[].map.call(e.querySelectorAll('.r19-pile__it'),function(x){var m=/rotate\\((-?[\\d.]+)deg\\)/.exec(x.style.transform),s=/scale\\(([\\d.]+)\\)/.exec(x.style.transform);return {k:x.className.replace('r19-pile__it ','').split(' ')[0],r:R(x),w:x.offsetWidth,h:x.offsetHeight,rot:m?+m[1]:0,sc:s?+s[1]:1,op:x.style.opacity===''?1:+x.style.opacity,z:[].indexOf.call(x.parentNode.children,x),tr:x.style.transform}});
+      var t=e.querySelector('.r19-wel__t'),h=e.querySelector('.r19-wel__h'),pl=e.querySelector('.r19-wel__l--plan'),go=e.querySelector('[data-r19=start]');
+      return {it:it,t:R(t),h:R(h),plan:R(pl),go:R(go),ex:e.innerText.split('Example').length-1}})()"""
+    # every word on the card ("$340", "3 in"; the name rides the photo) against the water's surface at its own x, the swell under the card
+    WATERW = """(function(){var e=document.querySelector('.r19-pg--welcome'),h=e.querySelector('#r19sea'),F=h._F,fr=F.cv.getBoundingClientRect(),c=e.querySelector('.r19-pile__card .r18-card'),cr=c.getBoundingClientRect();
+      var su=function(x){return fr.top+F.sy(Math.max(0,Math.min(F.W-1,x-fr.left)))};var lo=1e9,hi=-1e9;for(var k=0;k<=12;k++){var y=su(cr.left+cr.width*k/12);lo=Math.min(lo,y);hi=Math.max(hi,y)}
+      var clear=[].filter.call(c.querySelectorAll('.r18-card__amt, .k-card__amt, .r18-card__meta, .k-card__meta'),function(w){return w.getBoundingClientRect().width>0}).map(function(w){var rg=document.createRange();rg.selectNodeContents(w);var q=rg.getBoundingClientRect();return Math.min(su(q.left)-q.bottom,su(q.right)-q.bottom)});
+      return {clear:Math.round(Math.min.apply(null,clear)*10)/10,n:clear.length,swell:Math.round((hi-lo)*10)/10}})()"""
+    VIS = """(function(){var c=document.querySelector('.r19-pile__card .r18-card'),n=c.querySelector('.r18-card__name'),ph=c.querySelector('.r18-card__ph')||c,rg=document.createRange();rg.selectNodeContents(n);var q=rg.getBoundingClientRect(),own=function(x,y){var t=document.elementFromPoint(x,y);return !!t&&!!t.closest&&t.closest('.r18-card')===c};
+      var name=[[q.left+1,q.top+2],[q.right-1,q.top+2],[q.left+1,q.bottom-2],[q.right-1,q.bottom-2],[(q.left+q.right)/2,(q.top+q.bottom)/2]].every(function(p){return own(p[0],p[1])});
+      var pr=ph.getBoundingClientRect(),cb=c.getBoundingClientRect(),top=pr.top,bot=Math.min(pr.bottom,cb.top+cb.height*0.5),hit=0,all=0;for(var i=0;i<=14;i++){for(var j=0;j<=6;j++){all++;if(own(cb.left+6+(cb.width-12)*i/14,top+4+(bot-top-8)*j/6))hit++}}
+      return {name:n.textContent,named:name&&getComputedStyle(n).visibility==='visible',photo:Math.round(hit/all*100)/100}})()"""
+    for h in (844, 664):
+        S = Session(b, A + 'ob=3&s=welcome&path=invited', h=h, scale=1); S.run(2600)
+        g = S.ev(PILEG); I = {x['k']: x for x in g['it']}
+        card, sk, bu = I.get('r19-pile__card'), I.get('r19-kstk'), I.get('r19-kbub')
+        prints = [x for x in g['it'] if x['k'] == 'r19-print']
+        srcs = S.ev("[].map.call(document.querySelectorAll('.r19-pile .r19-print img'),function(i){return i.getAttribute('src')})")
+        bord = S.ev("[].map.call(document.querySelectorAll('.r19-pile .r19-print'),function(p){var c=getComputedStyle(p);return [c.paddingTop,c.backgroundColor,c.boxShadow!=='none',c.filter]})")
+        vis = S.ev(VIS); stk = S.ev("document.querySelector('.r19-kstk img').getAttribute('src')")
+        wantW = 250 if h == 844 else 230
+        ok('r19 · 19k · the pile · 390 × %d: three pieces and her note: her card %dpt wide (%s) at −4°, its name "%s" whole and %d%% of its photo showing (at least half); one candid print (%s, never laugh.webp, the sticker\'s source, nor the card\'s trail cover), crisp 3pt white borders, a soft shadow, tucked behind the card at its top left; her face as a die-cut sticker %dpt at about 10° on the card\'s top-right corner; her note "get in, the cabin’s booked" at −2°, above-left of the sticker and off the card\'s photo; one "Example"' % (h, card['w'], wantW, vis['name'], vis['photo'] * 100, ', '.join(s.split('/')[-1] for s in srcs), sk['h']),
+           card['w'] == wantW and abs(card['rot'] + 4) <= 4.01 and len(g['it']) == 4 and len(prints) == 1 and 120 <= prints[0]['w'] <= 140 and not any(('laugh' in s or 'trail' in s) for s in srcs) and all(b_[0] == '3px' and b_[1] == 'rgb(255, 255, 255)' and b_[2] and b_[3] == 'none' for b_ in bord)
+           and prints[0]['z'] < card['z'] and (prints[0]['r'][0] + prints[0]['r'][2]) / 2 < (card['r'][0] + card['r'][2]) / 2 and prints[0]['r'][1] < card['r'][1]
+           and vis['named'] and vis['name'] == 'Cabin weekend' and vis['photo'] >= 0.5 and 56 <= sk['h'] <= 64 and abs(sk['rot'] - 10) <= 4.01 and card['r'][2] - 44 <= (sk['r'][0] + sk['r'][2]) / 2 <= card['r'][2] + 16 and abs((sk['r'][1] + sk['r'][3]) / 2 - card['r'][1]) <= 40
+           and S.ev("document.querySelector('.r19-kbub').textContent") == 'get in, the cabin’s booked' and abs(bu['rot'] + 2) <= 4.01 and bu['r'][3] <= card['r'][1] + 6 and (bu['r'][0] + bu['r'][2]) / 2 < (sk['r'][0] + sk['r'][2]) / 2 and bu['r'][1] < sk['r'][1]
+           and g['ex'] == 1 and 'stk-kayla' in stk and not S.ev("!!document.querySelector('.r19-pg--welcome .r19-fc__face')"), (g['it'], srcs, bord, vis))
+        S.close()
+        # 18 frames through the arrival, the bob and a tilt: nothing crosses the headline, the going row or the plan lines, nor Jump in; and
+        # (19k) every word on the card clears the water's surface by 6pt, the swell under the card at most 4pt (the welcome's 18-frame check)
+        S = Session(b, A + 'ob=3&s=welcome&path=invited', h=h, scale=1); S.run(120)
+        fr = []; worst = [1e9, -1e9, 0, 99, 0]
+        for k in range(18):
+            if k == 9:
+                S.ev(TILT % ('true', 0.45, 0.1))
+            S.run(140 if k < 9 else 200)
+            g = S.ev(PILEG)
+            if not g['it']:
+                continue
+            vis_ = [x for x in g['it'] if x['op'] > 0.02]
+            top = min(x['r'][1] for x in vis_) if vis_ else 1e9; bot = max(x['r'][3] for x in vis_) if vis_ else -1e9
+            rolls = [abs(x['rot'] - {'r19-pile__card': -4, 'r19-kstk': 10, 'r19-kbub': -2, 'r19-print': 7}[x['k']]) for x in vis_] if k >= 9 else []  # the arrival's flick aside
+            ww = S.ev(WATERW) if k >= 9 else None
+            fr.append((round(top - g['t'][3], 1), round(g['go'][1] - bot, 1), ww and ww['clear'], ww and ww['swell']))
+            worst = [min(worst[0], top - g['t'][3]), max(worst[1], bot - g['go'][1]), max([worst[2]] + rolls), min(worst[3], ww['clear']) if ww else worst[3], max(worst[4], ww['swell']) if ww else worst[4]]
+        S.ev(TILT % ('false', 0, 0))
+        ok('r19 · 19k · the pile · 390 × %d · %d frames through the arrival, the bob and a tilt: nothing crosses the headline, the going row or the plan lines (closest %.1fpt under the words), nor Jump in; each piece rolls at most 4° off its angle (%.1f°); "$340" and "3 in" clear the water by at least 6pt on every frame (closest %.1fpt) and the swell under the card is at most 4pt (%.1f)' % (h, len(fr), worst[0], worst[2], worst[3], worst[4]),
+           len(fr) >= 17 and worst[0] >= 4 and worst[1] <= -4 and worst[2] <= 4.05 and worst[3] >= 6 and worst[4] <= 4, fr)
+        S.close()
+    # the arrival: the card first, the print flicked on, her note, then her sticker slaps last with a light tap and a tiny squash
+    S = Session(b, A + 'ob=3&s=welcome&path=invited', scale=1); S.run(60); first = {}; sq = []
+    for k in range(60):
+        S.frame(); g = S.ev(PILEG)
+        for x in g['it']:
+            if x['op'] > 0.02 and x['k'] not in first:
+                first[x['k']] = k
+            if x['k'] == 'r19-kstk' and x['op'] > 0.02:
+                sq.append(x['sc'])
+    L = S.ev(LOG19)
+    order = sorted(first, key=lambda q: first[q])
+    ok('r19 · 19k · the pile\'s arrival: %s; her sticker slaps down last with a tiny squash (%.2f→%.2f→1) and a light tap; "pile:landed"' % (' → '.join(order), max(sq or [0]), min(sq or [0])),
+       order == ['r19-pile__card', 'r19-print', 'r19-kbub', 'r19-kstk'] and max(sq) >= 1.02 and min(sq) <= 0.95 and abs(sq[-1] - 1) < 0.01 and 'pile:slap' in L and 'pile:landed' in L and L[idx(L, 'pile:slap') - 1] == 'hap:tap' if 'pile:slap' in L and sq else False, (first, sq[:4], L[-8:]))
+    # it bobs: every piece on its own phase; a tilt spreads them (the print and the sticker slide apart)
+    S.run(300)
+    ys = []
+    for k in range(24):
+        S.frame(); ys.append(S.ev("[].map.call(document.querySelectorAll('.r19-pile__it'),function(x){var m=/calc\\(50% ([+-]) ([\\d.]+)px\\)/.exec(x.style.transform);return m?(m[1]==='-'?-1:1)*m[2]:0})"))
+    moved = [len(set(round(y[i], 2) for y in ys)) for i in range(len(ys[0]))]
+    XS = "[document.querySelector('.r19-pile .r19-print'),document.querySelector('.r19-pile .r19-kstk')].map(function(x){var r=x.getBoundingClientRect();return (r.left+r.right)/2})"
+    x0 = S.ev(XS); S.ev(TILT % ('true', 0.45, 0)); S.run(900); x1 = S.ev(XS); S.ev(TILT % ('false', 0, 0))
+    ok('r19 · 19k · …each piece rides the water on its own bob (%s distinct heights over 24 frames), and a tilt spreads them (the print and the sticker %s → %s)' % (moved, [round(v) for v in x0], [round(v) for v in x1]), len(moved) == 4 and all(m > 6 for m in moved) and abs((x1[1] - x1[0]) - (x0[1] - x0[0])) >= 4, (moved, x0, x1))
+    S.close()
+    S = Session(b, A + 'ob=3&s=welcome&path=invited', scale=1, reduced=True); S.run(1600)
+    t0 = S.ev("[].map.call(document.querySelectorAll('.r19-pile__it'),function(x){return x.style.transform+x.style.opacity}).join('|')"); S.run(1500)
+    ok('r19 · 19j · reduced motion: the pile is laid down as it rests (no arrival, no bob)', bool(t0) and t0 == S.ev("[].map.call(document.querySelectorAll('.r19-pile__it'),function(x){return x.style.transform+x.style.opacity}).join('|')") and 'pile:slap' not in S.ev(LOG19), t0[:120])
+    S.close()
+    # the sticker's die-cut is round all the way (no straight side where the photo's frame cut her head): its outline's curvature never runs flat
+    from PIL import Image as _I
+    a_ = _I.open(ROOT / 'r19' / 'img' / 'stk-kayla.png').split()[-1].point(lambda v: 255 if v > 127 else 0)
+    w_, h_ = a_.size; px_ = a_.load(); rows_ = [(min(x for x in range(w_) if px_[x, y]), max(x for x in range(w_) if px_[x, y])) for y in range(h_) if any(px_[x, y] for x in range(w_))]
+    runs = 0; best = 0
+    for i in range(1, len(rows_)):
+        runs = runs + 1 if rows_[i][0] == rows_[i - 1][0] else 0; best = max(best, runs)
+    ok('r19 · 19k · Kayla\'s sticker is re-cut round all the way: its left edge never runs straight (longest vertical run %dpx of %d, a round curve\'s own; a frame cut would be about a third of it)' % (best, len(rows_)), best <= len(rows_) * 0.15, best)
     S = Session(b, A + 's=welcome', scale=1, reduced=True); S.run(1600)
     t0 = S.ev("[].map.call(document.querySelectorAll('.r19-fc'),function(c){return c.style.transform}).join('|')"); S.run(1500)
     ok('r19 · reduced motion: the welcome\'s cards are still', t0 == S.ev("[].map.call(document.querySelectorAll('.r19-fc'),function(c){return c.style.transform}).join('|')"), t0)
@@ -1885,25 +2106,51 @@ def check19(b):
     ok('r19 · under 18: "Pool is for 18 and over for now." and no way forward (no sun, no consent line), no shaming', not v[0] and v[1] == 'Pool is for 18 and over for now.' and v[2] and S.ev("document.getElementById('r19consent').hidden"), v)
     S.close()
 
-    # ---- the one question and its pre-fill ----
-    S = Session(b, A + 's=signup&at=question', scale=1); S.run(2200)
-    v = S.ev("(function(){return [document.querySelector('.r19-h').textContent,[].map.call(document.querySelectorAll('.r19-q__t'),function(x){return x.textContent}),document.querySelectorAll('.r19-q__i svg').length,document.querySelector('.r19-fine').textContent,[].map.call(document.querySelectorAll('.r19-q'),function(x){return Math.round(x.getBoundingClientRect().height)})]})()")
-    ok('r19 · the one question: "What\'s your first Pool for?" six large rows (a soft circle with a line glyph and one word), "Not sure? You can start any kind later."', v[0] == 'What’s your first Pool for?' and v[1] == ['A trip', 'Roommates', 'Nights out', 'A gift', 'An event', 'Just looking'] and v[2] == 6 and v[3] == 'Not sure? You can start any kind later.' and all(h >= 56 for h in v[4]), v)
-    q = S.ev("""(function(){var rows=[].slice.call(document.querySelectorAll('.r19-q'));return {bg:rows.map(function(r){return getComputedStyle(r).backgroundColor}),sh:rows.map(function(r){return getComputedStyle(r).boxShadow}),hl:[].slice.call(document.querySelectorAll('.r19-qs li')).slice(1).map(function(l){var c=getComputedStyle(l);return c.borderTopWidth+' '+c.borderTopColor}),h:rows.map(function(r){return Math.round(r.getBoundingClientRect().height)})}})()""")
-    ok('r19 · …the six are list rows on the sky (19c: no white boxes), line-tint hairlines between them (iOS\'s list), each 60pt to tap', all(x in ('rgba(0, 0, 0, 0)', 'transparent') for x in q['bg']) and all(x == 'none' for x in q['sh']) and len(q['hl']) == 5 and all(x.startswith('1px rgba(23, 43, 71, 0.12)') for x in q['hl']) and all(h >= 60 for h in q['h']), q)
+    # ---- 19j · "What do you share money for?" (the first-Pool question and its pre-filled New Pool are gone): pick any, iOS Settings style ----
+    S = Session(b, A + 's=signup&at=ask', scale=1); S.run(2200)
+    v = S.ev("""(function(){var e=R19.layer().cur().el,rows=[].slice.call(e.querySelectorAll('.r19-sh2'));return {n:R19.layer().cur().name,h:e.querySelector('.r19-h').textContent,sub:e.querySelector('.r19-sub').textContent,
+      rows:rows.map(function(r){return r.querySelector('.r19-sh2__t').textContent}),role:rows.every(function(r){return r.getAttribute('role')==='checkbox'&&r.getAttribute('aria-checked')==='false'}),icons:rows.every(function(r){return !!r.querySelector('.r19-sh2__i svg')}),
+      checks:rows.map(function(r){return getComputedStyle(r.querySelector('.r19-sh2__c')).opacity}),chev:e.querySelectorAll('.r19-share .r18-chev, .r19-share [class*=chev], .r19-share [class*=chip]').length,h44:rows.every(function(r){return r.getBoundingClientRect().height>=44}),
+      list:getComputedStyle(e.querySelector('.r19-share')).backgroundColor,sep:getComputedStyle(e.querySelectorAll('.r19-share li')[1],'::before').left,
+      go:e.querySelector('#r19go').textContent,off:e.querySelector('#r19go').disabled,skip:[].map.call(e.querySelectorAll('.r19-dock [data-r19=askskip]'),function(x){return x.textContent}),q:/first Pool/.test(e.textContent),ex:/Example/.test(e.innerText),hl:[].slice.call(e.querySelectorAll('.r19-share li')).slice(1).map(function(l){return getComputedStyle(l,'::before').backgroundColor})}})()""")
+    ok('r19 · 19j · "What do you share money for?" "Pick any. It helps us suggest Pools and Hangouts. Change it any time in You."; five rows (an icon, the label, a check at the right only when picked; no chevrons, no chips), 19k: on the sky with line-tint hairlines (19c\'s list, no white box) and no "Example": Trips · Roommates and home · Dinners and nights out · Clubs and teams · Family; Continue off until one is picked, a quiet Skip; no "first Pool" question',
+       v['n'] == 'ask' and v['h'] == 'What do you share money for?' and v['sub'] == 'Pick any. It helps us suggest Pools and Hangouts. Change it any time in You.' and v['rows'] == ['Trips', 'Roommates and home', 'Dinners and nights out', 'Clubs and teams', 'Family'] and v['role'] and v['icons'] and all(c == '0' for c in v['checks']) and v['chev'] == 0 and v['h44'] and v['list'] in ('rgba(0, 0, 0, 0)', 'transparent') and v['sep'] == '48px' and not v['ex'] and len(v['hl']) == 4 and all(x == 'rgba(23, 43, 71, 0.12)' for x in v['hl']) and v['go'] == 'Continue' and v['off'] and v['skip'] == ['Skip'] and not v['q'], v)
+    S.ev("R19.log.length=0"); tapc(S, '.r19-sh2[data-k="trips"]', ms=300); tapc(S, '.r19-sh2[data-k="nights"]', ms=300); L = S.ev(LOG19)
+    v = S.ev("(function(){var e=R19.layer().cur().el;return {on:[].filter.call(e.querySelectorAll('.r19-sh2'),function(r){return r.getAttribute('aria-checked')==='true'}).map(function(r){return r.getAttribute('data-k')}),chk:[].map.call(e.querySelectorAll('.r19-sh2'),function(r){return getComputedStyle(r.querySelector('.r19-sh2__c')).opacity}),off:e.querySelector('#r19go').disabled,share:R19.U.share.slice()}})()")
+    ok('r19 · 19j · …each pick ticks (a tick haptic), shows its check at the right and turns Continue on; the picks are kept (U.share: %s)' % v['share'], v['on'] == ['trips', 'nights'] and v['chk'] == ['1', '0', '1', '0', '0'] and not v['off'] and v['share'] == ['trips', 'nights'] and L.count('hap:tick') == 2 and 'share:trips:true' in L, (v, L))
+    tapc(S, '.r19-sh2[data-k="nights"]', ms=300)
+    ok('r19 · 19j · …a second tap clears a pick', S.ev("R19.U.share.join(',')") == 'trips' and S.ev("document.querySelector('.r19-sh2[data-k=nights]').getAttribute('aria-checked')") == 'false')
+    tapc(S, '.r19-sh2[data-k="home"]', ms=300); S.ev("R19.log.length=0"); tapc(S, '#r19go', ms=1800); L = S.ev(LOG19)
+    v = S.ev("""(function(){var s=document.getElementById('s-home'),sl=s.querySelector('.r19-slot');return {scr:P8.screen(),ob:document.getElementById('s-r19ob').hidden,np:!!R18.npState(),sub:sl&&sl.querySelector('.r19-empty__s')?sl.querySelector('.r19-empty__s').textContent:(sl?sl.textContent:''),go:sl&&sl.querySelector('.r19-empty__go').textContent}})()""")
+    ok('r19 · 19j · …Continue ends on Home (no New Pool opened, no Discover): the slot\'s line is built from the picks ("%s") and its sun says "Start a Pool"' % v['sub'], v['scr'] == 'home' and v['ob'] and not v['np'] and 'Start one for your trips or your place.' in v['sub'] and v['go'] == 'Start a Pool' and 'dest:home' in L and 'ask:trips+home' in L, (v, L))
+    S.ev("R19.log.length=0"); tapc(S, '#s-home .r19-empty__go', ms=900)
+    ok('r19 · 19j · …"Start a Pool" opens New Pool blank (no name filled in)', S.ev("(function(){var N=R18.npState();var i=document.getElementById('r18npname');return !!N&&!!i&&i.value===''})()"), S.ev("[!!R18.npState(),(document.getElementById('r18npname')||{}).value]"))
     S.close()
-    WANT = {'trip': ('Cabin weekend', None, 1200, None), 'home': ('Apartment 4B', None, None, 'monthly'), 'night': ('Friday dinners', 'red', None, None), 'gift': ('Mom’s birthday', None, 150, 'once'), 'event': ('Formal', None, 600, None)}
-    for q, w in WANT.items():
-        S = Session(b, A + 's=signup&at=question', scale=1); S.run(2200); tapc(S, '[data-q="%s"]' % q, ms=1200)
-        v = S.ev("(function(){var N=R18.npState();if(!N)return null;var i=document.getElementById('r18npname'),g=document.getElementById('r18npgo');return {ideas:[].map.call(N.sheet.el.querySelectorAll('.r18-idea'),function(x){return x.textContent}),ph:i.value,sel:i.selectionStart===0&&i.selectionEnd===i.value.length&&i.value.length>0,cardName:(N.sheet.el.querySelector('#r18npcard .r18-card__name')||{}).textContent,next:!!g&&!g.disabled,plh:i.placeholder,step:N.step,col:N.col,goal:N.pre&&N.pre.goal,auto:N.m.auto,freq:N.m.freq,home:P8.screen(),layer:!document.getElementById('s-r19ob')||document.getElementById('s-r19ob').hidden}})()")
-        ok('r19 · the one question · %s: sign-up ends on Home with New Pool open at step 1, "%s" in the field as real text, selected (typing replaces it), the card reading it and Next live; three other ideas under it (19c: %s)%s%s%s' % (q, w[0], v and ', '.join(v['ideas']), ', red' if w[1] else '', ', a goal suggested ($%s)' % w[2] if w[2] else '', ', Add automatically suggested monthly' if w[3] == 'monthly' else ', once (nothing automatic)' if w[3] == 'once' else ''),
-           bool(v) and len(v['ideas']) == 3 and w[0] not in v['ideas'] and v['ph'] == w[0] and v['sel'] and v['cardName'] == w[0] and v['next'] and v['plh'] == 'Pool name' and v['step'] == 1 and v['home'] == 'home' and v['layer'] and (not w[1] or v['col'] == w[1]) and (not w[2] or v['goal'] == w[2]) and (w[3] != 'monthly' or (v['auto'] and v['freq'] == 'monthly')) and (w[3] != 'once' or not v['auto']), v)
-        if q == 'trip':
-            tapc(S, '#r18npgo', ms=900)
-            ok('r19 · …a trip\'s step 2 shows the goal suggested ("$1,200 suggested")', S.ev("document.getElementById('r18goalv').textContent") == '$1,200 suggested', S.ev("(document.getElementById('r18goalv')||{}).textContent"))
+    for picks, line in (('trips,home,nights', 'Start one for your trips, your place or nights out.'), ('', 'Start one for any group you share money with.'), ('family', 'Start one for family.')):
+        S = Session(b, A + 'new=1&ob=2' + ('&picks=' + picks if picks else ''), scale=1); S.run(2400)
+        got = S.ev("(function(){var sl=document.querySelector('#s-home .r19-slot');return sl?sl.textContent:''})()")
+        ok('r19 · 19j · Home\'s slot after the ask · %s: "%s"' % (picks or 'no picks (Skip, or &ask=0)', line), line in got and 'gift' not in got.lower(), got)
         S.close()
-    S = Session(b, A + 's=signup&at=question', scale=1); S.run(2200); tapc(S, '[data-q="look"]', ms=1800)
-    ok('r19 · …Just looking ends on Discover\'s Hangouts', S.ev("P8.screen()==='discover'&&!R18.npState()&&[].some.call(document.querySelectorAll('#s-discover h2'),function(h){var r=h.getBoundingClientRect();return /Hangouts near you/.test(h.textContent)&&r.top>0&&r.bottom<innerHeight})"))
+    S = Session(b, A + 's=signup&at=ask', scale=1); S.run(2200); S.ev("R19.log.length=0"); tapc(S, '[data-r19="askskip"]', ms=1800); L = S.ev(LOG19)
+    ok('r19 · 19j · Skip ends on Home too, nothing picked', 'ask:skip' in L and 'dest:home' in L and S.ev("P8.screen()") == 'home' and S.ev("R19.U.share.length") == 0, L[-5:])
+    S.close()
+    S = Session(b, A + 's=signup&at=bday&ask=0', scale=1); S.run(2200); S.ev("R19.log.length=0"); tapc(S, '#r19go', ms=1800); L = S.ev(LOG19)
+    ok('r19 · 19j · &ask=0: the birthday goes straight to Home (no ask)', 'pg:ask' not in L and 'dest:home' in L and S.ev("P8.screen()") == 'home', L[-6:])
+    S.close()
+    S = Session(b, A + 's=you&new=1&picks=trips', scale=1); S.run(2400)
+    yr = S.ev("[].map.call(document.querySelectorAll('.r19-yrows .r19-yrow'),function(r){return r.querySelector('.r19-yrow__t').innerText.replace(/\\s+/g,' ').trim()})")
+    tapc(S, '.r19-yrows [data-r19="shareedit"]', ms=900)
+    ok('r19 · 19j · You: "Chat with the Pool team" and "What you share money for" (%s); the second opens the same list, your picks kept' % yr, len(yr) == 2 and yr[0].startswith('Chat with the Pool team') and yr[1].startswith('What you share money for') and 'Trips' in yr[1] and S.ev("R19.layer()&&R19.layer().cur().name") == 'ask' and S.ev("document.querySelector('.r19-sh2[data-k=trips]').getAttribute('aria-checked')") == 'true', yr)
+    S.close()
+    # no "gift" anywhere a person signing up on their own can see (the welcome to Home and New Pool), nor in r19.js
+    S = Session(b, A + 'ob=2&r19=signup', scale=1); S.run(2000); seen = []
+    for k in range(80):
+        S.run(500); seen.append(S.ev("document.getElementById('app').innerText"))
+        if 'dest:home' in S.ev(LOG19):
+            break
+    S.run(1200); seen.append(S.ev("document.getElementById('app').innerText")); tapc(S, '#s-home .r19-empty__go', ms=1000); seen.append(S.ev("document.getElementById('app').innerText"))
+    gift = [x for x in seen if re.search(r'\bgifts?\b', x, re.I)]
+    ok('r19 · 19j · no "gift" anywhere on the solo path (%d screens read, sign-up to Home and New Pool), nor in r19.js' % len(seen), not gift and not re.search(r'\bgift', re.sub(r'/\*.*?\*/', '', SRC19, flags=re.S), re.I), [g[:80] for g in gift[:2]])
     S.close()
 
     # ---- the flow order per option; no notification ask before the first useful moment ----
@@ -1922,14 +2169,15 @@ def check19(b):
         S.close()
     S = Session(b, A + 'ob=2&r19=invited', scale=1); S.run(2000); until19(S, 'softask:joined', 600, cap=90000)
     L = S.ev(LOG19); L18 = S.ev(LOGJS)
-    ok('r19 · the soft ask comes only after Jump in, once the first minute settles (after the jump, the hi and Kayla\'s reply): "Know when Kayla adds or the plan changes", two example notifications, Turn on, Not now', 'softask:joined' in L and 'jump:line' in L18 and 'hi:reply' in L18 and S.ev("(function(){var s=document.querySelector('.r19-ask');return !!s&&s.querySelector('#r19askt').textContent==='Know when Kayla adds or the plan changes'&&s.querySelectorAll('.r19-note').length===2&&s.querySelector('.r17-sun').textContent==='Turn on'&&/Not now/.test(s.textContent)})()"), (L[-4:], L18[-6:]))
+    ok('r19 · the soft ask comes only after Jump in, once the first minute settles (after the jump, the hi and Kayla\'s reply): "Know when Kayla adds or the plan changes", (19k) right under the title "These already arrive quietly in Notification Center. Turn on to see them on your Lock Screen.", then two example notifications, Turn on, Keep them quiet', 'softask:joined' in L and 'jump:line' in L18 and 'hi:reply' in L18 and S.ev("(function(){var s=document.querySelector('.r19-ask');return !!s&&s.querySelector('#r19askt').textContent==='Know when Kayla adds or the plan changes'&&s.querySelectorAll('.r19-note').length===2&&s.querySelector('.r19-ask__s').textContent==='These already arrive quietly in Notification Center. Turn on to see them on your Lock Screen.'&&s.querySelector('.r17-sun').textContent==='Turn on'&&s.querySelector('[data-r19=notifno]').textContent==='Keep them quiet'&&!/Not now/.test(s.textContent)&&!!(s.querySelector('.r19-ask__s').compareDocumentPosition(s.querySelector('.r19-notes'))&4)&&s.querySelector('#r19askt').nextElementSibling===s.querySelector('.r19-ask__s')})()"), (L[-4:], L18[-6:]))
+    ok('r19 · 19j · notifications arrive quietly from the moment you join (iOS provisional: no prompt at the join); the iOS prompt comes only after Turn on', 'notif:provisional' in L and idx(L, 'notif:provisional') < idx(L, 'softask:joined') and 'softask:system' not in L and S.ev("R19.notif.prov===true"), L[-8:])
     tapc(S, '[data-r19="notifon"]', ms=600)
     ok('r19 · …Turn on opens the iOS prompt (mocked); the ask never comes back the same day', S.ev("!!document.querySelector('.r19-sys')") and (S.ev("R19.softAsk('joined')") or True) and S.ev(LOG19)[-1] == 'softask:skip', S.ev(LOG19)[-3:])
     S.close()
     for ob in '123':
-        S = Session(b, A + 'ob=%s&r19=signup' % ob, scale=1); S.run(2000); until19(S, 'dest:newpool:trip', 1000, cap=90000)
+        S = Session(b, A + 'ob=%s&r19=signup' % ob, scale=1); S.run(2000); until19(S, 'dest:home', 1000, cap=90000)
         L = S.ev(LOG19); pgs = [x[3:] for x in L if x.startswith('pg:')]
-        ok('r19 · option %s · signing up on your own: %s, then Home with New Pool open; no notification ask' % (ob, 'the trust steps straight after the question' if ob == '1' else 'no trust steps'), 'dest:newpool:trip' in L and (('why' in pgs and 'linked' in pgs and pgs.index('question') < pgs.index('why')) if ob == '1' else 'why' not in pgs) and not [x for x in L if x.startswith('softask')], pgs)
+        ok('r19 · option %s · signing up on your own: %s, then Home (19j: no New Pool opened for you, no Discover); no notification ask' % (ob, 'the trust steps straight after the ask' if ob == '1' else 'the ask, no trust steps'), 'dest:home' in L and 'ask' in pgs and (('why' in pgs and 'linked' in pgs and pgs.index('ask') < pgs.index('why')) if ob == '1' else 'why' not in pgs) and not [x for x in L if x.startswith('softask')] and not S.ev("!!R18.npState()") and S.ev("P8.screen()") == 'home', pgs)
         S.close()
 
     # ---- the first add's gate, back to the add with exact timing, Face ID after it ----
@@ -1972,11 +2220,12 @@ def check19(b):
             until19(S, 'card3:off', 0); L = S.ev(LOG19); Lt = S.ev("R19.log.filter(function(l){return /^card3:(peel|off)$/.test(l[0])}).map(function(l){return l[1]})")
             ok('r19 · option 3 · 19g · the peel waits for the card to be issued: a short loading line under it ("Getting your card…"), then the cover peels off with the locked peel and its crescendo, gone in under 1.2s (%dms)' % (Lt[-1] - Lt[0]), idx(L, 'check:ok') < idx(L, 'card3:loading') < idx(L, 'card3:loaded') < idx(L, 'card3:peel') and len(Lt) == 2 and Lt[-1] - Lt[0] < 1200 and 'hap:crescendo' in L and S.ev("document.querySelector('.r19-tsh .r19-pw').classList.contains('is-peeled')"), (L, Lt))
             S.run(300)
-            g = S.ev("(function(){var e=R19.flow().cur().el,c=e.querySelector('#r19chkc'),g=e.querySelector('#r19go'),r=g.getBoundingClientRect(),sb=e.querySelector('.r19-sub'),pc=document.querySelector('.r19-tsh .r19-cw .r18-card');return {h:e.querySelector('.r19-h').textContent,gone:c.classList.contains('is-gone')&&c.getBoundingClientRect().height<1,sub:sb.textContent,al:getComputedStyle(sb).textAlign,go:g.textContent,on:!g.disabled,low:r.bottom>innerHeight-140,face:pc&&pc.textContent,words:pc&&getComputedStyle(pc.querySelector('.r18-card__cov')).visibility,mark:!!document.querySelector('.r19-tsh .r19-pc__mark'),hd:getComputedStyle(document.querySelector('.r19-tsh')).getPropertyValue('--r19-hd').trim()}})()")
-            ok('r19 · option 3 · 19g · after the peel: "Your card is ready", "Add money to start spending." (never "ready to spend" before the money clears); no circle; Pool\'s own card for Cabin weekend shows (its photo and water, your name, •• 4417; no "Card partner" mark); the sky eases to sky 3; the sun Continue low, waiting for the tap', g['h'] == 'Your card is ready' and g['sub'] == 'Add money to start spending.' and g['al'] in ('left', 'start') and g['gone'] and g['go'] == 'Continue' and g['on'] and g['low'] and g['face'] and 'Jordan Lee' in g['face'] and '•• 4417' in g['face'] and g['words'] == 'visible' and not g['mark'] and 'card3:ready' in S.ev(LOG19) and idx(S.ev(LOG19), 'card3:off') < idx(S.ev(LOG19), 'card3:ready'), g)
-            rd = S.ev("(function(){var s=document.querySelector('.r19-tsh'),a=s.querySelector('.r19-pf__acts'),cw=s.querySelector('.r19-cw').getBoundingClientRect(),ar=a.getBoundingClientRect();return {acts:getComputedStyle(a).display,btns:[].filter.call(a.querySelectorAll('button'),function(b){return b.getBoundingClientRect().width>0}).map(function(b){return b.getAttribute('aria-label')&&b.classList.contains('r19-apb')?b.getAttribute('aria-label'):b.textContent}),under:ar.top>=cw.bottom-1,suns:[].filter.call(document.querySelectorAll('#app .r17-sun'),function(b){var r=b.getBoundingClientRect();return r.width&&getComputedStyle(b).visibility!=='hidden'&&!b.closest('[inert]')}).map(function(b){return b.textContent})}})()")
-            ok('r19 · option 3 · 19h · "Your card is ready" carries Show card details and Apple\'s Add to Apple Wallet under the card, Continue the one sun', rd['acts'] == 'flex' and rd['btns'] == ['Show card details', 'Add to Apple Wallet'] and rd['under'] and rd['suns'] == ['Continue'], rd)
-            tapc(S, '#r19go', ms=900)
+            g = S.ev("(function(){var e=R19.flow().cur().el,c=e.querySelector('#r19chkc'),sb=e.querySelector('.r19-sub'),pc=document.querySelector('.r19-tsh .r19-cw .r18-card');return {h:e.querySelector('.r19-h').textContent,gone:c.classList.contains('is-gone')&&c.getBoundingClientRect().height<1,sub:sb.textContent,al:getComputedStyle(sb).textAlign,face:pc&&pc.textContent,words:pc&&getComputedStyle(pc.querySelector('.r18-card__cov')).visibility,mark:!!document.querySelector('.r19-tsh .r19-pc__mark'),hd:getComputedStyle(document.querySelector('.r19-tsh')).getPropertyValue('--r19-hd').trim()}})()")
+            ok('r19 · option 3 · 19g · after the peel: "Your card is ready", (19j) "Add it to Apple Wallet to tap to pay in stores." (never "ready to spend" before the money clears); no circle; Pool\'s own card for Cabin weekend shows (its photo and water, your name, •• 4417; no "Card partner" mark); the sky eases to sky 3', g['h'] == 'Your card is ready' and g['sub'] == 'Add it to Apple Wallet to tap to pay in stores.' and g['al'] in ('left', 'start') and g['gone'] and g['face'] and 'Jordan Lee' in g['face'] and '•• 4417' in g['face'] and g['words'] == 'visible' and not g['mark'] and 'card3:ready' in S.ev(LOG19) and idx(S.ev(LOG19), 'card3:off') < idx(S.ev(LOG19), 'card3:ready'), g)
+            rd = S.ev(READY19)
+            ok('r19 · option 3 · 19j · "Your card is ready": its main action is Apple\'s Add to Apple Wallet, full width and black in the dock (no sun Continue until it\'s added); (19k) under it the honest line "In Wallet, your card shows our card partner’s design for now." (13, ink 2), then a quiet "Not now" (on to the bank) and "Message the founder"; "Your card is ready" right under the card (%spt), Show card details under its line (Apple\'s button no longer in the frame)' % (rd and rd['tgap']), rd['acts'] == 'flex' and rd['btns'] == ['Show card details'] and rd['under'] and rd['suns'] == [] and rd['dock'][:3] == ['Add to Apple Wallet', 'Not now', 'Message the founder'] and rd['full'] and rd['black'] and rd['low']
+               and rd['wl'] == ['In Wallet, your card shows our card partner’s design for now.', '13px', 'rgb(78, 91, 110)', True] and rd['tgap'] <= 32 and rd['inPage'], rd)
+            tapc(S, '.r19-tsh .r19-notnow', ms=900)
         else:
             S.run(1600)
         if ob == '3':
@@ -1997,7 +2246,7 @@ def check19(b):
             until19(S, 'card3:drop', 300)
         else:
             S.run(1000)
-        v = S.ev("(function(){var e=R19.flow().cur().el,s=document.querySelector('.r19-tsh'),pf=s&&s.querySelector('.r19-pf'),w=[].filter.call(document.querySelectorAll('.r19-apb'),function(x){return x.getBoundingClientRect().width>0});return {h:e.querySelector('.r19-h').textContent,sub:e.querySelector('.r19-sub').textContent,acts:pf?getComputedStyle(pf.querySelector('.r19-pf__acts')).display:'',btns:pf?[].map.call(pf.querySelectorAll('.r19-pf__acts button'),function(b){return b.textContent}):[],wall:w.length,winframe:w.every(function(x){return !!x.closest('.r19-pf')}),sea:!!(s&&s.querySelector('#r19pfsea canvas')),foot:!!e.querySelector('#r19lsea'),row:s?getComputedStyle(s.querySelector('.r19-crow')||document.body).display:''}})()"); L = S.ev(LOG19)
+        v = S.ev("(function(){var e=R19.flow().cur().el,s=document.querySelector('.r19-tsh'),pf=s&&s.querySelector('.r19-pf'),w=[].filter.call(document.querySelectorAll('.r19-apb'),function(x){return x.getBoundingClientRect().width>0});return {h:e.querySelector('.r19-h').textContent,sub:e.querySelector('.r19-sub').textContent,acts:(function(){var a=s&&s.querySelector('.r19-pf__acts');return a&&a.getClientRects().length?getComputedStyle(a).display:'none'})(),btns:pf?[].map.call(pf.querySelectorAll('.r19-pf__acts button'),function(b){return b.textContent}):[],wall:w.length,winframe:w.every(function(x){return !!x.closest('.r19-pf')}),sea:!!(s&&s.querySelector('#r19pfsea canvas')),foot:!!e.querySelector('#r19lsea'),row:s?getComputedStyle(s.querySelector('.r19-crow')||document.body).display:''}})()"); L = S.ev(LOG19)
         ok('r19 · option %s · done: "Example Bank •• 4321 is linked", "Money you add comes from this account."%s' % (ob, '; 19h: one job: your card, the bank\'s row in the header line and a drop from under its initials into the card\'s own water, the title and Continue (Show card details and Wallet live on "Your card is ready"); no water at the sheet\'s foot' if ob == '3' else ''),
            v['h'] == 'Example Bank •• 4321 is linked' and v['sub'] == 'Money you add comes from this account.' and (ob != '3' or (v['acts'] == 'none' and v['wall'] == 0 and not v['sea'] and not v['foot'] and v['row'] == 'none' and 'card3:bankrow' in L and 'card3:drop' in L)) and (ob == '3' or v['wall'] == 0), (v, L))
         if ob == '3':
@@ -2007,7 +2256,7 @@ def check19(b):
         RD = S.ev("R19.ready()")
         v = S.ev("(function(){var e=R19.flow().cur().el;return {n:R19.flow().cur().name,h:e.querySelector('.r19-h').textContent,from:e.querySelector('.r19-from').lastElementChild.textContent,tl:[].filter.call(e.querySelectorAll('.r19-tl li'),function(l){var c=getComputedStyle(l);return c.visibility!=='hidden'&&+c.opacity>0.5&&l.getBoundingClientRect().height>4}).map(function(l){return l.textContent}),sw:e.querySelector('[data-r18=mineauto]').getAttribute('aria-checked'),go:e.querySelector('#r19go').textContent,ex:[].map.call(e.querySelectorAll('.r19-clear'),function(p){return p.textContent}),order:(function(){var f=e.querySelector('.r19-from'),c=e.querySelector('.r19-clear'),a=e.querySelector('.r19-auto');return !!f&&!!c&&!!a&&f.nextElementSibling===c&&!!(c.compareDocumentPosition(a)&4)})(),exB:(function(){var c=e.querySelector('.r19-clear').getBoundingClientRect(),d=e.querySelector('.r19-dock').getBoundingClientRect();return c.bottom<=d.top})()}})()")
         ok('r19 · option %s · 19f · back to the add, the amount kept: "Add to Cabin weekend", $50 "From Example Bank •• 4321 · ready to spend %s" (5 business days); straight under it, above Add automatically and clear of the dock, the explainer once: "Money from your bank takes 5 business days to clear. Everyone in the Pool sees your add right away."; with Add automatically off, "Today · $50 leaves your bank" and "%s · Ready to spend"' % (ob, RD, RD),
-           v['n'] == 'add' and v['h'] == 'Add to Cabin weekend' and S.ev("R19.flow().cur().el.querySelector('.r19-amt').textContent") == '$50' and v['from'] == 'From Example Bank •• 4321 · ready to spend ' + RD and v['tl'] == ['Today$50 leaves your bank', RD + 'Ready to spend'] and v['sw'] == 'false' and v['go'] == 'Add $50' and v['ex'] == ['Money from your bank takes 5 business days to clear. Everyone in the Pool sees your add right away.'] and v['order'] and v['exB'] and RD == 'Wed, Dec 30', v)
+           v['n'] == 'add' and v['h'] == 'Add to Cabin weekend' and S.ev("R19.flow().cur().el.querySelector('.r19-amt').textContent") == '$50' and v['from'] == 'From Example Bank •• 4321 · ready to spend ' + RD and v['tl'] == ['Today$50 leaves your bank', RD + 'Ready to spend'] and v['sw'] == 'false' and v['go'] == 'Deposit $50' and v['ex'] == ['Money from your bank takes 5 business days to clear. Everyone in the Pool sees your add right away.'] and v['order'] and v['exB'] and RD == 'Wed, Dec 30', v)
         tapc(S, '.r19-tsh [data-r18="mineauto"]', ms=500)
         tl = S.ev("[].filter.call(R19.flow().cur().el.querySelectorAll('.r19-tl li'),function(l){var c=getComputedStyle(l);return c.visibility!=='hidden'&&+c.opacity>0.5&&l.getBoundingClientRect().height>4}).map(function(l){return l.textContent})")
         exb = S.ev("(function(){var e=R19.flow().cur().el,c=e.querySelector('.r19-clear').getBoundingClientRect(),d=e.querySelector('.r19-dock').getBoundingClientRect();return c.bottom<=d.top&&c.top>0})()")
@@ -2053,8 +2302,8 @@ def check19(b):
     # ---- 19e: when the details don't match: what was sent, Edit, and three other ways (never a dead end) ----
     for ob in '23':
         S = Session(b, A + 'ob=%s&idv=mismatch&%s&trust=check' % (ob, T), scale=1); S.run(2400); until19(S, 'idv:mismatch:address', 300, cap=20000)
-        v = S.ev("(function(){var e=R19.flow().cur().el;return {n:R19.flow().cur().name,h:e.querySelector('.r19-h').textContent,sub:e.querySelector('.r19-sub').textContent,sent:[].map.call(e.querySelectorAll('.r19-conf li'),function(l){return [l.querySelector('.r19-conf__l').textContent,l.querySelector('.r19-conf__v').textContent,!!l.querySelector('[data-r19=cedit]')]}),sh:(e.querySelector('.r19-sh')||{}).textContent,alts:[].map.call(e.querySelectorAll('.r19-alt b'),function(b){return b.textContent}),go:e.querySelector('#r19go').textContent,off:e.querySelector('#r19go').disabled,person:!!e.querySelector('.r19-dock [data-r19=person]'),dead:/fail|denied|rejected/i.test(e.textContent)}})()")
-        ok('r19 · option %s · 19e · &idv=mismatch: "We couldn\'t match your address", what was sent (the home address, with Edit), "Check it matches your bank statement", then "Other ways to check": Add your Social Security number · Scan your ID · Check with our card partner; Talk to a person stays; never a dead end' % ob,
+        v = S.ev("(function(){var e=R19.flow().cur().el;return {n:R19.flow().cur().name,h:e.querySelector('.r19-h').textContent,sub:e.querySelector('.r19-sub').textContent,sent:[].map.call(e.querySelectorAll('.r19-conf li'),function(l){return [l.querySelector('.r19-conf__l').textContent,l.querySelector('.r19-conf__v').textContent,!!l.querySelector('[data-r19=cedit]')]}),sh:(e.querySelector('.r19-sh')||{}).textContent,alts:[].map.call(e.querySelectorAll('.r19-alt b'),function(b){return b.textContent}),go:e.querySelector('#r19go').textContent,off:e.querySelector('#r19go').disabled,person:!!e.querySelector('.r19-dock [data-r19=team]'),dead:/fail|denied|rejected/i.test(e.textContent)}})()")
+        ok('r19 · option %s · 19e · &idv=mismatch: "We couldn\'t match your address", what was sent (the home address, with Edit), "Check it matches your bank statement", then "Other ways to check": Add your Social Security number · Scan your ID · Check with our card partner; Message the founder stays (19j); never a dead end' % ob,
            v['n'] == 'mismatch' and v['h'] == 'We couldn’t match your address' and 'Check it matches your bank statement' in v['sub'] and v['sent'] == [['Home address', '2414 Example Ave, St. Louis, MO 63104', True]] and v['sh'] == 'Other ways to check' and v['alts'] == ['Add your Social Security number', 'Scan your ID', 'Check with our card partner'] and v['go'] == 'Fix my address' and not v['off'] and v['person'] and not v['dead'], v)
         tapc(S, '#r19go', ms=300)
         fx = S.ev("(function(){var i=document.getElementById('r19e-addr'),g=document.getElementById('r19go');return {v:i&&i.value,foc:document.activeElement===i,caret:i&&i.selectionStart===i.value.length&&i.selectionEnd===i.value.length,go:g.textContent,off:g.disabled}})()")
@@ -2103,14 +2352,83 @@ def check19(b):
     for ob in '23':
         S = Session(b, A + 'ob=%s&idv=review&%s&trust=check' % (ob, T), scale=1); S.run(2400); until19(S, 'idv:review', 300, cap=20000)
         v = S.ev("[R19.flow().cur().el.querySelector('.r19-h').textContent,R19.flow().cur().el.textContent]")
-        ok('r19 · option %s · &idv=review: "We\'re taking a closer look · usually within a day · Talk to a person"; never "failed"' % ob, v[0] == 'We’re taking a closer look' and 'Usually within a day.' in v[1] and 'Talk to a person' in v[1] and not re.search(r'fail', v[1], re.I), v)
+        gd = S.ev("(function(){var d=R19.flow().cur().el.querySelector('.r19-dock');return [[].map.call(d.querySelectorAll('.r17-sun'),function(x){return x.textContent}),[].map.call(d.querySelectorAll('[data-r19=team]'),function(x){return x.textContent+'|'+x.classList.contains('r17-sun')})]})()")
+        ok('r19 · option %s · &idv=review: "We\'re taking a closer look · usually within a day"; (19j) the sun is "Got it" and "Message the founder" a quiet button under it; never "failed"' % ob, v[0] == 'We’re taking a closer look' and 'Usually within a day.' in v[1] and 'Message the founder' in v[1] and 'Talk to a person' not in v[1] and gd == [['Got it'], ['Message the founder|false']] and not re.search(r'fail', v[1], re.I), (v, gd))
         S.close()
-    S = Session(b, A + 'ob=2&' + T + '&trust=why', scale=1); S.run(2400); tapc(S, '[data-r19="person"]', ms=900)
-    v = S.ev("""(function(){var s=document.querySelector('.r19-person');if(!s)return null;var t=s.querySelector('.r19-ptop'),x=t.querySelector('[data-r19=personx]'),xr=x.getBoundingClientRect(),e=t.querySelector('.r19-ex'),er=e.getBoundingClientRect(),pp=s.querySelector('.r19-pp'),im=pp.querySelector('img').getBoundingClientRect(),sr=s.getBoundingClientRect(),cs=getComputedStyle(x);
-      return {xl:Math.round(xr.left-sr.left),ex:e.textContent,line:Math.abs((xr.top+xr.bottom)/2-(er.top+er.bottom)/2)<2,er:Math.round(sr.right-er.right),mid:Math.round(im.left+im.width/2-(sr.left+sr.width/2)),clear:Math.round(im.top-xr.bottom),name:pp.querySelector('b').textContent,line2:pp.querySelector('span').textContent,ring:cs.outlineStyle!=='none'&&cs.outlineWidth!=='0px',bg:cs.backgroundColor}})()""")
-    ok('r19 · Talk to a person: the X at the left as the sheet\'s close (white, no ink ring), "Example" on the header line at the right; under them, centred: Mia\'s face, "Mia from Pool", "Usually replies in a few minutes", 12pt+ clear of the X (%spt)' % (v and v['clear']),
-       bool(v) and v['xl'] < 40 and v['ex'] == 'Example' and v['line'] and abs(v['mid']) <= 1 and v['clear'] >= 12 and v['name'] == 'Mia from Pool' and v['line2'] == 'Usually replies in a few minutes' and not v['ring'] and v['bg'] == 'rgb(255, 255, 255)', v)
+    # ---- 19j · Message the founder → one Pool team chat (the same sheet shape as 19i's Mia): Hussam's hello, your message, typing, a reply ----
+    TEAMJ = """(function(){var s=document.querySelector('.r19-team');if(!s)return null;var sr=s.getBoundingClientRect(),t=s.querySelector('.r19-ptop'),x=t.querySelector('[data-r19=teamx]'),xr=x.getBoundingClientRect(),e=t.querySelector('.r19-ex'),er=e.getBoundingClientRect(),pp=s.querySelector('.r19-pp'),tl=pp.firstElementChild,im=tl.getBoundingClientRect(),tls=getComputedStyle(tl);
+      var rows=[].map.call(s.querySelectorAll('#r19tst2 .b-row'),function(r){var nm=r.querySelector('.b-nm'),av=r.querySelector('.b-av'),b=r.querySelector('.b-bub');return {who:r.getAttribute('data-who'),me:r.classList.contains('is-me'),first:r.classList.contains('is-first'),nm:nm?nm.textContent:'',nmAbove:!!nm&&!!b&&nm.getBoundingClientRect().bottom<=b.getBoundingClientRect().top+1,av:av?(av.tagName==='IMG'?'img:'+av.getAttribute('src'):av.textContent):'',avBg:av?getComputedStyle(av).backgroundColor:'',avC:av?getComputedStyle(av).color:'',avSh:av?getComputedStyle(av).boxShadow:'',tick:!!(nm&&nm.querySelector('.r19-vt')),typing:!!r.querySelector('.b-typing'),t:b?b.textContent:''}});
+      var inp=s.querySelector('#r19tin');
+      return {xl:Math.round(xr.left-sr.left),ex:e.textContent,exn:s.innerText.split('Example').length-1,line:Math.abs((xr.top+xr.bottom)/2-(er.top+er.bottom)/2)<2,mid:Math.round(im.left+im.width/2-(sr.left+sr.width/2)),icon:tl.classList.contains('r19-tile2')&&tl.textContent==='Pool'&&tls.fontFamily.indexOf('Titan One')>=0&&tls.backgroundColor==='rgb(169, 228, 255)'&&tls.color==='rgb(23, 43, 71)',drippy:[].some.call(s.querySelectorAll('img'),function(i){return /drippy|app-icon/.test(i.src)}),iw:Math.round(im.width),
+        name:pp.querySelector('b').textContent,line2:pp.querySelector('b + span').textContent,rows:rows,ph:inp.placeholder,bg:getComputedStyle(s).backgroundImage+'|'+getComputedStyle(s).backgroundColor,miaGone:!/Mia/.test(s.textContent)&&!/replies in a few minutes/.test(s.textContent)}})()"""
+    S = Session(b, A + 'ob=2&' + T + '&trust=why', scale=1); S.run(2400)
+    ok('r19 · 19j · the founder sheet never opens by itself (on the trust screen, %s)' % 'nothing open after 2.4s', not S.ev("!!document.querySelector('.r19-team')") and 'team:open' not in S.ev(LOG19))
+    S.ev("R19.log.length=0"); tapc(S, '.r19-tsh [data-r19="team"]', ms=900); L = S.ev(LOG19); v = S.ev(TEAMJ)
+    ok('r19 · 19k · "Message the founder" opens the Pool team chat on a tap (tap, then open): the X at the left, "Example" once on the header line; centred under them Pool\'s wordmark tile (sky 2, "Pool" in Titan One, ink; never Drippy), "Pool team", "Hussam and the team see every message"; no Mia, no reply-time promise',
+       bool(v) and L[:1] == ['tap:team'] and 'team:open' in L and v['xl'] < 40 and v['ex'] == 'Example' and v['exn'] == 1 and v['line'] and abs(v['mid']) <= 1 and v['icon'] and not v['drippy'] and v['iw'] == 56 and v['name'] == 'Pool team' and v['line2'] == 'Hussam and the team see every message' and v['miaGone'], (v, L))
+    r0 = v['rows'][0] if v and v['rows'] else {}
+    ok('r19 · 19k · …the first message is Hussam\'s, "Hussam · Founder" and the verified tick above his first bubble, his monogram "H" (ink on white with a hairline, until img/hussam.webp): "Hey Jordan, I\'m Hussam. I started Pool. If anything about the check or your bank feels off, message here. The whole team sees it, and whoever\'s free answers."; the composer "Message the Pool team"',
+       bool(v) and len(v['rows']) == 1 and r0.get('who') == 'hussam' and r0.get('nm') == 'Hussam · Founder' and r0.get('nmAbove') and r0.get('av') == 'H' and r0.get('avBg') == 'rgb(255, 255, 255)' and r0.get('avC') == 'rgb(23, 43, 71)' and 'inset' in r0.get('avSh', '') and r0.get('tick')
+       and r0.get('t') == 'Hey Jordan, I’m Hussam. I started Pool. If anything about the check or your bank feels off, message here. The whole team sees it, and whoever’s free answers.' and v['ph'] == 'Message the Pool team', v)
+    tapc(S, '#r19tin'); typ(S, 'Is my bank info safe here?', per=20); S.ev("R19.log.length=0"); tapc(S, '.r19-team [data-r19="teamsend"]', ms=300)
+    a1 = S.ev(TEAMJ); S.run(700); a2 = S.ev(TEAMJ); until19(S, 'team:reply', 300); a3 = S.ev(TEAMJ); L = S.ev(LOG19)
+    ok('r19 · 19k · …send: your bubble at the right, then typing dots, then Sam answers the question: "Yes. You sign in at your bank, so we never see your password. Anything look off?" from "Sam · Pool team" and the verified tick (no "(example)"; the header\'s one Example covers it), her own face (no one else\'s in the app)',
+       a1['rows'][-1]['me'] and a1['rows'][-1]['t'] == 'Is my bank info safe here?' and any(r['typing'] for r in a2['rows']) and not any(r['typing'] for r in a3['rows']) and a3['rows'][-1]['who'] == 'sam' and a3['rows'][-1]['t'] == 'Yes. You sign in at your bank, so we never see your password. Anything look off?' and a3['rows'][-1]['nm'] == 'Sam · Pool team' and a3['rows'][-1]['tick'] and a3['rows'][-1]['nmAbove'] and a3['rows'][-1]['av'] == 'img:img/team-sam.webp' and a3['exn'] == 1
+       and 0 <= idx(L, 'team:send') < idx(L, 'team:typing') < idx(L, 'team:reply'), (a1['rows'][-1:], a2['rows'][-1:], a3['rows'][-1:], L))
     S.close()
+    # the same thread from You and pinned at the top of Messages
+    S = Session(b, A + 's=you&new=1', scale=1); S.run(2400); S.ev("R19.log.length=0"); tapc(S, '.r19-yrows [data-r19="team"]', ms=900)
+    ok('r19 · 19j · You\'s "Chat with the Pool team" opens the same thread', S.ev("!!document.querySelector('.r19-team')&&document.getElementById('r19pt').textContent==='Pool team'") and S.ev(LOG19)[:1] == ['tap:team'])
+    S.close()
+    S = Session(b, A + 's=inbox', scale=1); S.run(2400)
+    pv = S.ev("(function(){var ib=document.getElementById('s-inbox'),p=ib.querySelector('.r19-pin'),rows=[].filter.call(ib.querySelectorAll('.r18-row'),function(r){return r.getBoundingClientRect().height>0});if(!p)return null;var r=p.querySelector('.r18-row');return {first:rows[0]===r,n:r.querySelector('.r18-row__n').textContent,l:r.querySelector('.r18-row__l').textContent,pin:/Pinned/.test(r.textContent),icon:!!r.querySelector('.r19-tile2')&&!r.querySelector('img'),h:Math.round(r.getBoundingClientRect().height)}})()")
+    S.ev("R19.log.length=0"); tapc(S, '.r19-pin [data-r19="team"]', ms=900)
+    ok('r19 · 19k · Messages: "Pool team" pinned at the top of the inbox (Pool\'s wordmark tile, never Drippy; "Hussam: Hey Jordan…", "Pinned"), opening the same thread', bool(pv) and pv['first'] and pv['n'] == 'Pool team' and pv['l'].startswith('Hussam: Hey Jordan') and pv['pin'] and pv['icon'] and pv['h'] >= 64 and S.ev("!!document.querySelector('.r19-team')") and S.ev(LOG19)[:1] == ['tap:team'], pv)
+    S.close()
+    # never without a tap: through every option's full invited path, signing up on your own, and the trust steps, the sheet never opens
+    opened = []
+    for ob in '123':
+        S = Session(b, A + 'ob=%s&r19=invited' % ob, scale=1); S.run(2000); until19(S, 'dest:jump', 4000, cap=90000)
+        L = S.ev(LOG19)
+        if 'team:open' in L or S.ev("!!document.querySelector('.r19-team')"):
+            opened.append(('invited', ob))
+        S.close()
+    for ob in '23':
+        S = Session(b, A + 'ob=%s&r19=firstadd&%s' % (ob, T), scale=1); S.run(2000); until19(S, 'pg:add', 2000, cap=90000)
+        L = S.ev(LOG19)
+        if 'team:open' in L or S.ev("!!document.querySelector('.r19-team')"):
+            opened.append(('firstadd', ob))
+        S.close()
+    ok('r19 · 19j · the founder sheet never pops up: it opened on none of the invited paths (options 1–3) or the first adds (2, 3) without a tap', not opened, opened)
+
+    # ---- 19j · option 3's "Your card is ready": the Wallet flow comes back to this step (never the card screen); Not now goes on to the bank ----
+    for wm in ('', '&wallet=native'):
+        S = Session(b, A + 'ob=3&' + T + '&trust=check' + wm, scale=1); S.run(1000); until19(S, 'card3:ready', 300)
+        tapc(S, '.r19-tsh .r19-apb--ready', ms=900)
+        if not wm:
+            tapc(S, '[data-r19w="open"]', ms=1400)
+        tapc(S, '[data-r19w="next"]', ms=600); tapc(S, '[data-r19w="agree"]', ms=400); S.run(2600); tapc(S, '[data-r19w="done"]', ms=900)
+        if not wm:
+            tapc(S, '.r19-acp__go', ms=900)
+        rd = S.ev(READY19)
+        ok('r19 · 19j · option 3 · %s: back from the Wallet flow lands on "Your card is ready" (not the card screen): "Added to Apple Wallet" under the card, "Add money to start spending.", the sun Continue, "Message the founder"' % ('"Back to Pool" from the App Clip' if not wm else '&wallet=native, Done'),
+           bool(rd) and S.ev("R19.wallet.at()") is None and rd['name'] == 'check' and rd['added'] == ['Added to Apple Wallet'] and rd['sub'] == 'Add money to start spending.' and rd['suns'] == ['Continue'] and rd['dock'] == ['Continue', 'Message the founder'] and S.ev("!document.querySelector('.r19-csh')") and 'ready:added' in S.ev(LOG19), rd)
+        tapc(S, '.r19-tsh #r19go', ms=900)
+        ok('r19 · 19j · option 3 · %s: …Continue goes on to the bank' % ('clip' if not wm else 'native'), S.ev("R19.flow().cur().name") == 'bank', S.ev("R19.flow().cur().name"))
+        S.close()
+    S = Session(b, A + 'ob=3&' + T + '&trust=check', scale=1); S.run(1000); until19(S, 'card3:ready', 300); tapc(S, '.r19-tsh .r19-notnow', ms=900)
+    ok('r19 · 19j · option 3 · "Not now" goes on to the bank, the card not in Wallet (Apple\'s button stays on the card screen for later)', S.ev("R19.flow().cur().name") == 'bank' and not S.ev("R19.U.inWallet"), S.ev("R19.flow().cur().name"))
+    S.close()
+    # 19j · Deposit: the first minute's offer says "Deposit $50" and the trust flow's add step confirms in the same word (&mine=add: "Add my $50", "Add $50")
+    for ob in '23':
+        for mw, want in (('', ('Deposit $50', 'Deposit $50')), ('&mine=add', ('Add my $50', 'Add $50'))):
+            S = Session(b, A + 'ob=%s&%s%s' % (ob, T, mw), scale=1); S.run(2200); hi_reply(S); S.run(900)
+            off = S.ev("(function(){var m=document.querySelector('#r18mine [data-r18=mine]');return m?m.textContent:null})()")
+            S.close()
+            S = Session(b, A + 'ob=%s&%s%s&trust=add' % (ob, T, mw), scale=1); S.run(2400)
+            go = S.ev("R19.flow().cur().el.querySelector('#r19go').textContent")
+            ok('r19 · 19j · option %s%s · the first minute\'s offer reads "%s" and the trust flow\'s add confirms "%s" (%s · %s)' % (ob, ' · ' + mw[1:] if mw else '', want[0], want[1], off, go), off == want[0] and go == want[1], (off, go))
+            S.close()
 
     # ---- a new person's Home and You; returning ----
     for ob in '123':
@@ -2197,7 +2515,7 @@ def check19(b):
                 S = Session(b, A + art + 'ob=3&new=1&path=invited&s=pool&p=cabin&first=1&trust=' + ('check' if at == 'check-ok' else at), h=h, scale=1); S.run(1000 if at.startswith('check') else 2400)
                 if at == 'check-ok':
                     until19(S, 'card3:ready', 200)
-                f = S.ev("(function(){var s=document.querySelector('.r19-tsh'),pf=s.querySelector('.r19-pf'),row=s.querySelector('.r19-crow'),cap=document.getElementById('r19pfcap'),cw=s.querySelector('.r19-cw'),pc=s.querySelector('.r19-cw .r19-pc, .r19-cw .r18-card'),wd=pc.querySelector('.r19-pc__ex, .r18-card__cov');return {full:getComputedStyle(pf).visibility==='visible'&&getComputedStyle(pf).position!=='absolute',row:getComputedStyle(row).display==='flex',rowH:Math.round(row.getBoundingClientRect().height),cap:!cap.hidden,cov:cw.classList.contains('is-cov'),pool:pc.classList.contains('r18-card'),words:getComputedStyle(wd).visibility,acts:getComputedStyle(pf.querySelector('.r19-pf__acts')).display,secured:/Secured by our card partner/.test(pf.innerText),h:R19.flow().cur().el.querySelector('.r19-h').textContent,suns:[].filter.call(document.querySelectorAll('#app .r17-sun'),function(b){var r=b.getBoundingClientRect();return r.width&&getComputedStyle(b).visibility!=='hidden'&&!b.closest('[inert]')}).length}})()")
+                f = S.ev("(function(){var s=document.querySelector('.r19-tsh'),pf=s.querySelector('.r19-pf'),row=s.querySelector('.r19-crow'),cap=document.getElementById('r19pfcap'),cw=s.querySelector('.r19-cw'),pc=s.querySelector('.r19-cw .r19-pc, .r19-cw .r18-card'),wd=pc.querySelector('.r19-pc__ex, .r18-card__cov');return {full:getComputedStyle(pf).visibility==='visible'&&getComputedStyle(pf).position!=='absolute',row:getComputedStyle(row).display==='flex',rowH:Math.round(row.getBoundingClientRect().height),cap:!cap.hidden,cov:cw.classList.contains('is-cov'),pool:pc.classList.contains('r18-card'),words:getComputedStyle(wd).visibility,acts:(function(){var a=s&&s.querySelector('.r19-pf__acts');return a&&a.getClientRects().length?getComputedStyle(a).display:'none'})(),secured:/Secured by our card partner/.test(pf.innerText),h:R19.flow().cur().el.querySelector('.r19-h').textContent,suns:[].filter.call(document.querySelectorAll('#app .r17-sun'),function(b){var r=b.getBoundingClientRect();return r.width&&getComputedStyle(b).visibility!=='hidden'&&!b.closest('[inert]')}).length}})()")
                 want_row = at in ('bank', 'account', 'add')
                 covered = at in ('why', 'details', 'check')
                 ok('r19 · option 3 · 19g · %s · 390 × %d · %s: %s; one sun' % ('&art=partner' if art else 'Pool\'s face', h, at, 'the 56pt row ("Your card •• 4417"), no card in the header' if want_row else 'the card, R16\'s white cover on, its words hidden, nothing about the partner yet' if covered else 'the card uncovered, its words showing' + (', Show card details and Apple Wallet under it' if at == 'check-ok' else '')),
@@ -2206,15 +2524,15 @@ def check19(b):
     for art in ('', 'art=partner&'):
         S = Session(b, A + art + 'ob=3&new=1&path=invited&s=pool&p=cabin&first=1&trust=linked', scale=1); S.run(800); until19(S, 'card3:drop', 200); S.run(1500)
         d = S.ev("R19.drop3()")
-        pr = S.ev("(function(){var p=R19.flow().cur().el.querySelector('[data-r19=person]').getBoundingClientRect();return Math.round(p.bottom)})()")
+        pr = S.ev("(function(){var p=R19.flow().cur().el.querySelector('[data-r19=team]').getBoundingClientRect();return Math.round(p.bottom)})()")
         bd = S.ev("(function(){var c=document.querySelector('.r19-tsh .r19-cw .r18-card');if(!c)return null;var F=c._r18C&&c._r18C.F,L=F&&F.o.layer&&F.o.layer();return {band:F&&F.o.band,k:L?L.k:0,th:L?Math.round(F.lv-L.b):0}})()")
-        ok('r19 · option 3 · 19g · %s · linked: the bank\'s drop starts under its initials in the header (x %s, the initials at %s) and falls a short, clear way (%spt) into %s; no water near "Talk to a person" (its foot at %s)' % ('&art=partner' if art else 'Pool\'s face', d and d['x'], d and d['ix'], d and d['to'] - d['from'], 'the frame\'s water' if art else 'the card\'s own water, arriving as the lighter on-its-way band (sky 2, the Pool page\'s; %spt)' % (bd and bd['th']), pr),
+        ok('r19 · option 3 · 19g · %s · linked: the bank\'s drop starts under its initials in the header (x %s, the initials at %s) and falls a short, clear way (%spt) into %s; no water near "Message the founder" (its foot at %s)' % ('&art=partner' if art else 'Pool\'s face', d and d['x'], d and d['ix'], d and d['to'] - d['from'], 'the frame\'s water' if art else 'the card\'s own water, arriving as the lighter on-its-way band (sky 2, the Pool page\'s; %spt)' % (bd and bd['th']), pr),
            bool(d) and abs(d['x'] - d['ix']) <= 1 and 0 < d['to'] - d['from'] <= 240 and S.ev("!document.getElementById('r19lsea')&&[].every.call(document.querySelectorAll('.r19-tsh canvas'),function(c){var r=c.getBoundingClientRect();return r.height===0||r.top>=%d+24||r.bottom<%d-60})" % (pr, pr)) and (bool(art) or (bd and bd['band'] == '#A9E4FF' and bd['k'] >= 0.99 and 8 <= bd['th'] <= 16 and 'card3:band' in S.ev(LOG19))), (d, pr, bd))
         S.close()
         S = Session(b, A + art + 'ob=3&new=1&path=invited&s=pool&p=cabin&first=1&trust=check', scale=1); S.run(1000); until19(S, 'card3:ready', 200)
         tapc(S, '.r19-tsh [data-r19="details"]', ms=1200)
         dv = S.ev("(function(){var c=document.querySelector('.r19-tsh .r19-cw .r18-card, .r19-tsh .r19-cw .r19-pc');return {f:[].map.call(c.querySelectorAll('.r19-df__f'),function(x){return x.textContent}),sec:!document.querySelector('.r19-tsh .r19-sec').hidden,nums:[].filter.call(document.querySelectorAll('body *'),function(e){return e.children.length===0&&/\\d{4}\\s?\\d{4}\\s?\\d{4}/.test(e.textContent)}).map(function(e){return e.className}),suns:[].filter.call(document.querySelectorAll('#app .r17-sun'),function(b){var r=b.getBoundingClientRect();return r.width&&getComputedStyle(b).visibility!=='hidden'&&!b.closest('[inert]')}).length}})()")
-        ok('r19 · option 3 · 19h · %s · Show card details works the same on "Your card is ready": the three fields on the card face, "Secured by our card partner", the number only inside its box; one sun' % ('&art=partner' if art else 'Pool\'s face'), len(dv['f']) == 3 and dv['sec'] and dv['nums'] == ['r19-df__f r19-df__n'] and dv['suns'] == 1, dv)
+        ok('r19 · option 3 · 19h · %s · Show card details works the same on "Your card is ready": the three fields on the card face, "Secured by our card partner", the number only inside its box; no sun (19j: Apple\'s button is the action)' % ('&art=partner' if art else 'Pool\'s face'), len(dv['f']) == 3 and dv['sec'] and dv['nums'] == ['r19-df__f r19-df__n'] and dv['suns'] == 0, dv)
         for h in (844, 664):
             S2 = Session(b, A + art + 'ob=3&new=1&path=invited&s=pool&p=cabin&first=1&trust=check', h=h, scale=1); S2.run(1000); until19(S2, 'card3:ready', 200); tapc(S2, '.r19-tsh [data-r19="details"]', ms=1200)
             g = S2.ev("(function(){var c=document.querySelector('.r19-tsh .r19-cw .r18-card, .r19-tsh .r19-cw .r19-pc'),nm=c.querySelector('.r19-df__nm'),n=c.querySelector('.r19-df__n'),cr=c.getBoundingClientRect(),q=nm.getBoundingClientRect(),qn=n.getBoundingClientRect(),top=[].filter.call(c.querySelectorAll('.k-card__name, .r18-card__wm'),function(x){return x.getBoundingClientRect().width>0}).map(function(x){return x.getBoundingClientRect().bottom}),rows=[].map.call(c.querySelectorAll('.r19-df__g'),function(x){return Math.round(x.getBoundingClientRect().bottom)});return {nm:nm.textContent,whole:nm.scrollWidth<=nm.clientWidth+1,above:q.bottom<=qn.top+0.5,clear:top.every(function(b){return b<=q.top+1}),inCard:q.top>=cr.top&&Math.max.apply(null,rows)<=cr.bottom,rows:rows}})()")
@@ -2245,6 +2563,12 @@ def check19(b):
     wm = S.ev("(function(){var w=document.querySelector('.r19-csh .r19-cw .r18-card__wm'),c=w.closest('.r18-card').getBoundingClientRect(),r=w.getBoundingClientRect(),g=getComputedStyle(w);return {t:w.textContent,on:w.classList.contains('is-on'),f:g.fontFamily.split(',')[0].replace(/[\"']/g,''),sz:g.fontSize,col:g.color,tr:c.right-r.right<30&&r.top-c.top<30,thumbs:[].map.call(document.querySelectorAll('.r19-thumb'),function(t){return !!t.querySelector('.r19-thumb__wm')})}})()")
     ok('r19 · 19h · R15\'s "Pool" wordmark is back on Pool\'s card face (Titan One 20, white, top right), small on the tiny cards (Home\'s strip)', wm['t'] == 'Pool' and wm['on'] and wm['f'] == 'Titan One' and wm['sz'] == '20px' and wm['col'] == 'rgb(255, 255, 255)' and wm['tr'] and wm['thumbs'] and all(wm['thumbs']), wm)
     S.close()
+    # 19k (FIXES-19k 9): "Pool" never closer than 16pt to the Pool's name: at 16 on option 3's narrow card at 664, 20 where there's room
+    for h, fs in ((844, '20px'), (664, '16px')):
+        S = Session(b, A + 'ob=3&new=1&path=invited&s=pool&p=cabin&first=1&trust=check', h=h, scale=1); S.run(1000); until19(S, 'card3:ready', 300)
+        g = S.ev("(function(){var c=document.querySelector('.r19-tsh .r19-cw .r18-card'),n=c.querySelector('.r18-card__name'),w=c.querySelector('.r18-card__ct [data-w=pool]'),rg=document.createRange();rg.selectNodeContents(n);return [Math.round(c.getBoundingClientRect().width),+(w.getBoundingClientRect().left-rg.getBoundingClientRect().right).toFixed(1),getComputedStyle(w).fontSize]})()")
+        ok('r19 · 19k · option 3 · 390 × %d · the card (%dpt wide): "Pool" %s from "Cabin weekend" (at least 16), set at %s' % (h, g[0], g[1], g[2]), g[1] >= 15.5 and g[2] == fs, g)
+        S.close()
     S = Session(b, A + 'ob=2&new=1&path=invited&pend=1&review=1', scale=1); S.run(2600); S.ev("R19.cardSheet()"); S.run(900); S.ev("document.querySelector('.r19-csh [data-r19=details]').click()"); S.run(1200)  # the panel is open over the app with review=1
     ok('r19 · 19h · the board\'s label ("these three fields are the card partner\'s secure frames") shows only with &review=1, as a note', S.ev("(function(){var d=document.querySelector('.r19-csh .r19-dfx');return !!d&&!d.hidden})()"))
     S.close()
@@ -2268,10 +2592,9 @@ def check19(b):
         S = Session(b, A + 'new=1&ob=%s' % ob, h=h, scale=1); S.run(2400)
         v = S.ev("""(function(){var s=document.getElementById('s-home'),sl=s.querySelector('.r19-slot'),hh=sl&&sl.querySelector('.r19-empty__h'),g=sl&&sl.querySelector('.r19-empty__go'),tb=document.getElementById('tabbar'),fab=document.querySelector('#tabbar .p8-fab')||tb;if(!sl)return null;
           var r=sl.getBoundingClientRect(),gr=g.getBoundingClientRect(),hr=hh.getBoundingClientRect(),tr=tb.getBoundingClientRect(),fr=fab.getBoundingClientRect();
-          return {ratio:+(r.width/r.height).toFixed(2),bg:getComputedStyle(sl).backgroundColor,h:hh.textContent,inside:gr.top>=r.top&&gr.bottom<=r.bottom,under:gr.top>hr.bottom,cy:Math.round(gr.top+gr.height/2),clear:Math.round(Math.min(tr.top,fr.top)-r.bottom),go:g.textContent,cards:s.querySelectorAll('.r18-card, .r19-yc, .r16-pw').length}})()""")
-        lo, hi = (480, 520) if h == 844 else (round(h * 0.6) - 24, round(h * 0.6) + 12)
-        ok('r19 · option %s · 390 × %d · an empty Home: "Your first Pool goes here" and New Pool under it, inside a card-shaped sky-2 slot where the first card will land (%s:1), anchored low: the sun\'s centre %spt down (%d–%d), the slot %spt clear of the tab bar; %s' % (ob, h, v and v['ratio'], v and v['cy'], lo, hi, v and v['clear'], 'no card without a Pool' if ob == '3' else 'no card'),
-           bool(v) and 1.45 <= v['ratio'] <= 1.65 and v['bg'] == 'rgb(169, 228, 255)' and v['h'] == 'Your first Pool goes here' and v['inside'] and v['under'] and lo <= v['cy'] <= hi and v['clear'] >= 16 and v['go'] == 'New Pool' and v['cards'] == 0, v)
+          return {ratio:+(r.width/r.height).toFixed(2),bg:getComputedStyle(sl).backgroundColor,h:hh.textContent,inside:gr.top>=r.top&&gr.bottom<=r.bottom,under:gr.top>hr.bottom,cy:Math.round(gr.top+gr.height/2),below:Math.round(r.top-s.querySelector('.p8-head').getBoundingClientRect().bottom),clear:Math.round(Math.min(tr.top,fr.top)-r.bottom),go:g.textContent,cards:s.querySelectorAll('.r18-card, .r19-yc, .r16-pw').length}})()""")
+        ok('r19 · option %s · 390 × %d · an empty Home: "Your first Pool goes here" and (19j) "Start a Pool" under it, inside a card-shaped sky-2 slot where the first card will land (%s:1); 19k: right under "Pools" (%spt below its title row), no longer under about 300pt of empty sky; the slot %spt clear of the tab bar' % (ob, h, v and v['ratio'], v and v['below'], v and v['clear']),
+           bool(v) and 1.45 <= v['ratio'] <= 1.65 and v['bg'] == 'rgb(169, 228, 255)' and v['h'] == 'Your first Pool goes here' and v['inside'] and v['under'] and 0 <= v['below'] <= 40 and v['clear'] >= 16 and v['go'] == 'Start a Pool' and v['cards'] == 0, v)
         S.close()
     # ---- You (19b): the locked path, step 1 at the bottom, the water filling it from the bottom; path-node circles ----
     for path, rows in (('solo', ['A week together', 'Your first moment', 'Start your first Pool', 'On Pool']), ('invited', ['A week together', 'Your first moment', 'Say hi', 'Jumped in', 'On Pool'])):
@@ -2292,11 +2615,11 @@ def check19(b):
     S.close()
 
     # ---- haptics per step; reduced motion ----
-    S = Session(b, A + 'ob=2&r19=signup', scale=1); S.run(2000); until19(S, 'dest:newpool:trip', 600, cap=60000); L = S.ev(LOG19)
+    S = Session(b, A + 'ob=2&r19=signup', scale=1); S.run(2000); until19(S, 'dest:home', 600, cap=60000); L = S.ev(LOG19)
     taps = sum(1 for x in L if x == 'hap:tap'); cont = [i for i, x in enumerate(L) if x == 'tap:cont']
     ok('r19 · haptics: a tick on every keypad and code digit (%d), a light tap on each Continue (%d taps for %d Continues), the splash when your face drops' % (L.count('hap:tick'), taps, len(cont)), L.count('hap:tick') >= 16 and all(L[i + 1] == 'hap:tap' for i in cont) and 'hap:splash' in L, L.count('hap:tick'))
     S.close()
-    for ob, kind, key in (('2', 'signup', 'dest:newpool:trip'), ('1', 'signup', 'dest:newpool:trip'), ('2', 'invited', 'jump:fade'), ('3', 'invited', 'jump:fade')):
+    for ob, kind, key in (('2', 'signup', 'dest:home'), ('1', 'signup', 'dest:home'), ('2', 'invited', 'jump:fade'), ('3', 'invited', 'jump:fade')):
         S = Session(b, A + 'ob=%s&r19=%s' % (ob, kind), scale=1, reduced=True); S.run(1500)
         if kind == 'invited':
             until19(S, 'dest:jump', 900, cap=90000)
@@ -2322,9 +2645,17 @@ def check19(b):
     #  above find them in no other element)
     pan = [x for x in re.findall(r'\b\d{4}[ -]?\d{4}[ -]?\d{4}[ -]?\d{4}\b', txt19) if not all(1900 <= int(g) <= 2030 for g in re.findall(r'\d{4}', x)) and x != '4000 1234 5678 4417']
     ok('r19 · 19e · Pool never draws a card number: no 16-digit number on any screen read (only "•• 4417" in Pool\'s own rows)', not pan, pan[:2])
+    # ---- 19j · the link preview in the Messages mock moves where the Pool's mp4 exists; still with &still=1 or reduced motion ----
+    for q, red, want in (('', False, 'video'), ('&col=red', False, 'video'), ('&still=1', False, 'img'), ('', True, 'img'), ('&col=ink', False, 'img')):
+        S = Session(b, A + 's=imsg' + q, scale=1, reduced=red); S.run(2600)
+        o = S.ev(OGM); pl = S.ev("(function(){var v=document.querySelector('.r18-im__link video');return v?[v.readyState,v.paused]:null})()")
+        nm = 'og-cabin' + ('-red' if 'red' in q else '-ink' if 'ink' in q else '')
+        ok('r19 · 19j · the Messages mock%s%s: %s' % (q and ' ' + q[1:], ' (reduced motion)' if red else '', 'the mp4 plays (muted, looping, inline, the png its poster)' if want == 'video' else 'the png, still'),
+           bool(o) and o['k'] == want and og_ok(o, nm) and (want == 'img' or (pl and pl[0] >= 2 and not pl[1])), (o, pl))
+        S.close()
     # ---- the clips exist ----
-    have = [c for c in ('ob1', 'ob2', 'ob3', 'signup', 'invited', 'facedrop', 'codefill', 'fancards') if (OUT / ('ex-r19-%s.webp' % c)).exists()]
-    ok('r19 · the clips: the three options\' trust moments, signing up, the invited path, the face drop, the code filling in, the floating cards (%d of 8)' % len(have), len(have) == 8, have)
+    have = [c for c in ('ob1', 'ob2', 'ob3', 'signup', 'invited', 'facedrop', 'codefill', 'fancards', 'invite2', 'team', 'ready') if (OUT / ('ex-r19-%s.webp' % c)).exists()]
+    ok('r19 · the clips: the three options\' trust moments, signing up, the invited path, the face drop, the code filling in, the floating cards; (19j) the messier invite, the Pool team chat, Add to Apple Wallet on the ready step (%d of 11)' % len(have), len(have) == 11, have)
 
 
 WHITE_DE = 9.0
@@ -2367,7 +2698,10 @@ def matrix19(b):
                                      ('welcome back card (Cabin weekend; its part above the front card)', A + 's=welcome&still=1', '.r19-fc:nth-child(1) .r18-card', ('bottom',), 844),
                                      ('welcome front card at 664', A + 's=welcome&still=1', '.r19-fc:nth-child(2) .r18-card', ('bottom',), 664),
                                      ('welcome back card at 664', A + 's=welcome&still=1', '.r19-fc:nth-child(1) .r18-card', ('bottom',), 664),
-                                     ('invite welcome card', A + 's=welcome&path=invited&still=1', '.r19-fc .r18-card', ('bottom', 'left', 'right'), 844),
+                                     ('invite welcome card (&inv=1)', A + 's=welcome&path=invited&inv=1&still=1', '.r19-fc .r18-card', ('bottom', 'left', 'right'), 844),
+                                     # 19j: the pile's card on the sky (its left and right edges run under the prints, its bottom in the water)
+                                     ('the pile\'s card (19j)', A + 's=welcome&path=invited&still=1', '.r19-pile__card .r18-card', ('bottom', 'left', 'right'), 844),
+                                     ('the pile\'s card at 664 (19j)', A + 's=welcome&path=invited&still=1', '.r19-pile__card .r18-card', ('bottom', 'left', 'right'), 664),
                                      # 19f: Pool's frame (the Pool's sky) on the sheet, R16's white cover on it, the partner's card on it once peeled;
                                      # the partner's white frames (their check, the 56pt row, the card sheet) carry a hairline (see WHITE_DE)
                                      # 19g: Pool's own card under R16's cover on the sky-2 hold, then peeled on sky 3; the card sheet; &art=partner keeps 19f's frame
@@ -2382,6 +2716,8 @@ def matrix19(b):
                                      ('Your card strip on Home (option 3, in a Pool, before the check)', A + 'ob=3&new=1&path=invited', '#s-home .r19-yc', ('bottom',), 844),
                                      ('Your card strip on Home (after the check, money on its way)', A + 'ob=2&new=1&path=invited&pend=1', '#s-home .r19-yc', ('bottom',), 844)):
         S = Session(b, link, h=h, scale=1); S.run(2600)
+        if name.startswith('the pile'):  # 19j: the card on its own (the prints, sticker and words hidden, the −4° laid flat), its top edge on the sky, as 19i's invite card
+            S.ev("(function(){[].forEach.call(document.querySelectorAll('.r19-pile .r19-print, .r19-pile .r19-kstk, .r19-pile .r19-kbub'),function(e){e.style.visibility='hidden'});R19.pile().it[1].r=0})()"); S.run(200)
         hair = S.ev("(function(){var c=document.querySelector(%s);var g=c&&getComputedStyle(c).boxShadow;return !!g&&/inset/.test(g)&&/0px 0px 0px 1px/.test(g)})()" % json.dumps(sel))
         r = S.ev("(function(){var c=document.querySelector(%s);if(!c)return null;var q=c.getBoundingClientRect();return [q.left,q.top,q.right,q.bottom]})()" % json.dumps(sel))
         if r and name.startswith('Your card strip'):
@@ -2413,6 +2749,8 @@ if __name__ == '__main__':
             stills19(b)
         if 'clips' in DO:
             clips19(b)
+        if 'before' in DO:
+            before19(b)
         if 'review' in DO:
             review19(b)
         if 'wallet' in DO and 'checks' not in DO:
