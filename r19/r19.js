@@ -23,7 +23,7 @@
    19j (his ratings of 18g and R19, 25 Dec; r19/BRIEF-19j.md, FIXES-19j.md): the first-Pool question is gone; &ask=1 (default) asks "What do
    you share money for?" (pick any, or skip), &ask=0 goes from the birthday straight to Home; Home's slot says "Start a Pool" and opens New
    Pool blank. Kayla's invite is a loose pile on the water (&inv=2, default; &inv=1 the 19i card): her card, two prints, her face as a sticker
-   and her own words. Notifications arrive quietly from the moment you join (iOS provisional); the soft ask upgrades them. "Message the
+   and her own words (19l: a pile you play with). The soft ask is 19i's (the quiet notifications were cut in 19l). "Message the
    founder" on every trust screen opens the Pool team chat (also from You and pinned in Messages). Option 3's "Your card is ready" makes Add
    to Apple Wallet the main step. The first-minute offer says "Deposit $50" (&mine=add: "Add my $50").
    Familiar patterns come from shipped apps (r19/REFS.md, Mobbin), named where they're used. Names, faces, numbers and banks are examples. */
@@ -53,7 +53,7 @@
   (function () {
     var RS0 = history.replaceState.bind(history);
     history.replaceState = function (st, t, url) {
-      try { if (url != null) { var u = new URL(url, location.href); ['ob', 'idv', 'path', 'new', 'miss', 'ask', 'inv', 'art', 'wallet', 'hold', 'picks'].forEach(function (k) { if (qs.get(k) && !u.searchParams.has(k)) { u.searchParams.set(k, qs.get(k)); } }); url = u.pathname + u.search + u.hash; } } catch (e) {}
+      try { if (url != null) { var u = new URL(url, location.href); ['ob', 'idv', 'path', 'new', 'miss', 'ask', 'inv', 'art', 'wallet', 'hold', 'picks', 'os', 'oem'].forEach(function (k) { if (qs.get(k) && !u.searchParams.has(k)) { u.searchParams.set(k, qs.get(k)); } }); url = u.pathname + u.search + u.hash; } } catch (e) {}
       return RS0(st, t, url);
     };
   })();
@@ -79,7 +79,7 @@
   /* the haptic map (BRIEF: a tick on every digit, a light tap on each Continue, the splash when your face drops, success on the check, the
      crescendo on the peel); the web fakes them through R12's tick, the app uses Core Haptics */
   function hap(kind) {
-    if (!still && KT && !typingNow()) { if (kind === 'success') { KT.tick(true); setTimeout(function () { KT.tick(true); }, 110); } else if (kind === 'splash') { KT.thump(); } else { KT.tick(kind === 'tap'); } }
+    if (!still && KT && !typingNow()) { if (kind === 'success') { KT.tick(true); setTimeout(function () { KT.tick(true); }, 110); } else if (kind === 'splash' || kind === 'drop') { KT.thump(); } else { KT.tick(kind === 'tap'); } } /* 19l: 'drop', a piece landing on the water (medium) */
     log('hap:' + kind);
   }
   function wait(ms, fn) { if (still || ms <= 0) { fn(); return; } var t = 0; KT.anim(function (dt) { t += dt * 1000; if (t >= ms) { fn(); return false; } return true; }); }
@@ -112,6 +112,10 @@
     bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/>',
     faceid: '<path d="M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.6h-1"/><path d="M9.3 15.6c1.6 1.3 3.8 1.3 5.4 0"/>',
     drop: '<path d="M12 3.4c3.4 4 5.8 7.3 5.8 10.3a5.8 5.8 0 0 1-11.6 0c0-3 2.4-6.3 5.8-10.3z"/>', send: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+    pencil: '<path d="M14.8 5.6l3.6 3.6M5 19l1-4.4 9.6-9.6a1.6 1.6 0 0 1 2.3 0l1.3 1.3a1.6 1.6 0 0 1 0 2.3L9.6 18z"/>',
+    link: '<path d="M10.4 13.6a3.6 3.6 0 0 0 5.1 0l3-3a3.6 3.6 0 0 0-5.1-5.1l-1.2 1.2"/><path d="M13.6 10.4a3.6 3.6 0 0 0-5.1 0l-3 3a3.6 3.6 0 0 0 5.1 5.1l1.2-1.2"/>',
+    qr: '<rect x="4.5" y="4.5" width="6" height="6" rx="1"/><rect x="13.5" y="4.5" width="6" height="6" rx="1"/><rect x="4.5" y="13.5" width="6" height="6" rx="1"/><path d="M13.5 13.5h2.5v2.5M19.5 13.5v6h-6M16 19.5v-1.5"/>',
+    share: '<path d="M12 4.5v10M8 8.2l4-3.7 4 3.7"/><path d="M7.5 11.5H6.2a1.2 1.2 0 0 0-1.2 1.2v6.1a1.2 1.2 0 0 0 1.2 1.2h11.6a1.2 1.2 0 0 0 1.2-1.2v-6.1a1.2 1.2 0 0 0-1.2-1.2h-1.3"/>',
     pin: '<path d="M9 4.5h6l-1 5 3 3.2H7l3-3.2z"/><path d="M12 12.7V19.5"/>'
   };
   function money(n) { return '$' + Number(n).toLocaleString('en-US'); }
@@ -129,9 +133,10 @@
   /* 19j: "What do you share money for?" (pick any; recurring groups only). The picks only reorder suggestions; the one visible use is
      Home's slot line ("Start one for your trips, your place or nights out") */
   var SHARE = [['trips', 'Trips', 'trip', 'your trips'], ['home', 'Roommates and home', 'home', 'your place'], ['nights', 'Dinners and nights out', 'night', 'nights out'],
-               ['clubs', 'Clubs and teams', 'team', 'your club or team'], ['family', 'Family', 'family', 'family']];
+               ['clubs', 'Clubs and teams', 'team', 'your club or team'], ['family', 'Family', 'family', 'family'],
+               ['other', 'Other', 'pencil', '']]; /* 19l: Other, in your own words (U.other, 40 characters) */
   function shareLine() {
-    var l = SHARE.filter(function (x) { return U.share.indexOf(x[0]) >= 0; }).map(function (x) { return x[3]; });
+    var l = SHARE.filter(function (x) { return U.share.indexOf(x[0]) >= 0; }).map(function (x) { return x[0] === 'other' ? (U.other || '') : x[3]; }).filter(Boolean);
     if (!l.length) { return 'Start one for any group you share money with.'; }
     return 'Start one for ' + (l.length === 1 ? l[0] : l.slice(0, -1).join(', ') + ' or ' + l[l.length - 1]) + '.';
   }
@@ -250,7 +255,9 @@
   var PAGES = {};
   /* ---------- the welcome: the app's sky, the water in the lower third, three example cards afloat, Get started seated in the water ---------- */
   PAGES.welcome = function () {
-    var inv = U.path === 'invited';
+    /* 19l (judge B): Join a Pool (a pasted link or a scanned code) opens this same full-screen invite for someone already signed up:
+       Jump in is the cannonball straight into her Pool, and "Not now" goes back to Home */
+    var inv = U.path === 'invited' || U.joining;
     return {
       raw: true, noBack: true, cls: inv ? 'is-invite' : '',
       body: '<div class="r19-wel">' +
@@ -262,7 +269,7 @@
              : '<div class="r19-wel__t"><h1 class="r19-wel__h" tabindex="-1">One Pool for every group you’re in.</h1><p class="r19-wel__l">Plan together, add together, spend together. Your own card in every Pool.</p></div>') +
         '<div class="r19-fan" id="r19fan" aria-hidden="true"></div>' + (inv ? '' : '<p class="r19-fan__ex">Example</p>') +
         '<div class="r19-sea" id="r19sea" aria-hidden="true"></div>' +
-        '<div class="r19-wel__dock" id="r19weld">' + sun(inv ? 'Jump in' : 'Get started', 'start') + quiet('I have an account', 'signin', 'r19-tb--sea') + '</div></div>',
+        '<div class="r19-wel__dock" id="r19weld">' + sun(inv ? 'Jump in' : 'Get started', 'start') + (U.joining ? quiet('Not now', 'joinno', 'r19-tb--sea') : quiet('I have an account', 'signin', 'r19-tb--sea')) + '</div></div>',
       enter: function (el) { wait(0, function () { buildWelcome(el, inv); }); }
     };
   };
@@ -293,7 +300,9 @@
     fan.classList.add('r19-pile');
     var mk = function (cls, w, h, inner) { var d = document.createElement('div'); d.className = 'r19-pile__it ' + cls; d.style.width = w + 'px'; if (h) { d.style.height = h + 'px'; } d.innerHTML = inner || ''; fan.appendChild(d); return d; };
     /* z: the print under the card, the card, her note, her sticker */
-    var pA = mk('r19-print r19-print--a', wA, hA, '<img src="' + D.photos.flash + '" alt="" draggable="false">');
+    /* 19l (judges A and C): the print is a daylight candid (a crop of the repo's jam photo, the friend alone; not the cover, not laugh.webp,
+       and not Sam from the Pool team), in place of the dark night-flash photo */
+    var pA = mk('r19-print r19-print--a', wA, hA, '<img src="img/print-jam.webp" alt="" draggable="false">');
     var cBox = mk('r19-pile__card', wF, hF);
     var C = R18.Card(cBox, { name: 'Cabin weekend', col: 'sky', cover: D.photos.r18trail, members: ['maya', 'leo', 'jo'], amt: 340, w: wF, pool: true }); C.el.classList.add('r19-fc__card');
     var bu = mk('r19-kbub', 0, 0, '<p>get in, the cabin’s booked</p>'); bu.style.width = '';
@@ -332,38 +341,212 @@
     if (gap > want) { var mv = Math.min(gap - want, Math.max(0, logoB + 116 - tx.offsetTop)); if (mv > 0) { tx.style.top = (tx.offsetTop + mv) + 'px'; } }
     el.style.setProperty('--sea', Math.round(Hp - surface) + 'px');
     var H = host.offsetHeight || 260;
-    /* a calmer sea under the pile than the welcome's (swell 1.2, more damping, and it stays level when the phone tilts: the tilt spreads the
-       pile instead), so the swell under the card stays within 4pt and never reaches a word */
-    var F = KT.Fluid(host, { cls: 'r19-fl', color: '#86CBEB', deep: '#5FAFD7', deeper: '#4C98BE', line: 'rgba(255,255,255,.66)', lineW: 2, head: 0, c: 440, damp: 1.1, tilt: false, depth: H - 40, swell: 1.2, swellS: 0.5 });
+    /* 19l: the water sloshes toward the low side when the phone tilts, as the welcome's does (a gentle tiltK); the card still clears it by
+       10pt or more (LIFT), and at rest the swell under the card stays within 4pt */
+    var F = KT.Fluid(host, { cls: 'r19-fl', color: '#86CBEB', deep: '#5FAFD7', deeper: '#4C98BE', line: 'rgba(255,255,255,.66)', lineW: 2, head: 0, c: 440, damp: 1.1, tiltK: 0.06, depth: H - 40, swell: 1.2, swellS: 0.5 });
     host._F = F;
     var cy = 0, cv = 0, crr = 0, crv = 0, t = 0, bob = 0, bv = 0, arrive = !(calm || still), slapped = false;
-    PILE = { it: it, K: K, wF: wF, hF: hF, lift: LIFT };
-    var place = function (o, x, y, r, sc, op) { o.el.style.transform = 'translate(calc(-50% + ' + x.toFixed(2) + 'px), calc(50% + ' + y.toFixed(2) + 'px)) rotate(' + r.toFixed(2) + 'deg)' + (sc !== 1 ? ' scale(' + sc.toFixed(3) + ')' : ''); o.el.style.opacity = op >= 1 ? '' : op.toFixed(3); };
-    var ease = function (u) { return 1 - Math.pow(1 - u, 3); };
+    /* ---- 19l: a pile you play with. Tilt: each piece drifts downhill up to 10pt at its own rate (the print lightest, the card heaviest), a
+       tick as it crosses the middle. Drag: a piece lifts (1.04, a deeper shadow, a light tap), follows the finger with a little lag and leans
+       into the drag (at most 6°); let go and it drops onto the water (a small splash ring, the kept splash sound, quiet, a medium haptic, a
+       2pt bob). Flick it and it skims, bouncing softly off the screen's edge, back into the pile. The card springs home (240ms). A piece
+       that lands on another nudges it (a tick). Tap Kayla's sticker and she waves; her note pops. Every haptic goes through hap() ---- */
+    var RATE = { print: 3.4, note: 2.8, sticker: 2.4, card: 1.3 }, DRAGS = { print: 1, sticker: 1, card: 1 };
+    it.forEach(function (o) { o.ox = 0; o.oy = 0; o.dr = 0; o.lift = 0; o.rt = 0; o.bob = 0; o.bv = 0; o.mode = 'rest'; o.px = 0; o.py = 0; o.vx = 0; o.vy = 0; o.sq = 0; });
+    var drag = null, plays = 0;
+    PILE = { it: it, K: K, wF: wF, hF: hF, lift: LIFT, area: function () { return area(); }, mode: function () { return drag ? 'drag' : (it.some(function (o) { return o.mode !== 'rest'; }) ? 'moving' : 'rest'); } };
+    /* the region (fan coordinates: x from the screen's centre, y from the fan's foot, 9pt under the waterline): free = anywhere a piece may
+       travel (16pt in from the sides, under the words' foot + 6, above Jump in less 8); the pile's area = its pieces at rest and 14pt round */
+    function area() {
+      var fw = fan.getBoundingClientRect(), tS = tx.getBoundingClientRect().bottom - fw.bottom + 6, bS = $('[data-r19="start"]', dock).getBoundingClientRect().top - fw.bottom - 8;
+      var x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; it.forEach(function (o) { var e = ext(o); x0 = Math.min(x0, o.x - e.hw); x1 = Math.max(x1, o.x + e.hw); y0 = Math.min(y0, o.y - e.hh); y1 = Math.max(y1, o.y + e.hh); });
+      return { L: -Wp / 2 + 16, R: Wp / 2 - 16, T: tS, B: bS, x0: Math.max(x0 - 14, -Wp / 2 + 16), x1: Math.min(x1 + 14, Wp / 2 - 16), y0: Math.max(y0 - 14, tS), y1: Math.min(y1 + 14, bS) };
+    }
+    function clampIn(o, x, y, free) {
+      /* the box with room for the lift (1.04) and the lean (6°), so a lifted piece never touches the words */
+      var a = area(), e0 = ext(o), lr = 6 * Math.PI / 180, e = { hw: e0.hw * 1.05 + o.h * Math.sin(lr) / 2, hh: e0.hh * 1.05 + o.w * Math.sin(lr) / 2 }, L = free ? a.L : a.x0, R = free ? a.R : a.x1, T = free ? a.T : a.y0, B = free ? a.B : a.y1;
+      return [cl(x, L + e.hw, Math.max(L + e.hw, R - e.hw)), cl(y, T + e.hh, Math.max(T + e.hh, B - e.hh))];
+    }
+    var fanPt = function (e) { var fw = fan.getBoundingClientRect(); return [e.clientX - (fw.left + fw.width / 2), e.clientY - fw.bottom]; };
+    /* a small splash where a piece meets the water: a ring on the surface, three droplets, the kept splash sound (quiet), a medium haptic */
+    function splashAt(o) {
+      var fw = fan.getBoundingClientRect(), fr = host.getBoundingClientRect(), sx = fw.left + fw.width / 2 + o.x + o.ox + o.dr;
+      if (!calm) { F.hit(cl(sx - fr.left, 0, F.W), 0.3, 5); }
+      var ring = document.createElement('span'); ring.className = 'r19-pring'; ring.setAttribute('aria-hidden', 'true');
+      ring.style.left = (sx - el.getBoundingClientRect().left) + 'px'; ring.style.top = (fr.top + F.sy(cl(sx - fr.left, 0, F.W)) - el.getBoundingClientRect().top) + 'px';
+      el.appendChild(ring); wait(calm ? 0 : 620, function () { ring.remove(); });
+      if (window.R18 && R18.splashSoft) { R18.splashSoft(0.3); }
+      hap('drop'); o.bv = calm ? 0 : -34; log('pile:drop:' + o.kind);
+    }
+    /* 19l (judges): a piece never rests on the card's words. "Cabin weekend", "$340" and "3 in" as boxes at the card's angle (fan coordinates);
+       a resting piece keeps at least 8pt from them in every frame, so a landing is judged with 13 (the card's roll and the pieces' own bobs
+       move them a few points). A print that would cover them tucks back under the card, its resting layer; the sticker slides to the nearest
+       clear spot in the pile (or tucks under if there is none); a nudge that would push a piece onto them doesn't happen */
+    var WSEL = ['.r18-card__name', '.r18-card__amt', '.r18-card__meta'], CLEAR = 13;
+    function wordBoxes() {
+      var fw = fan.getBoundingClientRect(), x0 = fw.left + fw.width / 2, y0 = fw.bottom, a = (it[1].ang || ROT) * Math.PI / 180, ca = Math.cos(Math.abs(a)), sa = Math.sin(Math.abs(a)), c2 = Math.cos(2 * a), out = [];
+      WSEL.forEach(function (sel) {
+        var w = $(sel, cBox); if (!w || !w.textContent.trim()) { return; }
+        var rg = document.createRange(); rg.selectNodeContents(w); var R = rg.getBoundingClientRect(); if (!R.width) { return; }
+        out.push({ cx: (R.left + R.right) / 2 - x0, cy: (R.top + R.bottom) / 2 - y0, w: (R.width * ca - R.height * sa) / c2, h: (R.height * ca - R.width * sa) / c2, a: a });
+      });
+      return out;
+    }
+    /* how far apart two boxes are along the axis that separates them best (negative: they overlap); the true distance is at least this */
+    function gapOf(A, B) {
+      var dx = B.cx - A.cx, dy = B.cy - A.cy, best = -1e9;
+      [A.a, A.a + Math.PI / 2, B.a, B.a + Math.PI / 2].forEach(function (t) {
+        var ux = Math.cos(t), uy = Math.sin(t), pr = function (Q) { return Q.w / 2 * Math.abs(ux * Math.cos(Q.a) + uy * Math.sin(Q.a)) + Q.h / 2 * Math.abs(-ux * Math.sin(Q.a) + uy * Math.cos(Q.a)); };
+        best = Math.max(best, Math.abs(dx * ux + dy * uy) - pr(A) - pr(B));
+      });
+      return best;
+    }
+    function onWords(o, x, y) { var P = { cx: x, cy: y, w: o.w, h: o.h, a: o.r * Math.PI / 180 }; return wordBoxes().some(function (W) { return gapOf(P, W) < CLEAR; }); }
+    function clearSpot(o, x, y) {
+      for (var d = 6; d <= 84; d += 6) {
+        for (var k = 0; k < 16; k++) { var t2 = k / 16 * 2 * Math.PI, c = clampIn(o, x + d * Math.cos(t2), y + d * Math.sin(t2), false); if (!onWords(o, c[0], c[1])) { return c; } }
+      }
+      return null;
+    }
+    var above = function (o) { var kids = [].slice.call(fan.children); return kids.indexOf(o.el) > kids.indexOf(cBox); };
+    /* a piece that lands on another nudges it: circles of about half its short side, a small push away, a tick */
+    function nudge(p) {
+      var rp = Math.min(p.w, p.h) * 0.45, px = p.x + p.ox, py = p.y + p.oy;
+      it.forEach(function (q) {
+        if (q === p || q.card || q.mode !== 'rest') { return; }
+        var rq = Math.min(q.w, q.h) * 0.45, qx = q.x + q.ox, qy = q.y + q.oy, dx = qx - px, dy = qy - py, d = Math.sqrt(dx * dx + dy * dy) || 1, ov = rp + rq - d;
+        if (ov <= 0) { return; }
+        var k = Math.min(14, ov * 0.6) / d, c = clampIn(q, qx + dx * k, qy + dy * k, false);
+        if (above(q) && onWords(q, c[0] + q.dr, c[1])) { return; } /* never pushed onto the card's words */
+        q.ox = c[0] - q.x; q.oy = c[1] - q.y; q.bv = calm ? 0 : -20;
+        hap('tick'); log('pile:nudge:' + q.kind);
+      });
+    }
+    function land(o) {
+      if (o.card) { o.mode = 'home'; o.ht = 0; o.hx = o.px - o.x; o.hy = o.py - o.y; o.ox = 0; o.oy = 0; }
+      else {
+        /* a piece you drop lands on top (her note stays above it, so her words always read), never on the card's words */
+        var c = clampIn(o, o.px, o.py, false), tuck = false;
+        if (onWords(o, c[0], c[1])) { var c3 = o.kind === 'print' ? null : clearSpot(o, c[0], c[1]); if (c3) { c = c3; log('pile:clear:' + o.kind); } else { tuck = true; } }
+        o.ox = c[0] - o.x - o.dr; o.oy = c[1] - o.y; o.mode = 'rest';
+        if (tuck) { fan.insertBefore(o.el, cBox); log('pile:tuck:' + o.kind); } else { fan.appendChild(o.el); } fan.appendChild(bu); if (!tuck) { nudge(o); } /* a piece that slides under the card nudges nothing on it */
+      }
+      splashAt(o);
+    }
+    function wave() {
+      var sk = it.filter(function (o) { return o.kind === 'sticker'; })[0], nb = it.filter(function (o) { return o.kind === 'note'; })[0];
+      if (sk) { sk.sq = 1; } if (nb) { nb.pop = 1; }
+      hap('tap'); wait(calm ? 0 : 90, function () { hap('tap'); }); log('pile:wave'); plays++;
+    }
+    it.forEach(function (o) {
+      if (!DRAGS[o.kind]) { return; }
+      o.el.classList.add('r19-pile__grab'); o.el.style.touchAction = 'none';
+      o.el.addEventListener('pointerdown', function (e) {
+        if (drag || arrive || still) { return; }
+        var p = fanPt(e), x0 = o.x + o.ox + o.dr, y0 = o.y + o.oy;
+        drag = { o: o, id: e.pointerId, gx: p[0] - x0, gy: p[1] - y0, x: x0, y: y0, lx: x0, ly: y0, d: 0, t0: t };
+        o.mode = 'drag'; o.px = x0; o.py = y0; o.vx = 0; o.vy = 0; o.el.classList.add('is-lift');
+        try { o.el.setPointerCapture(e.pointerId); } catch (er) {}
+        hap('tap'); log('pile:lift:' + o.kind); e.preventDefault();
+      });
+      o.el.addEventListener('pointermove', function (e) {
+        if (!drag || drag.o !== o) { return; }
+        var p = fanPt(e), nx = p[0] - drag.gx, ny = p[1] - drag.gy;
+        if (o.card) { nx = cl(nx, o.x - 26, o.x + 26); ny = cl(ny, o.y - 20, o.y + 14); } /* the card stays in the pile's area */
+        var c = clampIn(o, nx, ny, true); drag.d = Math.max(drag.d, Math.abs(c[0] - drag.lx) + Math.abs(c[1] - drag.ly)); drag.x = c[0]; drag.y = c[1];
+      });
+      var end = function (e) {
+        if (!drag || drag.o !== o) { return; }
+        var d = drag; drag = null; o.el.classList.remove('is-lift'); try { o.el.releasePointerCapture(e.pointerId); } catch (er) {}
+        plays++;
+        if (d.d < 6 && t - d.t0 < 0.35) { o.mode = o.card ? 'home' : 'rest'; o.ht = 1; if (o.kind === 'sticker') { wave(); } log('pile:tap:' + o.kind); return; }
+        var sp = Math.sqrt(o.vx * o.vx + o.vy * o.vy);
+        if (!o.card && !calm && sp > 520) { o.mode = 'skim'; o.vx = cl(o.vx, -1500, 1500); fan.appendChild(o.el); fan.appendChild(bu); log('pile:skim:' + o.kind); return; } /* it skims over the others, under her note */
+        land(o);
+      };
+      o.el.addEventListener('pointerup', end); o.el.addEventListener('pointercancel', end);
+    });
+    /* Jump in: on press-down a ripple runs out from under the button across the water, with a light haptic */
+    $('[data-r19="start"]', dock).addEventListener('pointerdown', function () {
+      if (still) { return; }
+      var b = $('[data-r19="start"]', dock).getBoundingClientRect(), fr = host.getBoundingClientRect(), x = b.left + b.width / 2 - fr.left;
+      if (!calm) { F.push(cl(x, 0, F.W), 4600, 16); }
+      /* 19l (judges: make it readable): R17's ring, 2pt white at 60%, out from under the button across the water, reaching both walls in
+         about 400ms, then fading (150ms) */
+      var er = el.getBoundingClientRect(), rx = b.left + b.width / 2 - er.left, ry = b.top + b.height / 2 - er.top, R2 = Math.max(rx, er.width - rx);
+      var ring = document.createElement('span'); ring.className = 'r19-pring r19-pring--go'; ring.setAttribute('aria-hidden', 'true'); ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+      var size = function (rr, op) { ring.style.width = (2 * rr).toFixed(1) + 'px'; ring.style.height = (0.3 * 2 * rr).toFixed(1) + 'px'; ring.style.marginLeft = (-rr).toFixed(1) + 'px'; ring.style.marginTop = (-0.3 * rr).toFixed(1) + 'px'; ring.style.opacity = op.toFixed(3); };
+      if (!calm) {
+        el.appendChild(ring); size(b.width / 2 * 0.5, 1); log('pile:ring');
+        tween(0.4, function (v) { size(b.width / 4 + (R2 - b.width / 4) * v, 1); }, function () { tween(0.15, function (v) { size(R2 + 8 * v, 1 - v); }, function () { ring.remove(); }, function (u) { return u; }); });
+      }
+      hap('tap'); log('pile:ripple');
+    });
+    var place = function (o, x, y, r, sc, op, sx, sy) { o.ang = r; o.el.style.transform = 'translate(calc(-50% + ' + x.toFixed(2) + 'px), calc(50% + ' + y.toFixed(2) + 'px)) rotate(' + r.toFixed(2) + 'deg)' + (sc !== 1 ? ' scale(' + sc.toFixed(3) + ')' : '') + ((sx && sx !== 1) || (sy && sy !== 1) ? ' scale(' + sx.toFixed(3) + ', ' + sy.toFixed(3) + ')' : ''); o.el.style.opacity = op >= 1 ? '' : op.toFixed(3); };
+    var ease = function (u) { return 1 - Math.pow(1 - u, 3); }, back = function (u) { var c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
     /* the arrival (seconds from the start): the card 0–0.32, the print flicked on at 0.36, her note at 0.5, her sticker slaps last at 0.66 */
     var ARR = { card: 0, print: 0.36, note: 0.5, sticker: 0.66 }, DUR = { card: 0.32, print: 0.24, note: 0.18, sticker: 0.2 };
     KT.anim(function (dt) {
       if (!el.isConnected) { return false; }
       if (el.hidden || !F.W || F.lv < 0) { return true; }
       t += dt || 0;
-      var fr = host.getBoundingClientRect(), fw = fan.getBoundingClientRect(), T = KT.T, tg = T && T.on && !calm ? cl(T.g / 0.45, -1, 1) : 0;
+      var fr = host.getBoundingClientRect(), fw = fan.getBoundingClientRect(), T = KT.T, tg = T && T.on && !calm && !arrive ? cl(T.g / 0.45, -1, 1) : 0;
       /* the card follows the water under it (the welcome's physics), the rest ride with it on their own bob */
       var cx = fw.left + fw.width / 2 + it[1].x - fr.left, hw = wF / 2, nS = 9, sum = 0;
       for (var i = 0; i < nS; i++) { var xx = cl(cx - hw + (2 * hw) * i / (nS - 1), 0, F.W); sum += (F.CH - F.lv) - F.sy(xx); }
       var tY = cl(sum / nS, -4, 4), sl = (F.sy(cl(cx + hw * 0.8, 0, F.W)) - F.sy(cl(cx - hw * 0.8, 0, F.W))) / (hw * 1.6), tR = cl(Math.atan(sl) * 180 / Math.PI, -3, 3);
       if (calm || still) { cy = 0; crr = 0; } else if (dt) { cv += (120 * (tY - cy) - 18 * cv) * dt; cy += cv * dt; crv += (90 * (tR - crr) - 16 * crv) * dt; crr = cl(crr + crv * dt, -3, 3); }
       it.forEach(function (o) {
+        /* the tilt's drift, downhill, at its own rate; a tick as it crosses the middle */
+        var d0 = o.dr; o.dr += (10 * tg - o.dr) * (1 - Math.exp(-RATE[o.kind] * (dt || 0)));
+        /* the midpoint: halfway along its 10pt (5pt out), or back across the centre when the tilt turns */
+        if (Math.abs(tg) > 0.15 && ((Math.abs(d0) < 5 && Math.abs(o.dr) >= 5) || d0 * o.dr < 0)) { hap('tick'); log('pile:drift:' + o.kind); }
+        /* its own small bob after a drop or a nudge (a 2pt dip, damped) */
+        if (!calm && dt) { o.bv += (-150 * o.bob - 14 * o.bv) * dt; o.bob += o.bv * dt; } else { o.bob = 0; o.bv = 0; }
+        o.lift += ((o.mode === 'drag' ? 1 : 0) - o.lift) * (1 - Math.exp(-18 * (dt || 0)));
         var own = (calm || still || o.card) ? 0 : o.amp * Math.sin(2 * Math.PI * t / o.per + o.ph), roll = (calm || still) ? 0 : cl(crr * (o.card ? 1 : 0.8) + (o.card ? 0 : 1.2 * Math.sin(2 * Math.PI * t / (o.per * 1.3) + o.ph)), -4, 4);
-        var x = o.x + tg * o.sp, y = o.y - cy - own, r = o.r + roll, sc = 1, op = 1;
-        if (arrive) {
-          var u = cl((t - ARR[o.kind]) / DUR[o.kind], 0, 1);
-          if (u <= 0) { op = 0; }
-          else if (o.kind === 'card') { y -= 26 * (1 - ease(u)); op = cl(u * 3, 0, 1); }
-          else if (o.kind === 'print') { var e = ease(u); x += -34 * (1 - e); y += -24 * (1 - e); r += -12 * (1 - e); sc = 1 + 0.08 * (1 - e); op = cl(u * 2.5, 0, 1); }
-          else if (o.kind === 'sticker') { sc = u < 0.6 ? 1.45 - 0.55 * ease(u / 0.6) : 0.9 + 0.1 * ease((u - 0.6) / 0.4); op = cl(u * 4, 0, 1); if (u >= 0.6 && !slapped) { slapped = true; hap('tap'); log('pile:slap'); } }
-          else { sc = 0.86 + 0.14 * ease(u); op = cl(u * 2, 0, 1); }
+        var x = o.x + o.ox + o.dr, y = o.y + o.oy - cy - own + o.bob, r = o.r + roll, sc = 1, op = 1;
+        if (o.mode === 'drag' && drag && drag.o === o) {
+          /* it follows the finger with a slight lag and leans into the drag (at most 6°) */
+          var k = 1 - Math.exp(-22 * (dt || 0.016)), nx = o.px + (drag.x - o.px) * k, ny = o.py + (drag.y - o.py) * k;
+          if (dt) { o.vx += ((drag.x - drag.lx) / dt - o.vx) * 0.5; o.vy += ((drag.y - drag.ly) / dt - o.vy) * 0.5; } drag.lx = drag.x; drag.ly = drag.y;
+          o.px = nx; o.py = ny; o.rt += (cl(o.vx * 0.012, -6, 6) - o.rt) * k; x = o.px; y = o.py; r = o.r + o.rt;
+        } else if (o.mode === 'skim') {
+          /* it skims along the water, bounces softly off the screen's edge, and comes back into the pile */
+          var a = area(), e = ext(o), fx = Math.exp(-2.4 * dt);
+          o.px += o.vx * dt; o.vx *= fx; o.py += ((o.y + o.oy) - o.py) * (1 - Math.exp(-8 * dt)); o.rt *= fx;
+          if (o.px - e.hw < a.L) { o.px = a.L + e.hw; o.vx = Math.abs(o.vx) * 0.5; hap('tick'); log('pile:bounce'); }
+          if (o.px + e.hw > a.R) { o.px = a.R - e.hw; o.vx = -Math.abs(o.vx) * 0.5; hap('tick'); log('pile:bounce'); }
+          /* once it slows, it glides back to its own place in the pile (within 14pt of it), quicker when it's close */
+          if (Math.abs(o.vx) < 70) { var hx = o.x + o.dr, c = clampIn(o, hx + cl(o.px - hx, -14, 14), o.y + o.oy, false); o.vx = 0; o.mode = 'back'; o.bx = o.px; o.by = o.py; o.tx2 = c[0]; o.ty2 = c[1]; o.ht = 0; o.hd = cl(Math.abs(c[0] - o.px) / 420, 0.26, 0.6); }
+          x = o.px; y = o.py; r = o.r + o.rt;
+        } else if (o.mode === 'back') {
+          /* back into the pile's area (ease, 260ms), then it drops onto the water */
+          o.ht = Math.min(1, o.ht + dt / (o.hd || 0.26)); var u = ease(o.ht); o.px = o.bx + (o.tx2 - o.bx) * u; o.py = o.by + (o.ty2 - o.by) * u; x = o.px; y = o.py;
+          if (o.ht >= 1) { land(o); }
+        } else if (o.mode === 'home') {
+          /* the card springs back to its place (240ms, a little overshoot) */
+          o.ht = Math.min(1, (o.ht || 0) + (dt || 0) / 0.24); var b2 = calm ? 1 : back(o.ht); x = o.x + o.dr + (o.hx || 0) * (1 - b2); y = o.y - cy + (o.hy || 0) * (1 - b2) + o.bob; o.rt *= 0.8;
+          if (o.ht >= 1) { o.mode = 'rest'; o.hx = 0; o.hy = 0; }
         }
-        place(o, x, y, r, sc, op);
+        sc = 1 + 0.04 * o.lift;
+        var sqx = 1, sqy = 1;
+        if (o.sq > 0) {
+          /* her wave: a quick squash as she pushes off, then she lifts (6pt, 1.08) and rocks twice, settling back */
+          /* 19l (judges: make it readable): a 10pt lift, 1.12, rocking ±8° twice */
+          o.sq = Math.max(0, o.sq - (dt || 0) / 0.7); var u3 = 1 - o.sq, s1 = u3 < 0.16 && !calm ? Math.sin(Math.PI * u3 / 0.16) : 0, w2 = u3 >= 0.1 ? Math.sin(Math.PI * Math.min(1, (u3 - 0.1) / 0.9)) : 0, rk = u3 >= 0.1 ? Math.sin(2 * Math.PI * (u3 - 0.1) / 0.45) : 0;
+          sqx = 1 + 0.07 * s1; sqy = 1 - 0.12 * s1; sc *= 1 + 0.12 * w2; y -= 10 * w2; r += calm ? 0 : 8 * Math.min(1, w2 * 1.6) * rk;
+        }
+        if (o.pop > 0) { o.pop = Math.max(0, o.pop - (dt || 0) / 0.32); sc *= 1 + 0.06 * Math.sin(Math.PI * (1 - o.pop)); } /* her note pops to 1.06 and back */
+        if (arrive) {
+          var uu = cl((t - ARR[o.kind]) / DUR[o.kind], 0, 1);
+          if (uu <= 0) { op = 0; }
+          else if (o.kind === 'card') { y -= 26 * (1 - ease(uu)); op = cl(uu * 3, 0, 1); }
+          else if (o.kind === 'print') { var e3 = ease(uu); x += -34 * (1 - e3); y += -24 * (1 - e3); r += -12 * (1 - e3); sc = 1 + 0.08 * (1 - e3); op = cl(uu * 2.5, 0, 1); }
+          else if (o.kind === 'sticker') { sc = uu < 0.6 ? 1.45 - 0.55 * ease(uu / 0.6) : 0.9 + 0.1 * ease((uu - 0.6) / 0.4); op = cl(uu * 4, 0, 1); if (uu >= 0.6 && !slapped) { slapped = true; hap('tap'); log('pile:slap'); } }
+          else { sc = 0.86 + 0.14 * ease(uu); op = cl(uu * 2, 0, 1); }
+        }
+        place(o, x, y, r, sc, op, sqx, sqy);
       });
       if (arrive && t > 1.2) { arrive = false; log('pile:landed'); }
       var sum2 = 0, rest = F.CH - F.lv; for (var j = 0; j < 9; j++) { sum2 += rest - F.sy(30 + (F.W - 60) * j / 8); }
@@ -615,8 +798,10 @@
   PAGES.ask = function () {
     return {
       title: 'What do you share money for?', sub: 'Pick any. It helps us suggest Pools and Hangouts. Change it any time in You.', ex: false, /* 19k: nothing here is an example */
-      body: '<ul class="r19-share" role="group" aria-label="What you share money for">' + SHARE.map(function (q) { var on = U.share.indexOf(q[0]) >= 0;
-        return '<li><button type="button" class="r19-sh2" role="checkbox" aria-checked="' + on + '" data-r19="share" data-k="' + q[0] + '"><span class="r19-sh2__i">' + gl(q[2]) + '</span><span class="r19-sh2__t">' + q[1] + '</span><span class="r19-sh2__c" aria-hidden="true">' + gl('check') + '</span></button></li>'; }).join('') + '</ul>',
+      body: '<ul class="r19-share" role="group" aria-label="What you share money for">' + SHARE.map(function (q) { var on = U.share.indexOf(q[0]) >= 0, oth = q[0] === 'other';
+        /* 19l: Other opens a field inside its row (40 characters, the keyboard up); what you type becomes the row's label once you leave it */
+        return '<li' + (oth ? ' class="r19-sh2o"' : '') + '><button type="button" class="r19-sh2" role="checkbox" aria-checked="' + on + '" data-r19="share" data-k="' + q[0] + '"><span class="r19-sh2__i">' + gl(q[2]) + '</span><span class="r19-sh2__t">' + esc(oth && U.other ? U.other : q[1]) + '</span><span class="r19-sh2__c" aria-hidden="true">' + gl('check') + '</span></button>' +
+          (oth ? '<input class="r19-sh2__in" id="r19other" type="text" maxlength="40" placeholder="What else? e.g. Gym, Church group" aria-label="Other, in your words" autocomplete="off" enterkeyhint="done" hidden value="' + esc(U.other || '') + '">' : '') + '</li>'; }).join('') + '</ul>',
       dock: sun('Continue', 'askgo', !U.share.length, 'r19go') + quiet('Skip', 'askskip')
     };
   };
@@ -918,12 +1103,11 @@
     var made = kind === 'made', pn = made ? (S.pool && D.pool(S.pool) ? D.pool(S.pool).name : 'your Pool') : 'Cabin weekend';
     var notes = made ? [['ana', pn, 'Nia jumped in'], ['leo', pn, 'Tess added $20']] : [['maya', 'Cabin weekend', 'Kayla added $40'], ['leo', 'Cabin weekend', 'Tess changed the plan: leaving Friday at 5 pm']];
     var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r19-ask', page: under(), labelledby: 'r19askt', html: '<div class="r15-top r16-top"><span class="r16-top__sp"></span><span class="r16-top__sp" aria-hidden="true"></span></div>' +
-      '<div class="r18-sbody r19-askb"><h1 class="r18-np__h" id="r19askt" tabindex="-1">' + (made ? 'Know when friends jump in' : 'Know when Kayla adds or the plan changes') + '</h1>' +
-      /* 19j: iOS provisional authorization already delivers them quietly to Notification Center from the moment you join (no prompt); this
-         upgrades them to the Lock Screen and sound (Android 13+ asks its permission here instead). 19k: the line sits under the title */
-      '<p class="r19-sub r19-ask__s">These already arrive quietly in Notification Center. Turn on to see them on your Lock Screen.</p><p class="r18-ex2">Example</p>' +
+      '<div class="r18-sbody r19-askb"><h1 class="r18-np__h" id="r19askt" tabindex="-1">' + (made ? 'Know when friends jump in' : 'Know when Kayla adds or the plan changes') + '</h1><p class="r18-ex2">Example</p>' +
       '<ul class="r19-notes">' + notes.map(function (n, i) { return '<li class="r19-note"><img class="r19-note__app" src="img/app-icon-180.png" alt=""><span class="r19-note__t"><b>' + esc(n[1]) + '</b><span>' + esc(n[2]) + '</span></span><span class="r19-note__w">' + (i ? '2m ago' : 'now') + '</span><img class="r19-note__f" src="' + (D.people[n[0]] ? D.people[n[0]].face : '') + '" alt=""></li>'; }).join('') + '</ul>' +
-      sun('Turn on', 'notifon', false, 'r19askgo') + quiet('Keep them quiet', 'notifno') + '</div>' });
+      /* 19l: back to 19i's line and buttons (the quiet notifications are cut); the system prompt follows Turn on */
+      '<p class="r19-sub r19-ask__s">Only your Pools and your friends. Turn any of it off in You.</p>' +
+      sun('Turn on', 'notifon', false, 'r19askgo') + quiet('Not now', 'notifno') + '</div>' });
     K15.riseSheet(SH); ASK = SH; log('softask:' + (made ? 'made' : 'joined'));
   }
   var ASK = null;
@@ -995,6 +1179,62 @@
     if (!pin) { var anchor = $('#r18ibreq', ib) || $('#r18ibl', ib); if (!anchor) { return; } anchor.insertAdjacentHTML('beforebegin', '<ul class="r18-rows r19-pin" aria-label="Pinned" data-sw="' + (SWP.team || '') + '">' + html2 + '</ul>'); log('pin:team'); }
     else if (pin.textContent.indexOf(l[1].slice(0, 20)) < 0 || pin.getAttribute('data-sw') !== (SWP.team || '')) { pin.innerHTML = html2; pin.setAttribute('data-sw', SWP.team || ''); }
   }
+  /* ---------- 19l · Join a Pool: Pools are invite-only, so joining is a friend's link or their code ---------- */
+  var JOINLINK = 'poolapp.co/j/cabin-weekend';
+  function openJoin() {
+    var K15 = R15K(); if (!K15) { return; }
+    joinBack(true);
+    var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r19-join', page: under(), labelledby: 'r19jt', onClose: function () { joinBack(false); }, html: '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r19="joinx" aria-label="Close">' + gl('close') + '</button><span class="r19-ex">Example</span></div>' +
+      '<div class="r18-sbody r19-joinb"><h1 class="r18-np__h" id="r19jt" tabindex="-1">Join a Pool</h1><p class="r19-sub">Pools are invite-only. Open the link a friend sent you, or scan their code.</p>' +
+      '<ul class="r19-jrows"><li><button type="button" class="r19-jrow" data-r19="paste"><span class="r19-sh2__i">' + gl('link') + '</span><span class="r19-jrow__t"><b>Paste an invite link</b><span id="r19jpl">From a text or a chat</span></span>' + gl('chev', 'r19-chev') + '</button></li>' +
+      '<li><button type="button" class="r19-jrow" data-r19="scan"><span class="r19-sh2__i">' + gl('qr') + '</span><span class="r19-jrow__t"><b>Scan a code</b><span>Their Pool’s code, on their phone</span></span>' + gl('chev', 'r19-chev') + '</button></li></ul>' +
+      '<div class="r19-jfoot"><p class="r19-jfoot__t">Or send your @ to a friend so they can add you</p><button type="button" class="r18-textbtn r19-tb r19-jshare" data-r19="shareat">' + gl('share', 'r19-jshare__i') + '<span>Share ' + esc(U.handle || handleFrom()) + '</span></button></div></div>' });
+    K15.riseSheet(SH); var h = $('#r19jt', SH.el); if (h && !still) { h.focus({ preventScroll: true }); } log('join:open');
+  }
+  /* behind the Join and Scan sheets: the plain pages' backdrop (R16's, not the empty Home's red Pool tint), and Home's sun stays in its
+     slot (dimmed with the page): these sheets have no sun of their own */
+  function joinBack(on) {
+    var app = $('#app'); if (!app) { return; }
+    if (on) { app.classList.add('r16-behind', 'r19-joinbk'); return; }
+    wait(calm ? 0 : 450, function () { var tp = R15K() && R15K().top(); if (!tp || !tp.el || !tp.el.classList.contains('r19-join')) { app.classList.remove('r19-joinbk'); if (!tp) { app.classList.remove('r16-behind'); } } });
+  }
+  /* 19l (judge B): the link or the code opens Kayla's invite full screen, the same pile as the welcome's, at Jump in */
+  function joinInvite() { U.joining = true; openLayer('welcome'); log('join:invite'); }
+  /* the clipboard (in the app it reads the link a friend sent; here, the example link), then her invite at Jump in */
+  function joinPaste(btn) {
+    var l = $('#r19jpl'); if (l) { l.textContent = JOINLINK + ' · Example'; } btn.classList.add('is-on'); log('join:paste');
+    wait(calm ? 0 : 700, function () { var K15 = R15K(), tp = K15 && K15.top(); if (tp) { K15.closeSheet(tp, null, true); } wait(calm ? 0 : 280, joinInvite); });
+  }
+  /* a camera stand-in, light like the ID step (sky 2 round the frame): a friend's code in it, found by itself, then her invite */
+  function openScan() {
+    var K15 = R15K(); if (!K15) { return; } var tp = K15.top(); if (tp) { K15.closeSheet(tp, null, true); }
+    joinBack(true);
+    var SH = K15.openSheet({ cls: 'r15-sheet--fit r18-sheet r19-join r19-scan', page: under(), labelledby: 'r19st', onClose: function () { joinBack(false); }, html: '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r19="scanx" aria-label="Close">' + gl('close') + '</button><span class="r19-ex">Example camera</span></div>' +
+      '<div class="r18-sbody r19-joinb"><h1 class="r18-np__h" id="r19st" tabindex="-1">Scan a code</h1><div class="r19-cap"><div class="r19-cap__v r19-scan__v"><span class="r19-scan__f" id="r19scf"><span class="r19-qr" aria-hidden="true">' + qrHTML() + '</span></span></div>' +
+      '<p class="r19-cap__tip" id="r19sct">Point at your friend’s Pool code</p></div></div>' });
+    K15.riseSheet(SH); log('scan:open');
+    wait(calm ? 300 : 1500, function () { if (!SH.el.isConnected) { return; } var f = $('#r19scf', SH.el), tip = $('#r19sct', SH.el); if (f) { f.classList.add('is-ok'); } if (tip) { tip.textContent = 'Kayla’s Pool · Cabin weekend'; } hap('success'); log('scan:found');
+      wait(calm ? 0 : 800, function () { var tq = K15.top(); if (tq) { K15.closeSheet(tq, null, true); } wait(calm ? 0 : 280, joinInvite); }); });
+  }
+  /* 19l (judge B): an example code that reads as a QR: 25 × 25 modules, the three finder squares, the timing lines and the small alignment
+     square, the rest a fixed pseudo-random pattern (it encodes nothing; the camera screen says Example) */
+  function qrHTML() {
+    var N = 25, m = [], r, c, seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    for (r = 0; r < N; r++) { m.push([]); for (c = 0; c < N; c++) { m[r].push(rnd() < 0.47 ? 1 : 0); } }
+    var fixed = function (r0, c0, sz, f) { for (var a = 0; a < sz; a++) { for (var b = 0; b < sz; b++) { var y = r0 + a, x = c0 + b; if (y >= 0 && x >= 0 && y < N && x < N) { m[y][x] = f(a, b); } } } };
+    var finder = function (a, b) { var d = Math.max(Math.abs(a - 3), Math.abs(b - 3)); return d === 3 || d <= 1 ? 1 : 0; };
+    [[0, 0], [0, N - 7], [N - 7, 0]].forEach(function (p) { fixed(p[0] - 1, p[1] - 1, 9, function () { return 0; }); fixed(p[0], p[1], 7, finder); });
+    for (var k = 8; k < N - 8; k++) { m[6][k] = k % 2 ? 0 : 1; m[k][6] = k % 2 ? 0 : 1; }
+    fixed(16, 16, 5, function (a, b) { var d = Math.max(Math.abs(a - 2), Math.abs(b - 2)); return d === 2 || d === 0 ? 1 : 0; });
+    var out = '';
+    for (r = 0; r < N; r++) { for (c = 0; c < N; c++) { if (m[r][c]) { out += 'M' + c + ' ' + r + 'h1v1h-1z'; } } }
+    return '<svg viewBox="-2 -2 29 29" width="116" height="116" aria-hidden="true" focusable="false"><rect x="-2" y="-2" width="29" height="29" fill="#fff"/><path d="' + out + '" fill="#172B47" shape-rendering="crispEdges"/></svg>';
+  }
+  function shareAt(btn) {
+    var h = U.handle || handleFrom(), txt = 'Add me on Pool: ' + h; log('join:share');
+    if (navigator.share && !still) { navigator.share({ text: txt }).catch(function () {}); return; }
+    var sp = $('span', btn); if (sp) { var was = sp.textContent; sp.textContent = 'Copied ' + h; wait(calm ? 0 : 1600, function () { sp.textContent = was; }); }
+  }
   /* a sheet over the sign-up layer steps back the screen under the layer (hidden by it), so the layer itself stays put under the dim */
   function under() { var t = R15K() && R15K().top(); if (t) { return t.page; } return sec(S.screen === 'social' ? 'moments' : S.screen) || sec('home'); }
 
@@ -1045,18 +1285,36 @@
     var d = el && $('.r19-dock', el), sb = el && $('.r19-sub', el); if (!d) { return; }
     /* 19k (FIXES-19k 6): "Your card is ready" sits right under the card; Show card details (and, once added, "Added to Apple Wallet") move into
        the page under its line */
-    var ac = $('.r19-tsh .r19-pf__acts'); if (ac && sb && sb.nextElementSibling !== ac) { sb.insertAdjacentElement('afterend', ac); ac.classList.add('r19-acts--pg'); }
+    var ac = $('.r19-tsh .r19-pf__acts'), sn = sb && sb.nextElementSibling; if (sn && sn.id === 'r19wlpg') { sn = sn.nextElementSibling; } if (ac && sb && sn !== ac) { ($('#r19wlpg', el) || sb).insertAdjacentElement('afterend', ac); ac.classList.add('r19-acts--pg'); }
     if (U.inWallet) { d.innerHTML = sun('Continue', 'tnext', false, 'r19go') + PERSON; if (sb) { sb.textContent = 'Add money to start spending.'; } log('ready:continue'); }
-    else { d.innerHTML = walletBtn('r19-apb--dock r19-apb--ready') + '<p class="r19-wline r19-wline--dock">In Wallet, your card shows our card partner’s design for now.</p><div class="r19-row2">' + quiet('Not now', 'tnext', 'r19-notnow r19-tb--person') + PERSON + '</div>'; if (sb) { sb.textContent = 'Add it to Apple Wallet to tap to pay in stores.'; } log('ready:wallet'); }
+    /* 19l: the card works once it's in Wallet ("Add it to Apple Wallet to start using it."); Not now stays (add it later from the card) */
+    /* 19l (judges): on Android the dock had too many lines: the partner line moves up under the sub (under the card), and the dock is the
+       button (with Samsung's badge under &oem=samsung), then Not now · Message the founder */
+    else if (ANDROID) {
+      d.innerHTML = walletBtn('r19-apb--dock r19-apb--ready') + '<div class="r19-row2">' + quiet('Not now', 'tnext', 'r19-notnow r19-tb--person') + PERSON + '</div>'; if (sb) { sb.textContent = 'Add it to ' + WNAME + ' to start using it.'; }
+      if (sb && !$('#r19wlpg', el)) { sb.insertAdjacentHTML('afterend', '<p class="r19-wline r19-wline--pg" id="r19wlpg">In Google Wallet, your card shows our card partner’s design for now.</p>'); } log('ready:wallet');
+    }
+    else { d.innerHTML = walletBtn('r19-apb--dock r19-apb--ready') + '<p class="r19-wline r19-wline--dock">In Wallet, your card shows our card partner’s design for now.</p><div class="r19-row2">' + quiet('Not now', 'tnext', 'r19-notnow r19-tb--person') + PERSON + '</div>'; if (sb) { sb.textContent = 'Add it to ' + WNAME + ' to start using it.'; } log('ready:wallet'); }
   }
   /* Apple's own Add to Apple Wallet button while the card isn't in Wallet; once added, Apple's suggested line in its place (19i) */
   function walletHTML() {
-    return U.inWallet ? addedHTML() : walletBtn() + '<p class="r19-wline">In Wallet, your card shows our card partner’s design for now.</p>';
+    return U.inWallet ? addedHTML() : walletBtn() + '<p class="r19-wline">In ' + (ANDROID ? 'Google Wallet' : 'Wallet') + ', your card shows our card partner’s design for now.</p>';
   }
-  function addedHTML() { return '<p class="r19-wline r19-inw">' + gl('check', 'r19-pf__i') + '<span>Added to Apple Wallet</span></p>'; }
+  function addedHTML() { return '<p class="r19-wline r19-inw">' + gl('check', 'r19-pf__i') + '<span>Added to ' + WNAME + '</span></p>'; }
+  /* 19l (judges): with &oem=samsung, Samsung's "Add to Samsung Wallet" badge under Google's button, a labelled stand-in that follows Samsung's
+     badge rules: their black badge, their Wallet mark at the left (drawn here from simple shapes), "Add to Samsung Wallet" in white, the
+     height of Google's button; never recoloured or relabelled. The real artwork comes from Samsung's partner kit at build */
+  function samBtn() {
+    return '<button type="button" class="r19-spb" data-r19="samsung" aria-label="Add to Samsung Wallet" data-standin="Samsung’s Add to Samsung Wallet badge"><span class="r19-spb__i" aria-hidden="true"><i></i></span>' +
+      '<span class="r19-spb__t" aria-hidden="true">Add to Samsung Wallet</span></button>';
+  }
   /* 19i: Apple's PKAddPassButton (black), drawn here as a stand-in: the Wallet icon, "Add to" over "Apple Wallet". In the app it is Apple's own
      control, never a button of Pool's (Apple's rule for issuers); its words are hidden from the size check, the button keeps its name */
   function walletBtn(cls) {
+    /* 19l (&os=android, the prototype only): Google's "Add to Google Wallet" button, the official black pill (a stand-in: Google Wallet's
+       glyph drawn from simple shapes, never recoloured, never relabelled); with &oem=samsung a quiet "Samsung Wallet" link under it */
+    if (ANDROID) { return '<button type="button" class="r19-apb r19-gpb' + (cls ? ' ' + cls : '') + '" data-r19="wallet" aria-label="Add to Google Wallet" data-standin="Google’s Add to Google Wallet button"><span class="r19-gpb__i" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+      '<span class="r19-gpb__t" aria-hidden="true">Add to Google Wallet</span></button>' + (OEMSAM ? samBtn() : ''); }
     return '<button type="button" class="r19-apb' + (cls ? ' ' + cls : '') + '" data-r19="wallet" aria-label="Add to Apple Wallet"><span class="r19-apb__i" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
       '<span class="r19-apb__t" aria-hidden="true"><small>Add to</small><b>Apple Wallet</b></span></button>';
   }
@@ -1075,6 +1333,8 @@
      &wallet=added: already in Wallet · &wstep=clip|app|intro|terms|adding|done|back|pay: open on that step (stills)
      ===================================================================================================================================== */
   if (qs.get('wallet') === 'added') { U.inWallet = true; }
+  /* 19l: &os=android (the prototype only): Google Wallet in Apple Wallet's places; &oem=samsung adds a quiet Samsung Wallet link */
+  var ANDROID = qs.get('os') === 'android', OEMSAM = ANDROID && qs.get('oem') === 'samsung', WSAM = false, WNAME = ANDROID ? 'Google Wallet' : 'Apple Wallet';
   var WMODE = qs.get('wallet') === 'native' ? 'native' : 'clip', WSTEP = qs.get('wstep') || '', WAT = null, WEL = null;
   var SYSF = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif';
   function wCard(cls) { return '<span class="r19-wc' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><span class="r19-wc__m">Card partner</span><span class="r19-wc__n">•• 4417</span></span>'; }
@@ -1110,11 +1370,30 @@
         '<p class="r19-as__p">Your Pool card is ready for Apple Pay. To pay in a store, double-click the side button.</p>', '<button type="button" class="r19-as__btn" data-r19w="done">Done</button>');
     },
     pay: function () {
-      return '<section class="r19-ap" role="dialog" aria-label="Apple Pay, example" data-r19w="x"><p class="r19-ap__ex">Apple Pay’s screen · example</p>' + wCard('r19-wc--ap') +
+      return '<section class="r19-ap" role="dialog" aria-label="' + (ANDROID ? 'Google Wallet' : 'Apple Pay') + ', example" data-r19w="x"><p class="r19-ap__ex">' + (ANDROID ? 'Google Wallet' : 'Apple Pay') + '’s screen · example</p>' + wCard('r19-wc--ap') +
         '<span class="r19-ap__fid" aria-hidden="true">' + gl('faceid') + '</span><p class="r19-ap__h" id="r19aph">Hold Near Reader</p><p class="r19-ap__s">Your Pool card for Cabin weekend</p></section>';
     }
   };
   WPAGES.back = function () { return WPAGES.app(true); };
+  /* 19l (&os=android): our card partner's app link (per their docs) drawn as stand-ins, as the App Clip is: their page, Google's "Add card"
+     sheet (or Samsung's with the Samsung Wallet link), "Card added", back to Pool. Every screen says "Example" */
+  function gwTitle() { return WSAM ? 'Samsung Wallet' : 'Google Wallet'; }
+  WPAGES.gpart = function () {
+    return '<section class="r19-gw r19-gw--page" role="dialog" aria-label="Our card partner’s page, example"><button type="button" class="r19-gw__back" data-r19w="x" aria-label="Back to Pool">' + gl('back') + '</button>' +
+      '<p class="r19-gw__ex">Example · our card partner’s page, their design</p>' + wCard('r19-wc--app') + '<h2 class="r19-gw__h">Add your card to ' + gwTitle() + '</h2>' +
+      '<p class="r19-gw__p">You’ll confirm it in ' + gwTitle() + '. It takes a moment.</p><button type="button" class="r19-gw__btn" data-r19w="gnext">Continue</button></section>';
+  };
+  WPAGES.gadd = function () {
+    return WPAGES.gpart() + '<div class="r19-ios__dim"></div><section class="r19-gw r19-gw--sheet" role="dialog" aria-label="' + gwTitle() + ', example"><span class="r19-gw__grab" aria-hidden="true"></span>' +
+      '<p class="r19-gw__ex">' + gwTitle() + '’s screen · example</p>' + wCard('r19-wc--as') + '<h2 class="r19-gw__h" id="r19gwh">Add this card?</h2>' +
+      '<p class="r19-gw__p" id="r19gwp">Example terms from the bank that issues the card: how it works with ' + gwTitle() + ' and how to remove it.</p>' +
+      '<div class="r19-gw__two"><button type="button" class="r19-gw__lnk" data-r19w="x">Cancel</button><button type="button" class="r19-gw__btn" data-r19w="gaccept">Accept and continue</button></div></section>';
+  };
+  WPAGES.gdone = function () {
+    return '<section class="r19-gw r19-gw--page" role="dialog" aria-label="' + gwTitle() + ', example"><p class="r19-gw__ex">' + gwTitle() + '’s screen · example</p>' + wCard('r19-wc--as r19-wc--ok') +
+      '<span class="r19-gw__ok" aria-hidden="true">' + gl('check') + '</span><h2 class="r19-gw__h">Card added</h2><p class="r19-gw__p">Your Pool card is ready for contactless payments with ' + gwTitle() + '.</p>' +
+      '<button type="button" class="r19-gw__btn" data-r19w="gdone">Back to Pool</button></section>';
+  };
   /* Apple's page sheet: Cancel at the top left, the content, the bottom action */
   function apple(body, foot) {
     return (WMODE === 'clip' ? WPAGES.app(false) : '') + '<div class="r19-ios__dim r19-ios__dim--as"></div><section class="r19-as" role="dialog" aria-label="Apple Wallet, example"><span class="r19-as__grab" aria-hidden="true"></span>' +
@@ -1140,6 +1419,10 @@
     $$('.r19-pf__acts').forEach(function (a) { var w = $('.r19-apb', a), l = $('.r19-wline:not(.r19-inw)', a);
       if (w) { w.insertAdjacentHTML('beforebegin', addedHTML()); w.remove(); if (l) { l.remove(); } } else if (l) { l.insertAdjacentHTML('beforebegin', addedHTML()); l.remove(); } });
     var dk = CSH && $('.r19-cdock', CSH.el); if (dk) { dk.innerHTML = '<button type="button" class="r15-sun" data-r19="pay">Tap to pay</button>'; }
+    /* 19l: in Wallet now, so the card works: its line and Home's row say when the money's ready again */
+    var cs2 = CSH && $('#r19cshs', CSH.el); if (cs2) { cs2.textContent = cardRow(); cs2.classList.remove('r19-cst--w'); } $$('.r19-yc__s').forEach(function (s2) { s2.textContent = stripLine(); });
+    var ca = CSH && $('.r19-pf__acts', CSH.el); if (ca && !$('.r19-inw', ca)) { ca.insertAdjacentHTML('beforeend', addedHTML()); } /* the card screen says it's in Wallet */
+    var wp = $('#r19wlpg'); if (wp) { wp.remove(); }
     /* 19j: back on option 3's ready step (the App Clip's "Back to Pool" lands here, never on the card screen): "Added to Apple Wallet" under the
        card and the sun Continue */
     var rp = TS && TFLOW() && TFLOW().cur(); if (rp && rp.name === 'check' && CARD3 && CARD3.ready) {
@@ -1156,9 +1439,13 @@
     if (k === 'agree') { hap('tap'); wGo('adding'); return; }
     if (k === 'done') { hap('tap'); if (WMODE === 'clip') { wGo('back'); } else { wClose(); wAdded(); } return; }
     if (k === 'back') { hap('tap'); wClose(); wAdded(); return; }
+    if (k === 'gnext') { hap('tap'); wGo('gadd'); return; }
+    if (k === 'gaccept') { hap('tap'); var gh = $('#r19gwh'), gp = $('#r19gwp'); if (gh) { gh.textContent = 'Adding card…'; } if (gp) { gp.textContent = 'This takes a moment.'; } t.disabled = true; log('wallet:gadding');
+      wait(still ? 0 : 1400, function () { if (WAT === 'gadd') { hap('success'); wGo('gdone'); } }); return; }
+    if (k === 'gdone') { hap('tap'); wClose(); wAdded(); return; }
   }
   /* the button: no screen of Pool's between it and the first screen that isn't Pool's */
-  function startWallet() { hap('tap'); log('wallet:start:' + WMODE); wGo(WMODE === 'clip' ? 'clip' : 'intro'); }
+  function startWallet(sam) { hap('tap'); WSAM = !!sam; if (ANDROID) { log('wallet:start:' + (WSAM ? 'samsung' : 'google')); wGo('gpart'); return; } log('wallet:start:' + WMODE); wGo(WMODE === 'clip' ? 'clip' : 'intro'); }
   function payNow() { hap('tap'); log('pay'); wGo('pay'); }
 
   /* 19g: the 56pt row in Pool's card style: a tiny card, "Your card •• 4417", and when it works */
@@ -1329,7 +1616,7 @@
         g.arc(x, cy, r, Math.PI, 0, true);
         g.bezierCurveTo(x + r, cy - r * 0.7, x + neck, cy - r * 0.8, x + neck + (neck > 0 ? r * 0.22 : 0), top);
         g.closePath(); g.fill();
-        if (t >= 0.68) { phase = 1; y = cy; vy = 60; KT.tick(); sat = { y: top + 2, vy: 0, r: Math.max(1.4, R * 0.17) }; }
+        if (t >= 0.68) { phase = 1; y = cy; vy = 60; hap('tick'); sat = { y: top + 2, vy: 0, r: Math.max(1.4, R * 0.17) }; }
         return true;
       }
       tf += dt; vy += G * dt; y += vy * dt;
@@ -1387,7 +1674,8 @@
      and Kayla's Pool rises behind it, the face arcs into the water (R18e's Jump in, its splash, crown, jet and sound) */
   function finishInvited(btn) {
     log('signup:done:invited');
-    NOTIF.prov = true; log('notif:provisional'); /* 19j: from the moment you join, Pool's notifications arrive quietly (iOS provisional) */
+    /* 19l: the quiet notifications from the join are cut (his keep-or-cut): nothing is asked or set up at the join; the soft ask comes after
+       the first moment, as in 19i */
     goFresh([]);
     var P = TFLOW() || OBL, b = btn || (P && P.cur() && $('#r19go', P.cur().el));
     if (TS) { var T0 = TS.sh; TS = null; R15K().closeSheet(T0, null, true); }
@@ -1444,8 +1732,10 @@
          option 3 shows no card here) */
       pg.innerHTML = '<div class="p8-head"><h1 class="k-title">Pools</h1><button class="k-ibtn p8-ibtn" data-t="newPool" aria-label="New Pool">' + K.icon('newpool') + '</button></div>' +
         '<div class="r19-empty"><div class="r19-slot">' + (inv ? '<h2 class="r19-empty__h">Kayla’s Pool shows up here</h2><p class="r19-sub">Once you jump in, Cabin weekend lives here.</p>' :
-        '<h2 class="r19-empty__h">Your first Pool goes here</h2><p class="r19-sub">' + esc(shareLine()) + '</p><button type="button" class="r17-sun r19-sun r19-empty__go" data-t="newPool">Start a Pool</button>') + '</div></div>';
-      placeSlot(s);
+        '<h2 class="r19-empty__h">Your first Pool goes here</h2><p class="r19-sub">' + esc(shareLine()) + '</p><button type="button" class="r17-sun r19-sun r19-empty__go" data-t="newPool">Start a Pool</button>' +
+        /* 19l: two ways in: Start a Pool (blank New Pool), and a quiet Join a Pool (Pools are invite-only: a link or a code) */
+        '<button type="button" class="r18-textbtn r19-tb r19-empty__join" data-r19="join">Join a Pool</button>') + '</div></div>';
+      placeSlot(s); wait(calm ? 0 : 60, function () { placeSlot(s); });
       return;
     }
     /* a new person has no "Just now" yet: the section waits for their first friends' moments */
@@ -1468,12 +1758,21 @@
   /* your card's row: what it can spend now and when the money on its way is ready */
   /* 19f: it says why: the card works once your own add clears (until then the row never says "$0"), then what it can spend */
   function cardRow() { var pd = S.pend.cabin || 0; return pd > 0 ? 'Works once your ' + money(pd) + ' clears · ' + READY() : PSET.done ? money(PSET.amt || 50) + ' to spend' : 'Add money to start spending'; }
-  function stripLine() { var pd = S.pend.cabin || 0; return pd > 0 ? ' · works ' + READY() : PSET.done ? ' · ' + money(PSET.amt || 50) + ' to spend' : ' · add money to start'; }
+  /* 19l: until the card is in Wallet, Home's row says so (it opens the card screen, where Wallet's button is) */
+  function stripLine() { if (!U.inWallet) { return ' · add to ' + WNAME; } var pd = S.pend.cabin || 0; return pd > 0 ? ' · works ' + READY() : PSET.done ? ' · ' + money(PSET.amt || 50) + ' to spend' : ' · add money to start'; }
   /* option 3, once you're in a Pool: "Your card" is a back card in the Wallet, its top strip (58pt) showing in the Pool's colour, with a
      quiet "Get your card" on it (no white slab, no pill) */
   /* 19c anchored the slot low (the sun's centre about 60% down). 19k (FIXES-19k 7): it sits right under "Pools", where the first card lands,
      not under about 300pt of empty sky; the tab bar's + stays the low way to start one */
-  function placeSlot(s) { var sl = $('.r19-slot', s); if (sl) { sl.style.marginTop = ''; } }
+  /* 19l (judges A and C: two thirds of the screen sat blank under it): back to 19c's anchor. The slot sits low, so the sun "Start a Pool" is
+     about 60% down (in the thumb's reach), "Join a Pool" right under it, the slot at least 24pt clear of the tab bar */
+  function placeSlot(s) {
+    var sl = $('.r19-slot', s); if (!sl) { return; } sl.style.marginTop = '';
+    var go = $('.r19-empty__go', sl), tb = document.getElementById('tabbar'), sr = sl.getBoundingClientRect(); if (!sr.height) { return; }
+    var ref = go ? go.getBoundingClientRect() : sr, cy = go ? ref.top + ref.height / 2 : sr.top + sr.height * 0.66;
+    var want = Math.round(innerHeight * 0.6) - cy, room = (tb ? tb.getBoundingClientRect().top : innerHeight) - 24 - sr.bottom;
+    var mt = Math.max(0, Math.min(want, room)); if (mt > 0) { sl.style.marginTop = Math.round(mt) + 'px'; }
+  }
   function yourCardHTML(kind) {
     if (kind === 'pc') {
       /* one line, no mark (19f): "Your card •• 4417 · works Wed, Dec 30"; the strip opens your card in the partner's frame */
@@ -1495,9 +1794,9 @@
       '<div class="r15-top r15-top--o2 r19-ctop"><button type="button" class="r15-circ" data-r19="cshx" aria-label="Close">' + gl('close') + '</button><h1 class="r15-title" id="r19csht" tabindex="-1">Card</h1>' +
       '<div class="r15-ctls"><button type="button" class="r15-ctl" data-r19="details" aria-pressed="false" aria-label="Show card details"><span class="r15-circ">' + gl('eye') + '</span><span class="r15-ctl__l">Details</span></button>' +
       '<button type="button" class="r15-ctl" data-r19="freeze" aria-pressed="false" aria-label="Freeze card"><span class="r15-circ">' + gl('snow') + '</span><span class="r15-ctl__l">Freeze</span></button></div></div>' +
-      '<div class="r18-sbody r19-cshb"><div class="r19-cw r19-cw--sh" id="r19csw"></div><p class="r19-cst" id="r19cshs">' + esc(cardRow()) + '</p><p class="r19-cex">Your card for ' + esc(p ? p.name : 'Cabin weekend') + ' · Example</p>' +
+      '<div class="r18-sbody r19-cshb"><div class="r19-cw r19-cw--sh" id="r19csw"></div><p class="r19-cst' + (U.inWallet ? '' : ' r19-cst--w') + '" id="r19cshs">' + esc(cshLine()) + '</p><p class="r19-cex">Your card for ' + esc(p ? p.name : 'Cabin weekend') + ' · Example</p>' +
       '<div class="r19-pf__acts"><p class="r19-sec" hidden>' + gl('lock', 'r19-pf__i') + '<span>Secured by our card partner</span></p><p class="r19-dfx" hidden>Example · these three fields are the card partner’s secure frames</p>' +
-      (U.inWallet ? addedHTML() : '<p class="r19-wline">To tap to pay in stores, add it to Apple Wallet. There it shows our card partner’s design for now.</p>') + '</div></div>' +
+      (U.inWallet ? addedHTML() : '') + '</div></div>' +
       /* 19i: until it's in Wallet, Apple's button is the main action (an iPhone app taps to pay only through Apple Pay); then Tap to pay */
       '<div class="r15-dock r19-cdock">' + (U.inWallet ? '<button type="button" class="r15-sun" data-r19="pay">Tap to pay</button>' : walletBtn('r19-apb--dock')) + '</div>' });
     cardFace($('#r19csw', SH.el), 350);
@@ -1563,7 +1862,8 @@
     log('tap:' + k);
     var P = OBL, cur = P && P.cur(), el = cur && cur.el;
     if (k === 'back') { hap('tap'); if (P) { P.back(); } return; }
-    if (k === 'start') { hap('tap'); next('welcome'); return; }
+    if (k === 'start') { if (U.joining && R18.jumpIn) { U.joining = false; log('join:jump'); R18.jumpIn(t, { close: function () { closeLayer(); } }); return; } hap('tap'); next('welcome'); return; }
+    if (k === 'joinno') { hap('tap'); U.joining = false; closeLayer(function () { log('join:notnow'); }); return; }
     if (k === 'signin') { hap('tap'); U.returning = true; P.push('phone'); return; }
     if (k === 'sendcode') { if (U.phone.length === 10) { next('phone'); } return; }
     if (k === 'checkcode') { checkCode(el); return; }
@@ -1579,8 +1879,17 @@
     if (k === 'terms' || k === 'privacy') { hap('tap'); toast('Example · ' + (k === 'terms' ? 'Terms' : 'Privacy') + ' open here'); return; }
     if (k === 'usehandle') { var i = $('#r19at', el); i.value = t.textContent; i.dispatchEvent(new Event('input')); hap('tick'); return; }
     if (k === 'share') { var sk = t.getAttribute('data-k'), on = U.share.indexOf(sk) < 0; if (on) { U.share.push(sk); } else { U.share.splice(U.share.indexOf(sk), 1); } t.setAttribute('aria-checked', String(on)); hap('tick'); log('share:' + sk + ':' + on);
-      var ag = $('#r19go', el); if (ag) { ag.disabled = !U.share.length; } return; }
+      var ag = $('#r19go', el); if (ag) { ag.disabled = !U.share.length; }
+      /* 19l: Other opens its field in the row, the keyboard up; unpicked, the field closes (your words stay) */
+      if (sk === 'other') { var oi = $('#r19other'), li = t.closest('li'); if (oi) { oi.hidden = !on; li.classList.toggle('is-edit', on); if (on && !still) { oi.focus({ preventScroll: true }); } if (on) { log('other:open'); } } }
+      return; }
     if (k === 'askgo') { if (t.disabled) { return; } hap('tap'); log('ask:' + U.share.join('+')); afterAsk(); return; }
+    /* 19l: Join a Pool */
+    if (k === 'join') { hap('tap'); openJoin(); return; }
+    if (k === 'joinx' || k === 'scanx') { var tj = R15K().top(); if (tj) { R15K().closeSheet(tj); } return; }
+    if (k === 'paste') { hap('tap'); joinPaste(t); return; }
+    if (k === 'scan') { hap('tap'); openScan(); return; }
+    if (k === 'shareat') { hap('tap'); shareAt(t); return; }
     if (k === 'askskip') { hap('tap'); log('ask:skip'); afterAsk(); return; }
     /* the trust steps */
     var TP = TFLOW(), tc = TP && TP.cur();
@@ -1604,6 +1913,7 @@
     if (k === 'bankx') { if (BSH) { R15K().closeSheet(BSH); BSH = null; } return; }
     if (k === 'acct') { $$('.r19-acct', tc.el).forEach(function (b) { b.setAttribute('aria-checked', String(b === t)); }); U.acct = t.getAttribute('data-a'); hap('tick'); return; }
     if (k === 'wallet') { startWallet(); return; }
+    if (k === 'samsung') { startWallet(true); return; } /* 19l: &os=android&oem=samsung */
     if (k === 'freeze') { var fz = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', String(fz)); t.setAttribute('aria-label', fz ? 'Unfreeze card' : 'Freeze card'); var fl = $('.r15-ctl__l', t); if (fl) { fl.textContent = fz ? 'Frozen' : 'Freeze'; }
       var cw = CSH && $('.r19-cw', CSH.el); if (cw) { cw.classList.toggle('is-frozen', fz); } var pb = CSH && $('[data-r19="pay"]', CSH.el); if (pb) { pb.textContent = fz ? 'Unfreeze to pay' : 'Tap to pay'; } hap(fz ? 'success' : 'tap'); log('freeze:' + fz); return; }
     if (k === 'pay') { if (t.textContent === 'Unfreeze to pay') { hap('tap'); var fb = CSH && $('[data-r19="freeze"]', CSH.el); if (fb) { act('freeze', fb); } return; } payNow(); return; }
@@ -1701,9 +2011,11 @@
       $$('.b-mb[data-m="cmine"] .r14-mb__c', ps).forEach(function (c) { var want = 'You added ' + money(50) + (pd > 0 ? ' · ready to spend ' + READYD() : '') + (R18.MP && R18.MP.auto ? ' · then ' + money(R18.CABIN.plan.each) + ' every week' : ''); if (c.textContent !== want) { c.textContent = want; } });
     }
     var hs = sec('home'); if (hs && !hs.hidden) { var ln = $('.r19-yc__s', hs), txt = stripLine(); if (ln && ln.textContent !== txt) { ln.textContent = txt; } }
-    if (ps && !ps.hidden && U.trusted) { var cb = $('[data-t="card"]', ps), lab = 'Your card •• 4417 · ' + cardRow(); if (cb && cb.getAttribute('aria-label') !== lab) { cb.setAttribute('aria-label', lab); } }
-    var cs = CSH && $('#r19cshs', CSH.el); if (cs && cs.textContent !== cardRow()) { cs.textContent = cardRow(); }
+    if (ps && !ps.hidden && U.trusted) { var cb = $('[data-t="card"]', ps), lab = 'Your card •• 4417' + (U.inWallet ? ' · ' + cardRow() : stripLine()); /* 19l: Home's row until it's in Wallet ("· add to Apple Wallet") */ if (cb && cb.getAttribute('aria-label') !== lab) { cb.setAttribute('aria-label', lab); } }
+    var cs = CSH && $('#r19cshs', CSH.el), ctx = cshLine(); if (cs && cs.textContent !== ctx) { cs.textContent = ctx; } if (cs) { cs.classList.toggle('r19-cst--w', !U.inWallet); }
   }
+  /* 19l: the card screen's line: until it's in Wallet, how to start using it; then when the money's ready */
+  function cshLine() { return U.inWallet ? cardRow() : 'Add it to ' + WNAME + ' to start using it. There it shows our card partner’s design for now.'; }
   /* a deep link straight into the state: $50 of yours on its way in Cabin weekend (you've linked a bank and added it) */
   function addPending(amt) {
     U.trusted = true; U.checked = true; U.bank = U.bank || 'eb'; U.acct = U.acct || '4321';
@@ -1842,6 +2154,10 @@
   document.addEventListener('DOMContentLoaded', function () {
     if (!init()) { return; }
     swapIn('team'); swapIn('hussam'); /* 19k: the team's photos, used once they're in r19/img */
+    /* 19l: Other's words: typed into its row, shown as its label once you leave the field (Return leaves it too) */
+    var otherDone = function (i) { var v = i.value.trim().slice(0, 40), li = i.closest('li'), lb = li && $('.r19-sh2__t', li); U.other = v; if (lb) { lb.textContent = v || 'Other'; } i.hidden = true; if (li) { li.classList.remove('is-edit'); } log('other:' + (v ? 'typed' : 'blank')); };
+    document.addEventListener('focusout', function (e) { if (e.target && e.target.id === 'r19other' && !e.target.hidden) { otherDone(e.target); } });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'r19other') { e.preventDefault(); e.target.blur(); } });
     var mo = new MutationObserver(function () { decorate(); });
     mo.observe($('#app'), { childList: true, subtree: true });
     watch();

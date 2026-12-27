@@ -1,6 +1,46 @@
-# Round 19 · Onboarding and sign-up (19k)
+# Round 19 · Onboarding and sign-up (19l)
 
-Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r19.css` load after `r18.*`; everything is `?v=19k` (`index.html`, `j/`, `j2/`, `j3/`, the panel, the share link). R18's switches stay at their defaults (Messages sun 1 Sunlight, Hangouts, and since 19j Deposit $50; the params still work, the panel never shows them). Not committed.
+Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r19.css` load after `r18.*`; everything is `?v=19l` (`index.html`, `j/`, `j2/`, `j3/`, the panel, the share link). R18's switches stay at their defaults (Messages sun 1 Sunlight, Hangouts, and since 19j Deposit $50; the params still work, the panel never shows them). Not committed.
+
+## 19l · his 19k ratings (`BRIEF-19l.md`, 27 Dec; every change in `FIXES-19l.md`); everything not named stays as 19k
+1. **The invite you play with** (`buildPile`, `R19.pile()`):
+   - **Tilt:** each piece drifts downhill up to 10pt at its own rate (print, note, sticker, card), with a tick at the midpoint; the pile's water sloshes to the low side.
+   - **Drag:** the print, the sticker and the card lift (1.04, a deeper shadow, a tap), follow with a lag and lean up to 6°. On release they drop with a splash ring, the quiet splash sound, `hap('drop')` and a 2pt bob.
+   - **Flick:** a flick skims, bounces off the screen's edge and comes back. The card stays in the pile's area and springs home (240ms). A landing piece nudges another (a tick).
+   - **Tap and press:** tapping Kayla's sticker makes her wave, and her note pops (a double tap). Jump in's press-down sends a ripple across the water.
+   - **Not added:** no shake (why: FIXES-19l).
+   - **Reduced motion:** drag only.
+2. **The ask:**
+   - A sixth row, "Other": a pencil icon, an inline field of 40 characters, and what you type becomes its label.
+   - **Home, solo** (and `&ask=0`): "Start a Pool", with a quiet "Join a Pool" under it.
+   - **The Join sheet:** Paste an invite link (the example link, then Kayla's invite), Scan a code (an example camera, then her invite), and "Or send your @ to a friend…" with a share button. Behind it and the Scan sheet, the page steps back on R16's neutral backdrop with Home's sun still in its slot (`joinBack()`).
+3. **Wallet first:**
+   - "Your card is ready" says "Add it to Apple Wallet to start using it."
+   - Until the card is in Wallet, the card screen's line reads "Add it to Apple Wallet to start using it. There it shows our card partner's design for now." and Home's card row ends "· add to Apple Wallet". Freeze works.
+   - **Android** (`&os=android`): Google's black "Add to Google Wallet" pill (its glyph a stand-in), plus Samsung's "Add to Samsung Wallet" badge (a stand-in) with `&oem=samsung`. The partner's app link is drawn as three example screens (`&wstep=gpart|gadd|gdone`).
+4. **Quiet notifications cut:** nothing at the join; the soft ask is 19i's (Turn on / Not now), then the system prompt.
+
+5. **Judge pass 6 (in 19l):**
+   - Pieces never rest on the card's words: a print tucks back under the card, the sticker slides clear.
+   - A daylight print (`img/print-jam.webp`).
+   - On Android, the partner line sits under the sub, Samsung's badge is a stand-in under `&oem=samsung`, and the card screen's line is 14 ink 2 regular.
+   - The empty Home's sun sits 60% down again (19c's `placeSlot`).
+   - Join's paste and scan open Kayla's full-screen invite (`joinInvite()`, `U.joining`: Jump in is the cannonball, Not now goes Home).
+   - The scan stand-in is a real-looking QR.
+   - The wave is bigger (10pt, 1.12, ±8°), and the ripple is R17's ring out to both walls in about 400ms.
+
+**Deep links (19l):**
+- `&os=android` (`&oem=samsung`) and `&wstep=gpart|gadd|gdone`.
+- The Join sheet: Home's "Join a Pool" on a new person's empty Home (`?new=1`), after the ask (`?s=signup&at=ask`, then Continue) or with `&ask=0`.
+- Other: the ask's sixth row.
+
+**Checks (19l, after judge pass 6): 2314 of 2314 pass** (`/home/claude/judge/r19/checks.json`), R19's own plus all of R18's as regression, at 390 × 844 and 664. `python3 r19/tools/judge.py l19` runs only the 19l checks (pile play, Other, Join, Wallet, Android); a full `checks` run includes them.
+
+**The harness (19l):**
+- The Before stills come from 19k (8c6af38, unpacked at `/tmp/r19k-wt`).
+- The new states: `invite-drag` (the sticker held mid-drag), `ask-other`, `join`, `join-scan`, `home-card-wallet`, `android-ready`, `android-card` and `android-gpart|gadd|gdone`, each also at 664.
+- The new clips: `invite3`, `join`, `android`, and the keep-or-cut crops `kdrift`, `ktoss`, `kwave`, `kripple`.
+- `CoverS` measures, every frame, how close each resting piece above the card comes to the card's words (`COVERJS`, box to box at the card's angle).
 
 ## 19k · fix pass 5 (`FIXES-19k.md`, judge pass 5 on 19j: INVITE 7/6.5/7, ASK 8/7.5/7, TEAM 7.5/7.5/8, WALLET 8/8/8; not judged again); everything not named stays as 19j
 1. **The Pool team's face** is Pool's wordmark tile (sky 2, "Pool" in Titan One), never Drippy: the chat's header, the pinned Messages row, You's row. `r19/img/team.webp` and `r19/img/hussam.webp` are swap-in points, used once they exist. Hussam's "H" is ink on white with a hairline.
@@ -21,12 +61,12 @@ Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r1
 1. **The Messages sun, crisp:** a flat top-to-bottom gloss in sun tones, one hard-edged 16 × 7 reflection inside a clip the ball's shape, its tilt clamped exactly inside the rim (r19's `r18.css`, `r18.js`).
 2. **Deposit:** `MINEW` defaults to `deposit` ("Deposit $50" on the offer, its sheet and the trust flow's add); `&mine=add` gives back "Add my $50". **Open for R20:** the app's + ("Add") and the moments ("Kayla added $40", "You added $50") still say add; whether they follow Deposit is his call.
 3. **The ask:** "What do you share money for?" (`&ask=1`; `&ask=0` skips it) replaces the first-Pool question, `PRE`, the pre-filled New Pool and Just looking. Home's slot line comes from the picks (`U.share`), its sun "Start a Pool" opens New Pool blank. You (on your own) has "What you share money for".
-4. **The invite:** `&inv=2` (default) is the pile (her card −4°, two prints, her face as a die-cut sticker, her words), riding the water with its own bobs; `&inv=1` is 19i's single card. Notifications are provisional (quiet in Notification Center) from the join; the soft ask upgrades them ("Keep them quiet").
+4. **The invite:** `&inv=2` (default) is the pile (her card −4°, two prints, her face as a die-cut sticker, her words), riding the water with its own bobs; `&inv=1` is 19i's single card. (19l: the quiet notifications from the join were cut; the soft ask is 19i's again.)
 5. **Message the founder:** on every trust screen (quiet; the closer look's sun is "Got it"). It opens the Pool team chat (`openTeam()`): Hussam's hello, your message, typing, Dani's example reply. Also from You ("Chat with the Pool team") and pinned at the top of Messages. Mia is gone.
 6. **Option 3's "Your card is ready":** Apple's Add to Apple Wallet is the dock's main action (no Continue until added), "Not now" goes to the bank; back from the Wallet flow lands on this step with "Added to Apple Wallet" and Continue.
 7. **The link preview** in the in-app Messages mock plays `r18/img/og-cabin*.mp4` when it exists (the png when `&still=1` or reduced motion); `j/`, `j2/`, `j3/` carry `og:video`.
 
-**Build note (not written to BUILD-NOTES.md: this pass works only in `r19/`):** Android 13+ needs the `POST_NOTIFICATIONS` runtime permission and has no quiet (provisional) tier, so on Android the system prompt is asked at the soft ask's moment (after the first minute in a Pool, Turn on), never at the join; iOS registers `.provisional` at the join and asks for the full authorization from Turn on.
+**Notifications (19l):** nothing at the join; after the first moment, 19i's soft ask (Turn on / Not now), then the system prompt.
 
 **New deep links (19j):** `&ask=0` (no ask), `&picks=trips,home,nights,clubs,family` (the picks), `&inv=1` (19i's invite card), `&mine=add` (18g's words), `?s=signup&at=ask`, `&r19=team` (the team chat, typed and sent; `&r19=person` opens it), `&r19=ready` (option 3's ready step through the Wallet flow and Continue), `?s=inbox` (Messages, with the pinned Pool team).
 

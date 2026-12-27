@@ -1336,7 +1336,7 @@
   function bump(el, s) { if (!el || calm) { return; } KT.spring({ x0: s, x1: 1, k: 420, c: 2 * 0.6 * Math.sqrt(420), eps: 0.002, veps: 0.02, set: function (v) { el.style.transform = 'scale(' + v.toFixed(4) + ')'; }, done: function () { el.style.transform = ''; } }); }
   /* ---------- Invite with a link: the share sheet (navigator.share), or the link copied ---------- */
   function shareLink(name, from) {
-    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=19k', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
+    var url = location.origin + location.pathname.replace(/[^/]*$/, '') + 'j/?v=19l', data = { title: 'Join ' + (name || 'my Pool') + ' on Pool', text: 'Jump in on Pool', url: url };
     tick(); log('share');
     if (navigator.share && !still) { navigator.share(data).catch(function () {}); return; }
     try { if (navigator.clipboard) { navigator.clipboard.writeText(url).catch(function () {}); } } catch (e) {}
@@ -1549,22 +1549,23 @@
     return AC;
   }
   /* a short band-passed noise burst (the splash) over a low knock (the body entering), then a few bright plinks (the droplets); quiet */
-  function splashSound() {
-    var a = AC; log('jump:sound'); if (!a) { return; }
+  function splashSound(k) {
+    /* R19l: k scales it down (the invite pile's drops play it quietly) and keeps the cannonball's own log clean */
+    k = k || 1; var a = AC; if (k === 1) { log('jump:sound'); } if (!a) { return; }
     try {
       var t = a.currentTime + 0.005, len = Math.round(a.sampleRate * 0.5), buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0), i;
       for (i = 0; i < len; i++) { d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4); }
       var n = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(); n.buffer = buf;
       bp.type = 'bandpass'; bp.Q.value = 0.8; bp.frequency.setValueAtTime(1600, t); bp.frequency.exponentialRampToValueAtTime(520, t + 0.38);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.46);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.2 * k, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.46);
       n.connect(bp); bp.connect(g); g.connect(a.destination); n.start(t); n.stop(t + 0.5);
       var o = a.createOscillator(), go = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.2);
-      go.gain.setValueAtTime(0.0001, t); go.gain.exponentialRampToValueAtTime(0.28, t + 0.006); go.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+      go.gain.setValueAtTime(0.0001, t); go.gain.exponentialRampToValueAtTime(0.28 * k, t + 0.006); go.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
       o.connect(go); go.connect(a.destination); o.start(t); o.stop(t + 0.28);
       [0.21, 0.29, 0.36, 0.44, 0.53, 0.61].forEach(function (dt, k) {
         var q = a.createOscillator(), qg = a.createGain(), f = 1400 + 160 * ((k * 3) % 6);
         q.type = 'sine'; q.frequency.setValueAtTime(f, t + dt); q.frequency.exponentialRampToValueAtTime(f * 1.7, t + dt + 0.045);
-        qg.gain.setValueAtTime(0.0001, t + dt); qg.gain.exponentialRampToValueAtTime(0.045, t + dt + 0.004); qg.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.1);
+        qg.gain.setValueAtTime(0.0001, t + dt); qg.gain.exponentialRampToValueAtTime(0.045 * k, t + dt + 0.004); qg.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.1);
         q.connect(qg); qg.connect(a.destination); q.start(t + dt); q.stop(t + dt + 0.11);
       });
     } catch (e) {}
@@ -2276,6 +2277,7 @@
   }
   window.R18 = {
     sun: SUN, SB: SB, sunrise: sunrise, minew: MINEW, mineWord: mineWord, MP: MP, CABIN: CABIN, addMine: addMine, openMine: openMine, paintMine: paintMine, Card: Card, gl: gl, money: money, every: every, focusTitle: focusTitle, openFirst: openFirst, joinCabin: joinCabin, home: home, makePool: makePool, ME: ME, toast: toast, startPool: function () { startPool(); }, npState: function () { return NP; }, SPL: SPL, play: play, log: LOG, NP: function () { return NP; }, JN: JN, DM: DM, TH: TH, OF: OF, STACK: STACK, MADE: MADE, COLS: COLS,
+    splashSoft: function (k) { audio(); splashSound(k || 0.3); }, /* R19l: the kept splash sound, quiet, for the invite pile's drops */
     inbox: pushInbox, dm: pushDM, newmsg: openNewMsg, newpool: openNewPool, invite: openInvite, jumpIn: jumpIn, imsg: showImsg, web: showWeb, jump: function () { var b = JN.sheet && $('#r18jump', JN.sheet.el); if (b) { jumpIn(b); } },
     start: startPool, next: npNext, colour: function (k) { var b = NP && $('.r18-sw[data-c="' + k + '"]', NP.sheet.el); if (b) { pickColour(b); } }, cover: setCover, pop: popPage, popAll: popAll,
     feel: function () { var i = 0; var go = function () { tick(true); if (++i < 4) { setTimeout(go, 400); } }; go(); },

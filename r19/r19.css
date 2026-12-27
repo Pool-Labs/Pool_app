@@ -766,11 +766,86 @@ html.r6-still .r19-ac, html.r6-still .r19-as, html.r6-still .r19-ap, html.r6-sti
 .r19-acts--pg { margin-top: var(--spacing-sm); align-items: flex-start !important; }
 .r19-acts--pg .r19-dtl { align-self: flex-start; padding-left: 0; padding-right: 0; }
 .r19-acts--pg .r19-sec, .r19-acts--pg .r19-dfx, .r19-acts--pg .r19-wline { justify-content: flex-start; text-align: left; }
-/* 8 · the soft ask: its line right under the title, "Example" above the notifications */
-.r19-askb .r19-ask__s { margin-top: var(--spacing-xs); }
-.r19-askb .r18-ex2 { margin-top: var(--spacing-md); }
+/* 8 · (19l: the soft ask is back to 19i's order and copy; the quiet notifications are cut) */
 .r19-pp .r19-tile2 { font: 400 20px / 1 "Titan One", var(--font-display, sans-serif); color: var(--color-ink); }
 .r19-yrows .r19-tile2 { font: 400 13px / 1 "Titan One", var(--font-display, sans-serif); color: var(--color-ink); }
 .r19-pin .r19-tile2 { font: 400 13px / 1 "Titan One", var(--font-display, sans-serif); color: var(--color-ink); }
 /* 9 · "Pool" at 16 on a card too narrow for 16pt between it and the Pool's name */
 .r18-card__wm.r19-wm16 { font-size: 16px; }
+
+/* ---------- 19l (BRIEF-19l.md) ---------- */
+/* 1 · the pile you play with: pieces you can pick up (a deeper shadow while lifted), splash rings on the water, Jump in's ripple */
+.r19-pile__it { pointer-events: none; }
+.r19-pile__grab { pointer-events: auto; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.r19-pile__grab.is-lift { cursor: grabbing; z-index: 5; }
+.r19-print.is-lift { box-shadow: 0 2px 4px rgba(23, 43, 71, .16), 0 22px 34px -14px rgba(23, 43, 71, .55); }
+.r19-pile__card.is-lift .r18-card { box-shadow: 0 2px 4px rgba(23, 43, 71, .16), 0 26px 40px -16px rgba(23, 43, 71, .5); }
+.r19-kstk.is-lift img { filter: drop-shadow(0 2px 3px var(--shadow-ink-float)) drop-shadow(0 12px 16px color-mix(in srgb, var(--color-ink) 24%, transparent)); }
+.r19-pring { position: absolute; z-index: 2; width: 44px; height: 12px; margin: -6px 0 0 -22px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .7); pointer-events: none; animation: r19-pring 600ms cubic-bezier(.2, .9, .25, 1) both; }
+.r19-pring--go { width: 120px; height: 36px; margin: -18px 0 0 -60px; box-shadow: none; border: 2px solid rgba(255, 255, 255, .6); box-sizing: border-box; animation: none; } /* 19l: R17's ring, sized by r19.js (out to both walls in about 400ms) */
+@keyframes r19-pring { from { transform: scale(.4); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .r19-pring { display: none; } }
+/* 2 · Other, in your words: a field inside its row, where the label was */
+.r19-sh2o { position: relative; }
+.r19-sh2__in { position: absolute; left: 48px; right: 36px; top: 50%; height: 44px; margin-top: -22px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: var(--rounded-field, 12px); background: var(--color-bg); box-shadow: var(--shadow-hairline); font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r19-sh2__in::placeholder { color: var(--color-ink-3); }
+.r19-sh2o.is-edit .r19-sh2__t { visibility: hidden; }
+/* Home's two ways in: Start a Pool, and a quiet Join a Pool under it */
+.r19-slot .r19-empty__join { align-self: center; margin-top: var(--spacing-xs); }
+/* the Join a Pool sheet: two rows on the sky, a quiet way to be added at the foot */
+.r19-joinb { display: flex; flex-direction: column; align-items: stretch; padding-top: 0; }
+.r19-jrows { list-style: none; margin: var(--spacing-md) 0 0; padding: 0; }
+.r19-jrows li + li { border-top: 1px solid var(--color-line-tint); }
+.r19-jrow { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 64px; padding: 0; border: 0; background: none; text-align: left; color: var(--color-ink); -webkit-tap-highlight-color: transparent; }
+.r19-jrow:active { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.r19-jrow__t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.r19-jrow__t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r19-jrow__t span { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r19-jrow .r19-chev { width: 20px; height: 20px; color: var(--color-ink-3); }
+.r19-jfoot { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: var(--spacing-xl); text-align: center; }
+.r19-jfoot__t { margin: 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r19-jshare { display: inline-flex; align-items: center; gap: 6px; height: 44px; }
+.r19-jshare__i { width: 18px; height: 18px; }
+/* the scan stand-in: a light viewfinder (the ID step's), an example code in a frame that turns ink when found */
+.r19-scan__v { height: 260px; }
+.r19-scan__f { display: grid; place-items: center; width: 170px; height: 170px; border-radius: 22px; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .9); transition: box-shadow 200ms var(--ease); }
+.r19-scan__f.is-ok { box-shadow: inset 0 0 0 3px var(--color-ink); }
+.r19-qr { display: block; width: 116px; height: 116px; padding: 4px; border-radius: 10px; background: #fff; }
+.r19-qr svg { display: block; width: 100%; height: 100%; }
+/* 3 · &os=android: Google's Add to Google Wallet button (the official black pill; a stand-in glyph from simple shapes in Google's four
+   colours, never recoloured), a quiet Samsung Wallet link with &oem=samsung; the partner's page and Google's sheet as labelled stand-ins */
+.r19-gpb { height: 48px; border-radius: 999px; gap: 10px; font-family: Roboto, "Google Sans", system-ui, sans-serif; }
+.r19-gpb__i { position: relative; flex: none; width: 26px; height: 20px; }
+.r19-gpb__i i { position: absolute; left: 0; right: 0; height: 9px; border-radius: 3px; }
+.r19-gpb__i i:nth-child(1) { top: 0; background: #4285F4; } .r19-gpb__i i:nth-child(2) { top: 3.5px; background: #EA4335; }
+.r19-gpb__i i:nth-child(3) { top: 7px; background: #FBBC04; } .r19-gpb__i i:nth-child(4) { top: 10.5px; background: #34A853; }
+.r19-gpb__t { font: 500 16px / 1 Roboto, "Google Sans", system-ui, sans-serif; color: #fff; letter-spacing: 0; }
+/* 19l (judges): Samsung's "Add to Samsung Wallet" badge, a labelled stand-in under Google's button (black, their mark at the left, white words) */
+.r19-spb { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 48px; margin: 8px 0 0; padding: 0 20px; border: 0; border-radius: 12px; background: #000; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.r19-spb__i { position: relative; flex: none; width: 24px; height: 24px; border-radius: 7px; background: linear-gradient(160deg, #3F7CF6, #1428A0); }
+.r19-spb__i i { position: absolute; left: 5px; right: 5px; top: 8px; height: 9px; border-radius: 2.5px; background: #fff; box-shadow: inset 0 -3px 0 #9DB8FF; }
+.r19-spb__t { font: 600 16px/1 Roboto, "Samsung Sharp Sans", system-ui, sans-serif; letter-spacing: 0; white-space: nowrap; }
+.r19-spb:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+/* the partner line on Android's ready step, under the sub (under the card), left as the sub is */
+.r19-wline.r19-wline--pg { justify-content: flex-start; text-align: left; margin: 4px 0 0; }
+/* the card screen's line while the card isn't in Wallet: 14 ink 2, regular */
+.r19-cst.r19-cst--w { font-weight: var(--font-weight-body); color: var(--color-ink-2); }
+.r19-gw { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; padding: 0 24px; background: #fff; color: #1F1F1F; font-family: Roboto, system-ui, sans-serif; text-align: center; }
+.r19-gw--page { top: 0; bottom: 0; padding-top: 64px; }
+.r19-gw--sheet { bottom: 0; z-index: 2; padding: 10px 24px 28px; border-radius: 28px 28px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, .18); }
+.r19-gw__grab { width: 32px; height: 4px; margin-bottom: 14px; border-radius: 2px; background: #C4C7C5; }
+.r19-gw__back { position: absolute; top: 14px; left: 8px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: #1F1F1F; }
+.r19-gw__back .r18-i { width: 24px; height: 24px; }
+.r19-gw__ex { margin: 0 0 14px; font: 400 13px / 1.3 Roboto, system-ui, sans-serif; color: #5E5E5E; }
+.r19-gw__h { margin: 18px 0 6px; font: 400 22px / 1.25 Roboto, system-ui, sans-serif; color: #1F1F1F; }
+.r19-gw__p { margin: 0; max-width: 300px; font: 400 14px / 1.45 Roboto, system-ui, sans-serif; color: #444746; }
+.r19-gw__btn { min-width: 140px; height: 44px; margin-top: 22px; padding: 0 24px; border: 0; border-radius: 999px; background: #0B57D0; color: #fff; font: 500 14px / 1 Roboto, system-ui, sans-serif; }
+.r19-gw__btn:disabled { opacity: .5; }
+.r19-gw__two { display: flex; justify-content: flex-end; align-items: center; gap: 8px; width: 100%; margin-top: 8px; }
+.r19-gw__lnk { height: 44px; padding: 0 14px; border: 0; background: none; color: #0B57D0; font: 500 14px / 1 Roboto, system-ui, sans-serif; }
+.r19-gw__two .r19-gw__btn { margin-top: 0; }
+.r19-gw__ok { display: grid; place-items: center; width: 44px; height: 44px; margin-top: 18px; border-radius: 50%; background: #0B57D0; color: #fff; }
+.r19-gw__ok .r18-i { width: 24px; height: 24px; stroke: #fff; }
+
+/* 19l: behind the Join and Scan sheets, Home's sun stays in its slot (they have no sun of their own) */
+#app.r19-joinbk #s-home .r19-empty__go { visibility: visible; }

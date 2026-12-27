@@ -21,7 +21,7 @@ The ones that change what we build come first.
 
 1. Your plan says members add their card to Apple Pay and Google Pay "from inside the Pool app, so the member never leaves the app." Your docs say `getCardProvisioningUrl` opens an App Clip on iPhone and the Fluz app on Android. Which one is it at launch?
 2. If it's the App Clip: whose name and image does it show (Fluz's, or Pool's)? Can it say Pool?
-3. On Android, does the member need the Fluz app installed to add the card to Google Pay?
+3. On Android, does the member need the Fluz app installed to add the card to Google Pay? Do you support Samsung Wallet too? (Our plan: the card works once it's in Apple Wallet, Google Wallet or Samsung Wallet.)
 4. Is there a path for Pool to add the card from inside its own app? On iPhone that's Apple's In-App Provisioning: your side returns the encrypted card data for Apple's add-card sheet. Who would hold Apple's entitlement, and would you ask Apple to allow-list Pool's app (Team ID, Adam ID, bundle ID)?
    - Later, could Pool tap to pay from its own app without Apple Wallet? In the US, Apple's NFC & SE Platform (iOS 18.1+) lets an approved app pay at terminals itself. It needs Apple's entitlement, an agreement with Apple, and the issuer's support (Mastercard's Wallet Services, July 2026, is built for this). Would you support it, and on which card network are Pool's cards?
 5. Can you list Pool's app on each card's Wallet details (Apple's `associatedApplicationIdentifiers`)? That lets Pool show "Added to Apple Wallet" and open the card for Tap to pay from inside Pool.
