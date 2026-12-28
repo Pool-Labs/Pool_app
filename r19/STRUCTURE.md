@@ -1,6 +1,35 @@
-# Round 19 · Onboarding and sign-up (19l)
+# Round 19 · Onboarding and sign-up (19m)
 
-Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r19.css` load after `r18.*`; everything is `?v=19l` (`index.html`, `j/`, `j2/`, `j3/`, the panel, the share link). R18's switches stay at their defaults (Messages sun 1 Sunlight, Hangouts, and since 19j Deposit $50; the params still work, the panel never shows them). Not committed.
+Built from `BRIEF.md` (20 Dec), on the R18 final (`r18/`, 18i). `r19.js` and `r19.css` load after `r18.*`; everything is `?v=19m` (`index.html`, `j/`, `j2/`, `j3/`, the panel, the share link). R18's switches stay at their defaults (Messages sun 1 Sunlight, Hangouts, and since 19j Deposit $50; the params still work, the panel never shows them). Not committed.
+
+## 19m · his 19l ratings (`BRIEF-19m.md`, 28 Dec; every change in `FIXES-19m.md`); everything not named stays as 19l
+1. **The empty Home** (solo, no Pools; `buildEmptyHome`, `R19.eh()`):
+   - It stands on the welcome's sky and water: the gradient, the welcome's fluid from 52% down, tilting. The tab bar stays.
+   - The heading and the picks line sit on the sky. "Start a Pool" (the one sun) rides the water in the thumb zone, with "Join a Pool" under it.
+   - **`&empty=1`** (default): the welcome's two example cards, Friday dinners in front and Cabin weekend behind, with "Example" in the header. Every 6–9s a friend's face drops into one.
+   - **`&empty=2`:** your picks (up to 3, Other's words too) as small Pool cards in the Pool's colours. Tapping one opens New Pool named after it. With no picks: Dinners, Trips, Your place.
+   - Both have the invite's physics: drift by weight, drag-lift-drop, a flick from the finger's speed, nudges.
+   - Both stay clear: nothing ever covers the heading, the picks line or the buttons, no piece rests on another's words, and the pieces ride the swell together.
+   - Reduced motion: still.
+2. **Option 3 is the only default** (`OB` defaults to 3); `&ob=1|2` still work.
+3. **Jump in's press ripple is cut.**
+4. **Judge pass 7 (in 19m), option 1 is the pick:**
+   - Lower water (64%), the cards riding it down. "Start your first Pool". "Example Pools · yours will look like this" on the water, with no header "Example".
+   - Face drops at 38pt with a 12pt drop; the band rises and the amount steps +$20, then resets.
+   - The back card always under the front one (`guard()` nudges, then holds). Tap a card to start one like it (`startTile`, `IDEAS19`), cards chosen from the picks (`examplePools`).
+   - Option 2's tiles are sky, red and ink, with their own water band. New Pool's ideas follow the pick.
+
+**Deep links (19m):**
+- `&empty=1|2`.
+- `?new=1&picks=trips,nights&empty=2`: an empty Home with picks, no sign-up.
+
+**Checks (19m, after judge pass 7): 2386 of 2386 pass** (`/home/claude/judge/r19/checks.json`), R19's own plus all of R18's as regression, at 390 × 844 and 664. The quick kind is `python3 r19/tools/judge.py m19`; a full `checks` run includes it.
+
+**The harness (19m):**
+- The Before stills come from 19l (`/tmp/r19l-wt`).
+- The new states: `home-empty1`, `home-empty1-drag`, `home-empty2`, `home-empty2-nopicks` and `home-empty2-tap`, each also at 664.
+- The new clips: `empty1`, `empty2`, `kfacedrops`, `ktiles` and `noripple`. 19l's `kripple-19l` is kept for the panel.
+- `EhS` measures every frame (`EHCLEAR` for the words and buttons, `EHWORDS` for each other's words). `EHGEO` checks the geometry.
 
 ## 19l · his 19k ratings (`BRIEF-19l.md`, 27 Dec; every change in `FIXES-19l.md`); everything not named stays as 19k
 1. **The invite you play with** (`buildPile`, `R19.pile()`):

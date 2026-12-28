@@ -12,69 +12,54 @@
   if (qs.get('still') === '1') { document.documentElement.classList.add('r6-still'); window.R6SW = { still: true, at: function () {}, refresh: function () {} }; return; }
   window.R6SW = { still: false, at: function () {}, refresh: function () {} };
   /* ======================= this round's config: the only part a round changes ======================= */
-  var V = '?v=19l';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
-  var KEY = 'r19l-ratings';                           /* where the ratings live in localStorage (this round's own) */
+  var V = '?v=19m';                                   /* versions every asset and link, so a QR never opens an old Safari tab */
+  var KEY = 'r19m-ratings';                           /* where the ratings live in localStorage (this round's own) */
   var APP = function () { return window.R19; };       /* the round's API: .play(kind) */
-  var OBQ = function () { var v = qs.get('ob'); return /^[123]$/.test(v || '') ? v : '2'; };
-  var LINK = function (opt, extra) { return location.pathname + '?s=welcome&ob=' + opt + (extra || '') + '&v=19l&review=1'; };
-  var CUR1 = OBQ;
+  /* 19m: option 3 (With your card) is the only default now (his OPT pick); 1 and 2 stay reachable by URL */
+  var OBQ = function () { var v = qs.get('ob'); return /^[123]$/.test(v || '') ? v : '3'; };
+  /* the options here are the empty Home's two (&empty=1|2), opened with two picks so the picks line and option 2's tiles show */
+  var LINK = function (opt, extra) { return location.pathname + '?new=1&picks=trips,nights&empty=' + opt + (extra || '') + '&v=19m&review=1'; };
+  var CUR1 = function () { return qs.get('empty') === '2' ? '2' : '1'; };
   var LINK2 = LINK, CUR2 = CUR1;
   var NEEDS = {};
-  /* plays that need a reload (a different start, or &idv=): the panel opens them as links, keeping the current option */
+  /* plays that need a reload (a different start, or &idv=): the panel opens them as links */
   var TRUSTQ = '&new=1&path=invited&s=pool&p=cabin&first=1';
   var URLS = {
-    signup: function () { return location.pathname + '?ob=' + OBQ() + '&r19=signup&v=19l'; },
-    invited: function () { return location.pathname + '?ob=' + OBQ() + '&r19=invited&v=19l'; },
-    firstadd: function () { return location.pathname + '?ob=' + OBQ() + TRUSTQ + '&r19=firstadd&v=19l'; },
-    returning: function () { return location.pathname + '?ob=' + OBQ() + '&r19=returning&v=19l'; },
-    softask: function () { return location.pathname + '?ob=' + OBQ() + TRUSTQ + '&r19=softask&v=19l'; },
-    /* 19j */
-    invite2: function () { return location.pathname + '?ob=' + OBQ() + '&s=welcome&path=invited&v=19l'; },
-    ask: function () { return location.pathname + '?ob=' + OBQ() + '&s=signup&at=ask&v=19l'; },
-    team: function () { return location.pathname + '?ob=' + OBQ() + TRUSTQ + '&trust=why&r19=team&v=19l'; },
-    inbox: function () { return location.pathname + '?ob=' + OBQ() + '&s=inbox&v=19l'; },
-    ready: function () { return location.pathname + '?ob=3' + TRUSTQ + '&trust=check&v=19l'; },
-    /* 19l */
-    join: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&v=19l'; },
-    android: function () { return location.pathname + '?ob=3' + TRUSTQ + '&trust=check&os=android&oem=samsung&v=19l'; }
+    signup: function () { return location.pathname + '?ob=' + OBQ() + '&r19=signup&empty=' + CUR1() + '&v=19m'; },
+    invited: function () { return location.pathname + '?ob=' + OBQ() + '&r19=invited&v=19m'; },
+    returning: function () { return location.pathname + '?ob=' + OBQ() + '&r19=returning&v=19m'; },
+    invite2: function () { return location.pathname + '?ob=' + OBQ() + '&s=welcome&path=invited&v=19m'; },
+    team: function () { return location.pathname + '?ob=' + OBQ() + TRUSTQ + '&trust=why&r19=team&v=19m'; },
+    ready: function () { return location.pathname + '?ob=3' + TRUSTQ + '&trust=check&v=19m'; },
+    join: function () { return location.pathname + '?ob=' + OBQ() + '&new=1&empty=' + CUR1() + '&v=19m'; },
+    android: function () { return location.pathname + '?ob=3' + TRUSTQ + '&trust=check&os=android&oem=samsung&v=19m'; },
+    /* 19m */
+    empty1: function () { return location.pathname + '?new=1&picks=trips,nights&empty=1&v=19m'; },
+    empty2: function () { return location.pathname + '?new=1&picks=trips,nights&empty=2&v=19m'; }
   };
-  /* Round 19 · onboarding and sign-up (r19/BRIEF.md, 20 Dec); 19l (BRIEF-19l.md, 27 Dec): his 19k ratings in. Only what's new and unrated */
-  var ROUND = { title: 'Round 19 · Onboarding and sign-up', handle: '19l', status: '19l, from your 19k ratings and the judges’ pass: Kayla’s invite is something you play with (tilt it, drag and flick the pieces, tap her sticker, press Jump in; nothing ever rests on the card’s words), “Other” takes your own words, Home has Start a Pool and Join a Pool (a link or a code opens her invite full screen), the card works once it’s in Wallet (Google or Samsung Wallet on Android), and the quiet notifications are cut. Still to pick: when the ID check and bank happen.',
-                optsTitle: 'When the ID check and bank happen', optsSub: 'Before you can add money or get a card, our card partner checks your ID and you link your bank. The three options only change when that happens. Tap one to try it on your phone. My pick is 3.',
-                topTitle: 'Each option’s ID check, moving', topSub: 'The same steps; only when they happen changes.',
-                changesTitle: 'What changed since 19k', changesSub: 'Drag across each picture: 19k on the left, now (19l) on the right. The numbers mark exactly what changed.' };
-  var OPTS = [{ id: '1', name: 'At the door', state: 'Right after sign-up, before Home (Cash App, Chime)', img: 'o-ob1' },
-              { id: '2', name: 'At the first add', state: 'One sheet the first time you add money (Partiful)', img: 'o-ob2' },
-              { id: '3', name: 'With your card', state: 'Your card, covered, is the progress; it peels to Pool’s own card, then Add to Apple Wallet', img: 'o-ob3' }];
+  /* Round 19 · onboarding and sign-up (r19/BRIEF.md, 20 Dec); 19m (BRIEF-19m.md, 28 Dec): his 19l ratings in. Only what's new and unrated */
+  var ROUND = { title: 'Round 19 · Onboarding and sign-up', handle: '19m', status: '19m, from your 19l ratings and the judges’ pass: the empty Home (no Pools yet) now stands on the welcome’s own sky and water. Option 1, example Pools you can tap to start one like it, is the judges’ pick and mine; option 2 is here to compare. Your invite, Join a Pool and Wallet stay as you rated them; option 3 (With your card) is the default; Jump in’s ripple is gone.',
+                optsTitle: 'The empty Home: two options', optsSub: 'Tap one to open it on your phone. Both use the welcome’s sky and water and the invite’s physics: tilt your phone, drag, flick. The three judges and I pick 1, now with tap-to-start; 2 is here to compare.',
+                changesTitle: 'What changed since 19l', changesSub: 'Drag across each picture: 19l on the left, now (19m) on the right. The numbers mark exactly what changed.' };
+  var OPTS = [{ id: '1', name: 'Example Pools', state: 'Two example Pools on the water; tap one to start one like it; a friend’s face drops in and the amount steps up', img: 'o-empty1' },
+              { id: '2', name: 'Your picks', state: 'What you share money for, as small Pools on the water; tap one to start it', img: 'o-empty2' }];
   var OPTS2 = null, FMARKS = {};
-  var TOP = [{ title: 'The ID check and bank in each option', clipsOnly: true, clips: ['k-ob1', 'k-ob2', 'k-ob3'], caps: ['1 · At the door', '2 · At the first add', '3 · With your card'], play: 'firstadd' }];
-  /* before | after (19k | 19l), the same state; marks on the After at 300 × 649 */
+  var TOP = [];
+  /* before | after (19l | 19m), the same state; marks on the After at 300 × 649 */
   var CHANGES = [
-    { title: 'Kayla’s invite, something you play with', before: 'b-invite', after: 'a-invite', w: 300, h: 649,
-      marks: [[212, 410, 'Tilt your phone: each piece drifts downhill on the water at its own rate (the print lightest, the card heaviest), a tick as it crosses the middle; the water sloshes to the low side'],
-              [64, 300, 'Drag the print (now a daylight one), the sticker or the card: it lifts (a deeper shadow, a tap), follows your finger and leans, then drops onto the water with a splash, a thump and a bob. Flick it and it skims, bounces off the edge and comes back. Nothing ever rests on the card’s words: the print tucks back under the card, the sticker slides clear. The card springs home'],
-              [222, 334, 'Tap Kayla’s sticker: she waves (a 10pt lift, rocking ±8° twice), her note pops, a double tap'],
-              [236, 541, 'Press Jump in: a white ring runs out across the water to both edges (the cannonball stays)']],
-      beside: [['s-invite-drag', 'Mid-drag: her sticker lifted over the card, never over a word. No shake: too much, and it fires by accident']],
-      clips: ['k-invite3'], caps: ['Tilt drift, a drag-lift-drop, a flick that skims and comes back, a tap on her sticker'], play: 'invite2' },
-    { title: '“Other”, with your own words', before: 'b-ask', after: 'a-ask', w: 300, h: 649,
-      marks: [[250, 351, 'A sixth row, “Other” with a pencil: pick it and a field opens in the row (“What else? e.g. Gym, Church group”, 40 characters); what you type becomes its label'], [232, 579, 'Continue with Other alone or with your words; your words join Home’s line']],
-      play: 'signup' },
-    { title: 'Start a Pool or Join a Pool', before: 'b-home', after: 'a-home', w: 300, h: 649,
-      marks: [[232, 428, 'The sun “Start a Pool” (a blank New Pool) 60% down, in your thumb’s reach, and a quiet “Join a Pool” right under it; the same with &ask=0']],
-      beside: [['s-join', 'Join a Pool: paste an invite link or scan a code; or send your @ to a friend. Either opens Kayla’s invite full screen'], ['s-join-scan', 'Scan a code: an example camera finds Kayla’s code (three finder squares) and opens her invite']],
-      clips: ['k-join'], caps: ['Join a Pool, paste the link, Kayla’s invite full screen, Jump in'], play: 'join' },
-    { title: 'The card works once it’s in Wallet', before: 'b-ready', after: 'a-ready', w: 300, h: 649,
-      marks: [[228, 234, '“Add it to Apple Wallet to start using it.” (Apple’s button stays the main step; Not now stays)']],
-      beside: [['s-home-card-wallet', 'Home: “Your card •• 4417 · add to Apple Wallet” until it’s in, and it opens your card'], ['s-cardsheet', 'Your card: “Add it to Apple Wallet to start using it. There it shows our card partner’s design for now.” Freeze still works']],
-      play: 'ready' },
-    { title: 'Add to Google Wallet on Android', fresh: true, rows: false,
-      steps: [['s-android-ready', 'The partner line under the card; Google’s black pill and Samsung’s badge (with &oem=samsung; both stand-ins) where Apple’s button was, then Not now'], ['s-android-gpart', 'Our card partner’s page (example)'], ['s-android-gadd', 'Google Wallet’s “Add this card?” (example)'], ['s-android-gdone', '“Card added”, then back to Pool: “Added to Google Wallet”'], ['s-android-card', 'Your card on Android: “Add it to Google Wallet to start using it.” (14, regular)']],
-      clips: ['k-android'], caps: ['The pill, the partner’s page, Google’s sheet, Card added, back to Pool'], play: 'android' }];
-  var SEE = [['invite2', 'Kayla’s invite: tilt it, drag, flick, tap her sticker'], ['signup', 'Sign up on your own (Other, then Start or Join)'], ['join', 'Join a Pool from an empty Home'], ['ready', 'Your card is ready: Add to Apple Wallet (option 3)'], ['android', 'On Android: Add to Google Wallet (option 3)'], ['invited', 'From her invite to the cannonball'], ['firstadd', 'Your first add'], ['softask', 'The notifications ask (19i’s again)'], ['team', 'Message the founder'], ['returning', 'Come back to your account']];
-  var RATE = [['INVITE', 'The invite you can play with'], ['JOIN', 'Start a Pool or Join a Pool, and Other'], ['GWALLET', 'Add to Google Wallet on Android'], ['OPT', 'When the ID check and bank happen: 1, 2 or 3 (my pick 3)']];
-  var KEEPS = [['drift', 'Tilt: the pile drifts downhill', 'kc-drift'], ['toss', 'Drag and toss a piece', 'kc-toss'], ['wave', 'Tap Kayla’s sticker: she waves', 'kc-wave'], ['ripple', 'Jump in’s ripple (a white ring to both edges)', 'kc-ripple']];
-  var PLAY = { drift: 'invite2', toss: 'invite2', wave: 'invite2', ripple: 'invite2' };
+    { title: 'The empty Home, option 1: example Pools on the water (the pick)', before: 'b-empty1', after: 'a-empty1', w: 300, h: 649,
+      marks: [[250, 76, '“Start your first Pool” on the welcome’s sky, a little more room under “Pools”; no “Example” beside New Pool'], [262, 190, 'The welcome’s two cards ride the water. Tap one: New Pool opens named after it, its ideas following (Cabin weekend: Spring trip, Beach house, Lake days). Tilt, drag, flick; the back card always stays under the front one, and no word is ever covered'], [226, 160, 'Every 6–9 seconds a friend’s face (38pt) shows on a card, a drop falls into its band, the band rises and the amount steps up ($95 → $115); it resets quietly later'], [262, 434, '“Example Pools · yours will look like this” on the water, under the stack'], [252, 522, 'The water starts lower (64% down), so “Start a Pool” sits just under the cards, low in your thumb’s reach; “Join a Pool” under it']],
+      beside: [['s-home-empty1-drag', 'Mid-drag: Friday dinners lifted (a deeper shadow), never over Cabin weekend’s words or the buttons']],
+      clips: ['k-empty1'], caps: ['Tilt both ways, a drag and drop, a flick that comes back, a friend adding, then a tap that opens New Pool'], play: 'empty1' },
+    { title: 'The empty Home, option 2: your picks, floating (to compare)', before: 'b-empty2', after: 'a-empty2', w: 300, h: 649,
+      marks: [[256, 76, '“Start your first Pool”, on the welcome’s sky'], [288, 246, 'Your picks (Run club in your own words too) as small Pools in sky, red and ink (never sun), each with its own water band across the bottom. Tilt, drag and flick them'], [252, 522, '“Start a Pool” rides the water in your thumb’s reach, “Join a Pool” under it']],
+      beside: [['s-home-empty2-tap', 'Tap a tile: New Pool opens named after it, the ideas following (Trips: Spring trip, Beach house, Lake days)'], ['s-home-empty2-nopicks', 'No picks (Skip): Dinners, Trips, Your place']],
+      clips: ['k-empty2'], caps: ['Tilt both ways, a flick that comes back, a tap that opens New Pool named Trips'], play: 'empty2' },
+    { title: 'Jump in without the ripple (you cut it)', clipsOnly: true, clips: ['k-kripple-19l', 'k-noripple'], caps: ['19l: the ring on press', 'Now: no ring; the cannonball stays'], play: 'invite2' }];
+  var SEE = [['empty1', 'The empty Home, option 1 (example Pools)'], ['empty2', 'The empty Home, option 2 (your picks)'], ['signup', 'Sign up on your own, then the empty Home'], ['join', 'Join a Pool from the empty Home'], ['invite2', 'Kayla’s invite (as you rated it)'], ['ready', 'Your card is ready (option 3)'], ['android', 'On Android: Google and Samsung Wallet'], ['team', 'Message the founder'], ['returning', 'Come back to your account']];
+  var RATE = [['EMPTY', 'The empty Home: 1 example Pools or 2 your picks (say which)']];
+  var KEEPS = [['facedrops', 'Option 1: a friend’s face drops in, the amount steps up', 'kc-facedrops'], ['tiles', 'Option 2: tap a tile to start that Pool', 'kc-tiles']];
+  var PLAY = { facedrops: 'empty1', tiles: 'empty2' };
   var PICKS = null;
   var FEEL = { title: 'Feel it', rows: [['feel', 'Feel the ticks and the check’s success']], sw: 'Tap this switch: you should feel a tick',
                note: 'Feel the switch but not the ticks? Your iPhone is on iOS 26.5 or later, where Apple stopped haptics from a page. The app will use real haptics. The water tilts once you allow motion on your first tap.' };

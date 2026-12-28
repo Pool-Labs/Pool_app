@@ -5,6 +5,8 @@
      · a friend from Kayla's invite: the welcome turns into the invite, the minimum (phone, code, name, face, @ in one tap, birthday), then
        the invite sheet and Jump in (R18), then a soft ask for notifications once the first minute settles;
      · the trust moment (why · your details · the check · your bank · back to the add · Face ID), with "Message the founder" (19j; was "Talk to a person") on every screen.
+   19m: option 3 won (his OPT pick) and is the only default; 1 and 2 stay reachable by URL. The empty Home stands on the welcome's sky and
+   water, in two options (&empty=1 example Pools with face drops, &empty=2 your picks as tiles). Jump in's press ripple is cut.
    The one choice (?ob=1|2|3): when the trust moment happens. 1 At the door (Cash App, Chime): straight after sign-up. 2 At the first add
    (Partiful's light sign-up): one sheet over whatever you were doing, "Before your first add" with a thin three-step bar. 3 With your card
    (Pool's own): the same trigger, and your Pool card, covered, is the progress: your name writes onto it, the check peels it, the bank's
@@ -36,7 +38,8 @@
   function sec(n) { return document.getElementById('s-' + n); }
 
   /* ---------- the one choice and the states ---------- */
-  var OB = /^[123]$/.test(qs.get('ob') || '') ? qs.get('ob') : '2';
+  /* 19m (his OPT pick): option 3, With your card, is the only default; 1 and 2 stay reachable by URL for reference */
+  var OB = /^[123]$/.test(qs.get('ob') || '') ? qs.get('ob') : '3';
   html.classList.add('r19-ob' + OB);
   /* 19g: whose card face the app draws. Default: Pool's own (the locked R15 look); &art=partner: the partner's standard card (19f), until the
      partner says Pool may draw its own face before its card art is approved. The digits, Show card details, Wallet and option 3's flow are
@@ -53,7 +56,7 @@
   (function () {
     var RS0 = history.replaceState.bind(history);
     history.replaceState = function (st, t, url) {
-      try { if (url != null) { var u = new URL(url, location.href); ['ob', 'idv', 'path', 'new', 'miss', 'ask', 'inv', 'art', 'wallet', 'hold', 'picks', 'os', 'oem'].forEach(function (k) { if (qs.get(k) && !u.searchParams.has(k)) { u.searchParams.set(k, qs.get(k)); } }); url = u.pathname + u.search + u.hash; } } catch (e) {}
+      try { if (url != null) { var u = new URL(url, location.href); ['ob', 'idv', 'path', 'new', 'miss', 'ask', 'inv', 'art', 'wallet', 'hold', 'picks', 'os', 'oem', 'empty'].forEach(function (k) { if (qs.get(k) && !u.searchParams.has(k)) { u.searchParams.set(k, qs.get(k)); } }); url = u.pathname + u.search + u.hash; } } catch (e) {}
       return RS0(st, t, url);
     };
   })();
@@ -466,22 +469,7 @@
       };
       o.el.addEventListener('pointerup', end); o.el.addEventListener('pointercancel', end);
     });
-    /* Jump in: on press-down a ripple runs out from under the button across the water, with a light haptic */
-    $('[data-r19="start"]', dock).addEventListener('pointerdown', function () {
-      if (still) { return; }
-      var b = $('[data-r19="start"]', dock).getBoundingClientRect(), fr = host.getBoundingClientRect(), x = b.left + b.width / 2 - fr.left;
-      if (!calm) { F.push(cl(x, 0, F.W), 4600, 16); }
-      /* 19l (judges: make it readable): R17's ring, 2pt white at 60%, out from under the button across the water, reaching both walls in
-         about 400ms, then fading (150ms) */
-      var er = el.getBoundingClientRect(), rx = b.left + b.width / 2 - er.left, ry = b.top + b.height / 2 - er.top, R2 = Math.max(rx, er.width - rx);
-      var ring = document.createElement('span'); ring.className = 'r19-pring r19-pring--go'; ring.setAttribute('aria-hidden', 'true'); ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
-      var size = function (rr, op) { ring.style.width = (2 * rr).toFixed(1) + 'px'; ring.style.height = (0.3 * 2 * rr).toFixed(1) + 'px'; ring.style.marginLeft = (-rr).toFixed(1) + 'px'; ring.style.marginTop = (-0.3 * rr).toFixed(1) + 'px'; ring.style.opacity = op.toFixed(3); };
-      if (!calm) {
-        el.appendChild(ring); size(b.width / 2 * 0.5, 1); log('pile:ring');
-        tween(0.4, function (v) { size(b.width / 4 + (R2 - b.width / 4) * v, 1); }, function () { tween(0.15, function (v) { size(R2 + 8 * v, 1 - v); }, function () { ring.remove(); }, function (u) { return u; }); });
-      }
-      hap('tap'); log('pile:ripple');
-    });
+    /* 19m (his keep-or-cut): Jump in's press ripple is cut; the cannonball stays */
     var place = function (o, x, y, r, sc, op, sx, sy) { o.ang = r; o.el.style.transform = 'translate(calc(-50% + ' + x.toFixed(2) + 'px), calc(50% + ' + y.toFixed(2) + 'px)) rotate(' + r.toFixed(2) + 'deg)' + (sc !== 1 ? ' scale(' + sc.toFixed(3) + ')' : '') + ((sx && sx !== 1) || (sy && sy !== 1) ? ' scale(' + sx.toFixed(3) + ', ' + sy.toFixed(3) + ')' : ''); o.el.style.opacity = op >= 1 ? '' : op.toFixed(3); };
     var ease = function (u) { return 1 - Math.pow(1 - u, 3); }, back = function (u) { var c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
     /* the arrival (seconds from the start): the card 0–0.32, the print flicked on at 0.36, her note at 0.5, her sticker slaps last at 0.66 */
@@ -1725,9 +1713,15 @@
     var s = sec('home'); if (!s || s.hidden || FRESH !== 'on') { return; }
     var st = $('#stack', s);
     if (!D.pools.length) {
-      if ($('.r19-empty', s)) { return; }
+      if ($('.r19-empty', s)) { if ($('#r19eh', s)) { buildEmptyHome(s); } return; }
       var pg = $('.k-page', s); if (!pg) { return; }
       var inv = U.path === 'invited';
+      /* 19m: on your own, the empty Home stands on the welcome's sky and water (two options, &empty=1|2); invited, the slot waits for her Pool */
+      if (!inv) {
+        pg.innerHTML = '<div class="p8-head r19-eh__head"><h1 class="k-title">Pools</h1><button class="k-ibtn p8-ibtn" data-t="newPool" aria-label="New Pool">' + K.icon('newpool') + '</button></div>' + emptyHTML();
+        s.classList.add('r19-ehon'); wait(0, function () { buildEmptyHome(s); });
+        return;
+      }
       /* a card-shaped slot in sky 2 where the first card will land; the words and the one sun inside it (a card belongs to a Pool, so
          option 3 shows no card here) */
       pg.innerHTML = '<div class="p8-head"><h1 class="k-title">Pools</h1><button class="k-ibtn p8-ibtn" data-t="newPool" aria-label="New Pool">' + K.icon('newpool') + '</button></div>' +
@@ -1738,6 +1732,7 @@
       placeSlot(s); wait(calm ? 0 : 60, function () { placeSlot(s); });
       return;
     }
+    s.classList.remove('r19-ehon');
     /* a new person has no "Just now" yet: the section waits for their first friends' moments */
     var jn = $('#p11jn', s); if (jn && !jn.children.length) { jn.hidden = true; jn.style.display = 'none'; var sh = jn.previousElementSibling; if (sh && sh.classList.contains('k-sec')) { sh.hidden = true; sh.style.display = 'none'; } } /* .k-sec is display:flex, which beats [hidden] */
     /* 19e: your card exists once the check has passed and you're in a Pool (every option): a back-card strip in the partner's standard look with
@@ -1754,6 +1749,412 @@
     if (kind === 'pc') { var ln = st && $('.r19-yc__s', st), txt = stripLine(); if (ln && ln.textContent !== txt) { ln.textContent = txt; } }
     /* 19f: the new Home's examples get one "Example", in its top row */
     var hd = $('.p8-head', s); if (hd && !$('.r19-hex', hd)) { var ib = $('.p8-ibtn', hd); var ex = document.createElement('span'); ex.className = 'r19-ex r19-hex'; ex.textContent = 'Example'; if (ib) { hd.insertBefore(ex, ib); } else { hd.appendChild(ex); } }
+  }
+  /* =====================================================================================================================================
+     19m · the empty Home (solo, no Pools yet). His JOIN note on 19l: "bland and boring ... the background is weird ... make sure there's some
+     excitement, there's some stuff going on (the pools, the water ...)". It now stands on the welcome's own sky and water (the treatment he
+     rated WELCOME yes 8): the sky gradient, the water from about 52% down, tilting with the phone, the same fluid; the tab bar stays. The
+     heading and the picks line sit on the sky; "Start a Pool" (the one sun) rides the water in the thumb zone with "Join a Pool" quiet under
+     it. Two options (&empty=1|2, default 1), both with the invite's physics (tilt drift by weight, drag-lift-drop with a splash and a
+     haptic, a flick that skims back, nudges):
+       1 · example Pools on the water: the welcome's two cards (Friday dinners in front, Cabin weekend behind and smaller), "Example" once
+           in the header; every 6–9s a friend's face appears on a card and a drop falls from it into the card's water, with a soft tick;
+       2 · your picks, floating: up to three picks from "What do you share money for?" (Other's own words too) as small Pool cards in the
+           Pool's colours, an icon and the name; tap one and New Pool opens named after it (a suggestion, selected so typing replaces it),
+           with a splash as it's picked up. No picks: Dinners, Trips, Your place.
+     Nothing ever covers the heading, the picks line or the buttons (the pieces live between them); no piece rests on another's words.
+     Reduced motion: still (dragging works, no skim, no bob, no drops). Every haptic through hap() ---------- */
+  var EMPTY = qs.get('empty') === '2' ? 2 : 1;
+  /* judge pass 7: tiles are sky, red and ink, never sun (a sun tile read as a second sun button) */
+  var TILEN = { trips: 'Trips', home: 'Your place', nights: 'Dinners', clubs: 'Your team', family: 'Family' }, TILEC = ['red', 'sky', 'ink'];
+  var WATC = { red: '#D93042', sky: '#86CBEB', sun: '#F2C80F', ink: '#172B47' };
+  var BANDC = { red: ['#A3101F', '#730816'], sky: ['#5FAFD7', '#4C98BE'], ink: ['#0B1626', '#0B1626'] };
+  /* judge pass 7: New Pool's ideas follow what was tapped (Trips: Spring trip, Beach house, Lake days), never the stock three */
+  var IDEAS19 = { trips: ['Spring trip', 'Beach house', 'Lake days'], nights: ['Taco Tuesday', 'Sunday brunch', 'Birthday dinner'], home: ['Groceries', 'House stuff', 'Movie nights'],
+                  clubs: ['Team trip', 'Season kit', 'Away games'], family: ['Mom’s birthday', 'Family trip', 'Holiday dinner'], other: ['Weekend plans', 'Birthday', 'Road trip'] };
+  /* option 1's example Pools, chosen from the picks where one matches (Trips: Cabin weekend; Dinners and nights out: Friday dinners), the
+     rest the defaults; two, never more. Roommates would bring Apartment 4B, but the repo has no photo for it yet, so it isn't offered */
+  var EXP = [{ k: 'nights', name: 'Friday dinners', col: 'red', cover: '../img/hotpot.webp', members: ['ana', 'leo', 'maya'], amt: 95 },
+             { k: 'trips', name: 'Cabin weekend', col: 'sky', cover: null, members: ['maya', 'leo', 'jo'], amt: 340 }];
+  function examplePools() {
+    var l = []; U.share.forEach(function (k) { var e = EXP.filter(function (x) { return x.k === k; })[0]; if (e && l.indexOf(e) < 0) { l.push(e); } });
+    EXP.forEach(function (e) { if (l.length < 2 && l.indexOf(e) < 0) { l.push(e); } });
+    /* the front card is Friday dinners when it's one of them (the layout the welcome uses); the other rides behind */
+    l = l.slice(0, 2); l.sort(function (a, b) { return EXP.indexOf(b) - EXP.indexOf(a); });
+    return l; /* [back, front] */
+  }
+  function tilePicks() {
+    var l = U.share.map(function (k) {
+      var x = SHARE.filter(function (r) { return r[0] === k; })[0]; if (!x) { return null; }
+      return k === 'other' ? (U.other ? { k: k, n: U.other, i: 'pencil' } : null) : { k: k, n: TILEN[k], i: x[2] };
+    }).filter(Boolean).slice(0, 3);
+    if (!l.length) { l = [{ k: 'nights', n: 'Dinners', i: 'night' }, { k: 'trips', n: 'Trips', i: 'trip' }, { k: 'home', n: 'Your place', i: 'home' }]; }
+    return l.map(function (t, i) { t.col = TILEC[i % 3]; return t; });
+  }
+  function emptyHTML() {
+    return '<div class="r19-empty r19-eh r19-eh--' + EMPTY + '" id="r19eh" data-empty="' + EMPTY + '">' +
+      /* judge pass 7: both say "Start your first Pool", matching the action */
+      '<div class="r19-eh__t"><h2 class="r19-empty__h r19-eh__h">Start your first Pool</h2><p class="r19-sub r19-eh__s">' + esc(shareLine()) + '</p></div>' +
+      '<div class="r19-eh__fan" id="r19ehfan" role="group" aria-label="' + (EMPTY === 1 ? 'Example Pools' : 'Your picks') + '"></div><canvas class="r19-eh__fx" id="r19ehfx" aria-hidden="true"></canvas>' +
+      /* judge pass 7: one line under the stack, on the water, says the cards are examples (no "Example" in the header beside New Pool) */
+      (EMPTY === 1 ? '<p class="r19-eh__ex" id="r19ehex">Example Pools · yours will look like this</p>' : '') +
+      '<div class="r19-sea r19-eh__sea" id="r19ehsea" aria-hidden="true"></div>' +
+      '<div class="r19-eh__dock" id="r19ehdock"><button type="button" class="r17-sun r19-sun r19-empty__go" data-t="newPool">Start a Pool</button>' +
+      '<button type="button" class="r18-textbtn r19-tb r19-tb--sea r19-empty__join" data-r19="join">Join a Pool</button></div></div>';
+  }
+  var EH = null;
+  function buildEmptyHome(s) {
+    var st = $('#r19eh', s); if (!st || st._on) { return; }
+    var sr = st.getBoundingClientRect(); if (!sr.height || !sr.width) { return; }
+    st._on = 1;
+    var fan = $('#r19ehfan', st), host = $('#r19ehsea', st), dock = $('#r19ehdock', st), tx = $('.r19-eh__t', st), fxc = $('#r19ehfx', st), hd = $('.p8-head', s);
+    var Wp = sr.width, Hp = sr.height, short = innerHeight < 700, tb = document.getElementById('tabbar'), tbTop = tb ? tb.getBoundingClientRect().top : sr.bottom;
+    /* the words under the header, on the sky; the buttons above the tab bar, in the water */
+    /* judge pass 7: 16pt more between "Pools" and the heading */
+    tx.style.top = Math.round((hd ? hd.getBoundingClientRect().bottom : sr.top + 96) - sr.top + (short ? 16 : 24)) + 'px';
+    var txB = tx.getBoundingClientRect().bottom - sr.top, goR = $('.r19-empty__go', dock).getBoundingClientRect(), goTop = goR.top - sr.top;
+    var mk = function (cls, w) { var d = document.createElement('div'); d.className = 'r19-eh__it ' + cls; d.style.width = w + 'px'; fan.appendChild(d); return d; };
+    var it = [], LIFTM = 10;
+    /* where the water starts (about 52% down) and the band the pieces float in: under the picks line, the pieces' feet 9pt under the surface */
+    var frac = 0.52, surf = Math.round(innerHeight * frac - sr.top);
+    var dip = 9;
+    if (EMPTY === 1) {
+      /* the welcome's two cards, as the welcome stacks them: the back one (smaller, further back on the water, so higher), its name and
+         amount whole above the front one. Judge pass 7: the water starts lower (64% down, 62% on a short screen) and the stack rides it
+         down, so no dead water sits above "Start a Pool"; the cards as large as the band under the picks line allows (316 down to 200 wide) */
+      frac = 0.64; surf = Math.round(innerHeight * frac - sr.top);
+      var ex2 = examplePools(), eB = ex2[0], eF = ex2[1], cov = function (e) { return e.cover || D.photos.r18trail; };
+      var wF = Math.min(316, Wp - 60), wB = Math.round(wF * 0.86);
+      var bBox = mk('r19-eh__card r19-fc--back', wB), fBox = mk('r19-eh__card', wF);
+      var CB = R18.Card(bBox, { name: eB.name, col: eB.col, cover: cov(eB), members: eB.members, amt: eB.amt, w: wB, pool: true });
+      var CF = R18.Card(fBox, { name: eF.name, col: eF.col, cover: cov(eF), members: eF.members, amt: eF.amt, w: wF, pool: true });
+      CB.el.classList.add('r19-fc__card'); CF.el.classList.add('r19-fc__card');
+      var kOf = function () { var bc = CB.el.getBoundingClientRect(), ab = $('.r18-card__amt', CB.el).getBoundingClientRect(); return Math.round(ab.bottom - bc.top + 15); };
+      /* the front card's lowest word ("3 in") at least 12pt above the surface at rest: its foot sinks only what that allows (at most 9pt) */
+      var dipOf = function () { var fc = CF.el.getBoundingClientRect(), mb = $('.r18-card__meta', CF.el).getBoundingClientRect(); return cl(Math.round(fc.bottom - mb.bottom - 12), 2, 9); };
+      var K = kOf(), need = function () { return wF / 1.586 + K + LIFTM; };
+      dip = dipOf();
+      while (surf + dip - txB - 12 < need() && wF > 200) { wF -= 8; wB = Math.round(wF * 0.86); CF.size(wF); CB.size(wB); fBox.style.width = wF + 'px'; bBox.style.width = wB + 'px'; K = kOf(); dip = dipOf(); }
+      var hF = wF / 1.586, hB = wB / 1.586;
+      it.push({ el: bBox, kind: 'back', C: CB, x: -6, y: -hF - K + hB / 2, r: 0, w: wB, h: hB, rate: 2.6, amp: 0.5, per: 4.2, ph: 1.7, col: eB.col, who: eB.members, base: eB.amt, t: { n: eB.name, col: eB.col, k: eB.k }, wsel: ['.r18-card__name', '.r18-card__amt'] });
+      it.push({ el: fBox, kind: 'front', C: CF, x: 6, y: -hF / 2, r: 0, w: wF, h: hF, rate: 1.6, amp: 0.5, per: 3.6, ph: 0.2, col: eF.col, who: eF.members, base: eF.amt, t: { n: eF.name, col: eF.col, k: eF.k }, wsel: ['.r18-card__name', '.r18-card__amt', '.r18-card__meta'] });
+      [bBox, fBox].forEach(function (bx2, q2) { var e = q2 ? eF : eB; bx2.setAttribute('role', 'button'); bx2.setAttribute('tabindex', '0'); bx2.setAttribute('aria-label', 'Start a Pool like ' + e.name + ' (an example Pool)'); bx2.setAttribute('data-name', e.name); });
+    } else {
+      /* your picks as small Pool cards (the Pool's colours, the water look, no photo): an icon and the pick's name. Three: the middle one
+         further back (higher, a little smaller), the two outer ones in front, low enough that the middle one's name reads whole */
+      var tl = tilePicks(), n = tl.length, wT = n === 3 ? 164 : n === 2 ? 170 : 190;
+      tl.forEach(function (t, i) {
+        var back = n === 3 ? i === 1 : n === 2 ? i === 1 : false, w = Math.round(back ? wT * 0.92 : wT);
+        var box = mk('r19-eh__tile', w); box.setAttribute('role', 'button'); box.setAttribute('tabindex', '0'); box.setAttribute('aria-label', 'Start a Pool for ' + t.n); box.setAttribute('data-name', t.n);
+        var C = R18.Card(box, { name: t.n, col: t.col, cover: null, members: ['you'], amt: 0, w: w, pool: true }); C.el.classList.add('r19-ptile');
+        /* judge pass 7: a Pool, not a sticky note: the Pool's colour above, its own water band (the band colour, the lighter surface line)
+           across the bottom, as on the small Pool card */
+        C.air = function () { return true; }; C.depthFor = function (h) { return Math.round(h * 0.44); };
+        C.F.o.color = BANDC[t.col][0]; C.F.o.deep = BANDC[t.col][1]; C.F.o.line = 'rgba(255,255,255,.55)'; C.paint(); C.F.depth(C.depthFor(w / 1.586)); C.F.lv = C.F.tg;
+        var top = $('.k-card__top', C.el); if (top) { top.insertAdjacentHTML('afterbegin', '<span class="r19-ptile__i" aria-hidden="true">' + gl(t.i) + '</span>'); }
+        t.k = t.k || 'other'; it.push({ el: box, kind: 'tile', t: t, C: C, x: 0, y: 0, r: 0, w: w, h: w / 1.586, rate: [3.1, 2.4, 2.8][i], amp: 0.6, per: [3.4, 4.1, 3.8][i], ph: [0.4, 2.1, 3.6][i], col: t.col, back: back, wsel: ['.r18-card__name'] });
+      });
+      var nb2 = it.length && $('.r18-card__name', it[0].C.el), nbB = nb2 ? nb2.getBoundingClientRect().bottom - it[0].C.el.getBoundingClientRect().top : 30;
+      var hT = wT / 1.586, dx = Math.round(wT * 0.53), up = Math.round(nbB + 26);
+      if (n === 1) { it[0].y = -hT / 2; }
+      if (n === 2) { it[0].x = -Math.round(wT * 0.5); it[0].y = -hT / 2; it[0].r = 3; it[1].x = Math.round(wT * 0.5); it[1].y = -it[1].h / 2 - up; it[1].r = 2; fan.insertBefore(it[1].el, it[0].el); }
+      /* three: two in front side by side, the middle one behind them (further back on the water, so higher), its name above them */
+      /* the front two lean so their inner corners dip (away from the middle one's name), their outer corners up */
+      if (n === 3) { it[0].x = -dx; it[0].y = -hT / 2; it[0].r = 3; it[1].x = 0; it[1].y = -it[1].h / 2 - up; it[1].r = -1; it[2].x = dx; it[2].y = -hT / 2; it[2].r = -3; fan.insertBefore(it[1].el, it[0].el); }
+      /* the same waterline as option 1 (64% down), so the tiles ride low, just above "Start a Pool" */
+      frac = 0.64; surf = Math.round(innerHeight * frac - sr.top);
+      while (surf + 9 - txB - 10 < hT + (n > 1 ? up : 0) + LIFTM && frac < 0.66) { frac += 0.01; surf = Math.round(innerHeight * frac - sr.top); }
+    }
+    st.style.setProperty('--sea', Math.round(Hp - surf) + 'px'); st.style.setProperty('--dip', dip + 'px');
+    var exl = $('#r19ehex', st); if (exl) { exl.style.top = Math.round(surf + dip + 12) + 'px'; }
+    var H = host.offsetHeight || 300;
+    /* option 1 sloshes gently on a tilt (as the invite's pile does), so the cards' words and the line under them never meet the water */
+    var F = KT.Fluid(host, { cls: 'r19-fl', color: '#86CBEB', deep: '#5FAFD7', deeper: '#4C98BE', line: 'rgba(255,255,255,.66)', lineW: 2, head: 0, c: 440, damp: 0.45, tiltK: EMPTY === 1 ? 0.08 : 0.24, depth: H - 40, swell: 2.6, swellS: 0.5 });
+    host._F = F;
+    it.forEach(function (o, i) { o.i = i; o.ox = 0; o.oy = 0; o.dr = 0; o.lift = 0; o.rt = 0; o.bob = 0; o.bv = 0; o.cy = 0; o.cv = 0; o.cr = 0; o.crv = 0; o.mode = 'rest'; o.px = 0; o.py = 0; o.vx = 0; o.vy = 0; o.z0 = i; });
+    var Z0 = [].slice.call(fan.children);
+    var place = function (o, x, y, r, sc) { o.ang = r; o.el.style.transform = 'translate(calc(-50% + ' + x.toFixed(2) + 'px), calc(50% + ' + y.toFixed(2) + 'px)) rotate(' + r.toFixed(2) + 'deg)' + (sc !== 1 ? ' scale(' + sc.toFixed(3) + ')' : ''); };
+    it.forEach(function (o) { place(o, o.x, o.y, o.r, 1); });
+    /* each piece's words in its own frame (measured upright at its drawn angle and scale), so any position can be judged; again when a word
+       changes (option 1's amount steps up) */
+    function measureWords(o) {
+      var r0 = o.el.getBoundingClientRect(), pcx = (r0.left + r0.right) / 2, pcy = (r0.top + r0.bottom) / 2, a = (o.ang == null ? o.r : o.ang) * Math.PI / 180, ca = Math.cos(Math.abs(a)), sa = Math.sin(Math.abs(a)), c2 = Math.cos(2 * a);
+      var m2 = /scale\(([\d.]+)\)/.exec(o.el.style.transform), sc0 = m2 ? +m2[1] : 1;
+      o.words = o.wsel.map(function (sel) {
+        var w = $(sel, o.el); if (!w || !w.textContent.trim()) { return null; }
+        var rg = document.createRange(); rg.selectNodeContents(w); var R = rg.getBoundingClientRect(); if (!R.width) { return null; }
+        var dx2 = ((R.left + R.right) / 2 - pcx) / sc0, dy2 = ((R.top + R.bottom) / 2 - pcy) / sc0;
+        return { lx: dx2 * Math.cos(-a) - dy2 * Math.sin(-a), ly: dx2 * Math.sin(-a) + dy2 * Math.cos(-a), w: (R.width * ca - R.height * sa) / c2 / sc0, h: (R.height * ca - R.width * sa) / c2 / sc0 };
+      }).filter(Boolean);
+    }
+    it.forEach(measureWords);
+    /* the free region (fan coordinates: x from the centre, y from the fan's foot): under the picks line, above the buttons, 16pt in */
+    function area() { var fw = fan.getBoundingClientRect(), stT = st.getBoundingClientRect().top; return { L: -Wp / 2 + 16, R: Wp / 2 - 16, T: (txB + 8) - (fw.bottom - stT), B: Math.min(goTop - 8 - (fw.bottom - stT), EMPTY === 1 ? 4 : 8) }; } /* a lifted piece never sinks its words under the water (nor, option 1, reaches the line under the stack) */
+    var ext = function (o, r) { var a = Math.abs(r == null ? o.r : r) * Math.PI / 180; return { hw: (o.w * Math.cos(a) + o.h * Math.sin(a)) / 2, hh: (o.w * Math.sin(a) + o.h * Math.cos(a)) / 2 }; };
+    function clampFree(o, x, y) { var a = area(), e0 = ext(o), lr = 6 * Math.PI / 180, e = { hw: e0.hw * 1.05 + o.h * Math.sin(lr) / 2, hh: e0.hh * 1.05 + o.w * Math.sin(lr) / 2 }; return [cl(x, a.L + e.hw, Math.max(a.L + e.hw, a.R - e.hw)), cl(y, a.T + e.hh, Math.max(a.T + e.hh, a.B - e.hh))]; }
+    /* where a piece may rest: within 22pt of its place across, 14pt up and 3pt down (its words never sink), inside the free region */
+    function clampHome(o, x, y) {
+      /* a resting piece is held by its own box (no room for a lift or a lean: those are a dragged piece's) */
+      var hx = o.x + o.dr, a = area(), e = ext(o), c = [cl(x, hx - 22, hx + 22), cl(y, o.y - 14, o.y + 3)];
+      return [cl(c[0], a.L + e.hw, Math.max(a.L + e.hw, a.R - e.hw)), cl(c[1], a.T + e.hh, Math.max(a.T + e.hh, a.B - e.hh))];
+    }
+    /* box to box, at each piece's angle: how far apart along the best separating axis (the true distance is at least this) */
+    function gapOf(A, B) {
+      var dx = B.cx - A.cx, dy = B.cy - A.cy, best = -1e9;
+      [A.a, A.a + Math.PI / 2, B.a, B.a + Math.PI / 2].forEach(function (t2) {
+        var ux = Math.cos(t2), uy = Math.sin(t2), pr = function (Q) { return Q.w / 2 * Math.abs(ux * Math.cos(Q.a) + uy * Math.sin(Q.a)) + Q.h / 2 * Math.abs(-ux * Math.sin(Q.a) + uy * Math.cos(Q.a)); };
+        best = Math.max(best, Math.abs(dx * ux + dy * uy) - pr(A) - pr(B));
+      });
+      return best;
+    }
+    var posOf = function (q) { return [q.x + q.ox + q.dr, q.y + q.oy]; };
+    var boxAt = function (o, x, y) { return { cx: x, cy: y, w: o.w, h: o.h, a: o.r * Math.PI / 180 }; };
+    var wordsAt = function (o, x, y) { var a = o.r * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a); return o.words.map(function (w) { return { cx: x + w.lx * ca - w.ly * sa, cy: y + w.lx * sa + w.ly * ca, w: w.w, h: w.h, a: a }; }); };
+    var CLEAR = 12;
+    var covers = function (top, tp, und, up) { var A = boxAt(top, tp[0], tp[1]); return wordsAt(und, up[0], up[1]).some(function (W) { return gapOf(A, W) < CLEAR; }); };
+    var zOf = function (o) { return [].slice.call(fan.children).indexOf(o.el); };
+    /* a landing at p with o on top of everything, or keeping its layer */
+    function fitsAt(o, p, onTop) {
+      return it.every(function (q) {
+        if (q === o) { return true; } var qp = posOf(q);
+        var oAbove = onTop || zOf(o) > zOf(q);
+        return oAbove ? !covers(o, p, q, qp) : !covers(q, qp, o, p);
+      });
+    }
+    function settle(o, p) {
+      /* option 1 keeps its layers (the back card always under the front one) */
+      var L1 = EMPTY === 1, tries = L1 ? [[p, false]] : [[p, true], [p, false]];
+      for (var d = 6; d <= 30; d += 6) { for (var k = 0; k < 12; k++) { var t2 = k / 12 * 2 * Math.PI; var c = clampHome(o, p[0] + d * Math.cos(t2), p[1] + d * Math.sin(t2)); if (!L1) { tries.push([c, true]); } tries.push([c, false]); } }
+      for (var j = 0; j < tries.length; j++) { if (fitsAt(o, tries[j][0], tries[j][1])) { return { p: tries[j][0], top: tries[j][1] }; } }
+      return null;
+    }
+    /* judge pass 7 (option 1, B's frame 4): the back card stays under the front one at every tilt and drag, and neither card's words are
+       ever covered. Each frame a moving card is checked against the other as drawn (box to box at their angles, 10pt): first the other
+       one is nudged away (the back card up, the front card down, a tick), within where it may rest; then the moving one goes only as far
+       as stays clear, sliding along the edge where it can */
+    var CLM = 14;
+    function dispOf(q) { return q.disp || [q.x + q.ox + q.dr, q.y + q.oy]; }
+    function gapPair(top, tp, ta, und, up, ua) {
+      var A = { cx: tp[0], cy: tp[1], w: top.w * (1 + 0.04 * top.lift), h: top.h * (1 + 0.04 * top.lift), a: ta * Math.PI / 180 }, a = ua * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), g = 1e9;
+      und.words.forEach(function (w) { g = Math.min(g, gapOf(A, { cx: up[0] + w.lx * ca - w.ly * sa, cy: up[1] + w.lx * sa + w.ly * ca, w: w.w, h: w.h, a: a })); });
+      return g;
+    }
+    function guard(o, nx, ny, na) {
+      if (EMPTY !== 1) { return [nx, ny]; }
+      var q = it.filter(function (p2) { return p2 !== o; })[0]; if (!q) { return [nx, ny]; }
+      var oTop = o.kind === 'front', qa = function () { return q.ang == null ? q.r : q.ang; };
+      var g = function (x2, y2) { var qp = dispOf(q); return oTop ? gapPair(o, [x2, y2], na, q, qp, qa()) : gapPair(q, qp, qa(), o, [x2, y2], na); };
+      if (g(nx, ny) >= CLM) { o.okp = [nx, ny]; return [nx, ny]; }
+      if (q.mode === 'rest') {
+        var dirY = oTop ? -1 : 1, oy0 = q.oy;
+        for (var s2 = 0; s2 < 6 && g(nx, ny) < CLM; s2++) {
+          var c = clampHome(q, q.x + q.ox + q.dr, q.y + q.oy + dirY * 2), dy = c[1] - (q.y + q.oy); if (Math.abs(dy) < 0.05 || dy * dirY < 0) { break; } /* only ever away */
+          q.oy += dy; if (q.disp) { q.disp[1] += dy; }
+        }
+        if (q.oy !== oy0 && !q.nudged) { q.nudged = 1; q.bv = calm ? 0 : -12; hap('tick'); log('eh:nudge:' + q.kind); }
+      }
+      if (g(nx, ny) >= CLM) { o.okp = [nx, ny]; return [nx, ny]; }
+      var p0 = o.okp || [o.x + o.ox + o.dr, o.y + o.oy], g0 = g(p0[0], p0[1]);
+      if (g0 < CLM) { if (g(nx, ny) > g0) { o.okp = [nx, ny]; return o.okp; } return p0; } /* already too close: it may only move apart */
+      if (g(nx, p0[1]) >= CLM) { o.okp = [nx, p0[1]]; return o.okp; }
+      if (g(p0[0], ny) >= CLM) { o.okp = [p0[0], ny]; return o.okp; }
+      var lo = 0, hi = 1; for (var k2 = 0; k2 < 12; k2++) { var m = (lo + hi) / 2; if (g(p0[0] + (nx - p0[0]) * m, p0[1] + (ny - p0[1]) * m) >= CLM) { lo = m; } else { hi = m; } }
+      o.okp = [p0[0] + (nx - p0[0]) * lo, p0[1] + (ny - p0[1]) * lo]; log('eh:hold:' + o.kind); return o.okp;
+    }
+    var RIDE = { y: 0, r: 0 }, drag = null, plays = 0, t = 0, bob = 0, bv = 0, arrive = !calm && !still, ARR = it.map(function () { return 0.08; }); /* they arrive together (one never passes over another's words) */
+    /* a small splash where a piece meets the water: a ring on the surface, the kept splash sound (quiet), a medium haptic, a 2pt bob */
+    function splashAt(o, soft) {
+      var fw = fan.getBoundingClientRect(), fr = host.getBoundingClientRect(), sx = fw.left + fw.width / 2 + o.x + o.ox + o.dr, er = st.getBoundingClientRect();
+      if (!calm) { F.hit(cl(sx - fr.left, 0, F.W), soft ? 0.2 : 0.3, 5); }
+      var ring = document.createElement('span'); ring.className = 'r19-pring'; ring.setAttribute('aria-hidden', 'true');
+      ring.style.left = (sx - er.left) + 'px'; ring.style.top = (fr.top + F.sy(cl(sx - fr.left, 0, F.W)) - er.top) + 'px';
+      st.appendChild(ring); wait(calm ? 0 : 620, function () { ring.remove(); });
+      if (window.R18 && R18.splashSoft) { R18.splashSoft(0.3); }
+      hap('drop'); o.bv = calm ? 0 : -34; log('eh:drop:' + o.kind);
+    }
+    function nudge(p) {
+      var pp = posOf(p), rp = Math.min(p.w, p.h) * 0.45;
+      it.forEach(function (q) {
+        if (q === p || q.mode !== 'rest') { return; }
+        var qp = posOf(q), rq = Math.min(q.w, q.h) * 0.45, dx = qp[0] - pp[0], dy = qp[1] - pp[1], d = Math.sqrt(dx * dx + dy * dy) || 1, ov = rp + rq - d;
+        if (ov <= 0) { return; }
+        var k = Math.min(10, ov * 0.5) / d, c = clampHome(q, qp[0] + dx * k, qp[1] + dy * k);
+        if (!fitsAt(q, c, false)) { return; } /* never pushed onto a word */
+        q.ox = c[0] - q.x - q.dr; q.oy = c[1] - q.y; q.bv = calm ? 0 : -20; hap('tick'); log('eh:nudge:' + q.kind);
+      });
+    }
+    function land(o, soft) {
+      var c = clampHome(o, o.px, o.py), sp = settle(o, c);
+      if (!sp) { Z0.forEach(function (e) { fan.appendChild(e); }); o.ox = 0; o.oy = 0; o.mode = 'home'; o.ht = 0; o.hx = o.px - (o.x + o.dr); o.hy = o.py - o.y; log('eh:home:' + o.kind); splashAt(o, soft); return; }
+      o.hx = o.px - sp.p[0]; o.hy = o.py - sp.p[1]; o.ox = sp.p[0] - o.x - o.dr; o.oy = sp.p[1] - o.y; o.mode = 'home'; o.ht = 0;
+      if (sp.top) { fan.appendChild(o.el); } /* else it keeps its own layer */
+      splashAt(o, soft); nudge(o);
+    }
+    /* tap a tile (option 2) or an example card (option 1, judge pass 7) and New Pool opens named after it, in its colour, the name selected and
+       the ideas row following it, with a splash as it's picked up */
+    function startTile(o) {
+      if (!R18 || !R18.newpool) { return; }
+      o.pick = 1; splashAt(o, true); log((o.kind === 'tile' ? 'tile' : 'card') + ':start:' + o.t.n); plays++; /* the touch already tapped; the splash is the second, medium one */
+      wait(calm ? 0 : 260, function () { o.pick = 0; R18.newpool({ from: 'home', step: 1, name: o.t.n, col: o.t.col, pre: { tile: o.t.k, ideas: IDEAS19[o.t.k] } }); log('np:tile'); });
+    }
+    it.forEach(function (o) {
+      o.el.classList.add('r19-pile__grab'); o.el.style.touchAction = 'none';
+      o.el.addEventListener('pointerdown', function (e) {
+        if (drag || still) { return; }
+        var fw = fan.getBoundingClientRect(), x0 = o.x + o.ox + o.dr, y0 = o.y + o.oy;
+        drag = { o: o, gx: e.clientX - (fw.left + fw.width / 2) - x0, gy: e.clientY - fw.bottom - y0, x: x0, y: y0, lx: x0, ly: y0, d: 0, t0: t };
+        o.mode = 'drag'; o.px = x0; o.py = y0; o.vx = 0; o.vy = 0; o.okp = null; it.forEach(function (q3) { q3.nudged = 0; }); o.el.classList.add('is-lift');
+        try { o.el.setPointerCapture(e.pointerId); } catch (er) {}
+        hap('tap'); log('eh:lift:' + o.kind); e.preventDefault();
+      });
+      o.el.addEventListener('pointermove', function (e) {
+        if (!drag || drag.o !== o) { return; }
+        var fw = fan.getBoundingClientRect(), rx = e.clientX - (fw.left + fw.width / 2) - drag.gx, ry = e.clientY - fw.bottom - drag.gy, c = clampFree(o, rx, ry);
+        drag.d = Math.max(drag.d, Math.abs(c[0] - drag.lx) + Math.abs(c[1] - drag.ly)); drag.x = c[0]; drag.y = c[1]; drag.rx = rx; drag.ry = ry;
+      });
+      var end = function (e) {
+        if (!drag || drag.o !== o) { return; }
+        var d = drag; drag = null; o.el.classList.remove('is-lift'); try { o.el.releasePointerCapture(e.pointerId); } catch (er) {}
+        plays++;
+        if (d.d < 6 && t - d.t0 < 0.35) { o.mode = 'home'; o.ht = 0; o.hx = o.px - (o.x + o.ox + o.dr); o.hy = o.py - (o.y + o.oy); log('eh:tap:' + o.kind); if (o.t) { startTile(o); } return; }
+        var sp2 = Math.sqrt(o.vx * o.vx + o.vy * o.vy);
+        if (!calm && sp2 > 520) { o.mode = 'skim'; o.vx = cl(o.vx, -1500, 1500); if (EMPTY !== 1) { fan.appendChild(o.el); } log('eh:skim:' + o.kind); return; } /* option 1 skims in its own layer */
+        land(o);
+      };
+      o.el.addEventListener('pointerup', end); o.el.addEventListener('pointercancel', end);
+      if (o.t) { o.el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); startTile(o); } }); }
+    });
+    /* option 1: a friend's face on a card, and a drop from it into the card's water (R13b's drop from a face), every 6–9s */
+    var FX = fxc.getContext('2d'), nextDrop = 3.2, GAPS = [6.6, 8.4, 7.2, 8.8, 6.2, 7.8], gi = 0, di = 0, fi = 0, DROP = null;
+    function fxSize() { var r = fxc.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1); if (fxc.width !== Math.round(r.width * dpr) || fxc.height !== Math.round(r.height * dpr)) { fxc.width = Math.round(r.width * dpr); fxc.height = Math.round(r.height * dpr); } FX.setTransform(dpr, 0, 0, dpr, 0, 0); return r; }
+    function tear(x, y, r, L) { var tip = y - r - L; FX.beginPath(); FX.moveTo(x, tip); FX.bezierCurveTo(x + r * 0.16, tip + L * 0.6, x + r, y - r * 0.95, x + r, y); FX.arc(x, y, r, 0, Math.PI); FX.bezierCurveTo(x - r, y - r * 0.95, x - r * 0.16, tip + L * 0.6, x, tip); FX.closePath(); FX.fill(); }
+    /* judge pass 7: it reads as a friend adding. The drop lands, the card's band rises 3pt under a lighter surface line (600ms), and the
+       amount steps up $20 ($95 → $115). After a card's second add it resets quietly 4.5s later (the band settles back, the amount fades
+       to its own), so the number never runs away */
+    var DROPR = 6;
+    function addTo(o) {
+      var F2 = o.C.F; if (o.d0 == null) { o.d0 = F2.tg; }
+      o.adds = (o.adds || 0) + 1; F2.depth(o.d0 + 3 * o.adds, 3);
+      F2.o.line = 'rgba(255,255,255,.92)'; F2.o.lineW = 1.8; wait(600, function () { F2.o.line = 'rgba(255,255,255,.42)'; F2.o.lineW = 1.1; });
+      var am = $('.r18-card__amt', o.C.el), v0 = o.base + 20 * (o.adds - 1), v1 = o.base + 20 * o.adds;
+      tween(0.45, function (k3) { am.textContent = money(Math.round(v0 + (v1 - v0) * k3)); }, function () { am.textContent = money(v1); o.C.amt = v1; measureWords(o); log('eh:add:' + o.kind + ':' + v1); });
+      if (o.adds >= 2) { wait(4500, function () { resetCard(o); }); }
+    }
+    function resetCard(o) {
+      if (!o.adds) { return; }
+      if ((DROP && DROP.o === o) || o.mode !== 'rest') { wait(1200, function () { resetCard(o); }); return; }
+      var am = $('.r18-card__amt', o.C.el), F2 = o.C.F; o.adds = 0; F2.depth(o.d0, 1.2);
+      tween(0.25, function (k3) { am.style.opacity = String(1 - k3); }, function () { am.textContent = money(o.base); o.C.amt = o.base; measureWords(o); tween(0.25, function (k3) { am.style.opacity = String(k3); }, function () { am.style.opacity = ''; }); });
+      log('eh:reset:' + o.kind);
+    }
+    function faceDrop() {
+      var cards = it.filter(function (o) { return o.C && o.kind !== 'tile'; }); if (!cards.length || drag) { return false; }
+      for (var c0 = 0; c0 < cards.length; c0++) { var oc = cards[di % cards.length]; di++; if (oc.mode === 'rest' && faceOn(oc)) { return true; } }
+      return false;
+    }
+    function faceOn(o) {
+      /* where the face sits: inside the card's photo at the right, beside the name if there's room, else under it, always with room for
+         the drop to fall at least 12pt before the card's water; a card without such room is skipped this time */
+      var cr = o.C.el.getBoundingClientRect(), nr = $('.r18-card__name', o.C.el), nrr = nr ? (function () { var rg = document.createRange(); rg.selectNodeContents(nr); return rg.getBoundingClientRect(); })() : cr;
+      /* judge pass 7: readable at arm's length: the face 36–38pt with a white ring */
+      var sea = $('.r18-card__sea', o.C.el).getBoundingClientRect(), CF3 = o.C.F, FS = cr.width < 260 ? 36 : 38, RM = 12, xr = cr.width - RM - FS / 2, band = sea.top - cr.top + (CF3 && CF3.W ? CF3.sy(cl(xr + cr.left - sea.left, 0, CF3.W)) : sea.height * 0.3);
+      var top = null, nB = nrr.bottom - cr.top, nR = nrr.right - cr.left;
+      if (nR + 8 <= cr.width - RM - FS && band - (8 + FS) >= 12) { top = 8; } else if (band - (nB + 4 + FS) >= 12) { top = Math.round(nB + 4); }
+      if (top == null) { return false; }
+      var who = o.who[fi++ % o.who.length];
+      var face = document.createElement('img'); face.className = 'r19-eh__face'; face.src = D.people[who].face; face.alt = ''; face.setAttribute('draggable', 'false'); face.style.top = top + 'px'; face.style.right = RM + 'px'; face.style.width = face.style.height = FS + 'px'; o.el.appendChild(face);
+      DROP = { o: o, face: face, t: 0, ph: 0, x: 0, y: 0, vy: 0, crown: null, ring: 0 }; log('eh:face:' + who); EH && (EH.faces = (EH.faces || 0) + 1);
+      return true;
+    }
+    function drawDrop(dt) {
+      var D2 = DROP, er = fxSize(); FX.clearRect(0, 0, er.width, er.height); if (!D2) { return; }
+      D2.t += dt; var o = D2.o, f = D2.face, fr2 = f.getBoundingClientRect(), sea = $('.r18-card__sea', o.C.el).getBoundingClientRect(), col = WATC[o.col] || '#86CBEB';
+      var bx = (fr2.left + fr2.right) / 2 - er.left, by = fr2.bottom - er.top + 1, CF2 = o.C.F, xl = cl(bx + er.left - sea.left, 0, sea.width), surfY = sea.top - er.top + (CF2 && CF2.W ? CF2.sy(cl(xl, 0, CF2.W)) : sea.height * 0.3) + 1, R = DROPR, G = 1900;
+      /* the face pops in (180ms), holds, the bead forms on its rim (150ms) and lets go; it falls on gravity into the card's water */
+      var pop = cl(D2.t / 0.18, 0, 1); f.style.transform = 'scale(' + (0.6 + 0.4 * (1 - Math.pow(1 - pop, 3))).toFixed(3) + ')'; f.style.opacity = String(pop);
+      FX.fillStyle = col;
+      if (D2.ph === 0) { if (D2.t >= 0.62) { D2.ph = 1; D2.k = 0; } return; }
+      if (D2.ph === 1) { D2.k += dt; var k = Math.min(1, D2.k / 0.15), r = R * (0.35 + 0.65 * k); FX.beginPath(); FX.arc(bx, by + r * 0.6, r, 0, 2 * Math.PI); FX.fill(); if (k >= 1) { D2.ph = 2; D2.x = bx; D2.y = by + R * 0.6; D2.vy = 0; } return; }
+      if (D2.ph === 2) {
+        D2.vy += G * dt; D2.y += D2.vy * dt; D2.x = bx;
+        tear(D2.x, D2.y, R, R * (0.45 + Math.min(0.45, D2.vy / 1300)));
+        if (D2.y + R * 0.4 >= surfY) {
+          D2.ph = 3; D2.t3 = 0; hap('tick'); log('eh:drop:land');
+          if (CF2 && CF2.hit) { CF2.hit(xl, 0.45, 7); }
+          D2.crown = [-1, -0.35, 0.35, 1].map(function (q) { return { x: D2.x + q * 4, y: surfY, vx: q * 38, vy: -120 - (1 - Math.abs(q)) * 26, r: 1.9 }; }); D2.sy = surfY;
+          addTo(o);
+        }
+        return;
+      }
+      D2.t3 += dt; var any = false;
+      D2.crown.forEach(function (d) { d.vy += G * 0.8 * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.y < D2.sy + 1) { any = true; FX.beginPath(); FX.arc(d.x, d.y, d.r, 0, 2 * Math.PI); FX.fill(); } });
+      var u = cl(D2.t3 / 0.5, 0, 1); if (u < 1) { any = true; FX.save(); FX.globalAlpha = 0.9 * (1 - u); FX.strokeStyle = '#FFFFFF'; FX.lineWidth = 1.6; FX.beginPath(); FX.ellipse(D2.x, D2.sy + 1.5, 3 + 12 * u, 1 + 2.2 * u, 0, 0, 2 * Math.PI); FX.stroke(); FX.restore(); }
+      var fo = cl((D2.t3 - 0.35) / 0.3, 0, 1); f.style.opacity = String(1 - fo);
+      if (!any && fo >= 1) { f.remove(); DROP = null; FX.clearRect(0, 0, er.width, er.height); }
+    }
+    var ease = function (u) { return 1 - Math.pow(1 - u, 3); }, back = function (u) { var c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
+    KT.anim(function (dt) {
+      if (!st.isConnected) { return false; }
+      if (s.hidden || !F.W || F.lv < 0) { return true; }
+      t += dt || 0;
+      var fr = host.getBoundingClientRect(), fw = fan.getBoundingClientRect(), T = KT.T, tg = T && T.on && !calm && !arrive ? cl(T.g / 0.45, -1, 1) : 0;
+      /* the shared ride: option 1 the front card's (the back one rides with it), option 2 the mean of the tiles' */
+      var lead = EMPTY === 1 ? it.filter(function (o) { return o.kind === 'front'; }) : it;
+      RIDE = { y: lead.reduce(function (a, o) { return a + o.cy; }, 0) / (lead.length || 1), r: lead.reduce(function (a, o) { return a + o.cr; }, 0) / (lead.length || 1) };
+      it.forEach(function (o) {
+        /* it rides the water under it (the welcome's physics): rises with the mean surface, rolls with its slope, at most 3° */
+        var cx = fw.left + fw.width / 2 + o.x + o.ox + o.dr - fr.left, half = o.w / 2, nS = 9, sum = 0;
+        for (var i = 0; i < nS; i++) { var xx = cl(cx - half + (2 * half) * i / (nS - 1), 0, F.W); sum += (F.CH - F.lv) - F.sy(xx); }
+        var tY = cl(sum / nS, -5, 5), sl = (F.sy(cl(cx + half * 0.8, 0, F.W)) - F.sy(cl(cx - half * 0.8, 0, F.W))) / (half * 1.6), tR = cl(Math.atan(sl) * 180 / Math.PI, -3, 3);
+        if (calm || still) { o.cy = 0; o.cr = 0; } else if (dt) { o.cv += (120 * (tY - o.cy) - 18 * o.cv) * dt; o.cy += o.cv * dt; o.crv += (90 * (tR - o.cr) - 16 * o.crv) * dt; o.cr = cl(o.cr + o.crv * dt, -3, 3); }
+        o.ry = o.cy; o.rr = o.cr;
+        /* the tilt's drift, downhill, at its own rate by weight; a tick as it crosses the middle */
+        var d0 = o.dr; o.dr += (10 * tg - o.dr) * (1 - Math.exp(-o.rate * (dt || 0)));
+        if (Math.abs(tg) > 0.15 && ((Math.abs(d0) < 5 && Math.abs(o.dr) >= 5) || d0 * o.dr < 0)) { hap('tick'); log('eh:drift:' + o.kind); }
+        if (!calm && dt) { o.bv += (-150 * o.bob - 14 * o.bv) * dt; o.bob += o.bv * dt; } else { o.bob = 0; o.bv = 0; }
+        o.lift += ((o.mode === 'drag' || o.pick ? 1 : 0) - o.lift) * (1 - Math.exp(-18 * (dt || 0)));
+        /* the pieces ride the swell together (option 1: the back card exactly with the front one, which is in the water before it; option 2:
+           mostly the group's mean, a little their own), so one never bobs onto another's words */
+        var own = (calm || still) ? 0 : o.amp * Math.sin(2 * Math.PI * t / o.per + o.ph), rideY = RIDE.y + (EMPTY === 2 ? 0.25 * (o.cy - RIDE.y) : 0), rideR = RIDE.r + (EMPTY === 2 ? 0.25 * (o.cr - RIDE.r) : 0);
+        var x = o.x + o.ox + o.dr, y = o.y + o.oy - rideY - own + o.bob, r = o.r + rideR, sc = 1 + 0.04 * o.lift + (o.pick ? 0.02 : 0);
+        if (o.mode === 'drag' && drag && drag.o === o) {
+          var k = 1 - Math.exp(-22 * (dt || 0.016)), nx = o.px + (drag.x - o.px) * k, ny = o.py + (drag.y - o.py) * k;
+          /* the flick reads the finger, not the clamped piece: a wide card has little room, but a fast flick still skims */
+          var rx0 = drag.rx == null ? drag.x : drag.rx, ry0 = drag.ry == null ? drag.y : drag.ry;
+          if (dt) { o.vx += ((rx0 - (drag.lrx == null ? rx0 : drag.lrx)) / dt - o.vx) * 0.5; o.vy += ((ry0 - (drag.lry == null ? ry0 : drag.lry)) / dt - o.vy) * 0.5; } drag.lx = drag.x; drag.ly = drag.y; drag.lrx = rx0; drag.lry = ry0;
+          o.px = nx; o.py = ny; o.rt += (cl(o.vx * 0.012, -6, 6) - o.rt) * k; x = o.px; y = o.py; r = o.r + o.rt;
+        } else if (o.mode === 'skim') {
+          var a = area(), e = ext(o, o.r + o.rt), fx2 = Math.exp(-2.4 * dt); e.hw *= 1 + 0.04 * o.lift; /* its edge as drawn (leaning, lifted) */
+          o.px += o.vx * dt; o.vx *= fx2; o.py += ((o.y + o.oy) - o.py) * (1 - Math.exp(-8 * dt)); o.rt *= fx2;
+          if (o.px - e.hw < a.L) { o.px = a.L + e.hw; o.vx = Math.abs(o.vx) * 0.5; hap('tick'); log('eh:bounce'); }
+          if (o.px + e.hw > a.R) { o.px = a.R - e.hw; o.vx = -Math.abs(o.vx) * 0.5; hap('tick'); log('eh:bounce'); }
+          if (Math.abs(o.vx) < 70) { var c = clampHome(o, o.px, o.py); o.vx = 0; o.mode = 'back'; o.bx = o.px; o.by = o.py; o.tx2 = c[0]; o.ty2 = c[1]; o.ht = 0; o.hd = cl(Math.abs(c[0] - o.px) / 420, 0.26, 0.6); }
+          x = o.px; y = o.py; r = o.r + o.rt;
+        } else if (o.mode === 'back') {
+          o.ht = Math.min(1, o.ht + dt / (o.hd || 0.26)); var u = ease(o.ht); o.px = o.bx + (o.tx2 - o.bx) * u; o.py = o.by + (o.ty2 - o.by) * u; x = o.px; y = o.py; r = o.r + o.rt * (1 - u);
+          if (o.ht >= 1) { land(o, true); }
+        } else if (o.mode === 'home') {
+          /* it settles where it landed (240ms, a little overshoot) */
+          o.ht = Math.min(1, (o.ht || 0) + (dt || 0) / 0.24); var b2 = calm ? 1 : back(o.ht); x += (o.hx || 0) * (1 - b2); y += (o.hy || 0) * (1 - b2); r = o.r + rideR + o.rt * (1 - b2);
+          if (o.ht >= 1) { o.mode = 'rest'; o.hx = 0; o.hy = 0; o.rt = 0; }
+        }
+        if (EMPTY === 1 && o.mode !== 'rest' && !arrive) { var gq = guard(o, x, y, r); if (gq[0] !== x || gq[1] !== y) { x = gq[0]; y = gq[1]; if (o.mode === 'drag' || o.mode === 'skim' || o.mode === 'back') { o.px = x; o.py = y; } } }
+        if (arrive) { var uu = cl((t - ARR[o.i]) / 0.34, 0, 1); y -= 22 * (1 - ease(uu)); o.el.style.opacity = uu >= 1 ? '' : (uu * 1.6 > 1 ? 1 : uu * 1.6).toFixed(3); }
+        o.disp = [x, y]; place(o, x, y, r, sc);
+      });
+      if (arrive && t > 1) { arrive = false; it.forEach(function (o) { o.el.style.opacity = ''; }); log('eh:landed'); }
+      if (EMPTY === 1 && !calm && !still) {
+        if (!DROP && t >= nextDrop) { if (faceDrop()) { nextDrop = t + GAPS[gi++ % GAPS.length]; } else { nextDrop = t + 1; } }
+        if (DROP) { drawDrop(dt || 0); }
+      }
+      /* the buttons ride the water a little (the welcome's dock) */
+      var sum2 = 0, rest = F.CH - F.lv; for (var j = 0; j < 9; j++) { sum2 += rest - F.sy(30 + (F.W - 60) * j / 8); }
+      var tY2 = cl(0.5 * sum2 / 9, -2, 2); if (calm || still) { bob = 0; } else if (dt) { bv += (110 * (tY2 - bob) - 21 * bv) * dt; bob += bv * dt; bob = cl(bob, -2, 2); }
+      dock.style.transform = Math.abs(bob) < 0.05 ? '' : 'translateY(' + (-bob).toFixed(2) + 'px)'; if (exl) { exl.style.transform = dock.style.transform; }
+      return true;
+    });
+    EH = { dropR: DROPR, dip: dip, it: it, F: F, area: area, mode: function () { return drag ? 'drag' : (it.some(function (o) { return o.mode !== 'rest'; }) ? 'moving' : 'rest'); }, kind: EMPTY, surf: surf, frac: frac, drop: function () { nextDrop = t; } };
+    log('eh:built:' + EMPTY + ':' + it.length);
   }
   /* your card's row: what it can spend now and when the money on its way is ready */
   /* 19f: it says why: the card works once your own add clears (until then the row never says "$0"), then what it can spend */
@@ -2143,7 +2544,7 @@
   window.R19 = {
     ob: OB, idv: IDV, U: U, log: LOG, play: play, gate: gate, mineBank: mineBank, mineAuto: mineAuto, getpool: function () { U.path = 'invited'; var w = sec('r18web'); if (w) { w.hidden = true; } openLayer('welcome'); log('getpool:app'); return true; },
     layer: function () { return OBL; }, trust: function () { return TS; }, flow: TFLOW, open: openLayer, openTrust: openTrust, softAsk: softAsk, faceId: askFaceId, fresh: goFresh, card3: function () { return CARD3; },
-    pile: function () { return PILE; },
+    pile: function () { return PILE; }, eh: function () { return EH; }, empty: EMPTY,
     team: { open: openTeam, send: teamSend, msgs: teamMsgs, sh: function () { return TEAM.sh; } }, share: SHARE, shareLine: shareLine, notif: NOTIF, inv: BOOT.inv, ask: BOOT.ask,
     inPool: function () { return D.pools.length > 0 || !!(CTX && CTX.pid && TS); },
     next: next, tnext: tnext, setFace: setFace, BANKS: BANKS, pendWord: pendWord, settle: settle, ready: READY, readyDay: READYD, cardRow: cardRow, stripLine: stripLine, cardSheet: openCardSheet, holdDays: DAYS, art: ART, drop3: function () { return DROP3; },
