@@ -135,3 +135,10 @@ The design side of this is in `r19/FLUZ.md` (19e). The build side:
 - From the R19 board: when the trust moment happens (at the door, at the first add, or with your card); the judges pick "with your card".
 - R20: You and settings (account deletion lives here), notifications, leaving a Pool, moving money out, empty, loading and error states, Moments' "You're all caught up", and a Pool's ending with its recap.
 - R21: the whole-app pass (the older white screens listed in `r18/STRUCTURE.md`; the rewards shown as one chain: streak → Droplets → looks).
+
+## From his 19m ratings (29 Dec)
+- **Card details stay, behind the wallet.** The card works once it's in Apple Wallet (or Google Wallet, or Samsung Wallet where our card partner supports it). Card details (number, expiry, CVV) stay on the card screen as R15 locked them, top right, for online checkouts that don't take Apple Pay. They're behind Face ID and shown only in our card partner's secure fields (Secure Elements), never fetched by Pool's servers. "Your card is ready" keeps one job: Add to Apple Wallet.
+- **Deposit and Withdraw are the verbs.** Money in is "Deposit" (the + sheet, the Pool page, moments); money out is "Withdraw". R21 sweeps any leftover "add".
+- **The team's photos come later.** The Pool team chat keeps the Pool wordmark tile until he sends real photos (`img/team.webp`, `img/hussam.webp`).
+- **A second model as judge:** not per round. One fresh-eyes pass from another model (Gemini, from a one-PDF pack) at R21, before the build, if he wants it.
+- **Testing on his phone:** the rating link `/rate/` is a Home Screen web app (full screen, always the latest round). Native testing (real haptics, Apple Wallet, Face ID) starts with TestFlight builds in the build stage.
