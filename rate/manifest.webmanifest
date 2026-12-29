@@ -1,0 +1,15 @@
+{
+  "name": "Pool test",
+  "short_name": "Pool test",
+  "description": "Rate each round of the Pool app on your phone, one thing at a time.",
+  "start_url": "/rate/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#DDF4FF",
+  "theme_color": "#A9E4FF",
+  "icons": [
+    { "src": "/rate/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/rate/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,884 @@
+/* Pool · Round 19 · Onboarding and sign-up (r19.js). Every value from tokens.css; the app's sky behind everything (no white page or sheet),
+   white only on fields, cards, rows and bubbles; one sun per screen, low; body sizes 16/14/13, Fraunces 26/34, Titan One 20/34. */
+
+/* ---------- the sign-up layer: a full-screen stack over the app, on the app's sky ---------- */
+.r19-ob { position: absolute; inset: 0; z-index: 75; overflow: hidden; background: var(--color-sky-3); color: var(--color-ink); }
+.r19-ob[hidden] { display: none; }
+.r19-pg { position: absolute; inset: 0; display: flex; flex-direction: column; background: linear-gradient(180deg, var(--color-sky-2) 0, var(--color-sky-3) 40%, var(--color-sky-3) 100%); will-change: transform; }
+.r19-pg[hidden] { display: none; }
+.r19-top { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-sm); padding: calc(var(--k-safe-t) + var(--spacing-sm)) var(--spacing-page) 0; min-height: 44px; }
+.r19-top__sp { width: var(--spacing-touch); height: var(--spacing-touch); }
+.r19 .r19-back, .r19-tsh__top .r15-circ { background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+.r19-ex { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-body { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: var(--spacing-lg) var(--spacing-page) var(--spacing-lg); }
+.r19-h { margin: 0; font: var(--font-weight-display) var(--text-display-pool) / var(--leading-display-pool) var(--font-display); letter-spacing: -.02em; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; color: var(--color-ink); text-wrap: balance; }
+.r19-h:focus { outline: none; }
+.r19-sub { margin: var(--spacing-sm) 0 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r19-dock { position: relative; z-index: 3; flex: none; display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-xs); padding: var(--spacing-sm) var(--spacing-page) calc(max(var(--k-safe-b), var(--r19-kb, 0px)) + var(--spacing-lg)); }
+.r19-dock:empty { padding: 0 0 var(--k-safe-b); }
+.r19-sun { width: 100%; }
+.r19-sun:disabled { background: color-mix(in srgb, var(--color-primary) 55%, var(--color-sky-3)); color: var(--color-ink-2); }
+.r19-sun[hidden] { display: none; }
+.r19-tb { align-self: center; padding: 0 var(--spacing-lg); }
+.r19-tb--person { height: 44px; font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink); }
+.r19-tb--in { display: inline-flex; align-items: center; height: 44px; min-height: 44px; margin: -13px 0; padding: 0; vertical-align: middle; font: inherit; font-weight: var(--font-weight-body-strong); color: var(--color-ink); text-decoration: none; position: relative; }
+.r19-row2 { display: flex; justify-content: center; gap: var(--spacing-sm); }
+.r19-fine { margin: var(--spacing-md) 0 0; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-fine--c { text-align: center; }
+.r19-field { margin-top: var(--spacing-md); height: 52px; border-radius: var(--rounded-sm); }
+.r19-field input { font-size: var(--text-body); }
+
+/* ---------- the welcome (and the invite): the sky, the water in the lower third, example cards afloat, Get started seated in the water ---------- */
+.r19-pg--welcome { --sea: max(180px, 28dvh); }
+.r19-wel { position: absolute; inset: 0; }
+.r19-logo { position: absolute; left: 0; right: 0; top: calc(var(--k-safe-t) + var(--spacing-lg)); margin: 0; text-align: center; font: var(--font-weight-money) var(--text-money-row) / var(--leading-money) var(--font-money); color: var(--color-ink); }
+.r19-fan__ex { position: absolute; right: var(--spacing-page); top: calc(var(--k-safe-t) + var(--spacing-lg) + 2px); margin: 0; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-wel__t { position: absolute; left: var(--spacing-page); right: var(--spacing-page); top: calc(var(--k-safe-t) + clamp(64px, 14dvh, 128px)); }
+.r19-wel__h { margin: 0; font: var(--font-weight-display) var(--text-display) / var(--leading-display) var(--font-display); letter-spacing: -.02em; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; color: var(--color-ink); text-wrap: balance; }
+.r19-wel__h:focus { outline: none; }
+.r19-going { display: flex; align-items: center; gap: var(--spacing-sm); margin: var(--spacing-md) 0 0; font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink); }
+.r19-going__f { display: flex; }
+.r19-going__f img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--color-sky-2); }
+.r19-going__f img + img { margin-left: -8px; }
+.r19-wel__l.r19-wel__l--plan { max-width: none; margin-top: var(--spacing-sm); font-size: var(--text-secondary); color: var(--color-ink); }
+.r19-wel__s { margin: 2px 0 0; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-wel__l { margin: var(--spacing-md) 0 0; max-width: 330px; font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink-2); }
+.r19-sea { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: calc(var(--sea) + 40px); pointer-events: none; }
+.r19-sea canvas, .r19-chk__sea canvas, .r19-psea canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the cards float: about an eighth of the front card under the surface */
+.r19-fan { position: absolute; z-index: 1; left: 0; right: 0; bottom: calc(var(--sea) - 9px); height: 1px; } /* each card's bottom 9pt under the surface */
+.r19-fc { position: absolute; left: 50%; bottom: 0; width: var(--w); transform: translateX(-50%); transform-origin: 50% 100%; will-change: transform; }
+.r19-fc .r18-card { box-shadow: var(--shadow-float); }
+/* 19c: the back card shows its name and amount whole; what the front card hides of it (the faces, "3 in") is hidden, so nothing reads cut.
+   The invite welcome drops its card's face stack: the going row says who's in, Kayla's face who invited you */
+.r19-fc--back .r18-card__faces, .r19-fc--back .r18-card__meta, .r19-pg--welcome.is-invite .r18-card__faces { visibility: hidden; }
+.r19-fc__face { position: absolute; z-index: 9; right: -10px; top: -22px; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #fff, var(--shadow-float); }
+.r19-wel__dock { position: absolute; z-index: 3; left: var(--spacing-page); right: var(--spacing-page); bottom: calc(var(--k-safe-b) + clamp(24px, (100dvh - 664px) * 0.22 + 24px, 64px)); /* 19c: fixed low in the thumb zone; the water follows it */ display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-xs); will-change: transform; }
+.r19-wel__dock .r17-sun { box-shadow: var(--shadow-float); }
+.r19-tb--sea { color: var(--color-ink); }
+
+/* ---------- phone and the code ---------- */
+.r19-phone { display: flex; gap: var(--spacing-sm); margin-top: var(--spacing-xl); }
+.r19-phone .r19-field { flex: 1; margin-top: 0; }
+.r19-cc { flex: none; width: 64px; height: 52px; border: 0; border-radius: var(--rounded-sm); background: var(--color-bg); box-shadow: var(--shadow-hairline), 0 0 0 1px var(--color-line); color: var(--color-ink); font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+.r19-code { position: relative; display: flex; gap: var(--spacing-sm); margin-top: var(--spacing-xl); }
+.r19-code input { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; opacity: 0; font-size: 16px; color: transparent; caret-color: transparent; border: 0; background: none; }
+.r19-box { flex: 1; display: grid; place-items: center; height: 56px; border-radius: var(--rounded-sm); background: var(--color-bg); box-shadow: var(--shadow-hairline), 0 0 0 1px var(--color-line); font: var(--font-weight-body-strong) var(--text-display-pool) / 1 var(--font-body); font-variant-numeric: tabular-nums; color: var(--color-ink); }
+.r19-code:focus-within .r19-box.is-on { box-shadow: 0 0 0 2px var(--color-ink); }
+.r19-err { margin: var(--spacing-md) 0 0; font: var(--font-weight-body-strong) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-red-2); }
+.r19-err[hidden] { display: none; }
+
+/* ---------- your face: a 120 circle; the water at the bottom it drops into ---------- */
+.r19-pg--face .r19-body { position: static; }
+.r19-pg--face .r19-h, .r19-pg--face .r19-sub { position: relative; z-index: 3; }
+.r19-face { position: relative; z-index: 3; display: grid; place-items: center; margin-top: var(--spacing-xxl); }
+.r19-face__c { display: grid; place-items: center; width: 120px; height: 120px; border-radius: 50%; overflow: hidden; background: var(--color-bg); box-shadow: var(--shadow-float); }
+.r19-face__c b { font: var(--font-weight-display) var(--text-display) / 1 var(--font-display); font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; color: var(--color-ink); }
+.r19-face__c img { width: 100%; height: 100%; object-fit: cover; }
+.r19-sea--face { height: 190px; z-index: 1; }
+.r19-pg--face .r19-dock { z-index: 4; }
+.r19-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; pointer-events: none; }
+.r19-drop { position: absolute; z-index: 10; width: 18px; height: 22px; pointer-events: none; transform-origin: 50% 0; }
+.r19-drop .r18-i { width: 18px; height: 22px; fill: var(--color-sky); stroke: #5FAFD7; stroke-width: 1.2; }
+.r19-drop--s, .r19-drop--s .r18-i { width: 14px; height: 18px; }
+/* the camera (mocked): a light page like the sign-up's, the viewfinder in sky 2 like the ID frame, your face sharp at 2×, the shutter low */
+.r19-cam { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--color-sky-3); }
+.r19-cam__b { flex: 1; padding: var(--spacing-xl) var(--spacing-page) 0; }
+.r19-cam .r19-cap__v { width: 100%; }
+.r19-cam .r19-cap__tip { text-align: center; }
+.r19-cam .r19-dock { align-items: center; }
+.r19-cam__s { position: relative; width: 76px; height: 76px; border: 0; border-radius: 50%; background: none; box-shadow: inset 0 0 0 4px var(--color-ink); }
+.r19-cam__s i { position: absolute; inset: 9px; border-radius: 50%; background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+.r19-cam.is-shot::after { content: ""; position: absolute; inset: 0; background: #fff; opacity: .7; }
+.r19-pick .r18-sbody { padding-top: 0; }
+.r19-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: var(--spacing-md); }
+.r19-tile { aspect-ratio: 1; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--color-bg); }
+.r19-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------- your @ ---------- */
+.r19-at { position: relative; margin-top: var(--spacing-xl); }
+.r19-at__ok { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--color-ok); color: #fff; opacity: 0; transform: scale(.6); transition: opacity var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease); }
+.r19-at__ok .r18-i { width: 16px; height: 16px; stroke-width: 2.6; }
+.r19-at__ok.is-on { opacity: 1; transform: none; }
+.r19-avail { margin: var(--spacing-sm) 0 0; min-height: 18px; font: var(--font-weight-body-strong) var(--text-caption) / var(--leading-caption) var(--font-body); }
+.r19-avail.is-ok { color: var(--color-ok); }
+.r19-avail.is-no { color: var(--color-ink-2); font-weight: var(--font-weight-caption); }
+
+/* ---------- your birthday: the iOS wheel ---------- */
+.r19-wheel { position: relative; display: grid; grid-template-columns: 1.5fr .8fr 1fr; height: 180px; margin-top: var(--spacing-xl); -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30%, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0, #000 30%, #000 70%, transparent 100%); }
+.r19-wheel__band { position: absolute; z-index: 0; left: 0; right: 0; top: 72px; height: 36px; border-radius: 10px; background: color-mix(in srgb, var(--color-ink) 7%, transparent); pointer-events: none; }
+.r19-wcol { position: relative; z-index: 1; height: 180px; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; overscroll-behavior: contain; }
+.r19-wcol::-webkit-scrollbar { display: none; }
+.r19-wcol:focus-visible { outline: 2px solid var(--color-ink); outline-offset: -2px; border-radius: 10px; }
+.r19-wpad { display: block; height: 72px; }
+.r19-wi { display: block; height: 36px; line-height: 36px; text-align: center; scroll-snap-align: start; font: var(--font-weight-body) var(--text-body) / 36px var(--font-body); color: var(--color-ink-3); }
+.r19-wi.is-on { color: var(--color-ink); font-weight: var(--font-weight-body-strong); }
+.r19-young { margin: var(--spacing-lg) 0 0; text-align: center; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r19-young[hidden] { display: none; }
+
+/* ---------- the one question: six large rows ---------- */
+.r19-qs { list-style: none; margin: var(--spacing-lg) 0 0; padding: 0; display: flex; flex-direction: column; }
+/* 19c: the familiar iOS list on the sky: rows with line-tint hairlines between them (no white boxes), the same 60pt target */
+.r19-qs li + li { border-top: 1px solid var(--color-line-tint); }
+.r19-q { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 60px; padding: var(--spacing-sm) 0; border: 0; border-radius: 0; background: none; text-align: left; color: var(--color-ink); -webkit-tap-highlight-color: transparent; }
+.r19-q:active { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.r19-q__i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+.r19-q__i .r18-i { width: 22px; height: 22px; }
+.r19-q__t { flex: 1; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r19-chev { width: 18px; height: 18px; color: var(--color-ink-3); }
+
+/* ---------- the trust steps ---------- */
+.r19-why { margin: var(--spacing-md) 0 0; font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink-2); }
+.r19-wrows { list-style: none; margin: var(--spacing-xl) 0 0; padding: 0; }
+.r19-wrows li { display: flex; flex-direction: column; gap: 2px; padding: var(--spacing-md) 0; border-top: 1px solid var(--color-line); }
+.r19-wrows li:last-child { border-bottom: 1px solid var(--color-line); }
+.r19-wrows b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r19-wrows span { font: var(--font-weight-body) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r19-form { margin-top: var(--spacing-xs); }
+.r19-lab { display: block; margin: var(--spacing-md) 0 0; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-form .r19-field { margin-top: 6px; height: 48px; }
+.r19-ac { list-style: none; margin: 6px 0 0; padding: 4px 0; border-radius: var(--rounded-sm); background: var(--color-bg); box-shadow: var(--shadow-float); }
+.r19-ac[hidden] { display: none; }
+.r19-acr { display: flex; align-items: center; gap: var(--spacing-sm); width: 100%; min-height: 44px; padding: 0 var(--spacing-md); border: 0; background: none; text-align: left; color: var(--color-ink); font: var(--font-weight-body) var(--text-secondary) / var(--leading-secondary) var(--font-body); }
+.r19-acr__i { flex: none; width: 18px; height: 18px; color: var(--color-ink-2); }
+.r19-ac__ex { padding: 4px var(--spacing-md) 6px; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-ssn { padding-right: 0; }
+.r19-ssn input { letter-spacing: .2em; }
+.r19-eye { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--color-ink-2); }
+.r19-eye .r18-i { width: 22px; height: 22px; }
+.r19-fine--lock { display: flex; gap: var(--spacing-sm); align-items: flex-start; }
+.r19-fine__i { flex: none; width: 16px; height: 16px; margin-top: 1px; }
+.r19-chk { display: flex; flex-direction: column; align-items: center; margin-top: var(--spacing-xxl); text-align: center; }
+.r19-chk__c { position: relative; display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; overflow: hidden; background: var(--color-bg); box-shadow: var(--shadow-float); }
+.r19-chk__sea { position: absolute; inset: 0; }
+.r19-chk__ok { position: relative; z-index: 2; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--color-bg); color: var(--color-ink); opacity: 0; transform: scale(.5); transition: opacity 160ms var(--ease), transform 240ms cubic-bezier(.3, 1.6, .5, 1); }
+.r19-chk__ok .r18-i { width: 30px; height: 30px; stroke-width: 2.6; }
+.r19-chk__c.is-ok .r19-chk__ok { opacity: 1; transform: none; }
+.r19-chk__s { margin: var(--spacing-lg) 0 0; font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r19-wait { margin: var(--spacing-lg) 0 0; max-width: 300px; font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink-2); }
+/* the ID and the selfie: a frame with live tips, auto-capture when it's sharp */
+.r19-cap { display: flex; flex-direction: column; align-items: center; margin-top: var(--spacing-lg); }
+.r19-cap__v { position: relative; display: grid; place-items: center; width: 100%; height: 230px; border-radius: var(--rounded-photo); background: var(--color-sky-2); overflow: hidden; }
+.r19-cap__f { position: relative; display: grid; place-items: center; width: 78%; aspect-ratio: 1.586; border-radius: 14px; box-shadow: 0 0 0 2px var(--color-ink), 0 0 0 999px rgba(23, 43, 71, .16); transition: box-shadow 160ms var(--ease); }
+.r19-cap__f.is-sharp { box-shadow: 0 0 0 3px var(--color-ok), 0 0 0 999px rgba(23, 43, 71, .16); }
+.r19-cap__card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; width: 86%; height: 78%; padding: 0 var(--spacing-md); border-radius: 10px; background: var(--color-bg); box-shadow: var(--shadow-float); color: var(--color-ink); transform: rotate(-3deg); }
+.r19-cap__card b { font: var(--font-weight-body-strong) var(--text-caption) / 1 var(--font-body); }
+.r19-cap__ci { width: 44px; height: 44px; }
+.r19-cap__v--self { width: 100%; height: 230px; }
+.r19-cap__v--self .r19-cap__o { width: 140px; height: 140px; }
+.r19-cap__o { display: block; border-radius: 50%; overflow: hidden; box-shadow: inset 0 0 0 3px var(--color-ink); transition: box-shadow 160ms var(--ease); }
+.r19-cap__o img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.r19-cap__o.is-sharp { box-shadow: inset 0 0 0 4px var(--color-ok); }
+.r19-cap__tip { margin: var(--spacing-md) 0 0; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+/* the bank */
+.r19-srch { margin-top: var(--spacing-lg); gap: var(--spacing-sm); }
+.r19-srch__i { flex: none; width: 20px; height: 20px; color: var(--color-ink-2); }
+.r19-banks { list-style: none; margin: var(--spacing-sm) 0 0; padding: 0; }
+.r19-banks li[hidden] { display: none; }
+.r19-banks li + li .r19-bank { box-shadow: inset 0 1px 0 var(--color-line-tint); }
+.r19-bank { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 60px; padding: 0; border: 0; background: none; text-align: left; color: var(--color-ink); }
+.r19-bank__i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-bg); box-shadow: var(--shadow-hairline); font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink); }
+.r19-bank__i--s { width: 28px; height: 28px; font-size: var(--text-caption); }
+.r19-bank__n { flex: 1; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r19-manual { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; min-height: 56px; margin-top: var(--spacing-md); padding: var(--spacing-sm) 0; border: 0; border-top: 1px solid var(--color-line-tint); background: none; text-align: left; color: var(--color-ink); font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); }
+.r19-manual span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-hand { display: flex; flex-direction: column; align-items: center; margin-top: var(--spacing-xl); padding: var(--spacing-xl) var(--spacing-page); border-radius: var(--rounded-card); background: var(--color-bg); box-shadow: var(--shadow-hairline); text-align: center; }
+.r19-hand__l { display: flex; align-items: center; gap: var(--spacing-md); }
+.r19-hand__l i { width: 40px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--color-ink) 18%, transparent); }
+.r19-hand__p { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-primary); font: var(--font-weight-money) var(--text-caption) / 1 var(--font-money); color: var(--color-ink); }
+.r19-hand__t { margin: var(--spacing-lg) 0 0; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r19-hand__l2 { list-style: none; margin: var(--spacing-md) 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.r19-hand__l2 li { display: flex; gap: var(--spacing-sm); align-items: center; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r19-hand__i { flex: none; width: 18px; height: 18px; color: var(--color-ok); stroke-width: 2.4; }
+/* the bank's own sign-in: a neutral grey sheet in the bank's look (not Pool's), labelled */
+.r15-sheet.r19-banksh { background: #E9EBEE; }
+.r19-bk { display: flex; flex-direction: column; align-items: stretch; padding: var(--spacing-md) var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-xl)); }
+.r19-bk__ex { margin: 0; text-align: center; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: #4A525C; }
+.r19-bk__logo { align-self: center; display: grid; place-items: center; width: 56px; height: 56px; margin-top: var(--spacing-lg); border-radius: 12px; background: #4A525C; color: #fff; font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+.r19-bk__h { margin: var(--spacing-md) 0 var(--spacing-sm); text-align: center; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: #23282E; }
+.r19-bk__h:focus { outline: none; }
+.r19-bk__f { display: flex; flex-direction: column; gap: 4px; margin-top: var(--spacing-md); font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: #4A525C; }
+.r19-bk__f input { height: 44px; padding: 0 var(--spacing-md); border: 1px solid #C9CED4; border-radius: 6px; background: #fff; font: var(--font-weight-body) var(--text-body) / 1 var(--font-body); color: #23282E; }
+.r19-bk__go { height: 48px; margin-top: var(--spacing-xl); border: 0; border-radius: 6px; background: #3A414B; color: #fff; font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); }
+.r19-bk__x { height: 44px; margin-top: var(--spacing-xs); border: 0; background: none; color: #23282E; font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); }
+.r19-accts { list-style: none; margin: var(--spacing-lg) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.r19-acct { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 64px; padding: var(--spacing-sm) var(--spacing-lg) var(--spacing-sm) var(--spacing-md); border: 0; border-radius: var(--rounded-sm); background: var(--color-bg); box-shadow: var(--shadow-hairline); text-align: left; color: var(--color-ink); }
+.r19-acct__t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.r19-acct__t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r19-acct__t span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-radio { flex: none; width: 24px; height: 24px; border-radius: 50%; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-ink) 28%, transparent); }
+.r19-acct[aria-checked="true"] .r19-radio { box-shadow: inset 0 0 0 7px var(--color-ink); }
+.r19-linked { display: grid; place-items: center; margin-top: var(--spacing-xxl); }
+.r19-linked__c { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%; background: var(--color-bg); box-shadow: var(--shadow-float); color: var(--color-ok); }
+.r19-linked__c .r18-i { width: 40px; height: 40px; stroke-width: 2.6; }
+/* back to the add */
+.r19-amt { margin: var(--spacing-md) 0 0; font: var(--font-weight-money) var(--text-money-hero) / var(--leading-money) var(--font-money); color: var(--color-ink); }
+.r19-from { display: flex; align-items: center; gap: var(--spacing-sm); margin: var(--spacing-md) 0 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r18-mp .r19-from { margin-top: var(--spacing-md); }
+.r19-auto { margin-top: var(--spacing-md); }
+.r19-auto .r18-set__t > span + span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-tl { list-style: none; margin: var(--spacing-sm) 0 0; padding: 0 0 0 22px; position: relative; display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.r19-tl::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--color-ink) 14%, transparent); }
+.r19-tl li { position: relative; display: flex; flex-direction: column; gap: 1px; }
+.r19-tl li.r19-tl__x { max-height: 0; opacity: 0; visibility: hidden; margin-top: calc(-1 * var(--spacing-sm)); transform: translateY(-6px); transition: max-height 240ms var(--ease), opacity 200ms var(--ease), transform 240ms var(--ease), margin-top 240ms var(--ease), visibility 240ms; }
+.r19-auto:has([aria-checked="true"]) + .r19-tl li.r19-tl__x { max-height: 48px; opacity: 1; margin-top: 0; transform: none; visibility: visible; }
+.r19-tl::before { transition: opacity 200ms var(--ease); opacity: 0; }
+.r19-auto:has([aria-checked="true"]) + .r19-tl::before { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .r19-tl li.r19-tl__x, .r19-tl::before { transition: none; } }
+.r19-tl li::before { content: ""; position: absolute; left: -21px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--color-sky-3); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-ink) 30%, transparent); }
+.r19-tl li.is-now::before { background: var(--color-ink); box-shadow: none; }
+.r19-tl b { font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink); }
+.r19-tl span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+
+/* ---------- the trust sheet (options 2 and 3) ---------- */
+.r19-tsh { display: flex; flex-direction: column; }
+.r15-sheet.r19-tsh { background: linear-gradient(180deg, var(--color-sky-2) 0, var(--color-sky-3) var(--r19-th, 160px), var(--color-sky-3) 100%); }
+.r15-top.r19-tsh__top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--spacing-sm); }
+.r19-tsh__top > .r15-circ { justify-self: start; }
+.r19-tsh__top > .r19-ex { justify-self: end; }
+.r19-tsh__top .r19-th__t { max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r19-th { flex: none; padding: 0 var(--spacing-page) var(--spacing-sm); }
+.r19-th__t { margin: 0; text-align: center; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r19-bar { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: var(--spacing-sm) 0 0; padding: 0; }
+.r19-bar li { display: block; }
+.r19-bar i { display: block; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--color-ink) 12%, transparent); transition: background-color 240ms var(--ease); }
+.r19-bar li.is-on i { background: color-mix(in srgb, var(--color-ink) 45%, transparent); }
+.r19-bar li.is-done i { background: var(--color-ink); }
+.r19-th--card { display: flex; flex-direction: column; align-items: center; gap: var(--spacing-sm); }
+/* option 3 (19e): the partner's secure component as a framed area in Pool's view: a warm neutral surface (the partner's, never Pool's sky;
+   #ECE7E0 meets the contrast line on sky 2 and sky 3), its standard card, under the card "Secured by our card partner" and, once the bank
+   is linked, the partner's own Show card details and Add to Apple Wallet. Pool's cover (the Pool's photo, your card's line and your name)
+   is an overlay beside the card (19d, iOS Safari); the card holds no blend or transformed layer and Pool never draws its number */
+.r19-pf { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 8px 4px; border-radius: calc(var(--rounded-card) + 8px); background: #ECE7E0; box-shadow: inset 0 0 0 1px rgba(58, 63, 71, .14); }
+.r19-pf__cap { display: flex; align-items: center; gap: 5px; margin: 0; min-height: 22px; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: #4A4F57; }
+.r19-pf__i { width: 14px; height: 14px; }
+.r19-pf.is-loading .r19-pf__cap { animation: r19-pulse 900ms ease-in-out infinite alternate; }
+@keyframes r19-pulse { from { opacity: 1; } to { opacity: .45; } }
+.r19-pf__acts { display: none; width: 100%; gap: 6px; }
+.r19-tsh.is-acts .r19-pf__acts { display: flex; }
+.r19-pf__b { flex: 1; min-width: 0; height: 44px; margin: 0; padding: 0 var(--spacing-sm); border: 0; border-radius: 10px; font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); white-space: nowrap; }
+.r19-pf__b { background: #3A3F47; color: #fff; }
+.r19-cw { position: relative; width: var(--w, 240px); aspect-ratio: 350 / 221; margin: 0 auto; border-radius: var(--rounded-card); box-shadow: var(--shadow-float); }
+.r19-pc { position: absolute; inset: 0; overflow: hidden; contain: paint; isolation: isolate; clip-path: inset(0 round var(--rounded-card)); border-radius: var(--rounded-card);
+  background: linear-gradient(160deg, #24395A 0%, #172B47 55%, #0F1F35 100%); color: #fff; }
+.r19-pc__mark { position: absolute; left: 16px; top: 16px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, .18); }
+.r19-pc__mark i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, .78); }
+.r19-pc__ex { position: absolute; left: 16px; right: 16px; bottom: 14px; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: rgba(255, 255, 255, .86); }
+.r19-pw { position: absolute; inset: 0; z-index: 8; border-radius: var(--rounded-card); }
+/* Pool's cover: the Pool's photo darkened for its words, "Your card for Cabin weekend" at the top and your name at the foot, writing on */
+.r19-pw .r16-cov.r19-cov { justify-content: space-between; align-items: flex-start; padding: 14px 16px 13px; text-align: left; color: #fff;
+  background: linear-gradient(180deg, rgba(15, 31, 53, .34) 0%, rgba(15, 31, 53, .16) 40%, rgba(15, 31, 53, .62) 100%), var(--ph, none) center / cover, #2E5C7E; }
+.r19-cov__t { font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+.r19-cov__n { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); min-height: 22px; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+.r19-brow { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 6px; white-space: nowrap; font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink); pointer-events: none; }
+.r19-chk__c { transition: opacity 240ms var(--ease), transform 240ms var(--ease); }
+.r19-chk__c.is-gone { width: 0; height: 0; opacity: 0; transform: scale(.9); transition: opacity 200ms var(--ease), transform 200ms var(--ease), width 0s 200ms, height 0s 200ms; } /* option 3: the peel is the success; the line moves up under the words */
+.r19-chk:has(.is-gone) .r19-chk__s { margin-top: 0; }
+.r19-tp { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.r19-tp .r19-pg { background: var(--color-sky-3); }
+/* option 3: the covered card needs the deeper sky behind it (white on sky 3 is ΔE00 9.4, on sky 2 18.2): the header holds sky 2 to its
+   foot, and each page picks it up and eases to sky 3 over 64pt, so no seam shows */
+@property --r19-hd { syntax: '<color>'; inherits: true; initial-value: #A9E4FF; }
+.r15-sheet.r19-tsh--3 { --r19-hd: var(--color-sky-2); transition: --r19-hd .5s ease-out;
+  background: linear-gradient(180deg, var(--color-sky-2) 0, var(--r19-hd) var(--r19-th, 160px), var(--color-sky-3) calc(var(--r19-th, 160px) + 64px), var(--color-sky-3) 100%); }
+.r19-tsh--3 .r19-tp .r19-pg { background: linear-gradient(180deg, var(--r19-hd) 0, var(--color-sky-3) 64px, var(--color-sky-3) 100%); }
+/* uncovered, your card is the sky Pool's own water: it reads on sky 3 (ΔE00 about 20), not on sky 2 (10.7) */
+.r15-sheet.r19-tsh--3.is-uncovered { --r19-hd: var(--color-sky-3); }
+@media (prefers-reduced-motion: reduce) { .r15-sheet.r19-tsh--3 { transition: none; } }
+.r19-tp .r19-body { padding-top: var(--spacing-md); }
+.r19-h--s { font-size: var(--text-display-pool); }
+
+/* ---------- the soft ask, the system prompt, Face ID, a person ---------- */
+.r19-askb, .r19-fidb { display: flex; flex-direction: column; align-items: stretch; padding-top: 0; }
+.r19-askb .r17-sun, .r19-fidb .r17-sun { margin-top: var(--spacing-xl); }
+.r19-askb .r18-textbtn, .r19-fidb .r18-textbtn { align-self: center; margin-top: var(--spacing-xs); }
+.r19-notes { list-style: none; margin: var(--spacing-lg) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.r19-note { position: relative; display: flex; align-items: center; gap: var(--spacing-md); padding: var(--spacing-md); border-radius: 20px; background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+.r19-note__f { order: -1; flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
+.r19-note__app { position: absolute; left: 40px; top: 40px; width: 18px; height: 18px; border-radius: 5px; box-shadow: 0 0 0 2px #fff; }
+.r19-note__t { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.r19-note__t b { font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink); }
+.r19-note__t span { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink); }
+.r19-note__w { align-self: flex-start; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-ask__s { margin-top: var(--spacing-md); }
+.r19-sys { position: absolute; inset: 0; z-index: 200; display: grid; place-items: center; background: rgba(23, 43, 71, .22); }
+.r19-sys__b { width: 270px; border-radius: 14px; overflow: hidden; background: rgba(242, 243, 246, .97); text-align: center; box-shadow: var(--shadow-float); }
+.r19-sys__t { margin: 0; padding: 18px var(--spacing-lg) 0; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: #000; }
+.r19-sys__s { margin: 4px 0 0; padding: 0 var(--spacing-lg) var(--spacing-lg); font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: #3c3c43; }
+.r19-sys__r { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid rgba(60, 60, 67, .29); }
+.r19-sys__r button { height: 44px; border: 0; background: none; font: var(--font-weight-body) var(--text-body) / 1 var(--font-body); color: var(--color-sky-link); }
+.r19-sys__r button + button { border-left: 1px solid rgba(60, 60, 67, .29); font-weight: var(--font-weight-body-strong); }
+.r19-fid__g { align-self: center; display: grid; place-items: center; width: 88px; height: 88px; margin-bottom: var(--spacing-lg); border-radius: 26px; background: var(--color-bg); box-shadow: var(--shadow-float); color: var(--color-ink); }
+.r19-fid__g .r18-i { width: 48px; height: 48px; stroke-width: 1.6; }
+.r19-fid__g.is-ok { color: var(--color-ok); }
+.r19-fidb .r18-np__h { text-align: center; }
+.r19-fidb .r19-sub { text-align: center; }
+.r19-fidhud { position: absolute; inset: 0; z-index: 30; display: grid; place-content: center; justify-items: center; gap: var(--spacing-sm); background: rgba(23, 43, 71, .18); }
+.r19-fidhud p { margin: 0; font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink); }
+.r19-fidhud .r19-fid__g { margin: 0; }
+.r19-fidhud.is-ok .r19-fid__g { color: var(--color-ok); }
+.r19-ptop { justify-content: space-between; }
+/* the Pool team (19j; was Mia), centred under the grabber and the header line (the X at the left is the sheet's close; 12pt+ clear of it) */
+.r19-pp { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; margin: var(--spacing-md) var(--spacing-page) 0; text-align: center; }
+.r19-pp img { width: 56px; height: 56px; margin-bottom: var(--spacing-xs); border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--color-bg); }
+.r19-pp b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r19-pp b:focus { outline: none; }
+.r19-pp span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-pchat { display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.r19-pchat__d { margin: var(--spacing-sm) 0 0; text-align: center; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-bub { align-self: flex-start; max-width: 82%; margin: 0; padding: var(--spacing-sm) var(--spacing-md); border-radius: var(--rounded-bubble); background: var(--color-bg); box-shadow: var(--shadow-hairline); font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r19-pcomp { flex: none; display: flex; align-items: center; gap: var(--spacing-sm); padding: var(--spacing-sm) var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-md)); }
+.r19-pcomp .r19-field { flex: 1; margin: 0; height: 44px; border-radius: var(--rounded-full); }
+.r19-psend { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--color-ink); color: #fff; }
+
+/* ---------- a new person's Home: the empty Wallet, "Your card" covered (option 3) ---------- */
+.r19-empty { display: flex; flex-direction: column; align-items: stretch; margin-top: var(--spacing-lg); }
+.r19-empty__h { margin: var(--spacing-xl) 0 0; font: var(--font-weight-display) var(--text-display-pool) / var(--leading-display-pool) var(--font-display); letter-spacing: -.02em; font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; color: var(--color-ink); }
+.r19-slot { display: flex; flex-direction: column; justify-content: center; min-height: 221px; aspect-ratio: 350 / 221; padding: var(--spacing-lg) var(--spacing-lg); border-radius: var(--rounded-card); background: var(--color-sky-2); box-shadow: inset 0 0 0 1px var(--color-line); }
+.r19-slot .r19-empty__h { margin: 0; }
+.r19-slot .r19-sub { margin-top: var(--spacing-xs); }
+.r19-slot .r19-empty__go { margin-top: var(--spacing-lg); }
+#app.r14-behind #s-home .r19-empty__go, #app.r16-behind #s-home .r19-empty__go { visibility: hidden; } /* one sun: the sheet's own, never Home's behind it */
+.r19-yc { display: flex; align-items: flex-start; justify-content: space-between; height: 221px; padding: 8px 8px 0 20px; border-radius: var(--rounded-card); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16); color: #fff; }
+/* 19e: before the check (option 3) the strip is Pool's cover of your card, the Pool's photo darkened; after the check (every option) it is the
+   partner's standard card, ink, with your card's row */
+.r19-yc--cov { background: linear-gradient(180deg, rgba(15, 31, 53, .62) 0, rgba(15, 31, 53, .5) 58px, rgba(15, 31, 53, .3) 100%), var(--ph, none) center 30% / cover, #2E5C7E; }
+.r19-yc--pc { background: linear-gradient(160deg, #24395A 0%, #172B47 55%, #0F1F35 100%); padding-right: 16px; }
+.r19-yc--pc .r19-pc__mark { position: static; margin-top: 8px; }
+.r19-yc__t { display: flex; flex-direction: column; gap: 0; padding-top: 7px; }
+.r19-yc__t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r19-yc__t span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); }
+.r19-yc__go { height: 44px; padding: 0 var(--spacing-md); color: #fff; }
+
+/* ---------- You: the path from step 1 ---------- */
+.r19-you { position: absolute; inset: 0; overflow-y: auto; background: linear-gradient(180deg, var(--color-sky-2) 0, var(--color-sky-3) 40%, var(--color-sky-3) 100%); }
+.r19-you__in { display: flex; flex-direction: column; min-height: 100%; box-sizing: border-box; padding: calc(var(--k-safe-t) + var(--spacing-lg)) var(--spacing-page) 0; }
+.r19-me { display: flex; align-items: center; gap: var(--spacing-md); margin-top: var(--spacing-lg); }
+.r19-me img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #fff; }
+.r19-me > span { display: flex; flex-direction: column; gap: 2px; }
+.r19-me b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r19-me > span > span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-ph { display: flex; align-items: baseline; justify-content: space-between; margin-top: var(--spacing-xxl); }
+.r19-ph__h { margin: 0; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r19-ph__n { font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink); }
+.r19-path { position: relative; flex: 1 0 auto; margin: var(--spacing-lg) 0 0; min-height: calc(var(--rows) * 64px + 140px); } /* it grows to the bottom, so the water reaches it */
+/* the water fills from the bottom up to the gutter under the next step (sky 2 deepening toward sky) */
+.r19-psea { position: absolute; left: calc(-1 * var(--spacing-page)); right: calc(-1 * var(--spacing-page)); top: calc(var(--surf) - 12px); bottom: 0; pointer-events: none; }
+.r19-pline { position: absolute; left: 21px; top: 32px; height: calc((var(--rows) - 1) * 64px); width: 2px; border-radius: 2px; background: color-mix(in srgb, var(--color-ink) 12%, transparent); }
+.r19-pline--in { background: var(--color-ink); }
+.r19-prows { list-style: none; position: relative; margin: 0; padding: 0; }
+.r19-prows li { display: flex; align-items: center; gap: var(--spacing-md); height: 64px; }
+.r19-pn { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin: 0 8px; border-radius: 50%; background: var(--color-sky-3); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--color-ink) 12%, var(--color-sky-3)); }
+.r19-prows li.is-done .r19-pn { background: var(--color-ink); box-shadow: none; color: var(--color-bg); }
+.r19-prows li.is-done .r19-pn .r18-i { width: 16px; height: 16px; stroke-width: 2.6; }
+.r19-prows li.is-next .r19-pn { width: 44px; height: 44px; margin: 0; background: var(--color-sky-3); box-shadow: inset 0 0 0 3px var(--color-ink); }
+.r19-path__t { display: flex; flex-direction: column; gap: 1px; }
+.r19-path__t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r19-path__t span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+
+@media (prefers-reduced-motion: reduce) { .r19-at__ok, .r19-chk__ok, .r19-bar i { transition: none; } }
+
+/* a new person's Home and Discover (the screens sign-up lands on) stay alive to the bottom: sky 2 → sky 3, the page's sun tint kept (the
+   rest of the app's white pages are R21's pass; see r18/STRUCTURE.md's audit). Home eases to sky 3 sooner, so the sky-2 slot reads */
+html.r19-fresh #s-discover { --t-bg: radial-gradient(90% 46% at 100% 0%, rgba(255, 216, 58, .14) 0%, rgba(255, 216, 58, 0) 100%), linear-gradient(180deg, #A9E4FF 0%, #DDF4FF 40%, #DDF4FF 100%); }
+html.r19-fresh #s-home { --t-bg: radial-gradient(90% 46% at 100% 0%, rgba(255, 216, 58, .14) 0%, rgba(255, 216, 58, 0) 100%), linear-gradient(180deg, #A9E4FF 0, #DDF4FF 76px, #DDF4FF 100%); }
+/* option 3: "Your card" shows a 58pt strip behind the Pool's card (the Wallet's back cards show 78) */
+.p11-wallet:has(> .r19-yc) { padding-top: calc((var(--n) - 1) * 78px + 58px); }
+.p11-wallet:has(> .r19-yc) .p10-wcard:not(.r19-yc):not(.p10-wfront) { top: calc(58px + (var(--i) - 1) * 78px); }
+
+/* ---------- 19e · the card partner's rules (r19/FLUZ.md) ---------- */
+/* the birthday's consent line under Continue (one sign-up makes the Pool account and the wallet) */
+.r19-consent { margin: 2px 0 0; text-align: center; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-consent[hidden] { display: none; }
+.r19-consent .r19-tb--in { min-width: 44px; justify-content: center; font-size: var(--text-caption); color: var(--color-ink); }
+/* Confirm your details: the confirmed rows from sign-up (a label over the value, Edit at the right), line-tint hairlines between them */
+.r19-conf { list-style: none; margin: var(--spacing-lg) 0 0; padding: 0; }
+.r19-conf li { display: flex; align-items: center; gap: var(--spacing-sm); min-height: 56px; border-top: 1px solid var(--color-line-tint); }
+.r19-conf li:last-child { border-bottom: 1px solid var(--color-line-tint); }
+.r19-conf--one { margin-top: 6px; }
+.r19-conf__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 6px 0; }
+.r19-conf__l { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-conf__v { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.r19-conf__e { flex: none; min-width: 44px; height: 44px; padding: 0 var(--spacing-sm); font-size: var(--text-secondary); }
+.r19-conf__in { flex: none; align-self: stretch; min-width: 0; margin: 6px 0; height: 44px; }
+/* the mismatch page: Other ways to check */
+.r19-sh { margin: var(--spacing-xl) 0 0; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r19-alts { list-style: none; margin: 4px 0 0; padding: 0; }
+.r19-alts li + li { border-top: 1px solid var(--color-line-tint); }
+.r19-alt { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 60px; padding: var(--spacing-xs) 0; border: 0; background: none; text-align: left; color: var(--color-ink); }
+.r19-alt__i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+.r19-alt__i .r18-i { width: 22px; height: 22px; }
+.r19-alt__t { flex: 1; display: flex; flex-direction: column; gap: 1px; }
+.r19-alt__t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r19-alt__t span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+/* the partner's own check, framed by Pool: its warm neutral area (their standard look), a placeholder of their widget */
+.r19-pz { margin-top: var(--spacing-lg); padding: 10px; border-radius: 22px; background: #ECE7E0; box-shadow: inset 0 0 0 1px rgba(58, 63, 71, .14); }
+.r19-pz__cap { display: flex; align-items: center; gap: 5px; margin: 0 0 8px 4px; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: #4A4F57; }
+.r19-pz__i { width: 14px; height: 14px; }
+.r19-pz__in { display: flex; flex-direction: column; gap: 6px; min-height: 220px; padding: 16px; border-radius: 14px; background: #F7F5F2; box-shadow: inset 0 0 0 1px rgba(58, 63, 71, .12); color: #3A3F47; }
+.r19-pz__in.is-busy { align-items: center; justify-content: center; }
+.r19-pz__h { margin: 0 0 6px; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: #2C3036; }
+.r19-pz__l { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: #4A4F57; }
+.r19-pz__f { display: flex; align-items: center; height: 40px; padding: 0 12px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px rgba(58, 63, 71, .2); font: var(--font-weight-body) var(--text-secondary) / 1 var(--font-body); color: #2C3036; }
+.r19-pz__go { height: 44px; margin-top: 8px; border: 0; border-radius: 8px; background: #3A3F47; color: #fff; font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); }
+/* the linked page in option 3: the Pool's water at the foot of the sheet, under the dock, where the bank's drop lands */
+.r19-pg.has-lsea .r19-dock { z-index: 3; }
+.r19-lsea { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: calc(var(--k-safe-b) + 64px); pointer-events: none; }
+.r19-lsea canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the add: the ready day on the timeline */
+.r19-tl li.is-ready::before { background: var(--color-sky); box-shadow: inset 0 0 0 2px var(--color-ink); }
+.r19-clear { margin-top: var(--spacing-md); }
+/* the Pool page: "+$50 on its way · ready Sun" under the big number (what's ready to spend) */
+.r19-pend { font-weight: var(--font-weight-body-strong); color: var(--color-ink); }
+/* while Pool's cover is on (not peeling), the partner card's words under it are hidden, so only the cover reads */
+.r19-cw:has(.r19-pw:not(.is-peeled):not(.is-peeling)) .r19-pc__ex { visibility: hidden; }
+
+/* ---------- 19f · fix pass 3 (r19/FIXES-3.md) ---------- */
+/* 1 · the partner's frames are white with a 1px ink 14% hairline (no beige); inside their widget, their look in a neutral grey */
+.r19-pz { background: #fff; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent); }
+.r19-pz__in { background: #E9EBEE; box-shadow: none; }
+.r19-pf__cap { color: var(--color-ink-2); }
+.r19-pf__cap[hidden] { display: none; }
+/* 2 · option 3: Pool's own frame around the partner's card, in the Pool's sky, a thin band of the Pool's water at its foot (behind the card:
+   Pool never draws over their card). The sheet is sky 3 under it from the start (the cover now sits on the frame's sky, not the sheet's) */
+.r15-sheet.r19-tsh--3, .r15-sheet.r19-tsh--3.is-uncovered { --r19-hd: var(--color-sky-3); background: var(--color-sky-3); }
+.r19-th--card { position: relative; }
+.r19-pf--pool { width: 100%; padding: 0; gap: 6px; border-radius: 0; background: none; box-shadow: none; }
+.r19-pf__sky { position: relative; width: 100%; box-sizing: border-box; padding: 12px 0 20px; border-radius: calc(var(--rounded-card) + 10px); background: var(--color-sky); }
+.r19-pf__sky::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent); pointer-events: none; }
+.r19-pf__sea { position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: 40px; overflow: hidden; border-radius: 0 0 calc(var(--rounded-card) + 10px) calc(var(--rounded-card) + 10px); clip-path: inset(0 round 0 0 calc(var(--rounded-card) + 10px) calc(var(--rounded-card) + 10px)); pointer-events: none; }
+.r19-pf__sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.r19-pf__sky .r19-cw { z-index: 1; }
+/* while R16's white cover is on, the partner's card under it is hidden (no dark rim) and so is the card's float shadow (the cover has its own) */
+.r19-cw.is-cov { box-shadow: none; }
+.r19-cw.is-cov .r19-pc { visibility: hidden; }
+.r19-pw .r19-cov__n { min-height: 22px; text-shadow: none; }
+.r19-pf--pool .r19-pf__acts { box-sizing: border-box; }
+/* the 56pt row on the bank, account and add steps: "Your card •• 4417 · Secured by our card partner" */
+.r19-crow { display: none; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; height: 56px; padding: 0 14px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent); }
+.r19-tsh.is-row .r19-crow { display: flex; }
+.r19-tsh.is-row .r19-pf--pool { position: absolute; left: var(--spacing-page); right: var(--spacing-page); top: 0; width: auto; visibility: hidden; pointer-events: none; }
+.r19-crow__c { flex: none; width: 40px; height: 25px; border-radius: 5px; background: linear-gradient(160deg, #24395A 0%, #172B47 55%, #0F1F35 100%); }
+.r19-crow__t { display: flex; flex-direction: column; min-width: 0; }
+.r19-crow__t b { font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink); }
+.r19-crow__t span { display: flex; align-items: center; gap: 4px; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+/* 10 · the card's mark: a small labelled wordmark placeholder, not a dot */
+.r19-pc__mark { display: block; width: auto; height: auto; padding: 1px 8px; border-radius: 6px; background: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5);
+  font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: rgba(255, 255, 255, .86); }
+/* 4, 10, 11 · Home's strip: one line, no mark, a button that opens your card */
+.r19-yc--pc { padding: 0; }
+.r19-yc__b { display: flex; align-items: center; width: 100%; height: 58px; min-width: 0; padding: 0 20px; border: 0; border-radius: var(--rounded-card) var(--rounded-card) 0 0; background: none; color: #fff; text-align: left; font: inherit; cursor: pointer; }
+.r19-yc__b b { flex: none; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); white-space: nowrap; }
+.r19-yc__b .r19-yc__s { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: rgba(255, 255, 255, .9); }
+/* 11 · your card's sheet: the partner's frame, white with the hairline, their card and buttons inside */
+.r19-cshb { padding-bottom: calc(var(--k-safe-b) + var(--spacing-xl)); }
+.r19-pf--w { width: 100%; box-sizing: border-box; gap: 10px; margin-top: var(--spacing-lg); padding: 14px 12px 8px; border-radius: 30px; background: #fff; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent); }
+.r19-pf--w .r19-pf__acts { display: flex; }
+/* 12 · "Example" once in the new Home's top row */
+.r19-hex { margin-left: auto; margin-right: var(--spacing-sm); align-self: center; }
+/* 2 · option 3 before the check, Home's "Your card" strip is in the Pool's sky (the frame's colour on the trust sheet; no photo, never a white
+   slab), ink words and a quiet "Get your card" */
+.r19-yc--cov { background: var(--color-sky); color: var(--color-ink); box-shadow: none; }
+.r19-yc--cov .r19-yc__t span { color: var(--color-ink); }
+.r19-yc--cov .r19-yc__go { color: var(--color-ink); }
+
+/* ---------- 19g · Pool draws its own card; the card partner fills in only the digits (r19/CARD.md). &art=partner (html.r19-artp) keeps 19f's
+   face (the partner's standard card in Pool's sky frame) ---------- */
+/* option 3 under Pool's face: no frame (the card carries its own photo and water); while covered the sheet holds sky 2 behind it (19b/19d:
+   white on sky 3 is ΔE00 9.4, on sky 2 18.2) and eases to sky 3 as the cover peels */
+html:not(.r19-artp) .r15-sheet.r19-tsh--3 { --r19-hd: var(--color-sky-2); background: linear-gradient(180deg, var(--color-sky-2) 0, var(--r19-hd) var(--r19-th, 160px), var(--color-sky-3) calc(var(--r19-th, 160px) + 64px), var(--color-sky-3) 100%); }
+html:not(.r19-artp) .r15-sheet.r19-tsh--3.is-uncovered { --r19-hd: var(--color-sky-3); }
+html:not(.r19-artp) .r19-pf__sky { padding: 2px 0 4px; border-radius: 0; background: none; }
+html:not(.r19-artp) .r19-pf__sky::after, html:not(.r19-artp) .r19-pf__sea { display: none; }
+/* Pool's card in its host (19d, the iPhone 15 ghost): the card clips every layer at its root and on each painted layer; no blend layer, nothing
+   transformed; while covered its words, faces and fx are hidden and only its rim shows round R16's white cover */
+.r19-cw .r18-card { box-shadow: none; overflow: hidden; contain: paint; isolation: isolate; clip-path: inset(0 round var(--rounded-card)); }
+.r19-cw .r18-card__mul { display: none; }
+.r19-cw .r18-card__cov, .r19-cw .r18-card__edge, .r19-cw .k-card__in, .r19-cw .r18-card::before { clip-path: inset(0 round var(--rounded-card)); }
+.r19-cw.is-cov .r18-card__cov, .r19-cw.is-cov .k-card__in, .r19-cw.is-cov .r18-card__fx { visibility: hidden; }
+html:not(.r19-artp) .r19-cw.is-cov { box-shadow: var(--shadow-float); }
+.r19-mycard .p8-cbot { opacity: 0; }
+.r19-mycard .r18-card__cb { font: var(--font-weight-body-strong) var(--text-caption) / 1 var(--font-body); }
+.r19-mycard .r18-card__cb [data-w="holder"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the three secure fields (the partner's frames), each a plain box on a flat band of the card's water colour, Figtree, the card's word colour */
+.r19-df { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.r19-df__f { position: absolute; display: flex; align-items: center; height: 24px; padding: 0 7px; border-radius: 6px; background: var(--c, #86CBEB); color: var(--cw, #172B47);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cw, #172B47) 45%, transparent); font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.r19-df__n { left: 16px; bottom: 46px; }
+.r19-df__c { right: 16px; bottom: 12px; }
+.r19-df__e { right: 62px; bottom: 12px; }
+.r18-card.is-details .r18-card__cb [data-w="l4"] { visibility: hidden; }
+.r18-card.is-details .r18-card__cb [data-w="holder"] { max-width: calc(100% - 132px); }
+.r19-pc .r19-df__f { background: #24395A; color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+.r19-pc.is-details .r19-pc__ex { visibility: hidden; }
+/* under the card: Show card details (quiet), the secured line and the board's label while shown, Apple's black button and its line */
+.r19-pf__acts { flex-direction: column; align-items: stretch; gap: 2px; width: 100%; }
+.r19-cshb .r19-pf__acts { display: flex; margin-top: var(--spacing-sm); }
+.r19-dtl { align-self: center; height: 44px; padding: 0 var(--spacing-md); font: var(--font-weight-body-strong) var(--text-secondary) / 1 var(--font-body); color: var(--color-ink); }
+.r19-sec, .r19-dfx, .r19-wline { display: flex; align-items: center; justify-content: center; gap: 5px; margin: 0; text-align: center; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r19-sec[hidden], .r19-dfx[hidden] { display: none; }
+.r19-sec { color: var(--color-ink); }
+.r19-pf__acts .r19-apb { margin: 6px 0 0; }
+.r19-wline { margin-top: 4px; }
+.r19-pf__cap { justify-content: center; }
+/* the card sheet: Pool's card on the sheet, no frame */
+.r19-cw--sh { margin-top: var(--spacing-lg); }
+/* a tiny card: Pool's photo above, its sky water below (the partner's ink under &art=partner) */
+.r19-thumb { flex: none; width: 40px; height: 25px; border-radius: 5px; background: linear-gradient(180deg, transparent 0 50%, var(--color-sky) 50% 100%), var(--ph, none) center 30% / cover, var(--color-sky); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent); }
+.r19-thumb--p { background: linear-gradient(160deg, #24395A 0%, #172B47 55%, #0F1F35 100%); }
+.r19-crow__c { display: none; }
+/* Home's strip: the Pool's sky with a tiny card (the partner's ink under &art=partner) */
+html:not(.r19-artp) .r19-yc--pc { background: var(--color-sky); color: var(--color-ink); box-shadow: none; }
+html:not(.r19-artp) .r19-yc--pc .r19-yc__b { color: var(--color-ink); }
+html:not(.r19-artp) .r19-yc--pc .r19-yc__s { color: var(--color-ink); }
+.r19-yc__b .r19-thumb { width: 34px; height: 21px; margin-right: 8px; }
+html:not(.r19-artp) .r19-yc--pc .r19-yc__b, .r19-yc--pc .r19-yc__b { padding: 0 14px; }
+.r19-wline, .r19-dfx { text-wrap: balance; }
+
+/* ---------- 19h · fix pass 4 (r19/FIXES-4.md) ---------- */
+/* 1, 2 · the secure fields: flat bands of the card's water colour, radius 8, no ring; "Expires" and "CVV" (13) above their values; your name on
+   its own line above the number (never cut); Pool's water rises to hold them; they wipe in after Face ID's 0.6s scrim */
+.r19-df { clip-path: inset(0 100% 0 0); transition: clip-path 280ms var(--ease); }
+.r19-df.is-in { clip-path: inset(0 0 0 0); }
+@media (prefers-reduced-motion: reduce) { .r19-df { transition: none; } }
+.r19-df__f { position: absolute; height: 24px; padding: 0 8px; border-radius: 8px; box-shadow: none; background: var(--c, #86CBEB); }
+.r19-mycard .r19-df__f { background: color-mix(in srgb, var(--c, #86CBEB) 70%, #fff); }
+.r19-df__nm { position: absolute; left: 16px; right: 16px; bottom: 84px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--font-weight-body-strong) var(--text-secondary) / 18px var(--font-body); color: var(--cw, #172B47); }
+.r19-df__n { left: 16px; right: auto; bottom: 56px; }
+.r19-df__g { position: absolute; bottom: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.r19-df__ge { left: 16px; }
+.r19-df__gc { left: 92px; }
+.r19-df__g .r19-df__f { position: static; }
+.r19-df__l { font: var(--font-weight-caption) var(--text-caption) / 16px var(--font-body); color: var(--cw, #172B47); }
+.r19-cw[style*="--w: 200px"] .r19-df__f { height: 20px; }
+.r19-cw[style*="--w: 200px"] .r19-df__nm { bottom: 72px; line-height: 15px; }
+.r19-cw[style*="--w: 200px"] .r19-df__n { bottom: 48px; }
+.r19-cw[style*="--w: 200px"] .r19-df__g { bottom: 8px; }
+.r19-cw[style*="--w: 200px"] .r19-df__l { line-height: 14px; }
+.r18-card.is-details .r18-card__cb { visibility: hidden; }
+.r19-pc .r19-df__f { background: #2A4064; box-shadow: none; }
+.r19-pc .r19-df__nm, .r19-pc .r19-df__l { color: #fff; }
+.r19-fid2 { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; border-radius: var(--rounded-card); background: rgba(23, 43, 71, .55); color: #fff; }
+.r19-fid2 .r18-i, .r19-fid2 svg { width: 44px; height: 44px; stroke: #fff; }
+/* 3 · R15's "Pool" wordmark (Titan One 20), top right, white over the photo; small on the thumbnails */
+.r19-mycard .r18-card__wm { color: #fff; text-shadow: 0 1px 6px rgba(0, 0, 0, .35); }
+.r19-thumb { position: relative; overflow: hidden; }
+.r19-thumb__wm::after { content: "Pool"; } /* drawn, not read: the row and the strip read "Your card •• 4417" */
+.r19-thumb__wm { position: absolute; top: 1px; right: 2px; font: var(--font-weight-money) var(--text-caption) / 1 var(--font-money); color: #fff; transform: scale(.5); transform-origin: top right; text-shadow: 0 0 3px rgba(0, 0, 0, .4); }
+/* 5 · the card sheet in R15's layout: the top row (Details and Freeze at the right), one card, its line, Wallet, the sun "Tap to pay" */
+.r19-csh { display: flex; flex-direction: column; }
+.r19-ctop { margin-top: var(--spacing-md); }
+.r19-cshb { padding-bottom: var(--spacing-md); }
+.r19-cw--sh { margin-top: var(--spacing-lg); }
+.r19-cst { margin: var(--spacing-md) 0 0; text-align: center; font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink); }
+.r19-cst[hidden] { display: none; }
+.r19-cex { margin: 2px 0 0; text-align: center; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r18-card.is-details ~ * {}
+.r19-csh .r19-cshb:has(.is-details) .r19-cex { display: none; }
+.r19-cdock { background: transparent; padding-bottom: calc(var(--k-safe-b) + var(--spacing-lg)); }
+.r19-cdock::before { display: none; }
+.r19-cw.is-frozen::after { content: ""; position: absolute; inset: 0; z-index: 7; border-radius: var(--rounded-card); background: rgba(255, 255, 255, .42); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7); pointer-events: none; }
+.r19-inw { color: var(--color-ink); }
+/* 7 · the partner's mark: plain 13 text, white at 60%, no pill, no ring */
+.r19-pc__mark { padding: 0; border-radius: 0; box-shadow: none; color: rgba(255, 255, 255, .6); }
+
+/* ===================================================================================================================================
+   19i · Add to Apple Wallet. Pool's part is the button's place, the line under it and the card screen after; every screen in between is
+   Apple's (or the card partner's App Clip), drawn as labelled stand-ins in the system font, white as iOS draws them
+   =================================================================================================================================== */
+/* Apple's PKAddPassButton (black), a stand-in: the Wallet icon, "Add to" over "Apple Wallet" */
+.r19-apb { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 52px; margin: var(--spacing-xl) 0 0; padding: 0 var(--spacing-lg); border: 0; border-radius: 10px;
+  background: #000; color: #fff; font-family: var(--sysf, -apple-system, system-ui, sans-serif); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.r19-apb:active { opacity: .78; }
+.r19-apb:focus-visible { outline: 3px solid var(--color-sky-link); outline-offset: 2px; }
+.r19-apb__i { position: relative; flex: none; width: 30px; height: 23px; border-radius: 5px; background: #3A3A3C; overflow: hidden; }
+.r19-apb__i i { position: absolute; left: 3px; right: 3px; height: 7px; border-radius: 2px; }
+.r19-apb__i i:nth-child(1) { top: 2px; background: #2E9BE6; } .r19-apb__i i:nth-child(2) { top: 5px; background: #F5B82E; }
+.r19-apb__i i:nth-child(3) { top: 8px; background: #3CB863; } .r19-apb__i i:nth-child(4) { top: 11px; background: #E9493F; }
+.r19-apb__i::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9px; background: #8E8E93; border-radius: 0 0 5px 5px; }
+.r19-apb__t { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; line-height: 1.05; text-align: left; }
+.r19-apb__t small { font-size: 11px; font-weight: 500; }
+.r19-apb__t b { font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+.r19-cdock .r19-apb--dock { flex: 1; margin: 0; height: 52px; }
+/* the overlay that holds Apple's and the partner's screens */
+.r19-ios { position: absolute; inset: 0; z-index: 400; font-family: var(--sysf, -apple-system, system-ui, sans-serif); color: #000; -webkit-font-smoothing: antialiased; }
+.r19-ios__dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .32); opacity: 0; transition: opacity 240ms cubic-bezier(.2, .9, .25, 1); }
+.r19-ios.is-in .r19-ios__dim { opacity: 1; }
+.r19-ios button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+/* the partner's App Clip card (iOS draws the card; the image, title and subtitle are the partner's) */
+.r19-ac { position: absolute; left: 8px; right: 8px; bottom: calc(var(--k-safe-b) + 8px); border-radius: 30px; overflow: hidden; background: #fff; transform: translateY(calc(100% + 24px));
+  transition: transform 320ms cubic-bezier(.2, .9, .25, 1); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .4); }
+.r19-ios.is-in .r19-ac { transform: none; }
+.r19-ac__img { position: relative; height: 216px; display: grid; place-items: center; background: linear-gradient(160deg, #56657A, #2B3644); }
+.r19-ac__ex { position: absolute; left: 16px; bottom: 10px; margin: 0; font-size: 13px; line-height: 1.25; color: #fff; }
+.r19-ac__x { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; display: grid; place-items: center; color: #fff; }
+.r19-ac__x::before { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: rgba(0, 0, 0, .38); }
+.r19-ac__x .r18-i { position: relative; width: 16px; height: 16px; stroke: #fff; }
+.r19-ac__row { display: flex; align-items: center; gap: 12px; padding: 14px 16px 14px 20px; }
+.r19-ac__tt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.r19-ac__tt b { font-size: 17px; font-weight: 600; line-height: 1.25; }
+.r19-ac__tt span { font-size: 15px; line-height: 1.25; color: #5C5C61; }
+.r19-ac__open { flex: none; min-width: 84px; height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: #0060CC; color: #fff; font-size: 17px; font-weight: 600; }
+.r19-ac__f { margin: 0; padding: 10px 20px calc(16px); border-top: 1px solid #E5E5EA; font-size: 13px; line-height: 1.25; color: #5C5C61; }
+/* the App Clip itself: the partner's screen, with iOS's "Pool" back link at the top left */
+.r19-acp { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: calc(var(--k-safe-t) + 8px) 24px 24px; background: #F2F2F7; text-align: center; }
+.r19-crumb { align-self: flex-start; display: inline-flex; align-items: center; gap: 2px; min-height: 44px; margin-left: -10px; padding: 0 8px; border: 0; background: none; color: #0060CC; font-size: 15px; }
+.r19-crumb .r18-i { width: 18px; height: 18px; stroke: currentColor; }
+.r19-acp__ex { margin: 10px 0 18px; font-size: 13px; line-height: 1.25; color: #5C5C61; }
+.r19-acp__h { margin: 22px 0 0; font-size: 22px; font-weight: 700; line-height: 1.2; }
+.r19-acp__s { margin: 8px 0 0; font-size: 15px; line-height: 1.35; color: #3C3C43; }
+.r19-acp__go { margin-top: 22px; min-height: 50px; padding: 0 28px; border: 0; border-radius: 14px; background: #0060CC; color: #fff; font-size: 17px; font-weight: 600; }
+/* Apple's add-card sheet (a page sheet) */
+.r19-ios__dim--as { z-index: 1; }
+.r19-as { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; top: calc(var(--k-safe-t) + 40px); display: flex; flex-direction: column; border-radius: 12px 12px 0 0; background: #fff;
+  transform: translateY(100%); transition: transform 320ms cubic-bezier(.2, .9, .25, 1); }
+.r19-ios.is-in .r19-as { transform: none; }
+.r19-as__grab { position: absolute; left: 50%; top: 6px; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: #C7C7CC; }
+.r19-as__nav { flex: none; display: flex; align-items: center; height: 52px; padding: 4px 8px 0; }
+.r19-as__lnk { min-height: 44px; padding: 0 12px; border: 0; background: none; color: #0060CC; font-size: 17px; }
+.r19-as__lnk--b { font-weight: 600; }
+.r19-as__body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; padding: 4px 24px 12px; text-align: center; }
+.r19-as__ex { margin: 0 0 14px; font-size: 13px; line-height: 1.25; color: #5C5C61; }
+.r19-as__h { margin: 18px 0 0; font-size: 28px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em; }
+.r19-as__h--t { align-self: stretch; margin-top: 0; text-align: left; }
+.r19-as__p { margin: 10px 0 0; max-width: 300px; font-size: 17px; line-height: 1.35; color: #3C3C43; }
+.r19-as__list { align-self: stretch; margin-top: 24px; border-radius: 12px; background: #F2F2F7; overflow: hidden; text-align: left; }
+.r19-as__row { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 50px; padding: 0 16px; border: 0; background: none; color: #000; font-size: 17px; }
+.r19-as__row + .r19-as__row { box-shadow: inset 0 1px 0 #D9D9DE; }
+.r19-as__ck { width: 20px; height: 20px; stroke: #0060CC; stroke-width: 2.4; opacity: 0; }
+.r19-as__row[aria-checked="true"] .r19-as__ck { opacity: 1; }
+.r19-as__terms { align-self: stretch; margin-top: 14px; padding: 14px 16px; border-radius: 12px; background: #F2F2F7; text-align: left; font-size: 15px; line-height: 1.4; color: #3C3C43; }
+.r19-as__terms p { margin: 0 0 10px; } .r19-as__terms p:last-child { margin: 0; }
+.r19-as__foot { flex: none; padding: 10px 24px calc(var(--k-safe-b) + 18px); }
+.r19-as__foot:empty { display: none; }
+.r19-as__btn { width: 100%; height: 50px; border: 0; border-radius: 14px; background: #0060CC; color: #fff; font-size: 17px; font-weight: 600; }
+.r19-as__two { display: flex; justify-content: space-between; border-top: 1px solid #E5E5EA; padding-top: 6px; margin: 0 -12px; }
+.r19-as__spin { width: 30px; height: 30px; margin-top: 22px; border-radius: 50%; border: 3px solid #D1D1D6; border-top-color: #5C5C61; animation: r19-spin 900ms linear infinite; }
+@keyframes r19-spin { to { transform: rotate(360deg); } }
+.r19-as__ok { display: grid; place-items: center; width: 56px; height: 56px; margin-top: 18px; border-radius: 50%; background: #1F7A35; }
+.r19-as__ok .r18-i { width: 28px; height: 28px; stroke: #fff; stroke-width: 2.6; }
+/* the card in Wallet: the partner's standard design until Pool's own art is approved */
+.r19-wc { position: relative; display: block; flex: none; width: 220px; aspect-ratio: 1.586; border-radius: 12px; background: linear-gradient(160deg, #24395A 0%, #172B47 55%, #0F1F35 100%);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .45); color: #fff; text-align: left; }
+.r19-wc__m { position: absolute; left: 14px; top: 12px; font-size: 13px; font-weight: 600; }
+.r19-wc__n { position: absolute; right: 14px; bottom: 12px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.r19-wc--ac { width: 190px; }
+.r19-wc--app { width: 240px; margin-top: 8px; }
+.r19-wc--ap { width: 300px; margin-top: 18px; }
+/* Apple Pay, presented from Tap to pay (Apple's screen) */
+.r19-ap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding: calc(var(--k-safe-t) + 40px) 24px 24px; background: rgba(0, 0, 0, .9);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); color: #fff; text-align: center; opacity: 0; transition: opacity 240ms cubic-bezier(.2, .9, .25, 1); }
+.r19-ios.is-in .r19-ap { opacity: 1; }
+.r19-ap__ex { margin: 0; font-size: 13px; line-height: 1.25; color: rgba(255, 255, 255, .82); }
+.r19-ap__fid { display: grid; place-items: center; margin-top: 48px; }
+.r19-ap__fid .r18-i { width: 64px; height: 64px; stroke: #fff; stroke-width: 1.6; }
+.r19-ap__h { margin: 22px 0 0; font-size: 22px; font-weight: 600; line-height: 1.2; }
+.r19-ap__s { margin: 6px 0 0; font-size: 15px; line-height: 1.3; color: rgba(255, 255, 255, .82); }
+@media (prefers-reduced-motion: reduce) {
+  .r19-ac, .r19-as, .r19-ap, .r19-ios__dim { transition: opacity 200ms linear; transform: none !important; }
+  .r19-as__spin { animation: none; }
+}
+html.r6-still .r19-ac, html.r6-still .r19-as, html.r6-still .r19-ap, html.r6-still .r19-ios__dim { transition: none !important; }
+.r19-as[tabindex="-1"]:focus { outline: none; } /* 19i: Apple's sheet holds focus while it adds the card; the sheet itself shows no ring */
+
+/* ---------- 19j · his ratings of 18g and R19 (r19/BRIEF-19j.md; FIXES-19j.md) ---------- */
+/* What do you share money for? iOS Settings' selection list: white rows on the sky, an icon, the label, an ink check on the right when picked */
+.r19-share { list-style: none; margin: var(--spacing-lg) 0 0; padding: 0; border-radius: var(--rounded-card); background: var(--color-bg); box-shadow: var(--shadow-hairline); overflow: hidden; }
+.r19-share li { position: relative; }
+.r19-share li + li::before { content: ""; position: absolute; left: 64px; right: 0; top: 0; height: 1px; background: var(--color-line-tint); pointer-events: none; } /* iOS's inset separator, from the label */
+.r19-sh2 { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 56px; padding: 0 var(--spacing-lg) 0 var(--spacing-md); border: 0; background: none; text-align: left; color: var(--color-ink); -webkit-tap-highlight-color: transparent; }
+.r19-sh2:active { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.r19-sh2__i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--color-sky-3); }
+.r19-sh2__i .r18-i { width: 20px; height: 20px; }
+.r19-sh2__t { flex: 1; font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); }
+.r19-sh2__c { flex: none; width: 22px; height: 22px; color: var(--color-ink); opacity: 0; transform: scale(.6); transition: opacity 140ms var(--ease), transform 180ms cubic-bezier(.2, .9, .25, 1.4); }
+.r19-sh2__c .r18-i { width: 22px; height: 22px; stroke-width: 2.4; }
+.r19-sh2[aria-checked="true"] .r19-sh2__c { opacity: 1; transform: none; }
+.r19-sh2[aria-checked="true"] .r19-sh2__t { font-weight: var(--font-weight-body-strong); }
+@media (prefers-reduced-motion: reduce) { .r19-sh2__c { transition: none; } }
+
+/* Kayla's invite as a loose pile (&inv=2): her card, two prints (crisp 3pt white borders, a soft shadow, R17's photo moments), her face as a
+   die-cut sticker, her words in a small bubble. The mess is angles and overlap only */
+.r19-fan.r19-pile { z-index: 1; }
+.r19-pile__it { position: absolute; left: 50%; bottom: 0; transform-origin: 50% 50%; will-change: transform; }
+.r19-pile__card .r18-card { box-shadow: var(--shadow-float); }
+.r19-print { box-sizing: border-box; padding: 3px; border-radius: 7px; background: #fff; box-shadow: 0 1px 2px rgba(23, 43, 71, .14), 0 10px 22px -12px rgba(23, 43, 71, .5); }
+.r19-print img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; user-select: none; -webkit-user-select: none; }
+.r19-print--a img { object-position: 60% 40%; }
+.r19-kstk img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1px 1.5px var(--shadow-ink-float)) drop-shadow(0 6px 10px color-mix(in srgb, var(--color-ink) 18%, transparent)); user-select: none; -webkit-user-select: none; }
+.r19-kbub { width: auto; }
+/* 19k: the card shows its name ("Cabin weekend") again; nothing sits over it */
+.r19-kbub p { box-sizing: border-box; max-width: 128px; margin: 0; padding: 7px 12px; border-radius: 18px 18px 18px 6px; background: var(--color-bg); box-shadow: var(--shadow-hairline), 0 6px 14px -10px rgba(23, 43, 71, .45); text-wrap: balance;
+  font: var(--font-weight-body) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink); }
+
+/* the Pool team chat (the person sheet's shape): Pool's app icon as the group's face, names above each first bubble, Hussam's monogram */
+.r19-pp__app { border-radius: 13px !important; box-shadow: var(--shadow-hairline) !important; }
+.r19-mono { display: grid; place-items: center; background: var(--color-primary, #FFD83A); color: var(--color-ink); font: 700 13px / 1 var(--font-body); }
+.r19-tsc { overflow-y: auto; }
+.r19-tst { padding: 0 0 var(--spacing-md); }
+.r19-team .b-row.is-first:not(.is-me) .b-nm { display: block; }
+.r19-team .b-bub { max-width: 100%; }
+
+/* You: two settings rows above the path (the team chat; on your own, what you share money for) */
+.r19-yrows { list-style: none; margin: var(--spacing-lg) 0 0; padding: 0; border-radius: var(--rounded-card); background: var(--color-bg); box-shadow: var(--shadow-hairline); overflow: hidden; }
+.r19-yrows li + li .r19-yrow { box-shadow: inset 0 1px 0 var(--color-line-tint); }
+.r19-yrow { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 60px; padding: var(--spacing-sm) var(--spacing-md); border: 0; background: none; text-align: left; color: var(--color-ink); }
+.r19-yrow:active { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.r19-yrow__i { flex: none; width: 32px; height: 32px; border-radius: 9px; box-shadow: var(--shadow-hairline); }
+.r19-yrow__g { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--color-sky-3); }
+.r19-yrow__g .r18-i { width: 20px; height: 20px; }
+.r19-yrow__t { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.r19-yrow__t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r19-yrow__t span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Messages: the pinned "Pool team" thread at the top */
+.r19-pin { margin-bottom: 0; }
+.r19-pin__f { border-radius: 12px !important; object-fit: cover; box-shadow: var(--shadow-hairline); }
+.r19-pin__at { display: inline-flex; align-items: center; gap: 3px; }
+.r19-pin__i { width: 13px; height: 13px; stroke-width: 2; }
+
+/* option 3's ready step: Apple's button is the dock's main action, "Not now" and the founder quiet under it */
+.r19-dock .r19-apb--ready { margin: 0; }
+.r19-dock .r19-row2 .r19-tb { flex: 1; }
+
+/* ---------- 19k (FIXES-19k.md) ---------- */
+/* 1 · the team's face is never Drippy: Pool's wordmark tile (sky 2, "Pool" in Titan One, ink, as on the card); a photo when img/team.webp exists */
+.r19-tile2 { display: grid; place-items: center; box-sizing: border-box; background: var(--color-sky-2); color: var(--color-ink); font-family: "Titan One", var(--font-display, sans-serif); font-weight: 400; letter-spacing: 0; line-height: 1; box-shadow: var(--shadow-hairline); }
+.r19-pp .r19-pp__app { width: 56px; height: 56px; margin-bottom: var(--spacing-xs); border-radius: 14px !important; font-size: 20px; }
+.r19-pp img.r19-pp__app { object-fit: cover; }
+.r18-row__f.r19-pin__f.r19-tile2 { width: 44px; height: 44px; border-radius: 12px !important; font-size: 13px; }
+.r19-yrow__i.r19-tile2 { font-size: 13px; }
+/* Hussam's "H": ink on white with a hairline (his photo when img/hussam.webp exists) */
+.r19-mono { background: var(--color-bg, #fff) !important; color: var(--color-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 14%, transparent); }
+/* the verified tick after a team member's name: ink on sky */
+.b-nm .r19-vt { display: inline-block; width: 13px; height: 13px; margin-left: 4px; vertical-align: -2px; }
+.r19-vt circle { fill: var(--color-sky-2); }
+.r19-vt path { fill: none; stroke: var(--color-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* 2 · the pile's one print (the flash photo): its faces sit in the part that shows above and left of the card */
+.r19-print--a img { object-position: 50% 28%; }
+/* 5 · the ask's rows on the sky with line-tint hairlines (19c's list), not in a white box */
+.r19-share { margin-top: var(--spacing-md); border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+.r19-share li + li::before { left: 48px; }
+.r19-sh2 { min-height: 56px; padding: 0; }
+.r19-sh2__i { background: var(--color-sky-2); }
+/* 6 · the Wallet step: Apple's button, the honest line under it (13, ink 2), then Not now and the founder; the actions under the title */
+.r19-dock .r19-wline--dock { margin: 6px 0 0; }
+.r19-acts--pg { margin-top: var(--spacing-sm); align-items: flex-start !important; }
+.r19-acts--pg .r19-dtl { align-self: flex-start; padding-left: 0; padding-right: 0; }
+.r19-acts--pg .r19-sec, .r19-acts--pg .r19-dfx, .r19-acts--pg .r19-wline { justify-content: flex-start; text-align: left; }
+/* 8 · (19l: the soft ask is back to 19i's order and copy; the quiet notifications are cut) */
+.r19-pp .r19-tile2 { font: 400 20px / 1 "Titan One", var(--font-display, sans-serif); color: var(--color-ink); }
+.r19-yrows .r19-tile2 { font: 400 13px / 1 "Titan One", var(--font-display, sans-serif); color: var(--color-ink); }
+.r19-pin .r19-tile2 { font: 400 13px / 1 "Titan One", var(--font-display, sans-serif); color: var(--color-ink); }
+/* 9 · "Pool" at 16 on a card too narrow for 16pt between it and the Pool's name */
+.r18-card__wm.r19-wm16 { font-size: 16px; }
+
+/* ---------- 19l (BRIEF-19l.md) ---------- */
+/* 1 · the pile you play with: pieces you can pick up (a deeper shadow while lifted), splash rings on the water, Jump in's ripple */
+.r19-pile__it { pointer-events: none; }
+.r19-pile__grab { pointer-events: auto; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.r19-pile__grab.is-lift { cursor: grabbing; z-index: 5; }
+.r19-print.is-lift { box-shadow: 0 2px 4px rgba(23, 43, 71, .16), 0 22px 34px -14px rgba(23, 43, 71, .55); }
+.r19-pile__card.is-lift .r18-card { box-shadow: 0 2px 4px rgba(23, 43, 71, .16), 0 26px 40px -16px rgba(23, 43, 71, .5); }
+.r19-kstk.is-lift img { filter: drop-shadow(0 2px 3px var(--shadow-ink-float)) drop-shadow(0 12px 16px color-mix(in srgb, var(--color-ink) 24%, transparent)); }
+.r19-pring { position: absolute; z-index: 2; width: 44px; height: 12px; margin: -6px 0 0 -22px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .7); pointer-events: none; animation: r19-pring 600ms cubic-bezier(.2, .9, .25, 1) both; }
+@keyframes r19-pring { from { transform: scale(.4); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .r19-pring { display: none; } }
+/* 2 · Other, in your words: a field inside its row, where the label was */
+.r19-sh2o { position: relative; }
+.r19-sh2__in { position: absolute; left: 48px; right: 36px; top: 50%; height: 44px; margin-top: -22px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: var(--rounded-field, 12px); background: var(--color-bg); box-shadow: var(--shadow-hairline); font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r19-sh2__in::placeholder { color: var(--color-ink-3); }
+.r19-sh2o.is-edit .r19-sh2__t { visibility: hidden; }
+/* Home's two ways in: Start a Pool, and a quiet Join a Pool under it */
+.r19-slot .r19-empty__join { align-self: center; margin-top: var(--spacing-xs); }
+/* the Join a Pool sheet: two rows on the sky, a quiet way to be added at the foot */
+.r19-joinb { display: flex; flex-direction: column; align-items: stretch; padding-top: 0; }
+.r19-jrows { list-style: none; margin: var(--spacing-md) 0 0; padding: 0; }
+.r19-jrows li + li { border-top: 1px solid var(--color-line-tint); }
+.r19-jrow { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 64px; padding: 0; border: 0; background: none; text-align: left; color: var(--color-ink); -webkit-tap-highlight-color: transparent; }
+.r19-jrow:active { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.r19-jrow__t { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.r19-jrow__t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r19-jrow__t span { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r19-jrow .r19-chev { width: 20px; height: 20px; color: var(--color-ink-3); }
+.r19-jfoot { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-top: var(--spacing-xl); text-align: center; }
+.r19-jfoot__t { margin: 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r19-jshare { display: inline-flex; align-items: center; gap: 6px; height: 44px; }
+.r19-jshare__i { width: 18px; height: 18px; }
+/* the scan stand-in: a light viewfinder (the ID step's), an example code in a frame that turns ink when found */
+.r19-scan__v { height: 260px; }
+.r19-scan__f { display: grid; place-items: center; width: 170px; height: 170px; border-radius: 22px; box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .9); transition: box-shadow 200ms var(--ease); }
+.r19-scan__f.is-ok { box-shadow: inset 0 0 0 3px var(--color-ink); }
+.r19-qr { display: block; width: 116px; height: 116px; padding: 4px; border-radius: 10px; background: #fff; }
+.r19-qr svg { display: block; width: 100%; height: 100%; }
+/* 3 · &os=android: Google's Add to Google Wallet button (the official black pill; a stand-in glyph from simple shapes in Google's four
+   colours, never recoloured), a quiet Samsung Wallet link with &oem=samsung; the partner's page and Google's sheet as labelled stand-ins */
+.r19-gpb { height: 48px; border-radius: 999px; gap: 10px; font-family: Roboto, "Google Sans", system-ui, sans-serif; }
+.r19-gpb__i { position: relative; flex: none; width: 26px; height: 20px; }
+.r19-gpb__i i { position: absolute; left: 0; right: 0; height: 9px; border-radius: 3px; }
+.r19-gpb__i i:nth-child(1) { top: 0; background: #4285F4; } .r19-gpb__i i:nth-child(2) { top: 3.5px; background: #EA4335; }
+.r19-gpb__i i:nth-child(3) { top: 7px; background: #FBBC04; } .r19-gpb__i i:nth-child(4) { top: 10.5px; background: #34A853; }
+.r19-gpb__t { font: 500 16px / 1 Roboto, "Google Sans", system-ui, sans-serif; color: #fff; letter-spacing: 0; }
+/* 19l (judges): Samsung's "Add to Samsung Wallet" badge, a labelled stand-in under Google's button (black, their mark at the left, white words) */
+.r19-spb { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 48px; margin: 8px 0 0; padding: 0 20px; border: 0; border-radius: 12px; background: #000; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.r19-spb__i { position: relative; flex: none; width: 24px; height: 24px; border-radius: 7px; background: linear-gradient(160deg, #3F7CF6, #1428A0); }
+.r19-spb__i i { position: absolute; left: 5px; right: 5px; top: 8px; height: 9px; border-radius: 2.5px; background: #fff; box-shadow: inset 0 -3px 0 #9DB8FF; }
+.r19-spb__t { font: 600 16px/1 Roboto, "Samsung Sharp Sans", system-ui, sans-serif; letter-spacing: 0; white-space: nowrap; }
+.r19-spb:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+/* the partner line on Android's ready step, under the sub (under the card), left as the sub is */
+.r19-wline.r19-wline--pg { justify-content: flex-start; text-align: left; margin: 4px 0 0; }
+/* the card screen's line while the card isn't in Wallet: 14 ink 2, regular */
+.r19-cst.r19-cst--w { font-weight: var(--font-weight-body); color: var(--color-ink-2); }
+.r19-gw { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; box-sizing: border-box; padding: 0 24px; background: #fff; color: #1F1F1F; font-family: Roboto, system-ui, sans-serif; text-align: center; }
+.r19-gw--page { top: 0; bottom: 0; padding-top: 64px; }
+.r19-gw--sheet { bottom: 0; z-index: 2; padding: 10px 24px 28px; border-radius: 28px 28px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, .18); }
+.r19-gw__grab { width: 32px; height: 4px; margin-bottom: 14px; border-radius: 2px; background: #C4C7C5; }
+.r19-gw__back { position: absolute; top: 14px; left: 8px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: #1F1F1F; }
+.r19-gw__back .r18-i { width: 24px; height: 24px; }
+.r19-gw__ex { margin: 0 0 14px; font: 400 13px / 1.3 Roboto, system-ui, sans-serif; color: #5E5E5E; }
+.r19-gw__h { margin: 18px 0 6px; font: 400 22px / 1.25 Roboto, system-ui, sans-serif; color: #1F1F1F; }
+.r19-gw__p { margin: 0; max-width: 300px; font: 400 14px / 1.45 Roboto, system-ui, sans-serif; color: #444746; }
+.r19-gw__btn { min-width: 140px; height: 44px; margin-top: 22px; padding: 0 24px; border: 0; border-radius: 999px; background: #0B57D0; color: #fff; font: 500 14px / 1 Roboto, system-ui, sans-serif; }
+.r19-gw__btn:disabled { opacity: .5; }
+.r19-gw__two { display: flex; justify-content: flex-end; align-items: center; gap: 8px; width: 100%; margin-top: 8px; }
+.r19-gw__lnk { height: 44px; padding: 0 14px; border: 0; background: none; color: #0B57D0; font: 500 14px / 1 Roboto, system-ui, sans-serif; }
+.r19-gw__two .r19-gw__btn { margin-top: 0; }
+.r19-gw__ok { display: grid; place-items: center; width: 44px; height: 44px; margin-top: 18px; border-radius: 50%; background: #0B57D0; color: #fff; }
+.r19-gw__ok .r18-i { width: 24px; height: 24px; stroke: #fff; }
+
+/* 19l: behind the Join and Scan sheets, Home's sun stays in its slot (they have no sun of their own) */
+#app.r19-joinbk #s-home .r19-empty__go { visibility: visible; }
+
+/* ---------- 19m · the empty Home (solo, no Pools yet) on the welcome's own sky and water; &empty=1 example Pools, &empty=2 your picks ---------- */
+#s-home.r19-ehon .k-scroll { overflow: hidden; }
+#s-home.r19-ehon .r19-eh__head { position: relative; z-index: 4; }
+.r19-eh { position: absolute; inset: 0; z-index: 0; overflow: hidden; margin: 0; background: linear-gradient(180deg, var(--color-sky-2) 0, var(--color-sky-3) 40%, var(--color-sky-3) 100%); }
+.r19-eh__t { position: absolute; z-index: 3; left: var(--spacing-page); right: var(--spacing-page); top: 96px; }
+.r19-eh .r19-eh__h { margin: 0; }
+.r19-eh .r19-eh__s { margin: var(--spacing-xs) 0 0; }
+.r19-eh__fan { position: absolute; z-index: 1; left: 0; right: 0; bottom: calc(var(--sea) - var(--dip, 9px)); height: 1px; }
+.r19-eh__it { position: absolute; left: 50%; bottom: 0; transform-origin: 50% 50%; will-change: transform; -webkit-user-select: none; user-select: none; }
+.r19-eh__it.is-lift { z-index: 5; }
+.r19-eh__it.is-lift .r18-card { box-shadow: 0 22px 40px -14px color-mix(in srgb, var(--color-ink) 42%, transparent), 0 2px 6px color-mix(in srgb, var(--color-ink) 12%, transparent); }
+.r19-eh__it:focus-visible { outline: none; }
+.r19-eh__it:focus-visible .r18-card { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--color-ink), var(--shadow-float); }
+.r19-eh__fx { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.r19-eh__dock { position: absolute; z-index: 3; left: var(--spacing-page); right: var(--spacing-page); bottom: calc(var(--k-safe-b) + 10px + var(--k-tab-h) + clamp(8px, (100dvh - 664px) * 0.05 + 8px, 18px)); display: flex; flex-direction: column; align-items: stretch; gap: var(--spacing-xs); will-change: transform; }
+.r19-eh__dock .r17-sun { box-shadow: var(--shadow-float); }
+.r19-eh__dock .r19-empty__join { align-self: center; }
+.r19-eh__face { position: absolute; z-index: 9; right: 12px; top: 10px; width: 38px; height: 38px; border-radius: 50%; object-fit: cover; opacity: 0; transform-origin: 50% 100%; box-shadow: 0 0 0 3px #fff, var(--shadow-float); pointer-events: none; }
+/* option 2's tiles: small Pool cards in the Pool's colour (the water look, no photo), an icon and the pick's name; no amount, no faces */
+.r19-eh .r18-card.r19-ptile .p8-cbot { display: none; }
+.r19-eh .r18-card.r19-ptile .k-card__in { padding: 12px; }
+.r19-eh .r18-card.r19-ptile .k-card__top { display: flex; align-items: center; justify-content: flex-start; gap: 6px; min-width: 0; }
+.r19-eh .r19-ptile .k-card__name { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.r19-ptile__i { flex: none; display: grid; place-items: center; width: 20px; height: 20px; }
+.r19-ptile__i svg { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: reduce) { .r19-eh__it { will-change: auto; } }
+
+/* judge pass 7: option 1's line under the stack, on the water (13; ink, since ink 2 measures under 4.5:1 on the water) */
+.r19-eh__ex { position: absolute; z-index: 3; left: var(--spacing-page); right: var(--spacing-page); margin: 0; text-align: center; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink); pointer-events: none; will-change: transform; }
+/* option 1 keeps its layers while a card is lifted: the back card stays under the front one */
+.r19-eh--1 .r19-eh__it.is-lift { z-index: auto; }
+/* option 2's tiles: the Pool's colour above, the water band (drawn by its fluid) across the bottom */
+.r19-eh .r18-card.r19-ptile.is-water .r18-card__bg { background: var(--c); }
