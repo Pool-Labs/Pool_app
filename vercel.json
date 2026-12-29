@@ -1,0 +1,8 @@
+{
+  "headers": [
+    { "source": "/rate/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/rate", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/(.*)/rate.json", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
+    { "source": "/rate/manifest.webmanifest", "headers": [{ "key": "Content-Type", "value": "application/manifest+json" }, { "key": "Cache-Control", "value": "no-cache" }] }
+  ]
+}

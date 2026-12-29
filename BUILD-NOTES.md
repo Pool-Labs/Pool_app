@@ -142,3 +142,16 @@ The design side of this is in `r19/FLUZ.md` (19e). The build side:
 - **The team's photos come later.** The Pool team chat keeps the Pool wordmark tile until he sends real photos (`img/team.webp`, `img/hussam.webp`).
 - **A second model as judge:** not per round. One fresh-eyes pass from another model (Gemini, from a one-PDF pack) at R21, before the build, if he wants it.
 - **Testing on his phone:** the rating link `/rate/` is a Home Screen web app (full screen, always the latest round). Native testing (real haptics, Apple Wallet, Face ID) starts with TestFlight builds in the build stage.
+
+## Declines: what each card partner code says (R20a; placeholders until sandbox test 3)
+The codes below are placeholders. Test 3 in `FLUZ-SANDBOX.md` records the real reason codes from the decline webhook. Each one maps to one of these five messages, and anything unknown falls back to "Declined at <place> · <amount>" with no reason and no action. The notification is private (only the cardholder's phone). The card screen shows one quiet row at the top with one action. The group never sees a decline.
+| Placeholder code | Notification (title · body) | The card screen's row and its one action |
+|---|---|---|
+| `DECLINE_CARD_LIMIT` (over the card's limit, per purchase or per week) | Declined at Trader Joe's · $64 · Your card's limit is $50 a week. Ask Kayla to raise it. | "Your card's limit is $50 a week, and $32 is left." · **Ask Kayla to raise it** (opens the Pool chat with the ask written; the organiser holds to raise it) |
+| `DECLINE_INSUFFICIENT_BALANCE` (the Pool's balance is below the purchase) | Declined at Trader Joe's · $64 · Cabin weekend has $40 left. Deposit to cover it. | "Cabin weekend has $40 left." · **Deposit** |
+| `DECLINE_MCC_BLOCKED` (the organiser turned off that kind of place) | Declined at Best Buy · $129 · Cards in Cabin weekend don't work for shopping. Ask Kayla. | "Cards in Cabin weekend don't work for shopping." · **Ask Kayla** |
+| `DECLINE_CARD_FROZEN` (the cardholder froze or locked it) | Declined at Trader Joe's · $64 · Your card is frozen. Unfreeze it to pay. | "Your card is frozen." · **Unfreeze** |
+| `DECLINE_FUNDS_PENDING` (the cardholder's deposit hasn't cleared) | Declined at Trader Joe's · $64 · Your $50 deposit is still clearing. Your card works Wed, Dec 30. | "Your $50 deposit is still clearing." · no button, just "Works Wed, Dec 30" (the conservative hold date) |
+| `ACH_RETURN` (not a decline: a deposit the bank sent back; from test 6) | Your $50 deposit came back · Your bank sent it back. Your card is paused until you deposit $50 again. | The same row, the card paused · the sun **Deposit $50**. The group sees only the Pool's total correct itself. |
+- To confirm in test 3: whether the partner tells a per-card limit apart from a merchant-category block, whether "frozen" (paused by us through the API) has its own code, and whether a purchase against money that hasn't cleared declines at all or only shows as pending.
+- Withdrawals (test 6): $3.00 each, to the member's own bank only, capped at their share from Pool's ledger. The arrival date stays labelled as an example until the test gives the real timing.

@@ -1,0 +1,1819 @@
+{
+ "about": "Every id he has rated, kept or cut (R11 to R19). A round's rate.json may not name any of these, as a rating or as a keep-or-cut piece; r20/tools/judge20.py fails a round that does. Regenerate with python3 r20/tools/locked.py.",
+ "rate": {
+  "SWIPE-0": {
+   "label": "Swipe 1, with a nudge",
+   "rounds": [
+    "r11",
+    "r12"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "SWIPE-1": {
+   "label": "Drop it into the pool",
+   "rounds": [
+    "r11",
+    "r12"
+   ],
+   "answers": [
+    {
+     "answer": "yes 6",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "SWIPE-2": {
+   "label": "Fill the card",
+   "rounds": [
+    "r11",
+    "r12"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "OPT-A": {
+   "label": "A · The pool is water",
+   "rounds": [
+    "r12",
+    "r13"
+   ],
+   "answers": []
+  },
+  "OPT-B": {
+   "label": "B · The card is the object",
+   "rounds": [
+    "r12",
+    "r13"
+   ],
+   "answers": []
+  },
+  "OPT-C": {
+   "label": "C · Momentum",
+   "rounds": [
+    "r12",
+    "r13"
+   ],
+   "answers": []
+  },
+  "OPT-1": {
+   "label": "Messages",
+   "rounds": [
+    "r13b",
+    "r13c",
+    "r13c2",
+    "r14",
+    "r18",
+    "r18d",
+    "19b",
+    "19c",
+    "19d",
+    "19e",
+    "19f",
+    "19g",
+    "19h",
+    "19i"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "no",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 8",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "OPT-2": {
+   "label": "Moments first",
+   "rounds": [
+    "r13b",
+    "r13c",
+    "r13c2",
+    "r14",
+    "r18",
+    "r18d",
+    "19b",
+    "19c",
+    "19d",
+    "19e",
+    "19f",
+    "19g",
+    "19h",
+    "19i"
+   ],
+   "answers": [
+    {
+     "answer": "yes 6",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "no 5",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "no 7",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "OPT-3": {
+   "label": "Photo",
+   "rounds": [
+    "r13c",
+    "r13c2",
+    "r14",
+    "r18",
+    "r18d",
+    "19b",
+    "19c",
+    "19d",
+    "19e",
+    "19f",
+    "19g",
+    "19h",
+    "19i"
+   ],
+   "answers": [
+    {
+     "answer": "no 6",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "no 4",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "no",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 8",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "LOCK": {
+   "label": "The card screen, locked",
+   "rounds": [
+    "r15",
+    "r16",
+    "r17d"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "ICE": {
+   "label": "The iced Pool page and its sounds",
+   "rounds": [
+    "r16"
+   ],
+   "answers": []
+  },
+  "THAW": {
+   "label": "The slow thaw",
+   "rounds": [
+    "r16"
+   ],
+   "answers": []
+  },
+  "PATH": {
+   "label": "The path as circles",
+   "rounds": [
+    "r16"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "PHOTO": {
+   "label": "Your photo",
+   "rounds": [
+    "r16"
+   ],
+   "answers": []
+  },
+  "WEAR": {
+   "label": "Wear it or Keep it for later",
+   "rounds": [
+    "r16"
+   ],
+   "answers": []
+  },
+  "FRIEND-MSG": {
+   "label": "Message as the friend’s button",
+   "rounds": [
+    "r17"
+   ],
+   "answers": []
+  },
+  "SEARCH": {
+   "label": "One search as the filter (and no rank row)",
+   "rounds": [
+    "r17"
+   ],
+   "answers": []
+  },
+  "PLANS": {
+   "label": "Your plans",
+   "rounds": [
+    "r17"
+   ],
+   "answers": []
+  },
+  "REMINDERS": {
+   "label": "Reminders and notifications",
+   "rounds": [
+    "r17"
+   ],
+   "answers": []
+  },
+  "MOM": {
+   "label": "The Moments tab",
+   "rounds": [
+    "r17c"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 8",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "FRIEND": {
+   "label": "A friend’s page",
+   "rounds": [
+    "r17c"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 8",
+     "in": "r17/RATINGS.md"
+    },
+    {
+     "answer": "yes 7",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "DX": {
+   "label": "Discover and the light radar",
+   "rounds": [
+    "r17c"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 8",
+     "in": "r17/RATINGS.md"
+    },
+    {
+     "answer": "yes 7",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "JOIN": {
+   "label": "An open Pool and joining it",
+   "rounds": [
+    "r17c",
+    "r18",
+    "r18d",
+    "19l"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
+     "in": "r17/RATINGS.md"
+    },
+    {
+     "answer": "yes",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "ACT-1": {
+   "label": "Option 1 · Make a plan with Nia",
+   "rounds": [
+    "r17d"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "ACT-2": {
+   "label": "Option 2 · Message Nia",
+   "rounds": [
+    "r17d"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "ACT-3": {
+   "label": "Option 3 · Start a Pool with Nia",
+   "rounds": [
+    "r17d"
+   ],
+   "answers": [
+    {
+     "answer": "no",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "RULE": {
+   "label": "Imani: no Pool together, so Start a Pool",
+   "rounds": [
+    "r17d"
+   ],
+   "answers": [
+    {
+     "answer": "no",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "FLT-1": {
+   "label": "Filter 1 · Interest row",
+   "rounds": [
+    "r17g"
+   ],
+   "answers": []
+  },
+  "FLT-2": {
+   "label": "Filter 2 · One search",
+   "rounds": [
+    "r17g"
+   ],
+   "answers": []
+  },
+  "FLT-3": {
+   "label": "Filter 3 · Set it on you",
+   "rounds": [
+    "r17g"
+   ],
+   "answers": []
+  },
+  "NEW": {
+   "label": "Starting a Pool",
+   "rounds": [
+    "r18",
+    "r18d"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "INVITE": {
+   "label": "The link and the invite sheet",
+   "rounds": [
+    "r18",
+    "r18d",
+    "r18f",
+    "19k",
+    "19l"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "DM": {
+   "label": "DMs: the thread, New message, a Pool from a DM",
+   "rounds": [
+    "r18",
+    "r18d"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "MSG": {
+   "label": "The messages button on Moments",
+   "rounds": [
+    "r18",
+    "18h",
+    "18i",
+    "r18f"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "MONEY": {
+   "label": "New Pool · How money works",
+   "rounds": [
+    "r18",
+    "r18f"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "JUMP": {
+   "label": "Jump in (the cannonball) and Set up mine",
+   "rounds": [
+    "r18",
+    "r18f"
+   ],
+   "answers": [
+    {
+     "answer": "yes 6",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "NAME": {
+   "label": "Hangouts (or Public Pools: say which)",
+   "rounds": [
+    "18h",
+    "18i"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "OUTSIDE": {
+   "label": "The invite outside the app: the web page, the link preview, the contrast",
+   "rounds": [
+    "18h",
+    "18i"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "WORDS": {
+   "label": "Add my $50 (or Deposit $50)",
+   "rounds": [
+    "18h",
+    "18i"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "WELCOME": {
+   "label": "The first impression (the welcome)",
+   "rounds": [
+    "19b",
+    "19c",
+    "19d",
+    "19e",
+    "19f",
+    "19g",
+    "19h",
+    "19i"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "QUESTION": {
+   "label": "The one question and its New Pool",
+   "rounds": [
+    "19b",
+    "19c",
+    "19d",
+    "19e",
+    "19f",
+    "19g",
+    "19h",
+    "19i"
+   ],
+   "answers": [
+    {
+     "answer": "yes 5",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "INVITED": {
+   "label": "The invited path",
+   "rounds": [
+    "19b",
+    "19c",
+    "19d",
+    "19e",
+    "19f",
+    "19g",
+    "19h",
+    "19i"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "TRUST": {
+   "label": "The check and the bank screens",
+   "rounds": [
+    "19b",
+    "19c",
+    "19d",
+    "19e",
+    "19f",
+    "19g",
+    "19h",
+    "19i"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "WALLET": {
+   "label": "Add to Apple Wallet",
+   "rounds": [
+    "19i",
+    "19k"
+   ],
+   "answers": [
+    {
+     "answer": "yes",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "ASK": {
+   "label": "What do you share money for (or none: say ask=0)",
+   "rounds": [
+    "19k"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "TEAM": {
+   "label": "Message the founder and the Pool team chat",
+   "rounds": [
+    "19k"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "OPT": {
+   "label": "When the trust moment happens: 1, 2 or 3 (my pick 3)",
+   "rounds": [
+    "19k",
+    "19l"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "GWALLET": {
+   "label": "Add to Google Wallet on Android",
+   "rounds": [
+    "19l"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "EMPTY": {
+   "label": "The empty Home: 1 example Pools or 2 your picks (say which)",
+   "rounds": [
+    "19m"
+   ],
+   "answers": [
+    {
+     "answer": "yes",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes, option 1 (29 Dec)",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  }
+ },
+ "keep": {
+  "tilt": {
+   "label": "flip",
+   "rounds": [
+    "r12",
+    "r15",
+    "r14"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "faces floating on the water": {
+   "label": "cannonball",
+   "rounds": [
+    "r13"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "water at the bottom, 0.3pt per dollar": {
+   "label": "the white bar floating in the water",
+   "rounds": [
+    "r13b"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "one merged page (bubbles, big photo moments, receipt rows)": {
+   "label": "the bar floating inside the water",
+   "rounds": [
+    "r13c",
+    "r13c2"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "follow": {
+   "label": "count",
+   "rounds": [
+    "r14"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "pay": {
+   "label": "Tap to pay",
+   "rounds": [
+    "r15"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "freeze": {
+   "label": "Freeze into ice",
+   "rounds": [
+    "r15"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "present": {
+   "label": "The card lifts in",
+   "rounds": [
+    "r15",
+    "r14"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "details": {
+   "label": "Face ID, then the number",
+   "rounds": [
+    "r15"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "snap": {
+   "label": "Snap the table",
+   "rounds": [
+    "r15"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "spend": {
+   "label": "Your photo and −$64 rise",
+   "rounds": [
+    "r15"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "banner": {
+   "label": "The banner after a tap",
+   "rounds": [
+    "r15"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "faces": {
+   "label": "Faces row: a tap opens their page",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "mini": {
+   "label": "The mini Pool card on every moment",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "stickers": {
+   "label": "Stickers as the reactions (the Pool page’s tray)",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "dbl": {
+   "label": "Double-tap: your sticker slaps on",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "tapback": {
+   "label": "Long-press tapback on money rows",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "live": {
+   "label": "A friend’s add: the drop into the mini card",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "sealed": {
+   "label": "The sealed look moment in the feed",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "friend": {
+   "label": "A friend’s page",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "grid": {
+   "label": "Moments together grid",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "radar": {
+   "label": "The light radar",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "bob": {
+   "label": "Ripples bob the pins (on arrival, a filter change, a refresh)",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "drift": {
+   "label": "Tilt drift of the pins",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "19l",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "vibes": {
+   "label": "One filter: the pull-down menu",
+   "rounds": [
+    "r17c",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "tint": {
+   "label": "The open Pool on its own tint",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "joindrop": {
+   "label": "Joining as the drop",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "rankrow": {
+   "label": "One rank row, never money",
+   "rounds": [
+    "r17c",
+    "r17d",
+    "r17g",
+    "r17"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r17/RATINGS.md"
+    },
+    {
+     "answer": "cut",
+     "in": "r17/RATINGS.md"
+    }
+   ]
+  },
+  "colourdrop": {
+   "label": "The colour drops in",
+   "rounds": [
+    "r18",
+    "r18d"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "facesdrop": {
+   "label": "Faces land on the card",
+   "rounds": [
+    "r18",
+    "r18d"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "intowallet": {
+   "label": "The card glides into the Wallet",
+   "rounds": [
+    "r18",
+    "r18d"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "cardfill": {
+   "label": "Your card fills as you jump in",
+   "rounds": [
+    "r18",
+    "r18d"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "sayhi": {
+   "label": "Say hi with a sticker",
+   "rounds": [
+    "r18",
+    "r18d"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "plusmenu": {
+   "label": "The DM’s + (Start a Pool with Nia)",
+   "rounds": [
+    "r18",
+    "r18d"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "requests": {
+   "label": "Requests from people you share no Pool with",
+   "rounds": [
+    "r18",
+    "r18d"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "dmcard": {
+   "label": "The Pool’s card in the DM",
+   "rounds": [
+    "r18",
+    "r18d"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "often": {
+   "label": "How often (once, weekly, monthly)",
+   "rounds": [
+    "r18",
+    "r18d"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "cannonball": {
+   "label": "The cannonball",
+   "rounds": [
+    "r18",
+    "r18f"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "splashsound": {
+   "label": "The splash sound (Play it with sound on)",
+   "rounds": [
+    "r18",
+    "r18f"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "coverprompt": {
+   "label": "The cover prompt",
+   "rounds": [
+    "r18",
+    "r18f"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "setupmine": {
+   "label": "Set up mine",
+   "rounds": [
+    "r18",
+    "r18f"
+   ],
+   "answers": [
+    {
+     "answer": "keep (renamed Deposit)",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "msgcolor": {
+   "label": "The button’s colour: red, sun or ink (name one in your note)",
+   "rounds": [
+    "r18",
+    "r18f"
+   ],
+   "answers": []
+  },
+  "webwater": {
+   "label": "The web page’s water, the button floating on it",
+   "rounds": [
+    "18h",
+    "18i"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "ogcard": {
+   "label": "The link preview: face and line at the left, the card at the right",
+   "rounds": [
+    "18h",
+    "18i"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "zoomopen": {
+   "label": "Messages grows out of the sun",
+   "rounds": [
+    "18h",
+    "18i"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "facedrop": {
+   "label": "Your face drops into the water",
+   "rounds": [
+    "19b",
+    "19c",
+    "19d",
+    "19e",
+    "19f",
+    "19g",
+    "19h",
+    "19i"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "codefill": {
+   "label": "The code fills in from Messages",
+   "rounds": [
+    "19b",
+    "19c",
+    "19d",
+    "19e",
+    "19f",
+    "19g",
+    "19h",
+    "19i"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "softask": {
+   "label": "Notifications: a soft ask after the first minute",
+   "rounds": [
+    "19b",
+    "19c",
+    "19d",
+    "19e",
+    "19f",
+    "19g",
+    "19h",
+    "19i"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "autotimeline": {
+   "label": "Add automatically’s timeline",
+   "rounds": [
+    "19b",
+    "19c",
+    "19d",
+    "19e",
+    "19f",
+    "19g",
+    "19h",
+    "19i"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "talkperson": {
+   "label": "Talk to a person on every trust screen",
+   "rounds": [
+    "19b",
+    "19c",
+    "19d",
+    "19e",
+    "19f",
+    "19g",
+    "19h",
+    "19i"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "pathstart": {
+   "label": "Your path starts with “On Pool” done",
+   "rounds": [
+    "19b",
+    "19c",
+    "19d",
+    "19e",
+    "19f",
+    "19g",
+    "19h",
+    "19i"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "fancards": {
+   "label": "The welcome’s floating cards",
+   "rounds": [
+    "19b",
+    "19c",
+    "19d",
+    "19e",
+    "19f",
+    "19g",
+    "19h",
+    "19i"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "quiet": {
+   "label": "Notifications arrive quietly from the start",
+   "rounds": [
+    "19k"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "kaylanote": {
+   "label": "Kayla’s note on the pile",
+   "rounds": [
+    "19k"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "sticker": {
+   "label": "Her face as a sticker",
+   "rounds": [
+    "19k"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "teamreply": {
+   "label": "The example teammate reply",
+   "rounds": [
+    "19k"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "toss": {
+   "label": "Drag and toss a piece",
+   "rounds": [
+    "19l"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "wave": {
+   "label": "Tap Kayla’s sticker: she waves",
+   "rounds": [
+    "19l"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "ripple": {
+   "label": "Jump in’s ripple (a white ring to both edges)",
+   "rounds": [
+    "19l"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "facedrops": {
+   "label": "Option 1: a friend’s face drops in, the amount steps up",
+   "rounds": [
+    "19m"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "tiles": {
+   "label": "Option 2: tap a tile to start that Pool",
+   "rounds": [
+    "19m"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "count": {
+   "label": "count",
+   "rounds": [
+    "r14"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "line": {
+   "label": "line",
+   "rounds": [
+    "r14"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "drain": {
+   "label": "drain",
+   "rounds": [
+    "r14"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "twotone": {
+   "label": "twotone",
+   "rounds": [
+    "r14"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "sheet": {
+   "label": "sheet",
+   "rounds": [
+    "r14"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "moment": {
+   "label": "moment",
+   "rounds": [
+    "r14",
+    "r16"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "keep",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "flood": {
+   "label": "flood",
+   "rounds": [
+    "r14"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "covered": {
+   "label": "covered",
+   "rounds": [
+    "r15"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "stack": {
+   "label": "stack",
+   "rounds": [
+    "r15"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "addlift": {
+   "label": "addlift",
+   "rounds": [
+    "r15"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "peel": {
+   "label": "peel",
+   "rounds": [
+    "r16"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "set": {
+   "label": "set",
+   "rounds": [
+    "r16"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "looks": {
+   "label": "looks",
+   "rounds": [
+    "r16"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "streakmark": {
+   "label": "streakmark",
+   "rounds": [
+    "r16"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "frozen": {
+   "label": "frozen",
+   "rounds": [
+    "r16"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "warn": {
+   "label": "warn",
+   "rounds": [
+    "r16"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "buildup": {
+   "label": "buildup",
+   "rounds": [
+    "r16"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "path": {
+   "label": "path",
+   "rounds": [
+    "r16"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "rise": {
+   "label": "rise",
+   "rounds": [
+    "r16"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "wallet": {
+   "label": "wallet",
+   "rounds": [
+    "r16"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  },
+  "dot": {
+   "label": "dot",
+   "rounds": [
+    "r16"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r16/RATINGS.md"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,252 @@
+{
+  "round": "20a",
+  "title": "Money out and money rules",
+  "minutes": 12,
+  "line": "7 things, then 4 quick keep-or-cuts · about 12 minutes",
+  "items": [
+    {
+      "id": "LIMITS",
+      "kind": "pick",
+      "short": "Spending limits",
+      "title": "Kayla sets what cards can spend. Which one, and how good?",
+      "look": "You’re Kayla. Tap $50, try A week or Each purchase, flip a switch, then Save.",
+      "url": "/r20/?s=pool&p=cabin&as=kayla&r20=spending&lim=1",
+      "opts": [
+        {
+          "v": "1",
+          "label": "1 · One rule",
+          "short": "One rule",
+          "q": "lim=1",
+          "url": "/r20/?s=pool&p=cabin&as=kayla&r20=spending&lim=1"
+        },
+        {
+          "v": "2",
+          "label": "2 · Each card",
+          "short": "Each card",
+          "q": "lim=2",
+          "url": "/r20/?s=pool&p=cabin&as=kayla&r20=spending&lim=2"
+        }
+      ],
+      "statesLabel": "Screen",
+      "states": [
+        {
+          "label": "Kayla’s",
+          "url": "/r20/?s=pool&p=cabin&as=kayla&r20=spending"
+        },
+        {
+          "label": "Jordan’s card",
+          "url": "/r20/?s=pool&p=cabin&r20=card"
+        },
+        {
+          "label": "New Pool",
+          "url": "/r20/?s=new&step=4",
+          "before": {
+            "img": "/r20/rate/before-np4.webp",
+            "label": "New Pool, Round 19"
+          }
+        }
+      ]
+    },
+    {
+      "id": "DECLINE",
+      "kind": "rate",
+      "short": "A declined card",
+      "title": "When a card is declined, it says why and what to do. Is it right?",
+      "look": "Tap the notification, then the row’s one action.",
+      "url": "/r20/?s=pool&p=cabin&r20=decline&why=limit",
+      "statesLabel": "Why it was declined",
+      "states": [
+        {
+          "label": "Over limit",
+          "url": "/r20/?s=pool&p=cabin&r20=decline&why=limit"
+        },
+        {
+          "label": "Not enough",
+          "url": "/r20/?s=pool&p=cabin&r20=decline&why=funds"
+        },
+        {
+          "label": "Not here",
+          "url": "/r20/?s=pool&p=cabin&r20=decline&why=place"
+        },
+        {
+          "label": "Frozen",
+          "url": "/r20/?s=pool&p=cabin&r20=decline&why=frozen"
+        },
+        {
+          "label": "Clearing",
+          "url": "/r20/?s=pool&p=cabin&r20=decline&why=pending"
+        },
+        {
+          "label": "Kayla raises it",
+          "url": "/r20/?s=pool&p=cabin&as=kayla&r20=approve"
+        }
+      ]
+    },
+    {
+      "id": "SHARE",
+      "kind": "rate",
+      "short": "Your share and Withdraw",
+      "title": "What’s left comes back the way it came in: you deposited 25%, so 25% of the $340 left ($85) is yours. Does withdrawing it feel right?",
+      "look": "Tap Your share, then Withdraw. The keypad stops at $85.",
+      "url": "/r20/?s=pool&p=cabin&r20=share",
+      "kick": "Your share: 25% of what’s left is yours"
+    },
+    {
+      "id": "LEAVE",
+      "kind": "rate",
+      "short": "Leaving a Pool",
+      "title": "Leaving Cabin weekend. Is it right?",
+      "look": "Tap Leave Pool at the bottom.",
+      "url": "/r20/?s=pool&p=cabin&r20=leave",
+      "statesLabel": "Whose phone",
+      "states": [
+        {
+          "label": "Jordan",
+          "url": "/r20/?s=pool&p=cabin&r20=leave"
+        },
+        {
+          "label": "Kayla",
+          "url": "/r20/?s=pool&p=cabin&as=kayla&r20=leave"
+        }
+      ]
+    },
+    {
+      "id": "ENDING",
+      "kind": "pick",
+      "short": "The end of a Pool",
+      "title": "When a Pool ends, everyone gets a recap and one choice. Which recap, and how good?",
+      "look": "Tap the notification, watch the recap, then choose.",
+      "url": "/r20/?s=pool&p=cabin&r20=ending&end=1",
+      "opts": [
+        {
+          "v": "1",
+          "label": "1 · Drains",
+          "short": "The water drains",
+          "q": "end=1",
+          "url": "/r20/?s=pool&p=cabin&r20=ending&end=1"
+        },
+        {
+          "v": "2",
+          "label": "2 · Stories",
+          "short": "Story pages",
+          "q": "end=2",
+          "url": "/r20/?s=pool&p=cabin&r20=ending&end=2"
+        },
+        {
+          "v": "3",
+          "label": "3 · Pile",
+          "short": "A pile of photos",
+          "q": "end=3",
+          "url": "/r20/?s=pool&p=cabin&r20=ending&end=3"
+        }
+      ],
+      "statesLabel": "Whose phone",
+      "states": [
+        {
+          "label": "Everyone’s recap",
+          "url": "/r20/?s=pool&p=cabin&r20=ending"
+        },
+        {
+          "label": "Kayla ends it",
+          "url": "/r20/?s=pool&p=cabin&as=kayla&r20=end"
+        }
+      ],
+      "kick": "The end of a Pool (the recap)"
+    },
+    {
+      "id": "RETURNED",
+      "kind": "rate",
+      "short": "A deposit sent back",
+      "title": "Your bank sent a $50 deposit back. Only you see why; the group sees only the total correct itself. Is it right?",
+      "look": "Tap the notification, then Deposit $50.",
+      "url": "/r20/?s=pool&p=cabin&r20=returned",
+      "statesLabel": "Whose phone",
+      "states": [
+        {
+          "label": "Jordan",
+          "url": "/r20/?s=pool&p=cabin&r20=returned"
+        },
+        {
+          "label": "The group",
+          "url": "/r20/?s=pool&p=cabin&as=kayla&r20=retgroup"
+        }
+      ],
+      "kick": "A deposit your bank sent back"
+    },
+    {
+      "id": "CARD",
+      "kind": "pick",
+      "short": "Your card",
+      "title": "Your card, with its limit and your share. Freeze or Lock: which one, and how good?",
+      "look": "Tap Freeze (or Lock) at the top right, then Details.",
+      "url": "/r20/?s=pool&p=cabin&r20=card&lock=freeze",
+      "opts": [
+        {
+          "v": "a",
+          "label": "a · Freeze",
+          "short": "Freeze",
+          "q": "lock=freeze",
+          "url": "/r20/?s=pool&p=cabin&r20=card&lock=freeze"
+        },
+        {
+          "v": "b",
+          "label": "b · Lock",
+          "short": "Lock",
+          "q": "lock=lock",
+          "url": "/r20/?s=pool&p=cabin&r20=card&lock=lock"
+        }
+      ],
+      "statesLabel": "Screen",
+      "states": [
+        {
+          "label": "Your card",
+          "url": "/r20/?s=pool&p=cabin&r20=card",
+          "before": {
+            "img": "/r20/rate/before-card.webp",
+            "label": "your card, Round 19"
+          }
+        },
+        {
+          "label": "Card is ready",
+          "url": "/r20/?new=1&path=invited&s=pool&p=cabin&first=1&trust=check",
+          "before": {
+            "img": "/r20/rate/before-ready.webp",
+            "label": "Your card is ready, Round 19"
+          }
+        }
+      ]
+    },
+    {
+      "id": "totaldrop",
+      "kind": "keep",
+      "short": "The total drops with the water",
+      "title": "When someone withdraws, the Pool’s total and its water drop together. Keep it?",
+      "look": "Owen withdraws $60: watch the total and the water.",
+      "url": "/r20/?s=pool&p=cabin&loop=totaldrop"
+    },
+    {
+      "id": "askwritten",
+      "kind": "keep",
+      "short": "The ask writes itself",
+      "title": "After a decline, the ask writes itself in the chat, ready to send. Keep it?",
+      "look": "The ask types itself into the chat.",
+      "url": "/r20/?s=pool&p=cabin&loop=askwritten"
+    },
+    {
+      "id": "limitline",
+      "kind": "keep",
+      "short": "The limit line",
+      "title": "The line under your card moves as you spend. Keep it?",
+      "look": "An $18 spend lands: watch the line under the card.",
+      "url": "/r20/?s=pool&p=cabin&loop=limitline"
+    },
+    {
+      "id": "nextplan",
+      "kind": "keep",
+      "short": "Next plan lands on Home",
+      "title": "Money you keep lands in a new Pool, Next plan, on Home. Keep it?",
+      "look": "Your kept $85 lands in Next plan.",
+      "url": "/r20/?s=home&loop=nextplan"
+    }
+  ]
+}
