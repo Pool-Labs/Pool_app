@@ -1,0 +1,455 @@
+{
+ "groups": [
+  {
+   "name": "Your first minute",
+   "screens": [
+    {
+     "id": "welcome",
+     "name": "Welcome",
+     "url": "/r20d/?s=welcome",
+     "img": "/r20d/rate/scr/welcome.webp"
+    },
+    {
+     "id": "phone",
+     "name": "Your number",
+     "url": "/r20d/?s=signup&at=phone",
+     "img": "/r20d/rate/scr/phone.webp"
+    },
+    {
+     "id": "name",
+     "name": "Your name",
+     "url": "/r20d/?s=signup&at=name",
+     "img": "/r20d/rate/scr/name.webp"
+    },
+    {
+     "id": "face",
+     "name": "Your face",
+     "url": "/r20d/?s=signup&at=face",
+     "img": "/r20d/rate/scr/face.webp"
+    },
+    {
+     "id": "at",
+     "name": "Your @",
+     "url": "/r20d/?s=signup&at=at",
+     "img": "/r20d/rate/scr/at.webp"
+    },
+    {
+     "id": "ask",
+     "name": "What you share money for",
+     "url": "/r20d/?s=signup&at=ask",
+     "img": "/r20d/rate/scr/ask.webp"
+    },
+    {
+     "id": "empty",
+     "name": "Home, no Pools yet",
+     "url": "/r20d/?new=1&s=home",
+     "img": "/r20d/rate/scr/empty.webp"
+    }
+   ]
+  },
+  {
+   "name": "Your card and the check",
+   "screens": [
+    {
+     "id": "why",
+     "name": "Why we check",
+     "url": "/r20d/?new=1&path=invited&s=pool&p=cabin&first=1&trust=why",
+     "img": "/r20d/rate/scr/why.webp"
+    },
+    {
+     "id": "details",
+     "name": "Your details",
+     "url": "/r20d/?new=1&path=invited&s=pool&p=cabin&first=1&trust=details",
+     "img": "/r20d/rate/scr/details.webp"
+    },
+    {
+     "id": "bank",
+     "name": "Your bank",
+     "url": "/r20d/?new=1&path=invited&s=pool&p=cabin&first=1&trust=bank",
+     "img": "/r20d/rate/scr/bank.webp"
+    },
+    {
+     "id": "ready",
+     "name": "Your card is ready",
+     "url": "/r20d/?new=1&path=invited&s=pool&p=cabin&first=1&trust=check",
+     "img": "/r20d/rate/scr/ready.webp"
+    },
+    {
+     "id": "team",
+     "name": "Message the founder",
+     "url": "/r20d/?s=home&r19=person",
+     "img": "/r20d/rate/scr/team.webp"
+    }
+   ]
+  },
+  {
+   "name": "Your Pools",
+   "screens": [
+    {
+     "id": "home",
+     "name": "Pools",
+     "url": "/r20d/?s=home",
+     "img": "/r20d/rate/scr/home.webp"
+    },
+    {
+     "id": "pool",
+     "name": "A Pool",
+     "url": "/r20d/?s=pool&p=fd",
+     "img": "/r20d/rate/scr/pool.webp"
+    },
+    {
+     "id": "pick",
+     "name": "Deposit to which Pool",
+     "url": "/r20d/?s=pick",
+     "img": "/r20d/rate/scr/pick.webp"
+    },
+    {
+     "id": "fill",
+     "name": "Fill the card",
+     "url": "/r20d/?s=review&p=fd&amt=40",
+     "img": "/r20d/rate/scr/fill.webp"
+    },
+    {
+     "id": "peel",
+     "name": "Peel a new look",
+     "url": "/r20d/?s=pool&p=fd&r16=unlock",
+     "img": "/r20d/rate/scr/peel.webp"
+    },
+    {
+     "id": "ice",
+     "name": "A frozen streak",
+     "url": "/r20d/?s=pool&p=fd&r16=freeze",
+     "img": "/r20d/rate/scr/ice.webp"
+    }
+   ]
+  },
+  {
+   "name": "Starting and inviting",
+   "screens": [
+    {
+     "id": "np1",
+     "name": "Name it",
+     "url": "/r20d/?s=new&step=1",
+     "img": "/r20d/rate/scr/np1.webp"
+    },
+    {
+     "id": "np2",
+     "name": "Make it yours",
+     "url": "/r20d/?s=new&step=2",
+     "img": "/r20d/rate/scr/np2.webp"
+    },
+    {
+     "id": "np3",
+     "name": "Who’s in",
+     "url": "/r20d/?s=new&step=3",
+     "img": "/r20d/rate/scr/np3.webp"
+    },
+    {
+     "id": "np4",
+     "name": "How money works",
+     "url": "/r20d/?s=new&step=4",
+     "img": "/r20d/rate/scr/np4.webp"
+    },
+    {
+     "id": "imsg",
+     "name": "The invite in Messages",
+     "url": "/r20d/?s=imsg",
+     "img": "/r20d/rate/scr/imsg.webp"
+    },
+    {
+     "id": "invite",
+     "name": "The invite",
+     "url": "/r20d/?s=invite",
+     "img": "/r20d/rate/scr/invite.webp"
+    },
+    {
+     "id": "web",
+     "name": "The invite without Pool",
+     "url": "/r20d/?s=invite&app=0",
+     "img": "/r20d/rate/scr/web.webp"
+    },
+    {
+     "id": "first",
+     "name": "Just jumped in",
+     "url": "/r20d/?s=pool&p=cabin&first=1",
+     "img": "/r20d/rate/scr/first.webp"
+    }
+   ]
+  },
+  {
+   "name": "Friends and plans",
+   "screens": [
+    {
+     "id": "moments",
+     "name": "Moments",
+     "url": "/r20d/?s=moments",
+     "img": "/r20d/rate/scr/moments.webp"
+    },
+    {
+     "id": "friend",
+     "name": "A friend",
+     "url": "/r20d/?s=friend&who=nia",
+     "img": "/r20d/rate/scr/friend.webp"
+    },
+    {
+     "id": "inbox",
+     "name": "Messages",
+     "url": "/r20d/?s=inbox",
+     "img": "/r20d/rate/scr/inbox.webp"
+    },
+    {
+     "id": "dm",
+     "name": "A chat",
+     "url": "/r20d/?s=dm&who=nia",
+     "img": "/r20d/rate/scr/dm.webp"
+    },
+    {
+     "id": "discover",
+     "name": "Discover",
+     "url": "/r20d/?s=discover",
+     "img": "/r20d/rate/scr/discover.webp"
+    },
+    {
+     "id": "hangout",
+     "name": "A hangout",
+     "url": "/r20d/?s=dx-open",
+     "img": "/r20d/rate/scr/hangout.webp"
+    },
+    {
+     "id": "start",
+     "name": "Start a hangout",
+     "url": "/r20d/?s=dx-start",
+     "img": "/r20d/rate/scr/start.webp"
+    }
+   ]
+  },
+  {
+   "name": "Wallet and paying",
+   "screens": [
+    {
+     "id": "card",
+     "name": "Your card",
+     "url": "/r20d/?s=pool&p=cabin&r20=card",
+     "img": "/r20d/rate/scr/card.webp"
+    },
+    {
+     "id": "ice-card",
+     "name": "A frozen card",
+     "url": "/r20d/?s=pool&p=cabin&r20=card&frozen=1",
+     "img": "/r20d/rate/scr/ice-card.webp"
+    },
+    {
+     "id": "decline",
+     "name": "A declined card",
+     "url": "/r20d/?s=pool&p=cabin&r20=decline&why=place&open=1",
+     "img": "/r20d/rate/scr/decline.webp"
+    },
+    {
+     "id": "pay",
+     "name": "Tap to pay",
+     "url": "/r20d/?s=card&p=fd&r15=pay",
+     "img": "/r20d/rate/scr/pay.webp"
+    },
+    {
+     "id": "tapped",
+     "name": "After you pay",
+     "url": "/r20d/?s=pool&p=fd&r15=tap",
+     "img": "/r20d/rate/scr/tapped.webp"
+    }
+   ]
+  },
+  {
+   "name": "Money out",
+   "screens": [
+    {
+     "id": "settings",
+     "name": "Pool settings",
+     "url": "/r20d/?s=pool&p=cabin&r20=settings",
+     "img": "/r20d/rate/scr/settings.webp"
+    },
+    {
+     "id": "withdraw",
+     "name": "Withdraw",
+     "url": "/r20d/?s=pool&p=cabin&r20=water&amt=40",
+     "img": "/r20d/rate/scr/withdraw.webp"
+    },
+    {
+     "id": "leave",
+     "name": "Leaving a Pool",
+     "url": "/r20d/?s=pool&p=cabin&r20=leave",
+     "img": "/r20d/rate/scr/leave.webp"
+    },
+    {
+     "id": "ending",
+     "name": "A Pool ends",
+     "url": "/r20d/?s=pool&p=cabin&r20=recap",
+     "img": "/r20d/rate/scr/ending.webp"
+    },
+    {
+     "id": "account",
+     "name": "Your Pool account",
+     "url": "/r20d/?s=pool&p=cabin&r20=kept",
+     "img": "/r20d/rate/scr/account.webp"
+    },
+    {
+     "id": "returned",
+     "name": "A deposit sent back",
+     "url": "/r20d/?s=pool&p=cabin&r20=returned&open=1",
+     "img": "/r20d/rate/scr/returned.webp"
+    }
+   ]
+  },
+  {
+   "name": "You",
+   "screens": [
+    {
+     "id": "you",
+     "name": "You",
+     "url": "/r20d/?s=you",
+     "img": "/r20d/rate/scr/you.webp"
+    },
+    {
+     "id": "you-set",
+     "name": "Settings",
+     "url": "/r20d/?s=you&c=settings",
+     "img": "/r20d/rate/scr/you-set.webp"
+    },
+    {
+     "id": "you-money",
+     "name": "Banks and Pool account",
+     "url": "/r20d/?s=you&c=money",
+     "img": "/r20d/rate/scr/you-money.webp"
+    },
+    {
+     "id": "you-cards",
+     "name": "Your cards",
+     "url": "/r20d/?s=you&c=cards",
+     "img": "/r20d/rate/scr/you-cards.webp"
+    },
+    {
+     "id": "you-details",
+     "name": "Your details",
+     "url": "/r20d/?s=you&c=details",
+     "img": "/r20d/rate/scr/you-details.webp"
+    },
+    {
+     "id": "you-privacy",
+     "name": "Privacy and security",
+     "url": "/r20d/?s=you&c=privacy",
+     "img": "/r20d/rate/scr/you-privacy.webp"
+    },
+    {
+     "id": "you-delete",
+     "name": "Delete your account",
+     "url": "/r20d/?s=you&c=delete",
+     "img": "/r20d/rate/scr/you-delete.webp"
+    },
+    {
+     "id": "you-gone",
+     "name": "After you delete",
+     "url": "/r20d/?s=you&c=gone",
+     "img": "/r20d/rate/scr/you-gone.webp"
+    }
+   ]
+  },
+  {
+   "name": "Someone new",
+   "screens": [
+    {
+     "id": "new-moments",
+     "name": "Moments: your photos start it",
+     "url": "/r20d/?new=1&s=home&picks=trips,nights&d=moments&start=1",
+     "img": "/r20d/rate/scr/new-moments.webp"
+    },
+    {
+     "id": "new-moments2",
+     "name": "Moments: examples",
+     "url": "/r20d/?new=1&s=home&picks=trips,nights&d=moments&start=2",
+     "img": "/r20d/rate/scr/new-moments2.webp"
+    },
+    {
+     "id": "new-photos",
+     "name": "After you pick photos",
+     "url": "/r20d/?new=1&s=home&picks=trips,nights&d=moments&start=1&on=next",
+     "img": "/r20d/rate/scr/new-photos.webp"
+    },
+    {
+     "id": "new-messages",
+     "name": "Messages, ready to send",
+     "url": "/r20d/?new=1&s=home&picks=trips,nights&d=inbox",
+     "img": "/r20d/rate/scr/new-messages.webp"
+    },
+    {
+     "id": "new-discover",
+     "name": "Discover, three to start",
+     "url": "/r20d/?new=1&s=home&picks=trips,nights&d=discover",
+     "img": "/r20d/rate/scr/new-discover.webp"
+    }
+   ]
+  },
+  {
+   "name": "Notifications",
+   "screens": [
+    {
+     "id": "alerts",
+     "name": "On your Lock Screen",
+     "url": "/r20d/?s=home&c=lock",
+     "img": "/r20d/rate/scr/alerts.webp"
+    },
+    {
+     "id": "alerts-hold",
+     "name": "Held open",
+     "url": "/r20d/?s=home&c=lock&hold=spend",
+     "img": "/r20d/rate/scr/alerts-hold.webp"
+    },
+    {
+     "id": "alerts-live",
+     "name": "A plan tonight",
+     "url": "/r20d/?s=home&c=lock&live=1",
+     "img": "/r20d/rate/scr/alerts-live.webp"
+    },
+    {
+     "id": "alerts-set",
+     "name": "What you hear about",
+     "url": "/r20d/?s=you&c=notif",
+     "img": "/r20d/rate/scr/alerts-set.webp"
+    }
+   ]
+  },
+  {
+   "name": "Opening Pool and trouble",
+   "screens": [
+    {
+     "id": "opening",
+     "name": "Tap Pool to open it",
+     "url": "/r20d/?s=home&d=open",
+     "img": "/r20d/rate/scr/opening.webp"
+    },
+    {
+     "id": "caught",
+     "name": "All caught up",
+     "url": "/r20d/?s=moments&c=caught",
+     "img": "/r20d/rate/scr/caught.webp"
+    },
+    {
+     "id": "offline",
+     "name": "Offline",
+     "url": "/r20d/?s=home&c=offline",
+     "img": "/r20d/rate/scr/offline.webp"
+    },
+    {
+     "id": "bank-out",
+     "name": "Bank signed out",
+     "url": "/r20d/?s=you&c=bank",
+     "img": "/r20d/rate/scr/bank-out.webp"
+    },
+    {
+     "id": "pending",
+     "name": "A pending payment",
+     "url": "/r20d/?s=pool&p=cabin&c=pending",
+     "img": "/r20d/rate/scr/pending.webp"
+    }
+   ]
+  }
+ ]
+}

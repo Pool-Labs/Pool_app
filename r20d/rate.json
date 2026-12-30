@@ -1,0 +1,131 @@
+{
+ "round": "20d",
+ "title": "Never empty",
+ "minutes": 5,
+ "line": "3 things, then 2 quick keep-or-cuts · about 5 minutes",
+ "items": [
+  {
+   "id": "START",
+   "kind": "pick",
+   "short": "A new person’s Moments",
+   "title": "Someone new said they share money for trips and nights out. What do they see on Moments, so it’s never empty?",
+   "look": "Drag and flick the photos, then choose a few of your own. They stay on this phone.",
+   "url": "/r20d/?new=1&s=home&picks=trips,nights&d=moments",
+   "opts": [
+    {
+     "v": "1",
+     "label": "1 · Your photos start it",
+     "short": "Your photos",
+     "q": "start=1",
+     "url": "/r20d/?new=1&s=home&picks=trips,nights&d=moments&start=1"
+    },
+    {
+     "v": "2",
+     "label": "2 · Examples",
+     "short": "Examples",
+     "q": "start=2",
+     "url": "/r20d/?new=1&s=home&picks=trips,nights&d=moments&start=2"
+    }
+   ],
+   "before": {
+    "img": "/r20d/rate/before-moments.webp",
+    "label": "Round 20c"
+   },
+   "statesLabel": "When",
+   "states": [
+    {
+     "label": "First time",
+     "url": "/r20d/?new=1&s=home&picks=trips,nights&d=moments",
+     "look": "1: drag and flick the photos, then choose some of yours (they stay on this phone). 2: scroll the examples."
+    },
+    {
+     "label": "Then",
+     "url": "/r20d/?new=1&s=home&picks=trips,nights&d=moments&on=next",
+     "look": "1: tap a photo, say who’s in it. 2: watch the first real moment push the examples away."
+    }
+   ]
+  },
+  {
+   "id": "OPENING",
+   "kind": "rate",
+   "short": "Opening Pool",
+   "title": "You tap Pool on your phone. This is the second before the new numbers arrive. Is it right?",
+   "look": "Tap the Pool icon. Then watch the water and Friday dinners.",
+   "url": "/r20d/?s=home&d=open",
+   "replay": true,
+   "statesLabel": "Which",
+   "before": {
+    "img": "/r20d/rate/before-load.webp",
+    "label": "Round 20c"
+   },
+   "states": [
+    {
+     "label": "Opening it",
+     "url": "/r20d/?s=home&d=open",
+     "look": "Tap the Pool icon. You see what you saw last, then Jules’s $40 drops in."
+    },
+    {
+     "label": "Slow internet",
+     "url": "/r20d/?s=home&d=open&net=slow",
+     "look": "Tap the Pool icon. After 3 seconds one line says it’s slow."
+    },
+    {
+     "label": "First time on a phone",
+     "url": "/r20d/?s=home&d=open&net=first",
+     "look": "Tap the Pool icon. Nothing is saved on this phone yet."
+    },
+    {
+     "label": "Most apps: a spinner",
+     "url": "/r20d/?s=home&d=open&net=before",
+     "look": "Tap the Pool icon. This is what we’re avoiding."
+    }
+   ]
+  },
+  {
+   "id": "LIQUID",
+   "kind": "rate",
+   "short": "Notifications in the Pool’s water",
+   "title": "Press and hold a notification and it opens in the Pool’s own water. Right?",
+   "look": "Press and hold the top one, then hold Spring trip. Send a sticker.",
+   "url": "/r20d/?s=home&c=lock",
+   "replay": true,
+   "statesLabel": "Which",
+   "states": [
+    {
+     "label": "Press and hold",
+     "url": "/r20d/?s=home&c=lock",
+     "look": "Press and hold Friday dinners, then Spring trip. Try Send a sticker."
+    },
+    {
+     "label": "A plan tonight",
+     "url": "/r20d/?s=home&c=lock&live=1",
+     "look": "Dinner is tonight, so it stays on the Lock Screen. Tap I’m here."
+    }
+   ]
+  },
+  {
+   "id": "readymsgs",
+   "kind": "keep",
+   "short": "Messages, already written",
+   "title": "New in Messages: pick a person and their message is ready to send. Keep it?",
+   "look": "Tap Your trip people, pick someone, then Send.",
+   "url": "/r20d/?new=1&s=home&picks=trips,nights&d=inbox",
+   "before": {
+    "img": "/r20d/rate/before-inbox.webp",
+    "label": "Round 20c"
+   }
+  },
+  {
+   "id": "hangideas",
+   "kind": "keep",
+   "short": "Discover, three to start",
+   "title": "Nothing nearby yet: three hangouts to start, from their answers. Keep it?",
+   "look": "Tap one.",
+   "url": "/r20d/?new=1&s=home&picks=trips,nights&d=discover",
+   "before": {
+    "img": "/r20d/rate/before-discover.webp",
+    "label": "Round 20c"
+   }
+  }
+ ]
+}

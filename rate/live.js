@@ -37,6 +37,7 @@
   var I_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 11v5.5M12 7.6v.1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
   var TILT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="3.5" width="9" height="17" rx="2.2" transform="rotate(-18 12 12)" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M4 16.5a8.5 8.5 0 0 0 3 3.5M20 7.5a8.5 8.5 0 0 0-3-3.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>';
   var DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var AGAIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7M7.3 3.8v3.8h3.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function optsHTML() {
     if (IT.kind !== 'pick') { return ''; }
     var p = curPick();
@@ -58,6 +59,7 @@
     return '<div class="pr-bar__r">' + (KEEP ? '' : '<button type="button" class="pr-ib" id="prinfo" aria-label="Rate this, and what to try">' + I_SVG + '</button>') +
       '<button type="button" class="pr-pill" id="prpill" aria-haspopup="dialog"><span>' + esc(R.count(RJ, I)) + '</span><i aria-hidden="true"></i><b>' + (KEEP ? 'Keep or cut' : 'Rate') + '</b></button>' +
       optsHTML() + statesHTML(asMenu) +
+      (IT.replay ? '<button type="button" class="pr-chip2 pr-again" id="pragain" aria-label="Play it again">' + AGAIN + '</button>' : '') + /* 20d: a thing that plays once can be played again (the Mac has Start over) */
       (bef() ? '<button type="button" class="pr-chip2 pr-bef2" id="prbefore" aria-label="Hold to see the screen before">Before</button>' : '') +
       '<button type="button" class="pr-chip2 pr-tilt" id="prtilt" hidden>' + TILT_SVG + 'Turn on tilt</button></div>';
   }
@@ -180,6 +182,7 @@
       var o = e.target.closest('.pr-opt__b'); if (o) { var p = o.getAttribute('data-opt'); if (p !== curPick()) { pick(p); } return; }
       var b = e.target.closest('.pr-seg2__b'); if (!b) { return; } var s = +b.getAttribute('data-state'); if (s === curState()) { return; } R.tick(); log('state:' + s); swap(null, s, false);
     });
+    var ag = document.getElementById('pragain'); if (ag) { ag.addEventListener('click', function () { R.tick(); log('again'); swap(curPick(), curState(), false); }); }
     var bf = document.getElementById('prbefore'); if (bf) { holdBefore(bf); }
     tiltBtn();
   }
