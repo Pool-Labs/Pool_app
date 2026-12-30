@@ -421,10 +421,8 @@
    "answers": []
   },
   "MSG": {
-   "label": "The messages button on Moments",
+   "label": "The Messages sun (name 1, 2 or 3 in your note)",
    "rounds": [
-    "r18",
-    "18h",
     "18i",
     "r18f"
    ],
@@ -439,56 +437,9 @@
     }
    ]
   },
-  "MONEY": {
-   "label": "New Pool · How money works",
-   "rounds": [
-    "r18",
-    "r18f"
-   ],
-   "answers": [
-    {
-     "answer": "yes 8",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "INVITE": {
-   "label": "The invite: its colour, no cover, the cover prompt",
-   "rounds": [
-    "r18",
-    "r18d",
-    "r18f",
-    "19k",
-    "19l"
-   ],
-   "answers": [
-    {
-     "answer": "yes 8",
-     "in": "DESIGN-PLAN.md"
-    },
-    {
-     "answer": "yes 7",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "JUMP": {
-   "label": "Jump in (the cannonball) and Set up mine",
-   "rounds": [
-    "r18",
-    "r18f"
-   ],
-   "answers": [
-    {
-     "answer": "yes 6",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
   "NAME": {
    "label": "Hangouts (or Public Pools: say which)",
    "rounds": [
-    "18h",
     "18i"
    ],
    "answers": [
@@ -501,7 +452,6 @@
   "OUTSIDE": {
    "label": "The invite outside the app: the web page, the link preview, the contrast",
    "rounds": [
-    "18h",
     "18i"
    ],
    "answers": [
@@ -514,7 +464,6 @@
   "WORDS": {
    "label": "Add my $50 (or Deposit $50)",
    "rounds": [
-    "18h",
     "18i"
    ],
    "answers": [
@@ -536,6 +485,25 @@
     }
    ]
   },
+  "INVITE": {
+   "label": "The link and the invite sheet",
+   "rounds": [
+    "r18d",
+    "r18f",
+    "19k",
+    "19l"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
   "DM": {
    "label": "DMs: the thread, New message, a Pool from a DM",
    "rounds": [
@@ -544,6 +512,30 @@
    "answers": [
     {
      "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "MONEY": {
+   "label": "New Pool · How money works",
+   "rounds": [
+    "r18f"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "JUMP": {
+   "label": "Jump in (the cannonball) and Set up mine",
+   "rounds": [
+    "r18f"
+   ],
+   "answers": [
+    {
+     "answer": "yes 6",
      "in": "DESIGN-PLAN.md"
     }
    ]
@@ -859,6 +851,98 @@
     {
      "answer": "yes 7",
      "in": "r20b/RATINGS.md"
+    }
+   ]
+  },
+  "YOU": {
+   "label": "Where settings live",
+   "rounds": [
+    "20c"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7, option 1 (20c)",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "SETTINGS": {
+   "label": "Settings",
+   "rounds": [
+    "20c"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "r20c/RATINGS.md"
+    }
+   ]
+  },
+  "DELETE": {
+   "label": "Deleting your account",
+   "rounds": [
+    "20c"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8",
+     "in": "r20c/RATINGS.md"
+    }
+   ]
+  },
+  "ALERTS": {
+   "label": "Notifications",
+   "rounds": [
+    "20c"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "r20c/RATINGS.md"
+    }
+   ]
+  },
+  "BLANK": {
+   "label": "Nothing here yet",
+   "rounds": [
+    "20c"
+   ],
+   "answers": [
+    {
+     "answer": "no",
+     "in": "r20c/RATINGS.md"
+    },
+    {
+     "answer": "no, redo (20c)",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "LOADING": {
+   "label": "Loading",
+   "rounds": [
+    "20c"
+   ],
+   "answers": [
+    {
+     "answer": "no",
+     "in": "r20c/RATINGS.md"
+    },
+    {
+     "answer": "no, he did not see what it was (20c)",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "TROUBLE": {
+   "label": "When something goes wrong",
+   "rounds": [
+    "20c"
+   ],
+   "answers": [
+    {
+     "answer": "yes",
+     "in": "r20c/RATINGS.md"
     }
    ]
   }
@@ -1255,70 +1339,9 @@
     }
    ]
   },
-  "cannonball": {
-   "label": "The cannonball",
-   "rounds": [
-    "r18",
-    "r18f"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "splashsound": {
-   "label": "The splash sound (Play it with sound on)",
-   "rounds": [
-    "r18",
-    "r18f"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "coverprompt": {
-   "label": "The cover prompt",
-   "rounds": [
-    "r18",
-    "r18f"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "setupmine": {
-   "label": "Set up mine",
-   "rounds": [
-    "r18",
-    "r18f"
-   ],
-   "answers": [
-    {
-     "answer": "keep (renamed Deposit)",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "msgcolor": {
-   "label": "The button’s colour: red, sun or ink (name one in your note)",
-   "rounds": [
-    "r18",
-    "r18f"
-   ],
-   "answers": []
-  },
   "webwater": {
    "label": "The web page’s water, the button floating on it",
    "rounds": [
-    "18h",
     "18i"
    ],
    "answers": [
@@ -1331,7 +1354,6 @@
   "ogcard": {
    "label": "The link preview: face and line at the left, the card at the right",
    "rounds": [
-    "18h",
     "18i"
    ],
    "answers": [
@@ -1344,7 +1366,6 @@
   "zoomopen": {
    "label": "Messages grows out of the sun",
    "rounds": [
-    "18h",
     "18i"
    ],
    "answers": [
@@ -1470,6 +1491,61 @@
      "in": "DESIGN-PLAN.md"
     }
    ]
+  },
+  "cannonball": {
+   "label": "The cannonball",
+   "rounds": [
+    "r18f"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "splashsound": {
+   "label": "The splash sound (Play it with sound on)",
+   "rounds": [
+    "r18f"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "coverprompt": {
+   "label": "The cover prompt",
+   "rounds": [
+    "r18f"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "setupmine": {
+   "label": "Set up mine",
+   "rounds": [
+    "r18f"
+   ],
+   "answers": [
+    {
+     "answer": "keep (renamed Deposit)",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "msgcolor": {
+   "label": "The button’s colour: red, sun or ink (name one in your note)",
+   "rounds": [
+    "r18f"
+   ],
+   "answers": []
   },
   "facedrop": {
    "label": "Your face drops into the water",
@@ -1773,6 +1849,30 @@
     {
      "answer": "cut",
      "in": "r20/RATINGS.md"
+    }
+   ]
+  },
+  "stillwater": {
+   "label": "The water rests offline",
+   "rounds": [
+    "20c"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r20c/RATINGS.md"
+    }
+   ]
+  },
+  "feedend": {
+   "label": "Moments ends in the water",
+   "rounds": [
+    "20c"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r20c/RATINGS.md"
     }
    ]
   },

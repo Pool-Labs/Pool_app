@@ -1,6 +1,6 @@
 /* Pool · Round 20c · You, notifications and the states (30 Dec 2026). On top of r20.js; every sheet, row, button and Face ID is R20's (R20.kit),
    pushed pages are R18's, the water is R12's.
-     1 · YOU        where settings live (&you=1 a gear on You, as Threads and Instagram; &you=2 You is the list, as Cash App's account page)
+     1 · YOU        a gear on You opens settings, as Threads and Instagram (his pick, yes 7; You as a list left the build)
      2 · SETTINGS   the list, Banks and Pool account together, your cards, your details, privacy, sign out (&c=settings|money|cards|details|privacy)
      3 · DELETE     inside the app (Apple's rule): your money comes out first, one confirm, 30 days to come back (&c=delete, &have=money|clearing|none)
      4 · ALERTS     the Lock Screen, grouped by Pool, each one opens its exact place (&c=lock); the settings (&c=notif)
@@ -12,7 +12,7 @@
 (function () {
   'use strict';
   var qs = new URLSearchParams(location.search), html = document.documentElement;
-  var C = qs.get('c') || '', YOU = qs.get('you') === '2' ? '2' : '1', HAVE = /^(clearing|none)$/.test(qs.get('have') || '') ? qs.get('have') : 'money';
+  var C = qs.get('c') || '', HAVE = /^(clearing|none)$/.test(qs.get('have') || '') ? qs.get('have') : 'money';
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function sec(n) { return document.getElementById('s-' + n); }
   var X, S, D, Q, KT, R18, esc, hap, wait, tween, ready = false, calm = false, LOG = [];
@@ -54,8 +54,6 @@
   var NOW = false; /* a deep link puts its pages up with no slide */
 
   /* ---------- 1 · YOU ---------- */
-  var VIEW = 'acct'; /* option 2: the list, or the Droplets page pushed from it */
-  function nextLine() { var ST = window.R16.ST; return ST.sealed40 ? 'A new droplet is ready to peel' : '4 moments to your next droplet'; }
   function personRow(cls, act) { var m = ME(); return '<' + (act ? 'button type="button" data-c20="details"' : 'div') + ' class="c-me ' + cls + '"><img src="' + m.face + '" alt=""><span><b>' + m.full + '</b><span>' + m.at + ' · Example</span></span>' + (act ? chev() : '') + '</' + (act ? 'button' : 'div') + '>'; }
   function moneyRows() {
     return [r({ act: 'money', lead: gl('bank'), l: 'Banks and Pool account', v: Q.usd(KEPT()) }), r({ act: 'cards', lead: gl('card'), l: 'Your cards', v: D.pools.length })];
@@ -72,24 +70,9 @@
   function you(s, keep) {
     if (!init() || html.classList.contains('c-fresh')) { return; }
     var b = $('.r16-you', s); if (!b) { return; }
-    if (YOU === '1') {
-      b.insertAdjacentHTML('afterbegin', '<div class="c-yh"><div class="p8-head"><h1 class="k-title">You</h1><button type="button" class="k-ibtn p8-ibtn c-gear" data-c20="settings" aria-label="Settings">' + gl('gear') + '</button></div>' + personRow('') + '</div>');
-      var t = $('#r16yt', s); t.outerHTML = '<h2 class="r18-np__h" id="r16yt">Your Droplets</h2>';
-      if (window.R16.ST.sealed40) { $('.r16-yhead', s).insertAdjacentHTML('beforeend', '<ul class="c-g c-wait"><li><button type="button" class="c-r" data-c20="peel"><span class="c-r__i"><span class="c-peel" aria-hidden="true"></span></span><span class="c-r__t"><span>New droplet</span><span class="c-r__s">Ready to peel</span></span>' + chev() + '</button></li></ul>'); }
-      return;
-    }
-    /* option 2: the list lies over the Droplets page; its first row slides it away, as a push */
-    b.insertAdjacentHTML('afterbegin', '<div class="c-dback"><button type="button" class="r17-back" data-c20="toacct" aria-label="Back to You">' + R18.gl('back') + '<span>You</span></button></div>');
-    var o = document.createElement('div'); o.className = 'c-acct'; o.id = 'cacct'; if (VIEW === 'drops') { o.hidden = true; }
-    o.innerHTML = '<div class="c-acct__in"><h1 class="k-title">You</h1>' + group([personRow('c-me--row', true)]) +
-      group(['<button type="button" class="c-r c-r--l" data-c20="drops"><span class="c-r__i"><span class="r20-ready__w" id="cdw" aria-hidden="true"></span></span><span class="c-r__t"><span>Your Droplets</span><span class="c-r__s">' + nextLine() + '</span></span>' + chev() + '</button>']) +
-      group(moneyRows()) + group(setRows()) + group(helpRows()) + outRows() + '</div>';
-    s.appendChild(o); water($('#cdw', o), { depth: 26, c: 120, damp: 1.4, swell: 1, swellS: 0.7, lineW: 1, color: '#86CBEB', deep: '#5FAFD7' });
-  }
-  function slideAcct(away) {
-    var o = $('#cacct'); if (!o) { return; } VIEW = away ? 'drops' : 'acct'; o.hidden = false; var y = $('#r16ysc'); if (away && y) { y.scrollTop = 0; }
-    tween(0.24, function (v) { var u = away ? v : 1 - v; o.style.transform = 'translateX(' + (-100 * u).toFixed(2) + '%)'; }, function () { o.hidden = away; o.style.transform = ''; });
-    hap('tap'); log('you:' + VIEW);
+    b.insertAdjacentHTML('afterbegin', '<div class="c-yh"><div class="p8-head"><h1 class="k-title">You</h1><button type="button" class="k-ibtn p8-ibtn c-gear" data-c20="settings" aria-label="Settings">' + gl('gear') + '</button></div>' + personRow('') + '</div>');
+    var t = $('#r16yt', s); t.outerHTML = '<h2 class="r18-np__h" id="r16yt">Your Droplets</h2>';
+    if (window.R16.ST.sealed40) { $('.r16-yhead', s).insertAdjacentHTML('beforeend', '<ul class="c-g c-wait"><li><button type="button" class="c-r" data-c20="peel"><span class="c-r__i"><span class="c-peel" aria-hidden="true"></span></span><span class="c-r__t"><span>New droplet</span><span class="c-r__s">Ready to peel</span></span>' + chev() + '</button></li></ul>'); }
   }
 
   /* ---------- 2 · SETTINGS ---------- */
@@ -100,8 +83,8 @@
   function openMoney() {
     var k = KEPT();
     page('mon', backName(), 'Banks and Pool account',
-      '<div class="c-pa"><span class="c-pa__w" id="cpaw" aria-hidden="true"></span><div class="c-pa__t"><p class="k-money">' + Q.usd(k) + '</p><p>' + (k ? 'In your Pool account, ready for your next plan.' : 'When a Pool ends, you can keep your share here.') + '</p></div></div>' +
-      (k ? '<div class="c-two"><button type="button" class="r17-quiet" data-c20="use">Start a Pool</button><button type="button" class="r17-quiet" data-c20="wd"' + (BANKOFF ? ' disabled' : '') + '>Withdraw</button></div>' : '') +
+      '<div class="c-pa"><span class="c-pa__w" id="cpaw" aria-hidden="true"></span><div class="c-pa__t"><p class="k-money">' + Q.usd(k) + '</p><p>' + (k ? 'In your Pool account' : 'When a Pool ends, you can keep your share here.') + '</p></div></div>' +
+      (k ? '<div class="c-two"><button type="button" class="r17-quiet" data-c20="wd"' + (BANKOFF ? ' disabled' : '') + '>Withdraw</button></div>' : '') +
       '<div id="cbanks">' + group([bankRow(), r({ act: 'linkbank', lead: gl('plus'), l: 'Link another bank' })], '', 'Linked banks') + '</div><p class="c-note">Money only goes to a bank account in your own name.</p>');
     water($('#cpaw'), { depth: k ? 44 : 6, c: 200, swell: 1.6, color: '#86CBEB', deep: '#5FAFD7' }); log('money');
   }
@@ -326,13 +309,11 @@
     if (k === 'less') { t.closest('.c-st').classList.remove('is-open'); aria(); hap('tick'); return; }
     hap('tap');
     var P = { settings: openSettings, money: openMoney, cards: openCards, details: openDetails, privacy: openPrivacy, notif: openNotif, 'delete': openDelete, bankfix: bankSheet, bankinfo: bankInfo, pend: pendSheet, pendok: pendDone, retry: retry }[k]; if (P) { P(); return; }
-    if (k === 'drops') { slideAcct(true); return; } if (k === 'toacct') { slideAcct(false); return; }
     if (k === 'each') { var op = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', String(op)); $$('.c-each').forEach(function (x) { x.hidden = !op; }); return; }
     if (k === 'peel') { var n = $('#r16path [data-r16="opensealed"]'); if (n) { n.click(); } return; }
     if (k === 'team') { Q.closeAll(function () { window.R19.team.open(); }); return; }
     if (k === 'terms') { R18.toast('The terms open here'); return; } if (k === 'soon') { R18.toast(t.getAttribute('data-m') || 'This opens its editor'); return; } if (k === 'linkbank') { R18.toast('Bank linking opens here'); return; }
     if (k === 'card') { var pid = t.getAttribute('data-pid'); R18.popAll(true); window.P8.showPool(pid); wait(calm ? 60 : 420, function () { var b = $('#s-pool [data-t="card"]'); if (b) { b.click(); } }); return; }
-    if (k === 'use') { R18.popAll(true); window.P8.go('home'); wait(calm ? 0 : 200, function () { Q.startWith(); }); return; }
     if (k === 'wd') { window.R20.confirm(KEPT()); return; }
     if (k === 'sw') { var w = t.getAttribute('data-k'); ON[w] = !ON[w]; t.setAttribute('aria-checked', String(ON[w])); log('sw:' + w + ':' + ON[w]); return; }
     if (k === 'who') { choose({ title: 'Who can message you', v: WHOM, opts: [['Everyone', 'Everyone', 'People you share no Pool with go to Requests'], ['Pools only', 'People in your Pools', '']], on: function (v) { WHOM = v; $('[data-c20="who"] .c-r__v').textContent = v; } }); return; }
@@ -349,28 +330,17 @@
     if (k === 'newpool') { R18.newPool({ from: 'home', step: 1 }); return; } if (k === 'newmsg') { R18.newmsg(); return; }
   }, true);
 
-  /* ---------- the rating flow: swap YOU's options in place ---------- */
-  var RR = window.ROUND_RATE || {}, cur0 = RR.current, swap0 = RR.swap;
-  window.ROUND_RATE = {
-    current: function (id) { return id === 'YOU' ? YOU : cur0 ? cur0(id) : null; },
-    swap: function (id, v) {
-      if (id !== 'YOU') { return swap0 ? swap0(id, v) : false; }
-      YOU = v; VIEW = 'acct'; R18.popAll(true); try { var u = new URL(location.href); u.searchParams.set('you', v); history.replaceState(null, '', u.pathname + u.search); } catch (e) {}
-      window.R16.renderYou(); return true;
-    }
-  };
-
   /* ---------- deep links ---------- */
   function route() {
     var P = { settings: openSettings, money: openMoney, cards: openCards, details: openDetails, privacy: openPrivacy, notif: openNotif, 'delete': openDelete }[C];
-    if (P) { NOW = true; if (YOU === '1' && C !== 'settings') { openSettings(); } P(); NOW = false; }
+    if (P) { NOW = true; if (C !== 'settings') { openSettings(); } P(); NOW = false; }
     else if (C === 'gone') { gone(); } else if (C === 'lock') { openLock(); } else if (C === 'caught') { caught(); wait(calm ? 0 : 200, function () { var s = $('#r17msc'); if (s && qs.get('end') !== '0') { s.scrollTop = s.scrollHeight; } }); }
     else if (C === 'nomoments') { noMoments(); } else if (C === 'noinbox') { noInbox(); } else if (C === 'nodiscover') { noDiscover(); }
     else if (C === 'load') { load(qs.get('on') || 'home'); } else if (C === 'offline') { offline(); } else if (C === 'still') { wait(calm ? 0 : 900, offline); }
     else if (C === 'bank') { BANKOFF = true; NOW = true; openSettings(); openMoney(); NOW = false; wait(calm ? 0 : 700, bankSheet); } else if (C === 'pending') { pending(); if (qs.get('open') === '1') { wait(calm ? 0 : 400, pendSheet); } }
     log('route:' + C);
   }
-  window.C20 = { you: you, top: function () { return !qs.get('r16'); }, log: LOG, caught: caught, load: load, wake: wake, total: total, shares: SHARES, gone: gone, state: function () { return { off: OFF, you: YOU, view: VIEW, still: KT && KT.WK.k }; } };
+  window.C20 = { you: you, top: function () { return !qs.get('r16'); }, log: LOG, caught: caught, load: load, wake: wake, total: total, shares: SHARES, gone: gone, state: function () { return { off: OFF, still: KT && KT.WK.k }; } };
 
   document.addEventListener('DOMContentLoaded', function () {
     if (!init()) { return; }

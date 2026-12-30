@@ -59,11 +59,6 @@ button.c-r:active { background: var(--color-soft); }
 .c-peel { position: relative; display: block; width: 40px; height: 26px; border-radius: 6px; background: linear-gradient(180deg, var(--color-red), var(--color-red-2)); overflow: hidden; }
 .c-peel::before { content: ""; position: absolute; inset: 2px; border-radius: 4px; background: #fff; clip-path: polygon(0 0, 100% 0, 100% 48%, 66% 100%, 0 100%); }
 .c-peel::after { content: ""; position: absolute; right: 2px; bottom: 2px; width: 13px; height: 11px; background: #dfe5ec; clip-path: polygon(0 100%, 100% 0, 12% 14%); }
-.c-acct { position: absolute; inset: 0; z-index: 8; overflow-y: auto; background: linear-gradient(180deg, var(--color-sky-2) 0, var(--color-sky-3) 40%, var(--color-sky-3) 100%); box-shadow: 14px 0 40px -26px color-mix(in srgb, var(--color-ink) 45%, transparent); }
-.c-acct[hidden] { display: none; }
-.c-acct__in { padding: calc(var(--k-safe-t) + var(--spacing-lg)) var(--spacing-page) calc(var(--r16-floor, 90px) + var(--spacing-xl)); }
-.c-acct .r20-ready__w { display: block; }
-.c-dback { padding: calc(var(--k-safe-t) + 4px) var(--spacing-xs) 0; margin-bottom: calc(-1 * var(--k-safe-t)); }
 
 /* Banks and Pool account */
 .c-pa { display: flex; align-items: center; gap: var(--spacing-lg); margin-top: var(--spacing-lg); }
@@ -71,7 +66,7 @@ button.c-r:active { background: var(--color-soft); }
 .c-pa__w canvas, .c-end__sea canvas, .c-scene__sea canvas, .c-gone__sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .c-pa__t .k-money { margin: 0; font-size: 34px; line-height: 38px; color: var(--color-ink); }
 .c-pa__t p + p { margin: 2px 0 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
-.c-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--spacing-md); margin-top: var(--spacing-lg); }
+.c-two { display: grid; grid-template-columns: 1fr; gap: var(--spacing-md); margin-top: var(--spacing-lg); }
 .c-page .r17-quiet:not(.c-plain), .c-scene .r17-quiet, .c-dxn .r17-quiet { background: var(--color-bg); box-shadow: var(--shadow-hairline); }
 .c-face { display: flex; flex-direction: column; align-items: center; margin-top: var(--spacing-sm); }
 .c-face img { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 3px #fff; }

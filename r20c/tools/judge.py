@@ -80,7 +80,7 @@ Y = 'r20c/?s=you'
 def states():
     click = lambda q: "document.querySelector(%s).click()" % json.dumps(q)
     return [
-        ('you1', Y, [], 3200), ('you1-path', Y, ["document.getElementById('r16ysc').scrollTop=99999", 400], 3200), ('you2', Y + '&you=2', [], 3200), ('you2-drops', Y + '&you=2', [tap('[data-c20="drops"]', 700)], 3200),
+        ('you1', Y, [], 3200), ('you1-path', Y, ["document.getElementById('r16ysc').scrollTop=99999", 400], 3200), 
         ('settings', Y + '&c=settings', [], 3000), ('money', Y + '&c=money', [], 3000), ('money-wd', Y + '&c=money', [tap('[data-c20="wd"]', 1300)], 3000), ('cards', Y + '&c=cards', [], 3000), ('details', Y + '&c=details', [], 3000), ('privacy', Y + '&c=privacy', [], 3000),
         ('who', Y + '&c=privacy', [tap('[data-c20="who"]', 1100)], 3000), ('signout', Y + '&c=settings', [tap('[data-c20="signout"]', 400)], 3000),
         ('delete', Y + '&c=delete', [], 3000), ('delete-each', Y + '&c=delete', [tap('[data-c20="each"]', 400)], 3000), ('delete-clearing', Y + '&c=delete&have=clearing', [], 3000), ('delete-none', Y + '&c=delete&have=none', [], 3000), ('delete-next', Y + '&c=delete', ["document.querySelector('#s-cdel .r18-psc').scrollTop=9999", 200, tap('[data-c20="next"]', 1100)], 3000), ('gone', Y + '&c=gone', [2600], 3000), ('bank-info', Y + '&c=money', [tap('[data-c20="bankinfo"]', 1100)], 3000),
@@ -147,8 +147,7 @@ def check(b):
     S = sess(b, Y); J.run_steps(S, [tap('.c-gear', 700)]); a = txt(S, '#s-cset .k-page'); J.run_steps(S, [tap('#s-cset [data-c20="money"]', 700)]); m = txt(S, '#s-cmon'); J.run_steps(S, [tap('#s-cmon [data-r18="pop"]', 600)]); back = ev(S, "[!document.getElementById('s-cset').hidden,document.getElementById('s-cmon').hidden]"); J.run_steps(S, [tap('#s-cset [data-r18="pop"]', 600)])
     ok('option 1: gear, Settings, the bank page, and back twice to You with its tabs', 'Settings' in a and 'Example Bank' in m and '$85' in m and 'Settings' in m[:12] and back == [True, True] and ev(S, "document.getElementById('s-cset').hidden&&!document.getElementById('tabbar').inert"), [a[:80], m[:80], back])
     J.run_steps(S, [tap('[data-c20="peel"]', 1500)]); ok('the waiting droplet opens the peel he kept', ev(S, '!!R16.un()')); S.close()
-    S = sess(b, Y + '&you=2'); t = txt(S, '#cacct'); J.run_steps(S, [tap('[data-c20="drops"]', 700)]); v = ev(S, "document.getElementById('cacct').hidden"); J.run_steps(S, [tap('[data-c20="toacct"]', 700)])
-    ok('option 2: the list has it all, Droplets slides in and back', all(k in t for k in ('Your Droplets', 'Banks and Pool account', 'Notifications', 'Message the founder', 'Sign out', 'Delete account')) and v and not ev(S, "document.getElementById('cacct').hidden"), t[:200]); ok('the rating swaps YOU in place', ev(S, "ROUND_RATE.swap('YOU','1')&&!document.getElementById('cacct')&&!!document.querySelector('.c-gear')&&ROUND_RATE.current('YOU')==='1'")); S.close()
+    S = sess(b, Y + '&c=money'); ok('the bank page only holds banks and money: nothing there starts a Pool', 'Start a Pool' not in txt(S, '#s-cmon') and 'Withdraw' in txt(S, '#s-cmon')); S.close()
     S = sess(b, Y + '&c=settings'); J.run_steps(S, [tap('[data-c20="signout"]', 300), tap('[data-c20="alx"]', 300)]); ok('Sign out asks first, and Cancel keeps you in', not ev(S, "!!document.querySelector('.r19-sys')")); J.run_steps(S, [tap('#s-cset [data-c20="team"]', 1600)]); ok('Message the founder opens the team chat', ev(S, '!!R19.team.sh()')); S.close()
     # DELETE: the sums, and no dead end
     S = sess(b, Y + '&c=delete'); J.run_steps(S, [tap('[data-c20="each"]', 300)]); t = txt(S, '.c-sum'); n = [float(x.replace(',', '')) for x in re.findall(r'\$([\d,.]+)', t)]

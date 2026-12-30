@@ -283,6 +283,11 @@ components:
     textColor: "{colors.ink}"
     typography: "{typography.body}"
     height: 52px
+  grouped-list:
+    backgroundColor: "{colors.bg}"
+    textColor: "{colors.ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.card}"
   text-secondary:
     backgroundColor: "{colors.bg}"
     textColor: "{colors.ink-2}"
@@ -448,7 +453,15 @@ The look comes from the website: Fraunces 900 for titles, Titan One for "Pool", 
 - **No limits is the normal** (locked R20b, his yes 7): nothing about limits shows until one is set. New Pool has a quiet More options; the organizer's Pool settings one row, "Spending limits · Off", opening Each card and Where cards work as two rows. The first deposit says once "Anyone in this Pool can spend from it."
 - **The private ask** (locked R20b, his yes 7): a decline's sun "Ask Kayla to raise it" is one tap; the row becomes "Asked Kayla · Only she sees it". She gets a notification and a sheet with the hold glass at 88, centred. Nothing goes in the chat.
 - **Pools' page is the sky all the way down** (R20b).
-- R19's onboarding and R20a's other locks (a declined card, leaving, the drained recap, a returned deposit) are in `r19/STRUCTURE.md` and `r20/STRUCTURE.md`; their specs join this file at R21. Not yet designed: You, settings and the states (R20c); the whole-app pass R21, which starts from R18's list of pages and sheets that are still white (r18/STRUCTURE.md). Each round adds its parts here through the gate.
+- **The water says how things are** (new, locked R20c, `stillwater` keep): every water surface moves while Pool is live and rests while Pool is waiting (offline, or still loading). Resting water stops where it is and keeps a gentle curve at 40% of its swell, never a flat slab; the tilt stops too. Back online it moves again with one small slosh. It never carries the news alone: a line says it.
+- **You** (locked R20c, option 1, his yes 7; Threads' and Instagram's gear): the title "You" (34) with a white 44 gear on its line, the face 56 with the name and @, then "Your Droplets" (26) and the R16 page as locked, on the app's sky. It opens at the top; a droplet that's waiting is one white row there ("New droplet", "Ready to peel"). The gear scrolls away with the title.
+- **Grouped list** (`grouped-list`, new, R20c; iOS's grouped list, Cash App's settings rows): a white group on the sky, radius 22, the hairline-soft shadow, `list-row`s inside (52, or 64 with a second line), a 22 line icon in ink with no tile behind it, hairlines inset past the icon, values in ink 2. Section words above in body-strong 16.
+- **Settings** (locked R20c, his yes 7): Banks and Pool account, Your cards; Your details, Notifications, Privacy and security; Message the founder, Terms; Sign out (iOS's alert); Delete account as red 2 words under it. **A page someone opens to do a job never suggests a different one** (his note: "We dont want to shove it down their throat"): the bank page holds the Pool account's amount with Withdraw, the linked banks and Link another bank, and no Start a Pool.
+- **Deleting an account** (locked R20c, his yes 8): a page, "Delete your account?", with the money first (your share of all your Pools, one tap to see each; the Pool account; the fee; You'll receive and by when), then three plain lines, one ink button "Withdraw and delete my account", quiet "Keep my account", Face ID. The money leaves; everything else is deleted after 30 days unless you sign in. Never a dead end: a deposit still clearing follows by itself, a Pool you organize goes to someone you can change.
+- **Notifications** (locked R20c, his yes 7): the Lock Screen stacks by Pool, the title is the Pool, the body is who did what, and a tap opens that exact place. Per Pool: Everything, Just money, Off. Card and bank alerts are always on, said in one line. Never a push to deposit or spend, never a streak warning. iOS draws the small card, so colour and water can only come on press and hold (R20d).
+- **The end of Moments** (locked R20c, `feedend` keep; Instagram's "You're all caught up"): "You're all caught up" (26), one line, and the feed ends in the app's water under the tab bar, which rocks once with a tick when you reach it. No falling drop.
+- **Trouble** (locked R20c, his yes): each one says what happened, that the money is safe, and one thing to do. Offline is one line under the title ("You're offline. Your card still works.", Try again) with "Updated 2 min ago" in the hint's place; a deposit offline explains itself and never starts. A bank that signed Pool out is a red 2 line on its row and one sheet. A payment not settled is a normal receipt row marked **Pending**, its amount in ink 2; when it settles the row says what came back and the total and water correct together.
+- R19's onboarding and R20a's other locks (a declined card, leaving, the drained recap, a returned deposit) are in `r19/STRUCTURE.md` and `r20/STRUCTURE.md`; their specs join this file at R21. Being redone: what a new person sees before anything is theirs, and opening Pool (R20d; R20c's empty screens and grey loading shapes were rated No). Not yet designed: the whole-app pass R21, which starts from R18's list of pages and sheets that are still white (r18/STRUCTURE.md). Each round adds its parts here through the gate.
 
 ## Do's and Don'ts
 
