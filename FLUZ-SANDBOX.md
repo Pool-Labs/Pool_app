@@ -43,7 +43,7 @@ The ones that change what we build come first.
 15. What are the limits per transaction, per day and per deposit?
 16. Can a member link a bank by account number (test deposits) if they can't sign in through Plaid?
 17. On a returned ACH deposit: what happens on your side, and can our server freeze that member's card automatically?
-18. If a group keeps its money for its next Pool, where does it sit in the meantime?
+18. When a Pool ends and someone keeps their share (his call, 30 Dec: "keep / withdraw any time, so your next plan is ready and you don't have to wait"): where does it sit in the meantime, can it move into another Pool with no withdrawal, fee or new hold, and does it stay spendable the moment it moves? The app says "without the 5-day wait", so this must be true before launch.
 
 **D. Onboarding and the sandbox**
 

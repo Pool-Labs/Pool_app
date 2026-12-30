@@ -41,8 +41,8 @@
     var st = R.read(rj.round), a = st.a || {}, n = rj.items.length, done = rj.items.filter(function (it) { return R.answered(it, a[it.id]); }).length;
     var resume = done > 0 && done < n ? Math.max(0, Math.min(n - 1, st.i || 0)) : 0;
     var hint = !R.standalone() ? '<p class="pr-hint">' + SHARE + '<span>Add this to your Home Screen once: tap Share, then Add to Home Screen. It opens full screen and always loads the latest round.</span></p>' : '';
-    root.innerHTML = headHTML() + tabsHTML('rate') + '<h1 class="pr-h">Round ' + esc(rj.round) + '</h1>' + (rj.title ? '<p class="pr-kick">' + esc(rj.title) + '</p>' : '') + '<p class="pr-sub">' + esc(rj.line || (n + ' things, about ' + (rj.minutes || 10) + ' minutes')) + (done ? ' · ' + done + ' of ' + n + ' done' : '') + '</p>' + (window.PR_CAME ? '<p class="pr-came" role="status">' + esc(window.PR_CAME) + '</p>' : '') + hint +
-      listsHTML(rj, a, false) +
+    root.innerHTML = headHTML() + tabsHTML('rate') + '<h1 class="pr-h">Round ' + esc(rj.round) + '</h1>' + (rj.title ? '<p class="pr-kick">' + esc(rj.title) + '</p>' : '') + '<p class="pr-sub">' + esc(rj.line || (n + ' things, about ' + (rj.minutes || 10) + ' minutes')) + (done ? ' · ' + done + ' of ' + n + ' done' : '') + '</p>' + (window.PR_CAME ? '<p class="pr-came" role="status">' + esc(window.PR_CAME) + '</p>' : '') +
+      listsHTML(rj, a, false) + hint +
       '<div class="pr-dock"><button type="button" class="pr-sun" data-go="' + resume + '">' + (done && done < n ? 'Continue · ' + R.count(rj, resume) : done === n ? 'Start again' : 'Start') + '</button>' +
       (done ? '<div class="pr-two"><button type="button" class="pr-quiet" data-end="1">See my answers</button>' + moveBtn() + '</div>' : '') + '</div>';
     clearDock();

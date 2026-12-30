@@ -45,31 +45,38 @@
     root.innerHTML = '<aside class="dk-rail"><header class="dk-top"><img src="/rate/icon-180.png" alt="" width="40" height="40"><div><h1 class="dk-h">Round ' + esc(rj.round) + '</h1><p class="dk-t">' + esc(rj.title || '') + '</p></div></header>' +
       '<div class="pr-tabs" role="tablist" aria-label="Pool test"><button type="button" class="pr-tabs__b" role="tab" data-tab="rate">Rate</button><button type="button" class="pr-tabs__b" role="tab" data-tab="screens">Screens</button></div>' +
       '<div class="dk-list" id="dklist"></div><div class="dk-foot" id="dkfoot"></div></aside>' +
-      '<section class="dk-stage" id="dkstage" aria-label="The screen, live"><div class="dk-phone" id="dkphone"><iframe id="dkf" title="The Pool prototype" allow="clipboard-write; web-share"></iframe><img class="dk-bef" id="dkbef" alt="" hidden></div></section>' +
+      '<section class="dk-stage" id="dkstage" aria-label="The screen, live"><div class="dk-phone" id="dkphone"><iframe id="dkf" title="The Pool prototype" allow="clipboard-write; web-share"></iframe><img class="dk-bef" alt="" hidden></div>' +
+        '<div class="dk-phone" id="dkphone2" hidden><iframe id="dkf2" title="The Pool prototype, option 2" allow="clipboard-write; web-share"></iframe><img class="dk-bef" alt="" hidden></div>' +
+        '<button type="button" class="dk-cap" id="dkcap" data-cap="0" hidden></button><button type="button" class="dk-cap" id="dkcap2" data-cap="1" hidden></button></section>' +
       '<section class="dk-panel" id="dkpanel" aria-label="Your rating"></section>';
     F = document.getElementById('dkf');
-    var list = document.getElementById('dklist'), foot = document.getElementById('dkfoot'), panel = document.getElementById('dkpanel'), phone = document.getElementById('dkphone'), befImg = document.getElementById('dkbef');
+    var list = document.getElementById('dklist'), foot = document.getElementById('dkfoot'), panel = document.getElementById('dkpanel'), phone = document.getElementById('dkphone'), stage = document.getElementById('dkstage'), befs = [].slice.call(root.querySelectorAll('.dk-bef'));
+    var F2 = document.getElementById('dkf2'), phone2 = document.getElementById('dkphone2'), caps = [document.getElementById('dkcap'), document.getElementById('dkcap2')], DUO = false;
     function it() { return rj.items[I]; }
     function ans() { var id = it().id; A[id] = A[id] || {}; return A[id]; }
     function save() { st.i = I; R.write(rj.round, st); }
     function done() { return rj.items.filter(function (x) { return R.answered(x, A[x.id]); }).length; }
+    /* a pick of two: both phones live, side by side, when there's room for them; each one's name under it is the choice */
+    function duo() { return TAB === 'rate' && !END && it().kind === 'pick' && it().opts.length === 2 && stage.clientWidth >= 560; }
     function fit() {
-      var s = document.getElementById('dkstage'), k = Math.min(1.1, (s.clientHeight - 32) / 864, (s.clientWidth - 24) / 410);
-      phone.style.transform = 'translate(-50%, -50%) scale(' + k.toFixed(4) + ')';
+      var h = stage.clientHeight, w = stage.clientWidth, k = DUO ? Math.min(1, (h - 84) / 864, (w - 40) / 820) : Math.min(1.1, (h - 32) / 864, (w - 24) / 410), dx = DUO ? 205 * k + 8 : 0, dy = DUO ? -26 : 0;
+      phone.style.transform = 'translate(calc(-50% - ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy + 'px)) scale(' + k.toFixed(4) + ')'; phone2.style.transform = 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy + 'px)) scale(' + k.toFixed(4) + ')';
+      phone2.hidden = !DUO; caps.forEach(function (c, n) { c.hidden = !DUO; if (DUO) { c.textContent = it().opts[n].label; c.setAttribute('aria-pressed', String(OPT === it().opts[n].v)); c.style.transform = 'translate(calc(-50% ' + (n ? '+' : '-') + ' ' + dx.toFixed(1) + 'px), 0)'; c.style.top = (h / 2 + dy + 432 * k + 10) + 'px'; } });
     }
-    function load(u) {
-      u += (u.indexOf('?') < 0 ? '?' : '&') + 'desk=1'; phone.classList.add('is-load'); LOG.push('load:' + u);
-      befImg.hidden = true;
-      try { if (F.contentWindow && F.src) { F.contentWindow.location.replace(u); return; } } catch (e) {} F.src = u;
+    function put(f, u) {
+      u += (u.indexOf('?') < 0 ? '?' : '&') + 'desk=1'; f.parentNode.classList.add('is-load'); LOG.push('load:' + u);
+      try { if (f.contentWindow && f.src) { f.contentWindow.location.replace(u); return; } } catch (e) {} f.src = u;
     }
-    F.addEventListener('load', function () {
-      phone.classList.remove('is-load');
-      /* a screen that focuses its own field would swallow the keys: hand them back unless he has clicked into the phone */
-      setTimeout(function () { if (document.activeElement === F && !F._used) { F.blur(); window.focus(); } }, 700); F._used = false;
-    });
+    function load(u) { befs.forEach(function (b) { b.hidden = true; }); put(F, u); }
+    /* the item on the phone, or both its options on two */
+    function play() {
+      var x = it(), sta = x.states ? STA : null, u = function (o) { return R.itemUrl(x, I, o, sta).replace(/[?&]rate=\d+$/, ''); };
+      DUO = duo(); fit(); if (DUO) { load(u(x.opts[0].v)); put(F2, u(x.opts[1].v)); } else { load(u(OPT || (x.opts && x.opts[0].v))); }
+    }
+    [F, F2].forEach(function (f) { f.addEventListener('load', function () { f.parentNode.classList.remove('is-load'); setTimeout(function () { if (document.activeElement === f && !f._used) { f.blur(); window.focus(); } }, 700); f._used = false; }); });
     function bef() { var x = it(), s = x.states && x.states[STA]; return TAB === 'rate' && !END ? (s && s.before) || x.before || null : null; }
     function show() {
-      var x = it(); STA = 0; OPT = x.kind === 'pick' ? (A[x.id] || {}).pick || x.opts[0].v : null; load(R.itemUrl(x, I, OPT, x.states ? 0 : null).replace(/[?&]rate=\d+$/, ''));
+      var x = it(); STA = 0; OPT = x.kind === 'pick' ? (A[x.id] || {}).pick || null : null; if (x.kind === 'pick' && !OPT && !duo()) { OPT = x.opts[0].v; } play();
     }
     function url() { try { history.replaceState(null, '', '/rate/?' + (TAB === 'screens' ? 'tab=screens' + (PK ? '&id=' + PK.id : '') : END ? 'end=1' : 'i=' + I)); } catch (e) {} }
     /* ---- the left: the round's things, or every screen ---- */
@@ -107,7 +114,7 @@
       if (END) {
         var txt = R.lines(rj, st), left = N - done();
         panel.innerHTML = '<div class="dk-body"><h2 class="dk-q" tabindex="-1">Your answers</h2><p class="pr-look">' + (left ? left + (left === 1 ? ' thing' : ' things') + ' left to rate. ' : '') + 'Pick one in the list to change it.</p>' + (txt ? '<pre class="dk-txt">' + esc(txt) + '</pre>' : '') + '</div>' +
-          '<div class="dk-nav"><button type="button" class="pr-quiet" data-nav="back">Back</button><button type="button" class="pr-sun" data-copy="1"' + (txt ? '' : ' disabled') + '>Copy my ratings</button></div><p class="dk-keys">Then paste it in our chat</p>';
+          '<div class="dk-nav"><button type="button" class="pr-quiet" data-nav="back">Back</button>' + (left ? '<button type="button" class="pr-quiet dk-w" data-copy="1"' + (txt ? '' : ' disabled') + '>Copy these</button><button type="button" class="pr-sun" data-i="' + rj.items.indexOf(rj.items.filter(function (y) { return !R.answered(y, A[y.id]); })[0]) + '">Keep rating</button>' : '<button type="button" class="pr-sun" data-copy="1">Copy my ratings</button>') + '</div><p class="dk-keys">' + (left ? '' : 'Then paste it in our chat') + '</p>';
         return;
       }
       var x = it(), v = A[x.id] || {}, h = '<div class="dk-body"><p class="pr-kick2">' + esc(R.count(rj, I)) + '</p><h2 class="dk-q" tabindex="-1">' + esc(x.short) + '</h2><p class="pr-look">' + esc(x.look || '') + '</p>';
@@ -129,17 +136,18 @@
     function repaint() { paintList(); paintPanel(); }
     function mark() { save(); paintList(); }
     function press(attr, v) { [].forEach.call(panel.querySelectorAll('[data-' + attr + ']'), function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-' + attr) === String(v))); }); }
-    function keepPick() { var x = it(); if (x.kind === 'pick' && !ans().pick) { ans().pick = OPT; } }
+    function keepPick() { var x = it(); if (x.kind === 'pick' && !ans().pick && OPT) { ans().pick = OPT; } }
     function set(k, v) { ans()[k] = v; keepPick(); press(k === 'yn' ? 'yn' : k, v); mark(); LOG.push(k + ':' + v); if (k === 'kc') { setTimeout(function () { if (!END && TAB === 'rate') { move(1); } }, 260); } }
     function go(i, quiet) {
-      if (i >= N) { END = true; save(); url(); repaint(); LOG.push('end'); return; }
+      if (i >= N) { END = true; DUO = false; fit(); save(); url(); repaint(); LOG.push('end'); return; }
       END = false; I = Math.max(0, i); save(); url(); show(); repaint(); var cur = list.querySelector('[aria-current]'); if (cur) { cur.scrollIntoView({ block: 'nearest' }); }
       if (!quiet) { var q = panel.querySelector('.dk-q'); if (q) { q.focus({ preventScroll: true }); } }
     }
     function flat() { return SC ? SC.groups.reduce(function (l, g) { return l.concat(g.screens); }, []) : []; }
-    function peek(x, scroll) { PK = x; url(); load(R.peekUrl(x)); [].forEach.call(list.querySelectorAll('.pr-shot'), function (b) { if (b.getAttribute('data-peek') === x.id) { b.setAttribute('aria-current', 'true'); if (scroll) { b.scrollIntoView({ block: 'nearest' }); } } else { b.removeAttribute('aria-current'); } }); paintPanel(); }
+    function peek(x, scroll) { PK = x; DUO = false; fit(); url(); load(R.peekUrl(x)); [].forEach.call(list.querySelectorAll('.pr-shot'), function (b) { if (b.getAttribute('data-peek') === x.id) { b.setAttribute('aria-current', 'true'); if (scroll) { b.scrollIntoView({ block: 'nearest' }); } } else { b.removeAttribute('aria-current'); } }); paintPanel(); }
     function move(d) {
       if (TAB === 'screens') { var L = flat(), k = L.indexOf(PK) + d; if (L[k]) { peek(L[k], true); } return; }
+      if (!END && d > 0 && it().kind === 'pick' && R.answered(it(), A[it().id]) && !ans().pick) { var kl = panel.querySelector('.dk-keys'); if (!kl.classList.contains('is-ask')) { kl.classList.add('is-ask'); kl.textContent = 'Which one? Pick 1 or 2 first'; return; } }
       if (END) { if (d < 0) { go(N - 1); } return; } if (I + d >= 0) { go(I + d); }
     }
     function tab(t) {
@@ -149,8 +157,12 @@
       R.screens(rj).then(function (sj) { SC = sj; if (TAB !== 'screens') { return; } var id = qs.get('id'), L = flat(); PK = L.filter(function (x) { return x.id === id; })[0] || L[0]; paintList(); peek(PK, true); },
         function () { list.innerHTML = '<p class="pr-load">The screens didn’t load. Check your connection and try again.</p>'; });
     }
-    function redo() { LOG.push('redo'); if (TAB === 'screens') { load(R.peekUrl(PK)); return; } var x = it(); load(R.itemUrl(x, I, OPT, x.states ? STA : null).replace(/[?&]rate=\d+$/, '')); }
-    function before(on) { var b = bef(); if (!b) { return; } if (on) { befImg.src = b.img; befImg.alt = 'Before: ' + (b.label || 'the last round'); } befImg.hidden = !on; }
+    function redo() { LOG.push('redo'); if (TAB === 'screens') { load(R.peekUrl(PK)); return; } play(); }
+    function before(on) { var b = bef(); if (!b) { return; } if (on) { befs.forEach(function (x) { x.src = b.img; x.alt = 'Before: ' + (b.label || 'the last round'); }); } befs.forEach(function (x) { x.hidden = !on; }); }
+    function choose(v) {
+      OPT = v; ans().pick = v; press('pick', v); mark(); LOG.push('pick:' + v); var k = panel.querySelector('.dk-keys'); if (k) { k.classList.remove('is-ask'); } if (DUO) { fit(); return; }
+      var api = null; try { api = F.contentWindow.ROUND_RATE; } catch (er) {} if (!(api && api.swap && api.swap(it().id, v, null))) { redo(); }
+    }
     root.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b || b.disabled) { return; } var g = function (k) { return b.getAttribute('data-' + k); };
       if (g('tab')) { if (g('tab') !== TAB) { tab(g('tab')); } return; }
@@ -158,11 +170,11 @@
       if (g('peek')) { peek(flat().filter(function (x) { return x.id === g('peek'); })[0]); return; }
       if (g('move')) { R.move(rj); return; }
       if (g('end')) { go(N); return; }
+      if (g('cap') !== null) { choose(it().opts[+g('cap')].v); return; }
       if (g('nav')) { move(g('nav') === 'next' ? 1 : -1); return; }
       if (g('redo')) { redo(); return; }
       if (g('pick')) {
-        OPT = g('pick'); ans().pick = OPT; press('pick', OPT); mark(); LOG.push('pick:' + OPT);
-        var api = null; try { api = F.contentWindow.ROUND_RATE; } catch (er) {} if (!(api && api.swap && api.swap(it().id, OPT, null))) { redo(); } return;
+        choose(g('pick')); return;
       }
       if (g('state') !== null) { STA = +g('state'); press('state', STA); redo(); paintPanel(); return; }
       if (g('yn')) { set('yn', g('yn')); return; }
@@ -175,8 +187,9 @@
     });
     panel.addEventListener('input', function (e) { if (e.target.id === 'dknote') { ans().note = e.target.value.trim(); keepPick(); mark(); } });
     ['pointerdown', 'pointerup', 'pointerleave', 'pointercancel'].forEach(function (k) { panel.addEventListener(k, function (e) { if (k !== 'pointerdown') { before(false); return; } if (e.target.closest('[data-bef]')) { before(true); } }, true); });
-    /* the keys, from this page or from inside the phone (live.js calls it); never while he types */
-    function typing(t) { return !!(t && t.closest && t.closest('input,textarea,select,[contenteditable],[role="slider"]')); }
+    /* the keys, from this page or from inside the phone (live.js calls it); never while he types (the haptics' hidden switch
+       is a checkbox, and a tick can leave it focused) */
+    function typing(t) { return !!(t && t.closest && t.closest('input:not([type="checkbox"]),textarea,select,[contenteditable],[role="slider"]')); }
     window.PR_KEY = function (e) {
       if (e.metaKey || e.ctrlKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]')) { return false; }
       var k = e.key;
@@ -188,8 +201,8 @@
     };
     document.addEventListener('keydown', window.PR_KEY);
     window.PR_DESK = { go: go, tab: tab, st: st, peek: function (id) { peek(flat().filter(function (x) { return x.id === id; })[0]); }, frame: F, state: function () { return { i: I, tab: TAB, opt: OPT, sta: STA, end: END, pk: PK && PK.id }; } };
-    window.PR_USED = function () { F._used = true; };
-    addEventListener('resize', fit); fit();
+    window.PR_USED = function () { F._used = F2._used = true; };
+    addEventListener('resize', function () { if (TAB === 'rate' && !END && duo() !== DUO) { play(); } else { fit(); } }); fit();
     if (TAB === 'screens') { tab('screens'); return; }
     var qi = qs.get('i'); go(qs.get('end') === '1' ? N : /^\d+$/.test(qi || '') ? Math.min(N - 1, +qi) : done() < N ? Math.min(N - 1, st.i || 0) : N, true);
     if (END) { show(); }

@@ -1051,21 +1051,26 @@
         '<span class="r18-sp__f"><img src="' + faceSrc(id) + '" alt="" draggable="false"><span class="r18-chk" aria-hidden="true">' + gl('check') + '</span></span><span class="r18-sp__n">' + esc(nm(id)) + '</span></button>';
     }).join('');
   }
+  function moreHTML(m) {
+    return '<ul class="r18-set r18-mset r18-mset--more"><li><button type="button" class="r18-set__r" data-r18="mlim"><span class="r18-set__t r18-set__t--row"><span>Spending limit for each card</span><span id="r18limv">' + (m.lim ? money(m.lim) + ' a ' + (m.limper === 'buy' ? 'purchase' : 'week') : 'Off') + '</span></span>' + gl('chev', 'r18-chev') + '</button></li></ul>';
+  }
   function step4HTML() {
     var m = NP.m;
     return '<div class="r18-step" data-step="4"><h2 class="r18-np__h">How money works</h2>' +
       '<h3 class="r18-sect r18-sect--m" id="r18spl">Who can spend</h3>' + segHTML('spend', [['all', 'Everyone'], ['some', 'Some people']], m.spend, 'Who can spend') +
       '<div class="r18-sps" id="r18sps"' + (m.spend === 'some' ? '' : ' hidden') + ' role="group" aria-label="Who can spend">' + spendersHTML() + '</div>' +
-      '<p class="r18-note">Each person who can spend gets a card. Anyone can add.</p>' +
+      '<p class="r18-note">Each card can spend from the whole Pool.</p>' +
       '<ul class="r18-set r18-mset">' +
-        '<li><button type="button" class="r18-set__r" data-r18="mstart"><span class="r18-set__t r18-set__t--row"><span>Start with</span><span id="r18startv">' + (m.start ? money(m.start) + ' each' : 'Optional') + '</span></span>' + gl('chev', 'r18-chev') + '</button></li>' +
-        /* R20 (BRIEF item 1): an optional spending limit per card, on the same locked keypad; Kayla can change it later in Pool settings */
-        '<li><button type="button" class="r18-set__r" data-r18="mlim"><span class="r18-set__t r18-set__t--row"><span>Spending limit</span><span id="r18limv">' + (m.lim ? money(m.lim) + ' a ' + (m.limper === 'buy' ? 'purchase' : 'week') : 'Optional') + '</span></span>' + gl('chev', 'r18-chev') + '</button></li>' +
+        /* R20b: money kept from a Pool that ended comes along, already cleared */
+        (BRG ? '<li><button type="button" class="r18-set__r r18-swrow" role="switch" data-r18="mbring" aria-checked="' + BRON + '"><span class="r18-set__t"><span>Bring your ' + money(BRG) + '</span><span>Ready when you start, no 5-day wait</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li>' : '') +
+        '<li><button type="button" class="r18-set__r" data-r18="mstart"><span class="r18-set__t r18-set__t--row"><span>' + (BRG ? 'Everyone starts with' : 'Start with') + '</span><span id="r18startv">' + (m.start ? money(m.start) + ' each' : 'Optional') + '</span></span>' + gl('chev', 'r18-chev') + '</button></li>' +
         '<li><button type="button" class="r18-set__r r18-swrow" role="switch" data-r18="mauto" aria-checked="' + m.auto + '"><span class="r18-set__t"><span>Add automatically</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li></ul>' +
       '<div class="r18-auto" id="r18auto"' + (m.auto ? '' : ' hidden') + '>' + segHTML('freq', FREQ, m.freq, 'How often') +
         /* 18f: Each time right under the control; a custom interval is its second line */
         '<ul class="r18-set r18-mset r18-mset--each"><li><button type="button" class="r18-set__r" data-r18="meach"><span class="r18-set__t"><span class="r18-each__r"><span>Each time</span><span id="r18eachv">' + money(m.each) + ' each</span></span><span id="r18eachs"' + (m.freq === 'custom' ? '' : ' hidden') + '>' + esc(every(m).replace(/^every/, 'Every')) + '</span></span>' + gl('chev', 'r18-chev') + '</button></li></ul></div>' +
-      '<p class="r18-note r18-optin">Each person opts in when they join. Nobody is charged without saying yes.</p></div>';
+      '<p class="r18-note r18-optin">Each person opts in when they join. Nobody is charged without saying yes.</p>' +
+      /* R20b: no limits is the normal; the rare Pool that needs one finds it here */
+      (m.more || m.lim ? moreHTML(m) : '<button type="button" class="r17-quiet r18-more" data-r18="mmore">More options</button>') + '</div>';
   }
   /* the card's line under it, once something is set (13 ink 2): "$50 each to start · then $20 every week" */
   function paintSum() {
@@ -1079,7 +1084,8 @@
     setSeg($('[data-r18="spend"]', el) && $('[data-r18="spend"]', el).parentNode, m.spend, anim);
     var sps = $('#r18sps', el); if (sps) { sps.hidden = m.spend !== 'some'; sps.innerHTML = spendersHTML(); }
     $('#r18startv', el).textContent = m.start ? money(m.start) + ' each' : 'Optional';
-    var lv = $('#r18limv', el); if (lv) { lv.textContent = m.lim ? money(m.lim) + ' a ' + (m.limper === 'buy' ? 'purchase' : 'week') : 'Optional'; }
+    var lv = $('#r18limv', el); if (lv) { lv.textContent = m.lim ? money(m.lim) + ' a ' + (m.limper === 'buy' ? 'purchase' : 'week') : 'Off'; }
+    var mb = $('[data-r18="mbring"]', el); if (mb) { mb.setAttribute('aria-checked', String(BRON)); }
     $('[data-r18="mauto"]', el).setAttribute('aria-checked', String(m.auto));
     var au = $('#r18auto', el); au.hidden = !m.auto;
     setSeg($('[data-r18="freq"]', el) && $('[data-r18="freq"]', el).parentNode, m.freq, anim);
@@ -1096,12 +1102,13 @@
       '<div class="r18-npdock" id="r18npdock">' + npDock() + '</div>';
   }
   function stepHTML(n) { return n === 1 ? step1HTML() : n === 2 ? step2HTML() : n === 3 ? step3HTML() : step4HTML(); }
+  var BRG = 0, BRON = false; /* R20b: what you bring from a Pool that ended, and whether you do */
   function openNewPool(o) {
     if (!init()) { return; }
     o = o || {};
     var K15 = R15K(); if (!K15) { return; }
     if (K15.top()) { var t = K15.top(); if (NM.sheet === t) { closeNewMsg(null, true); } else { return; } }
-    closePops(true); closeStk(true);
+    closePops(true); closeStk(true); BRG = o.bring || 0; BRON = !!BRG;
     NP = { step: o.step || 1, name: o.name || '', col: o.col || 'red', cover: o.cover || null, coverKey: null, goal: o.goal || 0, people: [], from: o.from || 'home', who: o.who || null, sheet: null, pre: o.pre || null,
            m: o.m || { spend: 'all', spenders: [], start: 0, auto: false, freq: 'weekly', cn: 3, cu: 'weeks', each: 20 } };
     if (NP.who) { NP.people.push(NP.who); }
@@ -1110,7 +1117,7 @@
     var SH = K15.openSheet({ cls: 'r18-sheet r18-npsh', page: pageUnder(), labelledby: 'r18npt', tall: true, html: npHTML(),
       onClose: function () { if (NP && NP.sheet === SH) { NP.sheet = null; } setTimeout(function () { if (!R15K().top()) { $('#app').classList.remove('r16-behind'); } }, calm ? 0 : 450); } });
     NP.sheet = SH; SH.el.classList.toggle('is-s3', NP.step >= 3); SH.el.classList.toggle('is-s4', NP.step === 4); /* 18b: a deep link to step 3 gets step 3's sticky card too */
-    NP.card = Card($('#r18npcard', SH.el), { name: NP.name, col: NP.col, cover: NP.cover, members: ['you'].concat(NP.people), amt: 0, w: npCardW() });
+    NP.card = Card($('#r18npcard', SH.el), { name: NP.name, col: NP.col, cover: NP.cover, members: ['you'].concat(NP.people), amt: BRON ? BRG : 0, w: npCardW() });
     NP.m.spenders = NP.m.spenders.length ? NP.m.spenders : NP.people.slice();
     fit(); paintSum(); K15.riseSheet(SH, function () { fit(); });
     wireStep(); log('np:open:' + NP.from + ':' + NP.step);
@@ -1356,7 +1363,7 @@
     var members = o.members;
     var p = { id: id, name: o.name, short: o.name, amount: 0, goal: o.goal || null, goalLabel: null, members: members.concat(['you']), inCount: members.length + 1, size: members.length + 1,
       line: '', when: '', look: o.cover ? 'photo' : c.look, cover: coverKey, colour: o.col, moments: [], plan: o.m ? JSON.parse(JSON.stringify(o.m)) : null };
-    D.pools.unshift(p); S.bal[id] = 0; S.pend[id] = 0;
+    var br = BRON ? BRG : 0; p.amount = br; D.pools.unshift(p); S.bal[id] = br; S.pend[id] = 0; if (br && window.R20 && window.R20.used) { window.R20.used(); } BRG = 0; BRON = false;
     regColours(D, id, o.col, ME.l4); MADE[id].fresh = true;
     /* the creator's first minute: centred system lines, who's in, then the invite row (Instagram's new group chat: "Invite link · Add people") */
     S.ch[id] = firstItems(id, o.name, members);
@@ -1389,7 +1396,7 @@
   function lift(C) {
     var ar = appRect(), r = C.el.getBoundingClientRect(), app = $('#app');
     var ghost = document.createElement('div'); ghost.className = 'r18-ghost'; app.appendChild(ghost);
-    var G = Card(ghost, { name: C.name, col: C.col, cover: C.cover, members: C.members, amt: 0, w: r.width });
+    var G = Card(ghost, { name: C.name, col: C.col, cover: C.cover, members: C.members, amt: C.amt || 0, w: r.width });
     ghost.style.left = (r.left - ar.left) + 'px'; ghost.style.top = (r.top - ar.top) + 'px';
     G.el.classList.add('is-lifted'); C.el.style.visibility = 'hidden';
     G.ghost = ghost; return G;
@@ -1845,10 +1852,12 @@
   }
   function mineHTML() {
     return '<div class="r15-top r16-top"><button type="button" class="r15-circ" data-r18="minex" aria-label="Close">' + gl('close') + '</button><span class="r16-top__sp" aria-hidden="true"></span></div>' +
-      '<div class="r18-sbody r18-mp"><h1 class="r18-np__h" id="r18mpt" tabindex="-1">Add to ' + esc(CABIN.name) + '</h1><p class="r18-ex2">Example</p>' +
+      '<div class="r18-sbody r18-mp"><h1 class="r18-np__h" id="r18mpt" tabindex="-1">' + (MINEW === 'deposit' ? 'Deposit to ' : 'Add to ') + esc(CABIN.name) + '</h1><p class="r18-ex2">Example</p>' +
       '<div class="r18-mp__v"><p class="k-money r18-mp__a" id="r18mpa">' + money(MP.amt) + '</p><button type="button" class="r17-quiet r18-mp__c" data-r18="minechange">Change</button></div>' + (H19('mineBank') || '') +
       (H19('mineAuto') || ('<ul class="r18-set r18-mset"><li><button type="button" class="r18-set__r r18-swrow" role="switch" data-r18="mineauto" aria-checked="' + MP.auto + '"><span class="r18-set__t"><span>Add ' + esc(money(CABIN.plan.each) + ' ' + every(CABIN.plan)) + '</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li></ul>' +
       '<p class="r18-note">You can stop any time.</p>')) +
+      /* R20b: with no limits any card can spend all of it. Said once, plainly, where the first money goes in */
+      '<p class="r18-note r18-mp__who">Anyone in this Pool can spend from it.</p>' +
       '<button type="button" class="r17-sun r18-mp__go" data-r18="mineadd" id="r18mpgo">' + (MINEW === 'deposit' ? 'Deposit ' : 'Add ') + money(MP.amt) + '</button></div>'; /* R19j: it confirms in the same word */
   }
   function openMine() {
@@ -2131,6 +2140,8 @@
     else if (k === 'spend') { if (NP) { NP.m.spend = t.getAttribute('data-v'); tick(); paintMoney(true); log('spend:' + NP.m.spend); } }
     else if (k === 'spender') { var sid = t.getAttribute('data-id'); if (NP && sid !== 'you') { NP.m.touched = true; var on2 = NP.m.spenders.indexOf(sid) < 0; NP.m.spenders = on2 ? NP.m.spenders.concat([sid]) : NP.m.spenders.filter(function (x) { return x !== sid; }); tick(); paintMoney(false); log('spender:' + sid + ':' + on2); } }
     else if (k === 'mstart') { if (NP) { openAmt({ key: 'start', title: 'Start with', sub: 'Each person, when they join', v: NP.m.start, none: 'No start amount', onSet: function (n) { NP.m.start = n; paintMoney(false); } }); } }
+    else if (k === 'mmore') { if (NP) { tick(); NP.m.more = true; var mo0 = $('.r18-more', NP.sheet.el); if (mo0) { mo0.outerHTML = moreHTML(NP.m); } var bo = $('#r18npb'); if (bo) { bo.scrollTop = bo.scrollHeight; } } }
+    else if (k === 'mbring') { if (NP) { BRON = !BRON; tick(); paintMoney(false); NP.card.amt = BRON ? BRG : 0; NP.card.paint(); if (BRON && NP.card.slosh) { NP.card.slosh(); } } }
     else if (k === 'mlim') { if (NP) { var LIM = window.R20 && window.R20.limitKeys; if (LIM) { LIM({ v: NP.m.lim, per: NP.m.limper, onSet: function (n, per) { NP.m.lim = n; NP.m.limper = per; paintMoney(false); } }); } else { openAmt({ key: 'lim', title: 'Spending limit', sub: 'Each card, each week', v: NP.m.lim, none: 'No limit', onSet: function (n) { NP.m.lim = n; paintMoney(false); } }); } } }
     else if (k === 'mauto') { if (NP) { NP.m.auto = !NP.m.auto; tick(true); paintMoney(false); log('auto:' + NP.m.auto); } }
     else if (k === 'freq') { if (NP) { var fv = t.getAttribute('data-v'); tick();
@@ -2280,6 +2291,7 @@
     }
   }
   window.R18 = {
+    newPool: function (o) { return openNewPool(o); }, openMine: function () { return openMine(); },
     sun: SUN, SB: SB, sunrise: sunrise, minew: MINEW, mineWord: mineWord, MP: MP, CABIN: CABIN, addMine: addMine, openMine: openMine, paintMine: paintMine, Card: Card, gl: gl, money: money, every: every, focusTitle: focusTitle, openFirst: openFirst, joinCabin: joinCabin, home: home, makePool: makePool, ME: ME, toast: toast, startPool: function () { startPool(); }, npState: function () { return NP; }, SPL: SPL, play: play, log: LOG, NP: function () { return NP; }, JN: JN, DM: DM, TH: TH, OF: OF, STACK: STACK, MADE: MADE, COLS: COLS,
     splashSoft: function (k) { audio(); splashSound(k || 0.3); }, /* R19l: the kept splash sound, quiet, for the invite pile's drops */
     inbox: pushInbox, dm: pushDM, newmsg: openNewMsg, newpool: openNewPool, invite: openInvite, jumpIn: jumpIn, imsg: showImsg, web: showWeb, jump: function () { var b = JN.sheet && $('#r18jump', JN.sheet.el); if (b) { jumpIn(b); } },

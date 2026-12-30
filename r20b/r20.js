@@ -22,7 +22,8 @@
   function sec(n) { return document.getElementById('s-' + n); }
 
   var NEW = qs.get('new') === '1', R20 = qs.get('r20') || '', ORG = qs.get('as') === 'kayla';
-  var PICK = { LIMITS: qs.get('lim') === '2' ? '2' : '1', CARD: qs.get('lock') === 'lock' ? 'b' : 'a', ENDING: /^[123]$/.test(qs.get('end') || '') ? qs.get('end') : '1' };
+  /* his R20a picks, pinned: one rule (LIMITS 1), Freeze with the ice (CARD a), the water drains (ENDING 1). R20b's one pick is WATER */
+  var PICK = { LIMITS: '1', CARD: 'a', ENDING: '1', WATER: qs.get('water') === '2' ? '2' : '1' };
   var WHY = /^(limit|funds|place|frozen|pending)$/.test(qs.get('why') || '') ? qs.get('why') : 'limit';
   var LOOP = qs.get('loop') || '', OPENQ = qs.get('open') === '1';
   var BASE = !NEW;
@@ -105,18 +106,12 @@
   /* the rules Kayla sets (examples): one rule for every card, or each person's card */
   var WHERE = [['food', 'Food and drinks', 'food'], ['groc', 'Groceries', 'cart'], ['stay', 'Travel and stays', 'bed'], ['ride', 'Rides', 'car'], ['fun', 'Fun', 'star'], ['shop', 'Shopping', 'bag'], ['else', 'Everything else', 'dots']];
   function allWhere(off) { var o = {}; WHERE.forEach(function (w) { o[w[0]] = !off || off.indexOf(w[0]) < 0; }); return o; }
-  var LIM = { amt: 50, per: 'week', where: allWhere(['shop']), ex: [['leo', 150, 'week'], ['sam', 25, 'week']], same: false, dirty: false,
-              cards: {} };
-  /* option 2's example cards: Tess books the stays (more, everywhere); Owen only food and groceries */
-  var CARDW = { leo: allWhere(), sam: allWhere(['stay', 'ride', 'fun', 'shop', 'else']) };
-  function cardOf(id) {
-    if (!LIM.cards[id]) { var ex = LIM.ex.filter(function (e) { return e[0] === id; })[0]; LIM.cards[id] = { amt: ex ? ex[1] : LIM.amt, per: ex ? ex[2] : LIM.per, where: Object.assign({}, CARDW[id] || LIM.where) }; }
-    return LIM.cards[id];
-  }
+  /* R20b (his R20a note): no limits is the normal. Every card spends from the whole Pool until Kayla sets one; &limits=on is a Pool where she did */
+  var LON = qs.get('limits') === 'on' || (R20 === 'decline' && WHY === 'limit') || R20 === 'asked' || R20 === 'approve';
+  var LIM = { amt: LON ? 50 : 0, per: 'week', where: allWhere(R20 === 'decline' && WHY === 'place' ? ['shop'] : null), ex: [], dirty: false };
+  function limited() { return !!(LIM.amt || LIM.ex.length || WHERE.some(function (w) { return !LIM.where[w[0]]; })); }
   function perW(per) { return per === 'buy' ? 'a purchase' : 'a week'; }
   function limWords(a, per) { return a ? money(a) + ' ' + perW(per) : 'No limit'; }
-  var SPENT_WK = 18; /* you spent $18 this week (Blue Bottle), so $32 of $50 is left */
-  function myLim() { return ORG ? null : (LIM.mine || { amt: LIM.amt, per: LIM.per }); }
   function READY() { return (R19 && R19.ready) ? R19.ready() : 'Wed, Dec 30'; }
 
   function sys(t, who) { return { k: 'html', h: '<p class="r18-sys' + (who ? ' r18-sys--f' : '') + '">' + (who ? '<span class="r18-sys__f"><img src="' + face(who) + '" alt=""></span>' : '') + esc(t) + '</p>' }; }
@@ -167,7 +162,9 @@
     return '<div class="r15-top r16-top r20-top"><button type="button" class="r15-circ" data-r20="' + act + '" aria-label="' + label + '">' + gl(glyph) + '</button>' + (right || '<span class="r16-top__sp" aria-hidden="true"></span>') + '</div>';
   }
   function sheet(o) {
-    var SH = K15().openSheet({ cls: (o.fit === false ? '' : 'r15-sheet--fit ') + 'r18-sheet r20-sh ' + (o.cls || ''), page: under(), labelledby: o.id, html: o.html, onClose: o.onClose, tall: o.fit === false });
+    /* over the water: its own sun steps back, so the sheet in front has the only one */
+    var U = WS && WS.sh && WS.sh.el, oc = o.onClose; if (U) { U.classList.add('is-under'); }
+    var SH = K15().openSheet({ cls: (o.fit === false ? '' : 'r15-sheet--fit ') + 'r18-sheet r20-sh ' + (o.cls || ''), page: under(), labelledby: o.id, html: o.html, onClose: function () { if (U) { U.classList.remove('is-under'); } if (oc) { oc(); } }, tall: o.fit === false });
     K15().riseSheet(SH, o.done); var h = document.getElementById(o.id); if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) {} }
     hap('tap'); log('sheet:' + o.id); return SH;
   }
@@ -193,7 +190,7 @@
   }
   function settingsHTML() {
     var org = ORG, my = ME(), mine = org ? 'you' : 'you';
-    var limV = LIM.same || LIMO() === '1' ? limWords(LIM.amt, LIM.per) + ' each' : 'Set for each card';
+    var limV = limited() ? (LIM.amt ? limWords(LIM.amt, LIM.per) + ' each' : 'On') : 'Off';
     var people = everyone().map(function (id) {
       var isK = id === KAY();
       return '<li><div class="r18-set__r r20-prow">' + faceImg(id, 'r20-pf') + '<span class="r18-set__t"><span>' + esc(id === 'you' ? (org ? 'You' : 'You') : nm(id)) + '</span>' + (isK ? '<span>Organizer</span>' : '') + '</span></div></li>';
@@ -203,12 +200,13 @@
       '<h2 class="r18-sect r20-sect">Money</h2><ul class="r18-set r20-set">' +
         row({ l: 'In the Pool', v: money(S.bal.cabin) }) +
         row({ l: 'Your share', v: usd(share('you')), act: 'share' }) +
-        (org ? row({ l: 'Spending', v: esc(limV), act: 'spending' }) : row({ l: 'Each card can spend', v: esc(limWords(myLim().amt, myLim().per)), cls: 'r20-row--ro' })) +
-      '</ul>' + (org ? '' : '<p class="r18-note r20-note">Kayla sets what cards can spend.</p>') +
+        (!org && LIM.amt ? row({ l: 'Each card can spend', v: esc(limWords(LIM.amt, LIM.per)), cls: 'r20-row--ro' }) : '') +
+      '</ul>' +
       '<h2 class="r18-sect r20-sect">People</h2><ul class="r18-set r20-set r20-people">' + people + '</ul>' +
+      /* limits: a quiet row under the people, the organizer's only; everyone else sees nothing about them until one is on */
+      (org ? '<ul class="r18-set r20-set r20-set--more">' + row({ l: 'Spending limits', v: esc(limV), act: 'spending' }) + '</ul>' : '') +
       '<ul class="r18-set r20-set r20-set--end">' + (org ? row({ l: 'End Cabin weekend', act: 'end', cls: 'r20-row--end', nochev: true }) : '') + row({ l: 'Leave Pool', act: 'leave', cls: 'r20-row--end', nochev: true }) + '</ul></div>';
   }
-  function LIMO() { return PICK.LIMITS; }
   function openSettings(then) {
     if (!onPool()) { return; }
     SET = sheet({ id: 'r20sett', fit: false, cls: 'r20-setsh', html: settingsHTML(), onClose: function () { SET = null; }, done: then });
@@ -218,29 +216,17 @@
   function paintSettings() { if (!SET) { return; } var b = $('.r18-sbody', SET.el), y = b ? b.scrollTop : 0; SET.el.querySelector('.r20-setb').outerHTML = settingsHTML().replace(/^[\s\S]*?(<div class="r18-sbody r20-setb">)/, '$1'); var b2 = $('.r18-sbody', SET.el); if (b2) { b2.scrollTop = y; } }
 
   /* ---------- 1 · LIMITS: Pool settings → Spending (the organizer's) ---------- */
-  var SP = null, SNAP = null;
+  var SP = null, SNAP = null, WOPEN = false;
   function spendHTML() {
-    var o = LIMO();
-    var h = topHTML('spx', 'back', 'Back to Pool settings') + '<div class="r18-sbody r20-spb"><h1 class="r18-np__h" id="r20spt">Spending</h1>';
-    if (o === '1') {
-      /* judge pass 1: the rule is a plain row on the sky (no white slab), the exceptions above where cards work */
-      h += '<p class="r20-sub">One rule for every card in Cabin weekend.</p>' +
-        '<ul class="r18-set r20-set r20-rule1">' + row({ l: 'Each card', v: '<span id="r20limv">' + esc(limWords(LIM.amt, LIM.per)) + '</span>', act: 'limkeys', cls: 'r20-row--rule' }) + '</ul>' +
-        '<h2 class="r18-sect r20-sect">Exceptions</h2><ul class="r18-set r20-set r20-exc">' + LIM.ex.map(function (e) {
-          return row({ lead: faceImg(e[0], 'r20-pf r20-pf--s'), l: esc(nm(e[0])), v: esc(limWords(e[1], e[2])), act: 'exc', data: ' data-id="' + e[0] + '"' });
-        }).join('') + row({ lead: '<span class="r20-plus" aria-hidden="true">' + gl('plus') + '</span>', l: 'Add someone', act: 'excadd', nochev: true }) + '</ul>' +
-        '<h2 class="r18-sect r20-sect">Where cards work</h2><ul class="r18-set r20-set r20-where">' + whereRows(LIM.where, 'where') + '</ul>';
-    } else {
-      /* option 2 (kept to compare): a list, one row per card: the face, the name, "$50 a week · everywhere but shopping" */
-      h += '<p class="r20-sub">Each person’s card, and what it can spend.</p>' +
-        '<ul class="r18-set r20-set r20-same"><li><button type="button" class="r18-set__r r18-swrow" role="switch" data-r20="same" aria-checked="' + LIM.same + '"><span class="r18-set__t"><span>Same for everyone</span><span>' + (LIM.same ? esc(limWords(LIM.amt, LIM.per)) + ' on every card' : 'Off: each card has its own') + '</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li></ul>' +
-        '<ul class="r18-set r20-set r20-cards" id="r20cards">' + MEMB.concat(['you']).filter(function (id) { return id !== KAY(); }).concat([KAY()]).map(function (id) {
-          var c = LIM.same ? { amt: LIM.amt, per: LIM.per } : cardOf(id), w = whereWords(LIM.same ? LIM.where : cardOf(id).where);
-          return '<li><button type="button" class="r18-set__r r20-prow r20-mc" data-r20="mcard" data-id="' + id + '" aria-label="' + esc(id === 'you' ? 'Your card' : nm(id) + '’s card') + ', ' + esc(limWords(c.amt, c.per)) + ', ' + esc(w) + '">' + faceImg(id, 'r20-pf r20-pf--m') +
-            '<span class="r18-set__t"><span>' + esc(id === 'you' ? 'You' : nm(id)) + '</span><span>' + esc(limWords(c.amt, c.per) + ' · ' + w.charAt(0).toLowerCase() + w.slice(1)) + '</span></span>' + gl('chev', 'r18-chev') + '</button></li>';
-        }).join('') + '</ul>';
-    }
-    h += '<p class="r18-note r20-note">Only you can change these. Everyone sees their own card’s limit on their card.</p></div>' +
+    var h = topHTML('spx', 'back', 'Back to Pool settings') + '<div class="r18-sbody r20-spb"><h1 class="r18-np__h" id="r20spt">Spending limits</h1>' +
+      '<p class="r20-sub">' + (limited() ? 'What each card in Cabin weekend can spend.' : 'Off. Any card can spend from the whole Pool.') + '</p>' +
+      '<ul class="r18-set r20-set r20-rule1">' + row({ l: 'Each card', v: '<span id="r20limv">' + esc(limWords(LIM.amt, LIM.per)) + '</span>', act: 'limkeys', cls: 'r20-row--rule' }) + '</ul>' +
+      (LIM.amt || LIM.ex.length ? '<h2 class="r18-sect r20-sect">Exceptions</h2><ul class="r18-set r20-set r20-exc">' + LIM.ex.map(function (e) {
+        return row({ lead: faceImg(e[0], 'r20-pf r20-pf--s'), l: esc(nm(e[0])), v: esc(limWords(e[1], e[2])), act: 'exc', data: ' data-id="' + e[0] + '"' });
+      }).join('') + row({ lead: '<span class="r20-plus" aria-hidden="true">' + gl('plus') + '</span>', l: 'Add someone', act: 'excadd', nochev: true }) + '</ul>' : '') +
+      (WOPEN || WHERE.some(function (w) { return !LIM.where[w[0]]; }) ? '<h2 class="r18-sect r20-sect">Where cards work</h2><ul class="r18-set r20-set r20-where">' + whereRows(LIM.where, 'where') + '</ul>'
+        : '<ul class="r18-set r20-set r20-where1">' + row({ l: 'Where cards work', v: 'Everywhere', act: 'whereopen' }) + '</ul>');
+    h += '<p class="r18-note r20-note">Only you can change these. If a card is declined, Pool tells that person why.</p></div>' +
       '<div class="r15-dock r20-dock">' + sun('Save', 'spsave', LIM.dirty ? '' : ' disabled') + '</div>';
     return h;
   }
@@ -257,23 +243,11 @@
     if (!seg) { return; } var bs = $$('.r18-seg__b', seg), i = bs.map(function (b) { return b.getAttribute('data-v'); }).indexOf(v);
     bs.forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-v') === v)); }); seg.classList.toggle('is-anim', !calm); seg.style.setProperty('--i', Math.max(0, i));
   }
-  function whereWords(w) {
-    var off = WHERE.filter(function (x) { return !w[x[0]]; });
-    return !off.length ? 'Everywhere' : off.length === 1 ? 'Everywhere but ' + off[0][1].toLowerCase() : 'Only ' + WHERE.filter(function (x) { return w[x[0]]; }).map(function (x) { return x[1].toLowerCase(); }).join(' and ');
-  }
   /* each person's card is a small Pool card (R18's): their name where the Pool's goes, their limit where the money goes, their face */
-  function paintCards(root) {
-    $$('.r20-mc__c', root).forEach(function (h) {
-      if (h._C) { return; } var id = h.getAttribute('data-id'), p = D.pool('cabin'), w = Math.round(h.getBoundingClientRect().width) || 160, a = +h.getAttribute('data-amt') || 0;
-      var C = R18.Card(h, { name: id === 'you' ? 'You' : nm(id), col: 'sky', cover: p && p.cover ? D.photos[p.cover] : D.photos.r18trail, members: [id], amt: a, w: w, pool: true });
-      h._C = C; var mt = $('.r18-card__meta', C.el); if (mt) { mt.textContent = a ? perW(h.getAttribute('data-per')) : 'no limit'; }
-      if (!a) { var am = $('.r18-card__amt', C.el); if (am) { am.textContent = 'Any'; } }
-    });
-  }
   function openSpending() {
     if (SP) { return; }
-    SNAP = snapLim(); SP = sheet({ id: 'r20spt', fit: false, cls: 'r20-spsh', html: spendHTML(), onClose: function () { SP = null; } });
-    log('spending:' + LIMO());
+    WOPEN = false; SNAP = snapLim(); SP = sheet({ id: 'r20spt', fit: false, cls: 'r20-spsh', html: spendHTML(), onClose: function () { SP = null; } });
+    log('spending:' + (limited() ? 'on' : 'off'));
   }
   function paintSpending(keepScroll) {
     if (!SP) { return; } var b = $('.r18-sbody', SP.el), y = b ? b.scrollTop : 0;
@@ -299,20 +273,10 @@
   function lkKey(k) { if (!LK) { return; } if (k === 'del') { LK.v = LK.v.slice(0, -1); } else if (LK.v.length < 4 && !(LK.v === '' && k === '0')) { LK.v += k; } hap('tick'); paintLK(); }
   function lkDone(n) { var A = LK; if (!A) { return; } LK = null; K15().closeSheet(A.sheet); hap('tap'); log('limit:set:' + n + ':' + A.per); if (A.o.onSet) { A.o.onSet(n, A.per); } }
   /* one person's card (option 2): their card, their limit, where it works */
-  var MC = null;
-  function openMember(id) {
-    var c = cardOf(id), who = id === 'you' ? 'Your card' : nm(id) + '’s card';
-    MC = { id: id, sh: sheet({ id: 'r20mct', fit: false, cls: 'r20-mcsh', html: topHTML('mcx', 'close', 'Close') +
-      '<div class="r18-sbody"><div class="r20-mchd">' + faceImg(id, 'r20-pf r20-pf--l') + '<h1 class="r18-np__h" id="r20mct">' + esc(who) + '</h1></div>' +
-      '<ul class="r18-set r20-set">' + row({ l: 'Can spend up to', v: '<span id="r20mcv">' + esc(limWords(c.amt, c.per)) + '</span>', act: 'mckeys' }) + '</ul>' +
-      '<h2 class="r18-sect r20-sect">Where it works</h2><ul class="r18-set r20-set r20-where">' + whereRows(c.where, 'mwhere', id) + '</ul></div>' +
-      '<div class="r15-dock r20-dock">' + sun('Done', 'mcx') + '</div>', onClose: function () { MC = null; } }) };
-    log('mcard:' + id);
-  }
-  function snapLim() { return JSON.stringify([LIM.amt, LIM.per, LIM.where, LIM.ex, LIM.same, LIM.cards]); }
+  function snapLim() { return JSON.stringify([LIM.amt, LIM.per, LIM.where, LIM.ex]); }
   function saveSpending() {
     var was = SNAP ? JSON.parse(SNAP) : null, line;
-    if (!was || was[0] !== LIM.amt || was[1] !== LIM.per || (LIM.same && !was[4])) { line = LIMO() === '1' || LIM.same ? 'set cards to ' + limWords(LIM.amt, LIM.per) : 'changed what cards can spend'; }
+    if (!was || was[0] !== LIM.amt || was[1] !== LIM.per ) { line = LIM.amt ? 'set cards to ' + limWords(LIM.amt, LIM.per) : 'turned off spending limits'; }
     else {
       var ch = WHERE.filter(function (w) { return !!was[2][w[0]] !== !!LIM.where[w[0]]; });
       line = ch.length === 1 ? (LIM.where[ch[0][0]] ? 'turned on ' : 'turned off ') + ch[0][1] + ' for cards' : ch.length ? 'changed where cards work' : 'changed what cards can spend';
@@ -332,21 +296,15 @@
     if (R19.cardSheet) { R19.cardSheet(); }
     decorateCard();
   }
-  function limitHTML() {
-    var L = myLim(); if (!L || !L.amt) { return ''; }
-    var lft = Math.max(0, L.amt - SPENT_WK), k = cl(lft / L.amt, 0, 1);
-    return '<div class="r20-lim" id="r20lim"><p class="r20-lim__t"><b id="r20limn">' + money(lft) + ' of ' + money(L.amt) + '</b> left ' + (L.per === 'buy' ? 'for each purchase' : 'this week') + '</p>' +
-      '<span class="r20-bar" aria-hidden="true"><i id="r20bar" style="--k:' + k.toFixed(3) + '"></i></span><p class="r20-lim__s">Kayla sets this · resets Monday</p></div>';
-  }
   function shareRow() {
     return '<ul class="r18-set r20-set r20-cset">' + row({ l: 'Your share', v: '<b class="r20-sharev">' + usd(share('you')) + '</b>', act: 'share' }) + '</ul>';
   }
   /* judge pass 1: only the limit reason is over the $32 left ($64); the others are a $24 purchase, so the reason is the only thing wrong.
      The row says what happened; its one action is the screen's sun (Tap to pay waits until the row clears) */
   var WHYT = {
-    limit: { place: 'Trader Joe’s', amt: 64, b: 'Your card’s limit is $50 a week, and $32 is left.', act: ['Ask Kayla to raise it', 'ask'] },
+    limit: { place: 'Trader Joe’s', amt: 64, b: 'Your card can spend $50 a week, and $32 is left.', act: ['Ask Kayla to raise it', 'ask'] },
     funds: { place: 'Trader Joe’s', amt: 24, b: 'Cabin weekend has $18 left. A deposit is ready to spend READY.', act: ['Deposit · ready READY', 'deposit'] },
-    place: { place: 'Best Buy', amt: 24, b: 'Cards in Cabin weekend don’t work for shopping.', act: ['Ask Kayla', 'askplace'] },
+    place: { place: 'Best Buy', amt: 24, b: 'Cards in Cabin weekend don’t work for shopping.', act: ['Ask Kayla to turn it on', 'askplace'] },
     frozen: { place: 'Trader Joe’s', amt: 24, b: 'Your card is frozen.', act: ['Unfreeze', 'unfreeze'] },
     pending: { place: 'Trader Joe’s', amt: 24, b: 'Your $50 deposit is still clearing. Your card works once it clears.', act: null }
   };
@@ -357,7 +315,7 @@
   }
   function whyDock(k) {
     var w = WHYT[k], d = $('.r20-csh .r19-cdock'); if (!w || !d) { return; }
-    if (w.act && k === 'frozen') { d.innerHTML = sun(PICK.CARD === 'b' ? 'Unlock' : 'Unfreeze', 'unfreeze'); return; }
+    if (w.act && k === 'frozen') { d.innerHTML = sun('Unfreeze', 'unfreeze'); return; }
     d.innerHTML = w.act ? sun(esc(rd(w.act[0])), w.act[1]) : '<button type="button" class="r15-sun r20-sun-off" disabled>Works ' + esc(READY()) + '</button>';
   }
   function payDock() { var d = $('.r20-csh .r19-cdock'); if (d) { d.innerHTML = '<button type="button" class="r15-sun" data-r20="pay">Tap to pay</button>'; paintFreezeBtn(); } }
@@ -370,7 +328,7 @@
     if (CS.why) { cw.insertAdjacentHTML('beforebegin', whyRow(CS.why)); }
     if (CS.paused) { cw.insertAdjacentHTML('beforebegin', pausedRow()); }
     if (cst) { cst.hidden = true; cst.classList.add('r20-off'); }
-    if (cex) { cex.insertAdjacentHTML('beforebegin', CS.paused ? '<p class="r20-lim__t r20-paused">' + gl('pause', 'r20-pi') + 'Paused until a new $50 deposit clears</p>' : CS.why === 'pending' ? '' : limitHTML()); }
+    if (cex) { cex.insertAdjacentHTML('beforebegin', CS.paused ? '<p class="r20-lim__t r20-paused">' + gl('pause', 'r20-pi') + 'Paused until a new $50 deposit clears</p>' : '<p class="r20-lim__s" id="r20frz" hidden>Your card won’t work until you unfreeze it. Friends’ cards still work.</p>'); }
     var inw = $('.r19-inw', acts); if (inw) { inw.remove(); }
     acts.insertAdjacentHTML('afterend', shareRow());
     /* Freeze (a, R15's ice) or Lock (b, a padlock closes over the card); the control is Pool's, so R19's own handler never sees it */
@@ -384,7 +342,7 @@
   }
   function paintFreezeBtn(fb) {
     fb = fb || $('[data-r20="freeze"]', cardEl()); if (!fb) { return; }
-    var lock = PICK.CARD === 'b', on = CS.frozen;
+    var lock = false, on = CS.frozen;
     fb.setAttribute('aria-pressed', String(on)); fb.setAttribute('aria-label', lock ? (on ? 'Unlock card' : 'Lock card') : (on ? 'Unfreeze card' : 'Freeze card'));
     $('.r15-circ', fb).innerHTML = gl(lock ? (on ? 'lock' : 'unlock') : 'snow'); $('.r15-ctl__l', fb).textContent = lock ? (on ? 'Locked' : 'Lock') : (on ? 'Frozen' : 'Freeze');
     var pay = $('[data-r20="pay"]', cardEl()); if (pay) { pay.textContent = on ? (lock ? 'Unlock to pay' : 'Unfreeze to pay') : 'Tap to pay'; }
@@ -393,9 +351,9 @@
      words turn ink as the ice reaches them (R15's lock fix 4). Lock: the card dims and a padlock drops onto it and its shackle closes */
   function setFrozen(on, now) {
     var el = cardEl(); if (!el) { return; } var cw = $('.r19-cw', el); CS.frozen = on; paintFreezeBtn();
-    if (PICK.CARD === 'b') { lockCard(cw, on, now); } else { iceCard(cw, on, now); }
-    var st = $('#r20lim .r20-lim__s', el); if (st) { st.textContent = on ? (PICK.CARD === 'b' ? 'Locked · your card won’t work until you unlock it' : 'Frozen · your card won’t work until you unfreeze it') : 'Kayla sets this · resets Monday'; }
-    hap(on ? 'success' : 'tap'); log((PICK.CARD === 'b' ? 'lock:' : 'freeze:') + on);
+    iceCard(cw, on, now);
+    var st = $('#r20frz', el); if (st) { st.hidden = !on; }
+    hap(on ? 'success' : 'tap'); log('freeze:' + on);
   }
   /* judge pass 1 (CARD a): R15's locked ice pane, as R15 draws it (r15.js Ice, lock fixes 3, 4 and 9), on this card: the organic front from
      the corners and the edges (the same seeded nuclei, FE 16), the frozen colour layer (the Pool's water frozen over, a light veil over the
@@ -570,14 +528,6 @@
       tween(0.7, function (k) { I.set(1 - k); }, back, function (u) { return u * u * (3 - 2 * u); });
     }
   }
-  function lockCard(cw, on, now) {
-    var lk = $('.r20-lk', cw);
-    if (!lk) { lk = document.createElement('span'); lk.className = 'r20-lk'; lk.setAttribute('aria-hidden', 'true'); lk.innerHTML = '<svg viewBox="0 0 64 64"><path class="r20-lk__s" d="M21 30V22a11 11 0 0 1 22 0v8"/><rect x="14" y="29" width="36" height="27" rx="7"/><circle cx="32" cy="41" r="3.2"/><path d="M32 43.5v4.5"/></svg>'; cw.appendChild(lk); }
-    cw.classList.toggle('is-locked', on);
-    if (now || calm) { lk.classList.toggle('is-on', on); lk.classList.toggle('is-shut', on); return; }
-    if (on) { lk.classList.add('is-on'); wait(260, function () { if (CS.frozen) { lk.classList.add('is-shut'); hap('thump'); } }); }
-    else { lk.classList.remove('is-shut'); wait(200, function () { if (!CS.frozen) { lk.classList.remove('is-on'); } }); }
-  }
 
   /* ---------- 2 · DECLINE: the Lock Screen first (private: only on your phone), then the card screen ---------- */
   var LS = null;
@@ -588,6 +538,7 @@
     frozen: ['Declined at Trader Joe’s · $24', 'Your card is frozen. Unfreeze it to pay.'],
     pending: ['Declined at Trader Joe’s · $24', 'Your $50 deposit is still clearing. Your card works READY.'],
     ending: ['Cabin weekend is ending', 'Kayla ended it. See your recap and choose what happens to your $85.'],
+    asked: ['Jordan asked you to raise a limit', 'Trader Joe’s, $64, was declined. Only you see this.'],
     returned: ['Your $50 deposit came back', 'Your bank sent it back. Your card works again once a new $50 deposit clears.']
   };
   function lockScreen(kind, onOpen) {
@@ -609,53 +560,18 @@
     go(); el.classList.add('is-out'); tween(0.34, function (v) { el.style.transform = 'translateY(' + (-100 * v).toFixed(2) + '%)'; }, function () { el.remove(); });
   }
 
-  /* the ask, written for you in the Pool's chat (one tap sends it); Kayla raises it from her phone */
-  var ASKT = { limit: 'Can you raise my card to $100 a week? Trader Joe’s is $64 and it got declined.', place: 'Can you turn on Shopping for my card? Best Buy got declined, $24 for a charger.' };
-  function askArea(on) {
-    var comp = $('#bcomp'), inp = $('#bin'), f = comp && $('[data-bform]', comp); if (!inp) { return null; }
-    var ta = $('#r20askin', comp);
-    if (!on) { if (ta) { ta.remove(); } inp.hidden = false; comp.classList.remove('r20-tall', 'r20-asking'); return null; }
-    if (!ta) {
-      ta = document.createElement('textarea'); ta.id = 'r20askin'; ta.className = 'r20-askin'; ta.rows = 1; ta.setAttribute('aria-label', inp.getAttribute('aria-label') || 'Message'); ta.setAttribute('enterkeyhint', 'send');
-      inp.insertAdjacentElement('afterend', ta); inp.hidden = true; comp.classList.add('r20-tall');
-      ta.addEventListener('input', function () { inp.value = ta.value; f.classList.toggle('has-text', !!ta.value.trim()); fitArea(ta); });
-    }
-    return ta;
-  }
-  function fitArea(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(120, ta.scrollHeight) + 'px'; }
-  function writeAsk(kind, auto) {
-    var comp = $('#bcomp'), inp = $('#bin'), f = comp && $('[data-bform]', comp); if (!inp) { return; }
-    var ta = askArea(true), txt = ASKT[kind] || ASKT.limit, i = 0; ta.value = ''; inp.value = ''; f.classList.remove('has-text'); comp.classList.add('r20-asking'); log('ask:write:' + kind);
-    var step = function () {
-      if (!ta.isConnected) { return; }
-      i = Math.min(txt.length, i + (calm ? txt.length : 2)); ta.value = inp.value = txt.slice(0, i); f.classList.toggle('has-text', i > 0); fitArea(ta);
-      if (i < txt.length) { wait(16, step); } else { comp.classList.remove('r20-asking'); log('ask:written'); if (auto) { wait(900, function () { f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event('submit', { cancelable: true })); }); } }
-    };
-    wait(calm ? 0 : 300, step);
-  }
+  /* the ask (R20b: the one that wrote itself in the chat is cut): one tap sends Kayla a private request, as Apple's Screen Time does; the row
+     says so, and nothing goes in the chat. She answers from her own notification, with the hold glass she already has */
   function goAsk(kind) {
-    closeAll(function () { if (!onPool()) { return; } var sc = $('#bscroll'); if (sc) { sc.scrollTop = sc.scrollHeight; } writeAsk(kind); ASKING = kind; });
+    var w = $('#r20why'); if (w) { w.classList.add('is-asked'); w.innerHTML = '<p class="r20-why__t"><b>Asked Kayla</b><span>Only she sees it. We’ll tell you when she answers.</span></p>'; }
+    CS.why = ''; payDock(); hap('success'); log('ask:' + kind);
   }
-  var ASKING = '';
-  /* after you send it: Kayla's answer, as she'd see it land (an example, 1.6s later): she raised it */
-  function afterAsk() {
-    askArea(false);
-    var k = ASKING; ASKING = ''; if (!k) { return; }
-    wait(calm ? 0 : 1600, function () {
-      if (k === 'place') { chatLine('Kayla turned on Shopping for your card', KAY()); } else { LIM.mine = { amt: 100, per: 'week' }; chatLine('Kayla raised your card to $100 a week', KAY()); }
-      hap('success'); R18.toast(k === 'place' ? 'Shopping is on for your card' : 'Your card can spend $100 a week');
-    });
-  }
-  /* Kayla's phone: Jordan's ask, and the locked hold-to-approve glass under it */
-  function approveHTML() {
-    return '<div class="b-row r20-askrow" data-who="maya" data-g="0"><div class="r20-ask" id="r20ask"><p class="r20-ask__t"><b>Raise Jordan’s card to $100 a week?</b><span>Now $50 a week · declined at Trader Joe’s, $64</span></p>' +
-      holdHTML('r20hold', 'Hold to raise it', 'Only you can change limits', 'Hold to raise Jordan’s card to $100 a week') + '</div></div>';
-  }
-  function setupApprove() {
-    var l = X.chatList('cabin');
-    l.push({ k: 'msg', who: 'maya', t: ASKT.limit });
-    l.push({ k: 'html', h: approveHTML() });
-    rerender(); wait(50, wireApprove);
+  function askedSheet() {
+    sheet({ id: 'r20ast', cls: 'r20-assh', html: topHTML('shx', 'close', 'Close') +
+      '<div class="r18-sbody r20-asb">' + faceImg('maya', 'r20-pf r20-pf--b') + '<h1 class="r18-np__h" id="r20ast">Raise Jordan’s card to $100 a week?</h1><p class="r20-lede">It’s $50 a week now. Trader Joe’s, $64, was declined today.</p></div>' +
+      '<div class="r20-endhold">' + holdHTML('r20hold', 'Hold to raise it', 'Only you can change limits', 'Hold to raise Jordan’s card to $100 a week') + '</div>' +
+      '<div class="r15-dock r20-dock">' + quiet('Not now', 'shx') + '</div>' });
+    wait(calm ? 0 : 60, function () { wireHold($('#r20hold'), function () { log('approve:done'); wait(calm ? 0 : 700, function () { closeAll(function () { hap('success'); R18.toast('Jordan’s card can spend $100 a week', $('#bcomp') || true); }); }); }, 'Raised to $100 a week'); });
   }
   function holdHTML(id, label, sub, aria) {
     return '<button type="button" class="r20-hold" id="' + id + '" aria-label="' + esc(aria) + '"><span class="b-glass">' + K.icon('check', 'b-glass__k') + '</span><span class="b-hold__t"><b class="r20-holdl">' + esc(label) + '</b><span class="b-ap__s">' + esc(sub) + '</span></span></button>';
@@ -686,54 +602,128 @@
     btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     btn.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !done) { e.preventDefault(); fin(); } });
   }
-  function wireApprove() {
-    wireHold($('#r20hold'), function () { log('approve:done'); wait(calm ? 0 : 700, function () { chatLine('You raised Jordan’s card to $100 a week', 'you'); hap('success'); }); }, 'Raised to $100 a week');
-  }
 
   /* ---------- 3 · SHARE and WITHDRAW (Cash App's Cash Out) ---------- */
+  var WD = null;
+  /* judge pass 1: a digit that would go past your share is refused: the amount shakes, a tick, and it stays where it was (iOS's passcode) */
+  /* R20b: withdrawing is easy to find (behind Your share, on the card and in Pool settings) and never pushed: the sun is Deposit. The one small
+     line is his: keep it and it's ready, or take it out any time */
   function openShare() {
     var my = share('you'), p = pct('you');
     sheet({ id: 'r20sht', cls: 'r20-shsh', html: topHTML('shx', 'close', 'Close') +
       '<div class="r18-sbody"><h1 class="r18-np__h" id="r20sht">Your share</h1><p class="k-money r20-big">' + usd(my) + '</p>' +
-      '<p class="r20-lede">What’s left comes back the way it came in. You deposited ' + p + '% of this Pool, so ' + p + '% of what’s left is yours.</p>' +
-      '<ul class="r18-set r20-set r20-sum">' + row({ l: 'You deposited', v: money(DEP.you) + ' of ' + money(depTotal()) }) + row({ l: 'Left in Cabin weekend', v: money(S.bal.cabin) }) + row({ l: 'Your ' + p + '%', v: '<b>' + usd(my) + '</b>' }) + '</ul>' +
-      '<p class="r18-note r20-note">Example. It changes as the Pool spends.</p></div>' +
-      '<div class="r15-dock r20-dock">' + sun('Withdraw', 'withdraw') + '</div>' });
+      '<p class="r20-lede">You deposited ' + p + '% of this Pool, so ' + p + '% of what’s left is yours.</p>' +
+      '<ul class="r18-set r20-set r20-sum">' + row({ l: 'You deposited', v: money(DEP.you) + ' of ' + money(depTotal()) }) + row({ l: 'Left in Cabin weekend', v: money(S.bal.cabin) }) + '</ul>' +
+      '<p class="r18-note r20-note">Keep it here and it’s ready for the next plan. Withdraw any time.</p></div>' +
+      '<div class="r15-dock r20-dock r20-dock--2">' + sun('Deposit', 'deposit') + quiet('Withdraw', 'withdraw') + '</div>' });
   }
+
+  /* ---------- WATER (R20b's pick): the amount is the water. Drag it anywhere on the page, whole dollars, a tick every $5, a thump at your most.
+     1 · his: the water is what you take out; up is more, all the way up is your most.
+     2 · it's the Pool's water: pull it down to take some out; the lowest it goes is the group's part, so what's left on screen stays in the Pool.
+     The number is always there; a tap opens the locked keypad. The tilt moves the surface, never the amount ---------- */
+  var WS = null;
+  function openWater(n) {
+    var max = Math.floor(share('you')), o2 = PICK.WATER === '2';
+    WS = { n: cl(n || 0, 0, max), max: max, F: null, y: null, d: null };
+    var SHW = sheet({ id: 'r20wst', fit: false, cls: 'r20-wsh r20-wsh--' + PICK.WATER, onClose: function () { WS = null; }, html: '<div class="r20-wsea" id="r20wsea" aria-hidden="true"></div>' + topHTML('wsx', 'close', 'Close') +
+      '<div class="r20-wh"><h1 class="r18-np__h" id="r20wst">Withdraw</h1><button type="button" class="r20-wn" data-r20="wtype" id="r20wnb"><span class="k-money" id="r20wn">$0</span>' + gl('pencil', 'r20-wn__p') + '</button><p class="r20-wmax" id="r20wmax">Up to ' + money(max) + ', your share</p></div>' +
+      '<div class="r20-wst" id="r20wstg" role="slider" tabindex="0" aria-label="How much to withdraw" aria-valuemin="0" aria-valuemax="' + max + '"><span class="r20-wbuoy" id="r20wbuoy" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="u" d="M8 9.5l4-4 4 4"/><path class="d" d="M8 14.5l4 4 4-4"/></svg></span></div>' +
+      '<div class="r20-wfoot">' + (o2 ? '<p class="r20-wstay"><b id="r20wleft"></b> stays in the Pool</p>' : '') + '<p class="r20-wfee" id="r20wfee" aria-live="polite"></p>' + sun('Review', 'wrev', ' id="r20wrev"') + '</div>' });
+    WS.sh = SHW; var el = SHW.el, stg = $('#r20wstg', el), buoy = $('#r20wbuoy', el);
+    var F = WS.F = KT.Fluid($('#r20wsea', el), { color: '#86CBEB', deep: '#5FAFD7', line: 'rgba(255,255,255,.8)', lineW: 1.4, c: 300, damp: 1.0, tiltK: 0.22, depth: 0, swell: 2, swellS: 0.55 });
+    /* the travel: from just above the words under it to just under your most, clear of both by the swell and the tilt */
+    WS.geo = function () { var a = stg.offsetTop, H = el.offsetHeight, h = stg.offsetHeight; return { H: H, top: a + 24, bot: o2 ? a + 24 + (h - 58) * 0.56 : a + h - 34 }; /* 2: at your most, the water still stands high: $255 of $340 is the group's */ };
+    WS.surf = function (k) { var g = WS.geo(); return o2 ? g.top + (g.bot - g.top) * k : g.bot - (g.bot - g.top) * k; };
+    WS.set = function (kRaw, from) {
+      var k = cl(kRaw, 0, 1), n1 = Math.round(k * max), was = WS.n; WS.k = k; WS.n = n1; paintWater();
+      F.depth(WS.geo().H - WS.surf(k), from === 'drag' ? 26 : from === 'open' ? 99 : 9);
+      if (n1 !== was) { if (n1 === max || (n1 === 0 && was > 0)) { hap(n1 === max ? 'thump' : 'tap'); log('water:' + (n1 === max ? 'most' : 'none')); } else if (Math.floor(n1 / 5) !== Math.floor(was / 5)) { hap('tick'); } }
+    };
+    WS.set(WS.n / max, 'open'); if (!WS.n) { paintWater(); }
+    KT.anim(function () { if (!WS || WS.F !== F) { return false; } var y = F.N ? F.sy(F.W / 2) : WS.surf(WS.k); buoy.style.transform = 'translate(-50%,-50%) translateY(' + (y - stg.offsetTop).toFixed(1) + 'px)'; return true; });
+    /* the drag: 1:1 under the thumb from wherever it starts; past an end it stops (the water mounds a little and settles) */
+    stg.addEventListener('pointerdown', function (e) { if (e.button) { return; } e.stopPropagation(); WS.d = { id: e.pointerId, y: e.clientY, k: WS.k, ly: e.clientY }; stg.classList.add('is-down'); try { stg.setPointerCapture(e.pointerId); } catch (er) {} hap('tick'); });
+    stg.addEventListener('pointermove', function (e) {
+      var d = WS && WS.d; if (!d || e.pointerId !== d.id) { return; } var g = WS.geo(), dk = (e.clientY - d.y) / (g.bot - g.top) * (o2 ? 1 : -1);
+      WS.set(d.k + dk, 'drag'); var r = el.getBoundingClientRect(); F.push(cl(e.clientX - r.left, 30, r.width - 30), cl((d.ly - e.clientY) * -26, -420, 420), 26); d.ly = e.clientY;
+    });
+    var up = function (e) { if (WS && WS.d && e.pointerId === WS.d.id) { WS.d = null; stg.classList.remove('is-down'); WS.set(WS.n / max); log('water:set:' + WS.n); } };
+    stg.addEventListener('pointerup', up); stg.addEventListener('pointercancel', up);
+    stg.addEventListener('keydown', function (e) {
+      var m = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5, Home: -max, End: max }[e.key]; if (!m) { return; } e.preventDefault(); WS.set(cl(WS.n + m, 0, max) / max);
+    });
+    /* on arrival the water lifts a little and settles back: it can be moved */
+    if (!calm && !WS.n) { wait(650, function () { if (!WS || WS.F !== F || WS.d || WS.n) { return; } var b = WS.geo().H - WS.surf(0); F.depth(b + (o2 ? -26 : 26), 6); wait(420, function () { if (WS && WS.F === F && !WS.d && !WS.n) { F.depth(b, 4); } }); }); }
+    log('water:open:' + PICK.WATER);
+  }
+  function paintWater() {
+    if (!WS) { return; } var el = WS.sh ? WS.sh.el : K15().top().el, n = WS.n, stg = $('#r20wstg', el), low = n > 0 && n <= FEE;
+    $('#r20wn', el).textContent = money(n); $('#r20wnb', el).setAttribute('aria-label', money(n) + '. Type an amount'); el.classList.toggle('is-most', n === WS.max);
+    $('#r20wfee', el).innerHTML = low ? 'The fee is $3.00, so take out $4 or more' : n ? 'Fee $3.00 · You’ll receive <b>' + cents(n - FEE) + '</b>' : PICK.WATER === '2' ? 'Pull the water down' : 'Drag the water up';
+    el.classList.toggle('is-none', !n);
+    $('#r20wrev', el).disabled = n <= FEE; var L = $('#r20wleft', el); if (L) { L.textContent = money(S.bal.cabin - n); }
+    stg.setAttribute('aria-valuenow', String(n)); stg.setAttribute('aria-valuetext', money(n) + (n > FEE ? ', you’ll receive ' + cents(n - FEE) : ''));
+  }
+  /* the exact amount: the locked keypad, over the water; Set and the water goes there. A digit past your share is refused (the amount shakes) */
   var WD = null;
-  function openWithdraw(o) {
-    o = o || {}; var max = Math.floor(o.max || share('you'));
-    WD = { v: o.v ? String(o.v) : '', max: max, leave: !!o.leave, done: o.done };
+  function openKeys() {
+    WD = { v: WS.n ? String(WS.n) : '', max: WS.max, fresh: true };
     WD.sh = sheet({ id: 'r20wdt', cls: 'r18-gosh r18-amsh r20-wdsh', html: topHTML('wdx', 'close', 'Close') +
-      '<div class="r18-sbody r18-goal"><h1 class="r18-np__h r18-goal__h" id="r20wdt">Withdraw</h1><p class="k-money r18-goal__v" id="r20wdv" aria-live="polite">$0</p><p class="r20-wdmax" id="r20wdm">Up to ' + usd(share('you')) + ', your share</p>' +
+      '<div class="r18-sbody r18-goal"><h1 class="r18-np__h r18-goal__h" id="r20wdt">How much?</h1><p class="k-money r18-goal__v" id="r20wdv" aria-live="polite">$0</p><p class="r20-wdmax" id="r20wdm">Up to ' + money(WS.max) + ', your share</p>' +
       '<div class="p8-keys r18-keys">' + ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del'].map(function (k) {
         return k === '' ? '<span aria-hidden="true"></span>' : '<button type="button" class="p8-key" data-r20="wkey" data-k="' + k + '"' + (k === 'del' ? ' aria-label="Delete"' : '') + '>' + (k === 'del' ? K.icon('delete') : k) + '</button>';
-      }).join('') + '</div><ul class="r18-set r20-set r20-to">' + row({ lead: '<span class="r20-bk" aria-hidden="true">EB</span>', l: 'To', v: esc(BANK) }) + '</ul>' + sun('Review', 'wreview', ' id="r20wgo"') + '</div>', onClose: function () { WD = null; } });
-    paintWD(); log('withdraw:keys');
+      }).join('') + '</div>' + sun('Set', 'wset', ' id="r20wgo"') + '</div>', onClose: function () { WD = null; } });
+    paintKeys(); log('withdraw:keys');
   }
-  function paintWD() {
-    if (!WD) { return; } var v = $('#r20wdv', WD.sh.el), n = +WD.v || 0; v.textContent = money(n); v.classList.toggle('is-0', !n);
-    $('#r20wgo', WD.sh.el).disabled = !n || n <= FEE;
-  }
-  /* judge pass 1: a digit that would go past your share is refused: the amount shakes, a tick, and it stays where it was (iOS's passcode) */
+  function paintKeys() { var v = $('#r20wdv', WD.sh.el), n = +WD.v || 0; v.textContent = money(n); v.classList.toggle('is-0', !n); }
   function wKey(k) {
     if (!WD) { return; }
-    if (k === 'del') { WD.v = WD.v.slice(0, -1); hap('tick'); paintWD(); return; }
-    if (WD.v === '' && k === '0') { return; }
-    var nv = WD.v + k;
+    if (k === 'del') { WD.v = WD.v.slice(0, -1); WD.fresh = false; hap('tick'); paintKeys(); return; }
+    var nv = (WD.fresh ? '' : WD.v) + k; if (nv === '0') { return; }
     if (+nv > WD.max) {
-      hap('tap'); log('withdraw:refused:' + nv);
-      var v = $('#r20wdv', WD.sh.el), m = $('#r20wdm', WD.sh.el); m.classList.add('is-over'); clearTimeout(m._t); m._t = setTimeout(function () { m.classList.remove('is-over'); }, still ? 600000 : 1400);
-      if (!calm) { v.classList.remove('is-shake'); void v.offsetWidth; v.classList.add('is-shake'); }
-      return;
+      hap('tap'); log('withdraw:refused:' + nv); var v = $('#r20wdv', WD.sh.el), m = $('#r20wdm', WD.sh.el); m.classList.add('is-over'); clearTimeout(m._t); m._t = setTimeout(function () { m.classList.remove('is-over'); }, still ? 600000 : 1400);
+      if (!calm) { v.classList.remove('is-shake'); void v.offsetWidth; v.classList.add('is-shake'); } return;
     }
-    WD.v = nv; hap('tick'); paintWD();
+    WD.v = nv; WD.fresh = false; hap('tick'); paintKeys();
   }
+
+  /* ---------- KEPT (his answer, 30 Dec): money you keep is ready for your next plan. A deposit takes 5 business days to clear; this has already
+     cleared, so the next Pool doesn't wait. It sits as one quiet row under Home's Wallet, never a Pool of its own (nextplan, cut), and can be
+     withdrawn any time ---------- */
+  var KEPT = 0;
+  function choiceHTML() {
+    var my = share('you');
+    return '<div class="r20-rc__ch"><p class="r20-rc__msg">Keep your ' + usd(my) + ' and your next plan starts without the 5-day wait. Withdraw it any time.</p>' + sun('Keep it ready', 'rckeep') + quiet('Withdraw ' + usd(my), 'rcwd', ' data-n="' + my + '"') +
+      '<p class="r20-rc__fine">Withdrawing has a $3.00 fee. No choice keeps it ready.</p></div>';
+  }
+  function keepReady() {
+    KEPT = share('you') || KEPT || 85; closeRecap(); closeAll(); dropPool('cabin'); if (S.front === 'cabin') { S.front = D.pools[0].id; }
+    window.P8.go('home'); wait(calm ? 0 : 250, function () { X.renderHome(); decorateHome(true); }); log('keep:ready');
+  }
+  function readyRow() {
+    return '<button type="button" class="r20-ready" id="r20ready" data-r20="ready"><span class="r20-ready__w" aria-hidden="true"></span><span class="r18-set__t"><span><b>' + usd(KEPT) + '</b> ready for your next plan</span><span>From Cabin weekend · Example</span></span>' + gl('chev', 'r18-chev') + '</button>';
+  }
+  function decorateHome(anim) {
+    var h = $('#s-home #p10hint'), r = $('#r20ready'); if (!KEPT) { if (r) { r.remove(); } return; } if (!h || r) { return; }
+    h.insertAdjacentHTML('afterend', readyRow()); r = $('#r20ready'); var w = $('.r20-ready__w', r);
+    r._F = KT.Fluid(w, { color: '#86CBEB', deep: '#5FAFD7', line: 'rgba(255,255,255,.8)', lineW: 1, c: 120, damp: 1.4, tiltK: 0.5, depth: anim && !calm ? 0 : 24, men: 0, swell: 1, swellS: 0.7 });
+    if (anim) { r.scrollIntoView({ block: 'center' }); } /* on a short screen the row would arrive under the tab bar */
+    if (anim && !calm) { r.classList.add('is-new'); wait(420, function () { r._F.depth(24, 4); r._F.shove(-60); hap('thump'); r.classList.remove('is-new'); log('ready:in'); }); }
+  }
+  function openReady() {
+    sheet({ id: 'r20rdt', cls: 'r20-rdsh', html: topHTML('shx', 'close', 'Close') +
+      '<div class="r18-sbody"><h1 class="r18-np__h" id="r20rdt">Ready for your next plan</h1><p class="k-money r20-big">' + usd(KEPT) + '</p>' +
+      '<p class="r20-lede">It already cleared, so a new Pool can spend it without the 5-day wait. Bring it when you start or join one.</p></div>' +
+      '<div class="r15-dock r20-dock r20-dock--2">' + sun('Start a Pool with it', 'readystart') + quiet('Withdraw', 'readywd') + '</div>' });
+  }
+  function startWith(step) { if (R18.newPool) { R18.newPool({ from: 'home', step: step || 1, bring: KEPT, name: step ? 'Ski weekend' : '', col: step ? 'ink' : 'red', people: step ? ['maya', 'leo'] : [] }); } }
+
   function arrives() { return READY(); }
   function confirmHTML(n, leave, solo) {
     return topHTML('wcx', leave || solo ? 'close' : 'back', leave || solo ? 'Close' : 'Back') +
       '<div class="r18-sbody"><h1 class="r18-np__h" id="r20wct">' + (leave ? 'Withdraw ' + money(n) + ' and leave' : 'Withdraw ' + money(n)) + '</h1>' +
-      '<ul class="r18-set r20-set r20-rcpt">' + row({ l: 'From', v: 'Cabin weekend' }) + row({ l: 'To', v: esc(BANK) }) + row({ l: 'Amount', v: cents(n) }) + row({ l: 'Fee', v: cents(FEE) }) +
+      '<ul class="r18-set r20-set r20-rcpt">' + row({ l: 'From', v: KEPT ? 'Kept from Cabin weekend' : 'Cabin weekend' }) + row({ l: 'To', v: esc(BANK) }) + row({ l: 'Amount', v: cents(n) }) + row({ l: 'Fee', v: cents(FEE) }) +
         row({ l: '<b>You’ll receive</b>', v: '<b class="r20-get">' + cents(n - FEE) + '</b>' }) + row({ l: 'Arrives by', v: esc(arrives()) }) + '</ul>' +
       '<p class="r18-note r20-note">The arrival date is an example until we test it with our card partner. Money only goes to your own bank.</p></div>' +
       '<div class="r15-dock r20-dock">' + sun('Withdraw ' + money(n), 'wgo', ' data-n="' + n + '"') + '</div>';
@@ -756,6 +746,7 @@
     });
   }
   function afterWithdraw(n) {
+    if (KEPT) { KEPT = 0; closeAll(function () { decorateHome(); hap('success'); }); return; }
     closeAll(function () {
       if (!onPool()) { return; }
       wait(calm ? 0 : 200, function () { WDN[ME()] = (WDN[ME()] || 0) + n; setTotal(S.bal.cabin - n, null, true); wait(calm ? 0 : 350, function () { chatLine('You withdrew ' + money(n), 'you'); }); });
@@ -793,7 +784,7 @@
   /* ---------- 5 · ENDING: Kayla ends it, everyone gets the recap and makes one choice ---------- */
   function openEnd() {
     sheet({ id: 'r20ent', cls: 'r20-ensh', html: topHTML('enx', 'close', 'Close') +
-      '<div class="r18-sbody"><h1 class="r18-np__h" id="r20ent">End Cabin weekend?</h1><p class="r20-lede">Everyone gets a recap of the weekend. Then each of you chooses: keep your share for your next Pool, or withdraw it. Cards stop working when it ends.</p>' +
+      '<div class="r18-sbody"><h1 class="r18-np__h" id="r20ent">End Cabin weekend?</h1><p class="r20-lede">Everyone gets a recap of the weekend. Then each of you chooses: keep your share ready for your next plan, or withdraw it. Cards stop working when it ends.</p>' +
       '<ul class="r18-set r20-set r20-sum">' + row({ l: 'Left in the Pool', v: money(S.bal.cabin) }) + row({ l: 'Your share', v: usd(share('you')) }) + '</ul></div>' +
       '<div class="r20-endhold">' + holdHTML('r20endhold', 'Hold to end Cabin weekend', 'Everyone gets their recap', 'Hold to end Cabin weekend') + '</div>' +
       '<div class="r15-dock r20-dock">' + quiet('Not now', 'enx') + '</div>' });
@@ -805,11 +796,6 @@
   var PH = ['../img/r8/trail.webp', '../img/laugh.webp', '../img/peace.webp', '../img/r8/jam.webp', '../img/flash.webp', '../img/r8/games.webp'];
   var RC = null;
   function recapNums() { return '<p class="r20-rc__n"><b>$140</b> spent together · <b>14</b> moments · <b>6</b> of you</p>'; }
-  function choiceHTML() {
-    var my = share('you');
-    return '<div class="r20-rc__ch">' + sun('Keep ' + usd(my) + ' for our next Pool', 'rckeep') + quiet('Withdraw ' + usd(my), 'rcwd', ' data-n="' + my + '"') +
-      '<p class="r20-rc__fine">Keeping is free. Withdrawing costs $3.00, so you’d receive ' + cents(my - FEE) + '. If you don’t choose by Sun, Jan 3, your ' + usd(my) + ' stays in Next plan. Withdraw from it any time.</p></div>';
-  }
   function rcTop() {
     return '<div class="r20-rc__top"><button type="button" class="r15-circ r20-rc__x" data-r20="rcx" aria-label="Close the recap">' + gl('close') + '</button><span class="r20-rc__acts"><button type="button" class="r15-circ" data-r20="rcsave" aria-label="Save as a picture">' + gl('save') + '</button><button type="button" class="r15-circ" data-r20="rcshare" aria-label="Share">' + gl('share') + '</button></span></div>';
   }
@@ -817,7 +803,7 @@
     closeRecap(true);
     var app = $('#app'), el = document.createElement('div'); el.className = 'r20-rc r20-rc--' + opt; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Cabin weekend, your recap');
     app.appendChild(el); RC = { el: el, opt: opt, t: 0 }; log('recap:' + opt);
-    if (opt === '2') { storyRecap(el); } else if (opt === '3') { pileRecap(el); } else { drainRecap(el); }
+    drainRecap(el);
   }
   function closeRecap(now) { if (!RC) { return; } var el = RC.el; RC.dead = true; RC = null; if (now || calm) { el.remove(); return; } el.classList.add('is-out'); wait(260, function () { el.remove(); }); }
   /* option 1: the Pool's water with the weekend's photos in it; it drains, the photos float up and settle, and the empty Pool stays still
@@ -842,8 +828,8 @@
     var floor = H - 10;
     var place = function (o, x, y, r) { o.el.style.transform = 'translate(' + (x - pw / 2).toFixed(1) + 'px,' + (y - ph / 2).toFixed(1) + 'px) rotate(' + r.toFixed(2) + 'deg)'; };
     var afloat = function (o) { var sy = F.sy(o.x), y = sy - ph / 2 + o.sink, yf = floor - ph / 2 - (o.sink - 0.36 * ph) * 0.5; return Math.min(y, yf); };
-    foot.style.opacity = '0';
-    var last = function () { F.depth(0, 99); it.forEach(function (o) { place(o, o.ex, o.ey, o.er); }); foot.style.opacity = ''; foot.classList.add('is-in'); log('recap:still'); };
+    foot.style.transition = 'none'; foot.style.opacity = '0'; void foot.offsetWidth; foot.style.transition = ''; /* hidden at once: it used to fade out through the water */
+    var last = function () { F.depth(0, 99); hostW.style.opacity = '0'; it.forEach(function (o) { place(o, o.ex, o.ey, o.er); }); foot.style.opacity = ''; foot.classList.add('is-in'); log('recap:still'); };
     if (calm) { last(); return; }
     var t = 0, phase = 0, t1 = 0, from = null;
     KT.anim(function (dt) {
@@ -866,112 +852,15 @@
         /* the line, the faces and the choice come in once the photos have lifted clear of them */
         if (k > 0.6 && foot.style.opacity === '0') { foot.style.opacity = ''; foot.classList.add('is-in'); }
         it.forEach(function (o, i) { var f = from[i]; place(o, f[0] + (o.ex - f[0]) * e, f[1] + (o.ey - f[1]) * e, f[2] + (o.er - f[2]) * e); });
-        if (k >= 1) { log('recap:still'); return false; }
+        if (k >= 1) { hostW.style.opacity = '0'; log('recap:still'); return false; }
       }
       return true;
     });
   }
   /* option 2: story pages you tap through (Instagram's stories, Spotify Wrapped): a progress bar, tap right for next, left for back */
-  var PAGES2 = [
-    function () { return '<div class="r20-pg r20-pg--cover"><img class="r20-pg__ph" src="' + PH[0] + '" alt="" draggable="false"><div class="r20-pg__ov"><p class="r20-pg__k">Your recap</p><h1 class="r20-pg__h" id="r20rch" tabindex="-1">Cabin weekend</h1><p class="r20-pg__s">Dec 18 to 21 · 6 of you · Example</p></div></div>'; },
-    function () { return '<div class="r20-pg"><h2 class="r20-pg__h2">14 moments</h2><div class="r20-pg__grid">' + PH.map(function (s) { return '<img src="' + s + '" alt="" draggable="false">'; }).join('') + '</div></div>'; },
-    function () { return '<div class="r20-pg"><h2 class="r20-pg__h2">$140 spent together</h2><ul class="r20-pg__list">' + [['maya', 'Gas · Shell', 52], ['leo', 'Groceries · Costco', 70], ['you', 'Coffee · Blue Bottle', 18]].map(function (r) { return '<li>' + faceImg(r[0], 'r20-pf') + '<span>' + esc(r[1]) + '</span><b class="k-money">' + money(r[2]) + '</b></li>'; }).join('') + '</ul></div>'; },
-    function () { return '<div class="r20-pg"><h2 class="r20-pg__h2">6 of you</h2><div class="r20-pg__faces">' + everyone().map(function (id) { return '<span>' + faceImg(id, 'r20-pgf') + '<b>' + esc(id === 'you' ? 'You' : nm(id)) + '</b></span>'; }).join('') + '</div><p class="r20-pg__s">Kayla organized it</p></div>'; },
-    function () { return '<div class="r20-pg r20-pg--end"><div class="r20-pg__pile" aria-hidden="true">' + PH.slice(0, 3).map(function (s2, j) { return '<span class="r20-print r20-print--s" style="--r:' + [-8, 4, 10][j] + 'deg;--x:' + [-64, 0, 64][j] + 'px"><img src="' + s2 + '" alt="" draggable="false"></span>'; }).join('') + '</div>' + facesRow(everyone(), 'r20-faces--rc') + '<h2 class="r20-pg__h2">What’s next for your ' + usd(share('you')) + '?</h2>' + recapNums() + choiceHTML() + '</div>'; }
-  ];
-  function storyRecap(el) {
-    RC.page = 0;
-    el.innerHTML = '<div class="r20-bars" aria-hidden="true">' + PAGES2.map(function () { return '<span><i></i></span>'; }).join('') + '</div>' + rcTop() + '<div class="r20-rc__sea2" id="r20sea2" aria-hidden="true"></div><div class="r20-pgs" id="r20pgs"></div>' +
-      '<button type="button" class="r20-tap r20-tap--l" data-r20="pgprev" aria-label="Back"></button><button type="button" class="r20-tap r20-tap--r" data-r20="pgnext" aria-label="Next"></button>';
-    var sh = $('#r20sea2', el); RC.F = KT.Fluid(sh, { cls: 'r20-rc__fl', color: '#86CBEB', deep: '#4C98BE', line: 'rgba(255,255,255,.7)', lineW: 1.4, c: 300, damp: 1.1, tiltK: 0.3, depth: 0, swell: 2, swellS: 0.5 });
-    showPage(0);
-    KT.anim(function (dt) {
-      if (!RC || RC.el !== el) { return false; } if (calm) { return false; }
-      if (!RC.hold && RC.page < PAGES2.length - 1) { RC.t += dt / 4.2; if (RC.t >= 1) { showPage(RC.page + 1); } }
-      var b = $$('.r20-bars i', el)[RC.page]; if (b) { b.style.transform = 'scaleX(' + (RC.page === PAGES2.length - 1 ? 1 : cl(RC.t, 0, 1)).toFixed(3) + ')'; }
-      return true;
-    });
-    el.addEventListener('pointerdown', function (e) { if (RC && !e.target.closest('.r20-rc__top, .r20-rc__ch')) { RC.hold = true; } });
-    ['pointerup', 'pointercancel'].forEach(function (k) { el.addEventListener(k, function () { if (RC) { RC.hold = false; } }); });
-  }
-  function showPage(i) {
-    if (!RC) { return; } var el = RC.el; i = cl(i, 0, PAGES2.length - 1); RC.page = i; RC.t = 0;
-    $('#r20pgs', el).innerHTML = PAGES2[i]();
-    $$('.r20-bars i', el).forEach(function (b, j) { b.style.transform = 'scaleX(' + (j < i ? 1 : j === i && (calm || i === PAGES2.length - 1) ? 1 : 0) + ')'; });
-    el.classList.toggle('is-last', i === PAGES2.length - 1); el.classList.toggle('is-cover', i === 0);
-    if (RC.F) { RC.F.depth(i === 0 || i === PAGES2.length - 1 ? 0 : 64 + i * 22, calm ? 99 : 1.6); }
-    $$('.r20-tap', el).forEach(function (b) { b.hidden = i === PAGES2.length - 1 && b.classList.contains('r20-tap--r'); });
-    hap('tick'); log('story:' + i);
-  }
+
   /* option 3: the weekend's photos in a pile you play with (the invite's locked physics: drag lifts one, a flick skims it, it bumps the
      edge with a tick and settles back), the numbers, your faces and the choice under it */
-  function pileRecap(el) {
-    el.innerHTML = rcTop() + '<div class="r20-rc__stage r20-pile" id="r20pile"></div><div class="r20-rc__foot is-in"><h1 class="r18-np__h r20-rc__h" id="r20rch" tabindex="-1">Cabin weekend</h1>' + recapNums() + facesRow(everyone(), 'r20-faces--rc') + choiceHTML() + '</div>';
-    var st = $('#r20pile', el), W = st.offsetWidth || 390, H = st.offsetHeight || 360, pw = Math.min(150, Math.round(W * 0.38));
-    /* judge pass 1: the Pool's water under the pile; prints about 150 wide, every one fully on screen at rest */
-    var sea2 = document.createElement('div'); sea2.className = 'r20-rc__sea r20-pile__sea'; st.appendChild(sea2);
-    KT.Fluid(sea2, { cls: 'r20-rc__fl', color: '#86CBEB', deep: '#4C98BE', line: 'rgba(255,255,255,.7)', lineW: 1.4, c: 300, damp: 1.1, tiltK: 0.3, depth: Math.round(H * 0.46), swell: 2, swellS: 0.5 });
-    var mx = (pw * 0.62 + 14) / W, home = [[0.5, 0.52, -4], [mx + 0.03, 0.44, -9], [1 - mx - 0.03, 0.42, 8], [0.38, 0.62, 6], [0.62, 0.64, -6], [0.5, 0.38, 2]];
-    var it = PH.map(function (src, i) {
-      var d = document.createElement('div'); d.className = 'r20-print r20-print--p'; d.style.width = pw + 'px'; d.innerHTML = '<img src="' + src + '" alt="" draggable="false">'; st.appendChild(d);
-      return { el: d, hx: home[i][0] * W, hy: home[i][1] * H, r: home[i][2], x: home[i][0] * W, y: home[i][1] * H - (calm ? 0 : 260 + i * 40), vx: 0, vy: 0, rt: 0, mode: 'in', z: i, t0: i * 0.08 };
-    });
-    var hw = pw / 2, hh = pw * 0.62, drag = null, t = 0, zTop = 10;
-    var put = function (o) { o.el.style.transform = 'translate(' + (o.x - hw).toFixed(1) + 'px,' + (o.y - hh).toFixed(1) + 'px) rotate(' + (o.r + o.rt).toFixed(2) + 'deg)' + (o.mode === 'drag' ? ' scale(1.04)' : ''); };
-    it.forEach(function (o) {
-      o.el.addEventListener('pointerdown', function (e) {
-        e.preventDefault(); try { o.el.setPointerCapture(e.pointerId); } catch (er) {}
-        o.mode = 'drag'; o.vx = 0; o.vy = 0; o.el.style.zIndex = String(++zTop); o.el.classList.add('is-lift'); drag = { o: o, dx: e.clientX - o.x, dy: e.clientY - o.y, lx: e.clientX, ly: e.clientY, lt: performance.now() }; hap('tap'); log('pile:lift');
-      });
-      o.el.addEventListener('pointermove', function (e) {
-        if (!drag || drag.o !== o) { return; } var now = performance.now(), dt = Math.max(1, now - drag.lt) / 1000;
-        o.vx += ((e.clientX - drag.lx) / dt - o.vx) * 0.5; o.vy += ((e.clientY - drag.ly) / dt - o.vy) * 0.5; drag.lx = e.clientX; drag.ly = e.clientY; drag.lt = now;
-        o.x = e.clientX - drag.dx; o.y = e.clientY - drag.dy; o.rt += (cl(o.vx * 0.012, -6, 6) - o.rt) * 0.3; put(o);
-      });
-      var up = function () { if (!drag || drag.o !== o) { return; } drag = null; o.el.classList.remove('is-lift'); var sp = Math.hypot(o.vx, o.vy); o.mode = sp > 520 && !calm ? 'skim' : 'back'; o.vx = cl(o.vx, -1500, 1500); o.vy = cl(o.vy, -1500, 1500); log('pile:' + o.mode); };
-      o.el.addEventListener('pointerup', up); o.el.addEventListener('pointercancel', up);
-    });
-    if (calm) { it.forEach(function (o) { o.mode = 'rest'; put(o); }); return; }
-    KT.anim(function (dt) {
-      if (!RC || RC.el !== el) { return false; } t += dt; var T = KT.T, gx = T && T.on ? cl(T.g || 0, -30, 30) : 0;
-      it.forEach(function (o) {
-        if (o.mode === 'in') { if (t < o.t0) { put(o); return; } o.vy += 2400 * dt; o.y += o.vy * dt; if (o.y >= o.hy) { o.y = o.hy; o.vy = 0; o.mode = 'rest'; hap('tick'); } put(o); return; }
-        if (o.mode === 'drag') { return; }
-        if (o.mode === 'skim') {
-          o.x += o.vx * dt; o.y += o.vy * dt; var fx = Math.exp(-2.6 * dt); o.vx *= fx; o.vy *= fx; o.rt *= fx;
-          if (o.x - hw < 0) { o.x = hw; o.vx = Math.abs(o.vx) * 0.5; hap('tick'); log('pile:bounce'); } if (o.x + hw > W) { o.x = W - hw; o.vx = -Math.abs(o.vx) * 0.5; hap('tick'); log('pile:bounce'); }
-          if (o.y - hh < 0) { o.y = hh; o.vy = Math.abs(o.vy) * 0.5; hap('tick'); } if (o.y + hh > H) { o.y = H - hh; o.vy = -Math.abs(o.vy) * 0.5; hap('tick'); }
-          if (Math.hypot(o.vx, o.vy) < 70) { o.mode = 'back'; }
-          put(o); return;
-        }
-        /* back home (springy), with a lean from the tilt */
-        var tx = o.hx + gx * 0.6, ty = o.hy, k = 1 - Math.exp(-6 * dt); o.x += (tx - o.x) * k; o.y += (ty - o.y) * k; o.rt += (gx * 0.05 - o.rt) * k; put(o);
-      });
-      return true;
-    });
-  }
-  function keepForNext() {
-    /* who kept their money (an example): you, Kayla and Tess; Next plan holds exactly their shares, and wears Cabin weekend's cover and their
-       faces until someone renames it */
-    var my = share('you'), kept = Math.round((share('you') + shareOf(KAY()) + shareOf('leo')) * 100) / 100;
-    closeRecap(); closeAll();
-    dropPool('cabin');
-    if (!D.pool('next')) {
-      D.pools.unshift({ id: 'next', name: 'Next plan', short: 'Next', amount: kept, goal: null, goalLabel: null, members: ['you', 'maya', 'leo'], inCount: 3, size: 3, line: '', when: '', look: 'sky', cover: 'r18trail', colour: 'sky', moments: [] });
-      if (R18.MADE) { R18.MADE.next = { col: 'sky', l4: '4417' }; }
-      try { var CO = R18.COLS.sky; if (D.r8) { D.r8.colour.next = { c: CO.c, ink: '#172B47', tint: CO.tint, night: CO.c }; D.r8.plan.next = 'Kept from Cabin weekend'; D.r8.ctx.next = 'Kept from Cabin weekend'; } D.cards = D.cards || {}; D.cards.next = { last4: '4417', look: 'sky' }; if (window.R12 && window.R12.kit) { window.R12.kit.DEEP.next = CO.deep; window.R12.kit.MARK.next = 300; } if (window.R16 && window.R16.POOLC) { window.R16.POOLC.next = { top: CO.c, deep: CO.dark, word: CO.word }; } } catch (e) {}
-      S.bal.next = kept; S.pend.next = 0; S.ch.next = [sys('Kayla, Tess and you kept your shares from Cabin weekend. Anyone can rename it.')];
-    }
-    S.front = 'next'; window.P8.go('home'); wait(calm ? 0 : 250, function () { X.renderHome(); dropNext(); R18.toast('Your ' + usd(my) + ' waits in Next plan', true); });
-    log('keep:next');
-  }
-  /* the kept money lands in Next plan: its card drops onto the top of the Wallet with a small splash of weight (a thump) */
-  function dropNext() {
-    var c = $('#s-home .p10-wcard[data-pid="next"]'); if (!c) { return; }
-    if (calm) { return; } c.style.transition = 'none'; c.style.translate = '0 -120px'; c.style.opacity = '0';
-    wait(120, function () { tween(0.5, function (v) { c.style.translate = '0 ' + (-120 * (1 - v)).toFixed(1) + 'px'; c.style.opacity = String(Math.min(1, v * 2)); }, function () { c.style.translate = ''; c.style.opacity = ''; c.style.transition = ''; hap('thump'); }, function (u) { var s = 1.4; return 1 + (s + 1) * Math.pow(u - 1, 3) + s * Math.pow(u - 1, 2); }); });
-    log('nextplan:drop');
-  }
   function saveRecap() { hap('success'); R18.toast('Saved to Photos (example)'); log('recap:save'); }
   function shareRecap() {
     log('recap:share');
@@ -1010,19 +899,6 @@
     };
     wait(600, go);
   }
-  function loopAsk() { var go = function () { if (!onPool()) { return; } writeAsk('limit'); wait(5200, function () { var i = $('#bin'); if (i) { i.value = ''; } askArea(false); wait(300, go); }); }; wait(400, go); }
-  function loopLimit() {
-    var go = function () {
-      var el = cardEl(); if (!el) { return; } var n = $('#r20limn', el), b = $('#r20bar', el); if (!n || !b) { return; }
-      SPENT_WK = 18; n.textContent = '$32 of $50'; b.style.setProperty('--k', '0.64');
-      wait(1600, function () { SPENT_WK = 36; n.textContent = '$14 of $50'; b.style.setProperty('--k', '0.28'); hap('tick'); wait(2600, go); });
-    };
-    wait(900, go);
-  }
-  function loopNext() {
-    var go = function () { dropNext(); wait(3200, go); };
-    wait(700, go);
-  }
 
   /* ---------- clicks ---------- */
   document.addEventListener('click', function (e) {
@@ -1035,9 +911,15 @@
     if (k === 'wcx') { hap('tap'); closeTop(); return; }
     if (k === 'spending') { openSpending(); return; }
     if (k === 'share') { openShare(); return; }
-    if (k === 'withdraw') { openWithdraw(); return; }
+    if (k === 'withdraw') { openWater(0); return; }
+    if (k === 'wsx') { hap('tap'); closeTop(); return; }
+    if (k === 'wtype') { openKeys(); return; }
+    if (k === 'wset') { var wn = +WD.v || 0; closeTop(function () { if (WS) { WS.set(wn / WS.max); } }); hap('tap'); return; }
+    if (k === 'wrev') { if (WS) { openConfirm(WS.n); } return; }
+    if (k === 'ready') { openReady(); return; }
+    if (k === 'readystart') { hap('tap'); closeAll(function () { startWith(); }); return; }
+    if (k === 'readywd') { closeAll(function () { openConfirm(KEPT); }); return; }
     if (k === 'wkey') { wKey(t.getAttribute('data-k')); return; }
-    if (k === 'wreview') { if (WD) { var n = +WD.v || 0; openConfirm(n); } return; }
     if (k === 'wgo') { hap('tap'); doWithdraw(+t.getAttribute('data-n')); return; }
     if (k === 'wdone') { hap('tap'); afterWithdraw(+t.getAttribute('data-n')); return; }
     if (k === 'leave') { openLeave(); return; }
@@ -1057,33 +939,29 @@
       if (sg === 'per') { LIM.per = sv; dirty(); } else if (sg === 'lkper' && LK) { LK.per = sv; }
       return;
     }
-    if (k === 'where' || k === 'mwhere') {
+    if (k === 'where') {
       var on = t.getAttribute('aria-checked') !== 'true'; t.setAttribute('aria-checked', String(on)); hap('tap');
-      if (k === 'where') { LIM.where[t.getAttribute('data-k')] = on; } else { cardOf(t.getAttribute('data-id')).where[t.getAttribute('data-k')] = on; }
+      LIM.where[t.getAttribute('data-k')] = on;
       dirty(); return;
     }
-    if (k === 'same') { LIM.same = t.getAttribute('aria-checked') !== 'true'; hap('tap'); dirty(); paintSpending(true); return; }
-    if (k === 'mcard') { openMember(t.getAttribute('data-id')); return; }
-    if (k === 'mckeys') { var mid = MC && MC.id, c0 = cardOf(mid); limitKeys({ title: (mid === 'you' ? 'Your card' : nm(mid) + '’s card') + ' can spend up to', v: c0.amt, per: c0.per, onSet: function (n, per) { c0.amt = n; c0.per = per; LIM.same = false; dirty(); var mv = $('#r20mcv'); if (mv) { mv.textContent = limWords(n, per); } paintSpending(true); } }); return; }
     if (k === 'exc') { var xid = t.getAttribute('data-id'), ex = LIM.ex.filter(function (q) { return q[0] === xid; })[0]; limitKeys({ title: nm(xid) + '’s card can spend up to', v: ex[1], per: ex[2], none: 'Remove the exception', onSet: function (n, per) { if (!n) { LIM.ex = LIM.ex.filter(function (q) { return q[0] !== xid; }); } else { ex[1] = n; ex[2] = per; } dirty(); paintSpending(true); } }); return; }
     if (k === 'excadd') { var who = ['jo', 'ana', 'you', 'maya'].filter(function (id) { return !LIM.ex.some(function (q) { return q[0] === id; }) && id !== KAY(); })[0]; if (!who) { return; } limitKeys({ title: nm(who) + '’s card can spend up to', v: '', per: 'week', onSet: function (n, per) { if (n) { LIM.ex.push([who, n, per]); dirty(); paintSpending(true); } } }); return; }
+    if (k === 'whereopen') { hap('tap'); WOPEN = true; paintSpending(true); return; }
     if (k === 'spsave') { saveSpending(); return; }
-    if (k === 'freeze') { if (!CS.frozen && R19.U) { var dt = $('[data-r19="details"][aria-pressed="true"]'); if (dt) { dt.click(); } } setFrozen(!CS.frozen); var wr = $('#r20why'); if (wr && CS.why === 'frozen' && !CS.frozen) { whyDone(PICK.CARD === 'b' ? 'Unlocked. Try Trader Joe’s again.' : 'Unfrozen. Try Trader Joe’s again.'); } return; }
+    if (k === 'freeze') { if (!CS.frozen && R19.U) { var dt = $('[data-r19="details"][aria-pressed="true"]'); if (dt) { dt.click(); } } setFrozen(!CS.frozen); var wr = $('#r20why'); if (wr && CS.why === 'frozen' && !CS.frozen) { whyDone('Unfrozen. Try Trader Joe’s again.'); } return; }
     if (k === 'pay') { if (CS.frozen) { hap('tap'); setFrozen(false); return; } if (CS.paused) { return; } if (R19.wallet && R19.wallet.go) { hap('tap'); R19.wallet.go('pay'); } return; }
     if (k === 'lsopen') { lsOpen(); return; }
-    if (k === 'ask') { hap('tap'); goAsk('limit'); return; }
-    if (k === 'askplace') { hap('tap'); goAsk('place'); return; }
-    if (k === 'unfreeze') { hap('tap'); setFrozen(false); whyDone(PICK.CARD === 'b' ? 'Unlocked. Try Trader Joe’s again.' : 'Unfrozen. Try Trader Joe’s again.'); return; }
+    if (k === 'ask') { goAsk('limit'); return; }
+    if (k === 'askplace') { goAsk('place'); return; }
+    if (k === 'unfreeze') { hap('tap'); setFrozen(false); whyDone('Unfrozen. Try Trader Joe’s again.'); return; }
     if (k === 'deposit') { hap('tap'); depositSheet(50, false); return; }
     if (k === 'redeposit') { hap('tap'); depositSheet(50, true); return; }
     if (k === 'depgo') { var dn = +t.getAttribute('data-n'), rd = t.getAttribute('data-re') === '1'; var tp = K15().top(); faceIdThen(tp.el, function () { closeTop(function () { depDone(dn, rd); }); }); return; }
     if (k === 'rcx') { hap('tap'); closeRecap(); return; }
     if (k === 'rcsave') { saveRecap(); return; }
     if (k === 'rcshare') { shareRecap(); return; }
-    if (k === 'rckeep') { hap('success'); keepForNext(); return; }
+    if (k === 'rckeep') { hap('success'); keepReady(); return; }
     if (k === 'rcwd') { hap('tap'); var rn = +t.getAttribute('data-n'); closeRecap(); wait(calm ? 0 : 280, function () { openConfirm(rn, false); }); return; }
-    if (k === 'pgnext') { showPage(RC.page + 1); return; }
-    if (k === 'pgprev') { showPage(RC.page - 1); return; }
   }, true);
   var KAYID = null;
   function openLeaveAsMember() { openLeave(); }
@@ -1102,20 +980,15 @@
       var c = $('.r20-csh'); if (c) { var pl = $('.r20-paused', c); if (pl) { pl.innerHTML = gl('clock', 'r20-pi') + 'Works ' + esc(READY()) + ', once it clears'; } var sv = $('.r20-sharev', c); if (sv) { sv.textContent = usd(share('you')); } }
       var d = $('.r20-csh .r19-cdock'); if (d) { d.innerHTML = '<button type="button" class="r15-sun r20-sun-off" data-r20="pay" disabled>Works ' + esc(READY()) + '</button>'; }
     }
-    else { S.pend.cabin = (S.pend.cabin || 0) + n; pendHead(); whyDone('$50 deposit on its way · ready to spend ' + READY()); }
+    else { S.pend.cabin = (S.pend.cabin || 0) + n; pendHead(); if ($('#r20why')) { whyDone('$50 deposit on its way · ready to spend ' + READY()); } else { closeAll(function () { R18.toast('$50 on its way · ready ' + READY()); }); } }
     hap('success'); log('deposit:' + n);
   }
-
-  /* the composer's send: after the written ask, Kayla's answer (example) */
-  document.addEventListener('submit', function (e) { if (ready && ASKING && e.target && e.target.matches && e.target.matches('[data-bform]')) { wait(0, afterAsk); } }, true);
 
   /* ---------- the rating flow's hooks (rate/live.js): swap an option in place, and say which one is on screen ---------- */
   window.ROUND_RATE = {
     current: function (id) { return PICK[id] || null; },
-    swap: function (id, pick, state) {
-      if (pick && id === 'CARD' && cardEl()) { var was = CS.frozen; if (was) { setFrozen(false, true); } $$('.r20-lk', cardEl()).forEach(function (x) { x.remove(); }); $('.r19-cw', cardEl()).classList.remove('is-locked', 'is-ice'); PICK.CARD = pick; paintFreezeBtn(); urlPick('lock', pick === 'b' ? 'lock' : 'freeze'); wait(calm ? 0 : 200, function () { setFrozen(true); }); return true; }
-      if (pick && id === 'LIMITS' && SP) { PICK.LIMITS = pick; urlPick('lim', pick); paintSpending(false); return true; }
-      if (pick && id === 'ENDING' && RC) { PICK.ENDING = pick; urlPick('end', pick); openRecap(pick); return true; }
+    swap: function (id, pick) {
+      if (pick && id === 'WATER' && WS) { var n = WS.n; PICK.WATER = pick; urlPick('water', pick); K15().closeSheet(WS.sh, null, true); wait(calm ? 0 : 60, function () { openWater(n); }); return true; }
       return false;
     }
   };
@@ -1127,37 +1000,36 @@
     if (r === 'settings') { openSettings(); }
     else if (r === 'spending') { openSettings(function () { openSpending(); }); }
     else if (r === 'spendkeys') { openSettings(function () { openSpending(); wait(calm ? 0 : 300, function () { var b = $('[data-r20="limkeys"]'); if (b) { b.click(); } }); }); }
-    else if (r === 'spendcard') { PICK.LIMITS = '2'; openSettings(function () { openSpending(); wait(calm ? 0 : 300, function () { openMember('leo'); }); }); }
     else if (r === 'spendset') { chatPush(sys((ORG ? 'You' : 'Kayla') + ' set cards to $50 a week', KAY())); }
     else if (r === 'card') { openCard({ frozen: qs.get('frozen') === '1' }); }
     else if (r === 'decline') { if (WHY === 'funds') { X.chatList('cabin').push(rc('c11', KAY(), 'spend', 322, 'Airbnb · Today · 9:40 am', 'the cabin')); S.bal.cabin = 18; rerender(); } if (WHY === 'pending') { S.bal.cabin = 290; S.pend.cabin = 50; DEP[ME()] = 70; dropRow('c9', false); rerender(); wait(60, pendHead); } if (OPENQ) { openCard({ why: WHY, frozen: WHY === 'frozen' }); } else { lockScreen(WHY, function () { openCard({ why: WHY, frozen: WHY === 'frozen' }); }); } }
-    else if (r === 'ask') { writeAsk('limit'); ASKING = 'limit'; }
-    else if (r === 'approve') { setupApprove(); }
+    else if (r === 'asked') { lockScreen('asked', askedSheet); }
+    else if (r === 'approve') { askedSheet(); }
+    else if (r === 'firstdep') { if (R18.openMine) { R18.openMine(); } }
     else if (r === 'share') { openCard(); }
     else if (r === 'shareinfo') { openCard(); wait(calm ? 0 : 400, openShare); }
-    else if (r === 'withdraw') { openCard(); wait(calm ? 0 : 400, function () { openShare(); wait(calm ? 0 : 300, function () { openWithdraw({ v: qs.get('amt') || '' }); }); }); }
+    else if (r === 'withdraw') { openCard(); wait(calm ? 0 : 400, function () { openShare(); wait(calm ? 0 : 300, function () { openWater(+qs.get('amt') || 0); }); }); }
+    else if (r === 'water') { openWater(+qs.get('amt') || 0); }
+    else if (r === 'kept') { keepReady(); }
+    else if (r === 'bring') { KEPT = 85; dropPool('cabin'); X.renderHome(); decorateHome(); startWith(4); }
     else if (r === 'wconfirm') { openCard(); wait(calm ? 0 : 400, function () { openConfirm(60); }); }
     else if (r === 'leave') { openSettings(function () { openLeave(); }); }
     else if (r === 'end') { openSettings(function () { openEnd(); }); }
     else if (r === 'ending') { if (OPENQ) { openRecap(PICK.ENDING); } else { lockScreen('ending', function () { openRecap(PICK.ENDING); }); } }
     else if (r === 'recap') { openRecap(PICK.ENDING); }
-    else if (r === 'nextplan') { S.bal.cabin = 340; keepForNext(); }
     else if (r === 'returned') { if (OPENQ) { returned(); } else { lockScreen('returned', returned); } }
     else if (r === 'retgroup') { retGroup(); }
     if (LOOP === 'totaldrop') { loopTotal(); }
-    else if (LOOP === 'askwritten') { loopAsk(); }
-    else if (LOOP === 'limitline') { openCard(); loopLimit(); }
-    else if (LOOP === 'nextplan') { if (r !== 'nextplan') { S.bal.cabin = 340; keepForNext(); } loopNext(); }
     log('route:' + (r || '-') + (LOOP ? ':loop:' + LOOP : ''));
   }
 
   window.R20 = { log: LOG, LIM: LIM, DEP: DEP, share: share, pct: pct, PICK: PICK, limitKeys: function (o) { limitKeys({ title: 'Each card can spend up to', v: o.v, per: o.per, onSet: o.onSet }); }, card: openCard, settings: openSettings, spending: openSpending,
-    lock: lockScreen, recap: openRecap, setFrozen: setFrozen, CS: CS, withdraw: openWithdraw, confirm: openConfirm, leave: openLeave, end: openEnd };
+    lock: lockScreen, recap: openRecap, setFrozen: setFrozen, CS: CS, withdraw: openWater, WS: function () { return WS; }, used: function () { KEPT = 0; decorateHome(); }, kept: function () { return KEPT; }, confirm: openConfirm, leave: openLeave, end: openEnd };
 
   document.addEventListener('DOMContentLoaded', function () {
     if (!init()) { return; }
     if (BASE) { base(); rerender(); }
-    var mo = new MutationObserver(function () { decoratePoolHead(); if ($('#r20hold')) { wireApprove(); } });
+    var mo = new MutationObserver(function () { decoratePoolHead(); decorateHome(); });
     mo.observe($('#app'), { childList: true, subtree: true });
     decoratePoolHead();
     var go = function () { wait(still ? 0 : 450, route); };
