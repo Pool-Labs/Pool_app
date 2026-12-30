@@ -117,7 +117,7 @@
           '<div class="dk-nav"><button type="button" class="pr-quiet" data-nav="back">Back</button>' + (left ? '<button type="button" class="pr-quiet dk-w" data-copy="1"' + (txt ? '' : ' disabled') + '>Copy these</button><button type="button" class="pr-sun" data-i="' + rj.items.indexOf(rj.items.filter(function (y) { return !R.answered(y, A[y.id]); })[0]) + '">Keep rating</button>' : '<button type="button" class="pr-sun" data-copy="1">Copy my ratings</button>') + '</div><p class="dk-keys">' + (left ? '' : 'Then paste it in our chat') + '</p>';
         return;
       }
-      var x = it(), v = A[x.id] || {}, h = '<div class="dk-body"><p class="pr-kick2">' + esc(R.count(rj, I)) + '</p><h2 class="dk-q" tabindex="-1">' + esc(x.short) + '</h2><p class="pr-look">' + esc(x.look || '') + '</p>';
+      var x = it(), v = A[x.id] || {}, h = '<div class="dk-body"><p class="pr-kick2">' + esc(R.count(rj, I)) + '</p><h2 class="dk-q" tabindex="-1">' + esc(x.short) + '</h2><p class="pr-look">' + esc((x.states && x.states[STA] && x.states[STA].look) || x.look || '') + '</p>';
       if (x.feel) { h += '<p class="dk-feel">' + PHONE + '<span>' + esc(x.feel) + '</span></p>'; }
       if (x.kind === 'pick') { h += '<p class="pr-lab">Which one?</p>' + radios('pick', x.opts.map(function (o) { return [o.v, o.label]; }), OPT, 'Which one', 'dk-seg'); }
       if (x.states) { h += '<p class="pr-lab">' + esc(x.statesLabel || 'Screen') + '</p>' + radios('state', x.states.map(function (s, k) { return [k, s.label]; }), STA, x.statesLabel || 'Screen', 'dk-wrap'); }

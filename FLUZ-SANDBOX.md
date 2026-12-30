@@ -44,6 +44,8 @@ The ones that change what we build come first.
 16. Can a member link a bank by account number (test deposits) if they can't sign in through Plaid?
 17. On a returned ACH deposit: what happens on your side, and can our server freeze that member's card automatically?
 18. When a Pool ends and someone keeps their share (his call, 30 Dec: "keep / withdraw any time, so your next plan is ready and you don't have to wait"): where does it sit in the meantime, can it move into another Pool with no withdrawal, fee or new hold, and does it stay spendable the moment it moves? The app says "without the 5-day wait", so this must be true before launch.
+18b. When a member deletes their account (R20c): can one withdrawal carry their shares from several Pools and their kept money, for one $3.00 fee, or is it $3.00 per Pool? If a deposit is still clearing, can it go straight to their bank when it settles? How long must you and we keep their records?
+18c. A gas station can hold up to $175 on a card. Does the hold lower the Pool's shared balance for everyone until it settles, does a webhook carry both the held and the final amount, and can a card cap the hold?
 
 **D. Onboarding and the sandbox**
 

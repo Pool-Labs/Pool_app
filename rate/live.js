@@ -105,7 +105,7 @@
         '<div class="pr-kc"><button type="button" class="pr-big' + (v.kc === 'keep' ? ' is-on' : '') + '" data-kc="keep" aria-pressed="' + (v.kc === 'keep') + '">Keep</button><button type="button" class="pr-big' + (v.kc === 'cut' ? ' is-on' : '') + '" data-kc="cut" aria-pressed="' + (v.kc === 'cut') + '">Cut</button></div>';
     }
     var h = '<span class="pr-grab" aria-hidden="true"></span><div class="pr-sb">';
-    h += '<p class="pr-kick2">' + esc(R.count(RJ, I)) + '</p><h2 class="pr-q" id="prq" tabindex="-1">' + esc(IT.short) + '</h2>' + (IT.look ? '<p class="pr-look">' + esc(IT.look) + '</p>' : '');
+    h += '<p class="pr-kick2">' + esc(R.count(RJ, I)) + '</p><h2 class="pr-q" id="prq" tabindex="-1">' + esc(IT.short) + '</h2>' + ((IT.states && IT.states[curState()] && IT.states[curState()].look) || IT.look ? '<p class="pr-look">' + esc((IT.states && IT.states[curState()] && IT.states[curState()].look) || IT.look) + '</p>' : '');
     if (IT.kind === 'pick') { h += '<p class="pr-lab">Which one?</p>' + seg('pick', IT.opts.map(function (o) { return [o.v, o.label]; }), v.pick || curPick(), 'Which one'); }
     h += '<p class="pr-lab">Ship it?</p>' + seg('yn', [['yes', 'Yes'], ['no', 'No']], v.yn || null, 'Ship it');
     h += '<p class="pr-lab">How good, 1 to 10</p><div class="pr-ten" role="radiogroup" aria-label="How good, 1 to 10">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<button type="button" class="pr-n10' + (+v.n === n ? ' is-on' : '') + '" role="radio" aria-checked="' + (+v.n === n) + '" data-n="' + n + '">' + n + '</button>'; }).join('') + '</div>';

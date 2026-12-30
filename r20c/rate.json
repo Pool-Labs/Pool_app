@@ -1,0 +1,197 @@
+{
+ "round": "20c",
+ "title": "You and the states",
+ "minutes": 9,
+ "line": "7 things, then 2 quick keep-or-cuts · about 9 minutes",
+ "items": [
+  {
+   "id": "YOU",
+   "kind": "pick",
+   "short": "Where settings live",
+   "title": "Your tab holds you, your Droplets and your settings. Which way feels right, and how good?",
+   "look": "Open settings, then your Droplets, in each one.",
+   "url": "/r20c/?s=you",
+   "opts": [
+    {
+     "v": "1",
+     "label": "1 · Droplets and a gear",
+     "short": "Gear",
+     "q": "you=1",
+     "url": "/r20c/?s=you&you=1"
+    },
+    {
+     "v": "2",
+     "label": "2 · A simple list",
+     "short": "List",
+     "q": "you=2",
+     "url": "/r20c/?s=you&you=2"
+    }
+   ],
+   "before": {
+    "img": "/r20c/rate/before-you.webp",
+    "label": "Round 16"
+   }
+  },
+  {
+   "id": "SETTINGS",
+   "kind": "rate",
+   "short": "Settings",
+   "title": "Is everything where you’d look for it?",
+   "look": "Find your bank, your Pool account and who can message you.",
+   "url": "/r20c/?s=you&c=settings",
+   "statesLabel": "Screen",
+   "states": [
+    {
+     "label": "Settings",
+     "url": "/r20c/?s=you&c=settings",
+     "look": "Find your bank, your Pool account and who can message you."
+    },
+    {
+     "label": "Bank and Pool account",
+     "url": "/r20c/?s=you&c=money",
+     "look": "Tap Example Bank. Money you keep from a Pool that ended waits here, beside your bank."
+    },
+    {
+     "label": "Privacy",
+     "url": "/r20c/?s=you&c=privacy",
+     "look": "Try Who can message you."
+    }
+   ]
+  },
+  {
+   "id": "DELETE",
+   "kind": "rate",
+   "short": "Deleting your account",
+   "title": "Your money comes out first, then you have 30 days to come back. Is it right?",
+   "look": "Tap Your share of 4 Pools, then Withdraw and delete.",
+   "url": "/r20c/?s=you&c=delete",
+   "statesLabel": "When",
+   "states": [
+    {
+     "label": "Money in Pools",
+     "url": "/r20c/?s=you&c=delete",
+     "look": "Tap Your share of 4 Pools to see each one, then Withdraw and delete."
+    },
+    {
+     "label": "A deposit still clearing",
+     "url": "/r20c/?s=you&c=delete&have=clearing",
+     "look": "A deposit that hasn’t cleared never holds you up."
+    },
+    {
+     "label": "No money",
+     "url": "/r20c/?s=you&c=delete&have=none",
+     "look": "Nothing to withdraw, so it’s one step."
+    }
+   ]
+  },
+  {
+   "id": "ALERTS",
+   "kind": "rate",
+   "short": "Notifications",
+   "title": "Grouped by Pool, and each one opens the exact place. Right amount, right words?",
+   "look": "Tap Friday dinners to open the group, then tap one. Then see the settings.",
+   "url": "/r20c/?s=home&c=lock",
+   "statesLabel": "Screen",
+   "states": [
+    {
+     "label": "Lock Screen",
+     "url": "/r20c/?s=home&c=lock",
+     "look": "Tap Friday dinners to open the group, then tap one to see where it goes."
+    },
+    {
+     "label": "Settings",
+     "url": "/r20c/?s=you&c=notif",
+     "look": "Tap a Pool to choose what you hear from it."
+    }
+   ]
+  },
+  {
+   "id": "BLANK",
+   "kind": "rate",
+   "short": "Nothing here yet",
+   "title": "When a screen has nothing yet, it says so and gives one thing to do. Is it right?",
+   "look": "Look at each one.",
+   "url": "/r20c/?s=moments&c=nomoments",
+   "statesLabel": "Screen",
+   "states": [
+    {
+     "label": "Moments",
+     "url": "/r20c/?s=moments&c=nomoments"
+    },
+    {
+     "label": "Messages",
+     "url": "/r20c/?s=moments&c=noinbox"
+    },
+    {
+     "label": "Discover",
+     "url": "/r20c/?s=discover&c=nodiscover"
+    }
+   ]
+  },
+  {
+   "id": "LOADING",
+   "kind": "rate",
+   "short": "Loading",
+   "title": "While it loads, the screen keeps its shape and the water rests. Then it wakes up. Is it right?",
+   "look": "It repeats every few seconds. Watch the water.",
+   "url": "/r20c/?s=home&c=load&loop=1",
+   "statesLabel": "Screen",
+   "states": [
+    {
+     "label": "Pools",
+     "url": "/r20c/?s=home&c=load&loop=1"
+    },
+    {
+     "label": "Moments",
+     "url": "/r20c/?s=moments&c=load&on=moments&loop=1"
+    },
+    {
+     "label": "A Pool",
+     "url": "/r20c/?s=pool&p=fd&c=load&on=pool&loop=1"
+    }
+   ]
+  },
+  {
+   "id": "TROUBLE",
+   "kind": "rate",
+   "short": "When something goes wrong",
+   "title": "Each one says what happened, that your money is safe, and one thing to do. Is it right?",
+   "look": "Try each one.",
+   "url": "/r20c/?s=home&c=offline",
+   "statesLabel": "Which",
+   "states": [
+    {
+     "label": "Offline",
+     "url": "/r20c/?s=home&c=offline",
+     "look": "Tap + to deposit, then Try again."
+    },
+    {
+     "label": "Bank signed out",
+     "url": "/r20c/?s=you&c=bank",
+     "look": "Read it, then sign in again."
+    },
+    {
+     "label": "A pending payment",
+     "url": "/r20c/?s=pool&p=cabin&c=pending",
+     "look": "Tap your pending gas row, then Got it, and watch the total."
+    }
+   ]
+  },
+  {
+   "id": "stillwater",
+   "kind": "keep",
+   "short": "The water rests offline",
+   "title": "Offline, all the water stops. Back online, it moves again. Keep it?",
+   "look": "Watch the water, then tap Try again.",
+   "url": "/r20c/?s=pool&p=fd&c=still"
+  },
+  {
+   "id": "feedend",
+   "kind": "keep",
+   "short": "Moments ends in the water",
+   "title": "Scroll to the end of Moments and the feed ends in the water. Keep it?",
+   "look": "Scroll down to the end.",
+   "url": "/r20c/?s=moments&c=caught&end=0"
+  }
+ ]
+}
