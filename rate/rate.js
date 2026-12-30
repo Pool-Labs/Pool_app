@@ -20,17 +20,34 @@
     rj.items.forEach(function (it, i) { (it.kind === 'keep' ? quick : things).push(rowHTML(rj, it, i, a, endScr)); });
     return '<ol class="pr-list">' + things.join('') + '</ol>' + (quick.length ? '<h2 class="pr-sect">Quick keep or cut · ' + quick.length + '</h2><ol class="pr-list pr-list--q">' + quick.join('') + '</ol>' : '');
   }
+  /* Rate | Screens: rating on one side, everything designed so far on the other (pictures, a tap opens it live, nothing to rate) */
+  function tabsHTML(on) {
+    return '<nav class="pr-tabs" aria-label="Pool test"><a class="pr-tabs__b" href="/rate/"' + (on === 'rate' ? ' aria-current="page"' : '') + '>Rate</a><a class="pr-tabs__b" href="/rate/?tab=screens"' + (on === 'screens' ? ' aria-current="page"' : '') + '>Screens</a></nav>';
+  }
+  function headHTML() { return '<header class="pr-top"><img class="pr-icon" src="/rate/icon-180.png" alt="" width="56" height="56"><span class="pr-app">Pool test</span></header>'; }
+  function screensPage(rj) {
+    root.innerHTML = headHTML() + tabsHTML('screens') + '<h1 class="pr-h">Screens</h1><p class="pr-sub">Everything designed so far. Tap one to use it.</p><div id="prscr"><p class="pr-load">Loading the screens…</p></div>';
+    R.screens(rj).then(function (sj) {
+      document.getElementById('prscr').innerHTML = sj.groups.map(function (g) {
+        return '<h2 class="pr-sect">' + esc(g.name) + '</h2><ul class="pr-shots">' + g.screens.map(function (x) { return '<li><a class="pr-shot" href="' + esc(R.peekUrl(x)) + '"><img src="' + esc(x.img) + '" alt="" width="260" height="563" loading="lazy" decoding="async"><span>' + esc(x.name) + '</span></a></li>'; }).join('') + '</ul>';
+      }).join('');
+      /* back from a screen: the page returns to where he was */
+      var y = 0; try { y = +sessionStorage.getItem('pool-rate:scr') || 0; } catch (e) {} if (y) { window.scrollTo(0, y); }
+      root.addEventListener('click', function (e) { if (e.target.closest('.pr-shot')) { R.tick(); try { sessionStorage.setItem('pool-rate:scr', String(window.scrollY)); } catch (er) {} } });
+    }, function () { document.getElementById('prscr').innerHTML = '<p class="pr-load">The screens didn’t load. Check your connection, then open this tab again.</p>'; });
+  }
+  function moveBtn() { return '<button type="button" class="pr-quiet" data-move="1">Finish on another device</button>'; }
   function start(rj) {
     var st = R.read(rj.round), a = st.a || {}, n = rj.items.length, done = rj.items.filter(function (it) { return R.answered(it, a[it.id]); }).length;
     var resume = done > 0 && done < n ? Math.max(0, Math.min(n - 1, st.i || 0)) : 0;
     var hint = !R.standalone() ? '<p class="pr-hint">' + SHARE + '<span>Add this to your Home Screen once: tap Share, then Add to Home Screen. It opens full screen and always loads the latest round.</span></p>' : '';
-    root.innerHTML = '<header class="pr-top"><img class="pr-icon" src="/rate/icon-180.png" alt="" width="56" height="56"><span class="pr-app">Pool test</span></header>' +
-      '<h1 class="pr-h">Round ' + esc(rj.round) + '</h1>' + (rj.title ? '<p class="pr-kick">' + esc(rj.title) + '</p>' : '') + '<p class="pr-sub">' + esc(rj.line || (n + ' things, about ' + (rj.minutes || 10) + ' minutes')) + (done ? ' · ' + done + ' of ' + n + ' done' : '') + '</p>' + hint +
+    root.innerHTML = headHTML() + tabsHTML('rate') + '<h1 class="pr-h">Round ' + esc(rj.round) + '</h1>' + (rj.title ? '<p class="pr-kick">' + esc(rj.title) + '</p>' : '') + '<p class="pr-sub">' + esc(rj.line || (n + ' things, about ' + (rj.minutes || 10) + ' minutes')) + (done ? ' · ' + done + ' of ' + n + ' done' : '') + '</p>' + (window.PR_CAME ? '<p class="pr-came" role="status">' + esc(window.PR_CAME) + '</p>' : '') + hint +
       listsHTML(rj, a, false) +
       '<div class="pr-dock"><button type="button" class="pr-sun" data-go="' + resume + '">' + (done && done < n ? 'Continue · ' + R.count(rj, resume) : done === n ? 'Start again' : 'Start') + '</button>' +
-      (done ? '<button type="button" class="pr-quiet" data-end="1">See my answers</button>' : '') + '</div>';
+      (done ? '<div class="pr-two"><button type="button" class="pr-quiet" data-end="1">See my answers</button>' + moveBtn() + '</div>' : '') + '</div>';
     clearDock();
     root.onclick = function (e) {
+      if (e.target.closest('[data-move]')) { R.tick(); R.move(rj); return; }
       var b = e.target.closest('[data-go],[data-end]'); if (!b) { return; }
       /* the motion permission first, synchronously in this tap (before the haptic's own click), so iOS counts the tap */
       var p = b.hasAttribute('data-go') ? R.askMotion('start') : null;
@@ -47,9 +64,10 @@
       '<h1 class="pr-h">Your answers</h1><p class="pr-sub">Round ' + esc(rj.round) + ' · tap one to change it</p>' +
       listsHTML(rj, a, true) +
       '<div class="pr-dock"><button type="button" class="pr-sun" data-copy="1"' + (txt ? '' : ' disabled') + '>Copy my ratings</button><p class="pr-paste">Paste it in our chat</p>' +
-      '<textarea class="pr-ta" readonly hidden aria-label="Your ratings">' + esc(txt) + '</textarea><button type="button" class="pr-quiet" data-home="1">Back to the start</button></div>';
+      '<textarea class="pr-ta" readonly hidden aria-label="Your ratings">' + esc(txt) + '</textarea><div class="pr-two"><button type="button" class="pr-quiet" data-home="1">Back to the start</button>' + moveBtn() + '</div></div>';
     clearDock();
     root.onclick = function (e) {
+      if (e.target.closest('[data-move]')) { R.tick(); R.move(rj); return; }
       var b = e.target.closest('[data-go],[data-copy],[data-home]'); if (!b) { return; } R.tick();
       if (b.hasAttribute('data-home')) { location.href = '/rate/'; return; }
       if (b.hasAttribute('data-go')) { go(rj, +b.getAttribute('data-go'), true); return; }
@@ -59,6 +77,22 @@
     };
   }
   R.diag();
-  R.load().then(function (rj) { window.PR_RJ = rj; document.title = 'Pool test · Round ' + rj.round; if (qs.get('end') === '1') { end(rj); } else { start(rj); } })
-    .catch(function (e) { root.innerHTML = '<h1 class="pr-h">Pool test</h1><p class="pr-sub">The round didn’t load. Check your connection, then close Pool test and open it again.</p>'; window.PR_ERR = String(e); });
+  /* which page: a Mac gets the desk (rate/desk.js); crossing the width (a resized window, a tablet turned) draws the other one */
+  function draw(rj) {
+    document.title = 'Pool test · Round ' + rj.round;
+    if (R.wide()) { R.desk(rj, root); return; }
+    document.documentElement.classList.remove('pr-deskpage');
+    if (qs.get('tab') === 'screens') { screensPage(rj); } else if (qs.get('end') === '1') { end(rj); } else { start(rj); }
+  }
+  R.load().then(function (rj) {
+    window.PR_RJ = rj;
+    /* a link from his other device: take its answers, say so, and clean the address */
+    return R.unpack(rj, location.hash).then(function (g) {
+      if (g) {
+        window.PR_CAME = g.old ? 'That link was for Round ' + g.old + '. This is Round ' + rj.round + '.' : g.bad ? 'That link didn’t come through whole. Copy it again on your other device.' : g.n ? g.n + (g.n === 1 ? ' answer' : ' answers') + ' came over from your other device.' : 'Nothing newer on your other device.';
+        try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      }
+      draw(rj); if (window.matchMedia) { matchMedia(R.WIDE).addEventListener('change', function () { location.reload(); }); }
+    });
+  }).catch(function (e) { root.innerHTML = '<h1 class="pr-h">Pool test</h1><p class="pr-sub">The round didn’t load. Check your connection, then close Pool test and open it again.</p>'; window.PR_ERR = String(e); });
 })();

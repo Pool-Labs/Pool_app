@@ -9,10 +9,16 @@
    Ship it? Yes / No, How good, 1 to 10 (two rows of five, every button 44pt or more), a note, Back and Next. A keep-or-cut docks as a short
    bar (its name, Keep and Cut) and the prototype's bottom inset grows by it, so the piece stays in view. */
 (function () {
-  var qs = new URLSearchParams(location.search), I = qs.get('rate'); if (I === null || !/^\d+$/.test(I)) { return; }
+  var qs = new URLSearchParams(location.search), I = qs.get('rate'), PEEK = qs.get('peek'), html = document.documentElement, R = window.PoolRate;
+  /* 20b: inside the Mac's phone (rate/desk.js, &desk=1) nothing is drawn here; the mouse does what a finger and the tilt would */
+  if (html.classList.contains('pr-desk') || (qs.get('desk') === '1' && window.parent !== window)) { inDesk(); return; }
+  if (!R) { return; }
+  /* a Mac opened an item's own link: the desk shows it beside its rating instead of stretching the page */
+  if ((I !== null || PEEK) && R.wide && R.wide()) { location.replace(PEEK ? '/rate/?tab=screens&id=' + encodeURIComponent(PEEK) : '/rate/?i=' + encodeURIComponent(I)); return; }
+  if (PEEK) { peekBar(); return; }
+  if (I === null || !/^\d+$/.test(I)) { return; }
   I = +I;
-  var R = window.PoolRate; if (!R) { return; }
-  var html = document.documentElement; html.classList.add('pr-live');
+  html.classList.add('pr-live');
   var RJ = null, IT = null, ST = null, SH = null, BAR = null, MENU = null, OPEN = false, KEEP = false;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function log(k) { (window.PR_LOG = window.PR_LOG || []).push(k); }
@@ -193,4 +199,50 @@
     if (KEEP) { open(true); var inset = function () { var hgt = Math.ceil(SH.getBoundingClientRect().height); if (hgt) { html.style.setProperty('--k-safe-b', hgt + 'px'); window.dispatchEvent(new Event('resize')); } }; requestAnimationFrame(inset); setTimeout(inset, 300); }
     else if (qs.get('sheet') === '1') { setTimeout(function () { open(true); }, 30); }
   }).catch(function (e) { window.PR_ERR = String(e); });
+
+  /* ---------- 20b: a screen from the Screens tab: only the way back and its name; nothing to rate ---------- */
+  function peekBar() {
+    html.classList.add('pr-live');
+    var bar = document.createElement('div'); bar.className = 'pr-bar'; bar.id = 'prbar';
+    bar.innerHTML = '<div class="pr-bar__r"><a class="pr-pill pr-back" href="/rate/?tab=screens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Screens</b></a><button type="button" class="pr-chip2 pr-tilt" id="prtilt" hidden>Turn on tilt</button></div>';
+    document.body.appendChild(bar);
+    var D = window.DeviceOrientationEvent, ask = !!(D && typeof D.requestPermission === 'function'), tb = document.getElementById('prtilt'), paint = function () { tb.hidden = !ask || R.motion() === 'granted'; };
+    if (ask) { R.feedTilt(); tb.addEventListener('click', function () { var p = R.askMotion('peek'); R.tick(); if (p) { p.then(paint, paint); } }); } paint(); R.diag();
+  }
+  /* ---------- 20b: the phone on the Mac ---------- */
+  function inDesk() {
+    html.classList.add('pr-desk');
+    var up = null; try { up = window.parent !== window && window.parent.PR_KEY ? window.parent : null; } catch (e) {}
+    if (up) { document.addEventListener('keydown', function (e) { up.PR_KEY(e); }); document.addEventListener('pointerdown', function () { if (up.PR_USED) { up.PR_USED(); } }, true); }
+    /* the pointer tilts the water: still in the middle third, up to about 15° at the edges, level again when it leaves or while dragging */
+    var K = window.R12 && window.R12.kit, T = K && K.T, to = 0, run = false, down = false;
+    function step() { T.g += (to - T.g) * 0.14; if (to === 0 && Math.abs(T.g) < 0.004) { T.g = 0; T.on = false; run = false; return; } requestAnimationFrame(step); }
+    function lean(v) { if (!T || matchMedia('(prefers-reduced-motion: reduce)').matches) { return; } to = v; if (!run && v !== 0) { run = true; T.on = true; requestAnimationFrame(step); } }
+    document.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse' || down) { return; } var u = e.clientX / innerWidth * 2 - 1, k = Math.max(0, Math.abs(u) - 0.34) / 0.66; lean((u < 0 ? -1 : 1) * k * 0.26); }, { passive: true, capture: true });
+    html.addEventListener('mouseleave', function () { lean(0); });
+    /* the mouse drags a list the way a finger does, wherever the browser would have scrolled for a finger (touch-action), with a little glide */
+    var g = null;
+    function scroller(el, ax) { for (; el && el !== document.documentElement; el = el.parentElement) { var c = getComputedStyle(el), ta = c.touchAction; if (ta === 'none' || (ta !== 'auto' && ta !== 'manipulation' && ta.indexOf(ax === 'y' ? 'pan-y' : 'pan-x') < 0)) { return null; } if (ax === 'y' ? /auto|scroll/.test(c.overflowY) && el.scrollHeight > el.clientHeight + 1 : /auto|scroll/.test(c.overflowX) && el.scrollWidth > el.clientWidth + 1) { return el; } } return null; }
+    document.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.button) { return; } down = true; lean(0); if (g && g.raf) { cancelAnimationFrame(g.raf); }
+      g = e.target.closest('input,textarea,select,[role="slider"]') ? null : { x: e.clientX, y: e.clientY, t: e.target, on: null, v: 0, l: 0, at: e.timeStamp };
+    }, true);
+    document.addEventListener('pointermove', function (e) {
+      if (!g || !down || e.pointerType !== 'mouse') { return; }
+      if (g.on === null) {
+        var dx = e.clientX - g.x, dy = e.clientY - g.y; if (Math.abs(dx) < 6 && Math.abs(dy) < 6) { return; }
+        g.ax = Math.abs(dy) >= Math.abs(dx) ? 'y' : 'x'; g.on = scroller(g.t, g.ax) || false; g.l = g.ax === 'y' ? e.clientY : e.clientX; if (!g.on) { return; }
+      }
+      if (!g.on) { return; } var p = g.ax === 'y' ? e.clientY : e.clientX, d = p - g.l, dt = Math.max(1, e.timeStamp - g.at); g.l = p; g.at = e.timeStamp; g.v = 0.7 * d / dt + 0.3 * g.v; g.on[g.ax === 'y' ? 'scrollTop' : 'scrollLeft'] -= d;
+    }, true);
+    var end = function (e) {
+      down = false; if (!g || !g.on || (e.pointerType && e.pointerType !== 'mouse')) { g = null; return; } var h = g;
+      /* a drag isn't a tap on what it started from */
+      var eat = function (c) { c.stopPropagation(); c.preventDefault(); }; window.addEventListener('click', eat, { capture: true, once: true }); setTimeout(function () { window.removeEventListener('click', eat, true); }, 60);
+      var last = performance.now(), glide = function (n) { var dt = Math.min(32, n - last); last = n; h.v *= Math.pow(0.996, dt); if (Math.abs(h.v) < 0.03) { return; } h.on[h.ax === 'y' ? 'scrollTop' : 'scrollLeft'] -= h.v * dt; h.raf = requestAnimationFrame(glide); }; if (e.timeStamp - h.at < 60) { h.raf = requestAnimationFrame(glide); }
+    };
+    document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
+    document.addEventListener('dragstart', function (e) { e.preventDefault(); });
+    window.PR_INDESK = { T: T };
+  }
 })();
