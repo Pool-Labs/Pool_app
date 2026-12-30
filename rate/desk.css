@@ -99,3 +99,4 @@ html.pr-deskpage, html.pr-deskpage body.pr-page { height: 100%; overflow: hidden
 .dk-cap { position: absolute; left: 50%; height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: #fff; box-shadow: var(--pr-hair); color: var(--pr-ink); font: 700 14px/1 Figtree, sans-serif; white-space: nowrap; cursor: pointer; }
 .dk-cap[aria-pressed="true"] { background: var(--pr-ink); color: #fff; box-shadow: none; }
 .dk-keys.is-ask { font-weight: 700; color: var(--pr-ink); }
+.dk-none { margin: 16px 12px 0 0; font-size: 14px; line-height: 1.4; color: var(--pr-ink2); }

@@ -39,11 +39,11 @@
   /* ---------- the desk ---------- */
   R.desk = function (rj, root) {
     var html = document.documentElement, qs = new URLSearchParams(location.search), st = R.read(rj.round), A = st.a = st.a || {}, N = rj.items.length;
-    var I = 0, TAB = qs.get('tab') === 'screens' ? 'screens' : 'rate', SC = null, PK = null, OPT = null, STA = 0, END = false, F = null, LOG = window.PR_LOG = window.PR_LOG || [];
+    var I = 0, TAB = rj.rated || qs.get('tab') === 'screens' ? 'screens' : 'rate', SC = null, PK = null, OPT = null, STA = 0, END = false, F = null, LOG = window.PR_LOG = window.PR_LOG || [];
     html.classList.add('pr-deskpage');
     root.className = 'dk'; root.removeAttribute('aria-live');
     root.innerHTML = '<aside class="dk-rail"><header class="dk-top"><img src="/rate/icon-180.png" alt="" width="40" height="40"><div><h1 class="dk-h">Round ' + esc(rj.round) + '</h1><p class="dk-t">' + esc(rj.title || '') + '</p></div></header>' +
-      '<div class="pr-tabs" role="tablist" aria-label="Pool test"><button type="button" class="pr-tabs__b" role="tab" data-tab="rate">Rate</button><button type="button" class="pr-tabs__b" role="tab" data-tab="screens">Screens</button></div>' +
+      (rj.rated ? '<p class="dk-none">Nothing to rate right now. Look around.</p>' : '<div class="pr-tabs" role="tablist" aria-label="Pool test"><button type="button" class="pr-tabs__b" role="tab" data-tab="rate">Rate</button><button type="button" class="pr-tabs__b" role="tab" data-tab="screens">Screens</button></div>') +
       '<div class="dk-list" id="dklist"></div><div class="dk-foot" id="dkfoot"></div></aside>' +
       '<section class="dk-stage" id="dkstage" aria-label="The screen, live"><div class="dk-phone" id="dkphone"><iframe id="dkf" title="The Pool prototype" allow="clipboard-write; web-share"></iframe><img class="dk-bef" alt="" hidden></div>' +
         '<div class="dk-phone" id="dkphone2" hidden><iframe id="dkf2" title="The Pool prototype, option 2" allow="clipboard-write; web-share"></iframe><img class="dk-bef" alt="" hidden></div>' +

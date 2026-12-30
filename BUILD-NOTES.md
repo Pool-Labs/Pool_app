@@ -163,8 +163,8 @@ The codes below are placeholders. Test 3 in `FLUZ-SANDBOX.md` records the real r
 - **Cut:** the ask that writes itself in the chat, the limit line on the card, and the "Next plan" Pool on Home. The replacements are proposals in `r20b/BRIEF.md`, and where kept money waits still needs his answer.
 - **Ending a Pool** is the water draining. Pausing a card is Freeze, with R15's ice.
 
-## From R20b (built 30 Dec, his ratings pending)
-- **Money you keep** (his idea, 30 Dec): it has already cleared, so the next Pool doesn't wait 5 business days. Shown as one row on Pools, "$85 ready for your next plan"; New Pool can bring it; withdraw any time ($3.00). Every "no 5-day wait" line depends on Fluz question 18. Never framed as a reason to leave money in: no reward, no growth, no reminder.
+## From R20b (locked 30 Dec)
+- **Money you keep** (his idea, 30 Dec): it has already cleared, so the next Pool doesn't wait 5 business days. Called the Pool account ("Keep in Pool account", "Withdraw to bank"); one row on Pools; New Pool can use it; withdraw any time ($3.00). Every "no 5-day wait" line depends on Fluz question 18. Never framed as a reason to leave money in: no reward, no growth, no reminder.
 - **The bank stays linked**, so a deposit never asks for it again.
 - **No limits by default.** "Anyone in this Pool can spend from it" is said once, on the first deposit.
 - **The ask is private:** a push to the organizer only (Fluz: raise that member's per-card control); nothing in the Pool's chat.

@@ -268,6 +268,12 @@
      "img": "/r20b/rate/scr/settings.webp"
     },
     {
+     "id": "withdraw",
+     "name": "Withdraw",
+     "url": "/r20b/?s=pool&p=cabin&r20=water&amt=40",
+     "img": "/r20b/rate/scr/withdraw.webp"
+    },
+    {
      "id": "leave",
      "name": "Leaving a Pool",
      "url": "/r20b/?s=pool&p=cabin&r20=leave",
@@ -278,6 +284,12 @@
      "name": "A Pool ends",
      "url": "/r20b/?s=pool&p=cabin&r20=recap",
      "img": "/r20b/rate/scr/ending.webp"
+    },
+    {
+     "id": "account",
+     "name": "Your Pool account",
+     "url": "/r20b/?s=pool&p=cabin&r20=kept",
+     "img": "/r20b/rate/scr/account.webp"
     },
     {
      "id": "returned",

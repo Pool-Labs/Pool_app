@@ -71,7 +71,6 @@
     "r13c",
     "r13c2",
     "r14",
-    "r18",
     "r18d",
     "19b",
     "19c",
@@ -108,7 +107,6 @@
     "r13c",
     "r13c2",
     "r14",
-    "r18",
     "r18d",
     "19b",
     "19c",
@@ -148,7 +146,6 @@
     "r13c",
     "r13c2",
     "r14",
-    "r18",
     "r18d",
     "19b",
     "19c",
@@ -332,7 +329,6 @@
    "label": "An open Pool and joining it",
    "rounds": [
     "r17c",
-    "r18",
     "r18d",
     "19l"
    ],
@@ -424,52 +420,6 @@
    ],
    "answers": []
   },
-  "NEW": {
-   "label": "Starting a Pool",
-   "rounds": [
-    "r18",
-    "r18d"
-   ],
-   "answers": [
-    {
-     "answer": "yes 7",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "INVITE": {
-   "label": "The link and the invite sheet",
-   "rounds": [
-    "r18",
-    "r18d",
-    "r18f",
-    "19k",
-    "19l"
-   ],
-   "answers": [
-    {
-     "answer": "yes 8",
-     "in": "DESIGN-PLAN.md"
-    },
-    {
-     "answer": "yes 7",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "DM": {
-   "label": "DMs: the thread, New message, a Pool from a DM",
-   "rounds": [
-    "r18",
-    "r18d"
-   ],
-   "answers": [
-    {
-     "answer": "yes 7",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
   "MSG": {
    "label": "The messages button on Moments",
    "rounds": [
@@ -498,6 +448,26 @@
    "answers": [
     {
      "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "INVITE": {
+   "label": "The invite: its colour, no cover, the cover prompt",
+   "rounds": [
+    "r18",
+    "r18d",
+    "r18f",
+    "19k",
+    "19l"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
      "in": "DESIGN-PLAN.md"
     }
    ]
@@ -546,6 +516,30 @@
    "rounds": [
     "18h",
     "18i"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "NEW": {
+   "label": "Starting a Pool",
+   "rounds": [
+    "r18d"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "DM": {
+   "label": "DMs: the thread, New message, a Pool from a DM",
+   "rounds": [
+    "r18d"
    ],
    "answers": [
     {
@@ -728,6 +722,10 @@
    "answers": [
     {
      "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
      "in": "r20/RATINGS.md"
     }
    ]
@@ -740,6 +738,10 @@
    "answers": [
     {
      "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
      "in": "r20/RATINGS.md"
     }
    ]
@@ -750,6 +752,10 @@
     "20a"
    ],
    "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
     {
      "answer": "yes 7",
      "in": "r20/RATINGS.md"
@@ -776,6 +782,10 @@
    "answers": [
     {
      "answer": "yes",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes",
      "in": "r20/RATINGS.md"
     }
    ]
@@ -789,6 +799,66 @@
     {
      "answer": "yes 8, option a (20a)",
      "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "WATER": {
+   "label": "Withdraw with the water",
+   "rounds": [
+    "20b"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8, option 1 (20b)",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "KEPT": {
+   "label": "Keep it or withdraw",
+   "rounds": [
+    "20b"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
+     "in": "r20b/RATINGS.md"
+    }
+   ]
+  },
+  "NOLIMIT": {
+   "label": "No limits by default",
+   "rounds": [
+    "20b"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
+     "in": "r20b/RATINGS.md"
+    }
+   ]
+  },
+  "ASKED": {
+   "label": "Asking for more",
+   "rounds": [
+    "20b"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
+     "in": "r20b/RATINGS.md"
     }
    ]
   }
@@ -1185,123 +1255,6 @@
     }
    ]
   },
-  "colourdrop": {
-   "label": "The colour drops in",
-   "rounds": [
-    "r18",
-    "r18d"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "facesdrop": {
-   "label": "Faces land on the card",
-   "rounds": [
-    "r18",
-    "r18d"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "intowallet": {
-   "label": "The card glides into the Wallet",
-   "rounds": [
-    "r18",
-    "r18d"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "cardfill": {
-   "label": "Your card fills as you jump in",
-   "rounds": [
-    "r18",
-    "r18d"
-   ],
-   "answers": [
-    {
-     "answer": "cut",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "sayhi": {
-   "label": "Say hi with a sticker",
-   "rounds": [
-    "r18",
-    "r18d"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "plusmenu": {
-   "label": "The DM’s + (Start a Pool with Nia)",
-   "rounds": [
-    "r18",
-    "r18d"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "requests": {
-   "label": "Requests from people you share no Pool with",
-   "rounds": [
-    "r18",
-    "r18d"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "dmcard": {
-   "label": "The Pool’s card in the DM",
-   "rounds": [
-    "r18",
-    "r18d"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "often": {
-   "label": "How often (once, weekly, monthly)",
-   "rounds": [
-    "r18",
-    "r18d"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
   "cannonball": {
    "label": "The cannonball",
    "rounds": [
@@ -1398,6 +1351,123 @@
     {
      "answer": "keep",
      "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "colourdrop": {
+   "label": "The color drops in",
+   "rounds": [
+    "r18d",
+    "r18"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "facesdrop": {
+   "label": "Faces land on the card",
+   "rounds": [
+    "r18d",
+    "r18"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "intowallet": {
+   "label": "The card glides into the Wallet",
+   "rounds": [
+    "r18d",
+    "r18"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "cardfill": {
+   "label": "Your card fills as you jump in",
+   "rounds": [
+    "r18d",
+    "r18"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "sayhi": {
+   "label": "Say hi with a sticker",
+   "rounds": [
+    "r18d",
+    "r18"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "plusmenu": {
+   "label": "The DM’s + (Start a Pool with Nia)",
+   "rounds": [
+    "r18d",
+    "r18"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "requests": {
+   "label": "Requests from people you share no Pool with",
+   "rounds": [
+    "r18d",
+    "r18"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "dmcard": {
+   "label": "The Pool’s card in the DM",
+   "rounds": [
+    "r18d",
+    "r18"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    }
+   ]
+  },
+  "often": {
+   "label": "How often (once, weekly, monthly)",
+   "rounds": [
+    "r18d",
+    "r18"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "DESIGN-PLAN.md"
     }
    ]
   },
@@ -1650,6 +1720,10 @@
    "answers": [
     {
      "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "keep",
      "in": "r20/RATINGS.md"
     }
    ]
@@ -1660,6 +1734,10 @@
     "20a"
    ],
    "answers": [
+    {
+     "answer": "cut",
+     "in": "DESIGN-PLAN.md"
+    },
     {
      "answer": "cut",
      "in": "r20/RATINGS.md"
@@ -1674,6 +1752,10 @@
    "answers": [
     {
      "answer": "cut",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "cut",
      "in": "r20/RATINGS.md"
     }
    ]
@@ -1684,6 +1766,10 @@
     "20a"
    ],
    "answers": [
+    {
+     "answer": "cut",
+     "in": "DESIGN-PLAN.md"
+    },
     {
      "answer": "cut",
      "in": "r20/RATINGS.md"

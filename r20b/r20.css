@@ -278,9 +278,12 @@
 .r20-wmax { margin: 0; font: var(--font-weight-body) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
 .r20-wst { flex: 1; min-height: 150px; margin-top: var(--spacing-md); touch-action: none; cursor: grab; outline: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .r20-wst.is-down { cursor: grabbing; }
-.r20-wst:focus-visible .r20-wbuoy { box-shadow: var(--shadow-float), 0 0 0 3px var(--color-ink); }
-.r20-wbuoy { position: absolute; left: 50%; top: 0; display: grid; place-items: center; width: 64px; height: 40px; border-radius: var(--rounded-full); background: var(--color-bg); box-shadow: var(--shadow-float), var(--shadow-hairline); will-change: transform; }
-.r20-wbuoy svg { width: 22px; height: 22px; fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.r20-wst:focus-visible .r20-wbuoy i { box-shadow: 0 0 0 3px var(--color-ink); }
+.r20-wbuoy { position: absolute; left: 50%; top: 0; width: 44px; height: 56px; will-change: transform; }
+.r20-wbuoy i { position: absolute; left: 4px; top: 40px; width: 36px; height: 5px; border-radius: 3px; background: var(--color-bg); opacity: .85; transition: opacity 200ms ease-out; }
+.r20-wst.is-down .r20-wbuoy i { opacity: 1; }
+.r20-wbuoy svg { position: absolute; left: 12px; top: 2px; width: 20px; height: 20px; fill: none; stroke: var(--color-ink-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: opacity 240ms ease-out; }
+.r20-wsh.is-moved .r20-wbuoy svg { opacity: 0; }
 .r20-wfoot { flex: none; padding: 0 var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-lg)); text-align: center; }
 .r20-wfoot .r17-sun { width: 100%; margin-top: var(--spacing-md); }
 .r20-wstay, .r20-wfee { margin: 0; font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); font-variant-numeric: tabular-nums; }
@@ -307,9 +310,6 @@
 .r20-wsh.is-under .r17-sun, .r20-wsh.is-under .r20-wbuoy { visibility: hidden; }
 
 /* judges' pass (30 Dec): one arrow while nothing is taken; the ask's hold glass is the sheet's one action, centred and larger */
-.r20-wsh--1.is-none .r20-wbuoy .d, .r20-wsh--2.is-none .r20-wbuoy .u { display: none; }
-.r20-wsh--1.is-none .r20-wbuoy .u { transform: translateY(5px); }
-.r20-wsh--2.is-none .r20-wbuoy .d { transform: translateY(-5px); }
 .r20-assh .r20-endhold { display: flex; justify-content: center; }
 .r20-assh .r20-hold { flex-direction: column; width: auto; text-align: center; gap: var(--spacing-sm); padding: var(--spacing-md) var(--spacing-xl) 0; }
 .r20-assh .r20-hold .b-glass { width: 88px; height: 88px; }

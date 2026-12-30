@@ -1062,7 +1062,7 @@
       '<p class="r18-note">Each card can spend from the whole Pool.</p>' +
       '<ul class="r18-set r18-mset">' +
         /* R20b: money kept from a Pool that ended comes along, already cleared */
-        (BRG ? '<li><button type="button" class="r18-set__r r18-swrow" role="switch" data-r18="mbring" aria-checked="' + BRON + '"><span class="r18-set__t"><span>Bring your ' + money(BRG) + '</span><span>Ready when you start, no 5-day wait</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li>' : '') +
+        (BRG ? '<li><button type="button" class="r18-set__r r18-swrow" role="switch" data-r18="mbring" aria-checked="' + BRON + '"><span class="r18-set__t"><span>Use your ' + money(BRG) + '</span><span>From your Pool account, no 5-day wait</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li>' : '') +
         '<li><button type="button" class="r18-set__r" data-r18="mstart"><span class="r18-set__t r18-set__t--row"><span>' + (BRG ? 'Everyone starts with' : 'Start with') + '</span><span id="r18startv">' + (m.start ? money(m.start) + ' each' : 'Optional') + '</span></span>' + gl('chev', 'r18-chev') + '</button></li>' +
         '<li><button type="button" class="r18-set__r r18-swrow" role="switch" data-r18="mauto" aria-checked="' + m.auto + '"><span class="r18-set__t"><span>Add automatically</span></span><span class="r17-sw" aria-hidden="true"><i></i></span></button></li></ul>' +
       '<div class="r18-auto" id="r18auto"' + (m.auto ? '' : ' hidden') + '>' + segHTML('freq', FREQ, m.freq, 'How often') +

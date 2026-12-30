@@ -26,7 +26,7 @@
   }
   function headHTML() { return '<header class="pr-top"><img class="pr-icon" src="/rate/icon-180.png" alt="" width="56" height="56"><span class="pr-app">Pool test</span></header>'; }
   function screensPage(rj) {
-    root.innerHTML = headHTML() + tabsHTML('screens') + '<h1 class="pr-h">Screens</h1><p class="pr-sub">Everything designed so far. Tap one to use it.</p><div id="prscr"><p class="pr-load">Loading the screens…</p></div>';
+    root.innerHTML = headHTML() + (rj.rated ? '' : tabsHTML('screens')) + '<h1 class="pr-h">Screens</h1><p class="pr-sub">' + (rj.rated ? 'Nothing to rate right now. ' : '') + 'Everything designed so far. Tap one to use it.</p><div id="prscr"><p class="pr-load">Loading the screens…</p></div>';
     R.screens(rj).then(function (sj) {
       document.getElementById('prscr').innerHTML = sj.groups.map(function (g) {
         return '<h2 class="pr-sect">' + esc(g.name) + '</h2><ul class="pr-shots">' + g.screens.map(function (x) { return '<li><a class="pr-shot" href="' + esc(R.peekUrl(x)) + '"><img src="' + esc(x.img) + '" alt="" width="260" height="563" loading="lazy" decoding="async"><span>' + esc(x.name) + '</span></a></li>'; }).join('') + '</ul>';
@@ -82,7 +82,7 @@
     document.title = 'Pool test · Round ' + rj.round;
     if (R.wide()) { R.desk(rj, root); return; }
     document.documentElement.classList.remove('pr-deskpage');
-    if (qs.get('tab') === 'screens') { screensPage(rj); } else if (qs.get('end') === '1') { end(rj); } else { start(rj); }
+    if (rj.rated || qs.get('tab') === 'screens') { screensPage(rj); } else if (qs.get('end') === '1') { end(rj); } else { start(rj); }
   }
   R.load().then(function (rj) {
     window.PR_RJ = rj;

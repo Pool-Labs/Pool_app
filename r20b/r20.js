@@ -23,7 +23,7 @@
 
   var NEW = qs.get('new') === '1', R20 = qs.get('r20') || '', ORG = qs.get('as') === 'kayla';
   /* his R20a picks, pinned: one rule (LIMITS 1), Freeze with the ice (CARD a), the water drains (ENDING 1). R20b's one pick is WATER */
-  var PICK = { LIMITS: '1', CARD: 'a', ENDING: '1', WATER: qs.get('water') === '2' ? '2' : '1' };
+  var PICK = { LIMITS: '1', CARD: 'a', ENDING: '1', WATER: '1' };
   var WHY = /^(limit|funds|place|frozen|pending)$/.test(qs.get('why') || '') ? qs.get('why') : 'limit';
   var LOOP = qs.get('loop') || '', OPENQ = qs.get('open') === '1';
   var BASE = !NEW;
@@ -628,7 +628,7 @@
     WS = { n: cl(n || 0, 0, max), max: max, F: null, y: null, d: null };
     var SHW = sheet({ id: 'r20wst', fit: false, cls: 'r20-wsh r20-wsh--' + PICK.WATER, onClose: function () { WS = null; }, html: '<div class="r20-wsea" id="r20wsea" aria-hidden="true"></div>' + topHTML('wsx', 'close', 'Close') +
       '<div class="r20-wh"><h1 class="r18-np__h" id="r20wst">Withdraw</h1><button type="button" class="r20-wn" data-r20="wtype" id="r20wnb"><span class="k-money" id="r20wn">$0</span>' + gl('pencil', 'r20-wn__p') + '</button><p class="r20-wmax" id="r20wmax">Up to ' + money(max) + ', your share</p></div>' +
-      '<div class="r20-wst" id="r20wstg" role="slider" tabindex="0" aria-label="How much to withdraw" aria-valuemin="0" aria-valuemax="' + max + '"><span class="r20-wbuoy" id="r20wbuoy" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="u" d="M8 9.5l4-4 4 4"/><path class="d" d="M8 14.5l4 4 4-4"/></svg></span></div>' +
+      '<div class="r20-wst" id="r20wstg" role="slider" tabindex="0" aria-label="How much to withdraw" aria-valuemin="0" aria-valuemax="' + max + '"><span class="r20-wbuoy" id="r20wbuoy" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 14.5l5-5 5 5"/></svg><i></i></span></div>' +
       '<div class="r20-wfoot">' + (o2 ? '<p class="r20-wstay"><b id="r20wleft"></b> stays in the Pool</p>' : '') + '<p class="r20-wfee" id="r20wfee" aria-live="polite"></p>' + sun('Review', 'wrev', ' id="r20wrev"') + '</div>' });
     WS.sh = SHW; var el = SHW.el, stg = $('#r20wstg', el), buoy = $('#r20wbuoy', el);
     var F = WS.F = KT.Fluid($('#r20wsea', el), { color: '#86CBEB', deep: '#5FAFD7', line: 'rgba(255,255,255,.8)', lineW: 1.4, c: 300, damp: 1.0, tiltK: 0.22, depth: 0, swell: 2, swellS: 0.55 });
@@ -636,7 +636,7 @@
     WS.geo = function () { var a = stg.offsetTop, H = el.offsetHeight, h = stg.offsetHeight; return { H: H, top: a + 24, bot: o2 ? a + 24 + (h - 58) * 0.56 : a + h - 34 }; /* 2: at your most, the water still stands high: $255 of $340 is the group's */ };
     WS.surf = function (k) { var g = WS.geo(); return o2 ? g.top + (g.bot - g.top) * k : g.bot - (g.bot - g.top) * k; };
     WS.set = function (kRaw, from) {
-      var k = cl(kRaw, 0, 1), n1 = Math.round(k * max), was = WS.n; WS.k = k; WS.n = n1; paintWater();
+      var k = cl(kRaw, 0, 1), n1 = Math.round(k * max), was = WS.n; WS.k = k; WS.n = n1; if (n1) { el.classList.add('is-moved'); } paintWater();
       F.depth(WS.geo().H - WS.surf(k), from === 'drag' ? 26 : from === 'open' ? 99 : 9);
       if (n1 !== was) { if (n1 === max || (n1 === 0 && was > 0)) { hap(n1 === max ? 'thump' : 'tap'); log('water:' + (n1 === max ? 'most' : 'none')); } else if (Math.floor(n1 / 5) !== Math.floor(was / 5)) { hap('tick'); } }
     };
@@ -694,15 +694,15 @@
   var KEPT = 0;
   function choiceHTML() {
     var my = share('you');
-    return '<div class="r20-rc__ch"><p class="r20-rc__msg">Keep your ' + usd(my) + ' and your next plan starts without the 5-day wait. Withdraw it any time.</p>' + sun('Keep it ready', 'rckeep') + quiet('Withdraw ' + usd(my), 'rcwd', ' data-n="' + my + '"') +
-      '<p class="r20-rc__fine">Withdrawing has a $3.00 fee. No choice keeps it ready.</p></div>';
+    return '<div class="r20-rc__ch"><p class="r20-rc__msg">Your ' + usd(my) + ' can stay in Pool, ready for your next plan with no 5-day wait. Withdraw it any time.</p>' + sun('Keep in Pool account', 'rckeep') + quiet('Withdraw to bank', 'rcwd', ' data-n="' + my + '"') +
+      '<p class="r20-rc__fine">Withdrawing has a $3.00 fee. If you don’t choose, it stays in your Pool account.</p></div>';
   }
   function keepReady() {
     KEPT = share('you') || KEPT || 85; closeRecap(); closeAll(); dropPool('cabin'); if (S.front === 'cabin') { S.front = D.pools[0].id; }
     window.P8.go('home'); wait(calm ? 0 : 250, function () { X.renderHome(); decorateHome(true); }); log('keep:ready');
   }
   function readyRow() {
-    return '<button type="button" class="r20-ready" id="r20ready" data-r20="ready"><span class="r20-ready__w" aria-hidden="true"></span><span class="r18-set__t"><span><b>' + usd(KEPT) + '</b> ready for your next plan</span><span>From Cabin weekend · Example</span></span>' + gl('chev', 'r18-chev') + '</button>';
+    return '<button type="button" class="r20-ready" id="r20ready" data-r20="ready"><span class="r20-ready__w" aria-hidden="true"></span><span class="r18-set__t"><span><b>' + usd(KEPT) + '</b> in your Pool account</span><span>Ready for your next plan · Example</span></span>' + gl('chev', 'r18-chev') + '</button>';
   }
   function decorateHome(anim) {
     var h = $('#s-home #p10hint'), r = $('#r20ready'); if (!KEPT) { if (r) { r.remove(); } return; } if (!h || r) { return; }
@@ -713,9 +713,9 @@
   }
   function openReady() {
     sheet({ id: 'r20rdt', cls: 'r20-rdsh', html: topHTML('shx', 'close', 'Close') +
-      '<div class="r18-sbody"><h1 class="r18-np__h" id="r20rdt">Ready for your next plan</h1><p class="k-money r20-big">' + usd(KEPT) + '</p>' +
-      '<p class="r20-lede">It already cleared, so a new Pool can spend it without the 5-day wait. Bring it when you start or join one.</p></div>' +
-      '<div class="r15-dock r20-dock r20-dock--2">' + sun('Start a Pool with it', 'readystart') + quiet('Withdraw', 'readywd') + '</div>' });
+      '<div class="r18-sbody"><h1 class="r18-np__h" id="r20rdt">Your Pool account</h1><p class="k-money r20-big">' + usd(KEPT) + '</p>' +
+      '<p class="r20-lede">Use it in any Pool you start or join, with no 5-day wait. Withdraw it any time.</p></div>' +
+      '<div class="r15-dock r20-dock r20-dock--2">' + sun('Start a Pool with it', 'readystart') + quiet('Withdraw to bank', 'readywd') + '</div>' });
   }
   function startWith(step) { if (R18.newPool) { R18.newPool({ from: 'home', step: step || 1, bring: KEPT, name: step ? 'Ski weekend' : '', col: step ? 'ink' : 'red', people: step ? ['maya', 'leo'] : [] }); } }
 
@@ -723,7 +723,7 @@
   function confirmHTML(n, leave, solo) {
     return topHTML('wcx', leave || solo ? 'close' : 'back', leave || solo ? 'Close' : 'Back') +
       '<div class="r18-sbody"><h1 class="r18-np__h" id="r20wct">' + (leave ? 'Withdraw ' + money(n) + ' and leave' : 'Withdraw ' + money(n)) + '</h1>' +
-      '<ul class="r18-set r20-set r20-rcpt">' + row({ l: 'From', v: KEPT ? 'Kept from Cabin weekend' : 'Cabin weekend' }) + row({ l: 'To', v: esc(BANK) }) + row({ l: 'Amount', v: cents(n) }) + row({ l: 'Fee', v: cents(FEE) }) +
+      '<ul class="r18-set r20-set r20-rcpt">' + row({ l: 'From', v: KEPT ? 'Your Pool account' : 'Cabin weekend' }) + row({ l: 'To', v: esc(BANK) }) + row({ l: 'Amount', v: cents(n) }) + row({ l: 'Fee', v: cents(FEE) }) +
         row({ l: '<b>You’ll receive</b>', v: '<b class="r20-get">' + cents(n - FEE) + '</b>' }) + row({ l: 'Arrives by', v: esc(arrives()) }) + '</ul>' +
       '<p class="r18-note r20-note">The arrival date is an example until we test it with our card partner. Money only goes to your own bank.</p></div>' +
       '<div class="r15-dock r20-dock">' + sun('Withdraw ' + money(n), 'wgo', ' data-n="' + n + '"') + '</div>';
@@ -784,7 +784,7 @@
   /* ---------- 5 · ENDING: Kayla ends it, everyone gets the recap and makes one choice ---------- */
   function openEnd() {
     sheet({ id: 'r20ent', cls: 'r20-ensh', html: topHTML('enx', 'close', 'Close') +
-      '<div class="r18-sbody"><h1 class="r18-np__h" id="r20ent">End Cabin weekend?</h1><p class="r20-lede">Everyone gets a recap of the weekend. Then each of you chooses: keep your share ready for your next plan, or withdraw it. Cards stop working when it ends.</p>' +
+      '<div class="r18-sbody"><h1 class="r18-np__h" id="r20ent">End Cabin weekend?</h1><p class="r20-lede">Everyone gets a recap of the weekend. Then each of you chooses: keep your share in your Pool account, or withdraw it. Cards stop working when it ends.</p>' +
       '<ul class="r18-set r20-set r20-sum">' + row({ l: 'Left in the Pool', v: money(S.bal.cabin) }) + row({ l: 'Your share', v: usd(share('you')) }) + '</ul></div>' +
       '<div class="r20-endhold">' + holdHTML('r20endhold', 'Hold to end Cabin weekend', 'Everyone gets their recap', 'Hold to end Cabin weekend') + '</div>' +
       '<div class="r15-dock r20-dock">' + quiet('Not now', 'enx') + '</div>' });

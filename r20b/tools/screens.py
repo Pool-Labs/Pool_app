@@ -26,8 +26,8 @@ G = [
     ('Wallet and paying', [
         ('card', 'Your card', CB + '&r20=card', 3200), ('ice-card', 'A frozen card', CB + '&r20=card&frozen=1', 4200), ('decline', 'A declined card', CB + '&r20=decline&why=place&open=1', 3400), ('pay', 'Tap to pay', 's=card&p=fd&r15=pay', 2400), ('tapped', 'After you pay', 's=pool&p=fd&r15=tap', 2600)]),
     ('Money out', [
-        ('settings', 'Pool settings', CB + '&r20=settings', 2800), ('leave', 'Leaving a Pool', CB + '&r20=leave', 3000),
-        ('ending', 'A Pool ends', CB + '&r20=recap', 7500), ('returned', 'A deposit sent back', CB + '&r20=returned&open=1', 3200)]),
+        ('settings', 'Pool settings', CB + '&r20=settings', 2800), ('withdraw', 'Withdraw', CB + '&r20=water&amt=40', 3400), ('leave', 'Leaving a Pool', CB + '&r20=leave', 3000),
+        ('ending', 'A Pool ends', CB + '&r20=recap', 7500), ('account', 'Your Pool account', CB + '&r20=kept', 3400), ('returned', 'A deposit sent back', CB + '&r20=returned&open=1', 3200)]),
     ('You', [('you', 'Your Droplets', 's=you', 3200)]),
 ]
 

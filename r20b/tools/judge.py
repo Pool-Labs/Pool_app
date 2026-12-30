@@ -78,7 +78,6 @@ def states():
     js = lambda q: (lambda S: S.ev(q))
     return [
         ('w1-0', P + '&r20=water', [], 3200), ('w1-3', P + '&r20=water&amt=3', [], 3200), ('w1-60', P + '&r20=water&amt=60', [], 3200), ('w1-max', P + '&r20=water&amt=85', [], 3200),
-        ('w2-0', P + '&r20=water&water=2', [], 3200), ('w2-60', P + '&r20=water&water=2&amt=60', [], 3200), ('w2-max', P + '&r20=water&water=2&amt=85', [], 3200),
         ('w-keys', P + '&r20=water&amt=60', [tap('[data-r20="wtype"]', 900)], 3200), ('w-confirm', P + '&r20=water&amt=60', [tap('[data-r20="wrev"]', 1200)], 3200),
         ('share', P + '&r20=shareinfo', [], 3600), ('choice', P + '&r20=recap', [], 7000), ('kept-home', P + '&r20=kept', [], 3200), ('kept-sheet', P + '&r20=kept', ["document.getElementById('r20ready').scrollIntoView({block:'center'})", 300, tap('#r20ready', 1100)], 3200),
         ('kept-withdraw', P + '&r20=kept', ["document.getElementById('r20ready').scrollIntoView({block:'center'})", 300, tap('#r20ready', 1100), tap('[data-r20="readywd"]', 1300)], 3200), ('bring', P + '&r20=bring', [], 4000),
@@ -136,8 +135,8 @@ def check(b):
     ok('every picture in the round and the Screens tab exists', all((ROOT / x['img'].lstrip('/')).exists() for g in SC['groups'] for x in g['screens']) and all((ROOT / s['before']['img'].lstrip('/')).exists() for i in RJ['items'] for s in [i] + i.get('states', []) if s.get('before')))
     src = (ROOT / 'r20b' / 'r20.js').read_text()
     ok('the cuts left the build (story pages, the pile, Lock, each person\'s card, the typed ask, the limit line, Next plan)', not re.search(r'storyRecap|pileRecap|lockCard|openMember|writeAsk|limitHTML|Next plan', src))
-    for w in '12':
-        S = sess(b, P + '&r20=water&water=' + w); v0 = ev(S, WV); bx = S.box('#r20wbuoy'); up = -1 if w == '1' else 1
+    for w in '1':
+        S = sess(b, P + '&r20=water&water=' + w); v0 = ev(S, WV); up = -1 if w == '1' else 1
         ok('water %s: starts at $0, Review off, it says which way' % w, v0['t'] == '$0' and v0['off'] and 'water' in v0['fee'], v0)
         x, y = 195, v0['y']; S.drag([(x, y)] + [(x, y + up * 9 * i) for i in range(1, 12)]); v1 = ev(S, WV)
         ok('water %s: dragging %s takes more, whole dollars, the button works, the sum is right' % (w, 'up' if w == '1' else 'down'), 0 < v1['n'] < 85 and not v1['off'] and v1['fee'].endswith('$%.2f' % (v1['n'] - 3)) and (w == '1' or v1['left'] == '$%d' % (340 - v1['n'])), v1)
@@ -149,7 +148,7 @@ def check(b):
     ok('Review: $60.00, the $3.00 fee, $57.00 received, before Face ID', all(k in t for k in ('$60.00', '$3.00', '$57.00', 'Your' if False else 'Example Bank')), t)
     J.run_steps(S, [tap('.r20-wcsh [data-r20="wgo"]', 2200), tap('.r20-dock [data-r20="wdone"]', 2600)]); ok('after it: the Pool is $280 and your share $25', ev(S, "[document.getElementById('pbal').textContent,R20.share('you')]") == ['$280', 25]); S.close()
     S = sess(b, P + '&r20=recap', 7000); J.run_steps(S, [tap('[data-r20="rckeep"]', 2600)]); t = ev(S, "[(document.getElementById('r20ready')||{}).innerText,!!POOL_DATA.pool('cabin'),!!POOL_DATA.pool('next')]")
-    ok('Keep it ready: one row on Pools with your $85, no Pool of its own', '$85 ready for your next plan' in (t[0] or '') and not t[1] and not t[2], t)
+    ok('Keep in Pool account: one row on Pools with your $85, no Pool of its own', '$85 in your Pool account' in (t[0] or '') and not t[1] and not t[2], t)
     J.run_steps(S, ["document.getElementById('r20ready').scrollIntoView({block:'center'})", 300, tap('#r20ready', 1100), tap('[data-r20="readystart"]', 1600)]); ok('Start a Pool with it: New Pool opens with $85 on its card', ev(S, "document.querySelector('.r18-npsh .r18-card__amt').textContent") == '$85'); S.close()
     S = sess(b, P + '&r20=bring', 4200); J.run_steps(S, [tap('[data-r18="mbring"]', 400)]); a = ev(S, "document.querySelector('.r18-npsh .r18-card__amt').textContent"); J.run_steps(S, [tap('[data-r18="mbring"]', 400), tap('#r18npgo', 5200)])
     ok('the switch takes it off and puts it back; the new Pool starts with $85 and the row is gone', a == '$0' and ev(S, "[P8.x().S.bal[POOL_DATA.pools[0].id],!!document.getElementById('r20ready')]") == [85, False], [a, ev(S, "[POOL_DATA.pools[0].id,P8.x().S.bal[POOL_DATA.pools[0].id]]")]); S.close()
@@ -166,6 +165,10 @@ def rate(b):
     """on a real server (http://localhost:8765) and real time: the phone, then the Mac"""
     B = 'http://localhost:8765'; RJ = json.loads((ROOT / 'r20b' / 'rate.json').read_text()); N = len(RJ['items']); errs = []
     def pg(c): p = c.new_page(); p.on('pageerror', lambda e: errs.append(str(e)[:200])); return p
+    if RJ.get('rated'):
+        for w, h, sel in ((390, 664, '.pr-shot'), (1440, 900, '.dk .pr-shot')):
+            p = pg(b.new_context(viewport=dict(width=w, height=h))); p.goto(B + '/rate/'); p.wait_for_selector(sel); p.wait_for_timeout(2500); ok('rated: %d opens on the screens and asks for nothing' % w, 'Nothing to rate right now' in p.inner_text('#pr') and not p.locator('[data-tab=rate], .pr-tabs').count()); p.screenshot(path=str(OUT / ('rated-%d.png' % w)))
+        ok('no page errors', not errs, errs[:4]); return
     c = b.new_context(viewport=dict(width=390, height=664), device_scale_factor=2, has_touch=True, is_mobile=True); p = pg(c)
     p.goto(B + '/rate/'); p.wait_for_selector('.pr-row'); ok('phone: the start screen lists the round, with Rate and Screens', p.locator('.pr-row').count() == N and p.locator('.pr-tabs__b').count() == 2)
     p.click('.pr-tabs__b:nth-child(2)'); p.wait_for_selector('.pr-shot'); k = p.locator('.pr-shot').count(); ok('phone: Screens shows every screen', k >= 40, k)

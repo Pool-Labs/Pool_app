@@ -83,7 +83,7 @@ def main():
         'rate': {'EMPTY': 'yes, option 1 (29 Dec)', 'INVITE': 'yes 8 (19l, 28 Dec)', 'JOIN': 'yes 8 (19l, 28 Dec)', 'GWALLET': 'yes 7 (19l)', 'OPT': 'yes 7, option 3 (19l)',
                  'ASK': 'yes 7 (19k)', 'TEAM': 'yes 8 (19k)', 'WALLET': 'yes (19k)',
                  'LIMITS': 'yes 7, option 1, but no limits by default (20a)', 'DECLINE': 'yes 7 (20a)', 'SHARE': 'yes 7 (20a)', 'LEAVE': 'yes 7 (20a)', 'ENDING': 'yes 7, option 1 (20a)',
-                 'RETURNED': 'yes (20a)', 'CARD': 'yes 8, option a (20a)'},
+                 'RETURNED': 'yes (20a)', 'CARD': 'yes 8, option a (20a)', 'WATER': 'yes 8, option 1 (20b)', 'KEPT': 'yes 7, new words (20b)', 'NOLIMIT': 'yes 7 (20b)', 'ASKED': 'yes 7 (20b)'},
         'keep': {'facedrops': 'keep', 'tiles': 'keep', 'drift': 'keep', 'toss': 'keep', 'wave': 'keep', 'ripple': 'cut', 'quiet': 'cut', 'kaylanote': 'keep', 'sticker': 'keep',
                  'teamreply': 'keep', 'facedrop': 'keep', 'codefill': 'keep', 'softask': 'keep', 'autotimeline': 'keep', 'talkperson': 'keep', 'pathstart': 'keep', 'fancards': 'keep',
                  'cannonball': 'keep', 'splashsound': 'keep', 'coverprompt': 'keep', 'setupmine': 'keep (renamed Deposit)', 'webwater': 'keep', 'ogcard': 'keep', 'zoomopen': 'keep',
