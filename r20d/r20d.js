@@ -41,17 +41,17 @@
   var IMG = '../img/', IM8 = '../img/r8/';
   var ANS = {
     nights: { ideas: ['Taco Tuesday', 'Sunday brunch', 'Birthday dinner'], q: 'Which nights do you want to keep?', ph: [IMG + 'hotpot.webp', IMG + 'flash.webp'], ex: { what: '$86 hot pot', by: 'Friday dinners', col: 'red', img: IMG + 'hotpot.webp', cap: 'One card paid. Everyone saw it.' },
-              who: 'Your dinner people', say: 'Want one Pool for our dinners?', hang: { v: 'music', t: 'Open mic night', w: 'Sat', h: '8 pm', a: 'Cherokee St', img: IM8 + 'openmic.webp', n: 6 }, col: 'red', like: 'Friday dinners' },
+              who: 'Your dinner people', say: 'Want one Pool for our dinners?', hang: { v: 'music', t: 'Open mic night', s: 'an open mic night', g: 'Saturday nights', w: 'Sat', h: '8 pm', a: 'Cherokee St', img: IM8 + 'openmic.webp', n: 6 }, col: 'red', like: 'Friday dinners' },
     trips: { ideas: ['Spring trip', 'Beach house', 'Lake days'], q: 'Which trips do you want to keep?', ph: [IM8 + 'trail.webp', IMG + 'laugh.webp'], ex: { what: '$64 gas and snacks', by: 'Cabin weekend', col: 'sky', img: IM8 + 'trail.webp', cap: 'Paid on the road, nobody kept receipts.' },
-             who: 'Your trip people', say: 'Next trip, one Pool for all of it?', hang: { v: 'outdoors', t: 'Trail walk', w: 'Sat', h: '9 am', a: 'Forest Park', img: IM8 + 'trail.webp', n: 8 }, col: 'sky', like: 'Cabin weekend' },
+             who: 'Your trip people', say: 'Next trip, one Pool for all of it?', hang: { v: 'outdoors', t: 'Trail walk', s: 'a trail walk', g: 'Saturday mornings', w: 'Sat', h: '9 am', a: 'Forest Park', img: IM8 + 'trail.webp', n: 8 }, col: 'sky', like: 'Cabin weekend' },
     home: { ideas: ['Groceries', 'House stuff', 'Movie nights'], q: 'Which days at home do you want to keep?', ph: [IMG + 'peace.webp', IM8 + 'games.webp'], ex: { what: '$18 movie snacks', by: 'Apartment 4B', col: 'ink', img: IMG + 'peace.webp', cap: 'Bills in one place, and the fun ones too.' },
-            who: 'Your roommates', say: 'One Pool for the apartment?', hang: { v: 'games', t: 'Board game night', w: 'Sun', h: '6 pm', a: 'South Grand', img: IM8 + 'games.webp', n: 6 }, col: 'ink', like: 'Apartment 4B' },
+            who: 'Your roommates', say: 'One Pool for the apartment?', hang: { v: 'games', t: 'Board game night', s: 'a board game night', g: 'Sunday evenings', w: 'Sun', h: '6 pm', a: 'South Grand', img: IM8 + 'games.webp', n: 6 }, col: 'ink', like: 'Apartment 4B' },
     clubs: { ideas: ['Team trip', 'Season kit', 'Away games'], q: 'Which games do you want to keep?', ph: [IM8 + 'court.webp', IM8 + 'pickleball.webp'], ex: { what: '$40 court time', by: 'Saturday runs', col: 'sky', img: IM8 + 'court.webp', cap: 'Court booked from the Pool.' },
-             who: 'Your team', say: 'One Pool for the team?', hang: { v: 'sports', t: 'Pickup basketball', w: 'Sat', h: '10 am', a: 'Tower Grove', img: IM8 + 'court.webp', n: 10 }, col: 'sky', like: 'Saturday runs' },
+             who: 'Your team', say: 'One Pool for the team?', hang: { v: 'sports', t: 'Pickup basketball', s: 'pickup basketball', g: 'Saturday mornings', w: 'Sat', h: '10 am', a: 'Tower Grove', img: IM8 + 'court.webp', n: 10 }, col: 'sky', like: 'Saturday runs' },
     family: { ideas: ['Mom’s birthday', 'Family trip', 'Holiday dinner'], q: 'Which family days do you want to keep?', ph: [IMG + 'laugh.webp', IM8 + 'games.webp'], ex: { what: '$52 picnic', by: 'Family Sundays', col: 'red', img: IMG + 'laugh.webp', cap: 'Everyone brought something. The Pool got the rest.' },
-              who: 'Your family', say: 'One Pool for family stuff?', hang: { v: 'outdoors', t: 'Picnic in the park', w: 'Sun', h: '1 pm', a: 'Tower Grove', img: IMG + 'laugh.webp', n: 8 }, col: 'red', like: 'Family Sundays' },
+              who: 'Your family', say: 'One Pool for family stuff?', hang: { v: 'outdoors', t: 'Picnic in the park', s: 'a picnic in the park', g: 'Sunday afternoons', w: 'Sun', h: '1 pm', a: 'Tower Grove', img: IMG + 'laugh.webp', n: 8 }, col: 'red', like: 'Family Sundays' },
     other: { ideas: ['Weekend plans', 'Birthday', 'Road trip'], q: 'Which days do you want to keep?', ph: [IM8 + 'jam.webp', IM8 + 'games.webp'], ex: { what: '$24 new strings', by: 'Sunday jam', col: 'ink', img: IM8 + 'jam.webp', cap: 'Anything a group does together.' },
-             who: 'Your people', say: 'One Pool for our plans?', hang: { v: 'music', t: 'Acoustic jam', w: 'Sun', h: '4 pm', a: 'The Grove', img: IM8 + 'jam.webp', n: 5 }, col: 'ink', like: 'Sunday jam' }
+             who: 'Your people', say: 'One Pool for our plans?', hang: { v: 'music', t: 'Acoustic jam', s: 'an acoustic jam', g: 'Sunday afternoons', w: 'Sun', h: '4 pm', a: 'The Grove', img: IM8 + 'jam.webp', n: 5 }, col: 'ink', like: 'Sunday jam' }
   };
   var REST = ['nights', 'trips', 'clubs', 'home'];
   function picks() { var u = (window.R19 && window.R19.U && window.R19.U.share) || []; return u.filter(function (k) { return ANS[k]; }); }
@@ -81,7 +81,7 @@
   var PR = null;
   function startView(s) {
     var mine = MY.length > 0, L = lead();
-    s.insertAdjacentHTML('beforeend', '<div class="d-start" id="dstart"><div class="d-start__t"><h2 class="r18-np__h">' + (mine ? 'These are keepers' : L.q) + '</h2><p>' + (mine ? 'Say who’s in one and it starts your first Pool.' : 'Photos with your friends start your moments.') + '</p></div>' +
+    s.insertAdjacentHTML('beforeend', '<div class="d-start" id="dstart"><div class="d-start__t"><h2 class="r18-np__h">' + (mine ? 'These are keepers' : picks().length === 1 ? L.q : 'Which days do you want to keep?') + '</h2><p>' + (mine ? 'Say who’s in one and it starts your first Pool.' : 'Your Pools’ best days live here. Start with a few.') + '</p></div>' +
       '<div class="d-fan" id="dfan" role="group" aria-label="' + (mine ? 'Your photos' : 'Example photos') + '"></div><div class="d-sea" id="dsea" aria-hidden="true"></div>' +
       '<p class="d-start__ex" id="dsex">' + (mine ? 'Only you see these for now' : 'Example photos · yours go here') + '</p>' +
       '<div class="d-dock" id="ddock">' + (mine ? btn('r17-sun r20-sun', 'who', 'Say who’s in it') + pickBtn('r18-textbtn d-tb', 'Add more photos') : pickBtn('r17-sun r20-sun', 'Choose photos')) + '</div></div>');
@@ -183,8 +183,9 @@
   }
   function paintWho() {
     if (!PS) { return; } var w = PS.p.who;
-    $('#dwho').innerHTML = w.map(function (id) { var c = con(id); return '<span class="d-who__p">' + mono(c, 'd-mono--l') + '<span>' + esc(name(c.n)) + '</span></span>'; }).join('') + '<button type="button" class="d-who__p d-who__add" data-d20="contacts" data-for="photo"><span class="d-mono d-mono--l d-mono--add">' + gl('plus') + '</span><span>' + (w.length ? 'Add' : 'Add friends') + '</span></button>';
-    $('#dphd').innerHTML = '<p class="d-dockl">' + (w.length ? 'Their invites wait in Messages. You send them.' : 'Pool only sees who you pick.') + '</p>' + btn('r17-sun r20-sun', 'npphoto', w.length ? 'Start a Pool with ' + (w.length > 2 ? 'them' : esc(list(w.map(function (i) { return name(con(i).n); })))) : 'Start a Pool with it');
+    $('#dwho').innerHTML = w.map(function (id) { var c = con(id); return '<span class="d-who__p">' + mono(c, 'd-mono--l') + '<span>' + esc(name(c.n)) + '</span></span>'; }).join('') + (w.length ? '<button type="button" class="d-who__p d-who__add" data-d20="contacts" data-for="photo"><span class="d-mono d-mono--l d-mono--add">' + gl('plus') + '</span><span>Add</span></button>' : '<p class="d-who__e">Pick them from your contacts. Pool only sees who you pick.</p>');
+    $('#dphd').innerHTML = w.length ? '<p class="d-dockl">Their invites wait in Messages. You send them.</p>' + btn('r17-sun r20-sun', 'npphoto', 'Start a Pool with ' + (w.length > 2 ? 'them' : esc(list(w.map(function (i) { return name(con(i).n); }))))) :
+      btn('r17-sun r20-sun', 'contacts', 'Add friends', ' data-for="photo"') + btn('r17-quiet d-plain', 'npphoto', 'Start a Pool without them'); /* the judges: one lead action until someone's in */
   }
   function npPhoto() {
     var p = PS && PS.p; if (!p) { return; } var L = lead(), k = picks()[0] || 'nights', who = p.who.slice(); FIRST = { p: p, who: who };
@@ -213,7 +214,7 @@
      ===================================================================================================================================== */
   function exHTML(k, i) {
     var e = ANS[k].ex; return '<article class="d-ex" data-k="' + k + '"><div class="r17-rr d-ex__h"><span class="r17-t"><span class="r17-l1"><b>' + esc(e.what) + '</b>, paid by the Pool</span><span class="r17-l2">' + mini(e.col) + '<span>' + esc(e.by) + '</span></span></span><span class="d-ex__x">Example</span></div>' +
-      '<div class="d-ex__p"><img src="' + e.img + '" alt="An example photo" draggable="false"' + (i ? ' loading="lazy"' : '') + '></div><div class="d-ex__f"><p>' + esc(e.cap) + '</p>' + btn('d-like', 'like', 'Start one like this', ' data-k="' + k + '"') + '</div></article>';
+      '<div class="d-ex__p"><img src="' + e.img + '" alt="An example photo" draggable="false"' + (i ? ' loading="lazy"' : '') + '></div><div class="d-ex__f"><p>' + esc(e.cap) + '</p>' + btn('d-like' + (i ? '' : ' d-like--sun'), 'like', 'Start one like this', ' data-k="' + k + '"') + '</div></article>';
   }
   function feedView(s) {
     var l = mineOr(2); s.classList.add('d-feedon');
@@ -237,7 +238,7 @@
       $$('.d-ex', fs).forEach(function (e, i) { wait(90 * (2 - i), function () { hap('tick'); tween(.62, function (v) { e.style.transform = 'translateY(' + (H * v).toFixed(1) + 'px)'; e.style.opacity = String(1 - v * .7); }, null, function (u) { return u * u * u; }); }); }); });
     wait(1300, fin);
   }
-  function endHTML() { return '<div class="d-end"><h2 class="r18-np__h">Your first moment</h2><p>Friends show up here as they jump in.</p><div class="d-end__sea" id="dend" aria-hidden="true"></div></div>'; }
+  function endHTML() { return '<div class="d-end"><h2 class="r18-np__h">Your first moment</h2><p>Friends show up here as they jump in.</p>' + btn('r17-sun r20-sun d-end__b', 'invite', 'Invite friends') + '<div class="d-end__sea" id="dend" aria-hidden="true"></div></div>'; }
   function endSea(s) { var h = $('#dend', s), en = h && h.parentNode; if (h) { en.style.minHeight = Math.max(300, s.getBoundingClientRect().bottom - en.getBoundingClientRect().top) + 'px'; var fit = function () { return h.offsetHeight - 26; }, F = water(h, { depth: fit() }); F.shove(60); } }
 
   function decoMoments() {
@@ -261,9 +262,10 @@
     var b = $('.r18-psc .k-page', s); if (!b) { return; }
     ['.p8-head [data-r18="newmsg"]', '#r18ibl', '.r18-foot', '.r18-srch', '#r18ibnone', '.d-ib', '.d-ibd'].forEach(function (q) { var e = $(q, s); if (e) { e.remove(); } }); var rq = $('#r18ibreq', s); if (rq && rq.firstChild) { rq.innerHTML = ''; } /* the Pool team stays pinned above it */
     var open = mineOr(2).filter(function (k) { return !INV.some(function (x) { return x.k === k; }); });
-    b.insertAdjacentHTML('beforeend', '<div class="d-ib"><h2 class="r18-np__h">Who do you already share money with?</h2><p>Pick someone and their message is ready to send.</p><ul class="r18-rows d-ibl">' +
-      INV.map(function (x, i) { var c = con(x.c); return '<li><div class="r18-row d-msg' + (x.sent ? ' is-sent' : '') + '">' + mono(c) + '<span class="r18-row__t"><span class="r18-row__n"><b>' + esc(c.n) + '</b></span><span class="r18-row__l">' + (x.sent ? 'You: ' : '') + esc(sayOf(x)) + '</span></span>' + (x.sent ? '<span class="d-sent">' + gl('check') + 'Sent</span>' : btn('d-like d-like--s', 'compose', 'Send', ' data-i="' + i + '" aria-label="Send to ' + esc(c.n) + '"')) + '</div></li>'; }).join('') +
-      open.map(function (k) { var a = ANS[k]; return '<li><button type="button" class="r18-row d-grp" data-d20="contacts" data-for="inbox" data-k="' + k + '"><img class="r18-row__f" src="' + a.ph[0] + '" alt=""><span class="r18-row__t"><span class="r18-row__n"><b>' + a.who + '</b></span><span class="r18-row__l">“' + esc(a.say) + '”</span></span>' + gl('chev', 'r18-chev') + '</button></li>'; }).join('') + '</ul></div>');
+    var first = INV.filter(function (x) { return !x.sent; })[0];
+    b.insertAdjacentHTML('beforeend', '<div class="d-ib"><h2 class="r18-np__h">' + (INV.length ? 'Ready to send' : 'Who do you already share money with?') + '</h2><p>' + (INV.length ? 'You press Send. Nothing goes by itself.' : 'Your messages are written. Pick who gets them.') + '</p>' + (INV.length ? '<ul class="r18-rows d-ibl">' +
+      INV.map(function (x, i) { var c = con(x.c); return '<li><div class="r18-row d-msg' + (x.sent ? ' is-sent' : '') + '">' + mono(c) + '<span class="r18-row__t"><span class="r18-row__n"><b>' + esc(c.n) + '</b></span><span class="r18-row__l">' + (x.sent ? 'You: ' : '') + esc(sayOf(x)) + '</span></span>' + (x.sent ? '<span class="d-sent">' + gl('check') + 'Sent</span>' : btn('d-like d-like--s' + (x === first ? ' d-like--sun' : ''), 'compose', 'Send', ' data-i="' + i + '" aria-label="Send to ' + esc(c.n) + '"')) + '</div></li>'; }).join('') + '</ul>' :
+      '<div class="d-drafts">' + open.map(function (k) { var a = ANS[k]; return '<button type="button" class="d-draft" data-d20="contacts" data-for="inbox" data-k="' + k + '"><span>To ' + a.who.replace(/^Your/, 'your') + '</span><b>' + esc(a.say) + '</b></button>'; }).join('') + '</div>') + '</div>');
     s.insertAdjacentHTML('beforeend', '<div class="d-ibd">' + btn(INV.length ? 'r17-quiet d-w' : 'r17-sun r20-sun', 'contacts', INV.length ? 'Pick more people' : 'Choose from contacts', ' data-for="inbox"') + '</div>'); log('inbox:' + INV.length);
   }
   /* the iPhone's own message sheet, filled in (the app can't send by itself; they press the arrow) */
@@ -283,15 +285,25 @@
   /* ---------- Discover: nobody nearby yet, so three to start, from the same answers. A tap fills in Start a hangout ---------- */
   function decoDiscover() {
     var s = sec('discover'); if (!ready || !NEW || !s || s.hidden || !$('#r17radar', s) || $('.d-dx', s)) { return; }
-    if (S.dPosted) { return; }
     $$('.r17-pin', s).forEach(function (p) { p.remove(); }); s.classList.add('d-newdx');
-    var n = $('#r17rnone', s); if (n) { n.hidden = true; } ['.r17-rl', '#r17dxsum', '.r17-sech', '#r17ol', '#r17empty', '#r17save', '#r17start', '.r17-ex', '#r17qrest', '.r17-srch', '.r17-dx .r17-srch'].forEach(function (q) { $$(q, s).forEach(function (e) { e.remove(); }); });
-    $('#r17radar', s).insertAdjacentHTML('afterend', '<div class="dx-page d-dx"><h2 class="r18-np__h">Be the first nearby</h2><p>Start one and people around you can ask to join.</p><ul class="r17-olist">' + answers(3).map(function (k) { var h = ANS[k].hang;
-      return '<li><button type="button" class="r17-orow d-orow" data-d20="hang" data-k="' + k + '"><span class="r17-orow__ph"><img src="' + h.img + '" alt=""></span><span class="r17-t"><span class="r17-orow__top"><b>' + esc(h.t) + '</b></span><span class="r17-orow__s">' + ({ Sat: 'Saturdays', Sun: 'Sundays' })[h.w] + ' · ' + h.h + ' · ' + esc(h.a) + '</span></span>' + gl('chev', 'r18-chev') + '</button></li>'; }).join('') + '</ul><button type="button" class="r17-quiet d-w" data-dx-start>Start something else</button></div>');
+    var n = $('#r17rnone', s); if (n) { n.hidden = true; } ['.r17-rl', '#r17dxsum', '.r17-sech', '#r17ol', '#r17empty', '#r17save', '#r17start', '.r17-ex', '#r17qrest', '.r17-lede', '.r17-srch', '.r17-dx .r17-srch'].forEach(function (q) { $$(q, s).forEach(function (e) { e.remove(); }); });
+    $('#r17radar', s).insertAdjacentHTML('afterend', '<div class="dx-page d-dx"><h2 class="r18-np__h">' + (POSTED.length ? 'Your plan is up' : 'Be the first nearby') + '</h2><p>' + (POSTED.length ? 'People nearby can ask to join. Want another?' : 'Start one. People nearby can ask to join.') + '</p><ul class="r17-olist">' + answers(3).filter(function (k) { return POSTED.indexOf(k) < 0; }).map(function (k) { var h = ANS[k].hang;
+      return '<li><button type="button" class="r17-orow d-orow" data-d20="hang" data-k="' + k + '"><span class="r17-orow__ph"><img src="' + h.img + '" alt=""></span><span class="r17-t"><span class="r17-orow__top"><b>Start ' + h.s + '</b></span><span class="r17-orow__s">Good for ' + h.g + '</span></span>' + gl('chev', 'r18-chev') + '</button></li>'; }).join('') + '</ul><button type="button" class="r18-textbtn d-tb d-else" data-dx-start>Something else</button></div>');
     if (html.classList.contains('pr-keep')) { wait(calm ? 0 : 1100, function () { var sc = $('#r17dxsc', s); if (sc) { sc.scrollTo({ top: 170, behavior: 'smooth' }); } }); } /* rated as a keep-or-cut: the three are what he's asked about */
     log('discover:' + answers(3).join('+'));
   }
-  function hang(k) { var h = ANS[k].hang, st = window.R8Discover && window.R8Discover.state(); if (!st) { return; } st.form = { vibe: h.v, plan: h.t, area: h.a, day: 'Tomorrow', time: h.h, size: h.n }; if (R18.OF) { R18.OF.v = 'weekly'; R18.OF.wd = h.w; } window.R8Discover.push('start'); log('hang:' + k); }
+/* a picked idea is already a plan: a short summary with Post, and the whole form only if they want to change it (the judges, all three) */
+  var HK = null, POSTED = [];
+  function hangSheet(k) {
+    var h = ANS[k].hang; HK = k;
+    Q.sheet({ id: 'dhgs', cls: 'd-hgsh', html: Q.topHTML('shx', 'close', 'Close') + '<div class="r18-sbody"><div class="d-phs__p d-hg__p"><img src="' + h.img + '" alt="An example photo"></div><h1 class="r18-np__h" id="dhgs">' + esc(h.t) + '</h1><ul class="r18-set r20-set">' + Q.row({ l: 'When', v: 'Every ' + ({ Sat: 'Saturday', Sun: 'Sunday' })[h.w] + ', ' + h.h }) + Q.row({ l: 'Where', v: esc(h.a) }) + Q.row({ l: 'How many', v: 'Up to ' + h.n }) + '</ul><p class="d-hg__n">You choose who joins. The exact spot goes only to them.</p></div>' +
+      '<div class="r15-dock r20-dock">' + btn('r17-sun r20-sun', 'hangpost', 'Post it') + btn('r17-quiet d-plain', 'hangedit', 'Change something') + '</div>' }); log('hang:' + k);
+  }
+  function hang(k, post) {
+    var h = ANS[k].hang, st = window.R8Discover && window.R8Discover.state(); if (!st) { return; } st.form = { vibe: h.v, plan: h.t, area: h.a, day: 'Tomorrow', time: h.h, size: h.n }; if (R18.OF) { R18.OF.v = 'weekly'; R18.OF.wd = h.w; }
+    if (post) { POSTED.push(k); window.R8Discover.push('start', null, true); wait(calm ? 0 : 60, function () { var b = $('[data-dx-post]'); if (b) { b.click(); } Q.closeTop(); hap('success'); window.P8.go('discover'); log('hang:post'); }); return; }
+    Q.closeTop(function () { window.R8Discover.push('start'); });
+  }
 
   /* =====================================================================================================================================
      2 · OPENING. No grey shapes: the last thing you saw, its water resting; the new numbers wake it
@@ -308,7 +320,7 @@
   }
   function prep() { /* what the phone kept from last time (ten minutes ago): Friday dinners before Jules's deposit */
     if (NET === 'ok' || NET === 'slow') {
-      var i = D.moments.map(function (m) { return m.id; }).indexOf('m4'); if (i >= 0) { D.moments.splice(i, 1); } S.bal.fd = 200; X.renderHome(); KT.water(false, true); hint('Updated 10 min ago');
+      var i = D.moments.map(function (m) { return m.id; }).indexOf('m4'); if (i >= 0) { D.moments.splice(i, 1); } S.bal.fd = 200; X.renderHome(); var up = function (n) { var f0 = $('#s-home .p10-wfront'), l0 = f0 && f0._L; if (l0) { l0.lv = l0.tg = Math.max(l0.tg, .4); } else if (n) { requestAnimationFrame(function () { up(n - 1); }); } }; up(30); KT.water(false, true); /* the resting line stays clear of the figure */ hint('Updated 10 min ago');
     }
   }
   function hint(tx) { var h = $('#p10hint'); if (!h) { return; } if (h._d == null) { h._d = h.textContent; } h.textContent = tx == null ? h._d : tx; }
@@ -332,10 +344,10 @@
   }
   /* the fresh numbers: the water wakes, and what's new drops in (Jules's $40, from his face into the card) */
   function fresh() {
-    KT.water(true); hint(null); var f = $('#s-home .p10-wfront'), L = f && f._L; if (!f || !L) { return; } if (!calm) { L.slosh(150); } hap('tap'); log('open:wake');
+    KT.water(true); var f = $('#s-home .p10-wfront'), L = f && f._L; if (!f || !L) { return; } if (!calm) { L.slosh(150); } hap('tap'); log('open:wake');
     var land = function () {
       S.bal.fd = 240; D.moments.unshift({ id: 'd1', who: 'jo', kind: 'add', amount: 40, pool: 'fd', when: 'Just now', ago: 'Just now', photo: null, cap: null, react: [] });
-      L.tg = Math.min(.96, L.tg + .055); (function walk(n) { [].forEach.call(n.childNodes, function (x) { if (x.nodeType === 3) { if (/\$200/.test(x.data)) { x.data = x.data.replace('$200', '$240'); } } else { walk(x); } }); })(f); f.setAttribute('aria-label', 'Open Friday dinners, $240'); hap('drop'); log('open:drop');
+      L.tg = Math.min(.96, L.tg + .045); (function walk(n) { [].forEach.call(n.childNodes, function (x) { if (x.nodeType === 3) { if (/\$200/.test(x.data)) { x.data = x.data.replace('$200', '$240'); } } else { walk(x); } }); })(f); f.setAttribute('aria-label', 'Open Friday dinners, $240'); hap('drop'); hint(null); log('open:drop');
       var j = $('#p11jn'); if (j) { j.insertAdjacentHTML('afterbegin', '<button class="k-row" data-open="fd">' + X.K.face('jo') + '<span class="k-row__main"><span class="k-row__t"><b>Jules</b> deposited $40</span><span class="k-row__s">Friday dinners · Just now</span></span></button>');
         var row = j.firstElementChild, h = row.offsetHeight; if (!calm) { row.style.overflow = 'hidden'; row.style.minHeight = '0'; tween(.3, function (v) { row.style.height = (h * v).toFixed(1) + 'px'; row.style.opacity = String(v); }, function () { row.style.cssText = ''; }); } }
     };
@@ -347,7 +359,7 @@
   }
   /* a new phone, nothing saved: the sky, still water, one line; the Pools rise out of the water */
   function firstOpen() {
-    var s = sec('home'), el = document.createElement('div'); el.className = 'd-first'; el.innerHTML = '<p role="status">Getting your Pools</p><div class="d-first__sea" aria-hidden="true"></div>'; s.appendChild(el); s.classList.add('d-hold'); KT.water(false, true);
+    var s = sec('home'), el = document.createElement('div'); el.className = 'd-first'; el.innerHTML = '<p role="status" class="r18-np__h">Getting your Pools</p><div class="d-first__sea" aria-hidden="true"></div>'; s.appendChild(el); s.classList.add('d-hold'); KT.water(false, true);
     var h = $('.d-first__sea', el), F = water(h, { depth: innerHeight * .36 });
     wait(calm ? 300 : 3000, function () {
       KT.water(true); F.shove(90); hap('tap'); log('open:first'); var pg = $('.k-page', s), kids = $$('#stack, .k-sec, #p11jn, #p10hint', pg); $('p', el).remove(); s.classList.remove('d-hold'); F.depth(-6, 2.6);
@@ -399,7 +411,7 @@
         KT.anim(function (dt) { if (hit || !NX) { d.remove(); return false; } v += 1700 * dt; a += v * dt; d.style.transform = 'translate(' + (x - 7) + 'px,' + a.toFixed(1) + 'px) rotate(45deg)'; if (a > F.sy(x) - 6) { hit = true; F.hit(x, 1, 9); F.depth(tB + 26, 1.8); hap('drop'); log('hold:up'); } return true; }); }); }
   }
   function nxClose(then) { var n = NX; if (!n) { return; } NX = null; hap('tap'); if (calm) { n.el.remove(); if (then) { then(); } return; } tween(.2, function (v) { n.el.style.setProperty('--o', String(1 - v)); $('.d-nx__in', n.el).style.transform = 'scale(' + (1 - .08 * v).toFixed(3) + ')'; }, function () { n.el.remove(); }); if (then) { then(); } }
-  var ST4 = [['nia', 'stk-nia.png'], ['thermos', 'stk-thermos.png'], ['drippy', 'drippy-die.png'], ['hiker', 'stk-hiker.png']];
+  var ST4 = [['Drippy', 'drippy-die.png'], ['thermos', 'stk-thermos.png'], ['hiker', 'stk-hiker.png']];
   function nxStick() { $('#dnxa').innerHTML = '<div class="d-nx__s" role="group" aria-label="Pick a sticker">' + ST4.map(function (s) { return '<button type="button" data-d20="nxp" data-s="' + s[1] + '" aria-label="Send the ' + s[0] + ' sticker"><img src="img/' + s[1] + '" alt=""></button>'; }).join('') + '</div>'; log('hold:stickers'); }
   function nxPut(b) {
     if ($('.d-nx__k')) { return; } var cd = $('.d-nx__c'), cr = cd.getBoundingClientRect(), a = $('img', b).getBoundingClientRect(), im = document.createElement('img'); im.className = 'd-nx__k'; im.src = 'img/' + b.getAttribute('data-s'); im.alt = 'Your sticker'; cd.appendChild(im);
@@ -410,6 +422,7 @@
   /* the plan tonight: a Live Activity can be the Pool's whole colour. iOS only moves it when something changes, so the water steps up as people arrive */
   var HERE = ['ana', 'jo', 'sam', 'maya'], ALL6 = 6;
   function liveCard(ls) {
+    $('.r20-ls__d', ls).textContent = 'Friday, January 1'; $('.r20-ls__t', ls).textContent = '8:04'; var fd = $('.c-st[data-g="fd"]', ls); if (fd) { fd.remove(); } /* the story: it's Friday, four minutes past eight */
     var l = $('.c-ls__l', ls); l.insertAdjacentHTML('afterbegin', '<section class="d-la" id="dla" aria-label="Friday dinners tonight, a Live Activity"><div class="d-la__w" id="dlaw" aria-hidden="true"><svg viewBox="0 0 480 90" preserveAspectRatio="none"><defs><linearGradient id="dlag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A3101F"/><stop offset="1" stop-color="#730816"/></linearGradient></defs><path d="M0 9C40 3 78 3 120 8S200 14 240 8S320 3 360 8S440 14 480 8V90H0Z" fill="url(#dlag)"/><path d="M0 9C40 3 78 3 120 8S200 14 240 8S320 3 360 8S440 14 480 8" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.600" vector-effect="non-scaling-stroke"/></svg></div>' +
       '<div class="d-la__h"><div><p class="d-la__n">Friday dinners</p><p>Seoul Garden · 8 pm</p></div><p class="d-la__c" id="dlac" role="status"></p></div><div class="d-la__f"><span id="dlaf"></span><span id="dlab">' + btn('d-la__b', 'here', 'I’m here') + '</span></div></section>');
     paintLive(); log('live');
@@ -430,8 +443,9 @@
     if (k === 'ct') { var id = t.getAttribute('data-id'), i = CP.on.indexOf(id); if (i < 0) { CP.on.push(id); } else { CP.on.splice(i, 1); } t.setAttribute('aria-checked', String(i < 0)); $('#dctd').disabled = !CP.on.length; hap('tick'); return; }
     if (k === 'ctdone') { ctDone(); return; } if (k === 'npphoto') { hap('tap'); npPhoto(); return; }
     if (k === 'like') { var a = ANS[t.getAttribute('data-k')]; hap('tap'); R18.newpool({ from: 'home', step: 1, name: a.like, col: a.col, cover: null, pre: { tile: t.getAttribute('data-k'), ideas: a.ideas } }); log('like'); return; }
+    if (k === 'invite') { hap('tap'); R18.inbox(); return; }
     if (k === 'compose') { compose(+t.getAttribute('data-i')); return; } if (k === 'send') { sendIt(+t.getAttribute('data-i')); return; }
-    if (k === 'hang') { hap('tap'); hang(t.getAttribute('data-k')); return; }
+    if (k === 'hang') { hangSheet(t.getAttribute('data-k')); return; } if (k === 'hangpost') { hang(HK, true); return; } if (k === 'hangedit') { hap('tap'); hang(HK); return; }
     if (k === 'nxx') { nxClose(); return; } if (k === 'nxs') { hap('tap'); nxStick(); return; } if (k === 'nxp') { hap('tap'); nxPut(t); return; }
     if (k === 'nxo') { var g = NX && NOTE[NX.k].go; nxClose(function () { window.C20.lockGo(g); }); return; } if (k === 'here') { here(); return; }
   }, true);

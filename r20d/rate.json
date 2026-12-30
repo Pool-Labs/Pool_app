@@ -108,7 +108,7 @@
    "kind": "keep",
    "short": "Messages, already written",
    "title": "New in Messages: pick a person and their message is ready to send. Keep it?",
-   "look": "Tap Your trip people, pick someone, then Send.",
+   "look": "Tap Choose from contacts, pick someone, then Send.",
    "url": "/r20d/?new=1&s=home&picks=trips,nights&d=inbox",
    "before": {
     "img": "/r20d/rate/before-inbox.webp",
@@ -120,7 +120,7 @@
    "kind": "keep",
    "short": "Discover, three to start",
    "title": "Nothing nearby yet: three hangouts to start, from their answers. Keep it?",
-   "look": "Tap one.",
+   "look": "Tap one. It opens as a finished plan you can post.",
    "url": "/r20d/?new=1&s=home&picks=trips,nights&d=discover",
    "before": {
     "img": "/r20d/rate/before-discover.webp",
