@@ -155,3 +155,10 @@ The codes below are placeholders. Test 3 in `FLUZ-SANDBOX.md` records the real r
 | `ACH_RETURN` (not a decline: a deposit the bank sent back; from test 6) | Your $50 deposit came back · Your bank sent it back. Your card works again once a new $50 deposit clears. | The same row, the card paused · the sun **Deposit $50**. The returned receipt comes off the Pool chat for everyone, so the rows add up; the group sees only the total correct itself. |
 - To confirm in test 3: whether the partner tells a per-card limit apart from a merchant-category block, whether "frozen" (paused by us through the API) has its own code, and whether a purchase against money that hasn't cleared declines at all or only shows as pending.
 - Withdrawals (test 6): $3.00 each, to the member's own bank only, capped at their share from Pool's ledger. The arrival date stays labelled as an example until the test gives the real timing.
+
+## From his R20a ratings (30 Dec)
+- **No limits by default.** Every card in a Pool can spend from the whole Pool balance. Per-card and category limits are sent to Fluz only when the organizer turns them on. Say once, plainly, that anyone in the Pool can spend from it.
+- **Withdraw** sits behind "Your share" and is never promoted. The amount is set by dragging the water, or typed exactly.
+- **Your share** is your part of the deposits, times what's left. It was in the question he said yes to.
+- **Cut:** the ask that writes itself in the chat, the limit line on the card, and the "Next plan" Pool on Home. The replacements are proposals in `r20b/BRIEF.md`, and where kept money waits still needs his answer.
+- **Ending a Pool** is the water draining. Pausing a card is Freeze, with R15's ice.

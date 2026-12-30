@@ -1,5 +1,5 @@
 {
- "about": "Every id he has rated, kept or cut (R11 to R19). A round's rate.json may not name any of these, as a rating or as a keep-or-cut piece; r20/tools/judge20.py fails a round that does. Regenerate with python3 r20/tools/locked.py.",
+ "about": "Every id he has rated, kept or cut (R11 on). A round's rate.json may not name any of these, as a rating or as a keep-or-cut piece; r20/tools/judge20.py fails a round that does. Regenerate with python3 r20/tools/locked.py.",
  "rate": {
   "SWIPE-0": {
    "label": "Swipe 1, with a nudge",
@@ -704,6 +704,90 @@
     },
     {
      "answer": "yes, option 1 (29 Dec)",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "LIMITS": {
+   "label": "Spending limits",
+   "rounds": [
+    "20a"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7, option 1, but no limits by default (20a)",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "DECLINE": {
+   "label": "A declined card",
+   "rounds": [
+    "20a"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "r20/RATINGS.md"
+    }
+   ]
+  },
+  "SHARE": {
+   "label": "Your share and Withdraw",
+   "rounds": [
+    "20a"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "r20/RATINGS.md"
+    }
+   ]
+  },
+  "LEAVE": {
+   "label": "Leaving a Pool",
+   "rounds": [
+    "20a"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "r20/RATINGS.md"
+    }
+   ]
+  },
+  "ENDING": {
+   "label": "The end of a Pool",
+   "rounds": [
+    "20a"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7, option 1 (20a)",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "RETURNED": {
+   "label": "A deposit sent back",
+   "rounds": [
+    "20a"
+   ],
+   "answers": [
+    {
+     "answer": "yes",
+     "in": "r20/RATINGS.md"
+    }
+   ]
+  },
+  "CARD": {
+   "label": "Your card",
+   "rounds": [
+    "20a"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8, option a (20a)",
      "in": "his ratings as the plan and the round briefs record them"
     }
    ]
@@ -1555,6 +1639,54 @@
     {
      "answer": "keep",
      "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "totaldrop": {
+   "label": "The total drops with the water",
+   "rounds": [
+    "20a"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r20/RATINGS.md"
+    }
+   ]
+  },
+  "askwritten": {
+   "label": "The ask writes itself",
+   "rounds": [
+    "20a"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "r20/RATINGS.md"
+    }
+   ]
+  },
+  "limitline": {
+   "label": "The limit line",
+   "rounds": [
+    "20a"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "r20/RATINGS.md"
+    }
+   ]
+  },
+  "nextplan": {
+   "label": "Next plan lands on Home",
+   "rounds": [
+    "20a"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "r20/RATINGS.md"
     }
    ]
   },

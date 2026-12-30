@@ -1,4 +1,4 @@
-"""LOCKED.json: every id he has rated, kept or cut, from R11 to R19, so no round asks him again (his call, 29 Dec: "stop repeating the
+"""LOCKED.json: every id he has rated, kept or cut, from R11 on, so no round asks him again (his call, 29 Dec: "stop repeating the
 features that I already kept or cut"). Sources: every version of r11/–r19/'s review panel config (switcher.js RATE and KEEPS, from git
 history), the KEEPCUT id lists in DESIGN-PLAN.md, and the ratings recorded in DESIGN-PLAN.md, BUILD-NOTES.md and rNN/RATINGS.md.
 Each id keeps the rounds it appeared in and his answers where they're recorded.
@@ -42,9 +42,15 @@ def main():
                 add(rate, i, l, rnd)
             for i, l in p['keep']:
                 add(keep, i, l, rnd)
+    # from R20a on, a round's ids live in its rate.json; they lock once he has rated it (the round has a RATINGS.md)
+    for f in sorted(ROOT.glob('r2*/rate.json')):
+        if (f.parent / 'RATINGS.md').exists():
+            rj = json.loads(f.read_text())
+            for it in rj['items']:
+                add(keep if it['kind'] == 'keep' else rate, it['id'], it['short'], rj['round'])
     plan = (ROOT / 'DESIGN-PLAN.md').read_text()
     notes = (ROOT / 'BUILD-NOTES.md').read_text()
-    ratings = {str(f.relative_to(ROOT)): f.read_text() for f in sorted(ROOT.glob('r1*/RATINGS.md'))}
+    ratings = {str(f.relative_to(ROOT)): f.read_text() for f in sorted(ROOT.glob('r[12]*/RATINGS.md'))}
     # the KEEPCUT id lists in the plan ("KEEPCUT ids: a b c"), with the round of the row they sit in
     for row in plan.split('\n'):
         rm = re.match(r'\| (\d+b?|3b|3c) \| (R\d+[a-z]?) \|', row)
@@ -75,7 +81,9 @@ def main():
     # pasted in chat for 19k, 19l and 19m (27–29 Dec), as the round briefs record them
     WORDS = {
         'rate': {'EMPTY': 'yes, option 1 (29 Dec)', 'INVITE': 'yes 8 (19l, 28 Dec)', 'JOIN': 'yes 8 (19l, 28 Dec)', 'GWALLET': 'yes 7 (19l)', 'OPT': 'yes 7, option 3 (19l)',
-                 'ASK': 'yes 7 (19k)', 'TEAM': 'yes 8 (19k)', 'WALLET': 'yes (19k)'},
+                 'ASK': 'yes 7 (19k)', 'TEAM': 'yes 8 (19k)', 'WALLET': 'yes (19k)',
+                 'LIMITS': 'yes 7, option 1, but no limits by default (20a)', 'DECLINE': 'yes 7 (20a)', 'SHARE': 'yes 7 (20a)', 'LEAVE': 'yes 7 (20a)', 'ENDING': 'yes 7, option 1 (20a)',
+                 'RETURNED': 'yes (20a)', 'CARD': 'yes 8, option a (20a)'},
         'keep': {'facedrops': 'keep', 'tiles': 'keep', 'drift': 'keep', 'toss': 'keep', 'wave': 'keep', 'ripple': 'cut', 'quiet': 'cut', 'kaylanote': 'keep', 'sticker': 'keep',
                  'teamreply': 'keep', 'facedrop': 'keep', 'codefill': 'keep', 'softask': 'keep', 'autotimeline': 'keep', 'talkperson': 'keep', 'pathstart': 'keep', 'fancards': 'keep',
                  'cannonball': 'keep', 'splashsound': 'keep', 'coverprompt': 'keep', 'setupmine': 'keep (renamed Deposit)', 'webwater': 'keep', 'ogcard': 'keep', 'zoomopen': 'keep',
@@ -91,7 +99,7 @@ def main():
         for i, a in WORDS[kind].items():
             if i in book and not any(x['answer'].split(' ')[0] == a.split(' ')[0] for x in book[i]['answers']):
                 book[i]['answers'].append({'answer': a, 'in': 'his ratings as the plan and the round briefs record them'})
-    out = {'about': 'Every id he has rated, kept or cut (R11 to R19). A round\'s rate.json may not name any of these, as a rating or as a keep-or-cut piece; r20/tools/judge20.py fails a round that does. Regenerate with python3 r20/tools/locked.py.',
+    out = {'about': 'Every id he has rated, kept or cut (R11 on). A round\'s rate.json may not name any of these, as a rating or as a keep-or-cut piece; r20/tools/judge20.py fails a round that does. Regenerate with python3 r20/tools/locked.py.',
            'rate': rate, 'keep': keep}
     (ROOT / 'LOCKED.json').write_text(json.dumps(out, indent=1, ensure_ascii=False) + '\n')
     print('LOCKED.json:', len(rate), 'rated ids,', len(keep), 'keep-or-cut ids;',

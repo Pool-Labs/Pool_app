@@ -300,8 +300,8 @@ def check(b):
     # -- the locked ids: nothing he already kept or cut, nothing he already rated, is asked again --
     L = json.loads((ROOT / 'LOCKED.json').read_text()); RJ = json.loads((ROOT / 'r20' / 'rate.json').read_text())
     ids = [it['id'] for it in RJ['items']]
-    bad_rate = [i for i in ids if i in L['rate']]
-    bad_keep = [it['id'] for it in RJ['items'] if it['kind'] == 'keep' and it['id'] in L['keep']]
+    bad_rate = [i for i in ids if i in L['rate'] and L['rate'][i]['rounds'] != [RJ['round']]]  # its own round's ids lock once he has rated it
+    bad_keep = [it['id'] for it in RJ['items'] if it['kind'] == 'keep' and it['id'] in L['keep'] and L['keep'][it['id']]['rounds'] != [RJ['round']]]
     ok('LOCKED.json: no rated id asked again (%d locked: %s)' % (len(L['rate']), ', '.join(ids)), not bad_rate, bad_rate)
     ok('LOCKED.json: no kept or cut piece asked again (%d locked)' % len(L['keep']), not bad_keep, bad_keep)
     ok('LOCKED.json covers r11..r19 (every RATE and KEEPS id of every switcher, and his answers)', all(k in L['rate'] for k in ('SWIPE-0', 'LOCK', 'NEW', 'WALLET', 'GWALLET', 'EMPTY', 'OPT')) and all(k in L['keep'] for k in ('freeze', 'details', 'drift', 'toss', 'wave', 'ripple', 'facedrops', 'tiles')), len(L['rate']))
