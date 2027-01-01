@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#172B47">
+<title>Pool · Try it</title>
+<link rel="icon" href="../favicon.ico">
+<link rel="stylesheet" href="../r20e/fonts.css?v=20e">
+<style>
+/* What the board's QR codes open: the same screen as on the board, under the same name. Nothing to rate here. The dark bar is ours, everything under it is Pool. */
+html,body{margin:0;height:100%;background:#172B47;overflow:hidden}
+body{display:flex;flex-direction:column;height:100dvh;font-family:Figtree,system-ui,sans-serif}
+.bar{flex:none;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) 10px 6px 14px;color:#fff;min-height:44px;box-sizing:content-box}
+.bar h1{margin:0;flex:1;font:700 16px/20px Figtree,system-ui,sans-serif}
+.tabs{flex:1;display:flex;gap:4px}
+button{appearance:none;border:0;margin:0;font:700 16px/20px Figtree,system-ui,sans-serif;color:#fff;background:transparent;height:44px;padding:0 12px;border-radius:22px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.tabs button{flex:1;padding:0 4px;background:rgba(255,255,255,.1)}
+.tabs button[aria-pressed=true]{background:#fff;color:#172B47}
+.again{flex:none;background:#FFD83A;color:#172B47;padding:0 16px}
+button:focus-visible{outline:3px solid #A9E4FF;outline-offset:2px}
+iframe{flex:1;width:100%;border:0;background:#A9E4FF;display:block}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<script>
+(function () {
+  'use strict';
+  var W = '/r20e/?s=home&d=open&net=first&go=1&ms=20000&play=', N = '?new=1&s=home&picks=trips,nights&d=';
+  var X = { wait: { name: 'While it loads', tabs: [['1 Pour', W + 1], ['2 Drop', W + 2], ['3 Pump', W + 3]] },
+            three: { name: 'Who are your 3?', tabs: [['Who are your 3?', '/r20e/' + N + 'inbox']] },
+            words: { name: 'The words on Moments', tabs: [['New words', '/r20e/' + N + 'moments&start=1'], ['Old words', '/r20d/' + N + 'moments&start=1']] } };
+  var q = new URLSearchParams(location.search), x = X[q.get('x')] || X.wait, on = Math.max(0, Math.min(x.tabs.length - 1, (+q.get('o') || 1) - 1)), bar = document.getElementById('bar'), f = null;
+  document.title = 'Pool · ' + x.name;
+  function play() { var n = document.createElement('iframe'); n.title = x.name; n.setAttribute('allow', 'accelerometer; gyroscope; clipboard-write'); n.src = x.tabs[on][1]; if (f) { f.replaceWith(n); } else { document.body.appendChild(n); } f = n; }
+  function draw() {
+    bar.textContent = '';
+    if (x.tabs.length > 1) { var t = document.createElement('div'); t.className = 'tabs'; t.setAttribute('role', 'group'); t.setAttribute('aria-label', x.name); x.tabs.forEach(function (o, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = o[0]; b.setAttribute('aria-pressed', String(i === on)); b.onclick = function () { on = i; draw(); play(); }; t.appendChild(b); }); bar.appendChild(t); }
+    else { var h = document.createElement('h1'); h.textContent = x.name; bar.appendChild(h); }
+    var a = document.createElement('button'); a.type = 'button'; a.className = 'again'; a.textContent = 'Again'; a.onclick = play; bar.appendChild(a);
+  }
+  draw(); play();
+})();
+</script>
+</body>
+</html>
