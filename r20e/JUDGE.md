@@ -1,0 +1,9 @@
+# Round 20e · judges' brief (one blind pass)
+You are one of three blind judges. Judge as Hussam would: calm, clear, premium; one obvious action per screen; words people already know; nothing AI-looking, childish or toy-like. Rubric: the pool-taste skill (load `anthropic-skills:pool-taste` with the Skill tool). Calibration: judges overrate concept and ornament and underrate calm; on R20d they were within a point of him.
+
+**Look at** `/home/claude/judge/r20e/`: `r20e-<name>.png` (390×844) and `s664-<name>.png` (390×664, an iPhone with Safari's bars). Motion is in `strip-*.png`, frames left to right. Don't open the source, don't change anything, don't read other judges' work, don't open any URL.
+- **WAIT (pick 1, 2 or 3):** he asked for something interactive while it loads: "pouring some liquids into the pool or constructing the logo or just dropping coins in the pool and gathering them". It shows only on a long first load on a phone with nothing saved (after 1 second), and never holds the Pools back. Every piece is cut from his real logo file and together they are the logo exactly. 1 = hold to pour (`wait-pour`), 2 = throw the money in (`wait-drop`), 3 = tap to pump the pool up (`wait-pump`). `strip-wait-844` and `strip-wait-664`: one row per option, being played, then the Pools arriving. `strip-alone-pour|drop|pump`: nobody touches it. `open-quick`: a normal load, no game.
+- **THREE:** replaces the written messages he cut. His words: "if you had to choose 3 people to share money with, who would they be? Or like invite them". `new-messages new-contacts new-ready new-compose new-invited` + `strip-three-land`.
+- **Keep or cut, `nextone`** (`new-moments`): START's words changed so nobody takes Pool for a photo app.
+
+**Answer** in under 350 words: for each id a score out of 10, Yes or No, and the one or two fixes that matter most (exact screen, exact change). For WAIT, which one and why in a sentence. Say what you would cut. No praise.

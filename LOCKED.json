@@ -71,15 +71,7 @@
     "r13c",
     "r13c2",
     "r14",
-    "r18d",
-    "19b",
-    "19c",
-    "19d",
-    "19e",
-    "19f",
-    "19g",
-    "19h",
-    "19i"
+    "r18d"
    ],
    "answers": [
     {
@@ -107,15 +99,7 @@
     "r13c",
     "r13c2",
     "r14",
-    "r18d",
-    "19b",
-    "19c",
-    "19d",
-    "19e",
-    "19f",
-    "19g",
-    "19h",
-    "19i"
+    "r18d"
    ],
    "answers": [
     {
@@ -146,15 +130,7 @@
     "r13c",
     "r13c2",
     "r14",
-    "r18d",
-    "19b",
-    "19c",
-    "19d",
-    "19e",
-    "19f",
-    "19g",
-    "19h",
-    "19i"
+    "r18d"
    ],
    "answers": [
     {
@@ -329,8 +305,7 @@
    "label": "An open Pool and joining it",
    "rounds": [
     "r17c",
-    "r18d",
-    "19l"
+    "r18d"
    ],
    "answers": [
     {
@@ -489,9 +464,7 @@
    "label": "The link and the invite sheet",
    "rounds": [
     "r18d",
-    "r18f",
-    "19k",
-    "19l"
+    "r18f"
    ],
    "answers": [
     {
@@ -536,144 +509,6 @@
    "answers": [
     {
      "answer": "yes 6",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "WELCOME": {
-   "label": "The first impression (the welcome)",
-   "rounds": [
-    "19b",
-    "19c",
-    "19d",
-    "19e",
-    "19f",
-    "19g",
-    "19h",
-    "19i"
-   ],
-   "answers": [
-    {
-     "answer": "yes 8",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "QUESTION": {
-   "label": "The one question and its New Pool",
-   "rounds": [
-    "19b",
-    "19c",
-    "19d",
-    "19e",
-    "19f",
-    "19g",
-    "19h",
-    "19i"
-   ],
-   "answers": [
-    {
-     "answer": "yes 5",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "INVITED": {
-   "label": "The invited path",
-   "rounds": [
-    "19b",
-    "19c",
-    "19d",
-    "19e",
-    "19f",
-    "19g",
-    "19h",
-    "19i"
-   ],
-   "answers": [
-    {
-     "answer": "yes 7",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "TRUST": {
-   "label": "The check and the bank screens",
-   "rounds": [
-    "19b",
-    "19c",
-    "19d",
-    "19e",
-    "19f",
-    "19g",
-    "19h",
-    "19i"
-   ],
-   "answers": [
-    {
-     "answer": "yes 7",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "WALLET": {
-   "label": "Add to Apple Wallet",
-   "rounds": [
-    "19i",
-    "19k"
-   ],
-   "answers": [
-    {
-     "answer": "yes",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "ASK": {
-   "label": "What do you share money for (or none: say ask=0)",
-   "rounds": [
-    "19k"
-   ],
-   "answers": [
-    {
-     "answer": "yes 7",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "TEAM": {
-   "label": "Message the founder and the Pool team chat",
-   "rounds": [
-    "19k"
-   ],
-   "answers": [
-    {
-     "answer": "yes 8",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "OPT": {
-   "label": "When the trust moment happens: 1, 2 or 3 (my pick 3)",
-   "rounds": [
-    "19k",
-    "19l"
-   ],
-   "answers": [
-    {
-     "answer": "yes 7",
-     "in": "DESIGN-PLAN.md"
-    }
-   ]
-  },
-  "GWALLET": {
-   "label": "Add to Google Wallet on Android",
-   "rounds": [
-    "19l"
-   ],
-   "answers": [
-    {
-     "answer": "yes 7",
      "in": "DESIGN-PLAN.md"
     }
    ]
@@ -874,6 +709,10 @@
    "answers": [
     {
      "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
      "in": "r20c/RATINGS.md"
     }
    ]
@@ -884,6 +723,10 @@
     "20c"
    ],
    "answers": [
+    {
+     "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    },
     {
      "answer": "yes 8",
      "in": "r20c/RATINGS.md"
@@ -898,6 +741,10 @@
    "answers": [
     {
      "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
      "in": "r20c/RATINGS.md"
     }
    ]
@@ -908,6 +755,10 @@
     "20c"
    ],
    "answers": [
+    {
+     "answer": "no",
+     "in": "DESIGN-PLAN.md"
+    },
     {
      "answer": "no",
      "in": "r20c/RATINGS.md"
@@ -926,6 +777,10 @@
    "answers": [
     {
      "answer": "no",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "no",
      "in": "r20c/RATINGS.md"
     },
     {
@@ -942,7 +797,47 @@
    "answers": [
     {
      "answer": "yes",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes",
      "in": "r20c/RATINGS.md"
+    }
+   ]
+  },
+  "START": {
+   "label": "A new person’s Moments",
+   "rounds": [
+    "20d"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7, option 1, for now: switch to the examples if people take Pool for a photo app (20d)",
+     "in": "his ratings as the plan and the round briefs record them"
+    }
+   ]
+  },
+  "OPENING": {
+   "label": "Opening Pool",
+   "rounds": [
+    "20d"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "r20d/RATINGS.md"
+    }
+   ]
+  },
+  "LIQUID": {
+   "label": "Notifications in the Pool’s water",
+   "rounds": [
+    "20d"
+   ],
+   "answers": [
+    {
+     "answer": "yes 8",
+     "in": "r20d/RATINGS.md"
     }
    ]
   }
@@ -1267,7 +1162,6 @@
     "r17c",
     "r17d",
     "r17g",
-    "19l",
     "r17"
    ],
    "answers": [
@@ -1547,223 +1441,6 @@
    ],
    "answers": []
   },
-  "facedrop": {
-   "label": "Your face drops into the water",
-   "rounds": [
-    "19b",
-    "19c",
-    "19d",
-    "19e",
-    "19f",
-    "19g",
-    "19h",
-    "19i"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "codefill": {
-   "label": "The code fills in from Messages",
-   "rounds": [
-    "19b",
-    "19c",
-    "19d",
-    "19e",
-    "19f",
-    "19g",
-    "19h",
-    "19i"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "softask": {
-   "label": "Notifications: a soft ask after the first minute",
-   "rounds": [
-    "19b",
-    "19c",
-    "19d",
-    "19e",
-    "19f",
-    "19g",
-    "19h",
-    "19i"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "autotimeline": {
-   "label": "Add automatically’s timeline",
-   "rounds": [
-    "19b",
-    "19c",
-    "19d",
-    "19e",
-    "19f",
-    "19g",
-    "19h",
-    "19i"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "talkperson": {
-   "label": "Talk to a person on every trust screen",
-   "rounds": [
-    "19b",
-    "19c",
-    "19d",
-    "19e",
-    "19f",
-    "19g",
-    "19h",
-    "19i"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "pathstart": {
-   "label": "Your path starts with “On Pool” done",
-   "rounds": [
-    "19b",
-    "19c",
-    "19d",
-    "19e",
-    "19f",
-    "19g",
-    "19h",
-    "19i"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "fancards": {
-   "label": "The welcome’s floating cards",
-   "rounds": [
-    "19b",
-    "19c",
-    "19d",
-    "19e",
-    "19f",
-    "19g",
-    "19h",
-    "19i"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "quiet": {
-   "label": "Notifications arrive quietly from the start",
-   "rounds": [
-    "19k"
-   ],
-   "answers": [
-    {
-     "answer": "cut",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "kaylanote": {
-   "label": "Kayla’s note on the pile",
-   "rounds": [
-    "19k"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "sticker": {
-   "label": "Her face as a sticker",
-   "rounds": [
-    "19k"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "teamreply": {
-   "label": "The example teammate reply",
-   "rounds": [
-    "19k"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "toss": {
-   "label": "Drag and toss a piece",
-   "rounds": [
-    "19l"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "wave": {
-   "label": "Tap Kayla’s sticker: she waves",
-   "rounds": [
-    "19l"
-   ],
-   "answers": [
-    {
-     "answer": "keep",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
-  "ripple": {
-   "label": "Jump in’s ripple (a white ring to both edges)",
-   "rounds": [
-    "19l"
-   ],
-   "answers": [
-    {
-     "answer": "cut",
-     "in": "his ratings as the plan and the round briefs record them"
-    }
-   ]
-  },
   "facedrops": {
    "label": "Option 1: a friend’s face drops in, the amount steps up",
    "rounds": [
@@ -1860,6 +1537,10 @@
    "answers": [
     {
      "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "keep",
      "in": "r20c/RATINGS.md"
     }
    ]
@@ -1872,7 +1553,37 @@
    "answers": [
     {
      "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "keep",
      "in": "r20c/RATINGS.md"
+    }
+   ]
+  },
+  "readymsgs": {
+   "label": "Messages, already written",
+   "rounds": [
+    "20d",
+    "plan"
+   ],
+   "answers": [
+    {
+     "answer": "cut",
+     "in": "r20d/RATINGS.md"
+    }
+   ]
+  },
+  "hangideas": {
+   "label": "Discover, three to start",
+   "rounds": [
+    "20d",
+    "plan"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r20d/RATINGS.md"
     }
    ]
   },

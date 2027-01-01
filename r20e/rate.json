@@ -1,0 +1,90 @@
+{
+ "round": "20e",
+ "title": "The wait, and your 3",
+ "minutes": 3,
+ "line": "2 things, then 1 quick keep-or-cut · about 3 minutes",
+ "items": [
+  {
+   "id": "WAIT",
+   "kind": "pick",
+   "short": "While it loads",
+   "title": "Your Pools are still loading. What do you want to play with while you wait?",
+   "look": "Play with it, then let it finish. We stretched this wait to 14 seconds so you can play.",
+   "url": "/r20e/?s=home&d=open&net=first&go=1",
+   "replay": true,
+   "opts": [
+    {
+     "v": "1",
+     "label": "1 · Pour",
+     "short": "Pour",
+     "q": "play=1",
+     "url": "/r20e/?s=home&d=open&net=first&go=1&play=1"
+    },
+    {
+     "v": "2",
+     "label": "2 · Drop",
+     "short": "Drop",
+     "q": "play=2",
+     "url": "/r20e/?s=home&d=open&net=first&go=1&play=2"
+    },
+    {
+     "v": "3",
+     "label": "3 · Pump",
+     "short": "Pump",
+     "q": "play=3",
+     "url": "/r20e/?s=home&d=open&net=first&go=1&play=3"
+    }
+   ],
+   "statesLabel": "Which",
+   "states": [
+    {
+     "label": "Long wait",
+     "url": "/r20e/?s=home&d=open&net=first&go=1",
+     "look": "1: hold to pour. 2: grab money and throw it in. 3: tap fast. We stretched the wait to 14 seconds."
+    },
+    {
+     "label": "Quick one",
+     "url": "/r20e/?s=home&d=open&net=first&go=1&quick=1",
+     "look": "Under a second, so there’s no game. Your Pools just come up."
+    }
+   ]
+  },
+  {
+   "id": "THREE",
+   "kind": "rate",
+   "short": "Who are your 3?",
+   "title": "In place of the written messages: pick the 3 people you’d share money with first, and invite them. Right?",
+   "look": "Tap Choose from contacts, pick 3, then invite them.",
+   "url": "/r20e/?new=1&s=home&picks=trips,nights&d=inbox",
+   "before": {
+    "img": "/r20e/rate/before-messages.webp",
+    "label": "Round 20d"
+   },
+   "statesLabel": "When",
+   "states": [
+    {
+     "label": "Empty",
+     "url": "/r20e/?new=1&s=home&picks=trips,nights&d=inbox",
+     "look": "Tap Choose from contacts and pick 3."
+    },
+    {
+     "label": "3 picked",
+     "url": "/r20e/?new=1&s=home&picks=trips,nights&d=inbox&on=next",
+     "look": "Tap Invite, then the arrow."
+    }
+   ]
+  },
+  {
+   "id": "nextone",
+   "kind": "keep",
+   "short": "Words that say plans, not photos",
+   "title": "So nobody takes Pool for a photo app: “Which days would you do again? Choose photos. Start a Pool to pay for the next.” Keep it?",
+   "look": "Hold Before to see the old words.",
+   "url": "/r20e/?new=1&s=home&picks=trips,nights&d=moments&start=1",
+   "before": {
+    "img": "/r20e/rate/before-words.webp",
+    "label": "Round 20d"
+   }
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+/* Pool · Round 20e · the wait, and your 3. On top of r20d.css */
+.e-play { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.d-first.is-play { pointer-events: auto; } .d-first__sea { z-index: 2; pointer-events: none; }
+.d-first p.e-hint { position: absolute; z-index: 3; left: var(--spacing-page); right: var(--spacing-page); bottom: auto; margin: 0; pointer-events: none; text-align: center; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); transition: opacity 240ms ease-out; } .d-first p.e-hint.is-off { opacity: 0; }
+.e-3t { margin-top: var(--spacing-xl); }
+.d-ibd.e-3 { left: 0; right: 0; bottom: 0; height: clamp(330px, 60dvh, 520px); pointer-events: none; }
+.e-3__w { position: absolute; left: 0; right: 0; bottom: 0; top: 70px; z-index: 2; pointer-events: none; } .e-3__w canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.e-3__s { position: absolute; left: 0; right: 0; top: 70px; z-index: 1; }
+.e-seat { position: absolute; left: 0; top: -48px; width: 33.333%; height: 96px; padding: 0; border: 0; background: none; pointer-events: auto; will-change: transform; }
+.e-seat__c { display: grid; place-items: center; width: 92px; height: 92px; margin: 0 auto; border-radius: 50%; background: var(--color-bg); color: var(--color-ink); font: var(--font-weight-body-strong) var(--text-title, 26px) / 1 var(--font-body); font-size: 26px; box-shadow: var(--shadow-float); } .e-seat__c .r20-i { width: 30px; height: 30px; stroke-width: 2; }
+.e-c0 .e-seat__c { background: var(--color-red, #D93042); color: #fff; } .e-c1 .e-seat__c { background: var(--color-ink); color: #fff; } .e-c2 .e-seat__c { background: var(--color-sun, #FFD83A); }
+.e-seat:active .e-seat__c { transform: scale(.96); }
+.e-3__d { position: absolute; z-index: 4; left: var(--spacing-page); right: var(--spacing-page); bottom: calc(var(--k-safe-b) + var(--spacing-xl)); pointer-events: auto; display: flex; flex-direction: column; } .e-3__d .r17-sun { box-shadow: var(--shadow-float); }
+.e-3__n { position: absolute; z-index: 3; left: 0; right: 0; top: 118px; display: flex; } .e-3__n span { flex: 1; text-align: center; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink); } .e-3__n b { display: block; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
