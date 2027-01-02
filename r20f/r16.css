@@ -1,0 +1,322 @@
+/* Round 16 · rewards and unlocks (r16.js). Colours, type, radii, spacing, shadows and durations are DESIGN.md tokens (tokens.css). Sizes the
+   brief fixes are written as numbers: the 350 × 221 card, the set's 104 × 66 tiles, the 44 round nodes. Light only. */
+
+/* ---------- The sheet over You and Home (R15's sheet, as is): the page behind steps back to 0.94 with an ink 10% dim (r14.css does this for
+   the Pool page; the same rule here for the other two screens); the frame around it is the dim's colour, never iOS black ---------- */
+#s-you.r14-back, #s-home.r14-back { transition: transform var(--duration-slow) var(--ease), border-radius var(--duration-slow) var(--ease); }
+#s-you.r14-back.is-back, #s-home.r14-back.is-back { transform: scale(.94); border-radius: var(--rounded-card); overflow: hidden; }
+#s-you.r14-back::after, #s-home.r14-back::after { content: ""; position: absolute; z-index: 20; inset: 0; background: color-mix(in srgb, var(--color-ink) 10%, transparent); opacity: 0; pointer-events: none; transition: opacity var(--duration-slow) var(--ease); }
+#s-you.r14-back.is-back::after, #s-home.r14-back.is-back::after { opacity: 1; }
+.k-app.r14-behind.r16-behind { background: color-mix(in srgb, var(--color-ink) 10%, var(--color-bg)); }
+.r16-sheet .r16-top { justify-content: flex-start; }
+.r16-top__sp { width: var(--spacing-touch); }
+
+/* ---------- The unlock: the card with the white cover, the set, one sun ---------- */
+.r16-ubody { padding-top: var(--spacing-xl); }
+.r16-pw { position: relative; width: 100%; aspect-ratio: 350 / 221; border-radius: var(--rounded-card); touch-action: none; -webkit-user-select: none; user-select: none; }
+.r16-pw > .r15-card { position: absolute; inset: 0; }
+/* the cover: a plain white sheet over the card, the sticker part's even white edge (it overlaps the card by a hair, so no red shows at the
+   edge) and its soft shadow; "A new look" (body-strong 16) and "Peel from the corner" (13 ink 3), centred. No seal, no text effects */
+.r16-pw { --r16-ci: 3px; --r16-cr: calc(var(--rounded-card) - 3px); }
+/* the cover sits 3pt inside the card, so the card's colour shows as an even rim all round (a sticker on a card); its soft shadow is a drop
+   shadow on the wrapper, so it follows the clipped, rounded shape (fix pass 2: no square grey corner) */
+.r16-cw { position: absolute; z-index: 6; inset: var(--r16-ci); pointer-events: none;
+  filter: drop-shadow(0 0 .5px color-mix(in srgb, var(--color-ink) 22%, transparent)) drop-shadow(0 5px 9px color-mix(in srgb, var(--color-ink) 16%, transparent)); }
+.r16-cov { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--spacing-xs);
+  border-radius: var(--r16-cr); background: var(--color-bg); color: var(--color-ink); }
+.r16-cov b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r16-cov small { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+/* the back of the cover: the cover's own corner reflected across the fold (r16.js), so the curl is curved; a slightly darker white with the
+   fold's shading only, lifted by a soft shadow */
+.r16-fw { position: absolute; z-index: 7; inset: var(--r16-ci); pointer-events: none; filter: drop-shadow(0 4px 7px color-mix(in srgb, var(--color-ink) 22%, transparent)); }
+.r16-flap { position: absolute; inset: 0; border-radius: var(--r16-cr); background: var(--color-soft); clip-path: polygon(0 0, 0 0, 0 0); transform-origin: 0 0; }
+.r16-pw, .r16-flap { --r16-fold: #E1E5EA; --r16-flap: #F1F3F6; --r16-tip: #FAFBFC; }
+.r16-pw.is-peeling .r16-fw { filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--color-ink) 26%, transparent)); }
+.r16-pw.is-peeled .r16-cw, .r16-pw.is-peeled .r16-fw { display: none; }
+
+/* the set: Summer set (example), a 3 × 2 grid of small cards (104 × 66, radius 12) */
+.r16-set { margin-top: var(--spacing-xl); }
+.r16-set__h { display: flex; align-items: baseline; justify-content: space-between; }
+.r16-h { margin: 0; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r16-ex { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r16-grid { list-style: none; margin: var(--spacing-md) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 104px); justify-content: space-between; row-gap: var(--spacing-lg); }
+.r16-tile { display: flex; flex-direction: column; gap: 6px; }
+.r16-tile .r16-mc, .r16-out { width: 104px; height: 66px; }
+.r16-out { position: relative; display: block; box-sizing: border-box; border-radius: var(--rounded-sm); border: 1px solid var(--color-line-tint); }
+/* a small folded corner: the corner beyond the fold erased to white, the flap lying on the card with its 1px ink 12% edge */
+.r16-out i { position: absolute; right: -1px; bottom: -1px; width: 13px; height: 13px; border-bottom-right-radius: var(--rounded-sm); overflow: hidden;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 13'%3E%3Cpath d='M13 0L13 13L0 13Z' fill='white'/%3E%3Cpath d='M12.5 .5L.5 12.5L.5 .5Z' fill='%23F4F6F8' stroke='rgba(23,43,71,.12)' stroke-width='1' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat; background-size: 100% 100%; }
+.r16-tile__n { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r16-tile.is-own .r16-tile__n { color: var(--color-ink); font-weight: 600; }
+.r16-tile.is-new .r16-mc { animation: r16-fill var(--duration-slow) var(--ease) both; }
+@keyframes r16-fill { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .r16-tile.is-new .r16-mc { animation: none; } }
+.r16-fair { margin: var(--spacing-lg) 0 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r16-cash { margin: var(--spacing-xs) 0 0; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r16-dock { min-height: 52px; }
+.r16-dock .r15-sun[hidden] { display: none; }
+
+/* ---------- The mini card: the covered water in the Pool's colour as it rests, the cover photo under it, a look on top ---------- */
+.r16-mc { position: relative; display: block; overflow: hidden; isolation: isolate; border-radius: var(--rounded-sm); background: var(--mc-b); clip-path: inset(0 round var(--rounded-sm)); flex: none; }
+.r16-mc__w, .r16-mc__mul { position: absolute; inset: 0; pointer-events: none; }
+.r16-mc__mul img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.r16-mc__w { z-index: 1; background: linear-gradient(var(--mc-a), var(--mc-b)); }
+.r16-mc--fill { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; clip-path: inset(0 round var(--r16-r, var(--rounded-card))); }
+.r16-mc__mul { z-index: 2; mix-blend-mode: multiply; opacity: .06; }
+.r16-mc__mul img { filter: blur(1px); transform: scale(1.04); }
+.r16-mc__mul.is-clear img, .r15-card__mul.is-clear img { filter: blur(.5px); }
+.r16-mc__fx-at { display: none; }
+.r16-fx { position: absolute; z-index: 2; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.r16-fx canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.r16-cau { position: absolute; inset: 0; opacity: .1; background-repeat: repeat; }
+.r16-cau--2 { opacity: .05; }
+/* Deep: clearly darker, the Pool's deepest colour (red 3) reached by the middle */
+.r16-deep { position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--dp, var(--color-red-3)) 22%, transparent), color-mix(in srgb, var(--dp, var(--color-red-3)) 78%, transparent) 42%, var(--dp, var(--color-red-3)) 70%); }
+.r15-card .r16-fx { clip-path: inset(0 round var(--rounded-card)); }
+
+/* ---------- The streak mark: a drop glyph, the number in Titan One 20 and its unit, "weeks" (13 ink 3). The drop is the Pool's colour inside
+   its Pool, ink outside it. Frozen, the ice grows over the glyph and the number only (a canvas the glyphs' own size: no tile, no padding) */
+.r16-mk { position: relative; display: inline-flex; flex: none; align-items: center; color: var(--color-ink); vertical-align: middle; }
+.r16-mk__v { display: inline-flex; align-items: center; gap: 4px; }
+.r16-mk__x { position: absolute; left: 0; top: 0; pointer-events: none; }
+.r16-mk__n { font: var(--font-weight-money) var(--text-money-row) / var(--leading-money) var(--font-money); font-variant-numeric: tabular-nums; }
+.r16-mk__w { margin-left: 1px; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r16-drop { width: 16px; height: 20px; flex: none; overflow: visible; } /* the mark is 20pt, as briefed */
+.r16-drop__o { fill: none; stroke: var(--mk-c, currentColor); stroke-width: 1.4; }
+.r16-drop__f { fill: var(--mk-c, currentColor); }
+.r16-mk.is-empty .r16-mk__v .r16-drop__lv { y: 20px; }
+.r16-mk.is-empty .r16-drop__o { stroke: color-mix(in srgb, var(--color-ink) 30%, transparent); }
+.r16-mk.is-empty:not(.r16-mk--card) .r16-mk__n { color: var(--color-ink-3); }
+.r16-mk--card.is-empty .r16-drop__o { stroke: currentColor; } /* on a card label the empty drop and the 0 keep the label's own colour */
+/* on a Home card label: the drop in the label's colour, then "7 weeks" in 14 600 (a warning takes the unit's place: "3 · ends tonight") */
+.r16-mk--card { margin-left: 8px; color: inherit; }
+.r16-mk--card .r16-drop { width: 12px; height: 16px; }
+.r16-mk--card .r16-mk__t { font: 600 var(--text-secondary) / 1.2 var(--font-body); white-space: pre; }
+/* option 1's meta line (fix pass 2): the drop in the Pool's colour, then "7 weeks" in the line's own 13 */
+.r16-mk--meta { vertical-align: -2px; }
+.r16-mk--meta .r16-mk__v { gap: 3px; }
+.r16-mk--meta .r16-drop { width: 11px; height: 14px; }
+.r16-mk--meta .r16-mk__n, .r16-mk--meta .r16-mk__w { font: inherit; color: inherit; margin: 0; white-space: pre; }
+.b-cline .r16-mkw[hidden] { display: none; }
+.p11-wrow > .r16-mk--card, .k-card__top > .r16-mk--card { margin-right: auto; }
+
+/* ---------- You: the path ---------- */
+#s-you.r16-yous { background: var(--color-bg); }
+.r16-yscroll.k-scroll { padding: 0 !important; overflow-x: hidden; margin-bottom: var(--r16-floor, 0px); }
+/* fix pass 2: the list ends above the tab bar, so nothing sits under it; the band under the bar takes the colour at the list's edge (white,
+   or the water's own colour when the surface is above it) */
+.r16-yfloor { position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; height: var(--r16-floor, 0px); background: var(--color-bg); pointer-events: none; }
+.r16-you { position: relative; min-height: 100%; }
+.r16-yhead { padding: calc(var(--k-safe-t) + var(--spacing-lg)) var(--spacing-page) 0; }
+.r16-title { margin: 0; font: var(--font-weight-display) var(--text-display) / var(--leading-display) var(--font-display); font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144; letter-spacing: var(--tracking-display); color: var(--color-ink); }
+.r16-ylead { margin: var(--spacing-md) 0 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+/* the collapsed title (iOS large title → inline title): the page's own white, blurred, a hairline */
+.r16-ybar { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: calc(var(--k-safe-t) + 44px); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 12px; box-sizing: border-box;
+  background: var(--frost); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); box-shadow: 0 1px 0 var(--color-line); opacity: 0; pointer-events: none; transition: opacity var(--duration) var(--ease);
+  font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); }
+.r16-ybar.is-on { opacity: 1; }
+.r16-sh { padding: var(--spacing-xxl) var(--spacing-page) 0; }
+.r16-srows { list-style: none; margin: var(--spacing-xs) 0 0; padding: 0 var(--spacing-page); }
+.r16-srows li + li .r16-srow { box-shadow: 0 -1px 0 var(--color-line); }
+.r16-srow { display: flex; align-items: center; gap: var(--spacing-md); width: 100%; min-height: 64px; padding: var(--spacing-md) 0; border: 0; background: none; color: var(--color-ink); text-align: left; font: inherit; cursor: pointer; }
+.r16-srow__m { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.r16-srow__top { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); }
+.r16-srow__top b { min-width: 0; font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r16-srow__l { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.r16-srow__l[hidden] { display: none; }
+.r16-tile40 { flex: none; width: 40px; height: 40px; border-radius: var(--rounded-full); overflow: hidden; background: var(--c); display: grid; place-items: center; }
+.r16-tile40 img { width: 100%; height: 100%; object-fit: cover; }
+.r16-tile40__k .k-faces > .k-av { width: 20px; height: 20px; }
+.r16-tile40__k .k-faces > .k-av + .k-av { margin-left: -7px; }
+
+.r16-path { position: relative; margin-top: var(--spacing-xxl); padding-bottom: var(--spacing-xl); }
+.r16-sea { position: absolute; z-index: 0; left: 0; right: 0; pointer-events: none; }
+.r16-sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.r16-spine { position: absolute; z-index: 1; left: 48px; width: 2px; margin-left: -1px; top: 42px; bottom: calc(var(--spacing-xl) + 42px + 40px); border-radius: 1px; background: var(--color-line-tint); }
+.r16-rows { position: relative; z-index: 2; list-style: none; margin: 0; padding: 0; }
+.r16-row { display: flex; align-items: center; gap: var(--spacing-lg); width: 100%; height: 84px; padding: 0 var(--spacing-page); border: 0; background: none; color: var(--color-ink); text-align: left; font: inherit; box-sizing: border-box; }
+button.r16-row { cursor: pointer; }
+.r16-row__n { flex: none; width: 56px; display: grid; place-items: center; }
+.r16-row__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.r16-row__t b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r16-row__s { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r16-row.is-in .r16-row__s { color: var(--color-ink-2); }
+.r16-row.is-next .r16-row__s, .r16-row.is-sealed .r16-row__s { color: var(--color-ink); font-weight: 600; }
+/* nodes: reached in full colour (a white disc, an ink line icon; the look you have, live); ahead as quiet outlines (1px ink 12%) */
+.r16-node { width: 44px; height: 44px; border-radius: var(--rounded-full); display: grid; place-items: center; box-sizing: border-box; border: 1px solid var(--color-line-tint); background: var(--color-bg); color: var(--color-ink-3);
+  transition: background-color var(--duration) var(--ease), border-color var(--duration) var(--ease), color var(--duration) var(--ease), box-shadow var(--duration) var(--ease); }
+.r16-node--img img { width: 30px; height: 30px; object-fit: contain; opacity: .5; transition: opacity var(--duration) var(--ease); }
+.r16-pi { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.r16-row.is-in .r16-node { border-color: transparent; color: var(--color-ink); box-shadow: var(--shadow-hairline), 0 4px 10px -6px color-mix(in srgb, var(--color-ink) 30%, transparent); }
+.r16-row.is-in .r16-node--img img, .r16-row.is-next .r16-node--img img { opacity: 1; }
+.r16-row.is-next .r16-node { border-color: color-mix(in srgb, var(--color-ink) 24%, transparent); color: var(--color-ink); }
+.r16-row .r16-mc--node, .r16-out--node, .r16-pw--node { width: 56px; height: 36px; }
+.r16-out--node { display: block; box-sizing: border-box; border-radius: var(--rounded-sm); border: 1px solid var(--color-line-tint); background: var(--color-bg); }
+.r16-row .r16-mc--node { box-shadow: var(--shadow-hairline); }
+/* a sealed look: the covered card under the white cover, its corner turned up at rest (fix 5); at node size the cover is radius 12 */
+.r16-pw--still { position: relative; display: block; pointer-events: none; border-radius: var(--rounded-card); }
+.r16-pw--node { --r16-r: var(--rounded-sm); --r16-ci: 2px; --r16-cr: 10px; border-radius: var(--rounded-sm); }
+.r16-pw--node .r16-cw { filter: drop-shadow(0 0 .5px color-mix(in srgb, var(--color-ink) 22%, transparent)) drop-shadow(0 1.5px 2px color-mix(in srgb, var(--color-ink) 16%, transparent)); }
+.r16-pw--node .r16-fw { filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--color-ink) 24%, transparent)); }
+.r16-row.is-reach .r16-node { animation: r16-reach var(--duration-slow) var(--ease); }
+@keyframes r16-reach { 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .r16-row.is-reach .r16-node { animation: none; } }
+/* the level: your count rides just under the surface, at the right */
+.r16-lvl { position: absolute; z-index: 3; right: var(--spacing-page); font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); color: var(--color-ink); pointer-events: none; transition: opacity var(--duration) var(--ease); }
+.r16-lvl.is-off { opacity: 0; }
+
+.r16-pfoot { position: relative; z-index: 2; margin: var(--spacing-lg) var(--spacing-page) 0; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+
+/* ---------- Option 3: one sun dot on the You tab ---------- */
+#tabbar [data-tab="you"] { position: relative; }
+.r16-dot { position: absolute; top: 8px; left: 50%; margin-left: 7px; width: 10px; height: 10px; box-sizing: border-box; border-radius: var(--rounded-full); background: var(--color-primary); border: 1px solid var(--color-line-tint); box-shadow: 0 0 0 2px var(--color-bg); }
+
+/* ---------- Option 1: the Pool page header (three lines: the name with its streak, the balance, one meta line) and the sealed moment ---------- */
+.b-cline [hidden] { display: none; }
+.r16-sm { margin: var(--spacing-xl) 0 var(--spacing-md); }
+.r16-sm__o { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: var(--rounded-card); }
+.r16-sm .r16-mc--moment { height: auto; border-radius: var(--rounded-card); clip-path: inset(0 round var(--rounded-card)); box-shadow: var(--shadow-hairline); }
+.r16-pw--moment, .r16-sm .r16-mc--moment { width: 240px; aspect-ratio: 350 / 221; } /* the photo-moment width */
+.r16-sm__o { width: auto; display: inline-block; }
+.r16-sm__o:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+.r16-frow .r16-frow__i { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--rounded-full); background: #E6F7FF; box-shadow: inset 0 0 0 1px #fff; --mk-c: color-mix(in srgb, var(--color-red) 52%, #DDF4FF); }
+.r16-frow .r16-drop__o { stroke: #fff; stroke-width: 1; }
+.r16-frow .r16-drop { width: 14px; height: 18px; }
+.r16-frow--m .r16-frow__i { background: var(--color-soft); box-shadow: none; --mk-c: color-mix(in srgb, var(--color-ink) 40%, transparent); }
+.r16-frow--m .r16-drop__f { fill: none; }
+/* Fill the card: the add that opens the look says so under the amount */
+.r16-opens { display: block; margin-top: 6px; font: var(--font-weight-body-strong) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-on-red); }
+
+/* ---------- Option 2: the sealed pass at the back of the Wallet (a new pass in Apple Wallet): the neutral covered card under the white
+   cover, only its top edge showing, its top corner turned up ---------- */
+.r16-wpass { position: absolute; z-index: 0; left: 0; right: 0; top: calc(-1 * var(--r16-peek, 14px)); height: 221px; padding: 0; border: 0; border-radius: var(--rounded-card); background: none; cursor: pointer; text-align: left; }
+.r16-wpass .r16-pw--pass { width: 100%; height: 100%; }
+.r16-pw--pass { --r16-ci: 2px; }
+.r16-pw--pass .r16-cov { justify-content: flex-start; align-items: flex-start; padding: 0 var(--spacing-page); box-sizing: border-box; }
+.r16-wpass__t { font: 600 var(--text-caption) / 12px var(--font-body); color: var(--color-ink-2); }
+.r16-wpass.is-ready .r16-wpass__t { font-weight: var(--font-weight-body-strong); color: var(--color-ink); }
+.r16-wpass:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+/* the Home front card's dollar mark ("$60 to the Sunset look", R12) counted dollars toward a look; R16's rule is never dollars */
+#s-home .r12-mark { display: none; }
+
+/* option 2's picker: which card */
+.r16-pbody { padding: var(--spacing-lg) var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-xxl)); }
+.r16-plead { margin: 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r16-picks { list-style: none; margin: var(--spacing-lg) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--spacing-md); }
+.r16-pick { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; padding: 0; border: 0; background: none; color: var(--color-ink); cursor: pointer; font: inherit; }
+.r16-pick .r16-mc { width: 76px; height: 48px; box-shadow: var(--shadow-hairline); }
+.r16-pick__n { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); text-align: center; }
+.r16-pick:active .r16-mc { transform: scale(.96); }
+.r16-pick:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: var(--rounded-sm); }
+
+/* ---------- The toast (DESIGN.md): an ink pill, 44 tall, 16 bold white, at the top ---------- */
+.r16-toast { position: absolute; z-index: 120; left: 50%; top: calc(var(--k-safe-t) + var(--spacing-md)); max-width: calc(100% - 16px); height: 44px; margin: 0; padding: 0 var(--spacing-lg); box-sizing: border-box;
+  display: flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: var(--rounded-full); background: var(--color-ink); color: var(--color-bg);
+  font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); transform: translate(-50%, -12px); opacity: 0; pointer-events: none; transition: opacity var(--duration) var(--ease), transform var(--duration) var(--ease); }
+.r16-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.r16-toast.is-tight { padding: 0 10px; letter-spacing: -.01em; } /* the longest (option 1's) still fits on a 390 screen */
+@media (prefers-reduced-motion: reduce) { .r16-toast { transition: opacity var(--duration) linear; transform: translate(-50%, 0); } }
+
+/* =====================================================================================================================================
+   The lock (16c, ?opt=4): options 1 and 3 together, his notes applied (LOCK.md)
+   ===================================================================================================================================== */
+/* Clear and Your photo: the photo sharp through the Pool's colour (a print in the card's colour) */
+html[data-r16="4"] .r16-mc__mul.is-clear img, html[data-r16="4"] .r15-card__mul.is-clear img { filter: none; transform: none; }
+
+/* ---------- The iced Pool page (r16c.js, lock fixes 16d, louder in 16e): the card's Freeze pane at frost strength (white 55% at the edge
+   under a 25% sky-3 tint, its grain, a 6px blur) as a band feathered in from the page's edges over 40pt, masked by r16c.js; in the header under its words, over the Pool's own tint; a glint at
+   --gx that moves with the tilt ---------- */
+.r16-fz { position: absolute; left: 0; right: 0; pointer-events: none; --gx: 210px;
+  background-image: linear-gradient(115deg, transparent calc(var(--gx) - 70px), rgba(255, 255, 255, .3) var(--gx), transparent calc(var(--gx) + 70px)), var(--r15-grain, none),
+    linear-gradient(color-mix(in srgb, var(--color-sky-3) 25%, transparent), color-mix(in srgb, var(--color-sky-3) 25%, transparent)), linear-gradient(rgba(255, 255, 255, .55), rgba(255, 255, 255, .55));
+  background-size: 100% 100%, 96px 96px, 100% 100%, 100% 100%; background-repeat: no-repeat, repeat, no-repeat, no-repeat;
+  -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.r16-fz--head { z-index: 0; }
+.r16-fz--body { z-index: 4; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.r16-pice { position: absolute; z-index: 5; left: 0; top: 0; pointer-events: none; }
+.r16-skin { position: absolute; left: 0; top: 0; pointer-events: none; }
+.b-head > .b-bar, .b-head > .b-ctr { position: relative; }
+/* the frozen row carries the trust line: "Friday dinners froze at 7 weeks. Share a moment to thaw it." / "Your money and cards work as normal." */
+.r16-frow .b-rc__l, .r16-frow .b-rc__s { white-space: normal; }
+.r16-frow .b-rc__r { padding: var(--spacing-md) 0; box-sizing: border-box; }
+/* thawed: the drop in the Pool's colour on its light tint */
+.r16-frow--ok .r16-frow__i { background: var(--color-bg); box-shadow: var(--shadow-hairline); }
+.r16-frow--ok .r16-drop__o { stroke: var(--mk-c); }
+
+/* ---------- The path: plain circles on one thin line (the R12-era You) ---------- */
+.r16-path--c .r16-spine { width: 2px; background: var(--color-line-tint); }
+.r16-spine__in { position: absolute; z-index: 1; left: 48px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--color-ink); }
+.r16-cn { position: relative; display: grid; place-items: center; box-sizing: border-box; width: 28px; height: 28px; border-radius: var(--rounded-full); }
+.r16-cn--in { background: var(--color-ink); box-shadow: 0 0 0 3px var(--color-bg); }
+.r16-sea ~ .r16-rows .r16-cn--in { box-shadow: none; }
+.r16-cn__k { width: 16px; height: 16px; fill: none; stroke: var(--color-bg); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.r16-cn--out { background: var(--color-bg); border: 2px solid var(--color-line-tint); }
+.r16-cn--next, .r16-cn--img { width: 44px; height: 44px; background: var(--color-bg); }
+.r16-cn--img img { width: 30px; height: 30px; object-fit: contain; }
+.r16-cn--out.r16-cn--img img { opacity: .5; }
+.r16-cn--in.r16-cn--img { background: var(--color-bg); }
+.r16-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.r16-ring__t, .r16-ring__a { fill: none; stroke-width: 3; }
+.r16-ring__t { stroke: var(--color-line-tint); }
+.r16-ring__a { stroke: var(--color-ink); stroke-linecap: round; }
+.r16-row--c.is-in .r16-row__s { color: var(--color-ink-2); }
+.r16-row.is-reach .r16-cn { animation: r16-reach var(--duration-slow) var(--ease); }
+@media (prefers-reduced-motion: reduce) { .r16-row.is-reach .r16-cn { animation: none; } }
+/* a sealed look waiting: a 44 circle, the Pool's colour as its rim (3pt), the white cover with its curl */
+.r16-pw--dot { width: 44px; height: 44px; --r16-r: 50%; --r16-ci: 3px; --r16-cr: 50%; border-radius: var(--rounded-full); box-shadow: var(--shadow-hairline); }
+.r16-pw--dot .r16-cw { filter: drop-shadow(0 0 .5px color-mix(in srgb, var(--color-ink) 22%, transparent)) drop-shadow(0 1px 1.5px color-mix(in srgb, var(--color-ink) 16%, transparent)); }
+.r16-pw--dot .r16-fw { filter: drop-shadow(0 1px 1.5px color-mix(in srgb, var(--color-ink) 24%, transparent)); }
+.r16-pw--dot .r16-mc--fill { border-radius: 50%; clip-path: circle(50%); }
+/* the lines under a section's heading on You */
+.r16-plead { margin: var(--spacing-xs) var(--spacing-page) 0; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-2); }
+.r16-plead--set { margin: var(--spacing-xs) 0 0; }
+.r16-plead--path { margin-bottom: 0; }
+
+/* ---------- Your looks on You: the set (yours live, tap to wear; the rest quiet outlines) and Your photo, always there ---------- */
+.r16-set--you { margin: 0; padding: 0 var(--spacing-page); }
+.r16-set--you .r16-grid { margin-top: var(--spacing-lg); }
+.r16-tile__b { display: flex; flex-direction: column; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.r16-tile__b .r16-mc { transition: transform 140ms var(--ease); }
+.r16-tile__b:active .r16-mc { transform: scale(.96); }
+.r16-tile__b:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: var(--rounded-sm); }
+/* the one you're wearing: a 2px ink ring 2pt out (the iOS wallpaper picker's selection), and "On" after its name */
+.r16-tile.is-on .r16-mc { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-ink); }
+.r16-tile__w { margin-top: -4px; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+/* Your photo, set apart from the six by a hairline, under the fair line */
+.r16-yp-w { margin-top: var(--spacing-lg); padding-top: var(--spacing-lg); box-shadow: 0 -1px 0 var(--color-line); }
+.r16-yp-w.is-on .r16-mc { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-ink); }
+html .r16-mc__mul.is-photo img, html[data-r16] .r15-card__mul.is-photo.is-clear img { filter: brightness(1.3) saturate(.9); }
+.r16-again { position: relative; cursor: pointer; }
+.r16-again:focus-within { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+.r16-wbody--ask { padding-bottom: 0; }
+/* You: under the collapsed title the list fades out over 8pt (the R15 header rule) */
+.r16-yscroll.r16-under { -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--k-safe-t) + 36px), #000 calc(var(--k-safe-t) + 44px)); mask-image: linear-gradient(to bottom, transparent calc(var(--k-safe-t) + 36px), #000 calc(var(--k-safe-t) + 44px)); }
+.r16-yp { display: flex; align-items: center; gap: var(--spacing-md); min-height: 66px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.r16-yp:focus-within { outline: 2px solid var(--color-ink); outline-offset: 3px; border-radius: var(--rounded-sm); }
+.r16-yp:active .r16-mc { transform: scale(.96); }
+.r16-yp .r16-mc { width: 104px; height: 66px; transition: transform 140ms var(--ease); }
+.r16-yp__e { display: grid; place-items: center; }
+.r16-yp__i { position: relative; z-index: 3; width: 24px; height: 24px; fill: none; stroke: var(--color-on-red); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .92; }
+.r16-yp__t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.r16-yp__t b { font: 600 var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink); }
+.r16-yp__t span { font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r16-file { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); border: 0; opacity: 0; }
+
+/* ---------- After the peel: Wear it (sun) and Keep it for later (quiet), stacked ---------- */
+.r16-dock--two { flex-direction: column; align-items: stretch; gap: var(--spacing-sm); }
+.r16-dock--two .r15-sun { flex: none; }
+.r16-dock--two .r15-quiet[hidden], .r16-dock--two .r15-sun[hidden] { display: none; }
+
+/* ---------- Wearing a look: the card presents with it on ---------- */
+.r16-wbody { padding: var(--spacing-xl) var(--spacing-page) calc(var(--k-safe-b) + var(--spacing-xxl)); }
+.r16-pw--wear { touch-action: auto; }
+.r16-wline { margin: var(--spacing-lg) 0 0; font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); text-align: center; }
+/* the reminder and the frozen line on the meta line: 13 ink 2 (the rest of the line stays the locked 13 ink 3) */
+html[data-r16="4"] #r16meta { color: var(--color-ink-2); }
+/* 16e: in the lock a frozen streak's drop glyph turns to ice (sky 3, a 1px white rim with a sky line outside it so it reads on white, a tiny
+   frond); the number stays ink; no pane */
+.r16-drop__ice { pointer-events: none; }
+.r16-drop__ib { fill: none; stroke: var(--color-sky); stroke-width: 2.2; }
+.r16-drop__ic { fill: var(--color-sky-3); stroke: #fff; stroke-width: 1; }
+.r16-drop__ifr { fill: none; stroke: #fff; stroke-width: .8; stroke-linecap: round; }
+html[data-r16="4"] .r16-mk__x { display: none; }

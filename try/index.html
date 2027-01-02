@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#172B47">
 <title>Pool · Try it</title>
 <link rel="icon" href="../favicon.ico">
-<link rel="stylesheet" href="../r20e/fonts.css?v=20e">
+<link rel="stylesheet" href="../r20f/fonts.css?v=20f">
 <style>
 /* What the board's QR codes open: the same screen as on the board, under the same name. Nothing to rate here. The dark bar is ours, everything under it is Pool. */
 html,body{margin:0;height:100%;background:#172B47;overflow:hidden}
@@ -28,11 +28,9 @@ iframe{flex:1;width:100%;border:0;background:#A9E4FF;display:block}
 <script>
 (function () {
   'use strict';
-  var W = '/r20e/?s=home&d=open&net=first&go=1&ms=20000&play=', N = '?new=1&s=home&picks=trips,nights&d=';
-  var X = { wait: { name: 'While it loads', tabs: [['1 Pour', W + 1], ['2 Drop', W + 2], ['3 Pump', W + 3]] },
-            three: { name: 'Who are your 3?', tabs: [['Who are your 3?', '/r20e/' + N + 'inbox']] },
-            words: { name: 'The words on Moments', tabs: [['New words', '/r20e/' + N + 'moments&start=1'], ['Old words', '/r20d/' + N + 'moments&start=1']] } };
-  var q = new URLSearchParams(location.search), x = X[q.get('x')] || X.wait, on = Math.max(0, Math.min(x.tabs.length - 1, (+q.get('o') || 1) - 1)), bar = document.getElementById('bar'), f = null;
+  var W = '/r20f/?s=home&d=open&net=first&go=1&ms=', N = '/r20f/?new=1&s=home&picks=trips,nights&d=';
+  var X = { fly: { name: 'While Pool loads', tabs: [['While Pool loads', W + 25000]] }, people: { name: 'How many, then who', tabs: [['How many, then who', N + 'inbox']] }, words: { name: 'The words on Moments', tabs: [['The words on Moments', N + 'moments&start=1']] } };
+  var q = new URLSearchParams(location.search), x = X[q.get('x')] || X.fly, on = Math.max(0, Math.min(x.tabs.length - 1, (+q.get('o') || 1) - 1)), bar = document.getElementById('bar'), f = null;
   document.title = 'Pool · ' + x.name;
   function play() { var n = document.createElement('iframe'); n.title = x.name; n.setAttribute('allow', 'accelerometer; gyroscope; clipboard-write'); n.src = x.tabs[on][1]; if (f) { f.replaceWith(n); } else { document.body.appendChild(n); } f = n; }
   function draw() {

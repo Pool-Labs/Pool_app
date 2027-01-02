@@ -825,6 +825,10 @@
    "answers": [
     {
      "answer": "yes 7",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 7",
      "in": "r20d/RATINGS.md"
     }
    ]
@@ -837,7 +841,35 @@
    "answers": [
     {
      "answer": "yes 8",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "yes 8",
      "in": "r20d/RATINGS.md"
+    }
+   ]
+  },
+  "WAIT": {
+   "label": "While it loads",
+   "rounds": [
+    "20e"
+   ],
+   "answers": [
+    {
+     "answer": "no",
+     "in": "r20e/RATINGS.md"
+    }
+   ]
+  },
+  "THREE": {
+   "label": "Who are your 3?",
+   "rounds": [
+    "20e"
+   ],
+   "answers": [
+    {
+     "answer": "yes 7",
+     "in": "r20e/RATINGS.md"
     }
    ]
   }
@@ -1564,10 +1596,13 @@
   "readymsgs": {
    "label": "Messages, already written",
    "rounds": [
-    "20d",
-    "plan"
+    "20d"
    ],
    "answers": [
+    {
+     "answer": "cut",
+     "in": "DESIGN-PLAN.md"
+    },
     {
      "answer": "cut",
      "in": "r20d/RATINGS.md"
@@ -1577,13 +1612,28 @@
   "hangideas": {
    "label": "Discover, three to start",
    "rounds": [
-    "20d",
-    "plan"
+    "20d"
    ],
    "answers": [
     {
      "answer": "keep",
+     "in": "DESIGN-PLAN.md"
+    },
+    {
+     "answer": "keep",
      "in": "r20d/RATINGS.md"
+    }
+   ]
+  },
+  "nextone": {
+   "label": "Words that say plans, not photos",
+   "rounds": [
+    "20e"
+   ],
+   "answers": [
+    {
+     "answer": "keep",
+     "in": "r20e/RATINGS.md"
     }
    ]
   },

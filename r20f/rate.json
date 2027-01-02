@@ -1,0 +1,51 @@
+{
+ "round": "20f",
+ "title": "Flying money, and how many people",
+ "minutes": 2,
+ "line": "2 things · about 2 minutes",
+ "items": [
+  {
+   "id": "FLY",
+   "kind": "rate",
+   "short": "Flying money",
+   "title": "While Pool loads: the money and liquid fly around, and a touch puts them back. Right?",
+   "look": "Touch each one, or sweep your finger through them.",
+   "url": "/r20f/?s=home&d=open&net=first&go=1",
+   "replay": true,
+   "statesLabel": "When",
+   "states": [
+    {
+     "label": "Long wait",
+     "url": "/r20f/?s=home&d=open&net=first&go=1",
+     "look": "We stretched the wait to 14 seconds."
+    },
+    {
+     "label": "Quick one",
+     "url": "/r20f/?s=home&d=open&net=first&go=1&quick=1",
+     "look": "Under a second, so there’s no game."
+    }
+   ]
+  },
+  {
+   "id": "PEOPLE",
+   "kind": "rate",
+   "short": "How many, then who",
+   "title": "Pick how many people with the slider, then name them. Right?",
+   "look": "Drag the slider, tap the button, type a name.",
+   "url": "/r20f/?new=1&s=home&picks=trips,nights&d=inbox",
+   "statesLabel": "When",
+   "states": [
+    {
+     "label": "Empty",
+     "url": "/r20f/?new=1&s=home&picks=trips,nights&d=inbox",
+     "look": "Drag the slider."
+    },
+    {
+     "label": "3 named",
+     "url": "/r20f/?new=1&s=home&picks=trips,nights&d=inbox&on=next",
+     "look": "Tap Invite."
+    }
+   ]
+  }
+ ]
+}

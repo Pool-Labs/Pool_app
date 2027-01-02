@@ -1,0 +1,171 @@
+/* Round 14 · the landing, continuing from Fill the card. Every colour, size, radius, spacing step, shadow and duration is a token from
+   tokens.css (named after DESIGN.md). The one value that is not yet a token is --text-money-display (64, option 3 only), proposed here
+   for the gate. Text: 16 body / 14 secondary / 13 caption (Figtree), display 34 / 26 (Fraunces 900), money 34 / 20 (Titan One).
+   Names, photos and amounts are examples. */
+:root { --text-money-display: 64px; /* proposed: money-display (option 3's "+$40"), a gate question */ }
+
+/* ---------- The review page (options 1 and 3): the Pool's own light tint, a round back button, the title, three quiet rows, the card ---------- */
+#s-review.r14-page { display: block; background: var(--t-pool-tint, var(--color-pool-red-tint)); color: var(--color-ink); overflow: hidden;
+  font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); }
+#s-review.r14-page[hidden] { display: none; }
+#s-review.r14-page { transition: background-color var(--duration) var(--ease); }
+#s-review.r14-page.is-clear { background-color: transparent; }
+.r14-bar { position: absolute; z-index: 3; left: 0; right: 0; top: 0; display: flex; align-items: center; justify-content: space-between;
+  height: var(--spacing-touch); margin-top: max(var(--k-safe-t), var(--spacing-sm)); padding: 0 var(--spacing-md); }
+.r14-ex { padding-right: var(--spacing-sm); font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); }
+.r14-head { position: absolute; z-index: 2; left: var(--spacing-page); right: var(--spacing-page); top: calc(max(var(--k-safe-t), var(--spacing-sm)) + var(--spacing-touch) + var(--spacing-xl)); }
+.r14-t { margin: 0; font: var(--font-weight-display) var(--text-display) / var(--leading-display) var(--font-display); font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+  letter-spacing: var(--tracking-display); color: var(--color-ink); text-wrap: balance; }
+.r14-rows { margin: var(--spacing-xl) 0 0; padding: 0; list-style: none; }
+.r14-rows li { position: relative; display: flex; align-items: center; gap: var(--spacing-md); min-height: var(--spacing-touch);
+  font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r14-rows li + li::before { content: ""; position: absolute; left: 32px; right: 0; top: 0; height: 1px; background: var(--r14-hair, var(--color-line-tint)); }
+.r14-rows svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* the title, the rows and the back button step aside when the money lands (140ms) */
+.r14-bar, .r14-head { transition: opacity var(--duration-fast) var(--ease); }
+.is-land .r14-bar > [data-back], .is-land .r14-head { opacity: 0; pointer-events: none; }
+.r14-page :is(button, [tabindex]):focus-visible, .r14-sheet :is(button, [tabindex]):focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
+
+/* ---------- The card: the Pool's cover photo on top, its name and balance, its water filling the rest (the same object as Home's front card) ---------- */
+.r14-card { --r: var(--rounded-card); position: absolute; z-index: 4; left: var(--spacing-page); right: var(--spacing-page); bottom: calc(var(--k-safe-b) + var(--spacing-xxl)); height: 300px;
+  border-radius: var(--r); overflow: hidden; isolation: isolate; background: var(--color-red-2); box-shadow: var(--shadow-hairline);
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab;
+  transition: box-shadow var(--duration) var(--ease); }
+/* the float shadow while it is held */
+.r14-card.is-held { cursor: grabbing; box-shadow: var(--shadow-float); }
+.r14-card__ph { position: absolute; inset: 0; }
+/* the photo is cropped from the top (the ceiling), bottom-anchored in its box, so the group's faces sit high and stay above the water longest */
+.r14-card__ph { overflow: hidden; }
+/* placed by r14.js from the photo's own landmarks; a mirrored copy continues it under the water (seen only when the water tilts far) */
+.r14-card__ph img { position: absolute; left: 0; top: 0; display: block; width: 100%; max-width: none; max-height: none; object-fit: cover; pointer-events: none; }
+.r14-card__ph .r14-ph-m { transform: scaleY(-1); }
+.r14-card__scrim { position: absolute; left: 0; right: 0; top: 0; height: 88px; pointer-events: none;
+  background: linear-gradient(to bottom, color-mix(in srgb, var(--color-ink) 64%, transparent), color-mix(in srgb, var(--color-ink) 30%, transparent) 55%, transparent); }
+.r14-card__top { position: absolute; z-index: 3; left: var(--spacing-lg); right: var(--spacing-lg); top: var(--spacing-lg); display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md);
+  color: var(--color-bg); pointer-events: none; }
+.r14-card__top b { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r14-card__n { display: flex; flex-direction: column; }
+.r14-card__ex { display: none; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); }
+/* opened into the screen (option 3): "Example" is there from the first frame, a taller soft scrim behind the name and balance */
+.r14-card.is-open .r14-card__ex { display: block; }
+.r14-card.is-open .r14-card__top { align-items: flex-start; }
+.r14-card.is-open .r14-card__scrim { height: calc(var(--k-safe-t) + 120px); }
+.r14-card__top .k-money { font-size: var(--text-money-row); line-height: var(--leading-money); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+/* the $40 level: two short marks at the card's edges, like a measuring cup (14 × 2, white, a 1px ink-24% edge so they read on the photo);
+   they sit under the water, so the surface swallows them when it gets there */
+.r14-mark { position: absolute; z-index: 1; left: 0; bottom: var(--r14-line, 222px); width: 14px; height: 2px; margin-bottom: -1px; background: color-mix(in srgb, var(--color-bg) 70%, transparent); box-shadow: 0 0 0 1px var(--rim); pointer-events: none;
+  transition: background-color var(--duration-fast) var(--ease); }
+.r14-mark.is-near { background: var(--color-bg); }
+.r14-mark--r { left: auto; right: 0; }
+.r14-card__sea { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+.r14-card__sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the grabber floats on the surface; the amount rides just under it (both placed every frame by r14.js) */
+.r14-grab { position: absolute; z-index: 3; left: 0; top: 0; width: 36px; height: 5px; border-radius: var(--rounded-full); background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  pointer-events: none; will-change: transform; transition: opacity var(--duration-fast) var(--ease); }
+.r14-amt { position: absolute; z-index: 3; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: var(--spacing-xs); pointer-events: none; will-change: transform; color: var(--color-on-red);
+  transition: opacity var(--duration-fast) var(--ease); }
+.r14-amt__n { position: relative; display: block; font-size: var(--text-money-hero); line-height: var(--leading-money); letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap;
+  color: var(--color-on-red); } /* solid from the start: the fill-in was cut 10 Dec */
+.r14-amt__h { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); white-space: nowrap; transition: opacity var(--duration-fast) var(--ease); }
+.r14-amt__h.is-off { opacity: 0; }
+.r14-card.is-done .r14-grab, .r14-card.is-in .r14-amt { opacity: 0; }
+
+/* ---------- Option 1 · In the card: the card lifts and grows; under it, what happened and who will see it; Done ---------- */
+.r14-l1 { position: absolute; z-index: 3; left: var(--spacing-page); right: var(--spacing-page); display: flex; flex-direction: column; align-items: center; gap: var(--spacing-sm); text-align: center; }
+.r14-l1__amt { display: flex; align-items: baseline; gap: var(--spacing-sm); color: var(--color-ink); }
+.r14-l1__amt .k-money { font-size: var(--text-money-hero); line-height: var(--leading-money); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.r14-l1__amt span:last-child { font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r14-l1__s { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r14-see { display: flex; align-items: center; justify-content: center; gap: var(--spacing-sm); margin-top: var(--spacing-lg);
+  font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); color: var(--color-ink-2); }
+.r14-faces { display: flex; }
+.r14-faces img { width: 32px; height: 32px; border-radius: var(--rounded-full); object-fit: cover; box-shadow: 0 0 0 2px var(--r14-ring, var(--t-pool-tint)); }
+.r14-faces img + img { margin-left: calc(-1 * var(--spacing-sm)); }
+.r14-dock { position: absolute; z-index: 3; left: var(--spacing-page); right: var(--spacing-page); bottom: calc(var(--k-safe-b) + var(--spacing-xxl)); display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.r14-btn { display: flex; align-items: center; justify-content: center; gap: var(--spacing-sm); width: 100%; height: 52px; padding: 0 var(--spacing-xl); border: 0; border-radius: var(--rounded-full);
+  font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); background: var(--color-primary); color: var(--color-on-primary);
+  transition: transform var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease); }
+.r14-btn:active { transform: scale(.97); background: var(--color-primary-pressed); }
+.r14-btn--ink { background: var(--color-ink); color: var(--color-bg); }
+.r14-btn--ink:active { background: var(--color-ink); }
+.r14-quiet { display: flex; align-items: center; justify-content: center; gap: var(--spacing-sm); width: 100%; height: var(--spacing-touch); border: 0; border-radius: var(--rounded-full); background: var(--color-soft); color: var(--color-ink);
+  font: var(--font-weight-body-strong) var(--text-body) / 1 var(--font-body); transition: transform var(--duration-fast) var(--ease); }
+.r14-quiet:active { transform: scale(.97); }
+.r14-quiet svg, .r14-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* things that arrive after the money lands: a 200ms fade with a 8pt rise, one after another */
+.r14-in { opacity: 0; transform: translateY(var(--spacing-sm)); transition: opacity var(--duration) var(--ease), transform var(--duration) var(--ease); }
+.r14-in.is-on { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .r14-in { transform: none; } }
+
+/* ---------- Option 2 · In the Pool: the review is a sheet over the Pool page (a native modal dialog) ---------- */
+/* a tap above the sheet closes it (the page behind is inert) */
+.r14-veil { position: absolute; z-index: 79; inset: 0; }
+.r14-sheet { -webkit-user-select: none; user-select: none; touch-action: none; position: fixed; z-index: 80; inset: auto 0 0; width: min(100%, 430px); max-width: none; max-height: calc(100dvh - var(--k-safe-t) - var(--spacing-xxl)); margin: auto auto 0; padding: 0 0 calc(var(--k-safe-b) + var(--spacing-xxl));
+  border: 0; border-radius: var(--rounded-sheet) var(--rounded-sheet) 0 0; background: var(--color-bg); color: var(--color-ink); overflow: visible;
+  font: var(--font-weight-body) var(--text-body) / var(--leading-body) var(--font-body); --r14-hair: var(--color-line); --r14-ring: var(--color-bg);
+  transform: translateY(100%); transition: transform var(--duration-slow) var(--ease); }
+.r14-sheet.is-up { transform: none; }
+.r14-sheet { overscroll-behavior: contain; }
+.r14-sheet .r14-t:focus { outline: none; }
+.r14-sheet__grab { display: block; width: 36px; height: 5px; margin: var(--spacing-sm) auto 0; border-radius: var(--rounded-full); background: color-mix(in srgb, var(--color-ink) 18%, transparent); }
+.r14-sheet__h { position: relative; padding: var(--spacing-lg) var(--spacing-page) 0; }
+.r14-sheet__h .r14-ex { position: absolute; right: var(--spacing-page); top: calc(-1 * var(--spacing-xs)); padding: 0; }
+.r14-sheet .r14-t { font-size: var(--text-display-pool); line-height: var(--leading-display-pool); padding-right: var(--spacing-xxl); }
+.r14-sheet .r14-rows { margin: var(--spacing-md) var(--spacing-page) 0; }
+.r14-sheet .r14-card { position: relative; inset: auto; height: clamp(260px, calc(100dvh - 400px), 400px); /* the Pool stays in view above the sheet on a short screen */ margin: var(--spacing-xl) var(--spacing-page) 0; }
+/* the Pool page behind steps back as iOS does: 0.94, its corners rounded; the area around it stays the page colour */
+#s-pool.r14-back { transform-origin: 50% 100%; transition: transform var(--duration-slow) var(--ease), border-radius var(--duration-slow) var(--ease); }
+#s-pool.r14-back.is-back { transform: scale(.94); border-radius: var(--rounded-card); overflow: hidden; }
+#s-pool.r14-back::after { content: ""; position: absolute; z-index: 20; inset: 0; background: color-mix(in srgb, var(--color-ink) 10%, transparent); opacity: 0; pointer-events: none; transition: opacity var(--duration-slow) var(--ease); }
+#s-pool.r14-back.is-back::after { opacity: 1; }
+.k-app.r14-behind { background: var(--t-pool-tint, var(--color-pool-red-tint)); }
+
+/* your moment in the chat (option 2): the glossy card part as a bubble on your side, your face at its foot */
+.b-mb { margin-top: var(--spacing-lg); }
+/* room under your money moment so your drop falls far enough to read as the locked teardrop (bead, neck, tear, crater, crown, jet) */
+.b-mb:last-child { margin-bottom: calc(var(--spacing-xxl) + var(--spacing-xl)); }
+/* your face goes about 600ms after the drop lands: your own messages carry no face (Messages); the bubble glides to the edge */
+.b-mb .r14-mb__f { transition: opacity var(--duration) var(--ease), width var(--duration) var(--ease), margin var(--duration) var(--ease); }
+.b-mb .r14-mb__f.is-gone { opacity: 0; width: 0; margin-left: calc(-1 * var(--spacing-sm)); }
+.b-mb .b-col { max-width: none; }
+/* the bubble: the water's own red (the Pool page's water gradient), radius 22, only the amount; the caption sits under it, outside */
+.r14-mb { padding: var(--spacing-md); border-radius: var(--rounded-bubble); color: var(--color-on-red); background: linear-gradient(to bottom, var(--color-red), var(--color-red-2)); }
+.r14-mb .k-money { display: block; font-size: var(--text-money-hero); line-height: var(--leading-money); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.r14-mb__c { margin: var(--spacing-xs) var(--spacing-xs) 0 0; font: var(--font-weight-caption) var(--text-caption) / var(--leading-caption) var(--font-body); color: var(--color-ink-3); text-align: right; }
+.b-mb .r14-mb__f { margin-bottom: calc(var(--text-caption) * var(--leading-caption) + var(--spacing-xs)); }
+.r14-fly { position: absolute; z-index: 7; left: 0; top: 0; margin: 0; transform-origin: 100% 50%; pointer-events: none; will-change: transform; }
+.b-row.b-mb .b-av { visibility: visible; }
+
+/* ---------- Option 3 · The whole screen: the card opens into the screen; the moment sits on the water ---------- */
+.r14-l3 { position: absolute; z-index: 5; left: var(--spacing-page); right: var(--spacing-page); display: flex; flex-direction: column; align-items: center; gap: var(--spacing-sm); text-align: center; color: var(--color-on-red); pointer-events: none; }
+.r14-l3__amt { font-size: var(--text-money-display); line-height: var(--leading-money); letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.r14-l3__to { margin-top: var(--spacing-xs); font: var(--font-weight-body-strong) var(--text-body) / var(--leading-body) var(--font-body); }
+.r14-l3__s { font: var(--font-weight-secondary) var(--text-secondary) / var(--leading-secondary) var(--font-body); }
+.r14-l3 .r14-see { color: var(--color-on-red); }
+.r14-l3 .r14-faces img { box-shadow: 0 0 0 2px var(--color-red); }
+.r14-dock--l3 { z-index: 6; }
+.r14-page .r14-card.is-open { cursor: default; }
+.r14-tint { position: absolute; z-index: 3; left: 0; right: 0; top: 0; background: var(--t-pool-tint, var(--color-pool-red-tint)); opacity: 0; pointer-events: none; transition: opacity var(--duration-slow) var(--ease); }
+.r14-fadeout { opacity: 0 !important; transition: opacity var(--duration-fast) var(--ease) !important; pointer-events: none !important; }
+#s-pool.r14-hide-sea .b-sea, #s-pool.r14-hide-sea .b-comp { visibility: hidden; }
+#s-pool .b-comp.r14-comp-in { animation: r14-comp-in var(--duration-slow) var(--ease) both; }
+@keyframes r14-comp-in { from { opacity: 0; } to { opacity: 1; } }
+/* opened into the screen, the card's top row sits below the status bar */
+.r14-card__top { transition: top var(--duration-slow) var(--ease); }
+.r14-card.is-open .r14-card__top { top: calc(max(var(--k-safe-t), var(--spacing-xl)) + var(--spacing-md)); }
+/* option 1: the presented card keeps the float shadow (it has been lifted) */
+.r14-card.is-lifted { box-shadow: var(--shadow-float); cursor: default; }
+/* screen changes in this round run 200ms ease-out (DESIGN.md: interface transitions 140–240ms) */
+html.r14 .p8-out-fadeout { animation-duration: var(--duration); animation-timing-function: var(--ease); }
+html.r14 .p8-in-fade { animation-duration: var(--duration); animation-timing-function: var(--ease); }
+/* the tab bar's labels: 11 → 13 (DESIGN.md: 13 is the minimum anywhere; the caption token). The bar itself is the locked one. */
+html.r14 .k-tab { font: var(--font-weight-caption) var(--text-caption) / 1 var(--font-body); letter-spacing: 0; gap: var(--spacing-xs); }
+/* white on the Pool's colour never fades through pink: on the water, words arrive with a wipe (and an 8pt rise), and the count sinks
+   out with a wipe, instead of an opacity fade */
+.r14-l3 .r14-in:not(.r14-btn) { opacity: 1; clip-path: inset(0 -4px 100% -4px); transition: transform var(--duration) var(--ease), clip-path var(--duration) var(--ease); }
+.r14-l3 .r14-in.is-on { clip-path: inset(-4px); }
+.r14-amt { clip-path: inset(-4px); transition: clip-path var(--duration-fast) var(--ease); }
+.r14-card.is-in .r14-amt { opacity: 1; clip-path: inset(100% -4px -4px -4px); }
+@media (prefers-reduced-motion: reduce) { .r14-l3 .r14-in:not(.r14-btn), .r14-amt { transition: none; } }
+/* the marks go once the water has taken them (and never show over the Pool page after option 3's drain) */
+.r14-card.is-done .r14-mark { visibility: hidden; }

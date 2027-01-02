@@ -1,0 +1,8 @@
+# Round 20f · judges' brief (one blind pass)
+You are one of three blind judges. Judge as Hussam would: calm, clear, premium; one obvious action per screen; nothing AI-looking, childish or sloppy. Rubric: the pool-taste skill (load `anthropic-skills:pool-taste` with the Skill tool). Calibration: last round the judges gave its winner 7 and he gave the whole set 5, because the water was "choppy and bad" and nobody had looked at it. Look at the water line in every frame.
+
+**Look at** `/home/claude/judge/r20f/`. Don't open source, don't change anything, don't open any URL.
+- **FLY** (`strip-fly.png`, read left to right, row by row; `zoom-water.png`; `r20f-wait-fly.png`, `s664-wait-fly.png`). His words: "have the coins and liquid be flying around and a touch would put them back into the pool. Just make sure the water waves are rendered correctly, they are choppy and bad". Shown only on a long first load with nothing saved. The logo lets go, everything flies, a touch (or a sweep) puts each back, and it's the exact logo again; then the Pools arrive.
+- **PEOPLE** (`strip-people.png`; `r20f-new-messages`, `new-six`, `new-one`, `new-name`, `new-ready`, `new-compose`, `new-invited`, and the same with `s664-`). His words: "Have them choose from a slider of how many friends/people to choose then to name them, so 1 to 6 people." On a phone the keyboard covers the lower half of the naming page, which is why everything sits at the top.
+
+**Answer** in under 250 words: a score out of 10 and Yes or No for each, and the one or two fixes that matter most for each (exact screen, exact change). Say what you would cut. No praise.
